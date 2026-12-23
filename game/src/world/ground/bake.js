@@ -38,7 +38,7 @@ export function* bakeSteps(map) {
     const laid = map.paving2?.(x + X0, y + Y0); if (laid && mats.EXTRA[laid]) mat[i] = mats.EXTRA[laid];     // one tile's own paving
     if (map.railSet?.has(`${x + X0},${y + Y0}`)) mat[i] = mats.BED;
   }
-  const wet = new Uint8Array(w * h), WX = [0, 0, 0], WY = [0, 0, 0], vote = [0, 0, 0, 0, 0], bdw = [0, 0, 0];
+  const wet = new Uint8Array(w * h), WX = new Float64Array(3), WY = new Float64Array(3), vote = new Float64Array(5), bdw = new Float64Array(3);
   const cl = (x, y) => cls[Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, x))];
   const soft = mats.SOFT, water = WATER[season].map(C), curb = CURB[season] || CURB.summer, winter = season === 'winter';
   const soil = soft.soil.map(C);
@@ -87,7 +87,8 @@ export function* bakeSteps(map) {
   let bend = null;
   const clampW = (x) => x < 0 ? 0 : x >= W ? W - 1 : x, clampH = (y) => y < 0 ? 0 : y >= H ? H - 1 : y;
   const cell = (x, y) => { if (bend) { if (bend.h) y += bend.step[clampW(x)]; else x += bend.step[clampH(y)]; } return clampH(y) * W + clampW(x); };
-  for (let ty = 0; ty < H; ty++) { yield; for (let tx = 0; tx < W; tx++) {
+  // one tile. A function of its own, not the body of the generator: browsers run it about twice as fast that way.
+  const tile = (tx, ty) => {
     const ti = ty * W + tx, c0 = cls[ti], ox = (tx + X0) * S, oy = (ty + Y0) * S;
     bend = BD[ti] ? bends[BD[ti] - 1] : null;
     let same = !bend;
@@ -98,7 +99,7 @@ export function* bakeSteps(map) {
         const px = ox + x, py = oy + y;
         out[o] = c0 === HARD ? tone(M, P, px, py, 0) : c0 === GRAVEL ? plain(soft.path, PV, px, py, 0) : c0 === WATER_ ? (wet[o] = 1) : c0 === WOODS ? plain(soft.wood, PW, px, py, 0) : grass(px, py, 0);
       } }
-      continue;
+      return;
     }
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
       const px = ox + x, py = oy + y, o = (ty * S + y) * w + tx * S + x;
@@ -113,7 +114,7 @@ export function* bakeSteps(map) {
       if (ha + hb + hc + hd) {
         const f = ha * (1 - u) * (1 - v) + hb * u * (1 - v) + hc * (1 - u) * v + hd * u * v;
         gx = ((hb - ha) * (1 - v) + (hd - hc) * v) / S; gy = ((hc - ha) * (1 - u) + (hd - hb) * u) / S;
-        const g = Math.hypot(gx, gy); D = g > 1e-6 ? (f - 0.5) / g : f > 0.5 ? 99 : -99;
+        const g = Math.sqrt(gx * gx + gy * gy); D = g > 1e-6 ? (f - 0.5) / g : f > 0.5 ? 99 : -99;
         if (g > 1e-6) { gx /= g; gy /= g; }
       }
       if (D >= 0) {                                        // paving
@@ -136,7 +137,7 @@ export function* bakeSteps(map) {
       const nx = px + (at(big, px + 60, py) - 128) * 0.06 + (at(wob, px, py) - 128) * 0.045, ny = py + (at(big, px, py + 120) - 128) * 0.06 + (at(wob, px + 97, py + 53) - 128) * 0.045;
       const qx = nx / S - X0 - sx, qy = ny / S - Y0 - sy, bx = Math.floor(qx), by = Math.floor(qy), p = qx - bx, q = qy - by;
       WX[0] = (1 - p) * (1 - p) / 2; WX[2] = p * p / 2; WX[1] = 1 - WX[0] - WX[2]; WY[0] = (1 - q) * (1 - q) / 2; WY[2] = q * q / 2; WY[1] = 1 - WY[0] - WY[2];
-      vote.fill(0); bdw[0] = bdw[1] = bdw[2] = 0;
+      vote[0] = vote[1] = vote[2] = vote[3] = vote[4] = 0; bdw[0] = bdw[1] = bdw[2] = 0;
       for (let j = 0; j < 3; j++) { for (let i = 0; i < 3; i++) { const ci = cell(bx + i - 1, by + j - 1), k = WX[i] * WY[j], k2 = cls[ci]; vote[k2] += k; if (k2 === LAWN) bdw[bed[ci]] += k; } }
       let best = LAWN, bv = -1; for (let k = 1; k < 5; k++) if (vote[k] > bv) { bv = vote[k]; best = k; }
       const others = 1 - vote[HARD] || 1, share = bv / others, edge = (share - 0.5) * S;   // px in from the soft edge, roughly
@@ -165,7 +166,8 @@ export function* bakeSteps(map) {
       } else if (D > -5 && best === WATER_ && gy < -0.45) { col = COPING[D > -1 ? 3 : 1]; wet[o] = 2; }     // a quay's wall
       out[o] = col;
     }
-  } }
+  };
+  for (let ty = 0; ty < H; ty++) { yield; for (let tx = 0; tx < W; tx++) tile(tx, ty); }
   bend = null;
   yield;
   const depth = cls.includes(WATER_) ? paintWater(out, wet, w, h, X0 * S, Y0 * S, water, nz, curb) : null;
