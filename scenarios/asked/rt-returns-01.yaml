@@ -1,6 +1,7 @@
 # Ways players really ask for each thing the people at rt-returns-01 can talk about: facts, follow-ups (+), side issues and
 # small answers (`knows`). core/asked.js compares a question with these. Contains hidden topics: GM only. See SCHEMA.md.
 K_jess_1:
+- "what's the one number your boss asks you about every week on this?"
 - "How will you know we did a good job?"
 - "What does done look like here?"
 - "Picture next summer and this all went great. What's different?"
@@ -658,6 +659,7 @@ R1:
 - "Do people ask your team which tent or pack to buy?"
 - "What's the most fun thing someone has asked in chat?"
 R3:
+- "Since when exactly the returns started to go up, was it the same month of the guarantee?"
 - "Is the lifetime promise really the culprit?"
 - "What else changed around the time volume jumped?"
 - "Could something besides the policy explain the 40%?"
@@ -685,6 +687,7 @@ R3:
 - "Why do you think returns jumped 40%? Is it all the guarantee or is something else going on?"
 - "Did anything else change around the same time as the guarantee, like a new system or new products?"
 F5:
+- "what happens if this isn't fixed in the next 3 months? is there a deadline like the holidays?"
 - "What does your calendar look like for volume?"
 - "Is there a holiday crunch?"
 - "Do you bring in extra hands at any time of year?"
@@ -738,6 +741,7 @@ K_marisol_1:
 - "Has anyone on the team quit since the returns went up?"
 - "how did the backlog get to 6 days, was it sudden or did it creep up"
 K_marisol_2:
+- "What part of answering a return email takes your team the most time?"
 - "What's the handling time on a typical message?"
 - "Can I watch somebody do one, start to finish, and what would I see on their monitor?"
 - "Which apps are open on an agent's desk all day?"
@@ -826,6 +830,7 @@ K_marisol_4:
 - "Do urgent ones like chargeback threats get pulled out of the line?"
 - "How do you decide which emails get answered first?"
 K_marisol_5:
+- "Do you have macros for return emails, and which one gets used the most?"
 - "Do you have saved replies in the help desk?"
 - "Is there a library of pre-written text?"
 - "How much of each reply is typed from scratch?"
@@ -1266,6 +1271,12 @@ K_marisol_21:
 - "So what does your morning look like, like what do you do first when you sit down with that queue?"
 - "What part of your job would you be happiest to never do again?"
 F1:
+- "Of the six-day backlog, how much is first-time requests versus people chasing something they already sent back?"
+- "Is the six day delay because there are too many emails, or because you're waiting for information from someone else?"
+- "How do inspection results get to your agents, and how often do they come over?"
+- "how often does a refund sit there because nobody told you the item passed inspection?"
+- "What do your agents say to a customer when the refund hasn't gone out and they don't know why?"
+- "When that customer wrote only \"hello???\", what had they been waiting for?"
 - "What's the number one topic in the inbox?"
 - "Break down the 9,400 for me, what's the biggest chunk?"
 - "Can your agents tell where a return is in the process?"
@@ -1350,6 +1361,7 @@ F1+:
 - "Could you tell me about the last customer who filed a chargeback? What had happened before that point?"
 - "At what point in the process does a customer usually give up and call their bank?"
 F3:
+- "What are the situations where an agent has to say no to a return, and who makes that decision?"
 - "What's the most an agent can approve alone?"
 - "How many requests fall outside the normal rules?"
 - "Do you and Theo make the same calls?"
@@ -1444,6 +1456,7 @@ T1:
 - "tell me about the last really bad ticket you had"
 - "Once you know a refund is approved, what are the steps to actually get the money to the customer?"
 K_dale_1:
+- "How many boxes come in on the 7 o'clock truck and how many on the 1 o'clock?"
 - "What's your daily throughput when everybody shows up?"
 - "Can the crew keep pace with two truckloads a day?"
 - "On a good day, do you clear everything that was dropped off?"
@@ -1556,6 +1569,7 @@ K_dale_4:
 - "Are guarantee returns handled differently from ordinary 30-day returns?"
 - "Do guarantee claims take longer to inspect than regular returns? By how much?"
 K_dale_5:
+- "Do you scan at the dock when it comes off the truck or not till it's on the bench?"
 - "What's the very first thing done with a parcel off the truck?"
 - "Would the computer know today that my package reached you this morning?"
 - "Do arrivals get logged the same day?"
@@ -1584,6 +1598,7 @@ K_dale_5:
 - "Is a box scanned when it arrives, or only when it's opened?"
 - "Can the customer care team see what you've received?"
 K_dale_6:
+- "What's physically in the box besides the item? Is there a slip that tells you who it's from and why it came back?"
 - "What do you do with a mystery parcel?"
 - "Ever get something and have no clue who sent it?"
 - "If the sticker falls off, then what?"
@@ -2041,6 +2056,7 @@ F2+:
 - "Which items could skip inspection, in your opinion?"
 - "How many returns are guarantee claims versus just wrong size or changed my mind?"
 F4:
+- "Do people ever say they sent one thing and you open something else?"
 - "Do folks try to cheat you?"
 - "What's the strangest thing somebody sent back instead of the product?"
 - "How many refunds get knocked down after you look?"
@@ -2226,6 +2242,8 @@ K_jess_28:
 - "Did anyone look at why the emails are coming in before asking for a bot?"
 - "What share of the emails are new return requests and what share are people asking where their refund is?"
 K_jess_29:
+- "What is the average value of a refund, and is there a dollar limit above which someone has to sign off?"
+- "Is there any case where the refund can not be automatic, that a person must to decide?"
 - "Who signs off on refunds?"
 - "Can any agent approve a refund on their own?"
 - "who gets to say yes to giving someone their money back"
@@ -2277,6 +2295,7 @@ K_jess_30:
 - "Why is the inspection only done at the returns center and not at each location?"
 - "Why do store returns get shipped to the center instead of being handled at the store?"
 K_marisol_22:
+- "what workaround has your team invented to find out if a return was received?"
 - "How do you find out where a box is?"
 - "Do you have to phone Dale to check on a return?"
 - "who do u ask when you need to know whats happening with a box"
@@ -2475,6 +2494,7 @@ K_marisol_29:
 - "Out of stock on the exchange, do you offer something else or just the money?"
 - "What happens when the replacement size is out of stock?"
 K_dale_19:
+- "How many times a day does somebody from care contact your floor asking about a specific return?"
 - "How does customer care reach you?"
 - "Do you hear from Marisol much?"
 - "does the care team ring you about boxes a lot"
