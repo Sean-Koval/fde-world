@@ -99,7 +99,7 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
 ## Map legend (72 x 58 tiles of 16 px)
 
 - The city is for walking: no roads and no cars. Where the roads were (rows 13, 32, 51 and columns 22, 47) run
-  paved promenades. Most of them curve between the squares (`BENDS` in `citymap.js`, see docs/CITY_DESIGN.md). Across each one, from the buildings on one side to the other: a two-tile walking lane, a
+  paved promenades. They run dead straight; the buildings along them stand at different depths (docs/CITY_DESIGN.md). Across each one, from the buildings on one side to the other: a two-tile walking lane, a
   furniture zone, a planting strip down the middle (grass with trees), a second furniture zone and a second
   walking lane. The bottom promenade has one lane on its south side. The walking lanes hold nothing at all; trees
   stand only in the strip; lamps, benches, bins, bike racks, café tables (in front of a few buildings) and two small
