@@ -26,7 +26,7 @@
 .dk-axis { height: 22px; background: var(--ui-well); border-left: 2px solid var(--line); font-size: 11px; color: var(--ui-dim); font-variant-numeric: tabular-nums; }
 .dk-axis > * { position: absolute; top: 4px; transform: translateX(-50%); font-style: normal; white-space: nowrap; }
 .dk-axis em { left: calc(-1 * var(--label) + 10px); transform: none; }
-.dk-axis strong { top: 0; height: 22px; line-height: 22px; padding: 0 7px; background: var(--gold); color: #1b1722; font-family: var(--pixel); font-size: 10px; font-weight: 400; }
+.dk-axis strong { top: 0; height: 22px; line-height: 22px; padding: 0 7px; background: var(--gold); color: #1b1722; font-family: var(--pixel); font-size: 11px; font-weight: 400; }
 .dk-lanes { position: relative; }
 .dk-lane { display: grid; grid-template-columns: var(--label) 1fr; border-top: 2px solid var(--line); }
 .dk-lname { padding: 6px 8px; font-size: 13px; line-height: 1.2; display: flex; align-items: center; border-left: 6px solid var(--us); background: var(--ui-1); }
@@ -89,12 +89,12 @@
 .dk-c.sel { outline: 3px solid var(--doc); } .dk-c.lock { opacity: .7; }
 .dk-ch { display: flex; align-items: flex-start; gap: 6px; } .dk-cl { font-weight: 700; font-size: 14px; line-height: 1.25; flex: 1; }
 .dk-cd { font-size: 12px; line-height: 1.3; color: #3b2a18; margin: 2px 0 6px; }
-.dk-newtag { font-style: normal; font-family: var(--pixel); font-size: 9px; padding: 3px 5px; background: var(--ok-d); color: #fff; }
+.dk-newtag { font-style: normal; font-family: var(--pixel); font-size: 11px; padding: 3px 5px; background: var(--ok-d); color: #fff; }
 .dk-seg { display: grid; grid-template-columns: 1fr 1.25fr 1fr; margin-top: auto; border: 2px solid var(--line); }
 .rd .dk-seg button { appearance: none; border: 0; border-left: 2px solid var(--line); min-height: 34px; padding: 0 2px; background: #f6eedb; color: #2b2433; font-family: inherit; font-weight: 600; font-size: 12.5px; line-height: 1; cursor: pointer; }
 .rd .dk-seg button:first-child { border-left: 0; } .rd .dk-seg button:hover { background: #fdf0c4; }
 .rd .dk-seg button[aria-pressed="true"][data-bin="now"] { background: var(--ok-d); color: #fff; } .rd .dk-seg button[aria-pressed="true"][data-bin="blocked"] { background: var(--no-d); color: #fff; } .rd .dk-seg button[aria-pressed="true"][data-bin="later"] { background: var(--ui-3); color: #fff; }
-.dk-state { margin-top: auto; font-family: var(--pixel); font-size: 10px; padding: 8px 0 4px; }
+.dk-state { margin-top: auto; font-family: var(--pixel); font-size: 11px; padding: 8px 0 4px; }
 
 .dk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
 .dk-two + .dk-foot { position: sticky; bottom: -14px; z-index: 6; margin: 12px -4px -14px; padding: 10px 4px 14px; background: var(--panel, var(--ui-1)); border-top: 2px solid #ffffff1f; }
