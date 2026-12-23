@@ -3,7 +3,7 @@ import { installUI } from './ui/ui.js'; // first, so every screen's own CSS come
 import Phaser from 'phaser';
 import './world/quicktex.js';
 import { bus } from './bus.js';
-import { world, applySettings, fitView, watchSpeed } from './world/state.js';
+import { world, applySettings, fitView, noCard, watchSpeed } from './world/state.js';
 import { loadPeopleModule, allArt } from './world/assets.js';
 import { initAudio } from './audio/audio.js';
 import { Hud } from './hud/hud.js';
@@ -44,7 +44,7 @@ async function start() {
     scale: { mode: Phaser.Scale.NONE, width: window.innerWidth, height: window.innerHeight, autoRound: true }, // fitView sizes it
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug: false } },
     input: { activePointers: 3 },
-    render: { powerPreference: 'high-performance' },
+    render: { powerPreference: 'high-performance', ...(noCard() ? { maxTextures: 2 } : {}) },
     // Phaser spends the first 120 frames after a start or a return to the tab at 1/60 s a frame, however long they really
     // took. At 10 frames a second that is 12 seconds of walking through treacle. Six frames is enough to skip the hitch.
     fps: { target: 60, smoothStep: true, panicMax: 6 },

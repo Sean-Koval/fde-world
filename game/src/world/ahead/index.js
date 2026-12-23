@@ -9,7 +9,7 @@ import { baked } from '../prebaked.js';
 import { takeNotes } from '../notes.js';
 import { world } from '../state.js';
 
-const KEEP = 8;                                          // places kept ready at a time
+const KEEP = 6;                                          // insides kept ready at a time; the four side areas always are
 const STATE = ['darkness', 'forceSeason', 'seasonPref', 'weatherPref', 'forceWeather', 'forceHeavy', 'noHoliday', 'rain', 'forceNight', 'forceHour', 'px', 'zoom', 'reducedMotion', 'touch', 'look'];
 const places = new Map();                                // name -> { season, state: 'wait' | 'work' | 'done', job, pictures }
 let w = null, off = !makeWorker || typeof OffscreenCanvas === 'undefined', busy = null, n = 0, timer = 0;
@@ -46,7 +46,8 @@ export function ahead(scene, data, want = 1) {
   if (p && p.state === 'done' && p.season !== currentSeason()) { drop(p); p = null; }
   if (p) { p.want = Math.max(p.want, want); places.delete(name); places.set(name, p); return p.promise; }
   p = { name, scene, data, want, state: 'wait', pictures: null }; p.promise = new Promise((r) => { p.ready = r; }); places.set(name, p);
-  for (const q of [...places.values()]) { if (places.size <= KEEP) break; if (q !== p && q.state === 'done') drop(q); }
+  const inside = [...places.values()].filter((q) => q.scene === 'Office' || q.data.room || q.data.floor);
+  for (const q of inside.slice(0, Math.max(0, inside.length - KEEP))) if (q !== p && q.state === 'done') drop(q);
   next(); return p.promise;
 }
 const drop = (p) => { places.delete(p.name); for (const x of p.pictures || []) if (!x.used) x.map.close(); };

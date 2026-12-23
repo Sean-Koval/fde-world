@@ -19,3 +19,16 @@ P.addCanvas = function (key, source, skipCache) {
   c.getImageData = () => NONE; // this one canvas, for as long as the texture is being made
   try { return add.call(this, key, source, skipCache); } finally { delete c.getImageData; }
 };
+
+// One compiled program for each kind of shader. Phaser compiles it again for every quad that uses it (the night and the water
+// of each place you walk into), which stops the picture for a moment each time.
+const S = Phaser.GameObjects.Shader.prototype, W = Phaser.Renderer.WebGL.WebGLRenderer.prototype, set = S.setShader, make = W.createProgram, drop = W.deleteProgram;
+let shared = false;
+S.setShader = function (...a) { shared = true; try { return set.apply(this, a); } finally { shared = false; } };
+W.createProgram = function (v, f) {
+  if (!shared) return make.call(this, v, f);
+  const pool = (this.sharedPrograms ||= new Map()), k = v + '\n//\n' + f;
+  if (!pool.has(k)) pool.set(k, make.call(this, v, f));
+  return pool.get(k);
+};
+W.deleteProgram = function (p) { if (p && this.sharedPrograms) for (const q of this.sharedPrograms.values()) if (q === p) return this; return drop.call(this, p); };
