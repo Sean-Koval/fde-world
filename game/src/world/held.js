@@ -19,7 +19,13 @@ const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' 
 const idOf = (e) => e.code || `key:${(e.key || '').toLowerCase()}`;
 const dirOf = (e) => BY_CODE[e.code] || BY_KEY[(e.key || '').toLowerCase()] || null;
 
+// A sheet (the World Map, the Learning Center, the notes) or the game menu is open: the keys are its own.
+export const keysTaken = () => (typeof document !== 'undefined' && document.body.classList.contains('rd-sheet-open')) || !!world.hud?.gameMenu?.isOpen;
+// Enter or Space on a button or link of a sheet, a dialog or a floating note presses that, not the door behind it.
+export const onControl = (e) => !!e.target?.closest?.('#round button, #round a, #round summary, #round [role="button"], [role="dialog"], [role="alertdialog"]');
+
 const down = new Map(); // id -> direction name
+const taken = new Set(); // keys first pressed while something was open: they never become steps, however long they are held
 let installed = false;
 
 export const held = {
@@ -51,10 +57,13 @@ export function installHeldKeys(target = typeof window !== 'undefined' ? window 
     if (e.metaKey || e.ctrlKey || e.altKey) { if (e.key === 'Meta' || e.key === 'OS') held.releaseAll('meta'); return; }
     const dir = dirOf(e);
     if (!dir || isTyping(e.target)) return;
+    if (!e.repeat) taken.delete(idOf(e));
+    if (keysTaken() && !down.has(idOf(e))) taken.add(idOf(e));
+    if (taken.has(idOf(e))) return;
     down.set(idOf(e), dir);
   }, true);
   target.addEventListener('keyup', (e) => {
-    down.delete(idOf(e));
+    down.delete(idOf(e)); taken.delete(idOf(e));
     // some layouts and IMEs report a different code on the way up; drop that direction too
     const dir = dirOf(e); if (dir) for (const [k, v] of [...down]) if (v === dir) down.delete(k);
     if (e.key === 'Meta' || e.key === 'OS') held.releaseAll('meta');

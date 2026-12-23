@@ -11,6 +11,7 @@
 //   night.follow(cam.worldView)      every frame
 import { world } from './state.js';
 import { pixelQuad } from './pixel-quad.js';
+import { artImage } from './density.js';
 
 export const LIGHT = { lamp: [255, 206, 132], shop: [255, 222, 160], cool: [150, 205, 255], fire: [255, 170, 90] };
 // The ripple both shaders share, so a streak on the water and the light around it are one thing.
@@ -73,7 +74,7 @@ export function paintLight(ctx, B, lights, spills, textures) {
   ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true;
   for (const s of spills) {                                  // s: { x, y, w, h?, row: canvas one pixel high }
     if (s.key) { // a 3D building's own pool of light, worked out window by window from its model (world/bldlights.js)
-      const t = textures.get(s.key).getSourceImage(), x = (s.x - B.x) / 2, y = (s.y - B.y) / 2, w = t.width / 4, h = t.height / 4, low = Math.min(h, 26);
+      const t = artImage(textures.get(s.key)), x = (s.x - B.x) / 2, y = (s.y - B.y) / 2, w = t.width / 4, h = t.height / 4, low = Math.min(h, 26);
       for (const k of [1, 0.8]) { ctx.globalAlpha = k; ctx.drawImage(t, x, y, w, h); }
       // and on across the street, wider and fainter: a shopfront lights more than its own doorstep
       ctx.globalAlpha = 0.75; ctx.drawImage(t, 0, t.height - low * 4, t.width, low * 4, x - 6, y + h - low + 2, w + 12, low * 2.1);

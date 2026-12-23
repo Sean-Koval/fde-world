@@ -21,10 +21,14 @@ const overlapArea = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.
 
 // Is a player standing at (px, py) hidden behind `o`? o.rect = the picture's box, o.front = the y of its
 // front edge (its draw depth). Behind = feet above the front edge, and the picture covers a good part of you.
+// o.covers(x, y), where there is one, says whether the picture is really there: a frame has open ground in its corners.
 export function hiddenBehind(o, px, py, share = 0.3) {
   if (py >= o.front) return false;
   const pb = playerBox(px, py);
-  return overlapArea(pb, o.rect) >= share * pb.w * pb.h;
+  if (overlapArea(pb, o.rect) < share * pb.w * pb.h) return false;
+  if (!o.covers) return true;
+  let n = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 6; j++) if (o.covers(pb.x + 2 + i * 4, pb.y + 2 + j * 4)) n++;
+  return n >= share * 18;
 }
 
 export class Occluders {
@@ -34,8 +38,8 @@ export class Occluders {
     this.ghost = null; this.ghostA = 0;
   }
   // parts: a function returning the display objects that fade together (they can be replaced later).
-  add({ id, kind = 'building', rect, front, parts }) {
-    const o = { id, kind, rect, front, parts: typeof parts === 'function' ? parts : () => parts, a: 1 };
+  add({ id, kind = 'building', rect, front, parts, covers = null }) {
+    const o = { id, kind, rect, front, covers, parts: typeof parts === 'function' ? parts : () => parts, a: 1 };
     this.list.push(o);
     return o;
   }

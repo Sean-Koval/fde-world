@@ -165,10 +165,13 @@ export class Hud {
     const vw = this.root.clientWidth || window.innerWidth;
     x = Math.max(pw / 2 + 6, Math.min(vw - pw / 2 - 6, x));
     // no room above the sign: hang the bubble under the player instead of covering the sign
-    const below = y < ph + 88 && yBelow != null;
+    // the same where the bubble would lie on the small map, the week panel or a button: those stay in reach of a tap
+    const boxes = this.panelBoxes(), clear = (cx, top) => !boxes.some(b => cx - pw / 2 < b.right + 3 && cx + pw / 2 > b.left - 3 && top < b.bottom + 3 && top + ph > b.top - 3);
+    const below = yBelow != null && (y < ph + 88 || !clear(x, y - ph));
     this.prompt.classList.toggle('below', below);
     if (below) y = Math.min((this.root.clientHeight || window.innerHeight) - 8, yBelow);
     else y = Math.max(ph + 88, y);
+    for (const x0 = x, n = below ? 0 : ph; !clear(x, y - n) && x > pw / 2 + 6 && x0 - x < 220;) x = Math.max(pw / 2 + 6, x - 6); // still under one: aside, towards the open middle
     this.prompt.style.left = Math.round(x) + 'px'; this.prompt.style.top = Math.round(y) + 'px';
     this.prompt.classList.remove('hidden');
     this.hintEl.classList.remove('show'); // the bubble says what to do; don't stack the two
@@ -180,13 +183,14 @@ export class Hud {
   panelBoxes() {
     const t = performance.now(); if (this._boxes && t - this._boxT < 300) return this._boxes;
     this._boxT = t;
-    return (this._boxes = [...this.root.querySelectorAll('.hud-panel, .btn, .minimap, .prompt:not(.hidden)')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height));
+    return (this._boxes = [...this.root.querySelectorAll('.hud-panel, .btn, .minimap, .zmini')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height));
   }
   setArrow(x, y, angle) {
     if (x == null) { this.arrow.classList.add('hidden'); return; }
     this.arrow.classList.remove('hidden');
     // never on top of a panel, a button, the small map or the door bubble: it slides in along its own line until clear
-    const boxes = this.panelBoxes(), on = () => boxes.some(b => x > b.left - 27 && x < b.right + 27 && y > b.top - 27 && y < b.bottom + 27);
+    const boxes = this.prompt.classList.contains('hidden') ? this.panelBoxes() : [...this.panelBoxes(), this.prompt.getBoundingClientRect()];
+    const on = () => boxes.some(b => x > b.left - 27 && x < b.right + 27 && y > b.top - 27 && y < b.bottom + 27);
     for (let i = 0; i < 90 && on(); i++) { x -= Math.cos(angle) * 5; y -= Math.sin(angle) * 5; }
     this.arrow.style.left = Math.round(x) + 'px'; this.arrow.style.top = Math.round(y) + 'px';
     this.arrow.style.transform = `rotate(${angle + Math.PI / 2}rad)`;
