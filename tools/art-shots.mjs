@@ -18,7 +18,7 @@ export const SPOTS = {
   green: ['park', 32, 22], boardwalk: ['park', 34, 41], marina: ['park', 51, 43], parkpond: ['park', 14, 24], campus: ['park', 14, 12],
   spire: ['spire', 20.5, 18], yard: ['yard', 14, 14], docks: ['docks', 20.5, 14], berth: ['docks', 27, 19], works: ['works', 21, 14], stream: ['works', 7, 21],
 };
-const SIZE = { city: [72, 55], park: [64, 50], spire: [40, 28], yard: [40, 28], docks: [40, 28], works: [40, 28] };
+const SIZE = { city: [72, 58], park: [64, 50], spire: [40, 28], yard: [40, 28], docks: [40, 28], works: [40, 28] };
 const grid = (process.argv.find(a => a.startsWith('--grid=')) || '').split('=')[1];
 if (grid) {
   for (const k of Object.keys(SPOTS)) delete SPOTS[k];
@@ -62,6 +62,7 @@ for (const [name, [place, x, y]] of Object.entries(SPOTS)) {
     document.querySelectorAll('.rd-guide-pill, .toast, #hud .hint').forEach(e => { e.style.visibility = 'hidden'; });
     if (hide) { s.player.setVisible(false); const st = document.createElement('style'); st.textContent = '#hud{visibility:hidden!important}'; document.head.append(st); }
     await new Promise(r => setTimeout(r, 900));
+    for (let i = 0; i < 4; i++) await new Promise(r => requestAnimationFrame(r)); // drawn since the move, however slow the machine
     if (!perf) return 0;
     return new Promise((res) => { const t = []; let last = performance.now(); const f = () => { const n = performance.now(); t.push(n - last); last = n; if (t.length < 60) requestAnimationFrame(f); else { t.sort((a, b) => a - b); res(t[30]); } }; requestAnimationFrame(f); });
   }, x, y, has('perf'), !!grid);

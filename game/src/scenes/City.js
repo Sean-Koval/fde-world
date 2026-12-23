@@ -1,6 +1,7 @@
 // The city: tilemap ground, buildings, props, the player, life, day/night, doors into client companies.
 // One scene walks two places: the city (citymap.js) and Harbor Park (parkmap.js). Which one it builds is
 // this.place; the tram ride and the walk through the Docks restart the scene in the other one (places.js).
+import { viewOf } from '../world/pixel-quad.js';
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { listCompanies, onProgress } from '../core/progress.js';
@@ -1239,7 +1240,7 @@ export class CityScene extends Phaser.Scene {
   }
   updateAmbience(time, delta) {
     const cam = this.cameras.main, v = cam.worldView;
-    this.night.follow(v); this.sea?.update(v, { rain: this.rainOn ? (this.weather?.heavy ? 1 : 0.5) : 0 });
+    const seen = viewOf(cam); this.night.follow(seen); this.sea?.update(seen, { rain: this.rainOn ? (this.weather?.heavy ? 1 : 0.5) : 0 });
     this.darkT -= delta; if (this.darkT <= 0) { this.darkT = 5000; this.updateDarkness(); }
     const rm = world.reducedMotion;
     // rain
