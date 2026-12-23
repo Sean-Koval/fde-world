@@ -70,7 +70,7 @@ function beatCard(C, e, fresh) {
     <div class="tag"><span class="gl-mark" aria-hidden="true">${sym}</span>Week ${e.week} · ${lab}</div>
     <div class="from">${C.portraitImg(e.beat.from, FACE[e.beat.tone])}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
     ${e.name ? `<div class="gl-case"><b>${esc(e.name)}</b>${e.item ? `<p>${esc(e.item)}</p>` : ''}</div>` : ''}
-    <p class="gl-say">${esc(e.text)}</p>${because(C, e)}
+    <p class="gl-say">${esc(e.text)}</p>${because(C, e)}${e.say ? `<p class="gl-say gl-now">“${esc(e.say)}”</p>` : ''}${e.guard ? `<p class="gl-guard ${e.guard.ok ? 'ok' : 'no'}">${e.guard.ok ? `After this step, your board still has a person: “${esc(e.guard.t)}”.` : e.guard.t ? `On your board nobody looks between this step and “${esc(e.guard.t)}”.` : 'On your board nobody looks at these before they go on.'}</p>` : ''}
     ${e.choices.length ? `<h2>${picked ? 'What you did' : 'What do you do?'}</h2><div class="opts2 gl-opts">${order.map(k => !picked || k === e.pick ? `<button data-c="${k}"${picked ? ' disabled class="chosen"' : ''}>${esc(e.choices[k].text)}</button>` : '').join('')}</div>` : ''}
     <div aria-live="polite">${picked ? `<p class="gl-result">${esc(e.choices[e.pick].result)}</p>` : ''}</div></article>`;
 }
@@ -80,11 +80,12 @@ function endCard(C, run) {
   const lab = id => run.labels ? run.labels[id] : G.levers.find(l => l.id === id).label;
   const held = seen.filter(id => run.start[id]), gone = seen.filter(id => !run.start[id]);
   const lost = held.filter(id => !run.held[id]), kept = held.filter(id => run.held[id]);
+  const off = (run.calls || []).filter(c => !c.good);
   const list = (title, ids, note) => ids.length ? `<h2>${title}</h2><ul class="gl-list">${ids.map(id => `<li>${esc(lab(id))}${note ? ` <small>${note(id)}</small>` : ''}</li>`).join('')}</ul>` : '';
   return `<article class="frame gl-end ${E.tone} in" id="glBeat" tabindex="-1"><div class="tag">After eight weeks</div>
     ${E.headline ? `<div class="gl-paper"><small>${esc(G.measure.paper || 'The local paper')}</small><b>${esc(E.headline)}</b></div>` : ''}
     <h1>${esc(E.title)}</h1><p>${esc(E.text)}</p>
-    ${list('Your design held', kept)}${list(run.labels ? 'Needed another pass' : 'Missing from your design', gone, id => run.held[id] ? 'fixed after launch' : run.handled?.[id] || 'never fixed')}${list('Given away after launch', lost)}</article>`;
+    ${list('Your design held', kept)}${list(run.labels ? 'Needed another pass' : 'Missing from your design', gone, id => run.held[id] ? 'fixed after launch' : run.handled?.[id] || 'never fixed')}${list('Given away after launch', lost)}${off.length ? `<h2>Calls worth another look</h2><ul class="gl-list">${off.slice(0, 4).map(c => `<li><b>${esc(c.name)}.</b> ${esc(c.why)}</li>`).join('')}</ul>` : ''}</article>`;
 }
 const pastLine = (C, e) => `<li class="${e.beat.tone}"><span class="gl-mark" aria-hidden="true">${MARK[e.beat.tone][0]}</span><span><b>Week ${e.week}, ${esc(firstName(who(C, e.beat.from).name))}.</b> ${esc(e.text)}${e.pick !== null ? ` <i>You: ${esc(e.choices[e.pick].text)}</i>` : ''}</span></li>`;
 

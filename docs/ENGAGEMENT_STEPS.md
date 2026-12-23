@@ -104,6 +104,21 @@ It can lean on these, all pure functions with no DOM:
 - `results(sc, R, w.evals)` and `supports(e, res)`: what their eval set showed and whether their ship call followed from it.
 - `mountBoard(el, { board, readOnly: true })`, then `.play(result)` or `.point(id)`, draws their board and walks a case over it.
 
+## Choosing in the go-live weeks
+
+Every incident offers the same four kinds of move (stop everything, a person looks at each, carry on and fix it later, set one group
+aside), and every offer to grow has three (all, part, wait). Which one fits comes from two places:
+
+- `core/golive-facts.js`: for each of the 224 incidents and 50 offers, what is true about it. `say` is what the person tells you before
+  you choose and carries the facts. `why` is the fact that decided it, said afterwards.
+- the player's own board: with a person between the failing step and anything that leaves, a full stop becomes an overreaction and a
+  second reader adds nothing (`guard` and `situation` in `core/golive.js`).
+
+Nothing about the button gives it away. Opening words are dealt out per incident and shared by all the moves, and the page never marks
+the fitting one before the choice. The numbers follow: the fitting move is never behind another one. `tests/round/golive-choices.test.mjs`
+plays all of it on five kinds of board and fails when one habit (a word, the length, a position, one kind of move) wins more than about
+a third of the decisions, or when a new incident has no facts of its own.
+
 ## A board with no model
 
 A person or plain rules can be the right answer. `shownOn(R, sc).plain` is true for such a board. The design card then leaves out
