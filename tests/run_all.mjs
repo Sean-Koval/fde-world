@@ -8,6 +8,7 @@ const steps = [
   ['compile company floors', 'python3 tools/compile_floors.py --check'],
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
   ['company content: contacts sound like different people, and plain questions reach the facts', 'node tests/round/content.test.mjs'],
+  ['introductions and repeats: free, no finding, and the same answer', 'node tests/round/intro.test.mjs'],
   ['people answer the question that was asked', 'node tests/round/asked.test.mjs'],
   ['news in a talk comes after so many questions, free or not', 'node tests/round/news.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
