@@ -243,7 +243,7 @@ function pointsBack(sc, R, t, who, k) {
 // the keyword reading only stands in when that isn't sure. Small answers (YAML `knows`: how long training takes, why a
 // policy was launched) hold no fact: free like an aside, no finding. A fact needs a surer reading than a small answer, a
 // starter ("Tell me about your work") never earns one, and neither does a list or a pitch.
-const SURE_OF = { small: 0.45, fact: 0.5, over: 0.6, under: 0.25, theirs: 0.5, starter: 0.8, delivery: 0.9, line: 0.75, near: 0.8, known: 0.6, none: 0.85 };
+const SURE_OF = { small: 0.45, fact: 0.5, over: 0.6, under: 0.25, theirs: 0.5, starter: 0.8, delivery: 0.9, line: 0.75, near: 0.8, known: 0.6, none: 0.85, odd: 0.05 };
 const knowOf = (c, id) => (c.knows || []).find(k => k.id === id);
 // Naming a thing ("I was looking at yesterday's log.") asks nothing, so no finding is worked out from it.
 const ASKS = /\?|\b(who|whos|what|whats|when|where|wheres|which|why|how|hows|is|are|do|does|did|can|could|would|will|should|have|any|tell|show|walk|talk|explain|describe|help|curious|wonder(ing)?|know|understand|hear)\b/i;
@@ -252,7 +252,7 @@ function askedRef(sc, R, q, who, r) {
   // "Tell me about returns in general" is an opener: the general line stands and asks for a real question.
   if ((r.kind === 'partial' || r.kind === 'herring') && OPENER.test(lc(t))) return null;
   if (r.kind === 'broad' && r.aside) return null; // "What worries you?" already gets their own answer
-  const own = ownQuestion(sc, q, who) || ownQuestion(sc, t, who); if (own && r.id === own) return null;
+  const own = ownQuestion(sc, q, who) || ownQuestion(sc, t, who); if (own && (r.id === own || (r.kind === 'follow' && r.id + '+' === own))) return null;
   const { known, list } = rankAsked(sc, t, who), top = own && list.some(x => x.id === own) ? { id: own, who, p: 1 } : list[0], base = id => id.replace(/\+$/, ''); 
   // A keyword caught in a line about nothing ("how many giraffes per invoice") finds nothing.
   if (top && top.id === 'NONE' && r.kind === 'fact' && top.p >= SURE_OF.none && !list.some(x => base(x.id) === r.id && x.p >= 0.05)) return { kind: 'vague', hits: [], specific: true };
@@ -260,14 +260,14 @@ function askedRef(sc, R, q, who, r) {
   const near = top.p >= SURE_OF.near ? 1 : 0.5, f = factOf(sc, base(top.id)), got = r.kind === 'fact' || r.kind === 'follow';
   const starter = ['broad', 'pitch'].includes(r.kind); if (r.kind === 'list') return null;
   if (starter && (f || !/^[AK]_/.test(top.id) || top.p < SURE_OF.starter || (r.kind === 'pitch' && !/\?/.test(t)))) return null;
-  if (r.kind === 'delivery' && top.p < SURE_OF.delivery) return null;
+  if (r.kind === 'delivery' && (top.p < SURE_OF.delivery || (!own && list.some(x => x.id === r.id && x.p >= 0.02)))) return null;
   if (got) { // a keyword already led to one of their facts
     if (base(top.id) === r.id) return null;
-    const had = list.find(x => base(x.id) === r.id); if (top.p < SURE_OF.over || (had && had.p >= SURE_OF.under)) return null;
+    const had = list.find(x => base(x.id) === r.id); if (top.p < SURE_OF.over || (!own && had && had.p >= SURE_OF.under)) return null;
   }
   if (top.who !== who) return top.p >= (got ? SURE_OF.starter : SURE_OF.theirs) ? { kind: 'redirect', redirect: top.who, hits: [], near } : null;
   if (f) {
-    if (top.p < SURE_OF.fact || !ASKS.test(t)) return null;
+    if (top.p < SURE_OF.fact || !ASKS.test(t.replace(/["“][^"”]*(["”]|$)/g, ''))) return null;
     if (top.id.endsWith('+') && R.found.includes(f.id) && hasNewFollow(f, R)) return { ...followRef(f), near };
     const m = meaningRef(sc, R, f, who); if (m && m.kind === 'partial' && R.log.some(l => l.to === who && l.kind === 'partial' && l.id === m.id)) return null; // said that already
     return m && { ...m, near };
@@ -282,6 +282,12 @@ function askedRef(sc, R, q, who, r) {
 export function scriptedRef(sc, R, q, who) {
   const r = factRef(sc, R, q, who);
   if (!sc.asked || ['nonsense', 'elab'].includes(r.kind) || bareFollow(lc(firstQ(q)))) return r;
+  // A keyword alone finds nothing when the question, read whole, is hardly about that finding ("an outside AI provider"
+  // is not "outside office hours"): then they answer what it is about, or say they don't know.
+  if (r.kind === 'fact' && !ownQuestion(sc, q, who)) {
+    const { list } = rankAsked(sc, firstQ(q), who), p = list.filter(x => x.id.replace(/\+$/, '') === r.id).reduce((n, x) => n + x.p, 0);
+    if (list.length && p < SURE_OF.odd) { const v = { kind: 'vague', hits: [], specific: true }; return askedRef(sc, R, q, who, v) || v; }
+  }
   return askedRef(sc, R, q, who, r) || r;
 }
 function factRef(sc, R, q, who) {
