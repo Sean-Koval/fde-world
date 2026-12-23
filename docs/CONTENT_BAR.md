@@ -32,6 +32,8 @@ like, distrust or understand the person a bit more, and may point towards someth
 
 ## 2. Discovery
 
+- Everybody has about 25 small true answers (`knows`): a typical day, one case told as it happened, what they'd hate to
+  lose, what success looks like. An open question from a player who has only read the brief should get something real.
 - Each fact has 5 or 6 `sample_questions` in the words a real person would use, including one blunt and one clumsy one.
   They are how the scripted referee learns to recognise the question. Triggers are short noun phrases, distinct from every
   other trigger the same person has. Run the compiler with `-v` and fix every FAIL you caused.
