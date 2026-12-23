@@ -119,7 +119,7 @@
 .ui-badge.gold { background: var(--gold); color: var(--gold-ink); } .ui-badge.ok { background: var(--ok-d); color: #fff; } .ui-badge.no { background: var(--no-d); color: #fff; } .ui-badge.info { background: var(--info-d); color: #fff; }
 .ui-key { display: inline-block; min-width: 22px; padding: 1px 6px 3px; text-align: center; background: var(--ui-ink); color: var(--doc-ink); box-shadow: inset 0 -3px 0 #b9b2a2; font: 400 var(--t-xs)/1.35 var(--pixel-face); }
 .ui-meter { display: block; height: 12px; background: var(--ui-well); box-shadow: 0 0 0 2px var(--ui-line), inset 0 2px 0 #0007; position: relative; overflow: hidden; }
-.ui-meter i { position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); background: var(--c, var(--gold)); box-shadow: inset 0 3px 0 #ffffff55, inset 0 -2px 0 #0003; transition: width .5s steps(12); }
+.ui-meter i { position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); background: var(--c, var(--gold)); box-shadow: inset 0 3px 0 #ffffff55, inset 0 -2px 0 #0003; transition: width .20s steps(12); }
 .ui-empty { display: grid; justify-items: center; gap: 8px; padding: 32px 16px; text-align: center; color: var(--ui-dim); }
 .ui-empty b { font: 400 var(--t-md)/1.2 var(--pixel-face); color: var(--ui-ink); }
 .ui-empty p { margin: 0; max-width: 38ch; }

@@ -98,6 +98,7 @@ const steps = [
   ['playtest, the scoring: boards with no model, eval hours and names, what a pile may say went wrong, deadlines', 'node tests/round/playtest.test.mjs'],
   ['good boards in plain words hold, and boards nobody looks at do not', 'node tests/round/plainboards.test.mjs'],
   ['build', 'npx vite build game --logLevel warn'],
+  ['speed: the published page opens and answers as fast as it did, no slower', 'node tests/perf/speed.mjs'],
   ['old saves load: every step of a round kept by an earlier version', 'node tests/saves/load.mjs --no-build'],
   ['engagement steps by hand: brief to debrief, board by keyboard and touch', 'node tests/round/engagement.mjs --no-build'],
   ['town guide conversations and dismissal', 'node tests/world/town-talk.mjs --no-build'],

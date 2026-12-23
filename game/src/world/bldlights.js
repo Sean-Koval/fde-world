@@ -3,7 +3,9 @@
 //   lightsOf(name, left, top, vertical) -> every source in world units with its colour, strength and hours, for anyone who draws
 //     light, water reflections or a street seen from inside
 //   warmSpill(scene, metas) -> paints one that isn't painted yet; the city does it while you stand still
-//   spillTexture(scene, name) -> the building's whole pool of light as one picture, painted once; bld3d.js lays it down
+//   spillAt(name, m) -> which picture that will be and where it lies; bld3d.js hands it to the night, which has it painted in
+//     spare frames (world/light.js), so a street never waits for its own lamplight
+//   spillTexture(scene, name) -> the building's whole pool of light as one picture, painted once
 import { SPILL } from './bld-lights-data.js';
 import { makeCanvas } from './util.js';
 import { addArt } from './density.js';
@@ -33,6 +35,7 @@ export function warmSpill(scene, metas) {
 
 const rgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const PAD = 24, REACH = 42; // world units round the building the light can reach
+export const spillAt = (name, m) => (SPILL[name] ? { key: 'spill_' + name, name, x: -PAD, y: m.footprint.y } : null);
 export function spillTexture(scene, name, m) {
   const key = 'spill_' + name, s = SPILL[name]; if (!s) return null;
   const y0 = m.footprint.y, w = m.w + 2 * PAD, h = m.h - y0 + REACH + 6;

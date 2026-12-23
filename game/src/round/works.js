@@ -211,10 +211,10 @@ function bindResult(C, pane) {
     $$('.wk-slot.hit', pane).forEach(s => s.classList.remove('hit'));
     if (row) { row.classList.add('on'); try { row.scrollIntoView({ block: 'nearest' }); } catch (err) { /* ignore */ } }
     flyPackets(pane, e);
-    later(st, 900, () => { if (!pane.isConnected) return; sfx(e.held ? 'pop' : 'fail'); if (!e.held) { const sl = $(`[data-part-id="${e.breaks[0].at}"]`, pane); if (sl) sl.classList.add('hit'); } });
-    later(st, 1450, () => { st.step = i + 1; runStep(i + 1); });
+    later(st, 400, () => { if (!pane.isConnected) return; sfx(e.held ? 'pop' : 'fail'); if (!e.held) { const sl = $(`[data-part-id="${e.breaks[0].at}"]`, pane); if (sl) sl.classList.add('hit'); } });
+    later(st, 620, () => { st.step = i + 1; runStep(i + 1); });
   };
-  later(st, 150, () => runStep(st.step));
+  later(st, 40, () => runStep(st.step));
 }
 function finishRun(C, st) {
   const o = st.out;

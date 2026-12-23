@@ -20,7 +20,7 @@ export function hash2(x, y) {
   return (h ^ (h >>> 16)) >>> 0;
 }
 export function makeCanvas(w, h) {
-  const c = document.createElement('canvas');
+  const c = typeof document === 'undefined' ? new OffscreenCanvas(w, h) : document.createElement('canvas'); // no page in a worker
   c.width = w; c.height = h;
   const ctx = c.getContext('2d');
   ctx.imageSmoothingEnabled = false;

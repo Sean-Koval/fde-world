@@ -15,6 +15,7 @@ import { treeFrameName } from '../world/trees.js';
 import { framePixels } from '../world/density.js';
 import { world } from '../world/state.js';
 import { MARGIN } from '../art/hd/bake.js';
+import { notes } from '../world/notes.js';
 import { hash2, hashStr, makeCanvas, mulberry32 } from '../world/util.js';
 import { roundSpec } from './round.js';
 import { bakeGround, S } from '../world/ground/bake.js';
@@ -145,6 +146,7 @@ function shrink(cv, k) { let s = cv, w = cv.width, h = cv.height, r = k; while (
 // Harden the edge: a tiny picture with soft sides reads as a smudge.
 function crisp(cv) { const c = cv.getContext('2d'), d = c.getImageData(0, 0, cv.width, cv.height), a = d.data; for (let i = 0; i < a.length; i += 4) { a[i + 3] = a[i + 3] > 110 ? 255 : 0; for (let j = 0; j < 3; j++) a[i + j] = Math.max(0, Math.min(255, (a[i + j] - 128) * 1.14 + 130)); } c.putImageData(d, 0, 0); return cv; }
 
+const VIEWS = notes('views'); // what was seen from each company, by picture
 export const VIEW = { w: 420, h: 62, ground: 48 };         // art pixels; the far kerb is at `ground`
 const NEAR = 0.18, FAR = 0.115;                              // art pixels of the view per art pixel of the street, across the road and a row behind
 export class Outside {
@@ -152,7 +154,9 @@ export class Outside {
   refresh() { this.sky = skyNow(); if (this.key === this.sky.key) return false; this.key = this.sky.key; this.paint(); this.folk(); this.tick(0); return true; }
   // the still part: sky, far rows, the buildings across the road, trees, the road
   paint() {
-    const { w: W, h: H, ground: G } = VIEW, s = this.sky, r = mulberry32(this.seed), [cv, c] = makeCanvas(W, H), grey = s.weather !== 'clear';
+    const { w: W, h: H, ground: G } = VIEW, s = this.sky, pic = `view_${this.id}_${s.key}`;
+    if (VIEWS[pic] && this.T.exists(pic)) { this.still = this.T.get(pic).getSourceImage(); Object.assign(this, VIEWS[pic]); return; }
+    const r = mulberry32(this.seed), [cv, c] = makeCanvas(W, H), grey = s.weather !== 'clear';
     const dayT = grey ? [168, 180, 196] : [96, 160, 224], dayL = grey ? [206, 212, 220] : [196, 226, 244], duskT = grey ? [104, 92, 122] : [92, 84, 150], duskL = grey ? [190, 150, 142] : [250, 172, 116], nT = [14, 18, 46], nL = grey ? [48, 52, 84] : [44, 54, 104];
     const at = (d, k, n) => s.night < 0.45 ? blend(d, k, s.night / 0.45) : blend(k, n, (s.night - 0.45) / 0.55), top = at(dayT, duskT, nT), low = at(dayL, duskL, nL);
     for (let y = 0; y < G; y++) { c.fillStyle = rgb(blend(top, low, Math.round(y / G * 8) / 8)); c.fillRect(0, y, W, 1); }
@@ -165,7 +169,7 @@ export class Outside {
     for (let x = -4; x < W;) { const bw = 5 + (r() * 9 | 0), bh = 7 + (r() * r() * 17 | 0); c.fillStyle = rgb(blend(haze, s.night > 0.6 ? [22, 26, 56] : [104, 116, 146], s.weather === 'fog' ? 0.12 : 0.42)); c.fillRect(x, G - 3 - bh, bw, bh + 3); if (s.night > 0.35) for (let k = 0; k < bw * bh / 16; k++) if (r() < 0.55) { c.fillStyle = r() < 0.7 ? 'rgba(255,214,130,0.75)' : 'rgba(190,214,255,0.6)'; c.fillRect(x + 1 + (r() * (bw - 2) | 0), G - 2 - bh + (r() * (bh - 3) | 0), 1, 1); } x += bw + (r() < 0.25 ? 2 : 0); }
     this.water = false; this.lampsAt = [];
     if (st) this.street(c, st, haze, r); else this.verge(c, r, true);
-    this.still = cv;
+    this.still = cv; VIEWS[pic] = { water: this.water, lampsAt: this.lampsAt }; if (this.id) this.T.addCanvas(pic, cv);
   }
   street(c, st, haze, r) {
     const { w: W, ground: G, h: H } = VIEW, s = this.sky, T2 = this.T, cx = W / 2, by = st.lot.bottom, rows = {};

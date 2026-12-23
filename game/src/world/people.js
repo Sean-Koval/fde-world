@@ -15,7 +15,7 @@
 // Docs: docs/CHARACTERS.md.
 import { ANIMS, ANIM_NAMES, DIR8, FRAME_W as FW, FRAME_H as FH } from '../art/people.js';
 import { drawFrame } from '../art/people/sheet.js';
-import { addArt } from './density.js';
+import { addArt, refreshArt } from './density.js';
 
 const LOG_W = 16, LOG_H = 32, SCALE = 2;
 const OFF_X = -(FW / SCALE - LOG_W) / 2, OFF_Y = LOG_H - FH / SCALE + 1;
@@ -59,6 +59,16 @@ function finish(s) {
   s.tex = tex; s.img = null;
   return tex;
 }
+// A strip that is wanted this instant: its first picture stands in for the others until a spare moment draws them, so a
+// street full of people is up at once and everyone starts to breathe a moment later.
+function first(s) {
+  if (s.tex) return s.tex;
+  drawNext(s); const n = s.next, img = s.img;
+  for (let i = n; i < s.n; i++) s.ctx.drawImage(s.canvas, 0, 0, FW, FH, i * FW, 0, FW, FH);
+  s.next = s.n; finish(s); s.next = n;
+  if (n < s.n) { s.img = img; s.rough = true; queue.unshift(s); if (!ticking) { ticking = true; tick(); } }
+  return s.tex;
+}
 
 // Phaser asks the animation manager for `${key}_walk_left` when a sprite plays it. If that is a movement of
 // someone we know and it is not there yet, make it on the spot.
@@ -96,8 +106,10 @@ function tick() {
     const t0 = performance.now(), room = Math.max(2, Math.min(7, dl && dl.timeRemaining ? dl.timeRemaining() - 1 : 3));
     while (queue.length && performance.now() - t0 < room) {
       const s = queue[0];
-      if (s.tex || !who.has(s.p.key)) { queue.shift(); continue; }
-      if (s.next < s.n) drawNext(s); else { queue.shift(); try { finish(s); } catch (e) { /* the game has gone */ } }
+      if ((s.tex && !s.rough) || !who.has(s.p.key)) { queue.shift(); continue; }
+      if (s.next < s.n) { if (s.rough) s.ctx.clearRect(s.next * FW, 0, FW, FH); drawNext(s); continue; }
+      queue.shift();
+      try { if (s.rough) { s.rough = false; s.img = null; refreshArt(s.tex); } else finish(s); } catch (e) { /* the game has gone */ }
     }
     if (queue.length) tick(); else ticking = false;
   });
@@ -112,7 +124,7 @@ export function ensurePerson(scene, key, spec, opts = null) {
   if (!p) {
     p = { key, spec, tm: scene.textures };
     who.set(key, p);
-    finish(strip(p, 'idle', 'down'));
+    first(strip(p, 'idle', 'down'));
   }
   const o = opts && typeof opts === 'object' ? opts : {};
   warm(p, o.warm || ['walk', 'idle'], o.dirs || CARD);

@@ -12,6 +12,7 @@ import { paintMap, onIcons, stopSize } from './mapart.js';
 import { layoutLabels } from './maplabels.js';
 import { STATE_TEXT } from './minimap-colors.js';
 import { iconsVersion } from './mapicons.js';
+import { paintLater, paintsAway } from './painter.js';
 import { planRoute } from './maproute.js';
 
 const T = 16, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -19,6 +20,14 @@ const FULL = [4, 1, 202, 160]; // what the whole-world view has to show, in tile
 const NAMES = { city: ['The City'], spire: ['The Spire'], works: ['Blueprint', 'Works'], yard: ['Integration', 'Yard'], docks: ['Decomposition', 'Docks'], park: ['Harbor Park'] };
 const COMPASS = [57, 151, 4.6];
 const painted = new Map(); // the last few paintings, so opening the map again costs nothing
+const keep = (key, c) => { if (painted.size > 7) painted.delete(painted.keys().next().value); painted.set(key, c); return c; };
+// The whole world, small: painted in the background once the street is up, it lies under a map that is still being painted.
+let backdrop = null;
+export async function paintAhead(list) {
+  if (!paintsAway()) return;
+  const S = 5, season = currentSeason(), x0 = FULL[0] - 24, y0 = FULL[1] - 16, c = await paintLater(list, { x0, y0, w: (FULL[2] + 48) * S, h: (FULL[3] + 32) * S, S, season, u: 1, compass: COMPASS });
+  if (c) backdrop = [c, x0, y0, S];
+}
 const pixelFont = () => { try { return getComputedStyle(document.body).getPropertyValue('--pixel').trim() || 'monospace'; } catch (e) { return 'monospace'; } };
 let meas = null;
 function textW(t, size, bold = true) { meas = meas || document.createElement('canvas').getContext('2d'); meas.font = `${bold ? 'bold ' : ''}${size}px ${pixelFont()}`; return meas.measureText(t).width; }
@@ -105,11 +114,16 @@ export class MapView {
     const put = (el, c, bx, by, bs) => { const cs = s / bs; if (el.width !== c.width || el.height !== c.height) { el.width = c.width; el.height = c.height; } el.getContext('2d').drawImage(c, 0, 0); Object.assign(el.style, { left: this.sx(bx) + 'px', top: this.sy(by) + 'px', width: c.width * cs + 'px', height: c.height * cs + 'px' }); };
     const paint = (px, py, w, h, S1) => {
       const key = [this.season, iconsVersion.n, px.toFixed(2), py.toFixed(2), w, h, S1.toFixed(3), this.sites.map(b => (b.state || '-')[0] + (b.stars || '')).join('')].join('|');
-      if (!painted.has(key)) { const t = performance.now(); if (painted.size > 7) painted.delete(painted.keys().next().value); painted.set(key, paintMap({ x0: px, y0: py, w, h, S: S1, season: this.season, P: this.P, sites: this.sites, u: Math.max(1, Math.round(q * Math.min(1.4, S1 / q / 9 + 0.55))), compass: COMPASS })); world.mapPaintMs = Math.round(performance.now() - t); }
-      return painted.get(key);
+      if (painted.has(key)) return painted.get(key);
+      const o = { x0: px, y0: py, w, h, S: S1, season: this.season, u: Math.max(1, Math.round(q * Math.min(1.4, S1 / q / 9 + 0.55))), compass: COMPASS }, t = performance.now(), done = () => { world.mapPaintMs = Math.round(performance.now() - t); };
+      const here = () => { const c = keep(key, paintMap({ ...o, P: this.P, sites: this.sites })); done(); return c; };
+      const away = this.coming === key ? this.away : paintLater(this.list, o); if (!away) return here();
+      if (this.coming !== key) { this.coming = key; this.away = away; away.then(c => { done(); if (this.coming === key) this.coming = null; if (c) keep(key, c); else if (this.alive) here(); if (this.alive) this.settle(); }); }
+      return null;                                          // on its way: settle() runs again when it comes
     };
-    const c = paint(x0, y0, W, H, S); put(this.near, c, x0, y0, S);
-    if (!wide) { this.whole = [c, x0, y0, S]; this.base.style.display = 'none'; } else if (this.whole) { this.base.style.display = ''; put(this.base, ...this.whole); }
+    const c = paint(x0, y0, W, H, S);
+    if (c) { this.last = [c, x0, y0, S]; put(this.near, c, x0, y0, S); } else { if (this.last) put(this.near, ...this.last); if (!this.whole) this.whole = backdrop; }
+    if (!wide && c) { this.whole = [c, x0, y0, S]; this.base.style.display = 'none'; } else if (this.whole) { this.base.style.display = ''; put(this.base, ...this.whole); }
     this.q = q; this.draw();
   }
   // ---------------------------------------------------------------- names, buttons, the pin, the route

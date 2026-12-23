@@ -8,7 +8,10 @@ import { pinned } from '../core/medals.js';
 import { wornSpec } from '../art/cosmetics.js';
 import { ensurePerson as ensureFigure, ensurePlayerPerson, fitFeet, PERSON_DIRS as DIRS } from './people.js';
 import { initSeasons } from './seasons.js';
-import { queueBuildings, registerBuildings } from './bld3d.js';
+import { buildingPics, SHEETS, registerBuildings } from './bld3d.js';
+import { picTexture } from './pics.js';
+import { sheets } from './mapicons.js';
+import { world } from './state.js';
 import { tramProps } from './tram.js';
 import { setDensity, artCanvas, addArt } from './density.js';
 
@@ -56,10 +59,18 @@ export async function loadPeopleModule() {
 
 // Atlases that change with the season load under src_* and become canvas textures (art_*) in buildTextures.
 const SEASONAL = ['tiles', 'props', 'buildings'];
-export function queueArt(scene) {
-  for (const k of KINDS) if (art[k]) scene.load.image((SEASONAL.includes(k) ? 'src_' : 'art_') + k, art[k].url);
-  queueBuildings(scene);
+// Everything the first street is drawn from, all at once. place: 'city' or 'park'.
+export function loadArt(scene, place) {
+  const T = scene.textures;
+  return Promise.all([...KINDS.filter((k) => art[k]).map((k) => picTexture(T, (SEASONAL.includes(k) ? 'src_' : 'art_') + k, art[k].url)), ...buildingPics(place).map(([k, url]) => picTexture(T, k, url))]);
 }
+// The rest of the buildings: Harbor Park's, the side areas', the homes and shops. Fetched behind the first street; anything
+// that shows them waits for this.
+let rest = null;
+export const allArt = (T) => (rest ||= Promise.all(SHEETS.map(([k, url]) => picTexture(T, k, url))).then(() => { registerBuildings({ textures: T }); }));
+sheets.fetch = () => allArt(world.game.textures);
+// Every picture file: [[key, url]], for the worker that paints places ahead (world/ahead).
+export const artFiles = () => [...KINDS.filter((k) => art[k]).map((k) => [(SEASONAL.includes(k) ? 'src_' : 'art_') + k, art[k].url]), ...SHEETS];
 function canvasFromImage(T, k) {
   if (!T.exists('src_' + k) || T.exists('art_' + k)) return;
   const img = T.get('src_' + k).getSourceImage();

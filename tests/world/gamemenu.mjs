@@ -36,7 +36,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   const unseed = await seedFirstLoad(page, () => { try { localStorage.clear(); } catch (e) {} });
   const load = async () => {
     await page.goto(site.url, { waitUntil: 'load' }); await unseed();
-    await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city' && window.__world.hud?.miniLabels?.length, { timeout: 20000 });
+    await page.waitForFunction(() => window.__round && window.__world?.city?.player && window.__world.mode === 'city' && window.__world.hud?.miniLabels?.length, { timeout: 20000 });
     await sleep(600);
   };
   await load();

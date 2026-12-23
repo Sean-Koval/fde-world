@@ -11,7 +11,7 @@ import { BLD } from './bld3d-meta.js';
 import { A } from './assets.js';
 import { setDensity, artImage, DENSITY } from './density.js';
 import { makeCanvas } from './util.js';
-import { spillTexture } from './bldlights.js';
+import { spillAt } from './bldlights.js';
 import { currentSeason } from './seasons.js';
 import { LIT } from './lit.js';
 export { SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from './solid.js';
@@ -21,9 +21,10 @@ export const ART = DENSITY;           // art pixels per world unit: the atlases'
 const BX = 0.25, CY = 0.5;            // the art's projection: depth runs right and up (tools/art/vol/core.py)
 const texKey = (atlas) => 'bld_' + atlas;
 
-export function queueBuildings(scene) {
-  for (const [p, url] of Object.entries(PNG)) scene.load.image(p.match(/(bld_\w+)\.png$/)[1], url);
-}
+export const SHEETS = Object.entries(PNG).map(([p, url]) => [p.match(/(bld_\w+)\.png$/)[1], url]);
+// The sheets of buildings a place needs to start with: [[key, url]]. The rest come after (assets.js, allArt).
+const HOME = { city: /_(city|tram)$/, park: /_/ };
+export const buildingPics = (place) => SHEETS.filter(([k]) => HOME[place].test(k));
 // Register every building's frames, and list it with the other art so frame('buildings', name) finds its numbers.
 export function registerBuildings(scene) {
   A.frames.buildings = A.frames.buildings || {}; let n = 0;
@@ -74,8 +75,8 @@ export function standBuilding(scene, name, left, top, { nightDepth = 9000 } = {}
   }
   for (const [k, f] of Object.entries(m.frames)) if (k.startsWith('snow:') && k !== 'snow:main') snow.push(put(`${name}|${k}`, f[4] / ART, f[5] / ART, top + m.layers[k.slice(5)] + 0.1).setVisible(false));
   // the light it throws on the ground, under its own lit windows
-  const pool = spillTexture(scene, name, m);
-  const spill = pool ? { key: pool.key, x: left + pool.x, y: top + pool.y } : null; // painted into the night's lamplight picture (world/light.js)
+  const pool = spillAt(name, m);
+  const spill = pool ? { key: pool.key, name, x: left + pool.x, y: top + pool.y } : null; // painted into the night's lamplight picture (world/light.js)
   const rects = m.solid.map(([x, y, w, h]) => ({ x: left + x, y: top + y, w, h }));
   (scene.fronts = scene.fronts || []).push({ x0: left, x1: left + m.w, y0: top, y1: top + m.h, rects,
     strips: m.strips.map((s, i) => ({ x0: i ? left + s.x : left - 99, x1: m.strips[i + 1] ? left + m.strips[i + 1].x : left + m.w + 99, depth: top + s.line - 1 })),

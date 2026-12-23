@@ -1,17 +1,19 @@
 // Boot: loads the art owner's atlases (if present), registers frames, builds placeholders for anything missing.
 import Phaser from 'phaser';
-import { A, queueArt, buildTextures, frame } from '../world/assets.js';
+import { A, loadArt, buildTextures, frame } from '../world/assets.js';
+import { loadGround } from '../world/ground/layer.js';
+import { store } from '../world/util.js';
 import { world } from '../world/state.js';
 import { framePixels } from '../world/density.js';
 import { bus } from '../bus.js';
 
 export class BootScene extends Phaser.Scene {
   constructor() { super('Boot'); }
-  preload() {
-    this.load.on('loaderror', (f) => console.warn('[world] asset failed to load', f?.key));
-    queueArt(this);
-  }
-  create() {
+  async create() {
+    const place = store.get('fdeg2.world.pos', null)?.place === 'park' ? 'park' : 'city'; // as City.create reads it
+    performance.mark?.('fde:boot');
+    await Promise.all([loadArt(this, place), loadGround(this.textures, place)]);
+    performance.mark?.('fde:art');
     buildTextures(this);
     // HUD icons: crop from the ui atlas (art or placeholder) into data URLs
     const icons = {};

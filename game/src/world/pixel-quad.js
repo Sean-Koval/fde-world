@@ -31,7 +31,7 @@ export function pixelQuad(scene, base, { depth, blend = Phaser.BlendModes.NORMAL
       const nw = Math.ceil((v.width + MARGIN * 2) / 16) * 16 + 16, nh = Math.ceil((v.height + MARGIN * 2) / 16) * 16 + 16, now = scene.time.now;
       if (!S || nw !== w || nh !== h) { build(nw, nh); q.dirty = true; }
       const off = !at || v.x < at.x + 2 || v.y < at.y + 2 || v.right > at.x + w - 2 || v.bottom > at.y + h - 2;
-      if (!q.dirty && !off && (world.reducedMotion || now - last < Math.max(1000 / fps, 3.4 * scene.game.loop.delta))) return; // on a slow machine at most every fourth frame
+      if (!q.dirty && !off && (world.reducedMotion || now - last < Math.max(1000 / fps, (world.lite ? 9 : 3.4) * scene.game.loop.delta))) return; // on a slow machine at most every fourth frame, without a graphics card every tenth
       last = now; q.dirty = false; view = v; at = { x: Math.floor(v.x) - MARGIN, y: Math.floor(v.y) - MARGIN };
       const u = S.uniforms; u.uAt.value = at; for (const k in q.values) u[k].value = q.values[k];
       R.pipelines.clear(); S.load();

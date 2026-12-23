@@ -25,7 +25,7 @@ export function scoreHTML({ title, sub = '', lines, best, defended }) {
 // onDone when the last has. Press Skip (or fast mode, reduced motion) to see it all at once.
 export const feedHTML = (cap = 'What happened') => `<div class="sd-feed"><div class="sd-cap">${esc(cap)}<button class="btn ghost sm" data-skip>Skip ahead</button></div><ol aria-live="polite"></ol></div>`;
 export const feedLine = e => `<li class="${e.tone || ''}"><span class="sd-t">${esc(e.t)}</span><span>${esc(e.text)}</span></li>`;
-export function runFeed(pane, events, { ms = 620, onStep, onDone } = {}) {
+export function runFeed(pane, events, { ms = 280, onStep, onDone } = {}) {
   const ol = $('.sd-feed ol', pane), skip = $('[data-skip]', pane); let k = 0, timer = 0, over = false;
   const show = () => { ol.insertAdjacentHTML('beforeend', feedLine(events[k])); ol.scrollTop = ol.scrollHeight; onStep?.(k, events[k]); k++; };
   const end = () => { if (over) return; over = true; clearTimeout(timer); while (k < events.length) show(); if (skip) skip.remove(); onDone?.(); };

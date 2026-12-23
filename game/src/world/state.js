@@ -17,6 +17,7 @@ export const world = {
   minimap: store.get('fdeg2.world.minimap', true),
   px: 1, zoom: 3,        // canvas pixels per CSS pixel, and the outdoor camera zoom in canvas pixels (fitView)
   forceDpr: null,        // tests: pretend the screen has this pixel ratio
+  closeUp: null,         // inside, a room is drawn bigger than the street: (w, h) => CSS pixels to a world unit (the lite view asks)
   mode: 'city',          // city | transition | office
   game: null,
 };
@@ -52,10 +53,11 @@ export function cssZoom(w, h) {
 // per CSS pixel. On most screens that is the screen's own pixel ratio (one canvas pixel per screen pixel); where the
 // wanted zoom has no even whole number near it (3 on a plain 100% display), the canvas is drawn a third larger and the
 // browser scales it down smoothly.
-// lite: a machine with no graphics chip (or one that can't keep up) gets one canvas pixel per CSS pixel instead.
-export function viewScale(w, h, dpr = 1, lite = false) {
-  const want = cssZoom(w, h), raw = want * dpr;
-  if (lite) return { zoom: want, px: 1, smooth: false };
+// lite: a machine with no graphics chip (or one that can't keep up) gets one canvas pixel per art pixel, the fewest that
+// still hold the whole picture; the browser makes it bigger.
+export function viewScale(w, h, dpr = 1, lite = false, close = 0) {
+  const want = (lite && close) || cssZoom(w, h), raw = want * dpr;
+  if (lite) return { zoom: 2, px: 2 / want, smooth: want % 2 === 1 };
   const lo = Math.max(2, Math.floor(raw / 2) * 2), hi = Math.max(2, Math.ceil(raw / 2) * 2);
   const near = raw - lo <= hi - raw ? lo : hi;
   let zoom, px;
@@ -72,14 +74,23 @@ export function chooseZoom(w, h, kind = 'city') {
 // 'high' or 'lite' in localStorage fdeg2.world.quality decides for good; otherwise software rendering means lite, and
 // watchSpeed() switches a slow machine over while it plays.
 let lite = null;
-function isLite(game) {
+const SOFT = /swiftshader|llvmpipe|software|basic render|^none$/i;
+const cardOf = (gl) => { const x = gl && gl.getExtension('WEBGL_debug_renderer_info'); return gl ? String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : 'none'; };
+// Known before the game starts, because the engine has to be told: with no graphics card, a shader that picks between
+// sixteen pictures costs twice one that picks between two. Asked once, then remembered with the browser's name.
+export function noCard() {
+  const K = 'fdeg2.world.card', ua = navigator.userAgent, had = store.get(K, null); if (had && had.ua === ua) return had.soft;
+  let soft = false; try { const gl = document.createElement('canvas').getContext('webgl'); soft = SOFT.test(cardOf(gl)); gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) { /* hidden by the browser */ }
+  store.set(K, { ua, soft }); return soft;
+}
+export function isLite(game) {
   if (lite === null) {
     const q = store.get('fdeg2.world.quality', null);
     if (q === 'high' || q === 'lite') lite = q === 'lite';
     else {
       let name = '';
-      try { const gl = game.renderer.gl, x = gl && gl.getExtension('WEBGL_debug_renderer_info'); name = gl ? String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : 'none'; } catch (e) { /* hidden by the browser */ }
-      lite = /swiftshader|llvmpipe|software|basic render|^none$/i.test(name);
+      try { name = cardOf(game.renderer.gl); } catch (e) { /* hidden by the browser */ }
+      lite = SOFT.test(name);
     }
   }
   return lite;
@@ -98,7 +109,7 @@ export function watchSpeed(game) {
 export function fitView(game) {
   const el = document.getElementById('game'); if (!el || !game?.scale) return;
   const w = el.clientWidth, h = el.clientHeight; if (!(w > 0 && h > 0)) return;
-  const v = viewScale(w, h, world.forceDpr || window.devicePixelRatio || 1, isLite(game));
+  const v = viewScale(w, h, world.forceDpr || window.devicePixelRatio || 1, isLite(game), world.closeUp?.(w, h));
   const W = Math.round(w * v.px), H = Math.round(h * v.px), s = game.scale;
   world.lite = isLite(game);                              // a slow machine: scenes may leave out a layer (side-life.js)
   if (W === s.gameSize.width && H === s.gameSize.height && v.px === world.px && v.zoom === world.zoom && s.canvas.style.width === w + 'px') return;

@@ -9,6 +9,7 @@
     "art": "python3 tools/art/build_art.py",
     "dev": "vite game",
     "build": "vite build game",
+    "build:web": "FDE_WEB=1 vite build game",
     "test": "node tests/run_all.mjs",
     "setup": "node server/setup.mjs",
     "play": "node server/play.mjs",

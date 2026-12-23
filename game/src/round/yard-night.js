@@ -109,5 +109,5 @@ function playNight(pane, st, job, done) {
   const box = $('.yn-night', pane); let head = START, raf = 0;
   const to = m => { cancelAnimationFrame(raf); const from = head, t0 = performance.now(), D = 260 + Math.min(900, (m - from) * 4);
     const tick = t => { if (!box.isConnected) return; const k = Math.min(1, (t - t0) / D); head = from + (m - from) * k; box.innerHTML = chartHTML(st, job, head); if (k < 1) raf = requestAnimationFrame(tick); }; if (still()) { head = m; box.innerHTML = chartHTML(st, job, m); } else raf = requestAnimationFrame(tick); };
-  const F = st.run.feed; runFeed(pane, F.map((f, k) => ({ ...f, hold: Math.max(900, 460 + Math.min(900, ((F[k + 1]?.m ?? f.m) - f.m) * 4)) + (f.tone === 'bad' ? 700 : 0) })), { onStep: (k, e) => to(e.m), onDone: () => { if (still()) done(); else setTimeout(() => { if (box.isConnected) done(); }, 900); } });
+  const F = st.run.feed; runFeed(pane, F.map((f, k) => ({ ...f, hold: Math.max(320, 200 + Math.min(320, ((F[k + 1]?.m ?? f.m) - f.m) * 1.5)) + (f.tone === 'bad' ? 260 : 0) })), { onStep: (k, e) => to(e.m), onDone: () => { if (still()) done(); else setTimeout(() => { if (box.isConnected) done(); }, 900); } });
 }

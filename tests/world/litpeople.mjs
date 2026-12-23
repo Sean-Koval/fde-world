@@ -31,6 +31,7 @@ const look = () => {
   const go = (x, y) => { cam.centerOn(x, y); cam.preRender(); S.night.follow(cam.worldView); };
   const z = cam.zoom, B = S.night.bounds || { x: 0, y: 0, w: S.physics.world.bounds.width, h: S.physics.world.bounds.height };
   for (const p of S.litPeople) p.setVisible(false);
+  for (const o of S.children.list) if (o.type === 'Graphics' && o.depth > 8000 && o.blendMode !== LIT) o.setVisible(false); // chimney smoke may drift past, and light does show through that
   // where the glow is: look at the place a screen at a time
   const spots = [], vw = W / z, vh = H / z, CELL = 12;
   for (let y = vh / 2; y < B.h + vh / 2; y += vh) for (let x = vw / 2; x < B.w + vw / 2; x += vw) {

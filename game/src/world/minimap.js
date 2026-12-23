@@ -6,22 +6,32 @@ import { regionById } from './worldgeo.js';
 import { mapPlaces, mapSites, siteBox } from './mapdata.js';
 import { paintMap } from './mapart.js';
 import { layoutLabels } from './maplabels.js';
+import { paintLater } from './painter.js';
 import { STATE_COLOR } from './minimap-colors.js';
 
 const SANS = "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 // One place's painting at S pixels a tile (u: badge size, 0 for none).
 export function placeMap(id, S, u = 0) {
   const list = listCompanies(), r = regionById(id), sites = mapSites(list).filter(s => s.place === id);
-  return { cv: paintMap({ x0: r.x, y0: r.y, w: Math.round(r.w * S), h: Math.round(r.h * S), S, season: currentSeason(), P: mapPlaces(list), sites, u }), sites, r };
+  return { cv: paintMap({ ...box0(id, S), P: mapPlaces(list), sites, u }), sites, r };
 }
+const box0 = (id, S) => { const r = regionById(id); return { x0: r.x, y0: r.y, w: Math.round(r.w * S), h: Math.round(r.h * S), S, season: currentSeason() }; };
+// The same picture from the worker, on a canvas of its own; null where the page has to paint it itself.
+export async function placeMapLater(id, S, u = 0) {
+  const list = listCompanies(), bmp = await paintLater(list, { ...box0(id, S), u, only: id }); if (!bmp) return null;
+  const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; cv.getContext('2d').drawImage(bmp, 0, 0); bmp.close();
+  return { cv, sites: mapSites(list).filter(s => s.place === id), r: regionById(id) };
+}
+// cityMini() without holding up the street.
+export async function cityMiniLater(id, cw, px, names = true) { return cityMini(id, cw, px, names, await placeMapLater(id, cw / regionById(id).w)); }
 // A name plate on a canvas.
 function plate(ctx, [x, y, w, h], text, col, size, fill = 'rgba(27,23,38,.9)') {
   ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); ctx.font = `bold ${size}px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(text, x + w / 2, y + h / 2 + size * 0.06);
 }
 // The city's or Harbor Park's map, cw canvas pixels wide; px: canvas pixels a CSS pixel; names: draw them.
 // Returns { cv, placed, blocks } (the last two for the tests).
-export function cityMini(id, cw, px, names = true) {
-  const { cv, sites, r } = placeMap(id, cw / regionById(id).w), S = cw / r.w, ctx = cv.getContext('2d'), size = Math.round((cw / px >= 180 ? 9 : 7.5) * px);
+export function cityMini(id, cw, px, names = true, map = null) {
+  const { cv, sites, r } = map || placeMap(id, cw / regionById(id).w), S = cw / r.w, ctx = cv.getContext('2d'), size = Math.round((cw / px >= 180 ? 9 : 7.5) * px);
   const box = s => { const [x, y, w, h] = siteBox(s); return [(x - r.x) * S, (y - r.y) * S, w * S, h * S]; }, blocks = sites.map(box); { const w = sites.findIndex(s => s.state === 'weekly'); if (w >= 0) blocks[w][3] += 4 * px; } // room for the ring that marks this week's door
   let placed = [];
   if (names) {

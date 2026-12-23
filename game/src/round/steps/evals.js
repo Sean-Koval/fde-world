@@ -81,7 +81,7 @@ const rowHTML = (r, e, sum) => { const [lo, hi] = range(r.ok, r.n), pt = 100 * r
 async function go(C) {
   const R = C.R, w = workOf(R), e = w.evals; if (busy || !ready(e)) return; busy = true;
   try { const v = await stepCall(C, 'results'); if (!v || !v.result || C.R !== R) { C.toast("The run didn't come back. Try it again."); return; } e.result = v.result; w.done.evals = true; C.save(true); sfx('whoosh'); C.render(); const el = $('#evRun', C.main); scrollTo(el, 'start');
-    if (!calmMotion()) { const d = $$('.ev-d i', el); d.forEach(x => { x.style.visibility = 'hidden'; }); const per = Math.max(1, Math.ceil(d.length / 45)); for (let i = 0; i < d.length; i += per) { d.slice(i, i + per).forEach(x => { x.style.visibility = ''; }); if ((i / per) % 3 === 0) sfx('blip', { pitch: d[i].className === 'no' ? 0.6 : 1.1 }); await new Promise(q => setTimeout(q, 26)); if (!el.isConnected) return; } }
+    if (!calmMotion()) { const d = $$('.ev-d i', el); d.forEach(x => { x.style.visibility = 'hidden'; }); const per = Math.max(1, Math.ceil(d.length / 12)); for (let i = 0; i < d.length; i += per) { d.slice(i, i + per).forEach(x => { x.style.visibility = ''; }); if ((i / per) % 3 === 0) sfx('blip', { pitch: d[i].className === 'no' ? 0.6 : 1.1 }); await new Promise(q => setTimeout(q, 26)); if (!el.isConnected) return; } }
     sfx('stamp'); } finally { busy = false; }
 }
 function lock(C) {

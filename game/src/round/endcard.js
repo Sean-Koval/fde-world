@@ -70,7 +70,7 @@ export function endCard(C, { sc, res, moved, badgesBefore = [], open = [], onClo
   const show = () => {
     if (C.endCard !== wrap) return;
     if (C.R) { C.endCard = null; return; }
-    if (!ready()) { setTimeout(show, 80); return; }
+    if (!ready()) { setTimeout(show, 16); return; }
     host.append(wrap); document.addEventListener('keydown', key, true);
     sfx(moved === 'up' ? 'levelup' : tone(res.verdict) === 'good' ? 'success' : 'paper');
     setTimeout(() => { const b = $('[data-ok]', ov); if (b) b.focus({ preventScroll: true }); }, 30);

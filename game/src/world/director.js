@@ -1,6 +1,9 @@
 // Moves the world between city and engagement (office band) modes in response to round events.
 import { bus } from '../bus.js';
 import { world, fitView } from './state.js';
+import { needScene } from './parts.js';
+import { allArt } from './assets.js';
+import { takeAhead } from './ahead/index.js';
 import { setMusicMode } from '../audio/audio.js';
 import Phaser from 'phaser';
 
@@ -8,8 +11,7 @@ const nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnim
 
 export function initDirector(game, hud) {
   let lastOpen = null;
-  const refresh = async () => {
-    await nextFrame();
+  const refresh = () => {
     try {
       fitView(game);
     } catch (e) { /* not ready */ }
@@ -27,16 +29,17 @@ export function initDirector(game, hud) {
     world.mode = 'office';
     document.body.classList.add('in-round');
     setMusicMode('office');
-    await refresh();
+    await Promise.all([refresh(), needScene(game, 'Office')]);
     if (game.scene.isActive('City')) game.scene.sleep('City');
     if (game.scene.isActive('Office') || game.scene.isPaused('Office')) game.scene.stop('Office');
+    takeAhead(game.textures, 'Office', p);
     game.scene.start('Office', { ...p, noEntrance: again });
     await hud.iris('open');
   }));
 
   bus.on('round:closed', queue(async ({ scenarioId } = {}) => {
     if (world.mode !== 'office') return;
-    if (world.look !== 'calm') await hud.iris('close', null, null, 380);
+    if (world.look !== 'calm') await hud.iris('close');
     if (game.scene.isActive('Office') || game.scene.isPaused('Office')) game.scene.stop('Office');
     document.body.classList.remove('in-round');
     await refresh();
@@ -57,12 +60,13 @@ export function initDirector(game, hud) {
   bus.on('zone:enter', queue(async ({ id, from = null, y } = {}) => {
     world.hud?.gameMenu?.close?.();
     world.hud?.hidePrompt?.();
-    if (world.look !== 'calm') await hud.iris('close', null, null, 320);
+    await Promise.all([needScene(game, 'Zone'), allArt(game.textures), world.look !== 'calm' && hud.iris('close')]);
     if (game.scene.isActive('City')) game.scene.sleep('City');
     stopZone();
     document.body.classList.add('in-zone');
     world.mode = 'zone';
     await refresh();
+    takeAhead(game.textures, 'Zone', { id });
     game.scene.start('Zone', { id, from, y });
     await nextFrame();
     await hud.iris('open');
@@ -71,7 +75,7 @@ export function initDirector(game, hud) {
   bus.on('zone:leave', queue(async ({ id, ...opts } = {}) => {
     if (world.mode !== 'zone') return;
     world.hud?.hidePrompt?.();
-    if (world.look !== 'calm') await hud.iris('close', null, null, 320);
+    if (world.look !== 'calm') await hud.iris('close');
     stopZone();
     world.mode = 'city';
     await refresh();
@@ -87,13 +91,14 @@ export function initDirector(game, hud) {
   bus.on('zone:goto', queue(async ({ id = 'spire', floor = 0, room = null, from = null } = {}) => {
     if (world.mode !== 'zone') return;
     world.hud?.hidePrompt?.();
-    if (world.look !== 'calm') await hud.iris('close', null, null, 260);
+    if (world.look !== 'calm') await hud.iris('close');
     stopZone();
-    await nextFrame();
+    await Promise.all([nextFrame(), needScene(game, 'Zone')]);
     document.body.classList.add('in-zone');
+    takeAhead(game.textures, 'Zone', { id, floor, room });
     game.scene.start('Zone', { id, floor, room, from });
     await nextFrame();
-    await hud.iris('open', null, null, 360);
+    await hud.iris('open');
   }));
 
   // Last-resort way out: whatever state the door, office or iris is in, put the player back in the city.

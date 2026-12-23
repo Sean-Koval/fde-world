@@ -7,7 +7,7 @@ import { world } from '../world/state.js';
 import { isoWeek, store } from '../world/util.js';
 import { isMuted, setMuted, isMusicOn, setMusic, sfx } from '../audio/audio.js';
 import { GameMenu } from './gamemenu.js';
-import { cityMini, drawExits, drawYou } from '../world/minimap.js';
+import { cityMiniLater, drawExits, drawYou } from '../world/minimap.js';
 import { speech, spriteAnchor, canvasBounds } from './speech.js';
 import { icon } from '../ui/ui.js';
 import './hud.css';
@@ -31,6 +31,7 @@ function asButton(d, label) {
   d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); d.click(); } });
 }
 
+const IRIS_SHUT = 70, IRIS_OPEN = 130; // the wipe between places, in ms: long enough to see, too short to wait for
 export class Hud {
   constructor(root) {
     this.root = root;
@@ -214,7 +215,7 @@ export class Hud {
     clearTimeout(this._ht); this._ht = setTimeout(() => this.hintEl.classList.remove('show'), ms);
   }
   // iris: close to a point (screen px) or open from it. Returns a promise.
-  iris(mode, cx, cy, ms = 520) {
+  iris(mode, cx, cy, ms = mode === 'close' ? IRIS_SHUT : IRIS_OPEN) {
     const elx = this.irisEl;
     const K = uiK(), W = uiW(), H = uiH();
     cx = cx == null ? W / 2 : cx / K; cy = cy == null ? H / 2 : cy / K;
@@ -225,10 +226,10 @@ export class Hud {
     elx.classList.add('on');
     return new Promise((res) => {
       const t0 = performance.now();
-      const dur = fast ? 160 : ms;
+      const dur = fast ? Math.min(ms, 80) : ms;
       const frame = (t) => {
         const k = Math.min(1, (t - t0) / dur);
-        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        const e = mode === 'close' ? k * k : 1 - (1 - k) * (1 - k); // most of the picture shows most of the time
         const r = mode === 'close' ? maxR * (1 - e) : maxR * e;
         if (fast) elx.style.background = `rgba(8,8,14,${mode === 'close' ? e : 1 - e})`;
         else elx.style.background = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${Math.max(0, r - 1)}px, #08080e ${r}px)`;
@@ -254,10 +255,10 @@ export class Hud {
     const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(this.miniBase, 0, 0, cw, ch);
     this.miniLayer = c;
     const css = this.miniCanvas.clientWidth || 200, place = world.city?.place === 'park' ? 'park' : 'city';
-    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)), paint = () => {
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 60)), paint = async () => {
       if (world.mode === 'transition' && this.miniLayer === c) { setTimeout(() => idle(paint, { timeout: 350 }), 200); return; } // not while the tram pulls in
       if (this.miniLayer !== c) return; // the season or your progress changed meanwhile: a newer one is on its way
-      try { const m = cityMini(place, cw, cw / css, css >= 120); ctx.clearRect(0, 0, cw, ch); ctx.drawImage(m.cv, 0, 0, cw, ch); this.miniNames = m; } catch (e) { console.warn('[hud] minimap', e); }
+      try { const m = await cityMiniLater(place, cw, cw / css, css >= 120); if (this.miniLayer !== c) return; ctx.clearRect(0, 0, cw, ch); ctx.drawImage(m.cv, 0, 0, cw, ch); this.miniNames = m; } catch (e) { console.warn('[hud] minimap', e); }
     };
     idle(paint, { timeout: 350 });
     return c;

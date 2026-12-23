@@ -12,6 +12,8 @@
 import { world } from './state.js';
 import { pixelQuad } from './pixel-quad.js';
 import { artImage } from './density.js';
+import { spillTexture } from './bldlights.js';
+import { BLD } from './bld3d-meta.js';
 import { LIT } from './lit.js';
 
 export const LIGHT = { lamp: [255, 206, 132], shop: [255, 222, 160], cool: [150, 205, 255], fire: [255, 170, 90] };
@@ -75,6 +77,7 @@ export function paintLight(ctx, B, lights, spills, textures) {
   ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true;
   for (const s of spills) {                                  // s: { x, y, w, h?, row: canvas one pixel high }
     if (s.key) { // a 3D building's own pool of light, worked out window by window from its model (world/bldlights.js)
+      if (!textures.exists(s.key)) continue;                 // not painted yet: fillIn() is on it
       const t = artImage(textures.get(s.key)), x = (s.x - B.x) / 2, y = (s.y - B.y) / 2, w = t.width / 4, h = t.height / 4, low = Math.min(h, 26);
       for (const k of [1, 0.8]) { ctx.globalAlpha = k; ctx.drawImage(t, x, y, w, h); }
       // and on across the street, wider and fainter: a shopfront lights more than its own doorstep
@@ -125,6 +128,21 @@ function multiplyOnCanvas(r) {
   if (g.globalCompositeOperation === 'multiply') r.blendModes[M] = 'multiply';
 }
 
+// The buildings' own pools of light take a few ms each to work out: one a frame after the street is up, then the picture
+// is painted again with them in it. By day nobody sees that; after dark the shopfronts warm up in the first second.
+function fillIn(scene, night, lights, spills) {
+  night.stopFill?.();
+  const left = [...new Set(spills.filter((s) => s.name && !scene.textures.exists(s.key)).map((s) => s.name))]; if (!left.length) return;
+  let wait = 2;
+  const step = () => {
+    if (wait-- > 0) return;
+    if (left.length) { const n = left.shift(); spillTexture(scene, n, BLD[n]); wait = night.lit ? 0 : 3; return; }
+    night.stopFill(); night.paint(lights, spills);
+  };
+  night.stopFill = () => { scene.events.off('update', step); night.stopFill = null; };
+  scene.events.on('update', step); scene.events.once('shutdown', () => night.stopFill?.());
+}
+
 export function nightLight(scene, depth, B) {
   const gl = !!scene.game.renderer?.gl, key = 'lightmap_' + (serial++);
   const [c, ctx] = canvas(Math.ceil(B.w / 2), Math.ceil(B.h / 2)); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height);
@@ -139,7 +157,7 @@ export function nightLight(scene, depth, B) {
     multiplyOnCanvas(scene.game.renderer);
     const r = scene.add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setDepth(depth).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
     const over = scene.add.image(B.x, B.y, key).setOrigin(0, 0).setScale(2).setDepth(depth + 0.5).setBlendMode(LIT).setAlpha(0); over.followsView = true;
-    return Object.assign(r, { lightKey: key, lightAt, amb: [1, 1, 1], paint: (l, s) => { px = null; paintLight(ctx, B, l, s, scene.textures); tex.refresh(); }, setWater() {}, tick() {}, lit: 0,
+    return Object.assign(r, { lightKey: key, lightAt, amb: [1, 1, 1], paint: (l, s = []) => { px = null; paintLight(ctx, B, l, s, scene.textures); tex.refresh(); fillIn(scene, r, l, s); }, setWater() {}, tick() {}, lit: 0,
       setAmbient(rgb, lit) { r.amb = rgb.map(v => v / 255); r.setFillStyle(Phaser.Display.Color.GetColor(rgb[0] | 0, rgb[1] | 0, rgb[2] | 0)); over.setAlpha(lit * 0.4); r.lit = lit; return r; }, follow(v) { r.setPosition(v.x - 64, v.y - 64).setSize(v.width + 128, v.height + 128); } });
   }
   const base = new Phaser.Display.BaseShader('night', FRAG, undefined, { ...lightUniforms(), uAmb: { type: '3f', value: { x: 1, y: 1, z: 1 } } });
@@ -150,7 +168,7 @@ export function nightLight(scene, depth, B) {
   q.set('uMapAt', { x: B.x, y: B.y }); q.set('uMap', { x: B.w, y: B.h });
   return Object.assign(q.img, {
     quad: q, lightKey: key, lit: 0, bounds: B, lightAt, amb: [1, 1, 1],
-    paint(lights, spills = []) { px = null; paintLight(ctx, B, lights, spills, scene.textures); tex.refresh(); q.dirty = true; return this; },
+    paint(lights, spills = []) { px = null; paintLight(ctx, B, lights, spills, scene.textures); tex.refresh(); q.dirty = true; fillIn(scene, this, lights, spills); return this; },
     setWater(k, at, size) { water = { key: k }; q.shader?.setSampler2D('iChannel0', k, 0, CLAMP_NEAR); q.set('uDepAt', at); q.set('uDep', size); return this; },
     setAmbient(rgb, lit) { this.lit = lit; this.amb = rgb.map(v => v / 255); q.set('uAmb', { x: rgb[0] / 255, y: rgb[1] / 255, z: rgb[2] / 255 }); q.set('uLit', lit); return this; },
     follow(v) { q.values.uT = world.reducedMotion ? 12 : (scene.time.now / 1000) % 3600; q.update(v); },
