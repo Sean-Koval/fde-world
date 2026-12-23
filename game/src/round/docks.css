@@ -127,7 +127,7 @@
 .rd .dk-because { background: var(--doc); color: var(--ink2); margin-top: 14px; }
 
 @media (min-width: 900px) {
-  .rd-sheet[data-name="docks"] .pane.dk-wide { width: min(1200px, 100%); max-height: min(94vh, 980px); }
+  .rd-sheet[data-name="docks"] .pane.dk-wide { width: min(1200px, 100%); max-height: min(calc(94 * var(--vh)), 980px); }
   .dk-wide .dk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; margin-bottom: 8px; } .dk-wide .dk-head h3 { order: -1; margin: 0; } .dk-wide .dk-head .cr-tag { margin: 0; } .dk-wide .dk-head p { flex: 1 0 100%; margin: 3px 0 0; max-width: none; }
   .dk-info.two { grid-template-columns: minmax(0, 1fr) 250px; }
   .dk-two { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }

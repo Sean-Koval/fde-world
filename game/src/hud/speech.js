@@ -3,6 +3,7 @@
 // must stay inside (the canvas, or the office band in a round). Bubbles follow their speaker every frame, wrap their
 // text, stay inside the bounds, flip under the speaker when there is no room above, and step aside from each other.
 // The bottom of the screen is left to informational toasts.
+import { uiK, rectOf } from '../ui/scale.js';
 
 const CSS = `
 #speech { position: fixed; inset: 0; pointer-events: none; z-index: 45; }
@@ -16,7 +17,7 @@ const CSS = `
 .sp-bubble.pop { animation: sp-pop .22s steps(4) both; }
 .sp-bubble .sp-name { display: block; font-family: var(--pixel, monospace); font-size: 12px; letter-spacing: .5px; margin-bottom: 3px;
   color: #a2552a; text-transform: none; }
-.sp-bubble .sp-text { display: block; max-height: var(--sp-maxh, 40vh); overflow-y: auto; }
+.sp-bubble .sp-text { display: block; max-height: var(--sp-maxh, calc(40 * var(--vh))); overflow-y: auto; }
 .sp-bubble.good { border-left: 7px solid #3f8f5a; } .sp-bubble.mixed { border-left: 7px solid #d8a72f; } .sp-bubble.weak { border-left: 7px solid #c2453c; }
 .sp-bubble .sp-tail { position: absolute; width: 0; height: 0; border: 9px solid transparent; pointer-events: none; }
 .sp-bubble .sp-tail::after { content: ''; position: absolute; width: 0; height: 0; border: 6px solid transparent; }
@@ -30,7 +31,7 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .sp-bubble.pop { animation: none; } }
 body.look-calm #speech { display: none; }
 /* A scripted talk: several lines from one person, numbered, with a way back, a way on and a way out. */
-.sp-bubble.script { cursor: default; padding: 8px 10px 9px 13px; min-width: min(300px, 86vw); }
+.sp-bubble.script { cursor: default; padding: 8px 10px 9px 13px; min-width: min(300px, calc(86 * var(--vw))); }
 .sp-bubble .sp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .sp-bubble .sp-head .sp-name { flex: 1; margin: 0; } .sp-bubble .sp-role { color: #7a7282; font-family: var(--body, system-ui, sans-serif); letter-spacing: 0; font-size: 12px; }
 .sp-bubble .sp-n { font-family: var(--pixel, monospace); font-size: 12px; color: #5c5566; white-space: nowrap; }
@@ -54,7 +55,7 @@ const PAD = 6;    // from the bounds' edges
 function sheetRect() {
   if (typeof document === 'undefined' || !document.body.classList.contains('rd-sheet-open')) return null;
   const el = document.querySelector('#round .rd-sheet .pane');
-  return el ? el.getBoundingClientRect() : null;
+  return el ? rectOf(el) : null;
 }
 
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -180,6 +181,7 @@ export class SpeechLayer {
       let a = null, b = null;
       try { a = it.o.anchor ? it.o.anchor() : null; b = it.o.bounds ? it.o.bounds() : null; } catch (e) { a = null; }
       if (!b) b = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+      const K = uiK(); if (K !== 1) { b = { left: b.left / K, top: b.top / K, right: b.right / K, bottom: b.bottom / K }; if (a) a = { x: a.x / K, top: a.top / K, bottom: a.bottom / K }; } // places come in page pixels
       const visible = a && a.x >= b.left - 4 && a.x <= b.right + 4 && a.bottom >= b.top && a.top <= b.bottom;
       if (!visible) { it.el.style.visibility = 'hidden'; continue; }
       it.el.style.visibility = '';
@@ -219,7 +221,7 @@ export function spriteAnchor(scene, sprite, headPad = 2) {
 export function canvasBounds(scene, topPad = 0) {
   return () => {
     const r = scene.game.canvas.getBoundingClientRect();
-    return { left: Math.max(0, r.left), top: Math.max(0, r.top) + topPad, right: Math.min(window.innerWidth, r.right), bottom: Math.min(window.innerHeight, r.bottom) };
+    return { left: Math.max(0, r.left), top: Math.max(0, r.top) + topPad * uiK(), right: Math.min(window.innerWidth, r.right), bottom: Math.min(window.innerHeight, r.bottom) };
   };
 }
 

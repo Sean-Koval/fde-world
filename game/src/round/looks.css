@@ -1,7 +1,7 @@
 /* What you look at: a city window with a picture of the thing in its bar, and on it the thing itself, looking like what it
    is. A document lies on the city (docs/UI_STYLE.md); a lit screen, a chalkboard and a corkboard have materials of their own. */
 .rd-over:has(.look) { background: #0b0c1480; }
-.look { --l: 3px; --hi: var(--ui-hi); width: min(660px, 94vw); max-height: min(90vh, 740px); display: flex; flex-direction: column; background: var(--ui-1); color: var(--ui-ink); border: 3px solid var(--ui-line); box-shadow: inset 0 2px 0 var(--ui-hi), 0 6px 0 #0007; }
+.look { --l: 3px; --hi: var(--ui-hi); width: min(660px, calc(94 * var(--vw))); max-height: min(calc(90 * var(--vh)), 740px); display: flex; flex-direction: column; background: var(--ui-1); color: var(--ui-ink); border: 3px solid var(--ui-line); box-shadow: inset 0 2px 0 var(--ui-hi), 0 6px 0 #0007; }
 .look [hidden] { display: none !important; }
 .lk-top { display: flex; gap: 14px; align-items: center; padding: 12px; background: var(--ui-2); border-bottom: 3px solid var(--ui-line); }
 .lk-top > span { flex: 1; min-width: 0; } .lk-top b { display: block; font: 400 21px/1.15 var(--pixel-face); text-wrap: balance; } .lk-top small { display: block; margin-top: 4px; color: var(--ui-dim); font-size: 13px; line-height: 1.35; }

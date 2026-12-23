@@ -31,7 +31,7 @@ try {
     let line = await read();
     assert.match(line.text, /Marlo.*1 of 7/s);
     assert.ok(line.portrait && line.action === 'Next' && line.backDisabled);
-    assert.ok(line.right <= (touch ? 390 : 1280));
+    assert.ok(line.right <= await page.evaluate(() => innerWidth));
     if (!touch) {
       await page.keyboard.press('Tab');
       assert.ok(await page.$eval(bubble, el => el.querySelector('.sp-x') === document.activeElement));

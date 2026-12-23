@@ -1,6 +1,7 @@
 // The design review at Blueprint Works, on screen: three people from the customer ask about the drawing, one question at
 // a time, with a pin on the part they mean. You answer in your own words, or take the part off. Then traffic runs.
 // The questions and the grading live in core/worksreview.js; works.js opens this from the drafting board.
+import { rectOf } from '../ui/scale.js';
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
@@ -161,7 +162,7 @@ function string(pane) {
   if (!wrap || !svg || !pin || !card) return;
   const draw = () => {
     if (!pin.isConnected) { removeEventListener('resize', draw); return; }
-    const W = wrap.getBoundingClientRect(), p = pin.getBoundingClientRect(), a = card.getBoundingClientRect(), por = $('.por', card).getBoundingClientRect();
+    const W = rectOf(wrap), p = rectOf(pin), a = rectOf(card), por = rectOf($('.por', card));
     const x0 = p.left + p.width / 2 - W.left, y0 = p.top + p.height / 2 - W.top, beside = a.left > p.right;
     const x1 = beside ? por.left - W.left : por.left + por.width / 2 - W.left, y1 = beside ? por.top + por.height / 2 - W.top : a.top - W.top + 2;
     svg.setAttribute('viewBox', `0 0 ${W.width} ${W.height}`);

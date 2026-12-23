@@ -336,7 +336,7 @@ body:has(.rd-over .rd-mail) .rd-toast { visibility: hidden; }
 .rd .resume { margin: 10px 0; }
 
 /* ---------- toast ---------- */
-.rd-toast { position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 20px); z-index: 50; background: var(--ui-1); color: var(--ui-ink); padding: 9px 16px 10px; max-width: min(92vw, 520px); text-align: center;
+.rd-toast { position: fixed; left: 50%; bottom: 90px; transform: translate(-50%, 20px); z-index: 50; background: var(--ui-1); color: var(--ui-ink); padding: 9px 16px 10px; max-width: min(calc(92 * var(--vw)), 520px); text-align: center;
   font: 400 var(--t-md)/1.35 var(--pixel); letter-spacing: .3px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
   box-shadow: 0 -3px 0 var(--ui-line), 0 3px 0 var(--ui-line), -3px 0 0 var(--ui-line), 3px 0 0 var(--ui-line), 0 8px 0 #0005, inset 0 2px 0 var(--ui-hi), inset 4px 0 0 var(--gold); }
 .rd-toast.on { opacity: 1; transform: translate(-50%, 0); }
@@ -348,7 +348,7 @@ body:has(.rd-over .rd-mail) .rd-toast { visibility: hidden; }
 @keyframes rd-pop2 { 0% { transform: scale(2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes rd-shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 @keyframes rd-pop { from { transform: scale(.8); opacity: 0; } }
-@keyframes rd-fly { 0% { transform: translateY(-60vh) rotate(-20deg); } 70% { transform: translateY(6px) rotate(4deg); } 100% { transform: none; } }
+@keyframes rd-fly { 0% { transform: translateY(calc(-60 * var(--vh))) rotate(-20deg); } 70% { transform: translateY(6px) rotate(4deg); } 100% { transform: none; } }
 @keyframes rd-unfold { from { transform: scaleY(0); transform-origin: top; opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
 @keyframes rd-slide { from { transform: translateX(40px); opacity: 0; } }
 @keyframes rd-rise { from { transform: translateY(10px); opacity: 0; } }
@@ -375,7 +375,7 @@ body.rd-sheet-open #round, body:has(.rd-promo, .rd-over) #round { z-index: 7; }
 @media (max-width: 480px) { .rd-top .ib.snd, .rd-top .mode { display: none; } } /* on a phone, sound is one tap away in the menu */
 /* Phones and narrow screens: show toasts at the foot of the office band, so they never cover the answer or the composer. */
 @media not ((min-aspect-ratio: 5/4) and (min-width: 820px)) {
-  body.in-round:not(.look-calm) .rd-toast { bottom: auto; top: calc(var(--band-h, 38vh) - 56px); }
+  body.in-round:not(.look-calm) .rd-toast { bottom: auto; top: calc(var(--band-h, calc(38 * var(--vh))) - 56px); }
 }
 .rd-sheet .kind.new { color: #7fd18b; }
 .rd-sheet .kind.news { color: #8fb5ec; }
@@ -393,7 +393,7 @@ body.rd-sheet-open #round, body:has(.rd-promo, .rd-over) #round { z-index: 7; }
 .rd .react.reply.anim { animation: rd-rise .35s ease-out both; }
 .rd textarea[readonly] { background: #f3ecd9; color: var(--ink2-dim); }
 .rd .say.said { font-weight: 600; }
-.rd-react { position: fixed; z-index: 45; left: 50%; top: 72px; transform: translateX(-50%); width: min(380px, calc(100vw - 24px));
+.rd-react { position: fixed; z-index: 45; left: 50%; top: 72px; transform: translateX(-50%); width: min(380px, calc(100 * var(--vw) - 24px));
   display: flex; gap: 10px; align-items: center; padding: 8px 12px 8px 8px; background: var(--cream, #f6eedb); color: var(--ink2, #2b2433);
   border: 3px solid var(--line, #1b1722); border-left-width: 6px; box-shadow: 0 4px 0 #0007; cursor: pointer; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
 .rd-react p { margin: 0; }
@@ -405,13 +405,13 @@ body.rd-sheet-open #round, body:has(.rd-promo, .rd-over) #round { z-index: 7; }
 @keyframes rd-bubble { from { transform: translateX(-50%) translateY(8px) scale(.85); opacity: 0; } }
 /* Phones: the bubble rises from the foot of the office band, above where toasts sit. */
 @media not ((min-aspect-ratio: 5/4) and (min-width: 820px)) {
-  body.in-round:not(.look-calm) .rd-react { top: calc(var(--band-h, 38vh) - 66px); transform: translate(-50%, -100%); }
+  body.in-round:not(.look-calm) .rd-react { top: calc(var(--band-h, calc(38 * var(--vh))) - 66px); transform: translate(-50%, -100%); }
   body.in-round:not(.look-calm) .rd-react.anim { animation-name: rd-bubble-up; }
 }
 @keyframes rd-bubble-up { from { transform: translate(-50%, -100%) translateY(8px) scale(.85); opacity: 0; } }
 /* Wide screens: a reaction over a document comes as a card at the top of the page, under the round's top bar. */
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) {
-  body.in-round:not(.look-calm) .rd-react { top: calc(var(--top-h, 54px) + 12px); bottom: auto; width: min(480px, calc(100vw - 32px)); }
+  body.in-round:not(.look-calm) .rd-react { top: calc(var(--top-h, 54px) + 12px); bottom: auto; width: min(480px, calc(100 * var(--vw) - 32px)); }
   body.in-round:not(.look-calm) .rd-react::before { display: none; }
 }
 
@@ -437,7 +437,7 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
   body.in-round.rd-cards:not(.look-calm) { --band-h: 76px; }
   /* The strip is too small to anchor a bubble on a speaker, so a reaction fills the strip itself: the clock, the way out and
      the notebook under it stay in reach while someone talks. */
-  body.in-round.rd-cards:not(.look-calm) .rd-react { top: calc(var(--band-h, 76px) - 3px); bottom: auto; width: calc(100vw - 12px); min-height: 58px; padding: 4px 10px 4px 6px; font-size: 14px; line-height: 1.35; box-shadow: none; }
+  body.in-round.rd-cards:not(.look-calm) .rd-react { top: calc(var(--band-h, 76px) - 3px); bottom: auto; width: calc(100 * var(--vw) - 12px); min-height: 58px; padding: 4px 10px 4px 6px; font-size: 14px; line-height: 1.35; box-shadow: none; }
   body.in-round.rd-cards:not(.look-calm) .rd-react::before { display: none; }
 }
 /* Touch screens in the city: notes and toasts sit above the joystick and the Enter button, never under them. */
@@ -526,14 +526,14 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
     margin-top: var(--top-h, 54px); height: calc(100% - var(--top-h, 54px)); box-shadow: -3px 0 0 var(--ui-line), -8px 0 24px #0008; }
 
   /* Toasts: top right, under the sound buttons, so they never cover the page or the dialogue. */
-  body.in-round:not(.look-calm) .rd-toast { top: calc(var(--top-h, 54px) + 56px); bottom: auto; left: auto; right: 14px; max-width: min(320px, 40vw);
+  body.in-round:not(.look-calm) .rd-toast { top: calc(var(--top-h, 54px) + 56px); bottom: auto; left: auto; right: 14px; max-width: min(320px, calc(40 * var(--vw)));
     transform: translateX(24px); text-align: left; line-height: 1.5; box-shadow: 0 4px 0 #0007; }
   body.in-round:not(.look-calm) .rd-toast.on { transform: none; }
   body.in-round:not(.look-calm) .rd-pill { left: 50%; }
 }
 @media (min-aspect-ratio: 5/4) and (min-width: 1180px) {
   body.in-round.rd-doc:not(.look-calm)[data-rd-sheet="notebook"] .rd-main .wrap,
-  body.in-round.rd-doc:not(.look-calm)[data-rd-sheet="notebook"] .rd-dock .row { margin-left: max(14px, calc((100vw - 380px - 840px) / 2)); margin-right: 380px; }
+  body.in-round.rd-doc:not(.look-calm)[data-rd-sheet="notebook"] .rd-dock .row { margin-left: max(14px, calc((100 * var(--vw) - 380px - 840px) / 2)); margin-right: 380px; }
 }
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) and (max-width: 1179px) {
   body.in-round.rd-doc:not(.look-calm) .rd-sheet[data-name="notebook"] { pointer-events: auto; background: #0b0c14b3; z-index: 40; }
@@ -542,12 +542,12 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
 /* Menus, maps and every business's window (Yard, Docks, Works, Spire...): a centered window, like the pause menu, on any
    screen with room for one, portrait tablets and narrow desktop windows included. The notebook stays a side panel. */
 @media (min-width: 640px) and (min-height: 520px) {
-  .rd-sheet:not([data-name="notebook"]) { align-items: center; justify-content: center; padding: 3vh 16px; }
-  .rd-sheet:not([data-name="notebook"]) .pane { width: min(760px, 100%); height: auto; max-height: min(90vh, 940px); animation: ui-in .2s ease-out both;
+  .rd-sheet:not([data-name="notebook"]) { align-items: center; justify-content: center; padding: calc(3 * var(--vh)) 16px; }
+  .rd-sheet:not([data-name="notebook"]) .pane { width: min(760px, 100%); height: auto; max-height: min(calc(90 * var(--vh)), 940px); animation: ui-in .2s ease-out both;
     box-shadow: 0 -3px 0 var(--ui-line), 0 3px 0 var(--ui-line), -3px 0 0 var(--ui-line), 3px 0 0 var(--ui-line), 0 13px 0 #0006; }
   .rd-sheet[data-name="worldmap"] .pane { width: min(980px, 100%); }
   .rd-sheet[data-name="learn"] .pane { width: min(860px, 100%); }
-  .rd-sheet[data-name="career"] .pane { width: min(1000px, 100%); height: min(90vh, 860px); }
+  .rd-sheet[data-name="career"] .pane { width: min(1000px, 100%); height: min(calc(90 * var(--vh)), 860px); }
 }
 /* Phones and small windows: menus and maps open full screen and rise from the bottom; the notebook slides in from the side. */
 @media not ((min-width: 640px) and (min-height: 520px)) {
@@ -590,7 +590,7 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
 /* Confetti in the page (shows over the debrief on wide screens) */
 .rd-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 60; }
 .rd-confetti i { position: absolute; top: -12px; width: 7px; height: 11px; animation: rd-fall 2.2s cubic-bezier(.3, .6, .5, 1) forwards; }
-@keyframes rd-fall { to { transform: translate(var(--dx), 105vh) rotate(var(--r)); opacity: .9; } }
+@keyframes rd-fall { to { transform: translate(var(--dx), calc(105 * var(--vh))) rotate(var(--r)); opacity: .9; } }
 @media (prefers-reduced-motion: reduce) { .rd-confetti { display: none; } .rd .tally.counting .tl, .rd .af.counting { opacity: 1; transform: none; } }
 
 /* Promotion: a moment you close yourself */

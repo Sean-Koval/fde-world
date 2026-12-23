@@ -1,6 +1,7 @@
 // The drawing board: parts in order on a path, with a rail beside it. Blueprint Works drafts, reviews and tests designs on
 // it, and any other screen can lay out its own parts on it (docs/BOARD.md says how). A part is { id, short, name, lane:
 // 'path' or 'side', color: a wk-c-* letter }; a design is { path: [part id or null, ...], side: [...] }. No game rules here.
+import { uiK, rectOf, pointOf } from '../ui/scale.js';
 import './board.css';
 import { esc } from '../core/text.js';
 import { $, $$ } from './dom.js';
@@ -66,7 +67,7 @@ export function bindDrag(pane, { byId, from, drop }) {
       document.body.appendChild(drag.ghost);
     }
     e.preventDefault();
-    drag.ghost.style.left = `${e.clientX}px`; drag.ghost.style.top = `${e.clientY}px`;
+    { const [x, y] = pointOf(e); drag.ghost.style.left = `${x}px`; drag.ghost.style.top = `${y}px`; }
     const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-slot]');
     $$('.wk-slot.over', pane).forEach(s => { if (s !== over) s.classList.remove('over'); });
     if (over && pane.contains(over)) over.classList.add('over');
@@ -86,7 +87,7 @@ export function flyPackets(pane, e) {
   const at = e.held ? null : e.breaks[0].at;
   const target = at && at !== 'end' ? $(`[data-part-id="${at}"]`, pane) : $('[data-end="out"]', pane);
   if (!target) return;
-  const W = wrap.getBoundingClientRect(), a = start.getBoundingClientRect(), t = target.getBoundingClientRect();
+  const W = rectOf(wrap), a = rectOf(start), t = rectOf(target);
   const x0 = a.left + a.width / 2 - W.left, y0 = a.top + a.height / 2 - W.top, x1 = t.left + t.width / 2 - W.left, y1 = t.top + t.height / 2 - W.top;
   for (let k = 0; k < 4; k++) {
     const dot = document.createElement('i'); dot.className = 'wk-pk'; fly.appendChild(dot);
@@ -108,9 +109,9 @@ export function runFlow(pane, st, k, { out, still = false } = {}) {
   const cv = document.createElement('canvas'); cv.className = 'wk-traffic'; cv.setAttribute('aria-hidden', 'true'); board.appendChild(cv);
   const g = cv.getContext('2d'); let pts = [], W = 0, H = 0, last = 0, said = 0;
   const measure = () => {
-    const B = board.getBoundingClientRect(), at = el => { const q = el.getBoundingClientRect(); return { x: q.left + q.width / 2 - B.left, y: q.bottom - B.top - 5, w: q.width, top: q.top - B.top }; };
+    const B = rectOf(board), at = el => { const q = rectOf(el); return { x: q.left + q.width / 2 - B.left, y: q.bottom - B.top - 5, w: q.width, top: q.top - B.top }; };
     const slots = $$('[data-slot^="p"]', board).map(at), a = at($('[data-end="in"]', board)), z = at($('[data-end="out"]', board));
-    W = B.width; H = B.height; const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = B.width; H = B.height; const dpr = Math.min(3, (window.devicePixelRatio || 1) * uiK());
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     pts = [{ ...a, y: slots[0].y }, ...slots, { ...z, y: slots[slots.length - 1].y }];
   };

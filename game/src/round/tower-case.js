@@ -1,6 +1,7 @@
 // A landing in the Spire, on screen: the control room. The wall (score by day, score by type), what the customer told
 // you, six evidence cards of which you may open two or three, then your call: the cause and the move. After each call the
 // chart runs on four days so you see what it did. Rules and numbers: core/tower-cases.js; the saved run: core/tower.js.
+import { uiW } from '../ui/scale.js';
 import './side.css';
 import { esc } from '../core/text.js';
 import { CARDS, CARD_IDS, CAUSES, wallOf, reading, actionLabel, theoryLine, defendCase, needs } from '../core/tower-cases.js';
@@ -15,8 +16,8 @@ let draft = null, why = null, flip = null;
 const draftOf = run => { const key = `${run.n}:${run.seed}:${run.i}`; if (!draft || draft.key !== key) draft = { key, causes: [], act: null }; return draft; };
 
 const SIDE = 350, GAP = 14; // the column with what the customer said, beside the wall on a wide screen
-const wide = () => (window.innerWidth || 1280) >= 1000;
-const roomW = () => { const all = Math.min(1168, Math.max(300, (window.innerWidth || 1280) - 44)); return wide() ? all - SIDE - GAP : all; };
+const winW = () => (window.innerWidth ? uiW() : 1280), wide = () => winW() >= 1000;
+const roomW = () => { const all = Math.min(1168, Math.max(300, winW() - 44)); return wide() ? all - SIDE - GAP : all; };
 
 const LAMP = { ok: glyph('check'), no: glyph('close') };
 export function lampsHTML(run, what = 'marks win the landing') {
