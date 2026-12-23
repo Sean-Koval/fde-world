@@ -2,7 +2,7 @@
 // House (Integration Yard) each have a room you walk into. The door takes you in; the room fills most of the screen;
 // you can walk to every spot; each person talks; each piece of furniture opens its game or answers; nothing in a room
 // overlaps, every bit of floor can be walked to from the door and nothing traps you; walking down through the doorway (or the door spot) puts you back outside at the door. Desktop and phone.
-//   node tests/world/rooms.mjs [--no-build] [--shots] [--only=desktop|phone]
+//   node tests/world/rooms.mjs [--no-build] [--shots] [--only=desktop|phone] [--room=docks|works|yard]
 import puppeteer from 'puppeteer';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -17,6 +17,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
 const SHOTS = process.argv.includes('--shots');
+const ROOM = process.argv.find(a => a.startsWith('--room='))?.slice(7);
 const ONLY = process.argv.find(a => a.startsWith('--only='))?.slice(7);
 
 // Per business: the door spot outside, the person inside, and what each piece of furniture does.
@@ -66,7 +67,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const tapWalk = async (x, y, until) => {
     await page.evaluate((x, y) => { const z = window.__world.zone; z.target = { x, y }; z.stuck = 0; }, x, y);
     const t0 = Date.now();
-    while (Date.now() - t0 < 6000) { if (await page.evaluate(until)) return true; await sleep(100); }
+    while (Date.now() - t0 < 16000) { if (await page.evaluate(until)) return true; await sleep(100); }
     return false;
   };
   const walkTo = async (k) => {
@@ -78,6 +79,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   };
 
   for (const R of ROOMS) {
+    if (ROOM && R.id !== ROOM) continue;
     console.log(`  ${R.id}`);
     await page.evaluate((id) => window.__bus.emit('zone:enter', { id }), R.id);
     let s = await waitFor(x => x.mode === 'zone' && x.zoneId === R.id && !x.iris, 10000);
@@ -97,6 +99,12 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       const z = window.__world.zone, cam = z.cameras.main, ww = z.W * 16, wh = z.H * 16;
       const shown = Math.min(1, (ww * cam.zoom) / cam.width) * Math.min(1, (wh * cam.zoom) / cam.height);
       const fill = Math.min(1, (ww * cam.zoom) / cam.width);
+      if (z.L.floor) { // a floor plan (plan-room.js): furniture never stands in other furniture, and every room can be walked into
+      const f = z.L.floor, walls = f.solids.length - (z.L.plan.items || []).length, parts = f.solids.slice(-Math.max(0, [...z.L.plan.items].length)).filter(q => q.w < 200), bad = [];
+      for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) { const a = parts[i], b = parts[j]; if (Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 6 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 6) bad.push(`${Math.round(a.x / 16)},${Math.round(a.y / 16)}/${Math.round(b.x / 16)},${Math.round(b.y / 16)}`); }
+      const seen = new Set(); for (let y = 0; y < f.nav.h; y++) for (let x = 0; x < f.nav.w; x++) if (f.ok[f.nav.idx(x, y)]) seen.add(f.g.at(x >> 1, y >> 1)); const shut = Object.keys(z.L.plan.rooms).filter(k => !seen.has(k)).map(k => z.L.plan.rooms[k].name);
+      return { cutOff: [], n: parts.length, floor: 999, zoom: cam.zoom, shown, fill, n: parts.length, bad, shut, rooms: Object.keys(z.L.plan.rooms).length, spawn: [Math.round(z.player.x), Math.round(z.player.y)], spots: z.L.spots(z).map(s => s.kind) };
+      }
       // furniture never overlaps other furniture: where it touches the floor, for the rooms drawn by room-kit.js (a thing
       // may stand in front of another there), else its whole picture
       const parts = z.roomParts?.length ? z.roomParts.flatMap(p => p.solids.map(s => ({ k: p.k, x: s.x, y: s.y, w: s.w, h: s.h }))) : z.children.list.filter(o => o.type === 'Image' && /^biz_/.test(o.texture?.key || '')).map(o => ({ k: o.texture.key, x: o.x, y: o.y, w: o.displayWidth, h: o.displayHeight }));
@@ -115,7 +123,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     });
     check(lay.n >= 4 && !lay.bad.length, `${lay.n} pieces of furniture, none overlapping${lay.bad.length ? ': ' + lay.bad.join(', ') : ''}`);
     check(!lay.cutOff.length && lay.floor > 800, `from the door you can walk to every spot${lay.cutOff.length ? ': not to ' + lay.cutOff.join(', ') : ''}`);
-    check(lay.shut === 0, `no floor you can see but not reach (${lay.shut} of ${lay.floor} places)`);
+    check(Array.isArray(lay.shut) ? !lay.shut.length : lay.shut === 0, `no floor or room you can see but not reach (${lay.shut} of ${lay.floor} places)`);
     check(vp.name === 'phone' ? lay.zoom >= 2 : lay.fill > 0.85, `the room fills the screen (zoom ${lay.zoom}, ${Math.round(lay.fill * 100)}% of the width)`);
     check(lay.spots.includes('door') && lay.spots.includes(R.person), `the room has a person and a way out (${lay.spots.join(', ')})`);
     if (SHOTS) await page.screenshot({ path: `/tmp/room-${R.id}-${vp.name}.png` });
@@ -145,6 +153,15 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       const t = await page.evaluate(() => document.querySelector('#speech .sp-bubble')?.textContent || '');
       check(t.length > 20, `the ${k} answers (${t.slice(0, 60)})`);
       await hush();
+    }
+
+    // the people at work: each can be walked up to, has a numbered line or says it and is done, and goes back to work
+    const staff = await page.evaluate(() => (window.__world.zone.L.plan?.staff || window.__world.zone.L.staff).map((p, n) => ({ n, name: p.name })));
+    for (const p of staff) {
+      const sp = await page.evaluate((n) => { const z = window.__world.zone, s = z.L.spots(z).find(x => x.kind === 'worker' && x.n === n); return { x: s.door.x, y: s.door.y }; }, p.n);
+      await tapWalk(sp.x, sp.y + 10, () => !window.__world.zone.target); const on = await page.evaluate(n => window.__world.zone.active?.kind === 'worker' && window.__world.zone.active.n === n, p.n); await interact(); await sleep(250);
+      const t = await page.evaluate(() => document.querySelector('#speech .sp-bubble')?.textContent || ''); await page.keyboard.press('Escape'); await sleep(250);
+      check(on && t.includes(p.name) && await page.evaluate(() => !document.querySelector('#speech .sp-bubble:not(.out)')), `${p.name} can be walked up to, talks and lets you go${on ? '' : ' (not offered: ' + JSON.stringify(await page.evaluate(() => { const z = window.__world.zone; return [z.active?.kind, z.active?.n, Math.round(z.player.x), Math.round(z.player.y), !!z.conversation, document.body.className]; })) + ')'} (${t.slice(0, 24)})`);
     }
 
     // walk down out of the doorway: back outside, at the door

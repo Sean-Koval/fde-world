@@ -14,7 +14,8 @@ import { SYSTEMS, YARD, loadYard, yardLine, rankOf, metCount, levelOf, ROUND_STA
 import { ROADS, roadY, wagonAt, WAGON_X } from '../world/yardmap.js';
 import { vboards, boards, bricks } from './side-art.js';
 import { shunterTex, parkedTex, smallTex } from './art-yard.js';
-import { roomOf, paintShell, planks, prism, panelled, grain, sign, papers, wallLamp, piece, cast, castBox, person, lamp, view, shafts, hour, yAt, H, RW, CX } from './room-kit.js';
+import { crew, roomOf, paintShell, planks, prism, panelled, grain, sign, papers, wallLamp, piece, cast, castBox, person, lamp, view, shafts, hour, yAt, H, RW, CX } from './room-kit.js';
+import sidePlan from '../floors/side/yard.js';
 
 const NAME = 'Juno Okafor, switch operator';
 const CUSTARD = '#e2d6b2', BLOOD = '#7d3b34', BRASS = '#d9a93e', IRON = '#4a4e5e', ORANGE = '#f08a4b', PAPER = '#f6f0de';
@@ -240,7 +241,7 @@ function switchLines() {
 }
 const along = (x0, x1) => { const o = []; for (let x = x0; x < x1; x += 2) o.push({ x, y: UP(x + 1), w: 2, h: 9 }); return o; };
 export const SWITCH_ROOM = roomOf({
-  id: 'sh', outside: 'the yard', plan: PLAN, paint, furnish, draw, move, turned: tint,
+  id: 'sh', outside: 'the yard', staff: crew(sidePlan, { signal1: [100, 110, 'up', 'write'], wiring: [334, 190, 'right', 'write', [-2, 20]], printer: [152, 204, 'left', 'write', [4, 20]] }), plan: PLAN, paint, furnish, draw, move, turned: tint,
   // the operating floor's edge but for the steps, its left side, its short right side
   solids: [...along(60, STEPS[0][0]), ...along(STEPS[0][1], STEPS[1][0]), ...along(STEPS[1][1], 292), { x: 57, y: 100, w: 4, h: 36 }, { x: 290, y: 78, w: 4, h: 28 }],
   view: z => view(z, 'sh', VX, 0, VW, VH, yard),

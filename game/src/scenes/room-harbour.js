@@ -11,7 +11,8 @@ import { shade } from '../world/util.js';
 import { textWidth } from '../world/pixelfont.js';
 import { boards, vboards, bricks } from './side-art.js';
 import { catTex } from './art-docks.js';
-import { roomOf, paintShell, ledge, planks, prism, panelled, grain, sign, papers, wallLamp, piece, cast, castBox, person, lamp, view, shafts, hour, yAt, H, RW, CX, NIGHT_DEPTH } from './room-kit.js';
+import { crew, roomOf, paintShell, ledge, planks, prism, panelled, grain, sign, papers, wallLamp, piece, cast, castBox, person, lamp, view, shafts, hour, yAt, H, RW, CX, NIGHT_DEPTH } from './room-kit.js';
+import sidePlan from '../floors/side/docks.js';
 import { PUZZLES, DOCKS, DRILL_N, loadDocks, docksLine, totalStars, maxStars, clearedCount, starsFor, levelOpen } from '../core/docks.js';
 
 const NAME = 'Captain Ines Vale, harbour master';
@@ -245,7 +246,7 @@ function harbourLines() {
 }
 const stop = (z) => z.stopMoving();
 export const HARBOUR_ROOM = roomOf({
-  id: 'hm', outside: 'the quay', plan: PLAN, paint, furnish, draw, turned: tint,
+  id: 'hm', outside: 'the quay', staff: crew(sidePlan, { pilot: [196, 104, 'up'], charts: [258, 178, 'right', 'write'], cook: [300, 222, 'down'] }), plan: PLAN, paint, furnish, draw, turned: tint,
   // the lookout's edge, but for the steps; the seat round the bay; the ladder's foot
   solids: [...[[150, STEP.x0], [STEP.x1, 322]].flatMap(([a, b]) => { const o = []; for (let x = a; x < b; x += 2) o.push({ x, y: yAt(EDGE, x + 1), w: 2, h: 8 }); return o; }), ...(() => { const o = []; for (let x = 156; x < 316; x += 2) o.push({ x, y: yAt(PLAN.back, x + 1) - 3, w: 2, h: 11 }); return o; })(), { x: 327, y: 88, w: 20, h: 9 }],
   view: (z) => view(z, 'hm', VX, 0, VW, VH, harbour),

@@ -3,7 +3,7 @@
 // every hull is over water).
 import { world } from './state.js';
 import { frame } from './assets.js';
-import { harbourBoats } from './parkmap.js';
+import { harbourBoats, parkBend } from './parkmap.js';
 
 const T = 16;
 // where a boat's lamp hangs: right of its middle, up from the water, its colour
@@ -77,14 +77,18 @@ export class Harbour {
     this.boats = this.floats.map((b) => b.hull);
     // the railing along the water's edge and the posts of the pier: a capped timber rail on iron posts
     const g = this.rail = scene.add.graphics().setDepth(-9.4), box = (c, x, y, w, h, a = 1) => g.fillStyle(c, a).fillRect(x, y, w, h);
+    // (it follows the shore's true curve, in level pieces: a new piece wherever the edge has moved half a unit)
+    const edge = (u) => Math.round((42 + parkBend('shore', u / T)) * T * 2) / 2, atPier = (u) => u >= m.x0 * T && u < (m.x1 + 1) * T, end = (W - 2) * T;
+    for (let X = 0, n; X < end; X = n) {
+      const Y = edge(X), pier = atPier(X); n = X + 1; while (n < end && edge(n) === Y && atPier(n) === pier) n++;
+      if (pier) continue; const w = n - X;
+      box(0x0b0c14, X, Y - 1, w, 1, 0.28);
+      box(0x5a3a26, X, Y - 7, w, 2.5); box(0xd9a066, X, Y - 7.5, w, 0.5); box(0xa8693e, X, Y - 7, w, 1); // cap
+      box(0x3b435a, X, Y - 3.5, w, 0.5); box(0x5f6b87, X, Y - 4, w, 0.5);                                // wire
+    }
     for (let x = 0; x < W - 2; x++) {
-      const y = park.ground.findIndex((row, yy) => yy > 30 && row[x].startsWith('water')); if (y < 0 || (x >= m.x0 && x <= m.x1)) continue;
-      const X = x * T, Y = y * T;
-      box(0x0b0c14, X, Y - 1, T, 1, 0.28);
-      box(0x5a3a26, X, Y - 7, T, 2.5); box(0xd9a066, X, Y - 7.5, T, 0.5); box(0xa8693e, X, Y - 7, T, 1); // cap
-      box(0x3b435a, X, Y - 3.5, T, 0.5); box(0x5f6b87, X, Y - 4, T, 0.5);                                  // wire
+      if (x >= m.x0 && x <= m.x1) continue; const X = x * T, Y = edge(X + 3);
       box(0x252a3a, X + 2, Y - 7, 2, 7); box(0x5f6b87, X + 2, Y - 7, 0.5, 6.5); box(0x97a5be, X + 1.5, Y - 8, 3, 0.5); box(0x3b435a, X + 1.5, Y - 7.5, 3, 0.5);
-      if (park.ground[y - 1]?.[x + 1]?.startsWith('water')) { box(0x252a3a, X + 14, Y - 7, 2, 7); box(0x5f6b87, X + 14, Y - 7, 0.5, 6.5); }
     }
     for (let y = Math.round(pierY0 / T) - 4; y <= H - 3; y += 2) for (const x of [m.x0 * T, (m.x1 + 1) * T - 3.5]) { // mooring posts, a rope round each
       box(0x0b0c14, x, y * T + 11, 4.5, 1, 0.4); box(0x3d2326, x, y * T + 3, 3.5, 8); box(0x935a3c, x, y * T + 3, 1.5, 7.5); box(0xe2ad74, x, y * T + 2.5, 3.5, 1); box(0xeadfc9, x, y * T + 6, 3.5, 0.5); box(0xcdbba6, x, y * T + 7, 3.5, 0.5);

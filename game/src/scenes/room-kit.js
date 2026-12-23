@@ -11,6 +11,8 @@ import { hash2, shade } from '../world/util.js';
 import { textWidth } from '../world/pixelfont.js';
 import { addArt } from '../world/density.js';
 import { currentSeason, currentWeather } from '../world/seasons.js';
+import { playPerson } from '../world/people.js';
+import { talkTo } from './plan-room.js';
 import { Art, pool, nightTick, NIGHT_DEPTH } from './side-art.js';
 
 export const ROOM = { w: 26, h: 16 }, RW = 416, RH = 256, SIDE = 12, CX = RW / 2, FRONT = 242;   // tiles, then world units
@@ -153,6 +155,12 @@ export function piece(z, name, w, h, draw, x, y, { box = null, poly = null, dept
 // The soft shade a thing throws to its lower right; pts: its base's corners (world units).
 export function cast(z, pts, dx = 7, dy = 3, a = 0.22) { const g = z.roomShade || (z.roomShade = z.add.graphics().setDepth(-8.6)); g.fillStyle(0x1b1230, a).fillPoints(pts.map(([x, y]) => ({ x: x + dx, y: y + dy })), true); }
 export const castBox = (z, [x, y, w, h], ...r) => cast(z, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], ...r);
+// The people at work: those of the floor plan (floors/side) whose places in this room are given, { id: [x, y, face, 'write'] }.
+export const crew = (plan, at) => plan.staff.filter(p => at[p.id]).map(p => { const [x, y, face, act, near] = at[p.id]; return { id: p.id, name: p.name, role: p.role, lines: p.lines, x, y, face, act, near }; });
+const NEAR = { up: [0, 20], down: [0, 20], left: [-20, 6], right: [20, 6] };              // where you stand to talk to them
+function worker(z, p) {
+  const g = person(z, p.id, p.role, undefined, p.x, p.y, p.face); g.p = p; g.rest = () => playPerson(g.s, p.act || 'idle', p.face); castBox(z, [p.x - 6, p.y - 4, 12, 4], 3, 1, 0.18); g.rest(); return g;
+}
 export function person(z, id, title, seed, x, y, facing = 'down') {
   let spec; try { spec = A.people.lookFor(id, title, { seed }); } catch (e) { spec = null; }
   const key = ensurePerson(z, `ppl_${id.replace(/-/g, '_')}`, spec || A.people.lookFor(id, ''));
@@ -182,7 +190,7 @@ function lightRoom(z) { const g = z.roomShafts, [, a] = DAYLIGHT[hour()]; if (g)
 /* ------------------------------------------------------------------ the layout the Zone scene runs */
 export function roomOf(def) {
   return {
-    size: ROOM, exit: 'none', indoor: true, fit: true,
+    size: ROOM, exit: 'none', indoor: true, fit: true, staff: def.staff || [],
     setup(z) { Object.assign(z, { nightLights: null, nightK: -1, nightT: 0, roomParts: [], roomShade: null, roomView: null, roomShafts: null, roomT: 0, roomTick: 0 }); z.events?.once('shutdown', () => { z.roomParts = null; }); def.setup(z); },
     spawn: () => ({ x: CX, y: FRONT - 6, facing: 'up' }),
     ground(z) {
@@ -192,16 +200,17 @@ export function roomOf(def) {
     },
     props: () => [],
     landmark(z) { def.furnish(z); lightRoom(z); },
-    guide(z) { def.people(z); def.draw?.(z, 0); nightTick(z, 9); },
+    guide(z) { def.people(z); z.bizStaff = (def.staff || []).map(p => worker(z, p)); def.draw?.(z, 0); nightTick(z, 9); },
     refresh: z => def.refresh?.(z),
     update(z, dt) {
+      if (!z.conversation) for (const g of z.bizStaff || []) if (g.busy) { g.busy = false; g.rest(); }     // back to work when you are done
       nightTick(z, dt); if ((z.roomTick -= dt) <= 0) { z.roomTick = 0.08; const turned = z.roomView?.turn(); if (turned) def.turned?.(z); lightRoom(z); if (!world.reducedMotion || turned || (z.roomStill = (z.roomStill || 0) + 1) % 120 === 0) def.draw?.(z, z.roomT); } if (!world.reducedMotion) { z.roomT += Math.min(dt, 0.1); def.move?.(z, Math.min(dt, 0.1)); }
     },
     exitCheck(z) { const p = z.player; if (p.y > RH - 5 && p.body.velocity.y > 5 && p.x > GAP.x0 && p.x < GAP.x1) z.goRoom(null, 'inside'); },
     hint: touch => def.hint(touch),
-    spots: z => [...def.spots(z), { kind: 'door', door: { x: CX, y: FRONT - 18 }, top: FRONT - 30 }],
-    info(z, spot) { return spot.kind === 'door' ? { title: 'Door', status: `Back out to ${def.outside}.`, cls: 'done', key: world.touch ? 'TAP TO LEAVE' : 'E TO LEAVE' } : def.info(z, spot); },
-    interact(z, spot) { if (spot.kind === 'door') { z.goRoom(null, 'inside'); return; } def.interact(z, spot); },
+    spots: z => [...def.spots(z), ...(def.staff || []).map((p, n) => ({ kind: 'worker', n, door: { x: p.x + (p.near || NEAR[p.face])[0], y: p.y + (p.near || NEAR[p.face])[1] - 10 }, top: p.y - 34 })), { kind: 'door', door: { x: CX, y: FRONT - 18 }, top: FRONT - 30 }],
+    info(z, spot) { if (spot.kind === 'worker') { const p = def.staff[spot.n]; return { title: p.name, status: p.role, cls: 'done', key: world.touch ? 'TAP TO TALK' : 'E TO TALK' }; } return spot.kind === 'door' ? { title: 'Door', status: `Back out to ${def.outside}.`, cls: 'done', key: world.touch ? 'TAP TO LEAVE' : 'E TO LEAVE' } : def.info(z, spot); },
+    interact(z, spot) { if (spot.kind === 'door') { z.goRoom(null, 'inside'); return; } if (spot.kind === 'worker') { const p = def.staff[spot.n]; talkTo(z, z.bizStaff[spot.n], p.lines, 'side-worker', `${p.name}, ${p.role.toLowerCase()}`); return; } def.interact(z, spot); },
   };
 }
 export { NIGHT_DEPTH };

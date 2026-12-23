@@ -292,9 +292,9 @@ export class ZoneScene extends Phaser.Scene {
     let tx = 0, ty = 0, run = inp.run, steer = -1;
     if (inp.active) { this.target = null; tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
     else if (this.target && !blocked) {
-      if (this.wayFor !== this.target) { this.wayFor = this.target; this.way = wayTo(this.wayGrid ||= zoneGrid(zoneRects(this), this.W, this.H), p.x, p.y, this.target); } // round whatever is in between (terrain-draw.js picks the legs up and down the stairs)
+      if (this.wayFor !== this.target) { this.wayFor = this.target; this.way = this.L.way?.(this, p.x, p.y, this.target) || wayTo(this.wayGrid ||= zoneGrid(zoneRects(this), this.W, this.H), p.x, p.y, this.target); } // round whatever is in between (terrain-draw.js picks the legs up and down the stairs)
       const last = this.way.length === 1, leg = legTo(p, this.way[0].x, this.way[0].y, (run ? RUN : WALK) * (world.ride || 1), delta);
-      if (leg.d < (last ? 3 : 6)) { this.way.shift(); if (last) this.target = null; steer = leg.long ? 0 : -1; } else { tx = leg.tx; ty = leg.ty; if (leg.long) steer = leg.speed; }
+      if (leg.d < (last ? 3 : this.L.way ? 2 : 6)) { this.way.shift(); if (last) this.target = null; steer = leg.long ? 0 : -1; } else { tx = leg.tx; ty = leg.ty; if (leg.long) steer = leg.speed; }
       this.stuck = (this.stuck || 0) + (body.speed < 6 ? dt : -dt);
       if (this.stuck > 0.8) this.target = null;
     }
@@ -421,7 +421,7 @@ export class ZoneScene extends Phaser.Scene {
     if (dark < 0.3) { const k = dark / 0.3; c = day.map((v, i) => v + (dusk[i] - v) * k); }
     else { const k = Math.min(1, (dark - 0.3) / 0.48); c = dusk.map((v, i) => v + (night[i] - v) * k); }
     const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
-    this.night.setAmbient(c, lit).setVisible(dark > 0.01);
+    this.night.setAmbient(c, lit).setVisible(dark > 0.01 && !this.L.ownLight); // a room with its own lamps lights itself (plan-room.js)
     const glowLit = this.L.indoor ? Math.max(0, Math.min(1, ((world.darkness || 0) - 0.22) / 0.35)) : lit;
     for (const l of this.lamps) { if (l.sconce) { l.glow.setAlpha(0.25 + glowLit * 0.6); continue; } l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.1); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     this.winGlow?.setAlpha(0.3 + lit * 0.7);
