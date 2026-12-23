@@ -58,6 +58,7 @@ const steps = [
   ['wild plants, the forest edge and the wind', 'node tests/world/greenery.test.mjs'],
   ['art density: square, even art pixels on every screen, 1x and 2x art side by side', 'node tests/world/density.test.mjs'],
   ['walkways: clear lanes, open doors, crossable squares, one network, walkable rails', 'node tests/world/walkways.test.mjs'],
+  ['streets that curve: smooth, straight where the tram and the ways out need it, painted where you walk', 'node tests/world/curves.test.mjs'],
   ['street furniture makes sense: benches face where you stand, racks serve doors and stops, map posts at decision points', 'node tests/world/placement.test.mjs'],
   ['Harbor Park map: lanes, doors, one network, rails, props and the gate to the Docks', 'node tests/world/park.test.mjs'],
   ['Yard and Works maps: not square, levels joined by stairs, every spot reachable, colliders on every drop', 'node tests/world/sidemaps.test.mjs'],

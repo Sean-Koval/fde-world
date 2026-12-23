@@ -38,7 +38,21 @@ Status: **done** in this pass, **next** for a later pass.
 
 ## City (`game/src/world/citymap.js`)
 
-**Promenades, east-west (rows 13, 32, 49).** Doors are only on the north side (buildings face south).
+**Streets that curve.** The city is no longer a grid of straight streets and level rows of buildings.
+- `BENDS` says, per street, how many tiles it has moved off its row or column at points along it. The three east-west
+  streets sweep on either side of the plaza block, and both north-south streets wind south of it (the eastern one also
+  on its way up to the Spire). `bendAt` is the smooth line; `bendTile` is the whole tile nearest to it.
+- Everything that belongs to a street asks for its tile with `promTile(street, along, across)`: lanes, planting,
+  furniture, crossings, door forecourts. Never write `street.at + offset` yourself: on a curve that is the wrong tile.
+- The ground is painted along the smooth line (`ground/bake.js`, `map.bends`), courses of paving included, so a
+  street sweeps round though you walk on whole tiles. A prop in a strip leans up to half a tile to stay on it.
+- A bend is 0 where something needs a straight line: in the squares, along the tram's loop and its line south, in front
+  of the plaza block, and at every way off the map (`tests/world/curves.test.mjs` checks all of these).
+- Buildings follow their own street and stand at different depths: each lot is shifted by the bend at its front door,
+  and `SETBACK` pulls a few back behind a paved forecourt. The park, the pond and their paths follow the street too.
+- The corners of the plaza are cut off into planted beds, and the north end of the Civic street is a short bay.
+
+**Promenades, east-west (rows 13, 32, 51).** Doors are only on the north side (buildings face south).
 - Sitting runs: low planting in the strip; north side `bench_n` facing the shopfronts, south side `bench` facing
   the lawns and lane, offset when both sides get one; a bin at the bench's end. **done**
 - A run within four tiles of a door is always a sitting run, and its north side gets a bike rack at the end nearest the
@@ -53,8 +67,8 @@ Status: **done** in this pass, **next** for a later pass.
 `bench_e` east), both sides on long runs offset along the strip; a planter on the other side of short runs; a bin
 below the bench. **done**
 
-**Squares (where promenades meet).** Features unchanged: tree rings at (22,13), (47,32), (47,49); flower beds at
-(47,13); a mosaic at (22,32); a fountain at (22,49). A map post on a free corner of the middle where the feature leaves
+**Squares (where promenades meet).** Features unchanged: tree rings at (22,13), (47,32), (47,51); flower beds at
+(47,13); a mosaic at (22,32); a fountain at (22,51). A map post on a free corner of the middle where the feature leaves
 room (the flower and mosaic squares). **done** Next: a low sittable ring round the tree-ring squares' trees. **next**
 
 **B2 Plaza (HQ).** Before: a small fountain off to one side, benches facing south away from it, flower beds in a row.

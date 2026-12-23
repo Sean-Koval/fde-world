@@ -1,10 +1,10 @@
-// The city, designed in code. 72 x 55 tiles of 16 px. A 3x3 grid of blocks cut by three east-west promenades and
+// The city, designed in code. 72 x 58 tiles of 16 px. A 3x3 grid of blocks cut by three east-west promenades and
 // two north-south promenades (car-free; the old roads); the centre block is the plaza with the player's HQ and a fountain.
 //
-//   cols 0-1 / 70-71 and rows 0-1 / 53-54: tree border
+//   cols 0-1 / 70-71 and rows 0-1 / 56-57: tree border
 //   blocks:  A = cols 2-19   B = cols 27-44   C = cols 52-69
-//   zones:   1 = rows 2-10   2 = rows 18-29   3 = rows 37-46   (buildings stand on the bottom row of a zone and face south)
-//   promenades: rows 11-17, 30-36, 47-52 (east-west); cols 20-26, 45-51 (north-south). Each is a walking lane, a
+//   zones:   1 = rows 2-10   2 = rows 18-29   3 = rows 37-48   (buildings stand on the bottom row of a zone and face south)
+//   promenades: rows 11-17, 30-36, 49-55 (east-west); cols 20-26, 45-51 (north-south). Each is a walking lane, a
 //   furniture zone, a planting strip, a furniture zone and a walking lane; see "promenades" in buildCity.
 //   tram: one loop of rails round the plaza block (row 15, col 47, row 32, col 24) with four stops, and the Harbor
 //   Park line running on south from the loop's south-east corner (Harbor Junction) out of the south gateway.
@@ -15,9 +15,10 @@
 //   | A2 Financial  F  F   | B2 PLAZA  HQ  (o)   | C2 Healthcare  H  H  |
 //   |======================#=====================#======================|  promenade 30-36
 //   | A3 Insurance  I  I   | B3 Insurance  I  I  | C3 Legal       L  L  |
-//   |======================#=====================#======================|  promenade 47-52
+//   |======================#=====================#======================|  promenade 49-55
 //   +----------------------+---------------------+----------------------+
-//   (# = a small square where two promenades meet)
+//   (# = a small square where two promenades meet. The streets are not straight: between the squares they curve, see
+//   BENDS, and the buildings on them stand at different depths, so rows and columns here are where a street starts out.)
 //
 // Tile legend (names from the art contract): grass, grass_lush (also the planting strips), grass_flowers,
 // grass_dark (border), sidewalk* (walking lanes, mid-block walks), plaza (promenade middles, squares, the plaza),
@@ -33,11 +34,34 @@ import { cityWalk, railEnds, RAILS } from './edges.js';
 import { BLD } from './bld3d-meta.js';
 import { STOP_META } from './tram-meta.js';
 
-export const W = 72, H = 55, T = 16;
-export const ROAD_ROWS = [13, 32, 49];
+export const W = 72, H = 58, T = 16;
+export const ROAD_ROWS = [13, 32, 51];
 export const ROAD_COLS = [22, 47];
 export const BLOCKS = { A: 2, B: 27, C: 52 };
-export const ZONE_BOTTOM = { 1: 10, 2: 29, 3: 46 };
+export const ZONE_BOTTOM = { 1: 10, 2: 29, 3: 48 };
+// The streets are not ruler-straight (docs/CITY_DESIGN.md, "Curved streets"). Outside the tram's loop each promenade
+// bends: BENDS says how far it has moved off its row or column (in tiles, south or east positive) at points along it.
+// It is always 0 in the squares, at the tram's rails and at every way off the map, so those stay where they were. The
+// tiles take the nearest whole step (bendTile); the ground is painted along the smooth curve (world/ground/bake.js).
+export const BENDS = {
+  h13: [[2, 2.4], [6, 2.3], [12.5, 1.1], [18.8, 0], [52.2, 0], [57.5, 1.2], [63.5, 2.4], [70, 1.5]],
+  h32: [[4, 0], [8.5, 1.1], [12.5, 2], [15, 1.7], [19.6, 0], [52.4, 0], [57, 1.7], [60, 2], [64, 0.9], [67.5, 0]],
+  h51: [[2, -2.2], [6, -2], [12, -1], [18.8, 0], [29.4, 0], [34, -0.9], [38.5, -1.8], [41, -1.5], [44.6, 0], [52.2, 0], [58, -1], [64.5, -2.2], [70, -1.2]],
+  v22: [[38, 0], [42, -1.3], [47, 0]],
+  v47: [[2, 0], [6, -1.3], [10.4, 0], [38.5, 0], [43, 1.4], [48, 0]],
+};
+export function bendAt(id, t) {
+  const c = BENDS[id]; if (!c) return 0;
+  if (t <= c[0][0]) return c[0][1]; if (t >= c[c.length - 1][0]) return c[c.length - 1][1];
+  let i = 0; while (c[i + 1][0] < t) i++;
+  const [a, u] = c[i], [b, v] = c[i + 1], k = (t - a) / (b - a); return u + (v - u) * (1 - Math.cos(k * Math.PI)) / 2;
+}
+export const bendTile = (id, pos) => Math.round(bendAt(id, pos + 0.5)) || 0;
+// the tile `off` steps across a promenade (city.promenades) at `pos` along it
+export const promTile = (p, pos, off) => { const q = p.at + off + bendTile(p.id, pos); return p.axis === 'h' ? [pos, q] : [q, pos]; };
+// How far back from the street a building stands, in tiles, beyond the street's own curve: the smaller ones leave a
+// forecourt in front, so a row of them never lines up.
+const SETBACK = { co_larchmont: 1, co_brightwater: 0.7, co_graniteridge: 1.5, learn: 1 };
 export const SOLID_TILES = new Set(['water', 'hedge', 'fence_h', 'fence_v', ...[...Array(15)].map((_, m) => 'water_' + [...'nsew'].filter((_, i) => (m + 1) >> i & 1).join(''))]);
 export const PED_TILES = new Set(['sidewalk', 'crosswalk_h', 'crosswalk_v', 'plaza', 'plaza_trim', 'path', 'floor_wood']);
 
@@ -77,9 +101,9 @@ const DECOR_SLOTS = [];
 // The Learning Center stands on the plaza's north side, a short walk from HQ.
 export const LEARN_SLOT = ['B', 1, 1];
 export const DISTRICTS = [
-  { name: 'Financial District', vertical: 'financial services', x: 17, y: 18, color: '#f2c14e' },
+  { name: 'Financial District', vertical: 'financial services', x: 17, y: 18 + bendTile('h13', 17), color: '#f2c14e' },
   { name: 'Health Row', vertical: 'healthcare', x: 52, y: 18, color: '#6fd0c4' },
-  { name: 'Insurance Quarter', vertical: 'insurance', x: 17, y: 37, color: '#e8866b' },
+  { name: 'Insurance Quarter', vertical: 'insurance', x: 17, y: 37 + bendTile('h32', 17), color: '#e8866b' },
   { name: 'Legal Lane', vertical: 'legal', x: 52, y: 37, color: '#b49ae8' },
   { name: 'Civic Center', vertical: 'public sector', x: 28, y: 13, color: '#7fa8e8' },
 ];
@@ -112,6 +136,16 @@ export function buildCity(companies) {
   }
   lots.push({ kind: 'hq', style: 'hq', variant: 'a', cx: 32 * T, bottom: 26 * T, block: 'B', zone: 2 });
   { const [block, zone, idx] = LEARN_SLOT; lots.push({ kind: 'learn', id: 'learn', style: 'learn', variant: 'b', cx: slotCenterX(block, idx), bottom: (ZONE_BOTTOM[zone] + 1) * T, block, zone }); }
+
+  // Each building stands on its street's edge where the street is nearest, so a curve sets a row of them back unevenly;
+  // what is left between a front and the walking lane is paved as its forecourt (below, once the lanes are laid).
+  for (const lot of lots) {
+    if (lot.kind === 'hq') continue;
+    lot.at = ROAD_ROWS[lot.zone - 1]; lot.street = 'h' + lot.at;
+    const b = lotBoxes(lot); if (!b) continue;
+    let up = Infinity; for (let x = Math.floor(b.footprint.x / T); x <= Math.floor((b.footprint.x + b.footprint.w - 1) / T); x++) up = Math.min(up, bendAt(lot.street, x), bendAt(lot.street, x + 1), bendTile(lot.street, x));
+    lot.bottom += Math.floor((up - (SETBACK[lot.kind === 'learn' ? 'learn' : lot.style] || 0)) * T);
+  }
 
   // grass variety: soft patches of thicker lawn (smooth value noise, so they read as patches, not speckle),
   // wild flowers mostly where the lawn is thick
@@ -147,14 +181,15 @@ export function buildCity(companies) {
     ...ROAD_ROWS.map(r => ({ axis: 'h', at: r, from: 2, to: W - 3 })),
     ...ROAD_COLS.map(c => ({ axis: 'v', at: c, from: ROAD_ROWS[0] - 2, to: H - 3 })),
   ];
-  const xy = (p, pos, off) => (p.axis === 'h' ? [pos, p.at + off] : [p.at + off, pos]);
+  for (const p of proms) p.id = p.axis + p.at;
+  const xy = promTile;
   for (const p of proms) p.lanes = [-2, -1, 3, 4].filter(o => p.axis === 'v' || p.at + o <= H - 3);
   const squares = [];
   for (const r of ROAD_ROWS) for (const c of ROAD_COLS) squares.push({ x0: c - 2, y0: r - 2, x1: c + 4, y1: Math.min(r + 4, H - 3), cx: c + 1, cy: r + 1, r, c });
   const squareAt = (x, y) => squares.find(s => x >= s.x0 && x <= s.x1 && y >= s.y0 && y <= s.y1);
   // the middle three tiles are paved right out to the edge of the map; the walking lanes go over them in the squares
-  for (const r of ROAD_ROWS) for (let x = 0; x < W; x++) for (let k = 0; k < 3; k++) set(x, r + k, 'plaza');
-  for (const c of ROAD_COLS) for (let y = 0; y < H; y++) for (let k = 0; k < 3; k++) set(c + k, y, 'plaza');
+  for (const r of ROAD_ROWS) for (let x = 0; x < W; x++) for (let k = 0; k < 3; k++) set(x, r + k + bendTile('h' + r, x), 'plaza');
+  for (const c of ROAD_COLS) for (let y = 0; y < H; y++) for (let k = 0; k < 3; k++) set(c + k + bendTile('v' + c, y), y, 'plaza');
   // One road end on each side leads off the map on foot, to that side's area, and pairs with its one path
   // (world/edges.js). The other road ends on that side stop short at the border trees: no way out, nothing painted.
   // A way out need not be the road's middle three tiles: the south one is the west promenade's east walking lane
@@ -167,9 +202,11 @@ export function buildCity(companies) {
     if (!inSpan('south', c + k)) for (let y = H - 2; y < H; y++) set(c + k, y, 'grass_dark');
   }
   for (const r of ROAD_ROWS) for (let k = 0; k < 3; k++) {
-    if (!inSpan('west', r + k)) for (let x = 0; x < 2; x++) set(x, r + k, 'grass_dark');
-    if (!inSpan('east', r + k)) for (let x = W - 2; x < W; x++) set(x, r + k, 'grass_dark');
+    if (!inSpan('west', r + k)) for (let x = 0; x < 2; x++) set(x, r + k + bendTile('h' + r, x), 'grass_dark');
+    if (!inSpan('east', r + k)) for (let x = W - 2; x < W; x++) set(x, r + k + bendTile('h' + r, x), 'grass_dark');
   }
+  // a street that doesn't lead out of town at the north stops in a short bay off its square, not a strip up to the trees
+  for (const c of ROAD_COLS) if (!openEnd('north', c)) for (let y = 2; y < ROAD_ROWS[0] - 6; y++) for (let k = 0; k < 3; k++) set(c + k, y, 'grass_lush');
   // the way out's own tiles are paved out through the border, the lane's too
   for (const side of ['north', 'south', 'west', 'east']) {
     const w = cityWalk(side); if (!w) continue;
@@ -220,14 +257,20 @@ export function buildCity(companies) {
   fill(27, 18, 44, 29, 'plaza');
   for (let x = 27; x <= 44; x++) { set(x, 18, 'plaza_trim'); set(x, 29, 'plaza_trim'); }
   for (let y = 18; y <= 29; y++) { set(27, y, 'plaza_trim'); set(44, y, 'plaza_trim'); }
+  // its corners are cut off into planted beds, so the square reads as a round-cornered place and not a box
+  for (const [cx, cy, sx, sy] of [[27, 18, 1, 1], [44, 18, -1, 1], [27, 29, 1, -1], [44, 29, -1, -1]]) for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) {
+    if (a + b < 3) set(cx + a * sx, cy + b * sy, 'grass_lush'); else if (a + b === 3 || (a + b === 4 && a && b)) set(cx + a * sx, cy + b * sy, 'plaza_trim');
+  }
   // Financial park (A2): a gravel walk behind the banks, joined to the walking lane at both ends and by a
   // cut-through, so it makes a loop with the street.
-  for (let x = 3; x <= 19; x++) set(x, 20, 'path');
-  for (const x of [3, 11]) for (let y = 18; y <= 19; y++) set(x, y, 'path');
+  // It follows the street's curve, three tiles in from the lane.
+  const north = (x) => bendTile('h' + ROAD_ROWS[0], x);   // how far the street above a block has bent there
+  for (let x = 3; x <= 19; x++) for (let y = Math.min(north(x), north(Math.min(19, x + 1))); y <= Math.max(north(x), north(Math.min(19, x + 1))); y++) set(x, 20 + y, 'path');
+  for (const x of [3, 11]) for (let y = 18 + north(x); y <= 19 + north(x); y++) set(x, y, 'path');
   // Mid-block walks: where two buildings in a block leave a gap of two tiles or more, a paved walk runs through the
   // block from the promenade behind it to the promenade in front, so you can cut between streets on foot.
   const walkways = [];
-  for (const [zone, y0, y1] of [[2, 18, 29], [3, 37, 46]]) for (const [bk, x0] of Object.entries(BLOCKS)) {
+  for (const zone of [2, 3]) for (const [bk, x0] of Object.entries(BLOCKS)) {
     if (bk === 'B' && zone === 2) continue; // the plaza
     const fps = lots.filter(l => l.block === bk && l.zone === zone).map(l => lotBoxes(l)?.footprint).filter(Boolean);
     const free = (x) => fps.every(r => x * T + 8 <= r.x - 5 || x * T + 8 >= r.x + r.w + 5);
@@ -235,19 +278,30 @@ export function buildCity(companies) {
     const mid = run.filter(x => run.includes(x + 1) || run.includes(x - 1));
     if (mid.length < 2) continue;
     const c = mid.includes(x0 + 8) && mid.includes(x0 + 9) ? x0 + 8 : mid[Math.floor((mid.length - 2) / 2)];
-    fill(c, y0, c + 1, y1, 'sidewalk');
+    // from the lane of the street behind to the lane of the street in front, wherever the curves have put them
+    const up = ROAD_ROWS[zone - 2], down = ROAD_ROWS[zone - 1], y0 = up + 5 + Math.min(bendTile('h' + up, c), bendTile('h' + up, c + 1)), y1 = down - 3 + Math.max(bendTile('h' + down, c), bendTile('h' + down, c + 1));
+    for (const x of [c, c + 1]) for (let y = up + 5 + bendTile('h' + up, x); y <= down - 3 + bendTile('h' + down, x); y++) set(x, y, 'sidewalk');
     walkways.push({ x: c * T, y: y0 * T, w: 2 * T, h: (y1 - y0 + 1) * T });
   }
   // Health Row park (C2): a pond garden west of the walk, ringed by a gravel path that meets the street and the walk.
-  const cWalk = walkways.find(w => w.y === 18 * T && w.x > BLOCKS.C * T);
+  const cWalk = walkways.find(w => w.y < 30 * T && w.x > BLOCKS.C * T);
   const pondEast = cWalk ? cWalk.x / T - 2 : 60;
-  fill(55, 19, pondEast, 20, 'water');
-  for (let y = 18; y <= 21; y++) set(53, y, 'path');
-  for (let x = 52; x <= pondEast + 1; x++) if (g[21][x].startsWith('grass')) set(x, 21, 'path');
-  if (!cWalk) for (let y = 18; y <= 20; y++) set(pondEast + 1, y, 'path');
+  // (the pond and its path follow the street's curve too: no straight bank)
+  for (let x = 55; x <= pondEast; x++) for (const y of [19, 20]) set(x, y + north(x), 'water');
+  const under = (x) => 21 + north(x), bank = (x, y) => { if (g[y][x].startsWith('grass')) set(x, y, 'path'); };
+  for (let y = 18 + north(53); y <= under(53); y++) set(53, y, 'path');
+  for (let x = 52; x <= pondEast + 1; x++) { const y0 = under(x), y1 = under(Math.min(pondEast + 1, x + 1)); for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) bank(x, y); }
+  if (!cWalk) for (let y = 18 + north(pondEast + 1); y <= under(pondEast + 1); y++) set(pondEast + 1, y, 'path');
   // Plaza entrances: the flagstones run out through a gap in the granite trim to the walking lane on all four sides.
   const plazaGates = [[38, 16, 40, 18], [38, 29, 40, 31], [44, 24, 46, 26], [25, 26, 27, 28]];
   for (const [x0, y0, x1, y1] of plazaGates) fill(x0, y0, x1, y1, 'plaza');
+
+  // forecourts: the paving between a building's front and the walking lane
+  const forecourt = new Set();
+  for (const lot of lots) {
+    const b = lot.street && lotBoxes(lot); if (!b) continue;
+    for (let x = Math.floor(b.footprint.x / T); x <= Math.floor((b.footprint.x + b.footprint.w - 1) / T); x++) for (let y = Math.floor(lot.bottom / T); y <= lot.at - 3 + bendTile(lot.street, x); y++) if (g[y][x].startsWith('grass')) { set(x, y, 'sidewalk'); forecourt.add(y * W + x); }
+  }
 
   // ---------------- planting strips, crossings and furniture slots
   // Along each promenade, a position is a crossing (planting strip open, nothing in the furniture zones either)
@@ -256,14 +310,13 @@ export function buildCity(companies) {
   const doorCols = new Map(); // promenade row -> door columns facing it
   for (const lot of lots) {
     const b = lotBoxes(lot); if (!b) continue;
-    const row = Math.round(lot.bottom / T) + 2;
+    const row = lot.at ?? -1;
     if (!doorCols.has(row)) doorCols.set(row, []);
     doorCols.get(row).push(Math.floor((b.apron.x + b.apron.w / 2) / T));
   }
   const JOIN = (n) => !!n && (n.startsWith('sidewalk') || n === 'path' || n === 'plaza');
   const stopOf = (p) => STOPS.find(s => s.prom === p.axis + p.at);
   for (const p of proms) {
-    p.id = p.axis + p.at;
     const lo = Math.min(...p.lanes), hi = Math.max(...p.lanes);
     const open = new Map();
     const stop = stopOf(p);
@@ -271,8 +324,8 @@ export function buildCity(companies) {
       const [mx, my] = xy(p, pos, 1);
       let o = !!squareAt(mx, my);
       if (p.axis === 'h' && (pos < 6 || pos > W - 7)) o = true; // gateway: clear right out to the edge
-      // (the Harbor Park line's bed of setts beside a promenade is no way in: only real paths open the strip)
-      const side = (o) => { const [x, y] = xy(p, pos, o); return branchSet.has(y * W + x) ? null : g[y]?.[x]; };
+      // (the Harbor Park line's bed of setts beside a promenade is no way in: only real paths open the strip, and a forecourt is no path: its door opens the strip in front of it)
+      const side = (o) => { const [x, y] = xy(p, pos, o); return branchSet.has(y * W + x) || forecourt.has(y * W + x) ? null : g[y]?.[x]; };
       const a = side(lo - 1), b2 = side(hi + 1);
       if (JOIN(a) || JOIN(b2)) o = true;
       if (p.axis === 'h' && (doorCols.get(p.at) || []).some(dc => Math.abs(dc - pos) <= 1)) o = true; // a door: three tiles open
@@ -361,10 +414,13 @@ export function buildCity(companies) {
   for (const i of lanes) pl.forbid(i);
   for (const i of crossings) pl.forbid(i);
   for (const i of railSet) pl.forbid(i);
+  // walking straight in from the west or the east you never meet a post, even where the street curves away under you
+  for (const side of ['west', 'east']) { const w = cityWalk(side); if (w) for (let x = 0; x < W; x++) if (side === 'west' ? x < ROAD_COLS[0] : x > ROAD_COLS[1] + 2) pl.forbid(((w.a.span[0] + w.a.span[1]) >> 1) * W + x); }
   for (const w of walkways) pl.avoid({ x: w.x, y: w.y - T, w: w.w, h: w.h + 2 * T });
   for (const [x0, y0, x1, y1] of plazaGates) pl.avoid({ x: x0 * T, y: y0 * T, w: (x1 - x0 + 1) * T, h: (y1 - y0 + 1) * T });
   const around = [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [16, 0], [-16, 0], [0, 16], [0, -16], [16, 16], [-16, 16], [16, -16], [-16, -16]];
-  const place = (name, x, y, nudges = [[0, 0]], extra = {}) => pl.place(name, x, y, nudges, extra);
+  let lean = 0;   // how far the last street spot was moved off its tile to follow a curve: if a thing won't fit there, try the tile
+  const place = (name, x, y, nudges = [[0, 0]], extra = {}) => { const l = lean; lean = 0; return pl.place(name, x, y, l ? [...nudges, ...nudges.map(([a, b]) => [a, b - l])] : nudges, extra); };
   // Which district a tile dresses for (docs/CITY_DESIGN.md, "Districts"): the block and zone round it. Promenade
   // furniture takes the look of the buildings that face it; row 32, the plaza's south promenade, is the main street.
   const districtAt = (tx, ty) => DISTRICT_OF[(tx <= 23 ? 'A' : tx <= 48 ? 'B' : 'C') + (ty <= 17 ? 1 : ty <= 36 ? 2 : 3)];
@@ -452,13 +508,14 @@ export function buildCity(companies) {
   const cafeCols = [];
   for (const lot of lots) {
     const key = lot.kind === 'learn' ? 'learn' : `${lot.block}:${lot.zone}:${Math.round((lot.cx / T - BLOCKS[lot.block] - 4.5) / 9)}`;
-    if (CAFE_AT.has(key)) cafeCols.push({ row: Math.round(lot.bottom / T) + 2, x0: Math.round(lot.cx / T) - 4, x1: Math.round(lot.cx / T) + 3 });
+    if (CAFE_AT.has(key)) cafeCols.push({ row: lot.at, x0: Math.round(lot.cx / T) - 4, x1: Math.round(lot.cx / T) + 3 });
   }
   let turn = 0, lampTurn = 0, sitTurn = 0;
   for (const p of proms) {
     const h = p.axis === 'h';
     const stop = stopOf(p);
-    const at = (pos, off, d = 0) => { const [x, y] = xy(p, pos, off); return h ? [x * T + 8 + d, y * T + 13] : [x * T + 8, y * T + 13 + d]; };
+    // (moved from the tile's middle to the street's true curve, which is what the ground is painted along)
+    const at = (pos, off, d = 0) => { const [x, y] = xy(p, pos, off); lean = Math.round((bendAt(p.id, pos + 0.5) - bendTile(p.id, pos)) * T); return h ? [x * T + 8 + d, y * T + 13 + lean] : [x * T + 8 + lean, y * T + 13 + d]; };
     const zonesAt = (pos) => [0, 2].filter(o => { const [x, y] = xy(p, pos, o); return !railSet.has(y * W + x); });
     for (const [a, b] of p.runs) {
       const n = b - a + 1, m0 = Math.floor((a + b) / 2);
@@ -548,23 +605,25 @@ export function buildCity(companies) {
   for (const lot of lots) {
     if (lot.kind !== 'company') continue;
     const b = lotBoxes(lot); if (!b) continue;
-    const row = Math.round(lot.bottom / T) + 2, dc = Math.floor((b.apron.x + b.apron.w / 2) / T);
+    const dc = Math.floor((b.apron.x + b.apron.w / 2) / T), row = lot.at + bendTile(lot.street, dc);
     const d = districtAt(dc, row), item = { financial: 'dbollard', health: 'planter', civic: 'flagpole' }[d];
-    if (!item || MARKET.some(([id, pos]) => id === 'h' + row && Math.abs(pos - dc) <= 4)) continue; // the market keeps its spot
+    if (!item || MARKET.some(([id, pos]) => id === lot.street && Math.abs(pos - dc) <= 4)) continue; // the market keeps its spot
     for (const side of [-1, 1]) place(item, (dc + side * 2) * T + 8 - side * 4, row * T + 13, [[0, 0], [side * 4, 0], [side * 8, 0]]);
   }
   // two mailboxes, each in a furniture zone at the first free spot near where it is asked for
   const slide = [...Array(12)].map((_, k) => [(k % 2 ? -1 : 1) * Math.ceil(k / 2) * 16, 0]);
-  place('mailbox', 64 * T + 8, (ROAD_ROWS[1] + 2) * T + 13, slide); place('mailbox', 7 * T + 8, ROAD_ROWS[0] * T + 13, slide);
+  place('mailbox', 56 * T + 8, (ROAD_ROWS[1] + bendTile('h32', 56)) * T + 13, slide); for (const x of [14, 11, 8, 17]) if (place('mailbox', x * T + 8, (ROAD_ROWS[0] + north(x)) * T + 13, slide.slice(0, 3))) break;
 
   // Financial park (A2): pines along the gravel walk, benches facing it
-  place('bench', 7 * T + 8, 19 * T + 12, around); place('bench', 14 * T, 19 * T + 12, around);
-  for (const [x, y] of [[5, 18.6], [9.5, 18.9], [12, 18.6], [2, 18.6]]) place('tree_pine', x * T + 8, y * T + 14, around);
-  place('bush', 10 * T, 18 * T + 10, around); place('bush', 17 * T + 4, 19 * T + 14, around);
+  place('bench', 7 * T + 8, (19 + north(7)) * T + 12, around); place('bench', 14 * T, (19 + north(14)) * T + 12, around);
+  for (const [x, y] of [[5, 18.6], [9.5, 18.9], [12, 18.6], [2, 18.6]]) place('tree_pine', x * T + 8, (y + north(Math.floor(x))) * T + 14, around);
+  place('bush', 10 * T, (18 + north(10)) * T + 10, around); place('bush', 17 * T + 4, (19 + north(17)) * T + 14, around);
   // Health Row park (C2): pond garden west of the walk, a small grove and a flower bed east of it
-  for (const [x, y] of [[52, 20.6], [64, 18.5], [68, 18.6], [66, 21.2], [69, 21.5]]) place('tree_round', x * T + 8, y * T + 14, around);
-  place('bench', 63 * T + 8, 21 * T + 12, around);
-  place('flower_bed', 66 * T, 19 * T + 12, around);
+  for (const [x, y] of [[52, 20.6], [64, 18.5], [68, 18.6], [66, 21.2], [69, 21.5]]) place('tree_round', x * T + 8, (y + north(Math.floor(x))) * T + 14, around);
+  place('bench', 63 * T + 8, (21 + north(63)) * T + 12, around);
+  place('flower_bed', 66 * T, (19 + north(66)) * T + 12, around);
+  // where the south street has swung away from the border, a few trees fill the lawn it left
+  for (const x of [5, 9, 37, 40, 62, 66]) place('tree_round', x * T + 8, (H - 3) * T + 14, around);
   // foundation planting: a shrub on the lawn at each front corner of a building, where the lawn has room
   for (const lot of lots) {
     const b = lotBoxes(lot); if (!b) continue;
@@ -590,7 +649,7 @@ export function buildCity(companies) {
     const k = hash2(x, 3) % 3;
     const shut = (side) => [x, x + 1].every(c => !inSpan(side, c) && (!isRoadCol(c) || closedCol(c, side)));
     if (shut('north')) place(k ? 'tree_round' : 'tree_pine', x * T + 8 + ((hash2(x, 1) % 5) - 2), 1 * T + 12, [[0, 0]]);
-    if (shut('south') && !onRail(x, 54)) place(k === 1 ? 'tree_pine' : 'tree_round', x * T + 8 + ((hash2(x, 9) % 5) - 2), 54 * T + 10, [[0, 0]]);
+    if (shut('south') && !onRail(x, H - 1)) place(k === 1 ? 'tree_pine' : 'tree_round', x * T + 8 + ((hash2(x, 9) % 5) - 2), (H - 1) * T + 10, [[0, 0]]);
   }
   for (let y = 3; y < H - 2; y += 2) {
     if ([...lanes].some(i => (i / W | 0) === y && i % W === 2)) continue;
@@ -607,14 +666,14 @@ export function buildCity(companies) {
   for (const lot of lots) {
     if (lot.kind !== 'company' && lot.kind !== 'learn') continue;
     const b = lotBoxes(lot); if (!b) continue;
-    const row = Math.round(lot.bottom / T) + 2, dc = Math.floor((b.apron.x + b.apron.w / 2) / T);
+    const dc = Math.floor((b.apron.x + b.apron.w / 2) / T), row = lot.at + bendTile(lot.street, dc);
     const district = lot.kind === 'learn' ? 'civic' : districtAt(dc, row);
     if (!PAVING[district]) continue;
     // a tram stop's platform or a square already paves this stretch in its own stone: leave it to them
     const covered = (x0, x1, y0, y1) => tramStops.some(s => { const f = s.platform; return x1 >= f.x0 - 1 && x0 <= f.x1 + 1 && y1 >= f.y0 - 1 && y0 <= f.y1 + 1; })
       || squares.some(q => x1 >= q.x0 && x0 <= q.x1 && y1 >= q.y0 && y0 <= q.y1);
-    if (!covered(dc - 1, dc + 1, row, row + 2)) paving.crossings.push({ x0: dc - 1, x1: dc + 1, y0: row, y1: row + 2, district });
-    paving.frontages.push({ x0: Math.floor(b.footprint.x / T), x1: Math.floor((b.footprint.x + b.footprint.w - 1) / T), y: row - 2, district });
+    if (!covered(dc - 1, dc + 1, row, row + 2)) paving.crossings.push({ x0: dc - 1, x1: dc + 1, y0: row, y1: row + 2, district, street: lot.street, dc });
+    paving.frontages.push({ x0: Math.floor(b.footprint.x / T), x1: Math.floor((b.footprint.x + b.footprint.w - 1) / T), y: lot.at - 2, street: lot.street, district });
   }
 
   // where each promenade runs off the map (City paints where it leads there; walking off takes you to that zone)

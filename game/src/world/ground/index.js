@@ -1,20 +1,21 @@
 // Which ground each outdoor place has: reads a built map (citymap.js, parkmap.js, a side zone) and hands bakeGround()
 // what it needs. Pure; ground/layer.js puts the result on screen.
 import { bakeGround } from './bake.js';
-import { ROAD_ROWS, ROAD_COLS } from '../citymap.js';
+import { ROAD_ROWS, ROAD_COLS, BENDS, bendAt, bendTile, promTile } from '../citymap.js';
 
 const key = (x, y) => `${x},${y}`;
 // The city's ground by street: the look follows the buildings that face it; the north-south promenades and the squares
 // where they meet the others have one of their own, so a look never changes in the middle of a street.
 export function cityDistrict(x, y) {
-  const inCol = ROAD_COLS.some((c) => x >= c - 2 && x <= c + 4), row = ROAD_ROWS.findIndex((r) => y >= r - 2 && y <= r + 4);
+  const inCol = ROAD_COLS.some((c) => { const q = x - bendTile('v' + c, y); return q >= c - 2 && q <= c + 4; }), row = ROAD_ROWS.findIndex((r) => { const q = y - bendTile('h' + r, x); return q >= r - 2 && q <= r + 4; });
   if (inCol) return row >= 0 ? 'square' : 'avenue';
   const b = x < 21 ? 'A' : x < 48 ? 'B' : 'C';
   if (row === 0) return { A: 'financial', B: 'civic', C: 'health' }[b];
   if (row === 1) return { A: 'financial', B: 'main', C: 'health' }[b];
   if (row === 2) return b === 'C' ? 'legal' : 'insurance';
-  if (y < 11) return { A: 'financial', B: 'civic', C: 'health' }[b];
-  if (y < 30) return { A: 'financial', B: 'plaza', C: 'health' }[b];
+  // the blocks between them, their forecourts too
+  if (y < 14) return { A: 'financial', B: 'civic', C: 'health' }[b];
+  if (y < 33) return { A: 'financial', B: 'plaza', C: 'health' }[b];
   return b === 'C' ? 'legal' : 'insurance';
 }
 // Harbor Park's: brick by the schools, cool hexagons on Telecom Hill, concrete at the power plant, basket-weave past the
@@ -31,12 +32,15 @@ const cityMown = (x, y) => (y < 11 ? 2 : y < 30 ? 1 : 2);
 const parkMown = (x, y) => (x > 21 && x < 42 && y > 15 && y < 30 ? 2 : y > 31 && x > 1 && x < 46 ? 1 : 0);
 export function groundSpec(city, season) {
   const isCity = city.place === 'city', beds = new Set(), rails = city.tram?.rails || [];
-  for (const p of city.promenades || []) for (const [a, b] of p.runs) for (let t = a; t <= b; t++) { const x = p.axis === 'h' ? t : p.at + 1, y = p.axis === 'h' ? p.at + 1 : t; if (city.ground[y]?.[x]?.startsWith('grass')) beds.add(key(x, y)); }
+  for (const p of city.promenades || []) for (const [a, b] of p.runs) for (let t = a; t <= b; t++) { const [x, y] = promTile(p, t, 1); if (city.ground[y]?.[x]?.startsWith('grass')) beds.add(key(x, y)); }
   const f = city.props.find((p) => p.name === 'fountain_lg'), g = city.props.find((p) => p.name === 'statue' || p.name === 'fountain');
   return {
     W: city.W, H: city.H, ground: city.ground, season, beds, rails, railSet: new Set(rails.map(([x, y]) => key(x, y))), cut: city.tram?.cut || [],
     district: isCity ? cityDistrict : parkDistrict, mown: isCity ? cityMown : parkMown,
     squares: (city.squares || []).map((s, i) => ({ ...s, i })), platforms: city.tramStops || [], crossings: city.paving?.crossings || null,
+    // the streets that curve: from the kerb of one side to the kerb of the other
+    bends: isCity ? Object.keys(BENDS).map((id) => ({ axis: id[0], at0: +id.slice(1), lo: -3, hi: 5, at: (t) => bendAt(id, t), step: (n) => bendTile(id, n) })) : null,
+    bow: isCity ? (c, t) => bendAt(c.street, t) - bendTile(c.street, c.dc) : null,
     rings: isCity && f ? [{ x: f.x, y: f.y - 14, r: 130 }] : !isCity && g ? [{ x: g.x, y: g.y - 14, r: 92, trim: true }] : null,
     trees: city.props.filter((p) => p.name.startsWith('tree_round') || p.name === 'tree_seat').map((p) => ({ x: p.x / 16, y: p.y / 16 })),
   };
