@@ -247,11 +247,14 @@ function pointsBack(sc, R, t, who, k) {
 // the keyword reading only stands in when that isn't sure. Small answers (YAML `knows`: how long training takes, why a
 // policy was launched) hold no fact: free like an aside, no finding. A fact needs a surer reading than a small answer, a
 // starter ("Tell me about your work") never earns one, and neither does a list or a pitch.
-const SURE_OF = { small: 0.45, fact: 0.5, over: 0.6, under: 0.25, theirs: 0.5, starter: 0.8, delivery: 0.9, line: 0.75, near: 0.8, known: 0.6, none: 0.85,
+const SURE_OF = { small: 0.45, fact: 0.5, over: 0.6, under: 0.25, theirs: 0.5, starter: 0.8, short: 0.9, delivery: 0.9, line: 0.75, near: 0.8, known: 0.6, none: 0.85,
   colleague: 0.6, mine: 0.1, unlikely: 0.03, instead: 0.4 };
 const knowOf = (c, id) => (c.knows || []).find(k => k.id === id);
 // Naming a thing ("I was looking at yesterday's log.") asks nothing, so no finding is worked out from it.
 const ASKS = /\?|\b(who|whos|what|whats|when|where|wheres|which|why|how|hows|is|are|do|does|did|can|could|would|will|should|have|any|tell|show|walk|talk|explain|describe|help|curious|wonder(ing)?|know|understand|hear)\b/i;
+// About the person in front of you (their day, their job, what they like or wish for): nobody else can answer that, however
+// well a colleague's small answer fits the words.
+const SELF = /\b(your|ur)\b(?: [a-z'-]+){0,2} (day|days|week|job|role|title|career|background|life|plate|time|desk)\b|\b(your|ur) (team|work)\b(?! \w+ (?:on|with)\b)|\bfor (you|u)\b|\b(about|bothers?|worry|worries|surprised|makes?|made) (you|yourself|u)\b|\b(you|u) (?:\w+ )?(like|love|enjoy|hate|wish|fear|prefer|feel|proud)\b|\b(you|u) do (here|all day|every day|before|exactly)\b|\b(you|u) (worked|work|been|end up|ended up|get|got|start|started|come|came) (here|at|in this|into this|this job)\b|\bbefore this job\b|\bwho are you\b/i;
 function askedRef(sc, R, q, who, r) {
   const t = firstQ(q);
   // "Tell me about returns in general" is an opener: the general line stands and asks for a real question.
@@ -264,11 +267,11 @@ function askedRef(sc, R, q, who, r) {
   if (!top || top.id === 'NONE' || known < SURE_OF.known) return null;
   // Something only a colleague can talk about, and nothing of this person's comes close: they say whose it is.
   const theirs = wide[0];
-  if (!own && theirs.who !== who && /^K_/.test(theirs.id) && theirs.p >= SURE_OF.colleague && !['broad', 'pitch', 'list'].includes(r.kind) && ASKS.test(t)
+  if (!own && theirs.who !== who && /^K_/.test(theirs.id) && theirs.p >= SURE_OF.colleague && !['broad', 'pitch', 'list', 'follow'].includes(r.kind) && ASKS.test(t) && !SELF.test(t)
     && wide.filter(x => x.who === who).reduce((a, x) => a + x.p, 0) <= SURE_OF.mine) return { kind: 'redirect', redirect: theirs.who, small: true, hits: [], near: theirs.p >= SURE_OF.near ? 1 : 0.5 };
   const near = top.p >= SURE_OF.near ? 1 : 0.5, f = factOf(sc, base(top.id)); let got = r.kind === 'fact' || r.kind === 'follow';
   const starter = ['broad', 'pitch'].includes(r.kind); if (r.kind === 'list') return null;
-  if (starter && (f || !/^[AK]_/.test(top.id) || top.p < SURE_OF.starter || (r.kind === 'pitch' && !/\?/.test(t)))) return null;
+  if (starter && (f || !/^[AK]_/.test(top.id) || top.p < (words(t) < 4 ? SURE_OF.short : SURE_OF.starter) || (r.kind === 'pitch' && !/\?/.test(t)))) return null;
   if (r.kind === 'delivery' && top.p < SURE_OF.delivery) return null;
   if (got) { // a keyword already led to one of their facts
     // The finding itself asked for again ("What share stall?", twice) gets it again, not the detail behind it. "Why?" and
@@ -279,7 +282,7 @@ function askedRef(sc, R, q, who, r) {
     if (top.p < (had < SURE_OF.unlikely ? SURE_OF.instead : SURE_OF.over) || (had >= SURE_OF.under && !own)) return null;
     if (had < SURE_OF.unlikely) got = false; // the keyword was in a question about something else
   }
-  if (top.who !== who) return top.p >= (got ? SURE_OF.starter : SURE_OF.theirs) ? { kind: 'redirect', redirect: top.who, hits: [], near } : null;
+  if (top.who !== who) return top.p >= (got || SELF.test(t) ? SURE_OF.starter : SURE_OF.theirs) ? { kind: 'redirect', redirect: top.who, hits: [], near } : null;
   if (f) {
     if (top.p < SURE_OF.fact || !ASKS.test(t)) return null;
     if (top.id.endsWith('+') && R.found.includes(f.id) && hasNewFollow(f, R)) return { ...followRef(f), near };

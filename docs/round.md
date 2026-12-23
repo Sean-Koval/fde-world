@@ -253,7 +253,8 @@ follow-up left, gets a short recap tagged "(you have this)" and costs no questio
 those recaps. The same question word for word to the same person, now or later, gets the same finding, never the detail
 behind it. A question only a colleague can answer (their `knows`, read by `core/asked.js` against everything anybody at the
 company can talk about) sends the player to that colleague by name and costs no question, as the small answer itself would
-have; a colleague's *finding* still costs one. A keyword that led to a finding the question is almost surely not about gives
+have; a colleague's *finding* still costs one. A question about the person themselves (their job, their day) is never passed
+on that way, nor is a follow-up on a finding they already gave. A keyword that led to a finding the question is almost surely not about gives
 way sooner. `isFree` in `core/referee.js` is the one list of what costs nothing, for the page and the server. Auto scenarios still say "best with Claude" in the list and the brief.
 
 A good open question that names no topic ("Walk me through the last case that went wrong") gets a **lead**

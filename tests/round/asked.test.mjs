@@ -87,6 +87,10 @@ for (const sc of with_) {
   }
   console.log(`the same question again: the same finding ${same} of ${asked} times`);
 }
+// A question about the person themselves is never passed on as a colleague's small talk, whoever has the best answer to it.
+for (const sc of with_) for (const c of sc.cast) for (const q of ['What does a normal week look like for you?', 'What is your job here?', 'How is your day going?', 'What do you like about your work?', 'What do you do here?', 'How long have you worked here?', 'How did you end up here?', 'What are you most proud of?', 'What worries you most?', 'What would make your week easier?', 'Tell me about yourself.']) {
+  const r = scriptedRef(sc, newRound(sc), q, c.id); check(!r.small, `${sc.id} ${c.id}: "${q}" is theirs to answer, not ${r.redirect}'s`);
+}
 // Small talk that is one person's, put to somebody else: they name the colleague, and a finding nobody asked for stays put.
 {
   let put = 0, named = 0, gave = 0;
