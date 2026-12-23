@@ -201,7 +201,7 @@ function drawLife(z) {
     new Rounds(z, a, [{ x: 36.2 * T, y: 9.4 * T, wait: 3, face: 'right', via: [[36.2 * T, 8.6 * T], [24.6 * T, 8.6 * T]] }, { x: 24.6 * T, y: 8.7 * T, wait: 3, face: 'left', via: [[24.6 * T, 8.6 * T], [36.2 * T, 8.6 * T]] }], { speed: 25 }),
     new Rounds(z, b, [{ x: 31.2 * T, y: 13.6 * T, wait: 4, face: 'up', via: [[31.2 * T, 18.5 * T], [21.5 * T, 18.7 * T], [16.5 * T, 18.7 * T]] }, { x: 16.5 * T, y: 13.6 * T, wait: 3, face: 'right', via: [[16.5 * T, 18.7 * T], [21.5 * T, 18.7 * T], [31.2 * T, 18.5 * T]] }], { speed: 26, start: 1 }),
   ];
-  stander(z, person(z, 'yard-barista', 'Barista', { seed: 7 }), 34.5 * T, 12.95 * T, 'down');
+  stander(z, person(z, 'yard-barista', 'Barista', { seed: 7 }), 35.75 * T, 13.7 * T, 'down');
 }
 // The drain along the cutting: water runs out of a culvert at its west end and east into a grating.
 const drawDrain = (z) => waterFx(z, { flows: [{ x0: 21, x1: 26, y0: 24, y1: 24, dir: 'e', speed: 14 }], falls: [], ponds: [], puddles: [], rows: YARD_TERRAIN.H });
