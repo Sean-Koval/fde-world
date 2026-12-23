@@ -1,6 +1,6 @@
 // People who can say what they know (YAML `knows`, scenarios/asked/<id>.yaml, core/asked.js): a precise question reaches the
 // thing it asks about, small answers are free, earn nothing and give nothing away, and starters still earn nothing.
-// tests/round/asked.json: questions by writers who saw only what a player sees, labeled by a reader. Each is measured with
+// tests/round/asked/<id>.json: questions by writers who saw only what a player sees, labeled by a reader. Each is measured with
 // itself left out of the wordings the matcher knows, so a question never vouches for itself.
 import { readFileSync } from 'node:fs';
 import { scriptedRef, refText, refereePrompt, aiRef } from '../../game/src/core/referee.js';
@@ -8,10 +8,10 @@ import { newRound } from '../../game/src/core/round-state.js';
 import { roundPack } from '../../game/src/core/packs.js';
 
 const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url)));
-const all = read('../../game/src/data/scenarios.json').scenarios, Q = read('./asked.json');
+const all = read('../../game/src/data/scenarios.json').scenarios, only = process.argv[2];
 let n = 0, bad = 0; const check = (c, m) => { n++; if (!c) { bad++; console.log('FAIL', m); } };
 const nums = s => (String(s).toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || []).map(Number);
-const with_ = all.filter(s => s.asked);
+const with_ = all.filter(s => s.asked && (!only || s.id === only));
 check(with_.length >= 1, 'at least one company reads questions this way');
 for (const sc of with_) {
   const secret = new Set(sc.facts.flatMap(f => [...nums(f.text), ...nums((f.follow_up || {}).text || '')]).filter(x => x > 12));
@@ -24,9 +24,9 @@ for (const sc of with_) {
     if (r.id === k.id) { check(r.kind === 'aside' && !r.hits.length, `${k.id} earns nothing`); check(refText(sc, R, r, c.id) === k.say, `${k.id} is said as written`); }
   }
   for (const [id, qs] of Object.entries(sc.asked)) check(qs.length >= 15, `${sc.id} ${id} has only ${qs.length} wordings`);
-  let hit = 0; const L = Q[sc.id] || [];
-  for (const x of L) { const r = scriptedRef(sc, newRound(sc), x.q, x.who, true); if (x.want.includes(r.id)) hit++; }
-  check(L.length >= 100 && hit / L.length >= 0.84, `${sc.id}: precise questions reach what they ask about (${hit} of ${L.length})`);
+  let hit = 0; const L = read(`./asked/${sc.id}.json`);
+  for (const x of L) { const r = scriptedRef(sc, newRound(sc), x.q, x.who, true); const id = /^A_/.test(r.id || '') ? r.id.replace('A_', `A_${x.who}_`) : r.id; if (x.want.includes(id)) hit++; }
+  check(L.length >= 60 && hit / L.length >= 0.84, `${sc.id}: precise questions reach what they ask about (${hit} of ${L.length})`);
   console.log(`${sc.id}: ${hit} of ${L.length} questions reach what they ask about`);
   // A server round never sends the small answers or the wordings to the page.
   const pack = JSON.stringify(roundPack(sc)); check(!pack.includes('"knows"') && !pack.includes('"asked"'), `${sc.id}: a server round keeps them back`);

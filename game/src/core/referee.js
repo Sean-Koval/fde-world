@@ -253,6 +253,8 @@ function askedRef(sc, R, t, who, r, not) {
   if (rival && rival.score >= ASKED.fact && rival.score > mine.score + ASKED.theirs && !got && !knowOf(sc.cast.find(c => c.id === who), mine.id)) return { kind: 'redirect', redirect: rival.who, hits: [] };
   if (mine.score < (got ? ASKED.fact : r.kind === 'delivery' ? ASKED.delivery : ['aside', 'broad', 'pitch'].includes(r.kind) ? ASKED.firm : ASKED.any)) return null;
   if (got) { const id = r.kind === 'follow' ? r.id + '+' : r.id, had = all.find(x => x.id === id); if (base(mine.id) === r.id || mine.score < (had ? had.score : 0) + ASKED.over) return null; }
+  if (mine.id.startsWith('D_')) return { kind: 'delivery', id: mine.id, hits: [], near };
+  if (mine.id.startsWith('A_')) { const k = mine.id.slice(3 + who.length); return { kind: 'aside', id: 'A_' + k, aside: k, hits: [], near }; }
   const f = factOf(sc, base(mine.id));
   if (f) {
     if (R.found.includes(f.id) && hasNewFollow(f, R)) { const plus = all.find(x => x.id === f.id + '+'), plain = all.find(x => x.id === f.id); if (plus && plus.score >= plain.score) return { ...followRef(f), near }; }

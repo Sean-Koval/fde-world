@@ -660,7 +660,7 @@ def build_delivery(d, cast, sid):
         raise SystemExit(f'{sid}: unknown delivery topics {sorted(extra)}')
     return out
 
-def build_asked(sid, cast, facts):
+def build_asked(sid, cast, facts, delivery=()):
     """scenarios/asked/<id>.yaml: how players really word it, per topic id (core/asked.js). Optional."""
     p = os.path.join(SCN_DIR, 'asked', sid + '.yaml')
     if not os.path.exists(p):
@@ -669,8 +669,10 @@ def build_asked(sid, cast, facts):
         d = yaml.safe_load(fh)
     known = {f['id'] for f in facts} | {f['id'] + '+' for f in facts if f.get('follow_up')}
     known |= {r['id'] for c in cast for r in c['red_herrings']} | {k['id'] for c in cast for k in c.get('knows') or []}
-    if set(d) != known:
-        raise SystemExit(f'{sid}: asked topics differ from the scenario: {sorted(set(d) ^ known)}')
+    # Delivery topics (D_owner) and the five standing asides (A_<who>_tried) may have wordings too.
+    extra = {x['id'] for x in delivery} | {f"A_{c['id']}_{k}" for c in cast for k in c.get('asides') or {}}
+    if known - set(d) or set(d) - known - extra:
+        raise SystemExit(f'{sid}: asked topics missing {sorted(known - set(d))}, unknown {sorted(set(d) - known - extra)}')
     return {k: [str(q).strip() for q in v] for k, v in d.items()}
 
 def build_base(Y, idx):
@@ -745,7 +747,8 @@ def build_base(Y, idx):
     q = re.findall(r'"([^"]+)"', ex.get('stance', ''))
     opener = q[-1] if q else 'So, what are we doing, and what does it get us?'
     ixe = next((x for x in idx['scenarios'] if x['id'] == sid), {})
-    asked = build_asked(sid, cast, facts)
+    delivery = build_delivery(hid.get('delivery'), cast, sid)
+    asked = build_asked(sid, cast, facts, delivery)
     sc = {
         'id': sid, 'title': Y.get('title', sid), 'company': ixe.get('company') or pub['company'].split(',')[0],
         'ask_matches_problem': bool(Y.get('ask_matches_problem')), 'vertical': Y.get('vertical', ''), 'tier': Y['tier'], 'flavor': Y.get('flavor', 'anthropic'),
@@ -753,7 +756,7 @@ def build_base(Y, idx):
         'brief': {k: pub.get(k) for k in ('company', 'situation', 'stated_ask', 'public_numbers', 'question_budget',
                                           'time_box_minutes')},
         **({'asked': asked} if asked else {}),
-        'cast': cast, 'facts': facts, 'delivery': build_delivery(hid.get('delivery'), cast, sid), 'hint': hid.get('hint'),
+        'cast': cast, 'facts': facts, 'delivery': delivery, 'hint': hid.get('hint'),
         'shifts': shifts, 'speed': build_speed((Y.get('answer_key') or {}).get('design', {}).get('speed'), sid),
         'curveball': {'from': frm, 'phase': cb.get('phase'), 'text': cb['text'], 'tests': cb.get('tests') or [],
                       'good_recovery': cb.get('good_recovery', ''), 'ripple': cb.get('ripple', ''),

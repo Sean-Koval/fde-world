@@ -25,6 +25,8 @@ function index(sc) {
     for (const r of c.red_herrings || []) { who[r.id] = c.id; extra[r.id] = r.triggers || []; }
     for (const k of c.knows || []) { who[k.id] = c.id; extra[k.id] = [k.about, ...k.sample_questions]; }
   }
+  for (const d of sc.delivery || []) { who[d.id] = d.holder; extra[d.id] = d.triggers || []; }
+  for (const c of sc.cast) for (const k of Object.keys(c.asides || {})) who[`A_${c.id}_${k}`] = c.id;
   const topics = Object.entries(sc.asked).map(([id, qs]) => ({ id, who: who[id], qs: [...new Set([...qs, ...(extra[id] || [])])] }));
   const df = new Map(); let n = 0;
   for (const t of topics) { t.f = t.qs.map(feats); n += t.f.length; t.f.forEach(f => f.forEach((_, k) => df.set(k, (df.get(k) || 0) + 1))); }
