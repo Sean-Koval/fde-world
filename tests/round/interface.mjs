@@ -9,6 +9,7 @@
 //   11. news shown above a card reads dark on its white note
 //   node tests/round/interface.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { PHONES, LAPTOP } from '../sizes.mjs';
 import { lockProblem } from './steps-ui.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { execSync } from 'node:child_process';
@@ -23,7 +24,7 @@ const DIST_DIR = path.join(os.tmpdir(), 'fde-interface-dist'), DIST = path.join(
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
 const URL = pathToFileURL(DIST).href;
-const PHONE = { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
+const PHONE = PHONES ? { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : LAPTOP;
 const DESK = { width: 1280, height: 800 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let failed = false; const errors = [];
@@ -107,8 +108,8 @@ try {
       await tap(`.bd-add.k-${k}`); await tap('#bdT'); await page.keyboard.type(t, { delay: 10 });
     }
     let s = await page.evaluate(() => ({ c2: window.__round.R.curve2, ov: !!window.__round.overlayEl, typing: document.querySelector('#round .rd').classList.contains('rd-typing') }));
-    check(s.c2 === 1 && !s.ov, `1: the second requirement waits while you type on a phone (${JSON.stringify(s)})`);
-    check(s.typing, '2: the dock steps aside while a field has focus on a touch screen');
+    check(s.c2 === 1 && !s.ov, `1: the second requirement waits while you type (${JSON.stringify(s)})`);
+    if (PHONES) check(s.typing, '2: the dock steps aside while a field has focus on a touch screen');
     await page.evaluate(() => document.activeElement.blur()); await sleep(400);
     s = await page.evaluate(() => ({ ov: !!window.__round.overlayEl, typing: document.querySelector('#round .rd').classList.contains('rd-typing') }));
     check(s.ov && !s.typing, `1: it lands once the field loses focus, and the dock is back (${JSON.stringify(s)})`);

@@ -40,7 +40,7 @@ export function pageList(C) {
   { const g = $('#calmLearn', C.main); if (g) g.onclick = () => { sfx('paper'); C.learn(); }; }
   { const t = $('#goTeam', C.main); if (t) t.onclick = () => C.career('team'); }
   $$('[data-go]', C.main).forEach(b => b.onclick = () => C.pickUp(b.dataset.go));
-  $$('[data-drop]', C.main).forEach(b => { let armed = false; b.onclick = () => { if (!armed) { armed = true; b.textContent = 'Tap again to drop it'; return; } C.dropRound(b.dataset.drop); C.render(); }; });
+  $$('[data-drop]', C.main).forEach(b => { let armed = false; b.onclick = () => { if (!armed) { armed = true; b.textContent = 'Click again to drop it'; return; } C.dropRound(b.dataset.drop); C.render(); }; });
   C.dock([]);
 }
 
@@ -143,6 +143,6 @@ export function bindMenu(C, pane) {
   on('#mNotes', () => C.notebook());
   on('#mBack', () => { sfx('click'); C.closeSheet(); });
   on('#mLeave', () => { C.closeSheet(); C.leaveAsk(); });
-  twoTap($('#mReset', pane), 'Tap again to erase all rounds and drills', () => C.resetAll());
+  twoTap($('#mReset', pane), 'Click again to erase all rounds and drills', () => C.resetAll());
 }
 export { lastPlay };

@@ -3,6 +3,7 @@
 // new look and the walking sprite changes. A third page has no window.claude and says the board needs claude.ai.
 //   node tests/round/team-ui.mjs   (uses game/dist from the build step)
 import puppeteer from 'puppeteer';
+import { PHONES, LAPTOP } from '../sizes.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -16,7 +17,7 @@ const URL = pathToFileURL(DIST).href;
 const errors = []; let failed = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failed = true; };
-const PHONE = { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
+const PHONE = PHONES ? { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : LAPTOP; // the plain list's page
 const DESK = { width: 1280, height: 800 };
 const HIST = [{ sid: 'fs-onboard-01', name: 'Larchmont Credit Union', tier: 2, date: '2026-12-15', at: Date.UTC(2026, 11, 15), verdict: 'Hire', avg: 3.4,
   fin: {}, weak: {}, af: 0, mode: 'scripted', take: '' }];

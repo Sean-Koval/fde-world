@@ -31,7 +31,8 @@ for (const sc of scenarios) for (const c of sc.cast) for (const q of OPEN) {
 }
 // It was 92 of 445 (21%) before leads and 70% before people had small answers; those now do some of the leads' work. The rest are people with nothing to say on it, who say so.
 check(good / n >= 0.85, `open questions about the work get somewhere: ${pct(good, n)}`);
-check(leads > 60 && !bad.length, `${leads} leads, each this person's own general line, none a fact or a trap${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+// Fewer than there were: small answers, and naming the colleague who can say, now do much of this job.
+check(leads > 45 && !bad.length, `${leads} leads, each this person's own general line, none a fact or a trap${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
 check(paid / leads >= 0.9, `asking why after a lead earns the fact: ${pct(paid, leads)}`);
 
 // Two people asked the same thing twice: a lead already given goes last.

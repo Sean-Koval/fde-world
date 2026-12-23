@@ -5,6 +5,7 @@
 // on a desktop and a phone screen. Exits 1 on a failed check or a console error.
 //   node tests/world/charart.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { PHONES } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -154,7 +155,7 @@ try {
   check(execKey === own, `the executive of a company you can't take yet looks like their portrait (${execKey})`);
   await page.close();
 
-  const phone = await open(browser, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, 'phone');
+  if (PHONES) { const phone = await open(browser, { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, 'phone');
   await phone.evaluate(async () => { const C = window.__cosmetics; C._forceAll(true); C.equip('wizard'); C.equip('cape'); C.equip('rainbow'); C.equip('golden'); await new Promise(r => setTimeout(r, 300)); });
   await phone.screenshot({ path: path.join(OUT, 'charart_city_phone.png') });
   if (await phone.evaluate(() => { if (!window.__round || !window.__round.career) return false; window.__round.career('wardrobe'); return true; })) {
@@ -163,7 +164,7 @@ try {
     const fit = await phone.evaluate(() => { const r = document.getElementById('wdPreview').getBoundingClientRect(); return r.right <= innerWidth && r.left >= 0 && r.height > 100; });
     check(fit, 'Wardrobe preview fits a phone screen');
     await phone.screenshot({ path: path.join(OUT, 'charart_wardrobe_phone.png') });
-  }
+  } }
 } finally {
   await browser.close();
 }

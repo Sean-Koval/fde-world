@@ -17,7 +17,7 @@ import { mountStage, frameOf } from './stage.js';
 const BLURB = {
   top: 'Whole outfits, over the clothes in your profile.', hat: 'On your head.', face: 'Over your eyes.', neck: 'Round your neck.', hand: 'What you carry.',
   back: 'On your back.', ride: 'Ride instead of walk. Rides are faster.', avatar: 'Become something else entirely.', aura: 'Light that follows you.',
-  trail: 'What you leave behind as you move.', emote: 'Play one in the city with keys 1 to 7, or tap it here.', medals: 'Each one marks something you did well in front of a client.',
+  trail: 'What you leave behind as you move.', emote: 'Play one in the city with keys 1 to 7, or click it here.', medals: 'Each one marks something you did well in front of a client.',
 };
 const TABS = ['medals', ...SLOTS, 'emote'];
 const TAB_LABEL = { ...SLOT_LABELS, medals: 'Medals', emote: 'Emotes' };
@@ -46,7 +46,7 @@ function itemDetail(it, w, trying) {
       : trying ? '<span class="wd-trynote">You are trying it on. It comes off when you leave.</span>' : ''}</div></div>`;
 }
 function medalDetail(m, pins) {
-  if (!m) return `<div class="wd-det"><p>Tap a medal to see what it is for. You can wear up to ${PIN_MAX} at once.</p></div>`;
+  if (!m) return `<div class="wd-det"><p>Click a medal to see what it is for. You can wear up to ${PIN_MAX} at once.</p></div>`;
   const on = pins.includes(m.id), gifts = rewardsForMedal(m.id).map(i => i.label);
   const from = m.from ? `${m.from.name ? `Earned at <b>${esc(m.from.name)}</b>` : 'Earned'}${m.from.date ? ` on ${esc(when(m.from.date))}` : ''}${m.from.verdict ? `, with ${/^[aeiou]/i.test(m.from.verdict) ? 'an' : 'a'} ${esc(m.from.verdict)} verdict` : ''}.` : 'Earned.';
   return `<div class="wd-det${m.got ? ' got' : ''}"><div class="wd-dh"><canvas data-medal="${m.id}"${m.got ? '' : ' data-locked="1"'} width="${MEDAL_W}" height="${MEDAL_H}" class="wd-medal big"></canvas><div><b>${esc(m.label)}</b>
@@ -74,7 +74,7 @@ export function wardrobeHTML(C) {
     body = `<div class="wd-grid">${tab === 'emote' ? '' : `<button class="wd-item none${w[tab] || tryIt ? '' : ' on'}" data-off="${tab}" aria-pressed="${!w[tab]}"><canvas class="wd-thumb" data-thumb="" data-slot="${tab}" width="48" height="80"></canvas><b>${tab === 'top' ? 'Your own clothes' : 'Nothing'}</b></button>`}
       ${items.map((i) => { const on = w[tab] === i.id, tr = !!tryIt && tryIt.id === i.id; return `<button class="wd-item r-${i.rarity}${i.ok ? '' : ' locked'}${on ? ' on' : ''}${tr ? ' trying' : ''}" data-item="${i.id}" ${i.ok ? (tab === 'emote' ? `data-pose="${i.id}"` : on ? `data-off="${tab}"` : `data-wear="${i.id}"`) : `data-try="${i.id}"`} aria-pressed="${on || tr}" title="${esc(i.ok ? i.desc : i.how)}">
         <canvas class="wd-thumb" data-thumb="${i.id}" data-slot="${tab}" width="48" height="80"></canvas><b>${esc(i.label)}</b>${on ? '<span class="wd-worn">On</span>' : i.ok ? '' : `<span class="wd-lock" aria-hidden="true">${glyph('lock')}</span>${i.need > 1 ? `<small>${i.have} of ${i.need}</small>` : ''}`}</button>`; }).join('')}</div>`;
-    detail = sel ? itemDetail(sel, w, !!tryIt) : `<div class="wd-det"><p>${esc(BLURB[tab])} Tap one to put it on. Locked ones show how to earn them.</p></div>`;
+    detail = sel ? itemDetail(sel, w, !!tryIt) : `<div class="wd-det"><p>${esc(BLURB[tab])} Click one to put it on. Locked ones show how to earn them.</p></div>`;
   }
   const goals = nextGoals(3);
   const quick = sets().map((s, i) => `<span class="wd-set${s ? ' full' : ''}"><button class="wd-setb" data-set="${i}" aria-label="${s ? `Put on outfit ${i + 1}` : `Save what you wear as outfit ${i + 1}`}"><canvas width="48" height="80" data-setcv="${i}"></canvas><small>${s ? `Outfit ${i + 1}` : 'Save here'}</small></button>${s ? `<button class="wd-setx" data-setx="${i}" aria-label="Clear outfit ${i + 1}">${glyph('close')}</button>` : ''}</span>`).join('');

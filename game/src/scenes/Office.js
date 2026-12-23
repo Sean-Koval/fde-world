@@ -12,7 +12,8 @@ import { A, frame, ensurePerson, ensurePlayer } from '../world/assets.js';
 import { playPerson, actPerson, personOf, setExpression, stepPerson, dir8 } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { floorOf, planFor, standFor } from '../floors/index.js';
-import { Outside, VIEW, frontStreet, lawnPatch, plantRound, weathered } from '../floors/outside.js';
+import { Outside, VIEW, surroundings, plantRound, weathered } from '../floors/outside.js';
+import { GARDEN } from '../floors/round.js';
 import { slide, blocked, route, cellOf, U } from '../floors/walk.js';
 import { bakeFloor, wallTops, doorHeads, doorHeadArt, pieceCanvas, offPlan, MARGIN } from '../art/hd/bake.js';
 import { PIECES } from '../art/hd/furniture.js';
@@ -78,8 +79,8 @@ export class OfficeScene extends Phaser.Scene {
     // what it is like outside decides the light in here and what the windows and the front step show
     const out = this.outside = new Outside(this.textures, this.payload.scenarioId), sky = out.sky, night = Math.round((world.darkness || 0) * 4) / 4, key = `floor_${this.plan.id}_${night}_${sky.key}_${Math.round(sky.hour / 2)}`;
     if (!this.textures.exists(key)) {
-      const T2 = this.textures, W = this.f.W + 2 * MARGIN.x * U, env = { night, sky, view: true };
-      try { env.lawn = lawnPatch(T2, sky, out.st); env.wear = (cv) => weathered(cv, sky); env.plant = (c, g, taken) => plantRound(T2, c, g, taken, sky, hashStr(this.plan.id)); if (out.st) env.street = frontStreet(T2, out.st, sky, W, MARGIN.bottom * U, this.f.door.x + MARGIN.x * U); } catch (e) { console.warn('[world] street view', e); }
+      const T2 = this.textures, env = { night, sky, view: true };
+      try { env.wear = (cv) => weathered(cv, sky); env.plant = (c, g, taken) => plantRound(T2, c, g, taken, sky, hashStr(this.plan.id), this.plan); env.around = surroundings(T2, out.st, sky, this.f); env.garden = GARDEN; } catch (e) { console.warn('[world] street view', e); }
       const b = bakeFloor(this.plan, env); this.textures.addCanvas(key, b.canvas); FLOOR_INFO[key] = { lamps: b.lamps, screens: b.screens, glass: b.glass };
     }
     only(this.textures, 'floor_', key); this.floorKey = key; this.info = FLOOR_INFO[key] || { lamps: [], screens: [], glass: [] }; this.night = night;

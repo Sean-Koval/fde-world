@@ -29,7 +29,8 @@ class Heap {
 const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
 
 // Returns [[x,y], ...] tiles from start to goal (inclusive) or null. allow(i) optionally restricts tiles.
-export function astar(grid, sx, sy, gx, gy, { allow = null, maxNodes = 6000 } = {}) {
+// near: when there is no way to the goal, the path to the closest tile you can reach, if one is within that many tiles.
+export function astar(grid, sx, sy, gx, gy, { allow = null, maxNodes = 6000, near = 0 } = {}) {
   if (!grid.inside(sx, sy) || !grid.inside(gx, gy)) return null;
   const ok = (x, y) => grid.walkable(x, y) && (!allow || allow(grid.idx(x, y)));
   if (!ok(gx, gy)) return null;
@@ -40,17 +41,15 @@ export function astar(grid, sx, sy, gx, gy, { allow = null, maxNodes = 6000 } = 
   const h = (x, y) => { const dx = Math.abs(x - gx), dy = Math.abs(y - gy); return (dx + dy) + (1.414 - 2) * Math.min(dx, dy); };
   const open = new Heap();
   const s = sy * W + sx; g[s] = 0; open.push({ i: s, f: h(sx, sy) });
-  let n = 0;
+  let n = 0, best = -1, bestD = near;
+  const back = (c) => { const path = []; while (c !== -1) { path.push([c % W, (c / W) | 0]); c = from[c]; } return path.reverse(); };
   while (open.size) {
     const { i } = open.pop();
     if (closed[i]) continue; closed[i] = 1;
     const x = i % W, y = (i / W) | 0;
-    if (x === gx && y === gy) {
-      const path = []; let c = i;
-      while (c !== -1) { path.push([c % W, (c / W) | 0]); c = from[c]; }
-      return path.reverse();
-    }
-    if (++n > maxNodes) return null;
+    if (x === gx && y === gy) return back(i);
+    if (near) { const d = Math.hypot(x - gx, y - gy); if (d <= bestD - (best < 0 ? 0 : 0.01)) { best = i; bestD = d; } }
+    if (++n > maxNodes) break;
     for (const [dx, dy, d] of DIRS) {
       const nx = x + dx, ny = y + dy;
       if (!ok(nx, ny) && !(nx === sx && ny === sy)) continue;
@@ -61,7 +60,7 @@ export function astar(grid, sx, sy, gx, gy, { allow = null, maxNodes = 6000 } = 
       if (ng < g[j]) { g[j] = ng; from[j] = i; open.push({ i: j, f: ng + h(nx, ny) }); }
     }
   }
-  return null;
+  return best < 0 ? null : back(best);
 }
 
 // Drop collinear points so the walker steers along straight segments.

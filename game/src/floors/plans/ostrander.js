@@ -2,7 +2,7 @@
 // tagged and argued over. Rule books up the street side, the entry floor above, the COO's office out over the harbour.
 export default {
   id: 'lg-customs-01',
-  outside: { wall: 'white', ground: 'steel' },
+  outside: { wall: 'white', ground: 'steel', yards: [[0, -1, 27, 3, 'quaysetts'], [11, 24, 38, 26, 'quaysetts']] },
   map: [
     '                           ###############',
     '                           ###############',

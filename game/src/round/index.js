@@ -6,7 +6,7 @@ import { scrGoLive } from './golive.js';
 import { goLiveOn } from '../core/golive.js';
 import { bus } from '../bus.js';
 import { esc, firstName } from '../core/text.js';
-import { store, readDraft, clearDraft, saveDraft, parked, parkDraft, takeUp, takeMended, unpark, openRounds, PARK_MAX } from '../core/storage.js';
+import { store, readDraft, clearDraft, saveDraft, parked, parkDraft, takeUp, takeMended, unpark, endRound, openRounds, PARK_MAX } from '../core/storage.js';
 import { SET, saveSettings, setSetting, onSettings, calmMotion } from '../core/settings.js';
 import { AI, connectAI, onAI, useAI } from '../core/ai.js';
 import { getScenario } from '../core/scenarios.js';
@@ -135,7 +135,7 @@ function makeController(root) {
       return { R: upgradeRound(R, sc), sc };
     },
     // The round in hand is over (finished or given up). The latest one put aside, if any, comes back into its place.
-    dropSaved() { clearTimeout(C.saveT); const was = openRounds()[0]; clearDraft(); if (was && was.now) unpark(was.id); C.recovery = null; C.saveError = null; const next = parked()[0]; if (next) takeUp(next.id); _notify(); },
+    dropSaved() { clearTimeout(C.saveT); const was = openRounds()[0]; clearDraft(); if (was && was.now) { unpark(was.id); endRound(was.id); } C.recovery = null; C.saveError = null; const next = parked()[0]; if (next) takeUp(next.id); _notify(); },
     // Every engagement under way: { id, sid, company, scr, step, at, now }, the one in hand first.
     engagements() { return openRounds().map(x => { const sc = getScenario(x.round.sid) || x.sc; return sc && { id: x.id, sid: x.round.sid, company: sc.company, scr: x.round.scr, step: stepName(x.round.scr), at: x.round.savedAt || x.round.started, guided: !!x.round.guided, now: !!x.now }; }).filter(Boolean); },
     // Go back into one of them.
@@ -146,7 +146,7 @@ function makeController(root) {
       _notify(); C.resume();
     },
     // Give one up for good.
-    dropRound(id) { const cur = openRounds()[0]; if (cur && cur.now && cur.id === id) C.dropSaved(); else { unpark(id); _notify(); } },
+    dropRound(id) { const cur = openRounds()[0]; if (cur && cur.now && cur.id === id) C.dropSaved(); else { unpark(id); endRound(id); _notify(); } },
     save(now, replace = false) {
       const R = C.R; if (!R) return false;
       clearTimeout(C.saveT); const at = spotOf(C); if (at) R.at = at;
@@ -308,7 +308,7 @@ function makeController(root) {
         <p>You have ${l.length} engagements open, and that's as many as you can carry. Finish one, or let one go to start here.</p>
         <div class="open-list">${l.map(x => `<div class="open-row"><span><b>${esc(x.company)}</b><small>${esc(x.step)}</small></span><button class="btn sm" data-go="${esc(x.id)}">Go back in</button><button class="btn ghost sm" data-drop="${esc(x.id)}">Let it go</button></div>`).join('')}</div></div></div>`;
       $$('[data-go]', C.main).forEach(b => b.onclick = () => C.pickUp(b.dataset.go));
-      $$('[data-drop]', C.main).forEach(b => { let armed = false; b.onclick = () => { if (!armed) { armed = true; b.textContent = 'Tap again to drop it'; b.classList.add('danger'); return; } C.dropRound(b.dataset.drop); if (openRounds().length >= PARK_MAX) C.drawSwitch(); else C.startRound(sc.id); }; });
+      $$('[data-drop]', C.main).forEach(b => { let armed = false; b.onclick = () => { if (!armed) { armed = true; b.textContent = 'Click again to drop it'; b.classList.add('danger'); return; } C.dropRound(b.dataset.drop); if (openRounds().length >= PARK_MAX) C.drawSwitch(); else C.startRound(sc.id); }; });
       C.dock([{ label: 'Leave', ghost: true, fn: () => C.exitOffice(sc.id) }]);
     },
     exitOffice(sid) {
@@ -333,7 +333,7 @@ function makeController(root) {
         $('#lvStay', ov).onclick = () => C.closeOverlay();
         const co = C.sc.company, leave = () => { C.exitOffice(); C.toast(`Saved. ${co} will be as you left it.`); };
         $('#lvSave', ov).onclick = () => { if (C.save(true)) leave(); else C.saveProblem(leave); };
-        twoTap($('#lvDrop', ov), 'Tap again: this work is lost', () => { C.dropSaved(); C.R = null; C.exitOffice(); });
+        twoTap($('#lvDrop', ov), 'Click again: this work is lost', () => { C.dropSaved(); C.R = null; C.exitOffice(); });
         $('#lvSave', ov).focus();
       }, true);
     },
@@ -503,7 +503,7 @@ function makeController(root) {
       C.tickTop();
       if (R.scr === 'plan' && !R.curve && curveOn(C.sc, SET) && (R.act - R.phase0) > 5 * 60000) S.fireCurve(C);
       if (R.scr === 'design' && !R.curve2 && curve2On(C.sc, SET) && (R.act - R.phase0) > 4 * 60000) S.fireCurve2(C);
-      if (visible && ((R.act / 1000) | 0) % 5 === 0) C.save(); // a tab in the background never writes over the one you're using
+      const sec = (R.act / 1000) | 0; if (visible && sec % 5 === 0 && sec !== C.autoSec) { C.autoSec = sec; C.save(); } // once each five seconds of play, nothing while the clock stands; a tab in the background never writes over the one you're using
     },
 
     /* ---------- people ---------- */

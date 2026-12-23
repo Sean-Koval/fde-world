@@ -13,7 +13,7 @@ export function boardHTML(d, { byId, mode = 'edit', sel = null, pick = null, jud
     let cls = 'wk-slot' + (p ? ` full wk-c-${p.color}` : '') + (pick === i && lane === 'p' ? ' sel' : '') + (p && pin === id ? ' pinned' : '');
     if (judged) { if (lane === 'p' && i === judged.answer) cls += ' right'; else if (lane === 'p' && i === pick) cls += ' wrong'; }
     const can = mode === 'edit' || (mode === 'pick' && lane === 'p' && p && active);
-    const label = p ? `${p.name}${mode === 'edit' ? ', tap to move it' : ''}` : `${lane === 'p' ? 'Path' : 'Rail'} slot ${i + 1}, empty`;
+    const label = p ? `${p.name}${mode === 'edit' ? ', click to move it' : ''}` : `${lane === 'p' ? 'Path' : 'Rail'} slot ${i + 1}, empty`;
     return `<button class="${cls}" data-slot="${key}" data-part-id="${id || ''}" aria-label="${esc(label)}"${can ? '' : ' disabled'}>${p ? `<b>${esc(p.short)}</b><span class="wk-sn">${esc(p.name)}</span>${pin === id ? '<i class="wk-pin"></i>' : ''}` : `<span class="wk-empty">${sel && byId(sel)?.lane === (lane === 'p' ? 'path' : 'side') ? '+' : i + 1}</span>`}</button>`;
   };
   return `<div class="wk-board${mode === 'edit' ? ' edit' : ''}" data-board>

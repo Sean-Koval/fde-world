@@ -113,8 +113,8 @@ function draftHTML(st) {
   const b = briefById(st.id), d = st.design, B = briefNow(b, st.curved);
   const pal = lane => PARTS.filter(p => p.lane === lane).map(p => `<button class="wk-chip wk-c-${p.color}${st.sel === p.id ? ' sel' : ''}${isPlaced(d, p.id) ? ' used' : ''}" data-part="${p.id}" aria-pressed="${st.sel === p.id}"${isPlaced(d, p.id) ? ' disabled' : ''}><b>${esc(p.short)}</b><span>${esc(p.name)}</span></button>`).join('');
   const sp = st.sel && partById(st.sel);
-  const does = st.curveNow && b.curve ? `<p class="sm wk-does wk-msg"><b>New requirement from ${esc(b.curve.from)}.</b> ${esc(b.curve.says)} Check your design against it.</p>` : st.msg ? `<p class="sm wk-does wk-msg">${esc(st.msg)}</p>` : sp ? `<p class="sm wk-does"><b>${esc(sp.name)}:</b> ${esc(sp.does)} <span class="mute">Now tap a ${sp.lane === 'path' ? 'path' : 'rail'} slot.</span></p>`
-    : `<p class="sm wk-does mute">${placedCount(d) ? `Tap a placed part to move it${finePointer() ? ', or drag it. Delete takes it off' : ''}.` : `Pick a part, then tap a slot${finePointer() ? '. Or drag it onto the board' : ''}.`}</p>`;
+  const does = st.curveNow && b.curve ? `<p class="sm wk-does wk-msg"><b>New requirement from ${esc(b.curve.from)}.</b> ${esc(b.curve.says)} Check your design against it.</p>` : st.msg ? `<p class="sm wk-does wk-msg">${esc(st.msg)}</p>` : sp ? `<p class="sm wk-does"><b>${esc(sp.name)}:</b> ${esc(sp.does)} <span class="mute">Now click a ${sp.lane === 'path' ? 'path' : 'rail'} slot.</span></p>`
+    : `<p class="sm wk-does mute">${placedCount(d) ? `Click a placed part to move it${finePointer() ? ', or drag it. Delete takes it off' : ''}.` : `Pick a part, then click a slot${finePointer() ? '. Or drag it onto the board' : ''}.`}</p>`;
   // On a wide screen the drawing stays put on the left and the parts are beside it.
   return `<div class="wk-table wk-draft"><div>${briefHTML(b, st)}
     ${boardHTML(d, { sel: st.sel })}
@@ -252,7 +252,7 @@ function breaksHTML(st) {
       <div class="wk-reqs">${reqChips(briefNow(b, true)).map(t => `<span class="wk-req">${esc(t)}</span>`).join('')}</div>
       <div class="wk-incident"><b>Incident: ${esc(c.event)}.</b> ${esc(c.what)} Something on this line gave way.</div>
       ${boardHTML(all && fixed ? F.options[fix].d : c.design, { mode: 'pick', pick: all && fixed ? null : pick, judged: all && fixed ? null : j, active: !done })}
-      <p class="sm mute" style="margin:6px 0 0">${done ? '' : pick == null ? 'Tap the part on the request path that fails first.' : `You picked ${esc(partById(c.design.path[pick]).name)}. Tap another part to change it.`}</p>${reveal}${fixer}</div>
+      <p class="sm mute" style="margin:6px 0 0">${done ? '' : pick == null ? 'Click the part on the request path that fails first.' : `You picked ${esc(partById(c.design.path[pick]).name)}. Click another part to change it.`}</p>${reveal}${fixer}</div>
     <div class="row" style="margin-top:10px">${all ? `<button class="btn" id="wkNext">${i + 1 < cs.length ? 'Next case' : 'See how you did'}</button>` : done ? '' : `<button class="btn" id="wkCheck"${pick == null ? ' disabled' : ''}>Check</button>`}<button class="btn ghost sm" data-back>Leave</button></div>`;
 }
 function bindBreaks(C, pane) {

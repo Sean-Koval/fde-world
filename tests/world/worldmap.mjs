@@ -3,6 +3,7 @@
 // the season on the map. Desktop, a short wide Windows-app window, and a phone.
 //   node tests/world/worldmap.mjs [--no-build] [--shots]   (--shots saves /tmp/worldmap-<window>-<place>.png)
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -19,11 +20,11 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (
 const NAMES = { city: 'The city', spire: 'The Spire', works: 'Blueprint Works', yard: 'Integration Yard', docks: 'Decomposition Docks', park: 'Harbor Park' };
 
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-for (const vp of [
+for (const vp of sizes([
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'windows', width: 1100, height: 620 },
   { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
-]) {
+])) {
   console.log(`--- ${vp.name} (${vp.width} x ${vp.height})`);
   const page = await browser.newPage();
   await page.setViewport(vp);

@@ -39,7 +39,7 @@ export function fillPlan(C, k) {
 /* ---- their work today ---- */
 function today(C) {
   const el = $('#today', C.main), R = C.R, w = workOf(R), T = todaySeen(C.sc, R); if (!el || !T.length) return; const on = span(C.sc, w), one = w.plan.from && !w.plan.to;
-  el.innerHTML = `<div class="pl-th"><h2>How the work goes today</h2><span>${one ? 'Now tap where it stops.' : on.length ? `Your first slice touches ${on.length} of ${T.length} steps. Tap to start again.` : 'Tap the step where your first slice starts, then where it stops.'}</span></div>
+  el.innerHTML = `<div class="pl-th"><h2>How the work goes today</h2><span>${one ? 'Now click where it stops.' : on.length ? `Your first slice touches ${on.length} of ${T.length} steps. Click to start again.` : 'Click the step where your first slice starts, then where it stops.'}</span></div>
     <ol class="pl-today">${T.map((t, k) => { const i = on.includes(t.id), a = i && on[0] === t.id, z = i && on[on.length - 1] === t.id; return `<li><button type="button" class="pl-st w-${t.who}${i || w.plan.from === t.id ? ' on' : ''}${a ? ' a' : ''}${z ? ' z' : ''}${t.t ? '' : ' gap'}" data-t="${t.id}" aria-pressed="${i}"><small>${esc(WHO[t.who] || t.who)}</small><b>${esc(t.t || 'Nobody has told you what happens here')}</b>${t.note ? `<em>${esc(t.note)}</em>` : ''}</button></li>`; }).join('')}</ol>`;
   $$('[data-t]', el).forEach(b => { b.onclick = () => { const id = b.dataset.t; if (!w.plan.from || w.plan.to) { w.plan.from = id; w.plan.to = null; sfx('click'); } else { w.plan.to = id; sfx('stamp', { pitch: 1.2 }); } w.done.plan = true; C.save(); today(C); const q = $(`[data-t="${id}"]`, el); if (q) q.focus({ preventScroll: true }); }; });
 }

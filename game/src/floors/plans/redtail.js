@@ -2,7 +2,7 @@
 // cross-dock with five roller doors; damaged freight waits in the claims cage; the offices look out on the yard.
 export default {
   id: 'lg-dispatch-01',
-  outside: { wall: 'steel', ground: 'iron', pat: 'corr' },
+  outside: { wall: 'steel', ground: 'iron', pat: 'corr', yards: [[31, 23, 47, 26]] },
   map: [
     '##############################################',
     '##############################################',

@@ -911,12 +911,12 @@ export class CityScene extends Phaser.Scene {
     const s = this.grid.nearestWalkable(Math.floor(p.x / T), Math.floor((p.y - 3) / T));
     const g = this.grid.nearestWalkable(Math.floor(gx / T), Math.floor((gy - 3) / T), 4);
     if (!s || !g) { sfx('click'); return; }
-    const raw = astar(this.grid, s[0], s[1], g[0], g[1], { maxNodes: 9000 });
+    const raw = astar(this.grid, s[0], s[1], g[0], g[1], { maxNodes: 9000, near: lot ? 0 : 4 }); // (a patch behind a thin wall: as near as you can stand)
     if (!raw) { world.hud?.toast("Can't get there from here."); return; }
     sfx('click');
     const pts = simplify(raw).slice(1).map(([x, y]) => [x * T + 8, y * T + 11]);
-    const fx = lot ? lot.stand.x : (this.grid.walkable(Math.floor(gx / T), Math.floor((gy - 3) / T)) ? gx : g[0] * T + 8);
-    const fy = lot ? lot.stand.y : (this.grid.walkable(Math.floor(gx / T), Math.floor((gy - 3) / T)) ? gy : g[1] * T + 11);
+    const [ex, ey] = raw[raw.length - 1], exact = ex === Math.floor(gx / T) && ey === Math.floor((gy - 3) / T); // (the very spot you clicked)
+    const fx = lot ? lot.stand.x : exact ? gx : ex * T + 8, fy = lot ? lot.stand.y : exact ? gy : ey * T + 11;
     if (pts.length) pts[pts.length - 1] = [fx, fy]; else pts.push([fx, fy]);
     this.path = pts; this.pathLot = lot || null; this.pathStuck = 0; this.pathRun = raw.length > 22;
     this.trail.forEach(t => t.setVisible(false));

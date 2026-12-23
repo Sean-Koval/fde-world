@@ -2,8 +2,7 @@
 // scenes/Zone.js) on an empty stage (stage.js) and sends back every picture that was painted, so entering only has to show
 // them. Nothing here has to be kept in step with the scenes: what they paint is what comes back.
 //   in:  { art: { key: url }, store }                              once: the sheets, and the page's saved values
-//        { id, scene: 'Office' | 'Zone', data, store, world, ground }  world: the season, the weather, the hour (ahead/index.js);
-//                                                                 ground: { key, url } the street's own painted paving
+//        { id, scene: 'Office' | 'Zone', data, store, world }  world: the season, the weather, the hour (ahead/index.js);
 //   out: { id, pictures: [{ key, map, density, frames, custom }], notes, ms } or { id, error }
 import './plain.js';
 import { hole, FakeTextures, rehearse } from './stage.js';
@@ -37,10 +36,6 @@ self.onmessage = async ({ data: m }) => {
   const t0 = performance.now();
   try {
     await ready; keepStore(m.store); Object.assign(M.world, m.world);
-    if (m.ground && !T.exists(m.ground.key)) {
-      for (const k of base) if (k.startsWith('ground_')) { T.remove(k); base.delete(k); }
-      const r = await fetch(m.ground.url); if (r.ok) { M.setDensity(T.addImage(m.ground.key, await createImageBitmap(await r.blob())), 2); base.add(m.ground.key); }
-    }
     const season = M.currentSeason(); M.applySeasonArt(season, M.isHoliday(season));
     for (const k of T.getTextureKeys()) if (!base.has(k)) T.remove(k);
     const old = {}; for (const [n, o] of Object.entries(M.allNotes())) old[n] = new Set(Object.keys(o));

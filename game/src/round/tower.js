@@ -188,7 +188,7 @@ function bindRun(C, pane) {
 // Leaving a floor with something answered loses the try, so it asks once.
 function leaveFloor(C, btn) {
   const r = TOWER.run, begun = r && (r.res.length || (r.steps || []).some(s => s && s.open.length));
-  if (begun && btn && !btn.dataset.armed) { btn.dataset.armed = 1; btn.textContent = 'Tap again: this try won\'t count'; return; }
+  if (begun && btn && !btn.dataset.armed) { btn.dataset.armed = 1; btn.textContent = 'Click again: this try won\'t count'; return; }
   leaveRun(); dropWhy(); if (mode.floor) C.closeSheet(); else openTower(C);
 }
 

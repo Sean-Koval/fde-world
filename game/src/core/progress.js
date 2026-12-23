@@ -1,7 +1,7 @@
 // Progress: tier ladder, round history, the company list for the city. Contract API (docs/ARCHITECTURE.md):
 // listCompanies() -> [{id, company, title, vertical, tier, unlocked, verdict|null, weekly, open, sample}], onProgress(fn).
 import index from '../data/index.json';
-import { store, migrateV1, clearDraft, openRounds } from './storage.js';
+import { store, migrateV1, clearDraft, endRound, openRounds } from './storage.js';
 import { SET, reloadSettings } from './settings.js';
 import { today } from './text.js';
 
@@ -14,7 +14,7 @@ export const TIERS = ['Guided', 'Practice', 'Interview', 'Senior', 'Staff'];
 export let PRO = loadPro();
 export function loadPro() { const s = store.get('pro', {}), p = Object.assign({ tier: 2, hist: [], seen: false, up: [], down: 0 }, s && typeof s === 'object' ? s : {}); p.hist = (Array.isArray(p.hist) ? p.hist : []).filter(h => h && typeof h === 'object' && h.sid); if (!Array.isArray(p.up)) p.up = []; if (!(p.tier >= FLOOR)) p.tier = FLOOR; return p; }
 export function savePro() { store.set('pro', PRO); _notify(); }
-export function resetProgress() { PRO = { tier: 2, hist: [], seen: false, up: [], down: 0 }; store.set('pro', PRO); clearDraft(); store.del('parked'); _notify(); }
+export function resetProgress() { PRO = { tier: 2, hist: [], seen: false, up: [], down: 0 }; store.set('pro', PRO); endRound(...openRounds().map(x => x.id)); clearDraft(); store.del('parked'); _notify(); }
 export function _reload() { PRO = loadPro(); _notify(); }
 
 const listeners = new Set();
