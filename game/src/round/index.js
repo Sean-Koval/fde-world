@@ -31,7 +31,7 @@ import { endDiscovery } from './discovery.js';
 import { setGuide } from '../core/lessons.js';
 import { earnedIds, titleOf, loadDrills } from '../core/career.js';
 import { onProfile, PROFILE, DEFAULT_LOOK } from '../core/profile.js';
-import { lookPortrait } from './team.js';
+import { endCard } from './endcard.js';
 import { connectTeam } from '../core/team.js';
 import { boardOn, boardName, hosted, srvStart, openScenario, uploadPractice } from '../core/board.js';
 import { takeSyncNote } from '../core/sync.js';
@@ -112,7 +112,7 @@ export async function initRound({ root } = {}) {
   if (PROFILE.p) connectTeam(window).catch(() => {});
   onWardrobe(() => { C.pcache = {}; });
   onProfile(p => { C.pcache = {}; bus.emit('profile', { look: p ? p.look : null }); if (p) connectTeam(window).catch(() => {}); });
-  if (typeof window !== 'undefined') { window.__round = C; window.__shots = { offerDrill, promotion }; } // for tests and pictures
+  if (typeof window !== 'undefined') { window.__round = C; window.__shots = { offerDrill, endCard }; } // for tests and pictures
   return C;
 }
 
@@ -199,6 +199,7 @@ function makeController(root) {
 
     /* ---------- rounds ---------- */
     onEnter(sid) {
+      if (C.closeEndCard) C.closeEndCard();
       const sc = getScenario(sid); if (!sc) return;
       if (C.R && C.R.sid === sid) { C.open(); return; }
       const saved = C.savedRound();
@@ -355,16 +356,15 @@ function makeController(root) {
       bus.emit('round:closed', { scenarioId: sc.id, verdict: R.res.verdict });
       C.render();
       if (moved === 'duplicate') { C.toast('This result is already in your history.'); return; }
-      if (moved === 'up') { const open = index.scenarios.filter(s => s.tier === PRO.tier && !s.sample).map(s => s.company); sfx('levelup'); fx('levelup'); promotion(C, titleOf(PRO.tier), PRO.tier, open); }
-      else if (moved === 'down') C.toast(`Back to tier ${PRO.tier} for now. Two strong rounds move you up again.`);
-      else { const last = PRO.hist[PRO.hist.length - 1]; C.toast(`${sc.company}: ${R.res.verdict}. Saved to your progress.${last && last.rep ? ' You had seen its answers, so it counts as practice and leaves your tier as it is.' : ''}`); }
+      const open = index.scenarios.filter(s => s.tier === PRO.tier && !s.sample).map(s => s.company);
+      if (moved === 'up') fx('levelup');
+      endCard(C, { sc, res: R.res, moved, badgesBefore, open, onClose: () => afterRound(C) });
       if (boardOn()) {
         if (R.srv && R.srv.done) setTimeout(() => C.toast(R.srv.board === 'ranked' ? `Ranked on the ${boardName()}: ${R.res.verdict}.` : `Saved to the ${boardName()} as self-reported${R.srv.why === 'seen_before' ? ", since you'd seen this company's answers before" : ''}.`), 2400);
         else uploadPractice(sc, R, AI.backend === 'server' ? { backend: 'server' } : {})
           .then(v => C.toast(`Uploaded to the ${boardName()} as self-reported${v && v.server ? ` (server re-score: ${v.server.verdict})` : ''}.`))
           .catch(() => C.toast(`Couldn't upload this round to the ${boardName()}. It's saved here.`));
       }
-      afterRound(C, { moved, badgesBefore });
     },
     resetAll() {
       C.dropSaved(); resetProgress(); store.del('drills'); store.del('drill'); loadDrills(); C.drill = null; C.closeSheet();
@@ -654,22 +654,3 @@ function makeController(root) {
 const inOffice = () => typeof document !== 'undefined' && document.body.classList.contains('in-round');
 export function _controller() { return C; }
 export { firstName };
-
-// Promotion is a moment, not a toast: the new title, the tier and the companies that just opened, until you close it.
-function promotion(C, title, tier, open) {
-  const host = C.root || document.body; if (!host) return;
-  // In a floating .rd wrapper, like the resume note: the round's shell is gone by now, and this outlives render().
-  const wrap = document.createElement('div'); wrap.className = 'rd rd-float';
-  const prev = document.activeElement, ov = document.createElement('div');
-  ov.className = 'rd-promo' + (calmMotion() || SET.reducedMotion ? ' still' : ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'promoT');
-  ov.innerHTML = `<div class="promo-card"><div class="promo-badge ui-doc"><p class="promo-k">Promoted to tier ${tier}</p><img alt="" src="${lookPortrait(PROFILE.p ? PROFILE.p.look : DEFAULT_LOOK, 'happy', PROFILE.p ? PROFILE.p.name : 'FDE')}">
-      <h1 id="promoT">${esc(title)}</h1>${PROFILE.p ? `<p class="mute">${esc(PROFILE.p.name)}</p>` : ''}</div>
-    <div class="promo-open ui-win"><b>${open.length ? `${open.length} new compan${open.length === 1 ? 'y' : 'ies'} open` : 'New companies are open'}</b>${open.length ? `<p>${open.map(c => `<span class="ui-badge">${esc(c)}</span>`).join(' ')}</p>` : ''}
-      <button type="button" class="ui-btn go" data-ok>Back to the city</button></div></div>`;
-  wrap.appendChild(ov); host.appendChild(wrap);
-  const close = () => { wrap.remove(); document.removeEventListener('keydown', key, true); try { prev && prev.focus && prev.focus(); } catch (e) { /* ignore */ } };
-  const key = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); } };
-  ov.querySelector('[data-ok]').onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
-  document.addEventListener('keydown', key, true);
-  setTimeout(() => { const b = ov.querySelector('[data-ok]'); if (b) b.focus(); }, 30);
-}

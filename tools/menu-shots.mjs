@@ -30,7 +30,7 @@ const VIEWS = [
   ['offer-resume', () => { const C = window.__round; C.setSetting('practiceAll', true); C.startRound('fs-onboard-01'); C.save(true); C.exitOffice(); C.offerResume(); }],
   ['offer-drill', () => { document.querySelectorAll('.rd-pill').forEach(p => p.closest('.rd-float').remove()); window.__shots.offerDrill(window.__round); }],
   ['toast', () => { document.querySelectorAll('.rd-pill').forEach(p => p.closest('.rd-float').remove()); window.__round.toast('Badge: Calm under curveballs'); }],
-  ['promotion', () => window.__shots.promotion(window.__round, 'Staff FDE', 4, ['Pellham Wealth Partners', 'Northfield Commercial', 'Ashby Kerr LLP', 'Halvorsen Health Research', 'Altamira Mobile'])],
+  ['promotion', () => window.__shots.endCard(window.__round, { sc: { id: 'fs-wealth-01', company: 'Pellham Wealth Partners' }, res: { verdict: 'Hire', avg: 3.4 }, moved: 'up', open: ['Pellham Wealth Partners', 'Northfield Commercial', 'Ashby Kerr LLP', 'Halvorsen Health Research', 'Altamira Mobile'] })],
   ['leave', () => { document.querySelector('.rd-promo [data-ok]')?.click(); window.__round.dropSaved(); window.__round.startRound('fs-onboard-01'); setTimeout(() => window.__round.leaveAsk(), 250); }],
   ['save-trouble', () => { window.__round.closeOverlay(); window.__round.saveProblem(null, 'conflict'); }],
   ['round-menu', () => { window.__round.closeOverlay(); window.__round.menu(); }],

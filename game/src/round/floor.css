@@ -12,7 +12,7 @@ body.in-round.rd-walk:not(.look-calm) #round, body.in-round.rd-look:not(.look-ca
 body.rd-walk:not(.look-calm) .rd:not(.rd-float) { background: none; pointer-events: none; min-height: 0; }
 body.rd-walk:not(.look-calm) .rd-top { position: fixed; left: 0; right: 0; top: 0; pointer-events: auto; }
 body.rd-walk:not(.look-calm) .rd-main { position: static; padding: 0; background: none; border: 0; box-shadow: none; pointer-events: none; }
-body.rd-walk:not(.look-calm) .rd-main > .fl-hud { position: fixed; z-index: 3; left: 12px; top: 66px; width: 236px; max-height: calc(100vh - 150px); overflow: auto; margin: 0; padding: 10px; display: flex; flex-direction: column; gap: 9px;
+body.rd-walk:not(.look-calm) .rd-main > .fl-hud { position: fixed; z-index: 3; left: 12px; top: 66px; width: 252px; max-height: calc(100vh - 150px); overflow: auto; margin: 0; padding: 10px; display: flex; flex-direction: column; gap: 9px;
   pointer-events: auto; background: #191a28e8; border: 3px solid #0b0c14; box-shadow: inset 0 0 0 2px #ffffff14, 0 4px 0 #0006; color: var(--ink, #f4f1e8); scrollbar-width: thin; }
 body.rd-walk .fl-hud .chips { display: flex; flex-direction: column; gap: 6px; margin: 0; }
 body.rd-walk .fl-hud .chip { width: 100%; min-height: 0; padding: 4px 8px 4px 4px; }
@@ -22,7 +22,7 @@ body.rd-walk .fl-hud .chip .por { width: 42px; height: 42px; }
 .fl-seen { display: flex; flex-direction: column; gap: 6px; font-family: var(--pixel); font-size: 12px; }
 .fl-seen .pips { display: flex; gap: 4px; flex-wrap: wrap; } .fl-seen .pips i { width: 9px; height: 9px; background: #ffffff1c; box-shadow: 0 0 0 1px #0008; } .fl-seen .pips i.on { background: #7cc4cf; }
 .fl-how { font-size: 12px; line-height: 1.4; color: var(--ink-dim, #b9b5c8); }
-.fl-hud .hints { font-size: 13px; margin: 0; } .fl-hud .hints .hint-row { flex-wrap: wrap; gap: 6px; }
+.fl-hud .hints { font-size: 13px; margin: 0; } body.rd-walk .fl-hud .hints .btn { min-height: 32px; padding: 3px 7px; margin: 2px 0; font-size: 12px; } .fl-hud .hints .hint-row { flex-wrap: wrap; gap: 6px; }
 body.rd-walk:not(.look-calm) .rd-dock { position: fixed; right: 0; left: auto; bottom: 0; padding: 0 0 12px; background: none !important; }
 body.rd-walk:not(.look-calm) .rd-dock .row { padding: 0 12px; } body.rd-walk .rd-dock .btn.ghost { background: #191a28e8; }
 .fl-prompt { position: fixed; z-index: 4; left: 0; top: 0; display: flex; align-items: center; gap: 9px; padding: 6px 12px 7px 7px; min-height: 36px; background: #fbf6e9; color: #231f2c !important; border: 3px solid #0b0c14; border-radius: 4px;
@@ -57,7 +57,36 @@ body.in-round.rd-walk #hud .act.city-only.show { display: grid !important; }
 .rd .raise { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 6px; font-size: 12px; } .rd .raise > span { color: var(--ink2-dim); }
 .rd .raise button { appearance: none; background: #fffaf0; border: 1.5px solid #2b243355; padding: 3px 8px; font-size: 12px; min-height: 28px; cursor: pointer; border-radius: 3px; text-align: left; } .rd .raise button:hover { border-color: #2b2433; }
 @media (hover: none) { .rd .dlg-x { width: 42px; height: 42px; } .rd .raise button { min-height: 38px; } }
-@media (min-aspect-ratio: 5/4) and (min-width: 820px) { body.in-round.rd-talk:not(.look-calm) #dlgbox > .raise { grid-column: 2; margin: 2px 0 0; } }
+/* On a phone a talk fits one screen: names in a slim row, their answer, then your question with the suggestions under it. */
+@media not all and (min-aspect-ratio: 5/4), (max-width: 819px) {
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .budget { margin-bottom: 6px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; margin: 0 -12px 8px; padding: 5px 12px 4px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .chips .chip { flex: 1 0 auto; width: auto; min-height: 44px; padding: 3px 12px 3px 3px; } body.in-round.rd-talk:not(.look-calm) .rd-main .chips .chip .rl, body.in-round.rd-talk:not(.look-calm) .rd-main .chips .chip .key { display: none; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .chips .chip .por { width: 36px; height: 36px; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox { display: flex; flex-direction: column; padding: 12px; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox .dlg { display: block; } body.in-round.rd-talk:not(.look-calm) #dlgbox .dlg > .por.lg { width: 72px; height: 72px; float: left; margin: 0 12px 4px 0; } body.in-round.rd-talk:not(.look-calm) #dlgbox .say { min-height: 0; line-height: 1.45; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .compose { order: 1; margin-top: 10px; } body.in-round.rd-talk:not(.look-calm) #dlgbox > #qerr { order: 2; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .eng-leads { order: 3; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 8px -12px 0; padding: 0 12px; } body.in-round.rd-talk:not(.look-calm) #dlgbox > .eng-leads small { display: none; } body.in-round.rd-talk:not(.look-calm) #dlgbox > .eng-leads button { flex: none; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .raise { order: 4; } body.in-round.rd-talk:not(.look-calm) #dlgbox > .history { order: 5; }
+}
+/* The talk tray: what they said has the left column to itself, everything you can do next stacks on the right. */
+@media (min-aspect-ratio: 5/4) and (min-width: 820px) {
+  body.in-round.rd-talk:not(.look-calm) .rd .wrap, body.in-round.rd-talk:not(.look-calm) .rd-dock .row { max-width: 1240px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main { padding: 10px 0 62px; scroll-padding-bottom: 60px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-dock { padding: 5px 0 6px; } body.in-round.rd-talk:not(.look-calm) .rd-dock .btn { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox { grid-template-columns: 1fr minmax(260px, 38%); grid-template-rows: auto auto auto auto 1fr; gap: 6px 20px; padding-top: 14px; padding-bottom: 12px; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox .btn { min-height: 38px; padding-top: 5px; padding-bottom: 5px; } body.in-round.rd-talk:not(.look-calm) #dlgbox .btn.sm { min-height: 30px; padding-top: 3px; padding-bottom: 3px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap { row-gap: 5px; } body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips { gap: 3px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips .chip > span:not(.dot):not(.key) { min-width: 0; } body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips .rl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 14px; }
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .hints .btn { min-height: 32px; padding: 3px 9px; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .dlg { grid-row: 1 / span 5; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .compose { height: auto; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .compose textarea { min-height: 70px; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > #qerr { grid-row: 2; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .eng-leads { grid-column: 2; grid-row: 3; margin: 0; gap: 5px; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .eng-leads button { min-height: 30px; padding: 4px 9px; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .raise { grid-column: 2; grid-row: 4; margin: 0; }
+}
 .fl-plain { margin-top: 12px; } .fl-lines { margin: 6px 0 0; padding-left: 22px; }
 
 .find.seen { border-left-color: #4a93a3; }

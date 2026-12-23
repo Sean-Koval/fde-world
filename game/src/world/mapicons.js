@@ -3,6 +3,7 @@
 // block with a roof and a side wall in the same projection, in its district's colour.
 import { BLD } from './bld3d-meta.js';
 import { world } from './state.js';
+import { artImage } from './density.js';
 import { makeCanvas, hashStr, shade, hexToRgb } from './util.js';
 
 const PNG = import.meta.glob('../assets/bld_*.png', { eager: true, query: '?url', import: 'default' });
@@ -13,7 +14,7 @@ export const iconsVersion = { n: 0 };
 function atlas(name) {
   if (imgs[name]) return imgs[name].ok ? imgs[name].img : null;
   const tex = world.game?.textures;
-  if (tex?.exists?.('bld_' + name)) { imgs[name] = { ok: true, img: tex.get('bld_' + name).getSourceImage() }; return imgs[name].img; }
+  if (tex?.exists?.('bld_' + name)) { imgs[name] = { ok: true, img: artImage(tex.get('bld_' + name)) }; return imgs[name].img; }
   if (!URLS[name] || typeof Image === 'undefined') return null;
   const img = new Image(), e = imgs[name] = { ok: false, img };
   img.onload = () => { e.ok = true; iconsVersion.n++; cache.clear(); [...waiting].forEach(f => { try { f(); } catch (err) { /* the map has gone */ } }); };
@@ -181,3 +182,4 @@ export function icon(style, w, h, pw, ph, { tint = '#8a8798', season = 'summer',
   cache.set(key, out);
   return out;
 }
+if (typeof window !== 'undefined') window.__mapIcon = icon; // for the tests

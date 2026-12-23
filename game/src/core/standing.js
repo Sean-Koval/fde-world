@@ -47,7 +47,7 @@ export function standing(hist = PRO.hist, drills = DRILLS.hist) {
     todo.push({ id: s.id, label: s.label, level: s.level, why: whyOf(s, s.ev), tip: s.hint, go });
   }
   const nu = nextUnlock(), left = nu ? nu.need - nu.have : 0, mine = openRounds().filter(o => !o.round.guided && co(o.round.sid));
-  const gate = nu ? { tier: nu.tier, title: nu.title, have: nu.have, need: nu.need, line: `${left === 1 ? 'One more Hire' : `${left} Hires`} on ${nu.have ? 'another day' : 'different days'}, at tier ${PRO.tier} or above, make you ${/^[AEIOU]/.test(nu.title) ? 'an' : 'a'} ${nu.title}.` } : null;
+  const gate = nu ? { tier: nu.tier, title: nu.title, have: nu.have, need: nu.need, line: `${left === 1 ? 'One more Hire' : `${left} Hires`} on ${nu.have ? 'another day' : 'different days'}, at tier ${PRO.tier} or above, make${left === 1 ? 's' : ''} you ${/^[AEIOU]/.test(nu.title) ? 'an' : 'a'} ${nu.title}.` } : null;
   // the one thing to do now
   let now;
   if (mine.length) { const s = co(mine[0].round.sid); now = { kind: 'round', id: s.id, label: `Finish at ${s.company}`, why: mine.length > 1 ? `You have ${mine.length} visits open. Nothing is graded until you finish one.` : 'You left this visit open. Nothing is graded until you finish it.' }; }

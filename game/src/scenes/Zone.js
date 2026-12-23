@@ -20,7 +20,7 @@ import { treeFrameName } from '../world/trees.js';
 import { greenery } from '../world/greenery.js';
 import { startWind, blow, bendOf } from '../world/wind.js';
 import { world, chooseZoom } from '../world/state.js';
-import { held } from '../world/held.js';
+import { held, onControl } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2 } from '../world/util.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
@@ -256,7 +256,7 @@ export class ZoneScene extends Phaser.Scene {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.toLowerCase();
-      if (k === 'e' || k === ' ' || k === 'enter') this.interact();
+      if (k === 'e' || ((k === ' ' || k === 'enter') && !onControl(e))) this.interact();
       else if (k === 'm') bus.emit('hud:worldmap', {});
       else if (k === 'escape' && !e.defaultPrevented) world.hud?.gameMenu ? world.hud.gameMenu.toggle() : bus.emit('hud:menu', {});
       else if (k === 'n') bus.emit('hud:notes', {});

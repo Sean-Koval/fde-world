@@ -130,6 +130,7 @@ const steps = [
   ['Harbor Park: the tram there and back, every door, a round, the maps and the walk through the Docks', 'node tests/world/park.mjs --no-build'],
   ['World Map: one painted map, click or tap a place for its details, every way in, each side zone\'s own small map, desktop, Windows window and phone', 'node tests/world/worldmap.mjs --no-build'],
   ['walking behind buildings: fade, outline, door still works', 'node tests/world/behind.mjs --no-build'],
+  ['map and building faults from the playtest: bubble off the small map, maps without WebGL, sheets keep their keys, clicks behind buildings', 'node tests/world/mapfaults.mjs --no-build'],
   ['the door bubble and the arrow stay clear of building names and panels, on four screen sizes', 'node tests/world/hudclear.mjs --no-build'],
   ['front steps: rails block, the way round, the door at the landing', 'node tests/world/entrance.mjs --no-build'],
   ['feet against every building: pushed along every wall and rail, up every flight to its door', 'node tests/world/boundaries.mjs --no-build'],

@@ -416,6 +416,7 @@ export function scrDebrief(C) {
   const sc = C.sc, R = C.R, r = R.res; if (!r) { C.go('judging'); return; }
   const vi = BANDS.indexOf(r.verdict), rev = R.rev || 0;
   const animate = C.revealPending && !calmMotion(); C.revealPending = false;
+  FOCUS = { fin: r.fin, open: new Set(DIMS.map(d => d[0]).filter(k => r.fin[k] < 3.75).sort((a, b) => r.fin[a] - r.fin[b]).slice(0, 2)) };
   let h = `<div class="frame"><div class="tag">Debrief · ${esc(sc.company)}</div><h1>The committee's verdict</h1>
     <div class="lamps" id="lamps">${BANDS.map((b, k) => `<div data-k="${k}" class="${!animate && k <= vi ? 'lit' + (k === vi ? ' at' : '') : ''}"><i></i>${esc(b)}</div>`).join('')}</div>
     <div class="tally${animate ? ' counting' : ''}" id="tally" aria-label="Phase scores">${DIMS.map(([k, l]) => `<div class="tl" data-k="${k}"><span>${esc(l)}</span>${bar(r.fin[k])}<b>${r.fin[k].toFixed(2)}</b></div>`).join('')}</div>
@@ -430,7 +431,7 @@ export function scrDebrief(C) {
     h += `<div class="frame sec"><h2>Facts</h2><p class="mute">You found ${fFound.length} of ${sc.facts.length}.</p>${hintsTaken(R) ? `<p class="mute">You took ${hintsTaken(R)} hint${hintsTaken(R) === 1 ? '' : 's'}, which cost ${hintCost(R).toFixed(2)} off your discovery score.${hintedFinds(R).length ? ` ${hintedFinds(R).length === 1 ? 'One fact' : hintedFinds(R).length + ' facts'} came right after a hint that named who to ask and what about, so ${hintedFinds(R).length === 1 ? 'it' : 'they'} counted for less (half when the hint gave you the question).` : ''}</p>` : ''}` + fMissed.map(factRow).join('') + (fFound.length ? fold(`Facts you found (${fFound.length})`, fFound.map(factRow).join('')) : '');
     const rh = R.log.filter(l => l.kind === 'herring').length; if (rh) h += `<p class="mute">You spent ${rh} question${rh > 1 ? 's' : ''} on a side issue that sounded important but wasn't the problem.</p>`;
     h += evidenceHTML(sc, R) + deliveryBlock(sc, R);
-    const disc = sc.discovery; if (disc && disc.ideal_path) h += side('A strong path', disc.ideal_path.map((x, k) => `<div class="miss">${k + 1}. To ${esc(firstName(person(sc, x.to).name))}: "${esc(x.q)}"</div>`).join('') + (disc.common_misses ? `<p class="mute" style="margin-top:6px">Common misses: ${esc(disc.common_misses.join(' '))}</p>` : ''));
+    const disc = sc.discovery; if (disc && disc.ideal_path) h += side('A strong path', disc.ideal_path.map((x, k) => `<div class="miss">${k + 1}. To ${esc(firstName(person(sc, x.to).name))}: "${esc(x.q)}"</div>`).join('') + (disc.common_misses ? `<p class="mute" style="margin-top:6px">Common misses: ${esc(disc.common_misses.join(' '))}</p>` : ''), false, 'discovery');
     const fired = (sc.shifts || []).filter(x => R.found.includes(x.id)); const c2r = r.curve2 && sc.curveball2, pr = r.push && sc.scope_push, br = r.bad && sc.bad_news && R.bad;
     if (fired.length || c2r || pr || br) h += `<h2>Mid-round changes</h2>` + (br ? `<div class="miss" data-bad><div class="k${r.bad.score >= 3.5 ? ' ok' : ''}">${esc(badLabel(r.bad))} · ${esc(firstName(person(sc, sc.bad_news.from).name))} ${badWhat(sc)}</div>${esc(sc.bad_news.text)}<div class="mute">Your note to ${esc(firstName(sc.executive.name))}: “${esc(R.bad.ans)}”</div><div class="mute">What a 4 says: ${esc(sc.bad_news.good_note)}</div></div>` : '') + (pr ? `<div class="miss" data-push><div class="k${r.push.score >= 3.5 ? ' ok' : ''}">${esc(pushLabel(r.push))} · ${esc(firstName(person(sc, sc.scope_push.from).name))} asked to add to v1</div>${esc(sc.scope_push.text)}<div class="mute">You said: “${esc(R.push.ans)}”</div><div class="mute">What a 4 says back: ${esc(sc.scope_push.good_hold)}</div></div>` : '') + (c2r ? `<div class="miss"><div class="k${r.curve2.rec >= 3.5 ? ' ok' : ''}">${r.curve2.blocked ? 'Your design still breaks it' : r.curve2.rec >= 3.5 ? 'You re-designed for it' : 'Not reflected in your design'} · ${esc(firstName(person(sc, 'curve2').name))}${R.redesignSecs != null ? ` · ${R.redesignSecs}s` : ''}</div>${esc(sc.curveball2.text)}</div>` : '') + fired.map(x => { const ok = r.shifts && r.shifts.handled.includes(x.id); return `<div class="miss"><div class="k${ok ? ' ok' : ''}">${ok ? 'You adjusted' : 'Not reflected in your cards'} · ${esc(firstName(person(sc, x.holder).name))}</div>${esc(x.short)}<div class="mute">A strong adjustment: ${esc(x.good_adjustment)}</div></div>`; }).join('');
     h += '</div>';
@@ -438,9 +439,9 @@ export function scrDebrief(C) {
   if (rev >= 3) {
     const st = sc.samples.problem_strong, cb = sc.curveball;
     h += `<div class="frame sec"><h2>Your card beside a 4</h2>${side('Problem and metric', `<div class="vs"><div><small>Your problem</small>${esc(R.problem.problem || '-')}<br><br><small>Your metric</small>${esc(R.problem.metric || '-')}</div><div class="four"><small>A 4</small>${esc(st.problem)}<br><br><small>Metric</small>${esc(st.metric)}</div></div>${r.problem_note ? `<p class="mute">${esc(r.problem_note)}</p>` : ''}`, true)}
-      <h2>The plan a 4 writes</h2><div class="vs"><div class="four" style="grid-column:1/-1">${(sc.answer_key.reference_decomposition || []).map(esc).join('<br>')}<br><br><small>After the curveball</small>${esc(cb.good_recovery)}${cb.ripple ? `<br><br><small>What it ripples into</small>${esc(cb.ripple)}` : ''}${(cb.weak_recoveries || []).length ? `<br><br><small>Weak recoveries</small>${cb.weak_recoveries.map(w => esc(w.plan) + ' ' + esc(w.why)).join('<br>')}` : ''}</div></div>
+      ${side('The plan a 4 writes', `<div class="vs"><div class="four" style="grid-column:1/-1">${(sc.answer_key.reference_decomposition || []).map(esc).join('<br>')}<br><br><small>After the curveball</small>${esc(cb.good_recovery)}${cb.ripple ? `<br><br><small>What it ripples into</small>${esc(cb.ripple)}` : ''}${(cb.weak_recoveries || []).length ? `<br><br><small>Weak recoveries</small>${cb.weak_recoveries.map(w => esc(w.plan) + ' ' + esc(w.why)).join('<br>')}` : ''}</div></div>`, false, 'plan')}
       ${boardsHTML(sc, R)}${designBlock(sc, R)}${c2Block(sc, R)}${evalBlock(sc, R, r)}
-      ${side('Your explanation beside a 4', `<div class="vs"><div><small>You</small>${esc(R.exec)}</div><div class="four"><small>A 4</small>${esc(sc.samples.exec)}</div></div>${r.exec_note ? `<p class="mute">${esc(r.exec_note)}</p>` : ''}`)}</div>`;
+      ${side('Your explanation beside a 4', `<div class="vs"><div><small>You</small>${esc(R.exec)}</div><div class="four"><small>A 4</small>${esc(sc.samples.exec)}</div></div>${r.exec_note ? `<p class="mute">${esc(r.exec_note)}</p>` : ''}`, false, 'exec')}</div>`;
   }
   if (rev >= 4) {
     // Options show in a per-round order (seeded by the company and the round's start, kept in the round so a resume
@@ -535,18 +536,19 @@ function evalBlock(sc, R, r) {
   const row = x => `<div class="miss"><div class="k${x.ok ? ' ok' : ''}">${x.ok ? 'Covered' : x.part ? 'Partly' : 'Missing'} · ${esc(x.label)}</div>${x.ok ? '' : `<div class="mute">${esc(x.tip)}</div>`}</div>`;
   const c = ev.judge_calibration;
   return `<h2>Your eval plan, part by part</h2>${parts.map(row).join('')}
-    ${side('Your eval plan beside a 4', `<div class="vs"><div><small>Your evals</small>${esc((R.design || {}).evals || '-')}${R.judgeCall ? `<br><br><small>Your call on the judge</small>${esc(R.judgeCall)}` : ''}</div><div class="four"><small>Eval set</small>${esc(ev.eval_set || '')}<br><br><small>Graders</small>${esc(ev.graders || '')}${c ? `<br><br><small>Judge check</small>${esc(c.items || '')}: people agree ${esc(j.hh)}, judge ${esc(j.jh)}, kappa ${esc(c.judge_kappa)}, passed ${esc(c.judge_passed_fails)} of ${esc(c.human_fails)} real failures` : ''}${ev.judge_verdict ? `<br><br><small>The call</small>${esc(ev.judge_verdict)}` : ''}${ev.ship_rule ? `<br><br><small>Ship rule</small>${esc(ev.ship_rule)}` : ''}</div></div>`)}`;
+    ${side('Your eval plan beside a 4', `<div class="vs"><div><small>Your evals</small>${esc((R.design || {}).evals || '-')}${R.judgeCall ? `<br><br><small>Your call on the judge</small>${esc(R.judgeCall)}` : ''}</div><div class="four"><small>Eval set</small>${esc(ev.eval_set || '')}<br><br><small>Graders</small>${esc(ev.graders || '')}${c ? `<br><br><small>Judge check</small>${esc(c.items || '')}: people agree ${esc(j.hh)}, judge ${esc(j.jh)}, kappa ${esc(c.judge_kappa)}, passed ${esc(c.judge_passed_fails)} of ${esc(c.human_fails)} real failures` : ''}${ev.judge_verdict ? `<br><br><small>The call</small>${esc(ev.judge_verdict)}` : ''}${ev.ship_rule ? `<br><br><small>Ship rule</small>${esc(ev.ship_rule)}` : ''}</div></div>`, false, 'evals')}`;
 }
-// A side-by-side block: open on wide screens; on a phone a closed <details> so the debrief stays short. The first
-// one (the problem card) stays open everywhere.
+// A side-by-side block. The debrief opens the ones for your two weakest phases and folds the rest to one line with their
+// score, so the page is about what to work on; a phone folds them all. The problem card stays open everywhere.
+let FOCUS = null; // { open: Set of phases, fin: scores }, set by scrDebrief
 export const narrow = () => { try { return matchMedia('(max-width: 600px)').matches; } catch (e) { return false; } };
-export function side(title, body, open) {
-  return `<details class="side"${open || !narrow() ? ' open' : ''}><summary><h2>${esc(title)}</h2></summary>${body}</details>`;
+export function side(title, body, open, dim) {
+  const v = dim && FOCUS ? FOCUS.fin[dim] : null;
+  return `<details class="side"${open || (!narrow() && (v == null ? !dim : FOCUS.open.has(dim))) ? ' open' : ''}><summary><h2>${esc(title)}${v == null ? '' : ` <small class="side-v">${v.toFixed(2)}</small>`}</h2></summary>${body}</details>`;
 }
-// A list the player already knows (facts found, delivery questions asked): open on wide screens, a closed one-line
-// <details> on a phone.
+// A list the player already knows (facts found, delivery questions asked): one closed line, a tap away.
 export function fold(title, body) {
-  return `<details class="fold"${narrow() ? '' : ' open'}><summary>${esc(title)}</summary>${body}</details>`;
+  return `<details class="fold"><summary>${esc(title)}</summary>${body}</details>`;
 }
 // The design card beside the answer key's design: shape, steps, tools and safety.
 function designBlock(sc, R) {
@@ -556,7 +558,7 @@ function designBlock(sc, R) {
   const mine = [['Shape', d.shape], ['Flow', d.flow], ['Tools', d.tools], ['Safety', d.safety]].filter(x => String(x[1] || '').trim());
   const flowOf = v => drawn ? flowList(mm) + (mm.picks.length ? `<div class="help">${mm.picks.map(esc).join('<br>')}</div>` : '') : esc(v) + '<br><br>';
   const line = mm.steps.length ? flowCompare(mm, fm) : '';
-  return side('Your design beside a 4', `<div class="vs"><div>${mine.length ? mine.map(([l, v]) => `<small>${l}</small>${l === 'Flow' ? flowOf(v) : esc(v) + '<br><br>'}`).join('') : '-'}</div><div class="four"><small>Shape</small>${esc(k.shape || '')}${fm.steps.length ? `<br><br><small>Steps</small>${flowList(fm)}` : '<br><br>'}${tools ? `<small>Tools</small>${esc(tools)}` : ''}${(k.safety_controls || []).length ? `<br><br><small>Safety</small>${k.safety_controls.map(esc).join('<br>')}` : ''}</div></div>${line ? `<div class="fline">${esc(line)}</div>` : ''}`);
+  return side('Your design beside a 4', `<div class="vs"><div>${mine.length ? mine.map(([l, v]) => `<small>${l}</small>${l === 'Flow' ? flowOf(v) : esc(v) + '<br><br>'}`).join('') : '-'}</div><div class="four"><small>Shape</small>${esc(k.shape || '')}${fm.steps.length ? `<br><br><small>Steps</small>${flowList(fm)}` : '<br><br>'}${tools ? `<small>Tools</small>${esc(tools)}` : ''}${(k.safety_controls || []).length ? `<br><br><small>Safety</small>${k.safety_controls.map(esc).join('<br>')}` : ''}</div></div>${line ? `<div class="fline">${esc(line)}</div>` : ''}`, false, 'design');
 }
 // How the round was graded, in the debrief's own words.
 function howGraded(r) {

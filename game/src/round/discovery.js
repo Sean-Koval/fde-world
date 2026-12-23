@@ -12,7 +12,7 @@ import { discoveryShift, person, discoveries } from '../core/round-state.js';
 import { $, $$, sfx, fx, typeOut, discTags } from './dom.js';
 import { hintState, nextHint, hintsShown, hintsTaken } from '../core/hints.js';
 import { ledBy, backLine, seenNotes } from '../core/floor.js';
-import { walkHUD, bindWalk, walking, floorOn, stepAway, roam, docName, plainFloor, bindPlain } from './floor.js';
+import { walkHUD, bindWalk, walking, floorOn, stepAway, roam, docName, plainFloor, bindPlain, placeOf } from './floor.js';
 import { bindLeads } from './steps/leads.js';
 import { por, bindLessons } from './screens.js';
 
@@ -66,7 +66,7 @@ export function scrDiscovery(C) {
     const welcome = C.back && C.back.has(w), saw = R.budget > 0 && seenNotes(sc, R).slice(-4).reverse();
     const kindTag = !last ? '' : disc[last.i] ? discTags(disc[last.i]) : last.kind === 'pitch' ? '<span class="kind pitch">You pitched</span>' : last.kind === 'list' ? '<span class="kind pitch">Too many topics at once</span>' : last.kind === 'nonsense' ? `<span class="kind pitch">${last.steer ? 'Instructions, not a question' : 'Not a question'}</span>` : '';
     body = `<div class="frame" id="dlgbox"><div class="dlg">${por(C, w, mood, 'lg')}<div>
-      <button type="button" class="dlg-x" id="dlgX" aria-label="Step away from ${esc(firstName(c.name))}">\u00d7</button><div class="np">${esc(c.name)}<small>${esc(c.role)} · ${esc(c.place)}</small></div>
+      <button type="button" class="dlg-x" id="dlgX" aria-label="Step away from ${esc(firstName(c.name))}">\u00d7</button><div class="np">${esc(c.name)}<small>${esc(c.role)} · ${esc(placeOf(sc, c))}</small></div>
       ${welcome ? `<p class="say">${esc(backLine(sc, w))}</p>${last ? '<div class="mute" style="font-size:13px;margin-top:6px">Where you left off</div>' : ''}` : ''}
       ${last && last.q ? `<div class="mute" style="font-size:13px;margin-top:6px">You: ${esc(last.q)}</div>` : ''}
       <p class="say" id="say">${esc(last ? last.a : c.greet)}</p>${kindTag}

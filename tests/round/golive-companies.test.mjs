@@ -65,6 +65,42 @@ for (const sc of companies) {
   assert.equal(playLive(sc, newRound(sc)).none, true);
 }
 assert.equal(openers.size, 25);
+// Exercise every incident, including ones that the usual weak board happens
+// to pass. Discovery can change the order, so the response must follow the ID.
+const releaseEffects = new Set(), offers = new Set(), reviewers = new Set(), victories = new Set();
+for (const sc of companies) {
+  const example = { ...sc, steps: { ...sc.steps, cases: sc.steps.cases.map(c => ({ ...c, checks: [{ k: 'reach', broke: 'Stopped here.' }] })) } };
+  const R = round(example, cleanBoard({ nodes: [{ id: 'i', k: 'in', t: 'Inbox' }] }));
+  const checked = finish(example, R, 1).run;
+  const incidents = checked.beats.filter(e => e.beat.lever);
+  assert.equal(incidents.length, sc.steps.cases.length);
+  const signature = e => e.choices[1].text + e.choices[2].result;
+  const reversed = { ...example, steps: { ...example.steps, cases: [...example.steps.cases].reverse() } };
+  const again = playLive(reversed, R, Object.fromEntries(checked.beats.map(e => [e.key, 1])));
+  for (const e of incidents) {
+    assert.equal(e.choices.length, 3, sc.id + ' ' + e.key);
+    assert.equal(signature(again.beats.find(b => b.key === e.key)), signature(e), sc.id + ' reordered');
+    assert.ok(!releaseEffects.has(e.choices[2].result), sc.id + ' ' + e.key + ' needs its own consequence');
+    releaseEffects.add(e.choices[2].result);
+    for (const c of e.choices) {
+      assert.doesNotMatch(c.text + c.result, /undefined|\[object Object\]/);
+      assert.ok(c.text.length <= 105, sc.id + ' long button ' + c.text);
+    }
+  }
+  assert.equal(new Set(incidents.map(e => e.choices[0].text)).size, incidents.length, sc.id + ' repairs');
+  assert.equal(new Set(incidents.map(e => e.choices[1].text)).size, incidents.length, sc.id + ' checks');
+  reviewers.add(incidents[0].choices[1].result);
+  for (const e of checked.beats.filter(e => e.key.startsWith('size.'))) {
+    offers.add(e.choices[0].text);
+    assert.ok(e.choices.every(c => c.text.length <= 105));
+  }
+  const good = finish(sc, round(sc, cleanBoard(sc.steps.board)), 0).run;
+  victories.add(good.ending.text.split(' In week eight')[0]);
+}
+assert.equal(offers.size, 50);
+assert.equal(reviewers.size, 25);
+assert.equal(victories.size, 25);
+console.log('Distinct repair, review and fallout for ' + releaseEffects.size + ' cases, stable under reordering');
 console.log('All 25 companies: eight weeks, strong and weak boards, legacy text, recovery, saved choices and unchanged scores');
 
 // A viable mix of code and people gets the same launch as the original board.
@@ -104,3 +140,48 @@ assert.equal(playLive(college, risky, expand).weeks[nextMiss.week - 1].pause, tr
 assert.equal(playLive(college, risky, reserve).weeks[nextMiss.week - 1].pause, false);
 assert.ok(careful.weeks[1].apps < loose.weeks[1].apps);
 console.log('Holding expansion reserves time for the next repair');
+
+// A release has already happened by the time the sponsor offers more capacity.
+// The decision covers future repeats, even after restoring a mid-week save.
+for (const sc of companies) {
+  const R = round(sc, weak);
+  const allStaff = finish(sc, R, 1);
+  for (const week of [2, 5]) {
+    const incident = allStaff.run.beats.find(e => e.week === week && e.beat.lever && e.choices.length);
+    assert.ok(incident, sc.id + ' needs an incident to reproduce week ' + week);
+    const picks = { ...allStaff.picks, [incident.key]: 2 };
+    if (week === 5) picks['size.2'] = 0;
+    const run = playLive(sc, R, picks);
+    const expected = week === 2 ? 1 : 2;
+    assert.equal(run.weeks[week - 1].returned, expected, sc.id + ' week ' + week);
+    assert.equal(run.weeks[week].returned, 0, sc.id + ' staff cover repeats');
+    assert.equal(run.weeks.reduce((n, w) => n + w.returned, 0), expected);
+    assert.equal(run.handled[incident.beat.lever], 'checked by staff');
+    const reviews = run.weeks.reduce((n, w) => n + w.apps - w.kept - w.returned, 0);
+    assert.ok(run.ending.text.includes(reviews + ' needed extra review and ' + expected + ' came back after release.'));
+    const restored = upgradeRound(JSON.parse(JSON.stringify({ ...R, live: { at: 3, picks, engine: 'cases' } })), sc);
+    assert.deepEqual(playLive(sc, restored, restored.live.picks), run);
+  }
+}
+const firstWeek = finish(college, risky, 1).run.beats.filter(e => e.week === 1 && e.choices.length);
+assert.equal(firstWeek.length, 2);
+for (const [a, b] of [[2, 0], [0, 2]]) {
+  const stopped = playLive(college, risky, { ...reserve, [firstWeek[0].key]: a, [firstWeek[1].key]: b });
+  assert.equal(stopped.weeks[0].pause, true);
+  assert.equal(stopped.weeks[0].returned, 1, 'a repair can only stop the unreleased work');
+  assert.equal(stopped.weeks[1].returned, 1, 'a repeat already released before the reserve counts once');
+  assert.equal(stopped.weeks[2].returned, 0);
+}
+console.log('Returns survive a reserve, a pause and a reload without double counting');
+
+// "Have an associate hand it to an associate": nobody is asked to do a thing and named again as the one who does it
+const ROLE = /\b(adjuster|associate|lawyer|licensed|underwrit|dispatcher)/g; let by = 0;
+for (const sc of companies) {
+  const run = finish(sc, round(sc, weak), 'last').run;
+  for (const c of run.beats.flatMap(b => b.choices || [])) {
+    assert.ok(!/^Have /.test(c.text) || (c.text.match(ROLE) || []).length < 2, sc.id + ': ' + c.text);
+    by += /^Do it by hand/.test(c.text);
+  }
+}
+assert.ok(by >= 5, 'the plain wording is used');
+console.log('Nobody is asked to hand work to themselves (' + by + ' answers say it is done by hand)');
