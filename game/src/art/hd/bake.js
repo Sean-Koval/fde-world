@@ -141,7 +141,9 @@ export function bakeFloor(plan, env = {}) {
   }
   // side walls: a cap down the screen; a free end shows its cut face
   for (const v of g.vs) {
-    const x = v.x * TP + 9, w = 14, y0 = v.top ? v.y0 * TP - 2 : v.y0 * TP - LOW_H, y1 = (v.y1 + 1) * TP + (v.bottom ? -CAP_H + 1 : -LOW_H);
+    // A wall under it is met at its cap: a back wall's stands above its tile, the front wall's sits lower down.
+    const lowEnd = v.bottom && g.cells.find(q => q.low && q.x === v.x && q.y0 === v.y1 + 1);
+    const x = v.x * TP + 9, w = 14, y0 = v.top ? v.y0 * TP - 2 : v.y0 * TP - LOW_H, y1 = lowEnd ? (lowEnd.y1 + 1) * TP - LOW_H - CAP_H + 7 : (v.y1 + 1) * TP + (v.bottom ? -CAP_H + 1 : -LOW_H);
     drawV(c, x, y0, w, y1 - y0, v.bottom);
   }
   return { canvas: cv, g, lamps, screens, glass, ox: ox / 2, oy: oy / 2 };

@@ -111,6 +111,7 @@ const steps = [
   ['round play-throughs: every other company, 3 of 3', 'node tests/round/play.mjs --only=c --slice=3/3'],
   ['round play-throughs: old saves, resuming and the rest', 'node tests/round/play.mjs --only=d,e,f'],
   ['round interface: typing, errors, dock, review', 'node tests/round/interface.mjs'],
+  ['floors and talks fit a short laptop window, a usual one and a big monitor', 'node tests/round/sizes.mjs'],
   ['career screens', 'node tests/round/career-ui.mjs'],
   ['every window: fits, reads, closes (desktop, phone)', 'node tests/round/windows.mjs --no-build --sizes=desk,phone'],
   ['every window: fits, reads, closes (small phone, phone on its side)', 'node tests/round/windows.mjs --no-build --sizes=small,side'],
