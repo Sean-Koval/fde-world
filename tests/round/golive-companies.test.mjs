@@ -65,6 +65,42 @@ for (const sc of companies) {
   assert.equal(playLive(sc, newRound(sc)).none, true);
 }
 assert.equal(openers.size, 25);
+// Exercise every incident, including ones that the usual weak board happens
+// to pass. Discovery can change the order, so the response must follow the ID.
+const releaseEffects = new Set(), offers = new Set(), reviewers = new Set(), victories = new Set();
+for (const sc of companies) {
+  const example = { ...sc, steps: { ...sc.steps, cases: sc.steps.cases.map(c => ({ ...c, checks: [{ k: 'reach', broke: 'Stopped here.' }] })) } };
+  const R = round(example, cleanBoard({ nodes: [{ id: 'i', k: 'in', t: 'Inbox' }] }));
+  const checked = finish(example, R, 1).run;
+  const incidents = checked.beats.filter(e => e.beat.lever);
+  assert.equal(incidents.length, sc.steps.cases.length);
+  const signature = e => e.choices[1].text + e.choices[2].result;
+  const reversed = { ...example, steps: { ...example.steps, cases: [...example.steps.cases].reverse() } };
+  const again = playLive(reversed, R, Object.fromEntries(checked.beats.map(e => [e.key, 1])));
+  for (const e of incidents) {
+    assert.equal(e.choices.length, 3, sc.id + ' ' + e.key);
+    assert.equal(signature(again.beats.find(b => b.key === e.key)), signature(e), sc.id + ' reordered');
+    assert.ok(!releaseEffects.has(e.choices[2].result), sc.id + ' ' + e.key + ' needs its own consequence');
+    releaseEffects.add(e.choices[2].result);
+    for (const c of e.choices) {
+      assert.doesNotMatch(c.text + c.result, /undefined|\[object Object\]/);
+      assert.ok(c.text.length <= 105, sc.id + ' long button ' + c.text);
+    }
+  }
+  assert.equal(new Set(incidents.map(e => e.choices[0].text)).size, incidents.length, sc.id + ' repairs');
+  assert.equal(new Set(incidents.map(e => e.choices[1].text)).size, incidents.length, sc.id + ' checks');
+  reviewers.add(incidents[0].choices[1].result);
+  for (const e of checked.beats.filter(e => e.key.startsWith('size.'))) {
+    offers.add(e.choices[0].text);
+    assert.ok(e.choices.every(c => c.text.length <= 105));
+  }
+  const good = finish(sc, round(sc, cleanBoard(sc.steps.board)), 0).run;
+  victories.add(good.ending.text.split(' In week eight')[0]);
+}
+assert.equal(offers.size, 50);
+assert.equal(reviewers.size, 25);
+assert.equal(victories.size, 25);
+console.log('Distinct repair, review and fallout for ' + releaseEffects.size + ' cases, stable under reordering');
 console.log('All 25 companies: eight weeks, strong and weak boards, legacy text, recovery, saved choices and unchanged scores');
 
 // A viable mix of code and people gets the same launch as the original board.
