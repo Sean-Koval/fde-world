@@ -110,7 +110,7 @@ cases:
     checks:
       - k: does
         re: "(follow|chase)s?[^.]{0,20}(trail|lead|evidence|refund|tracking)|look(s|ed|ing)?.?up|gather|collect|\\bhunt|search|assembl|investigat|look(s|ing)? (for|at|through|in|into)[^.]{0,30}(evidence|refund|proof|tracking|terms|statement|history|transaction)|find(s|ing)?\\b[^.]{0,30}(evidence|refunds?|tracking|terms|delivery)|(pull|fetch|check|get|read|dig)\\w*[^.]{0,40}(refund|tracking|delivery|statement|terms|transaction|history)"
-        broke: "Nobody had looked at May. It turned up on the second round, three weeks in, on a page the bank had printed itself."
+        broke: "Nobody had looked at May. It turned up on the second round, weeks later, on a page the bank had printed itself."
         good: ["Look up refunds, tracking and the seller's terms", "Gather the evidence with read-only tools", "Analyst checks past statements for a refund"]
         bad: ["Compare what the customer sent with the checklist", "Submit the package"]
       - {k: bounded, broke: "It found the refund, then the tour dates, then other people's refunds. It was still reading on Thursday."}

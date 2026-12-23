@@ -77,8 +77,8 @@ cases:
         bad: ["Assign to an underwriter", "Put it in the queue"]
     held: "The parts maker was open on somebody's screen by Wednesday afternoon. The florist was answered on Thursday, and sent flowers."
   - id: c5
-    name: Week five, no Marcus
-    item: "Five weeks in, a broker sends the payroll report for a print shop. Marcus, the underwriter who asked for it, is on a boat."
+    name: A week without Marcus
+    item: "A broker sends the payroll report for a print shop. Marcus, the underwriter who asked for it, is on a boat."
     from: F3
     in: image
     checks:

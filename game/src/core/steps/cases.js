@@ -132,7 +132,15 @@ export function runCase(b, c, { claims = {}, reads = null } = {}) {
     if (!r.ok) return { id: c.id, ok: false, at: r.at, path: cut(path, r.at), k: k.k, ...(r.word ? { word: String(r.word).slice(0, 60) } : {}), line: k.broke || r.why, why: r.why || WHY[k.k] || '' };
     hold = r.at || hold;
   }
-  return { id: c.id, ok: true, at: hold, path, line: c.held || 'It went through.', why: '' };
+  return { id: c.id, ok: true, at: hold, path, line: untold(b, c) || c.held || 'It went through.', why: '' };
+}
+// The story of a case that held was written for a board that hands the stuck work to people. A board with no model on the way was
+// never touched, and one that does something else when a step hangs gets its own words back: never credit for a step it hasn't got.
+const TO_PEOPLE = /\b(person|people|someone|staff|human|queue|list|pile|wait\w*|hold|held|manual\w*|by hand|desk|team|flag\w*|tell|told|notif\w*|alert\w*)\b/i;
+function untold(b, c) {
+  if (!c.checks.some(k => k.k === 'fallback')) return ''; const m = reach(b).filter(n => n.who === 'model'); if (!m.length) return 'No step on this board needs a model, so the outage never touched it. The work went the way it always does.';
+  const own = m.find(n => { const e = b.edges.find(q => q.a === n.id && q.f), t = [n.fail, e && nodeOf(b, e.b).t, e && e.l].join(' '); return !(e && nodeOf(b, e.b).who === 'person') && !TO_PEOPLE.test(t); }); if (!own) return '';
+  const e = b.edges.find(q => q.a === own.id && q.f), t = String(own.fail || '').trim() || (e ? nodeOf(b, e.b).t : ''); return `The step hung, and the board already said what to do: "${t.slice(0, 120)}"`;
 }
 // Pointing at a step only counts when that step's words have something to do with the case.
 const stem = t => new Set(String(t || '').toLowerCase().match(/[a-z]{4,}/g)?.map(w => w.slice(0, 5)) || []);

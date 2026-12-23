@@ -5,7 +5,7 @@ import { words } from '../../core/text.js';
 import { measured } from '../../core/metric.js';
 import { workOf } from '../../core/steps/work.js';
 import { evidenceCards, BINS } from '../../core/steps/evidence.js';
-import { guardText } from '../../core/steps/gaming.js';
+import { guardText, triers } from '../../core/steps/gaming.js';
 import { line, stepCall, quickRead, face, nameOf, scrollTo, grow, $, $$, sfx, esc } from './ui.js';
 import * as S from '../screens.js';
 
@@ -134,7 +134,7 @@ Reply with JSON only: {"caught":["<id>"]}`);
 let nudged = null;
 async function lock(C) {
   const R = C.R, p = R.problem, w = workOf(R); if (trying) return; if (S.techBlock(C)) return;
-  if (!w.metric.tries) { openPart(C, 'game'); sfx('alert'); scrollTo($('.fr-game', C.main)); C.toast('Before you lock it, three people want a go at your number.'); await attempt(C); return; }
+  if (!w.metric.tries) { openPart(C, 'game'); sfx('alert'); scrollTo($('.fr-game', C.main)); { const n = triers(C.sc); C.toast(`Before you lock it, ${n} want${n.startsWith('one ') ? 's' : ''} a go at your number.`); }; await attempt(C); return; }
   const left = evidenceCards(C.sc, R).filter(c => !w.evidence.bins[c.id]).length; if (left && nudged !== R.started) { nudged = R.started; C.toast(`${left} card${left > 1 ? 's' : ''} still on the deck. Sort them, or press again to lock without.`); scrollTo($('#wall', C.main), 'nearest'); return; }
   w.done.problem = true; w.metric.cheat = String(p.assume || '').trim(); C.save(); S.lockProblem(C);
 }

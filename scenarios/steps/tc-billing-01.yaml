@@ -115,8 +115,8 @@ cases:
         bad: ["Tell them the price", "Reply politely"]
     held: "The chat said an agent would check, and quoted nothing. The agent asked Kyle, two desks along. He never said it."
   - id: c8
-    name: Week three, no keys
-    item: "The billing vendor won't issue new keys for 8 weeks. It is week three, and Gil asks what customers have seen so far."
+    name: Still no keys
+    item: "The billing vendor won't issue new keys for 8 weeks. None have come yet, and Gil asks what customers have seen so far."
     from: curve
     in: fields
     checks:

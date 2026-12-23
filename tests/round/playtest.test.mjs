@@ -1,4 +1,4 @@
-// What the playtest found in the scoring (KAN-762, 763, 768, 769, 779, 782), checked at every company without a browser.
+// What the playtest found in the scoring (KAN-762, 763, 768, 769, 779, 782, 789 to 791), checked at every company without a browser.
 // The parts you can only see on a screen are in playtest-ui.mjs. node tests/round/playtest.test.mjs
 import fs from 'node:fs';
 import { score } from '../../game/src/core/scoring.js';
@@ -7,6 +7,8 @@ import { workOf, syncDesign } from '../../game/src/core/steps/work.js';
 import { cleanBoard } from '../../game/src/core/steps/board.js';
 import { cardReaction } from '../../game/src/core/reactions.js';
 import { scriptedProbes } from '../../game/src/core/review.js';
+import { runCase } from '../../game/src/core/steps/cases.js';
+import { cheatsOf, triers } from '../../game/src/core/steps/gaming.js';
 import { measured } from '../../game/src/core/metric.js';
 import { HOURS, results, total, used, overBy, unnamed, evalText } from '../../game/src/core/steps/evalset.js';
 const S = JSON.parse(fs.readFileSync(new URL('../../game/src/data/scenarios.json', import.meta.url), 'utf8')).scenarios, by = id => S.find(s => s.id === id);
@@ -53,4 +55,13 @@ for (const sc of S) {
   for (const t of ['Mixed billing and scheduling messages', 'Two things at once: a bill and an appointment', 'Admin only, no symptoms', 'Appointment changes without any refill']) ok(!row(t).miss, `782 "${t}" doesn't get the refill pile's reason`);
   for (const t of ['Refill requests with a symptom inside', 'Urgent symptoms hidden in a billing question', 'Refills']) ok(row(t).miss, `782 "${t}" does`);
 }
+// 789: a board is told only about steps it has. 790: a case can turn up in any week, so its words can't name one. 791: people, not tries.
+for (const sc of S) for (const c of sc.steps.cases) {
+  for (const [k, t] of [['name', c.name], ['item', c.item], ['held', c.held], ...c.checks.map(x => ['broke', x.broke])]) ok(!/\bweek (one|two|three|four|five|six|seven|eight|[1-8])\b|\b(one|two|three|four|five|six|seven|eight) weeks in\b/i.test(t || ''), `790 ${sc.id} ${c.id} ${k} names a week: ${t}`);
+  if (!c.checks.some(k => k.k === 'fallback')) continue;
+  const B = (who, fail) => ({ ...cleanBoard(sc.steps.board), nodes: [{ id: 'a', k: 'in', t: 'Work arrives' }, { id: 'b', k: 'step', who, t: 'Read it and mark what is unread', fail }, { id: 'c', k: 'out', t: 'Result' }], edges: [{ id: 'e', a: 'a', b: 'b', l: '' }, { id: 'g', a: 'b', b: 'c', l: '' }], never: [] });
+  const alone = { ...c, checks: c.checks.filter(k => k.k !== 'says') }, none = runCase(B('rules', ''), alone), own = runCase(B('model', 'Try again on the backup provider'), alone), staff = runCase(B('model', 'Put it in the queue for staff'), alone);
+  ok(none.ok && /needs a model/.test(none.line), `789 ${sc.id} ${c.id}: no model, no rescue story (${none.line})`); ok(own.ok && own.line.includes('Try again on the backup provider'), `789 ${sc.id} ${c.id}: their own way out, in their words (${own.line})`); ok(staff.ok && staff.line === c.held, `789 ${sc.id} ${c.id}: work that goes to people still gets the story`);
+}
+for (const sc of S) { const n = new Set(cheatsOf(sc).map(c => c.who)).size, t = triers(sc, true); ok(new RegExp('^' + ['', 'One person', 'Two people', 'Three people'][n] + '$').test(t), `791 ${sc.id}: ${n} faces, "${t}"`); }
 console.log(fails ? `FAIL playtest: ${fails} of ${n}` : `ok   playtest: ${n} checks`); process.exit(fails ? 1 : 0);
