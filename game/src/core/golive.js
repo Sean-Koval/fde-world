@@ -292,6 +292,9 @@ function playPilot(sc, R, picks, board) {
       beats.push({ key: 'repeat.' + week, week, beat: { from: 'exec', tone: held[c.id] ? 'good' : 'bad' },
         name: c.name, text, choices: [], pick: null, mood: { ...mood } });
     }
+    // Staff can cover future repeats, never recall a release already reported.
+    // A stopped batch holds older repeats but not this week's explicit releases.
+    const released = pause ? batch.filter(c => ignored.has(c.id)).length : ignored.size;
     if ((week === 2 || week === 5) && !pause) {
       const ready = !staff.size && !ignored.size;
       const e = { key: 'size.' + week, week, beat: { from: 'exec', tone: 'ask' }, choices: [], pick: null, mood: { ...mood },
@@ -309,7 +312,7 @@ function playPilot(sc, R, picks, board) {
     }
     const apps = copies * seen.length;
     const kept = pause ? 0 : copies * seen.filter(c => held[c.id]).length;
-    const returned = pause ? 0 : copies * ignored.size;
+    const returned = copies * released;
     reviews += apps - kept - returned; misses += returned; run.kept += kept;
     weeks.push({ week, apps, kept, returned, pause, drop: round1(100 * (apps - kept) / apps) });
     for (const id of repaired) held[id] = true;

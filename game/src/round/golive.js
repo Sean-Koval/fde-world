@@ -36,6 +36,7 @@ function chart(M, weeks) {
 function weekLine(M, w, kept) {
   if (M.unit) {
     if (!w) return 'Each week we repeat the cases seen so far. Watch how many need a second pass.';
+    if (w.pause && w.returned) return `Week ${w.week} · ${w.returned} came back after release. The team held the other ${w.apps - w.returned} for review during repairs.`;
     if (w.pause) return `Week ${w.week} · All ${w.apps} went back for review while the team made repairs.`;
     return `Week ${w.week} · ${w.kept} of ${w.apps} cleared first time, ${w.apps - w.kept - w.returned} needed review and ${w.returned} came back.`;
   }
