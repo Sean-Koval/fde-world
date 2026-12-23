@@ -111,12 +111,13 @@ await page.evaluate(() => {
     const out = [];
     const ground = city.children.list.filter(o => o.type === 'TilemapLayer');
     for (const lot of city.lots) {
-      if (!lot.sign || !lot.signBox) continue;
-      const b = lot.signBox;
+      if (!lot.signBox) continue;                  // a 3D building has its name painted on it: signBox says where
+      const b = lot.signBox, own = [lot.img, lot.sign, lot.badge, lot.lit, ...(lot.parts || []), ...(lot.litParts || []), ...(lot.snowParts || [])].filter(Boolean);
+      const at = lot.sign ? lot.sign.depth : lot.depth;
       cam.centerOn(b.x + b.w / 2, b.y + b.h / 2); cam.preRender?.(); await tick();
       const r = toCanvas(b);
       const full = await H.grab(r.x, r.y, r.w, r.h);
-      const keep = new Set([...ground, lot.img, lot.sign, lot.badge, lot.lit, city.night].filter(Boolean));
+      const keep = new Set([...ground, ...own, city.night].filter(Boolean));
       const hidden = [];
       for (const o of city.children.list) if (!keep.has(o) && o.visible) { hidden.push(o); o.setVisible(false); }
       await tick();
@@ -125,7 +126,7 @@ await page.evaluate(() => {
       const n = diff(full, alone);
       // name what draws over the sign, for the failure message
       const over = n ? hidden.filter(o => {
-        if (!o.getBounds || (o.depth ?? 0) < lot.sign.depth) return false;
+        if (!o.getBounds || (o.depth ?? 0) < at) return false;
         const g = o.getBounds(); return g.x < b.x + b.w && g.right > b.x && g.y < b.y + b.h && g.bottom > b.y;
       }).map(name) : [];
       out.push({ id: lot.id || lot.kind, n, over });
@@ -166,9 +167,9 @@ for (const run of RUNS) {
   if (run.id === 'summer') {
     // the check must catch a real overlap: stand a tree on the first sign and expect exactly that sign to fail
     const caught = await page.evaluate(async () => {
-      const city = window.__world.city, lot = city.lots.find(l => l.sign), b = lot.signBox;
+      const city = window.__world.city, lot = city.lots.find(l => l.signBox), b = lot.signBox;
       const f = city.textures.get('art_props').has('tree_round') ? ['art_props', 'tree_round'] : null;
-      const t = f ? city.add.image(b.x + b.w / 2, b.y + b.h + 4, ...f).setOrigin(0.5, 1).setDepth(lot.sign.depth + 1) : null;
+      const t = f ? city.add.image(b.x + b.w / 2, b.y + b.h + 4, ...f).setOrigin(0.5, 1).setDepth((lot.sign || lot).depth + 40) : null;
       const r = t ? await window.__shots.signs() : [];
       t?.destroy();
       return { id: lot.id || lot.kind, bad: r.filter(x => x.n > 0).map(x => x.id + ' under ' + x.over.join(',')) };
