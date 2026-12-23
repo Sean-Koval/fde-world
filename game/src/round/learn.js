@@ -43,7 +43,7 @@ function listHTML(C) {
   return `<div class="lc">${guideCard(C)}
     <h2>Lessons <span class="mute sm">${esc(progressLine())}</span></h2>
     <p class="sm mute">Five minutes each: tips, a worked example, the common mistake and a one-question check.</p>
-    <div class="lc-list">${LESSONS.map((l, k) => `<button class="lc-item" data-l="${l.id}"><span class="lc-n">${k + 1}</span><span><b>${esc(l.title)}</b><br><span class="sm mute">${esc(l.short)}</span></span><span class="lc-st ${LEARN.check[l.id]?.ok ? 'ok' : LEARN.read[l.id] ? 'rd' : ''}">${tick(l.id)}</span></button>`).join('')}</div>
+    <div class="lc-list">${LESSONS.map((l, k) => `<button class="lc-item" data-l="${l.id}"><span class="lc-n">${k + 1}</span><span><b>${esc(l.title)}</b><br><span class="sm mute">${esc(l.short)}</span></span><span class="lc-st ${LEARN.check[l.id]?.ok ? 'ok' : LEARN.read[l.id] ? 'read' : ''}">${tick(l.id)}</span></button>`).join('')}</div>
     <p class="foot">Written for this game from public descriptions of forward deployed engineer interviews. Companies in the examples are made up.</p></div>`;
 }
 function bindList(C, pane) {
