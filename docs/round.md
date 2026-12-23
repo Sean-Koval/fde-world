@@ -182,7 +182,7 @@ answer).
   after the problem starts folded (`<details>`).
 
 Rounded to quarter points. Auto-fails (a write path the facts rule out with no control; an LLM judge nobody checked
-against people; a template round) cap the average at 2.5. Verdicts:
+against people; a template round) cap the average at 2.5. So does a problem, plan, design or eval card under 2: five good cards don't buy back a failed one, and the debrief names it (`failedLine`). A drawing with almost nothing of the customer's on it keeps the design card under 2. Verdicts:
 < 1.75 Strong no, < 2.75 Lean no, < 3.25 Lean hire, < 3.75 Hire, else Strong hire.
 
 Tiers: start at 2. Up after two rounds of 3.25+ with no auto-fail on different days at or above the current tier.
