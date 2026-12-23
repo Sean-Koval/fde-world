@@ -17,6 +17,11 @@ export const WEIGHT = { problem: 0.35, plan: 0.4, design: 0.6, evals: 0.4, exec:
 const mean = l => { let a = 0, n = 0; for (const [v, k] of l) if (v !== null && v !== undefined) { a += v * k; n += k; } return n ? a / n : 0; };
 const out = (k, v, parts, gap, facts = {}) => ({ score: Math.round((1 + 3 * Math.max(0, Math.min(1, v))) * 100) / 100, w: WEIGHT[k], parts, gap, facts });
 
+// A drawing with nothing of this customer's on it (no system, person, document or number of theirs) could hang at any
+// company. However tidy, it isn't a design for this one, so its card stays under 2 (blend). One borrowed word doesn't
+// change that when the drawing also breaks on two in three of their real cases.
+export const STOCK_CAP = 1.75, STOCK_GAP = 'Your drawing could hang at any company: almost nothing on it is this customer\'s. Name their systems, their people and the cases you heard about on the steps that handle them.';
+export const stockBoard = (sc, b, held = 1) => { const t = boardText(b); return grounding(sc, [t.flow, t.tools, t.safety].join(' \n')).score < (held <= 1 / 3 ? 3 : 1.5); };
 export function boardResults(sc, R) { const w = workOf(R), c = allCases(sc, R); return c.map(x => ({ case: x, ...runCase(w.board, x, { claims: w.claims, reads: w.reads }) })); }
 export function stepScores(sc, R) {
   if (!R.work) return {}; const w = workOf(R), D = w.done, r = {};
@@ -34,7 +39,7 @@ export function stepScores(sc, R) {
   }
   if (D.design && drawn(w.board)) {
     const res = boardResults(sc, R), held = res.filter(x => x.ok).length / Math.max(1, res.length), broke = res.find(x => !x.ok), f = w.runs[0] && w.runs[0].cases.length ? w.runs[0].cases.filter(c => c.ok).length / w.runs[0].cases.length : null;
-    r.design = out('design', mean([[Math.max(0, (held - 0.2) / 0.8), 9], [f, 1]]), [['real cases your board holds', held]], broke ? `"${broke.case.name}" breaks your board. ${broke.line}` : '', { held: res.filter(x => x.ok).length, of: res.length, broke: res.filter(x => !x.ok).map(x => x.case.name) });
+    r.design = out('design', mean([[Math.max(0, (held - 0.2) / 0.8), 9], [f, 1]]), [['real cases your board holds', held]], broke ? `"${broke.case.name}" breaks your board. ${broke.line}` : '', { held: res.filter(x => x.ok).length, of: res.length, broke: res.filter(x => !x.ok).map(x => x.case.name), stock: stockBoard(sc, w.board, held) });
   }
   if (D.evals) { const e = readEvals(sc, R, w), low = e.parts.slice().sort((a, b) => a[1] - b[1])[0]; r.evals = out('evals', mean([[e.parts[0][1], 2], [e.parts[1][1], 3], [e.parts[2][1], 2], [e.parts[3][1], 2], [e.parts[4][1], 2], [e.parts[5][1], 1]]), e.parts, low[1] < 0.6 ? `The thin part of your eval set was ${low[0]}.` : '', {}); }
   if (D.exec) { const m = readMeeting(sc, w); if (m) r.exec = out('exec', mean([[m.first, 5], [m.all, 2], [m.met, 3]]), [['what your first answer covered', m.first], ['meeting the interruptions', m.met]], m.met < 0.5 ? 'They interrupted, and your answer went around the question.' : m.first < 0.5 ? 'They had to pull it out of you. Put the answer, a number and who decides in the first breath.' : '', m); }
