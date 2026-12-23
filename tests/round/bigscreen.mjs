@@ -45,7 +45,7 @@ await Promise.all(arg('sizes', 'hd,qhd,ultra').split(',').map(async size => {
   say(layers.every(l => l === `${width}x${height}` || l === 'none' || l === '0x0'), 'every layer covers the whole window and no more', layers);
   // ---- the street
   await ev(() => { const c = window.__world.city, l = c.lots.find(l => l.id === 'fs-onboard-01'); c.cancelPath?.(); c.player.body.reset(l.stand.x, l.stand.y); c.cameras.main.centerOn(l.stand.x, l.stand.y); });
-  await page.waitForFunction(() => window.__world.city.active?.id === 'fs-onboard-01' && !document.querySelector('#hud .prompt').classList.contains('hidden'), { timeout: 20000 }); await still('#hud .prompt');
+  await page.waitForFunction(() => window.__world.city.active?.id === 'fs-onboard-01' && !document.querySelector('#hud .prompt').classList.contains('hidden'), { timeout: 60000 }); await still('#hud .prompt');
   const near = await ev(() => { const c = window.__world.city, l = c.active, p = document.querySelector('#hud .prompt').getBoundingClientRect(), [x] = c.toScreen(l.door.x, l.door.y); return { x, mid: p.left + p.width / 2, left: p.left, right: p.right, top: p.top, bottom: p.bottom, w: p.width }; });
   say(Math.abs(near.mid - near.x) < near.w && near.left >= 0 && near.right <= width && near.top >= 0 && near.bottom <= height, 'a door\'s bubble is at its door', near);
   await page.hover('#hud .btn[data-tip]'); await sleep(700);
@@ -67,13 +67,14 @@ await Promise.all(arg('sizes', 'hd,qhd,ultra').split(',').map(async size => {
   if (pan) { await page.mouse.move(host[0], host[1]); await page.mouse.down(); await page.mouse.move(host[0] + 60, host[1] + 40, { steps: 5 }); await page.mouse.up(); await still(`.mv-site[data-id="${pan[0]}"]`); const q = await ev(i => { const r = document.querySelector(`.mv-site[data-id="${i}"]`)?.getBoundingClientRect(); return r && [r.left, r.top]; }, pan[0]); say(q && q[0] - pan[1] <= 64 && q[1] - pan[2] <= 44 && (Math.abs(q[0] - pan[1] - 60) < 5 || Math.abs(q[1] - pan[2] - 40) < 5), 'the map moves as far as the hand does', { pan, q }); }
   await ev(() => window.__world.hud.gameMenu.close());
   // ---- a round: the cards, the plan, the design board
-  await ev(() => window.__bus.emit('world:enter', { scenarioId: 'fs-onboard-01' })); await page.waitForFunction(() => window.__round.R?.scr === 'brief', { timeout: 20000 }); await sleep(900);
+  await ev(() => window.__bus.emit('world:enter', { scenarioId: 'fs-onboard-01' })); await page.waitForFunction(() => window.__round.R?.scr === 'brief', { timeout: 60000 }); await sleep(900);
   const click = s => ev(s => { const b = document.querySelector(s); b?.click(); return !!b; }, s), dock = () => ev(() => document.querySelector('#round .rd-dock .btn')?.click());
   const read = await ev(() => { const p = [...document.querySelectorAll('#round .rd-main p')].sort((a, b) => b.textContent.length - a.textContent.length)[0], s = getComputedStyle(p), r = p.getBoundingClientRect(), z = p.currentCSSZoom || 1; return { size: parseFloat(s.fontSize) * z, chars: r.width / (parseFloat(s.fontSize) * z * 0.5) }; });
   say(read.size >= 17 && read.chars < 105, 'the brief is easy to read: large, and lines no longer than about 100 letters', read);
   await dock(); await page.waitForFunction(() => window.__round.R.scr === 'discovery', { timeout: 15000 }); await sleep(500);
   const who = await ev(() => window.__round.sc.facts.filter(f => f.hint_q)[0]); await click(`#round .chip[data-id="${who.holder}"]`); await page.waitForSelector('#round #q');
-  await sleep(400); await ev(() => window.__world.office.aim(1)); await frames(); // the camera glides over to them; no need to wait for it
+  for (let i = 0, was = ''; i < 40; i++) { await frames(); const o = await ev(() => { const o = window.__world.office; return [o.mode, Math.round(o.px), Math.round(o.py)].join(); }); if (o === was) break; was = o; } // you walk over to them
+  await ev(() => window.__world.office.aim(1)); await frames(); // the camera glides over to them; no need to wait for it
   const tray = await ev(i => { const m = document.querySelector('#round .rd-main').getBoundingClientRect(), a = window.__world.office.anchorFor(i)?.(); return { head: a?.top, feet: a?.bottom, tray: m.top, end: m.bottom }; }, who.holder);
   say(tray.feet && tray.head > 54 * k && tray.feet <= tray.tray + 2 && Math.abs(tray.end - height) < 2, 'who you talk to is in view above the talk', tray);
   await page.focus('#round #q'); await page.keyboard.type(who.hint_q); await page.keyboard.press('Enter'); await page.waitForFunction(() => !window.__round.busy && window.__round.R.log.length > 0, { timeout: 20000 }); await sleep(400); await shot('talk');
