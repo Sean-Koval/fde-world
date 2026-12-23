@@ -87,20 +87,20 @@ function paint(a) {
 const VX = 148, VW = 176, VH = 86, SEA = 62;              // the picture behind the glass (units), its horizon (art px)
 function harbour(a, when, season) {
   const W = VW * 2, day = when === 'day', night = when === 'night', winter = season === 'winter', N = (d, k, n) => (day ? d : night ? n : k);
-  const sky = N(['#86c3e6', '#9bcfeb', '#b2dbf0', '#cbe7f3', '#e2f1f3'], ['#6a5f96', '#a26f92', '#d98a78', '#f2b072', '#f9d48e'], ['#131a3a', '#182246', '#1e2b54', '#263763', '#30446f']); sky.forEach((c, i) => a.px(c, 0, i * 13, W, 14));
-  if (night) { for (let i = 0; i < 40; i++) a.px(i % 5 ? '#8fa3cf' : '#ffffff', H(i, 3) % W, 24 + H(i, 8) % 30, 1, 1); a.oval(118, 40, 7, 7, '#f3efd8').oval(115, 38, 6, 6, '#fffbe9'); }
+  const sky = N(['#86c3e6', '#9bcfeb', '#b2dbf0', '#cbe7f3', '#e2f1f3'], ['#6a5f96', '#a26f92', '#d98a78', '#f2b072', '#f9d48e'], ['#1a2450', '#20305f', '#28396d', '#32477c', '#3f578a']); sky.forEach((c, i) => a.px(c, 0, i * 13, W, 14));
+  if (night) { for (let i = 0; i < 40; i++) a.px(i % 5 ? '#8fa3cf' : '#ffffff', H(i, 3) % W, 24 + H(i, 8) % 30, 1, 1); a.oval(90, 42, 7, 7, '#f3efd8').oval(88, 40, 6, 6, '#fffbe9'); }
   const cloud = (x, y, s) => { const [c, d] = N(['#ffffff', '#dcebf4'], ['#ffd9b0', '#d98f86'], ['#33446f', '#2a3a63']); a.oval(x, y + 2, 20 * s, 4 * s, d).oval(x - 7 * s, y - 2 * s, 9 * s, 5 * s, c).oval(x + 5 * s, y - 4 * s, 10 * s, 6 * s, c).oval(x, y + 1, 18 * s, 3 * s, c); }; cloud(66, 42, 1); cloud(206, 38, 0.8); cloud(300, 45, 0.9);
   // the far shore: hills with their woods
   const hill = N({ summer: ['#7fa8a0', '#4f8a5a'], spring: ['#8ab0a2', '#66a05a'], fall: ['#a09a8a', '#b98644'], winter: ['#c4d2de', '#e6edf3'] }[season], ['#7a6a8e', '#5a5a78'], ['#22305a', '#1b2748']);
   for (let x = 0; x < W; x++) { const h1 = 9 + 5 * Math.sin(x / 41) + 3 * Math.sin(x / 17 + 2), h2 = Math.max(0, 8 * Math.sin((x + 30) / 60) + H(x >> 2, 4) % 3); a.px(hill[0], x, SEA - h1, 1, h1).px(hill[1], x, SEA - h2, 1, h2); }
   // the water, from the horizon to the quay under the window
-  const sea = N(['#7fb6d6', '#5a9bca', '#4a8bc0', '#3f7cb8', '#376fa9'], ['#c98f86', '#96749a', '#6f6496', '#54578c', '#454c80'], ['#2a3c6a', '#22335f', '#1c2b54', '#18254b', '#152043']);
+  const sea = N(['#7fb6d6', '#5a9bca', '#4a8bc0', '#3f7cb8', '#376fa9'], ['#c98f86', '#96749a', '#6f6496', '#54578c', '#454c80'], ['#3a5088', '#30457b', '#283b6e', '#223363', '#1d2c59']);
   for (let y = SEA; y < VH * 2; y++) { const k = Math.min(4, Math.floor((y - SEA) / 11)); a.px(sea[k], 0, y, W, 1); } for (let i = 0; i < 120; i++) { const y = SEA + 2 + Math.floor((H(i, 5) % 1000 / 1000) ** 1.4 * 96), k = Math.min(4, Math.floor((y - SEA) / 11)); a.px(shade(sea[k], i % 3 ? 0.2 : -0.16), H(i, 9) % W, y, 4 + (y - SEA) / 6, 1); }
-  if (!day) for (let i = 0; i < 16; i++) { const w = 3 + H(i, 2) % 10; a.px(night ? '#8fa3cf' : '#ffd08a', (night ? 118 : 176) - w / 2 + (H(i, 6) % 5) - 2, SEA + 1 + i * 3, w, 1); }
+  if (!day) for (let i = 0; i < 16; i++) { const w = 3 + H(i, 2) % 10; a.px(night ? '#8fa3cf' : '#ffd08a', (night ? 90 : 148) - w / 2 + (H(i, 6) % 5) - 2, SEA + 1 + i * 3, w, 1); }
   // the breakwater and the lighthouse
   const rock = N(['#8d8f9d', '#6f7181', '#a9abb6'], ['#6d5f7e', '#574c6c', '#8a7690'], ['#2c3558', '#232b4a', '#39446b']);
   for (let x = 232; x < W; x++) { const h = Math.min(13, (x - 232) / 4) + H(x >> 2, 3) % 4, y = 80 + (x - 232) * 0.02; for (let k = 0; k < h; k++) a.px(k < 2 ? (winter && !night ? '#eef3f8' : rock[2]) : H(x >> 2, k >> 1) % 3 ? rock[0] : rock[1], x, y - h + k, 1, 1); a.px(N('#d8ecf4', '#e8b8a0', '#3f5488'), x, y, 1, 1); }
-  { const x = 284, r = N(['#c2493d', '#f1ecdf'], ['#9a4456', '#d6b0a6'], ['#4c2f50', '#5a6488']); for (let y = 30; y < 72; y++) { const w = 5 + (y - 30) * 0.09, c = Math.floor((y - 30) / 9) % 2 ? r[0] : r[1]; a.px(shade(c, -0.55), x - w - 1, y, w * 2 + 2, 1).px(c, x - w, y, w * 2, 1).px(shade(c, 0.16), x - w, y, 2, 1).px(shade(c, -0.25), x + w - 3, y, 3, 1); } a.px('#23252f', x - 8, 28, 16, 3).px(N('#6d7184', '#5a5470', '#3a4366'), x - 7, 27, 14, 2).px(N('#cfe4ea', '#ffe2a0', '#fff3cf'), x - 4, 18, 8, 9).px('#23252f', x - 5, 18, 1, 9).px('#23252f', x + 4, 18, 1, 9).poly([[x - 6, 18], [x, 11], [x + 6, 18]], r[0]); a.meta = { lamp: [x, 22] }; }
+  { const x = 270, r = N(['#c2493d', '#f1ecdf'], ['#9a4456', '#d6b0a6'], ['#7a3f58', '#8a94bc']); for (let y = 48; y < 74; y++) { const w = 5 + (y - 48) * 0.1, c = Math.floor((y - 48) / 6) % 2 ? r[0] : r[1]; a.px(shade(c, -0.55), x - w - 1, y, w * 2 + 2, 1).px(c, x - w, y, w * 2, 1).px(shade(c, 0.16), x - w, y, 2, 1).px(shade(c, -0.25), x + w - 3, y, 3, 1); } a.px('#23252f', x - 8, 46, 16, 3).px(N('#6d7184', '#5a5470', '#3a4366'), x - 7, 45, 14, 2).px(N('#cfe4ea', '#ffe2a0', '#fff3cf'), x - 4, 38, 8, 7).px('#23252f', x - 5, 38, 1, 7).px('#23252f', x + 4, 38, 1, 7).poly([[x - 6, 38], [x, 32], [x + 6, 38]], r[0]); }
   // the quay's edge right under the window
   { const q = N(['#cbb994', '#a99a78', '#e0d2b0'], ['#94798a', '#7a6478', '#b0909a'], ['#343d62', '#2a3254', '#414c76']); for (let x = 0; x < W; x++) { const y = 122 + Math.round(4 * Math.sin(x / 50)); a.px(q[2], x, y, 1, 3).px((x % 27) < 1 ? q[1] : q[0], x, y + 3, 1, 60); } }
 }
@@ -211,14 +211,16 @@ function furnish(z) {
   lamp(z, 208, 236, { s: 1.3, a: 0.2 });
 }
 // Things outside take the hour's colour too.
-function tint(z) { const h = hour(), c = h === 'day' ? 0xffffff : h === 'dusk' ? 0xe0a8a4 : 0x5a6aa0; z.hmShip?.setTint(c); z.hmSail?.setTint(c); }
+function tint(z) { const h = hour(), c = h === 'day' ? 0xffffff : h === 'dusk' ? 0xe0a8a4 : 0x7e8ec4; z.hmShip?.setTint(c); z.hmSail?.setTint(c); }
 function draw(z, t) {
   const h = hour(), night = h === 'night', still = world.reducedMotion, sea = z.hmSea, beam = z.hmBeam;
   z.hmShip.setPosition(215, 28 + Math.round(Math.sin(t * 0.9) * 1.2) / 2); const sx = 330 - (t * 2.4 + 40) % 200; z.hmSail.setPosition(Math.round(sx * 2) / 2, 27 + Math.round(Math.sin(t * 1.3 + 1)) / 2).setVisible(!night);
   sea.clear(); for (let i = 0; i < 26; i++) { const s = Math.sin(t * 1.7 + i * 2.1); if (s < 0.2) continue; const x = 150 + (i * 47) % 170, y = 34 + (i * 13) % 26; sea.fillStyle(night ? 0x9fb4e8 : h === 'dusk' ? 0xffd9a0 : 0xffffff, (s - 0.2) * 0.8).fillRect(x, y, 1 + (i % 3), 0.5); }
+  // her lights at night, and what they do to the water
+  if (h !== 'day') { const x = z.hmShip.x, y = z.hmShip.y; sea.fillStyle(0xffd98a, 1).fillRect(x + 7.5, y + 3.5, 6.5, 1.5).fillRect(x + 6.5, y + 8, 1.5, 1.5).fillRect(x + 9.5, y + 8, 1.5, 1.5).fillRect(x + 12.5, y + 8, 1.5, 1.5).fillRect(x + 47, y + 1, 1, 1); for (let i = 0; i < 6; i++) { const s = Math.sin(t * 2 + i * 1.7); if (s > -0.5) sea.fillStyle(0xffd08a, 0.35).fillRect(x + 9 - s * 2, y + 21.5 + i * 1.5, 3 + s * 2, 0.5); } }
   if (!night) for (let i = 0; i < 3; i++) { const x = 330 - (t * (7 + i * 2) + i * 70) % 220, y = 20 + i * 4 + Math.sin(t * 0.8 + i) * 2, f = Math.sin(t * 7 + i * 2) > 0 ? 0.5 : -0.5; sea.fillStyle(h === 'day' ? 0x4a5a70 : 0x5a4a68, 1).fillRect(x, y, 1, 0.5).fillRect(x - 2, y - 0.5 + f, 2, 0.5).fillRect(x + 1, y - 0.5 + f, 2, 0.5); }
   // the lighthouse: a flash by day's end, a beam at night
-  beam.clear(); if (h !== 'day') { const lx = VX + 142, ly = 11, a = still ? 2.7 : t * 0.7, k = night ? 0.5 : 0.25; for (const q of [a, a + Math.PI]) { const c = Math.cos(q), w = 90 * c; for (const [f, al] of [[9, 0.25], [5, 0.35]]) beam.fillStyle(0xfff0b8, al * k).fillTriangle(lx, ly, lx + w, ly - f + Math.sin(q) * 6, lx + w, ly + f + Math.sin(q) * 6); } beam.fillStyle(0xfff7d8, 0.9).fillCircle(lx, ly, 2 + Math.abs(Math.sin(a)) * 1.5); }
+  beam.clear(); if (h !== 'day') { const lx = VX + 135, ly = 20.5, a = still ? 2.7 : t * 0.7, k = night ? 0.5 : 0.25; for (const q of [a, a + Math.PI]) { const c = Math.cos(q), w = 90 * c; for (const [f, al] of [[9, 0.25], [5, 0.35]]) beam.fillStyle(0xfff0b8, al * k).fillTriangle(lx, ly, lx + w, ly - f + Math.sin(q) * 6, lx + w, ly + f + Math.sin(q) * 6); } beam.fillStyle(0xfff7d8, 0.9).fillCircle(lx, ly, 2 + Math.abs(Math.sin(a)) * 1.5); }
   // the tide clock's hand, dust in the light by day
   const L = z.hmLive; L.clear(); { const a = -Math.PI / 2 + t * 0.03 + 0.9, x = 372, y = 33; L.fillStyle(0x23314a, 1); for (let r = -2; r < 7; r += 0.5) L.fillRect(Math.round((x + Math.cos(a) * r) * 2) / 2 - 0.25, Math.round((y + Math.sin(a) * r) * 2) / 2 - 0.25, 1, 1); L.fillStyle(0xd9a93e, 1).fillRect(x - 0.5, y - 0.5, 1.5, 1.5); }
   if (h === 'day') for (let i = 0; i < 14; i++) { const x = 190 + (i * 37 + t * 2) % 130, y = 90 + (i * 29 + t * 3) % 80, s = Math.sin(t * 0.7 + i * 1.9); if (s > 0) L.fillStyle(0xfff6d8, s * 0.4).fillRect(x, y, 0.5, 0.5); }

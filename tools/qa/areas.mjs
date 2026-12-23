@@ -27,7 +27,7 @@ async function shot([area, night]) {
   }, id, sub, night);
   await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.player, { timeout: 90000, polling: 100 });
   await sleep(900);
-  if (sub) { await page.evaluate(sub => { const z = window.__world.zone; if (sub === 'in') z.goRoom('inside', 'outside'); else window.__bus.emit('zone:goto', { id: 'spire', floor: +sub, from: 'lift' }); }, sub); await sleep(1800); }
+  if (sub) { await page.evaluate(sub => { const z = window.__world.zone; if (sub === 'in') z.goRoom('inside', 'outside'); else window.__bus.emit('zone:goto', { id: 'spire', floor: +sub, from: 'lift' }); }, sub); await page.waitForFunction(sub => { const w = window.__world, z = w.zone; return z?.player && !w.hud?.irisClosed && !z.leaving && (sub === 'in' ? z.room === 'inside' : z.floor === +sub); }, { timeout: 60000, polling: 100 }, sub); await sleep(900); }
   await page.evaluate(() => {
     const st = document.createElement('style'); st.textContent = '#hud,#round{visibility:hidden!important}'; document.head.append(st);
     const w = window.__world, z = w.zone, cam = z.cameras.main; cam.stopFollow(); w.city.updateDarkness?.(true); z.updateDarkness?.(); z.nightT = 0;

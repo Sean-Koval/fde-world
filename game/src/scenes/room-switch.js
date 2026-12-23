@@ -84,7 +84,7 @@ function paint(a) {
 const VX = 64, VW = 280, VH = 70, GROUND = 63;
 function yard(a, when, season) {
   const W = VW * 2, day = when === 'day', night = when === 'night', winter = season === 'winter', N = (d, k, n) => (day ? d : night ? n : k);
-  N(['#8cc6e8', '#a6d4ee', '#c2e2f2', '#ddeef2'], ['#74639a', '#b8788e', '#e59c78', '#f6c483'], ['#141b3b', '#1a244a', '#22305c', '#2c3d6c']).forEach((c, i) => a.px(c, 0, 10 + i * 13, W, 15)); a.px(N('#8cc6e8', '#74639a', '#141b3b'), 0, 0, W, 11);
+  N(['#8cc6e8', '#a6d4ee', '#c2e2f2', '#ddeef2'], ['#74639a', '#b8788e', '#e59c78', '#f6c483'], ['#1b2551', '#223163', '#2c3e75', '#3a4f88']).forEach((c, i) => a.px(c, 0, 10 + i * 13, W, 15)); a.px(N('#8cc6e8', '#74639a', '#141b3b'), 0, 0, W, 11);
   if (night) { for (let i = 0; i < 50; i++) a.px(i % 5 ? '#8fa3cf' : '#ffffff', H(i, 3) % W, 24 + H(i, 8) % 26, 1, 1); a.oval(430, 38, 7, 7, '#f3efd8').oval(426, 36, 6, 6, '#fffbe9'); }
   for (const [x, y, s] of [[50, 32, 1], [150, 40, 0.7], [390, 34, 0.9], [500, 42, 0.8]]) { const [c, d] = N(['#ffffff', '#dcebf4'], ['#ffd9b0', '#d98f86'], ['#33446f', '#2a3a63']); a.oval(x, y + 2, 20 * s, 4 * s, d).oval(x - 7 * s, y - 2 * s, 9 * s, 5 * s, c).oval(x + 5 * s, y - 4 * s, 10 * s, 6 * s, c).oval(x, y + 1, 18 * s, 3 * s, c); }
   // the woods over the yard, conifers and round crowns
@@ -192,12 +192,13 @@ function furnish(z) {
   z.shTrain = [shunterTex(z), parkedTex(z, 'tank'), parkedTex(z, 'box')].map(k => z.add.image(-200, 49, k).setOrigin(0.5, 1).setDepth(-10.3).setVisible(false)); z.shT = { x: 420, wait: 3, on: false };
   z.shLive = z.add.graphics().setDepth(-8.7); z.shFire = z.add.graphics().setDepth(180.1); z.shOver = z.add.graphics().setDepth(208.1); z.shGlow = z.add.graphics().setDepth(9001).setBlendMode('ADD');
   shafts(z, [[69, 86, 98, 70], [89, 105, 98, 70], [108, 124, 98, 70], [127, 143, 98, 70], [242, 262, 80, 96], [265, 285, 80, 96], [288, 308, 80, 96]]);
+  if (world.reducedMotion) { z.shT = { x: 270, wait: 1e9, on: true }; move(z, 0); }                       // it stands at the platform instead
   tint(z);
   lamp(z, 65, 37, { floor: [70, 108, 1] }); lamp(z, 36, 64, { s: 1, col: 0xfff0c8, a: 0.75, floor: [38, 124, 1.2] }); lamp(z, 193, 33, { s: 1, col: 0xbfd8ff, a: 0.4, floor: [193, 110, 1.6] }); lamp(z, 329, 104, { s: 0.01, floor: [300, 112, 1] }); lamp(z, 155, 120, { col: 0x8cf0b8, a: 0.5, s: 0.5, floor: [155, 158, 0.9] });
   lamp(z, 118, 178, { floor: [122, 206, 1.4], s: 0.45, a: 0.6 }); lamp(z, 372, 34, { floor: [372, 118, 1.4], s: 0.7 }); lamp(z, 25, 168, { col: 0xff9a4a, floor: [32, 186, 1.2], s: 0.6 }); lamp(z, 208, 236, { s: 1.3, a: 0.2 });
 }
 function boardsOf(z) { const P = z.room3, old = P.diagram; if (old) { old.img.destroy(); z.roomParts.splice(z.roomParts.indexOf(old), 1); } P.diagram = piece(z, 'sh_diagram', DIAG.w, DIAG.h, drawDiagram, DIAG.x, DIAG.y, { depth: -9, state: SYSTEMS.map(s => (levelOf(s.id) ? 1 : 0)).join('') }); }
-function tint(z) { const h = hour(), c = h === 'day' ? 0xffffff : h === 'dusk' ? 0xe0a8a4 : 0x66749f; for (const s of z.shTrain || []) s.setTint(c); }
+function tint(z) { const h = hour(), c = h === 'day' ? 0xffffff : h === 'dusk' ? 0xe0a8a4 : 0x8492c0; for (const s of z.shTrain || []) s.setTint(c); }
 function move(z, dt) {                                        // the train: in from the east behind the glass, and away west
   const t = z.shT; if (!t.on) { if ((t.wait -= dt) <= 0) { t.on = true; t.x = 420; } } else { t.x -= dt * 34; if (t.x < -120) { t.on = false; t.wait = 16; } }
   if (t.on !== t.was) { t.was = t.on; for (const [a, b] of z.shLevers) { a.setVisible(!t.on); b.setVisible(t.on); } }
@@ -260,7 +261,7 @@ export const SWITCH_ROOM = roomOf({
     if (spot.kind === 'operator') return { title: NAME, status: 'Keeps every circuit in the Yard switched right.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     if (spot.kind === 'console') { const r = rankOf(); return { title: 'Switch console', status: `Yard rank: ${r.name}. ${yardLine()}`, cls: 'ok', key: tap ? 'TAP TO OPEN' : 'E TO OPEN' }; }
     if (spot.kind === 'patch') return { title: 'Patch panel', status: best(YARD.maps, 'Map the Fields', 'Map the Fields: join two systems that disagree.'), cls: 'ok', key: tap ? 'TAP TO WIRE' : 'E TO WIRE' };
-    if (spot.kind === 'clock') return { title: 'Night clock', status: best(YARD.nights, 'Night Run', 'Night Run: set the job, then go home.'), cls: 'ok', key: tap ? 'TAP TO SET' : 'E TO SET' };
+    if (spot.kind === 'clock') return { title: 'Night clock', status: best(YARD.nights, 'Night Run', 'Night Run: set the job, then go home.'), cls: 'ok', key: tap ? 'TAP TO PLAY' : 'E TO PLAY' };
     if (spot.kind === 'printer') { const l = YARD.logs; return { title: 'Log printer', status: l.tries ? `Log Detective, best ${l.best} of ${LOG_N}` : 'Log Detective: where did the job first break?', cls: 'ok', key: tap ? 'TAP TO READ' : 'E TO READ' }; }
     return { title: 'Service log', status: `${metCount()} of ${SYSTEMS.length} systems met.`, cls: 'done', key: tap ? 'TAP TO OPEN' : 'E TO OPEN' };
   },
