@@ -95,7 +95,7 @@
 .ym-cap { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 30px; font-family: var(--pixel); font-size: 12px; color: var(--gold); }
 .ym-flip { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-family: var(--body, inherit); font-size: 12.5px; color: var(--ui-dim); } .rd .ym-flip button { width: 30px; height: 30px; padding: 0; font-size: 18px; line-height: 1; background: var(--ui-2); color: #fff; border: 2px solid var(--ui-3); cursor: pointer; } .ym-flip button:hover { background: var(--ui-3); }
 .rd .ym-src { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 8px; min-height: 40px; padding: 5px 14px 5px 9px; text-align: left; color: #dfe3f2; background: var(--ui-1); border: 2px solid var(--ui-3); font: 13px/1.25 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; cursor: grab; touch-action: manipulation; user-select: none; }
-.ym-src b { font-weight: 600; white-space: nowrap; } .ym-val { color: var(--ok); overflow-wrap: anywhere; text-align: right; } .ym-val em, .ym-got em, .ym-seen em { font-style: italic; opacity: .6; }
+.ym-src b { font-weight: 600; white-space: nowrap; } .ym-val { color: var(--ok); overflow-wrap: anywhere; text-align: right; } .ym-val em, .ym-got em, .ym-seen em { font-style: italic; opacity: .84; }
 .rd .ym-src:hover:not(:disabled) { background: var(--ui-2); } .rd .ym-src.used { border-color: color-mix(in srgb, var(--c) 60%, var(--ui-3)); } .rd .ym-src.on { background: var(--ui-3); border-color: #fff; }
 .ym-port { position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: var(--ui-well); border: 3px solid #6b7196; z-index: 2; } .ym-src .ym-port { right: -8px; } .ym-tgt .ym-port { left: -9px; } .used > .ym-port { background: var(--c); border-color: var(--ui-line); }
 .ym-asked { position: absolute; left: -5px; top: -5px; width: 9px; height: 9px; background: var(--gold); border: 2px solid var(--ui-line); }
@@ -162,3 +162,7 @@
 .yd-fixes .cr-rev { margin-top: 10px; }
 /* while the export runs on a phone, what happens comes first and the cables under it */
 @media (max-width: 999px) { .ym-work.ran { display: flex; flex-direction: column; } .ym-work.ran > * { flex: none; } .ym-work.ran > .ym-log { order: -1; margin-top: 10px; } .ym-work.ran .sd-feed ol { max-height: 128px; } }
+/* fingers: a log line and the record arrows are big enough to tap, numbers and cards can be read */
+.rd .yd-ln { opacity: .72; } .rd .yd-svc.unmet { opacity: .84; }
+.rd .ym-flip button { width: 38px; height: 38px; }
+@media (pointer: coarse) { .rd .yd-line { min-height: 38px; align-items: center; } }

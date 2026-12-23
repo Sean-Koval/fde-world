@@ -4,7 +4,7 @@
 .tw-floor { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 6px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); }
 .tw-floor.done { border-color: rgba(242,193,78,.35); }
 .tw-floor.next { border-color: rgba(127,168,232,.6); background: rgba(127,168,232,.08); }
-.tw-floor.boss .tw-n { background: #c86b3c; }
+.tw-floor.boss .tw-n { background: #ad5528; }
 .tw-n { flex: 0 0 26px; height: 26px; display: grid; place-items: center; border-radius: 4px; background: #3b3d4c; font-weight: 700; }
 .tw-floor.done .tw-n { background: #b8902e; color: var(--ui-line); }
 .tw-name { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -17,7 +17,7 @@
 .tw-notes p { margin: 6px 0 0; line-height: 1.35; }
 .tw-doubt { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
 .tw-doubt i { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
-.tw-doubt b { display: block; height: 100%; background: #c86b3c; transition: width .4s ease; }
+.tw-doubt b { display: block; height: 100%; background: #ad5528; transition: width .4s ease; }
 .tw-stars { color: var(--gold); font-weight: 400; letter-spacing: 1px; white-space: nowrap; }
 .tw-starline { margin: 4px 0; }
 
@@ -27,7 +27,7 @@
 @media (max-width: 420px) { .tw-piles { grid-template-columns: 1fr; } }
 
 /* ---------- a question floor ---------- */
-.rd .rd-sheet .pane.tw-pane { width: min(820px, 100%); }
+@media (min-height: 481px) { .rd .rd-sheet .pane.tw-pane { width: min(820px, 100%); } }
 .rd .tc-top { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; margin-bottom: 10px; }
 .rd .tc-boss { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: center; }
 .rd .tc-boss .por { width: 72px; height: 72px; image-rendering: pixelated; border: 3px solid var(--line); background: var(--ui-well); object-fit: cover; }

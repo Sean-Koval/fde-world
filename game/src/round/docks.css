@@ -151,3 +151,4 @@
   .dk-two.dk-out > .dk-side, .dk-two.dk-why > .dk-side { order: -1; margin-top: 0; } /* the stars, or the captain's question, then the days */
   .dk-jobrow { align-items: flex-start; } .dk-pair { gap: 8px; } .rd .dk-pick { padding: 42px 10px 12px 18px; min-height: 120px; } .dk-pick b { font-size: 15px; }
 }
+@media (pointer: coarse) { .rd .dk-seg button { min-height: 40px; } }
