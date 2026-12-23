@@ -1,8 +1,9 @@
 // The Spire's rules, run by tower.test.mjs after bundling (core modules import JSON).
 import './ls-mock.mjs';
 import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, resetTower, canClimb, nextFloor, floorQuestions, startFloor, currentRun,
-  answerRun, nextQuestion, finishRun, leaveRun, towerLine, MASTERS, masterOf, themeOf, LIFE, lifeOf, findNote, notesFound, starsOf, totalStars, SORTS, PIECES, pieceOf, sortDeck, markSorted, rulesOf, kindLabel, floorOf, floorLabel } from '../../game/src/core/tower.js';
+  answerRun, nextQuestion, openCard, callShift, nextShift, finishRun, leaveRun, towerLine, MASTERS, masterOf, themeOf, LIFE, lifeOf, findNote, notesFound, starsOf, totalStars, SORTS, PIECES, pieceOf, sortDeck, markSorted, rulesOf, kindLabel, floorOf, floorLabel } from '../../game/src/core/tower.js';
 import { BANKS, HIGH_KINDS, highQuestions } from '../../game/src/core/tower-high.js';
+import { makeCase, needs, shiftsFor } from '../../game/src/core/tower-cases.js';
 import { gradeAnswer } from '../../game/src/core/drills.js';
 import { DRILL_KINDS } from '../../game/src/core/drills.js';
 import { DRILLS, loadDrills } from '../../game/src/core/career.js';
@@ -13,6 +14,12 @@ function respond(q, right) {
   if (q.kind === 'mc') return right ? q.answer : (q.answer + 1) % q.options.length;
   if (right) return String(q.answer);
   return String(Number(q.answer) * 3 + 1000);
+}
+
+// One change on a landing: open what shows it, then call it right, or name a cause it isn't and still make the right move.
+function solve(c, right) {
+  needs(c).forEach(openCard);
+  return callShift(right ? c.causes : [c.causeOpts.find(x => !c.causes.includes(x))], c.act);
 }
 
 export async function run(assert) {
@@ -98,8 +105,10 @@ export async function run(assert) {
   ok(['spire', 'yard', 'docks', 'works'].every(id => ZONES.find(z => z.id === id)?.open), 'the Spire, the Integration Yard, the Decomposition Docks and Blueprint Works are open');
   ok(new Set(ZONES.map(z => z.dir)).size === 4, 'one zone per edge');
 
-  // every floor builds its answerable questions for many seeds; boss questions never point at a table they don't show
-  for (const f of FLOORS) for (let s = 1; s < 40; s++) {
+  // landings are cases worth as many marks as their wing asks questions (their own checks: tower-cases.test.mjs)
+  for (const f of FLOORS.filter(f => f.boss)) { const c = makeCase(f.n, 99, rulesOf(f.n).count); ok(floorQuestions(f.n, 99) === null && c.shifts.length === shiftsFor(rulesOf(f.n).count) && c.shifts.length * 2 + (c.tell ? 1 : 0) === rulesOf(f.n).count, `landing ${f.n} is a case worth ${rulesOf(f.n).count} marks`); }
+  // every other floor builds its answerable questions for many seeds, and a question about a table shows one
+  for (const f of FLOORS.filter(f => !f.boss)) for (let s = 1; s < 40; s++) {
     const fq = floorQuestions(f.n, s * 7717);
     assert.equal(fq.questions.length, rulesOf(f.n).count, `floor ${f.n} seed ${s}: ${rulesOf(f.n).count} questions`);
     assert.equal(fq.kinds.length, fq.questions.length, `floor ${f.n}: a kind per question`);
@@ -109,8 +118,7 @@ export async function run(assert) {
       assert.ok(!/NaN|undefined|Infinity/.test(q.prompt + q.explain + (q.options || []).join()), `floor ${f.n}: no broken numbers in ${q.id}`);
       if (q.kind === 'mc') assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length && new Set(q.options).size === q.options.length, `floor ${f.n}: ${q.id} has a real right option`);
       else { assert.ok(Number.isFinite(q.answer), `floor ${f.n}: ${q.id} has a number`); assert.ok(gradeAnswer(q, String(q.answer)).ok, `floor ${f.n}: ${q.id} accepts its own answer`); }
-      if (/table/i.test(q.prompt) && f.boss) assert.ok(q.table, `boss floor ${f.n} question mentions a table and shows one: ${q.prompt.slice(0, 60)}`);
-      if (f.boss) assert.ok(!/^Same table/.test(q.prompt), 'boss floors never say "Same table"');
+      if (/^Same table|the table/i.test(q.prompt)) assert.ok(q.table, `floor ${f.n} question mentions a table and shows one: ${q.prompt.slice(0, 60)}`);
     }
     n++;
   }
@@ -174,18 +182,18 @@ export async function run(assert) {
   leaveRun();
   TOWER.top = 59;
   startFloor(60);
-  for (let i = 0; i < 8; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], i !== 0)); last = nextQuestion(); }
+  for (const [k, c] of currentRun().cs.shifts.entries()) { solve(c, k !== 0); last = nextShift(); }
   ok(last.total === 8 && last.ok === 7 && last.cleared && TOWER.top === 60 && /All 60 floors/.test(towerLine()), '7 of 8 wins the summit');
   leaveRun();
   // harder kinds alone: every kind fills a long floor from one seed without repeats
   for (const k of Object.keys(HIGH_KINDS)) { const qs = highQuestions(k, 4242, 8); ok(qs.length === 8 && new Set(qs.map(q => q.id)).size === 8, `kind ${k} fills eight questions`); }
 
-  // boss floors don't record a drill
+  // a landing records one drill, as reading eval statistics
   resetTower(); loadDrills();
   TOWER.top = 3; const h = DRILLS.hist.length;
   startFloor(4);
-  for (let i = 0; i < 4; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], true)); last = nextQuestion(); }
-  ok(last.cleared && TOWER.top === 4 && DRILLS.hist.length === h, 'boss clears without touching the skill map');
+  for (const c of currentRun().cs.shifts) { solve(c, true); last = nextShift(); }
+  ok(last.cleared && TOWER.top === 4 && DRILLS.hist.length === h + 1 && DRILLS.hist.at(-1).kind === 'stats', 'a landing clears and moves the skill map once');
   leaveRun();
   return n;
 }

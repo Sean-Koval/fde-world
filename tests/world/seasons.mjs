@@ -60,7 +60,8 @@ const PROBE = (xt) => {
   })();
   return {
     season: w.season, weather: w.weatherNow, art: w.seasonArt,
-    sums: { tiles: sum('art_tiles'), props: sum('art_props'), buildings: sum('art_buildings') },
+    sums: { tiles: sum('art_tiles'), props: sum('art_props'), buildings: w.city.lots.filter(l => l.snowParts?.some(x => x.visible)).length },
+    flat: w.city.lots.filter(l => l.kind !== 'decor' && !l.vol).map(l => l.id || l.kind),
     grass: colours('art_tiles', 0, 0, 16, 16),
     lush: xt.lush == null ? null : colours('art_tiles', (xt.lush % 16) * 16, Math.floor(xt.lush / 16) * 16, 16, 16),
     edge: xt.edge == null ? null : colours('art_tiles', (xt.edge % 16) * 16, Math.floor(xt.edge / 16) * 16, 16, 16),
@@ -78,7 +79,7 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
   const { page, errors } = await open({ season: 'summer', weather: 'clear' });
   const base = await page.evaluate(PROBE, XT);
   check(base.season === 'summer' && base.weather === 'clear', `settings pick summer + clear at load (${base.season}, ${base.weather})`);
-  check(base.art.tiles === 'summer' && base.art.props === 'summer' && base.art.buildings === 'summer', 'summer uses the art as drawn');
+  check(base.art.tiles === 'summer' && base.art.props === 'summer' && base.sums.buildings === 0, 'summer uses the art as drawn');
   check(/Summer/.test(base.label), `HUD shows the season (${base.label})`);
   await shot(page, 'summer');
   const seen = {};
@@ -92,7 +93,8 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
     if (p.mini?.water) check((p.mini.water === '#b6e1f0') === (s === 'winter'), `${s}: minimap pond ${s === 'winter' ? 'frozen' : 'open'} (${p.mini.water})`);
     if (s !== 'summer') {
       check(p.sums.tiles !== base.sums.tiles && p.sums.props !== base.sums.props, `${s}: tiles and props differ from summer`);
-      check((p.sums.buildings !== base.sums.buildings) === (s === 'winter'), `${s}: buildings ${s === 'winter' ? 'get snow on the roofs' : 'keep the summer art'}`);
+      check((p.sums.buildings >= 15) === (s === 'winter') && (s === 'winter' || !p.sums.buildings), `${s}: ${s === 'winter' ? `${p.sums.buildings} buildings get snow on the roofs` : 'no snow on any roof'}`);
+      check(p.flat.length === 0, `every building on the street is a 3D one (${p.flat.join(', ') || 'yes'})`);
       await shot(page, `${s}_${wx}`);
     } else check(JSON.stringify(p.sums) === JSON.stringify(base.sums), 'back to summer restores the original pixels exactly');
   }
@@ -161,7 +163,7 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
   const { page, errors } = await open({ season: 'winter', weather: 'snow' });
   await page.evaluate(() => { window.__world.forceNight = 0.7; window.__world.city.updateDarkness(true); });
   const p = await page.evaluate(PROBE, XT);
-  check(p.art.tiles === 'winter' && p.art.buildings === 'winter', 'winter art from a saved setting at load');
+  check(p.art.tiles === 'winter' && p.sums.buildings >= 15, 'winter art from a saved setting at load');
   check(p.art.props === (new Date().getMonth() === 11 ? 'winter_holiday' : 'winter'), `lamp wreaths only in December (${p.art.props})`);
   await shot(page, 'winter_night');
   check(errors.length === 0, `no console errors (${errors.slice(0, 3).join(' | ')})`);

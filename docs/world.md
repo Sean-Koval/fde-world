@@ -152,17 +152,27 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
 
 The door of the Docks' Harbour Master's office, the Works' Drafting Hall and the Yard's Switch House takes you into a
 room: the same Zone scene restarted with `room: 'inside'` (`zone:goto {id, room, from}`, `z.goRoom(room, from)`).
-The floors are plans in `game/src/floors/side/` (same format as the companies', see `FLOORS.md`), drawn and walked by
-`scenes/plan-room.js`; what each person and piece does is in `scenes/zone-rooms.js`. Their windows look out on the harbour,
-the works' roofs or the sidings (`floors/side/view.js`). Everyone at work inside has a line or two of their own.
+Rooms are in `game/src/scenes/zone-rooms.js` (`ROOM_LAYOUTS`). The Harbour Master's office and the Switch House are drawn
+in `room-harbour.js` and `room-switch.js`, on `room-kit.js`: one angled room each, 26 x 16 tiles, with `fit: true` so the
+camera zooms in until it fills the screen. The Drafting Hall is a floor plan (`game/src/floors/side/works.js`, same format
+as the companies', see `FLOORS.md`), drawn and walked by `scenes/plan-room.js`; `floors/side/` also holds plans for the
+other two, whose people work in the drawn rooms. Everyone at work inside has a line or two of their own. Walk down through
+the doorway, or use the door spot, to come back out at the door (`from: 'inside'` spawns there, with no hint).
 
 - Harbour Master's office: Captain Ines Vale at the desk (talks about the jobs you have cleared), the manifest board
   (opens the job list, `hud:docks {view:'jobs'}`), the chart table (First Crate, `view:'drill'`) and the harbour log.
 - Drafting Hall: Teo Halden, design lead, the big drafting board (Draft and Test), the incident wall (Find the Break,
   `hud:works {game:'breaks'}`) and the plan chest (stars per level).
-- Switch House: Juno Okafor, switch operator (talks about your Yard rank), the signal board, the console (the Yard's
-  menu), the patch panel (Wire It Up, `hud:yard {game:'wire'}`), the log printer (Log Detective, `game:'logs'`) and the
-  service log cabinet (Career > Systems).
+- Switch House: Juno Okafor, switch operator (talks about your Yard rank), the console (the Yard's
+  menu), the patch panel (Map the Fields, `hud:yard {game:'map'}`), the night clock (Night Run, `game:'night'`), the log
+  printer (Log Detective, `game:'logs'`) and the service log cabinet (Career > Systems).
+
+The office and the Switch House are painted at 2x from a plan (`PLAN` in each file): the foot of the back wall and the
+edge of the front wall as points, so walls slant, step back or make a bay, and the wall's face is laid along them.
+`room-kit.js` turns the same points into what stops your feet (`wallSolids`), cuts windows as holes over a view that
+keeps the hour and the season, and stands furniture (`piece`) with its depth at its base; a base given as a `poly`
+stands at an angle. Raised floors are solid along their edge but for the steps. `def.draw(z, t)` draws what moves; with
+reduced motion it is drawn once and holds still.
 
 Tests: `node tests/world/rooms.mjs [--no-build] [--shots]` walks into each room, to every spot, uses each one and walks
 out, on desktop and phone.
@@ -182,18 +192,26 @@ Layout in `game/src/scenes/zone-docks.js`, logic in `game/src/core/docks.js`, th
   the rows). The "Harbor Park" sign says so.
 - The ship carries one pennant per job, lit once you clear it (two stars or more); after a sailed job (`docks:sail`)
   the ship sails off east and a fresh one comes in. `docks:progress` redraws the pennants.
-- Load the Ship: 12 jobs at fictional companies in four levels (Deckhand, Loader, Mate, Harbour master). Load the v1
-  crates, leave the decoys (gold-plating, out of scope, premature optimisation, needs a customer decision), load
-  each crate after what it needs, and fit the hold in days. Levels 1 and 2 show what each crate needs; level 3 jobs
-  change when you first press Sail (the hold shrinks, crates are cut, blocked or added); level 4 jobs hide one
-  dependency that one of Marlo's three questions reveals. Stars: no mistakes 3, one mistake 2, more 1. A level opens
-  when two jobs of the level before have two stars or more. Keys: crates are buttons (Tab, Enter), S sails,
-  Backspace unloads the last crate.
-- First Crate: eight quick picks, "which of these two crates loads first?", from the jobs' dependencies.
-- Saved in `fdeg2.docks` (best stars per job, First Crate best). Both games add `decomp` entries to the skill map's
-  "Decomposition and first slice".
-- Tests: `node tests/round/docks.test.mjs` (every job solvable, the reference earns three stars, decoys, order,
-  changes and hidden dependencies caught) and `node tests/world/docks.mjs` (desktop and phone play-through).
+- Load the Ship: 12 jobs at fictional companies in four levels (Deckhand, Loader, Mate, Harbour master). Each voyage
+  draws two to four facts the customer told you, and each fact moves crates, so last time's answer doesn't fit. Every
+  crate goes in one of three places: now (v1 needs it), blocked (somebody has to say yes) or later. The "now" crates
+  are put in order on a chart of days with three lanes: your crew, their people (one thing at a time each) and requests
+  that wait on their own. `core/docks-plan.js` runs the days: a crate waits for what it needs (`after`), is done twice
+  when started before its measure is agreed (`redo`), or reaches people unmeasured (`harm`). The sailing day is the best
+  plan it can find plus a day or two. Levels 1 and 2 show the waits on the chart. From level 3 the chart doesn't,
+  one or two facts only come out if you ask (two or three questions), and news lands about a third of the way in:
+  what is done or under way is locked and you plan the rest again. One star each for a working first release, the right
+  cargo (one mistake allowed) and being on the day with nothing done twice or too early. Then two questions about your own
+  choices; three stars and both right marks the job Defended (`dv` in the save). A level opens when two jobs of the
+  level before have two stars or more. Keys: N, B and L sort the crate you are on, the arrow keys move the picked
+  crate, S sets sail; crates on the chart can be dragged.
+- First Crate: eight quick calls. One thing the customer said and two crates: which goes first, or both at the same time?
+- Content is in `core/docks-jobs.js` (crates, facts, changes per job), words in `core/docks-tell.js`, the harbour picture in
+  `core/docks-scene.js`, and `core/docks-bots.js` holds players made of rules that the tests use.
+- Saved in `fdeg2.docks` (best stars per job, First Crate best, defended marks). Both games add `decomp` entries to the
+  skill map's "Decomposition and first slice".
+- Tests: `node tests/round/docks.test.mjs` (every job can be sailed for three stars, each mistake costs its own star, the
+  news, old saves, and a careful reader against six shortcuts) and `node tests/world/docks.mjs` (desktop and phone).
 
 ## Harbor Park (second business park)
 

@@ -3,7 +3,9 @@
 // round/worldmap.js, hud/gamemenu.js and the minimaps all read this one list, so they can't disagree.
 import { buildCity, DISTRICTS, BUILDING_META } from './citymap.js';
 import { buildPark, PARK_DISTRICTS } from './parkmap.js';
-import { WAGON_X, yardTile, yardProps } from './yardmap.js';
+import { WAGON_X, wagonAt, HOUSE, ROUNDHOUSE, TABLE, TOWER, yardTile, yardProps } from './yardmap.js';
+import { OFFICE, MARKET, WAREHOUSE, CRANE, LIGHTHOUSE, SHIP } from './docksmap.js';
+import { TOWER_AT, DOME } from './spiremap.js';
 import { worksTile, worksProps, HALL, RIG, TABLE_X, TABLE_ROW } from './worksmap.js';
 import { docksRails } from './docksline.js';
 import { regionById, ZW, ZH } from './worldgeo.js';
@@ -39,10 +41,12 @@ const shortName = n => n.split(/\s+/)[0].replace(/[,&]+$/, '');
 
 // The side zones' buildings and landmarks: [id, picture, x of the middle, bottom row, size in world px, scale, name]
 const MARKS = {
-  spire: [['spire', 'spire', 20.5, 12, 72, 184, 1.15, 'The Spire']],
-  docks: [['harbour', 'harbour', 8.5, 14, 104, 92, 1.35, "Harbour Master's office"], ['crane', 'crane', 31.2, 16.8, 60, 116, 1.1], ['ship', 'ship', 28.8, 25.4, 208, 96, 1]],
-  yard: [['switchhouse', 'switchhouse', 25, 17.2, 112, 100, 1.45, 'Switch House'],
-    ...WAGON_X[0].map((x, i) => ['wagon', 'wagon' + i, x + 1.7, 6.9, 52, 26, 1.15]), ...WAGON_X[1].map((x, i) => ['wagon', 'wagon' + (i + 5), x + 1.7, 21.9, 52, 26, 1.15])],
+  spire: [['spire', 'steeple', TOWER_AT.x / T, TOWER_AT.y / T + 1, TOWER_AT.w, TOWER_AT.h, 0.95, 'The Spire'], ['dome', 'dome', DOME.cx / T, DOME.bottom / T, DOME.w, DOME.h, 1]],
+  docks: [['harbour', 'harbour', (OFFICE.left + OFFICE.w / 2) / T, OFFICE.bottom / T, OFFICE.w, OFFICE.h, 1.2, "Harbour Master's office"], ['market', 'market', MARKET.cx / T, MARKET.bottom / T, MARKET.w, MARKET.h, 0.85],
+    ['warehouse', 'warehouse', WAREHOUSE.cx / T, WAREHOUSE.bottom / T, WAREHOUSE.w, WAREHOUSE.h, 0.9], ['crane', 'crane', CRANE.x / T, CRANE.bottom / T, CRANE.w, CRANE.h, 0.9],
+    ['light', 'light', LIGHTHOUSE.cx / T, LIGHTHOUSE.bottom / T, LIGHTHOUSE.w * 1.4, LIGHTHOUSE.h, 1], ['ship', 'ship', (SHIP.left + SHIP.w / 2) / T, SHIP.bottom / T, SHIP.w, SHIP.h * 0.8, 1]],
+  yard: [['switchhouse', 'switchhouse', (HOUSE.left + HOUSE.w / 2) / T, HOUSE.bottom / T, HOUSE.w, HOUSE.h, 1.2, 'Switch House'], ['roundhouse', 'roundhouse', TABLE.cx, ROUNDHOUSE.y1 + 1, 176, 66, 1], ['turntable', 'turntable', TABLE.cx, TABLE.cy + TABLE.r, TABLE.r * 32, TABLE.r * 30, 1],
+    ['tower', 'watertower', (TOWER.x0 + TOWER.x1 + 1) / 2, TOWER.y1 + 1, 50, 98, 0.9], ...WAGON_X.flatMap((row, r) => row.map((c, i) => { const w = wagonAt(r, c); return ['wagon', `wagon${r * 5 + i}`, w.x / T, w.bottom / T, 48, 28, 1.1]; }))],
   works: [['drafting', 'drafting', HALL.cx / T, HALL.bottom / T, HALL.w, HALL.h, 1.2, 'Drafting Hall'], ['rig', 'rig', RIG.cx / T + 1.4, RIG.bottom / T, RIG.w, RIG.h, 1.05, 'Test Rig'],
     ...TABLE_X.map(x => ['table', 'table', x, TABLE_ROW + 1, 34, 22, 1])],
 };

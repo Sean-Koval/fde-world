@@ -1,6 +1,6 @@
-// The Integration Yard's sheet (opened inside the Switch House, bus 'hud:yard'): pick a game, play Wire It Up or
-// Log Detective, see the result. Also the service log, shown in Career > Systems and the notebook's Systems tab.
-// Logic lives in core/yard.js.
+// The Integration Yard's sheet (opened inside the Switch House, bus 'hud:yard'): pick a game, play Map the Fields,
+// Night Run or Log Detective, see the result. Also the service log, shown in Career > Systems and the notebook's
+// Systems tab. Logic lives in core/yard*.js; the first two games' screens are in yard-map.js and yard-night.js.
 import './career.css';
 import './tower.css';
 import './yard.css';
@@ -8,27 +8,37 @@ import { yardLab, bindReplay } from './side-learning.js';
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
-import { YARD, SYSTEMS, LEVEL_NAMES, WIRE_N, WIRE_CLEAR, WIRE_ASKS, LOG_N, LOG_CLEAR, loadYard, serviceLog, metCount, yardLine,
-  wireBoard, finishWire, logCase, judgeLog, finishLogs, logStars, newSeed, RANKS, rankOf, MAX_POINTS, recallCard, levelOf } from '../core/yard.js';
+import { YARD, SYSTEMS, LEVEL_NAMES, ROUND_STARS, LOG_N, LOG_CLEAR, loadYard, serviceLog, metCount, yardLine,
+  logCase, judgeLog, finishLogs, logStars, setDefended, RANKS, rankOf, MAX_POINTS, recallCard, levelOf } from '../core/yard.js';
+import { rightWires } from '../core/yard-map.js';
+import { logDefence } from '../core/yard-night.js';
+import { newSeed, defendSet, defended } from '../core/side.js';
 import { $, $$, sfx, fx } from './dom.js';
-import { SET } from '../core/settings.js';
+import { starRow, seal, defendHTML, bindDefend, refocus } from './side.js';
+import { earning, kitHTML } from './sidekit.js';
+import { newMap, mapHTML, bindMap, boardOf } from './yard-map.js';
+import { newNight, nightHTML, bindNight, jobOf } from './yard-night.js';
 
 const TITLE = 'Integration Yard';
-// Test hook: the page tests read the current log's answer from here (the answers are in the page code anyway).
-if (typeof window !== 'undefined') window.__yard = { logCase, wireBoard };
+// Test hook: the page tests read the current round's answer from here (the answers are in the page code anyway).
+if (typeof window !== 'undefined') window.__yard = { logCase, mapFor: st => ({ board: boardOf(st), wires: rightWires(boardOf(st)) }), nightFor: st => jobOf(st) };
 
+const newLogs = () => ({ game: 'logs', seed: newSeed(), lv: rankOf().i, i: 0, answers: [], t0: Date.now(), out: null });
+const GAMES = { map: { fresh: newMap, html: mapHTML, bind: bindMap }, night: { fresh: newNight, html: nightHTML, bind: bindNight }, logs: { fresh: newLogs, html: logsHTML, bind: bindLogs } };
 export function openYard(C, p = {}) {
   loadYard();
   if (p && p.recall) { openRecall(C, p.recall); return; }
-  // inside the Switch House the patch panel and the printer start their game (unless one is already under way)
-  if (p && (p.game === 'wire' || p.game === 'logs') && !(C.yard && C.yard.game === p.game && !C.yard.out)) C.yard = p.game === 'wire' ? newWire() : newLogs();
-  const st = C.yard;
-  // The Yard's games use a wider sheet so log lines and plans read without wrapping.
-  const wide = bind => pane => { pane.classList.add('yd-pane'); bind(pane); };
-  if (st && st.game === 'wire') { C.openSheet('yard', TITLE, wireHTML(st), wide(pane => bindWire(C, pane))); return; }
-  if (st && st.game === 'logs') { C.openSheet('yard', TITLE, logsHTML(st), wide(pane => bindLogs(C, pane))); return; }
-  C.openSheet('yard', TITLE, menuHTML(), wide(pane => bindMenu(C, pane)));
+  // inside the Switch House the patch panel and the printer start their game (unless one is already under way).
+  // The patch panel still calls its game 'wire'.
+  const want = p && (p.game === 'wire' ? 'map' : p.game);
+  const over = y => !y || (y.game === 'logs' ? y.out && (!y.def || y.said) : y.phase === 'done');
+  if (GAMES[want] && (over(C.yard) || C.yard.game !== want)) C.yard = GAMES[want].fresh();
+  const st = C.yard, G = st && GAMES[st.game];
+  if (G) { C.openSheet('yard', TITLE, G.html(st), pane => { pane.classList.add('sd-pane', 'yd-pane'); G.bind(C, pane, KIT); }); return; }
+  C.openSheet('yard', TITLE, menuHTML(), pane => { pane.classList.add('sd-pane', 'yd-pane'); bindMenu(C, pane); });
 }
+// What the games' screens need from the sheet.
+const KIT = { open: C => openYard(C), foot: bindFoot, rankLine: o => { if (o.promoted) fx('confetti'); return rankResult(o); }, progress: () => { syncSoon(); bus.emit('yard:progress', {}); } };
 // The rank badge: one chevron per rank above Yard hand, gold at Yard master.
 const badge = (i) => `<span class="yd-badge r${i}" aria-hidden="true">${'<i></i>'.repeat(Math.max(1, i))}</span>`;
 function rankHTML() {
@@ -44,104 +54,34 @@ function rankHTML() {
 // Under a result: points gained, and a promotion if there was one.
 function rankResult(o) {
   if (o.promoted) return `<div class="yd-promo">${badge(o.rank.i)}<div><b>Promoted to ${esc(o.promoted)}</b><div class="sm">${esc(o.rank.says)}</div></div></div>`;
-  return `<div class="mute sm yd-gain">${o.gained > 0 ? `+${o.gained} yard point${o.gained === 1 ? '' : 's'}. ` : ''}${esc(o.rank.name)}${o.rank.next ? `, ${o.rank.need} more to ${esc(o.rank.next)}` : ''}.</div>`;
+  return `<div class="mute sm yd-gain">${o.gained > 0 ? `+${o.gained} yard point${o.gained === 1 ? '' : 's'}. ` : ''}${o.rank.next ? `You are a ${esc(o.rank.name)}, ${o.rank.need} more to ${esc(o.rank.next)}` : `You are a ${esc(o.rank.name)}, the top rank`}.</div>`;
 }
-const starRow = (n, max = 3) => `<span class="yd-stars" aria-label="${n} of ${max} stars">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0, max - n))}</span>`;
 
 function menuHTML() {
-  const w = YARD.wire, l = YARD.logs;
-  const stat = (g, n) => g.tries ? `Best ${g.best} of ${n}${g.clears ? ` · cleared ${g.clears} time${g.clears === 1 ? '' : 's'}` : ''}` : 'Not tried yet';
-  return `${rankHTML()}<p class="sm">Every customer runs on systems you didn't build. Each one here is fictional, and each has a quirk that bites when you connect it the obvious way. ${esc(yardLine())}</p>
-    ${yardLab}<div class="yd-games">
-      <div class="cr-card"><div class="cr-tag">Wire It Up · about 4 min</div><p class="sm" style="margin:4px 0">Four systems, four jobs. You have time to ask the customer about ${WIRE_ASKS} of them. Pick how to connect each one, then run it and see which lines hold. ${WIRE_CLEAR} of ${WIRE_N} right clears the board.</p>
-        <div class="row"><button class="btn sm" data-game="wire">Start</button><span class="mute sm">${esc(stat(w, WIRE_N))}</span>${w.tries ? `<span class="mute sm">Best ${starRow(w.stars, WIRE_N)}</span>` : ''}</div></div>
-      <div class="cr-card"><div class="cr-tag">Log Detective · about 3 min</div><p class="sm" style="margin:4px 0">Three run logs from jobs that went wrong, drawn from eighteen. Find the line where it first broke, not the loudest error, then pick the fix. You can change either until you check. ${LOG_CLEAR} of ${LOG_N} clears it, and each log earns up to three stars.</p>
-        <div class="row"><button class="btn sm" data-game="logs">Start</button><span class="mute sm">${esc(stat(l, LOG_N))}</span>${l.tries ? `<span class="mute sm">Best ${starRow(l.stars, LOG_N * 3)}</span>` : ''}</div></div>
+  const card = (g, name, mins, text, t, max) => `<button class="yd-game g-${g}" data-game="${g}"><span class="yd-pic" aria-hidden="true">${PICS[g]}</span><span class="yd-gt"><b>${name}</b><i>${mins} min</i></span><span class="yd-gp">${text}</span><span class="yd-gb">${t.tries ? `${max > 3 ? `<em>${t.stars} of ${max} stars</em>` : starRow(t.stars, max)}<i>${t.tries} ${t.tries === 1 ? 'round' : 'rounds'}</i>` : '<i>Not played yet</i>'}</span></button>`;
+  const n = Object.keys(YARD.dv).length;
+  return `${rankHTML()}
+    <div class="yd-games">
+      ${card('map', 'Map the Fields', 5, 'Two systems, the same records, and field names that mislead. Join the fields, then run the whole export through.', YARD.maps, ROUND_STARS)}
+      ${card('night', 'Night Run', 4, 'Set how a job behaves when things go wrong. Then go home and see what the night does to it.', YARD.nights, ROUND_STARS)}
+      ${card('logs', 'Log Detective', 4, `${LOG_N} jobs that went wrong. Find the line where each one first broke, not the loudest one.`, YARD.logs, LOG_N * 3)}
     </div>
-    <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-log>Open your service log</button><span class="mute sm">${metCount()} of ${SYSTEMS.length} systems met</span></div>
-    <p class="mute sm">Both games count toward "Integrating with customer systems" on your skill map.</p>`;
+    ${yardLab}
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-log>Open your service log</button><span class="mute sm">${metCount()} of ${SYSTEMS.length} systems met${n ? `, ${n} defended` : ''}</span></div>
+    <p class="mute sm">${esc(yardLine())} The rounds get harder as your rank goes up, and count toward "Integrating with customer systems" on your skill map.</p>`;
 }
+const PICS = {
+  map: '<svg viewBox="0 0 96 48"><g class="bx"><rect x="6" y="6" width="22" height="8"/><rect x="6" y="20" width="22" height="8"/><rect x="6" y="34" width="22" height="8"/></g><g class="cr"><rect x="68" y="6" width="22" height="8"/><rect x="68" y="20" width="22" height="8"/><rect x="68" y="34" width="22" height="8"/></g><path d="M28 10C48 10 48 38 68 38" stroke="#f2c14e"/><path d="M28 24C48 24 48 10 68 10" stroke="#7fa8e8"/><path d="M28 38C48 38 48 24 68 24" stroke="#6cc48a"/></svg>',
+  night: '<svg viewBox="0 0 96 48"><rect x="74" y="6" width="8" height="8" fill="#fdf0c4"/><rect x="78" y="4" width="8" height="8" fill="#1c1e30"/><path d="M4 42H92" stroke="#6b6f88"/><path d="M6 42L28 30H40L62 14" stroke="#7fa8e8"/><path d="M80 18V42" stroke="#f2c14e" stroke-dasharray="4 3"/><rect x="36" y="26" width="8" height="8" fill="#e06e5a"/></svg>',
+  logs: '<svg viewBox="0 0 96 48"><g fill="#4a6b58"><rect x="8" y="8" width="60" height="4"/><rect x="8" y="16" width="44" height="4"/><rect x="8" y="32" width="70" height="4"/><rect x="8" y="40" width="36" height="4"/></g><rect x="4" y="22" width="78" height="8" fill="#f2c14e"/><rect x="8" y="24" width="50" height="4" fill="#1c1e30"/></svg>',
+};
 function bindMenu(C, pane) {
   bindReplay(pane);
-  $$('[data-game]', pane).forEach(b => b.onclick = () => {
-    const g = b.dataset.game; sfx('door');
-    C.yard = g === 'wire' ? newWire() : newLogs();
-    openYard(C);
-  });
+  $$('[data-game]', pane).forEach(b => b.onclick = () => { sfx('door'); C.yard = GAMES[b.dataset.game].fresh(); openYard(C); pane.scrollTop = 0; });
   const lg = $('[data-log]', pane); if (lg) lg.onclick = () => { sfx('paper'); C.career('systems'); };
 }
-
-/* ---------- Wire It Up ---------- */
-// One system at a time: read the job, maybe ask the customer (two questions a board), pick a plan. Then run the board.
-const newLogs = () => ({ game: 'logs', seed: newSeed(), i: 0, answers: [], t0: Date.now(), out: null });
-const newWire = () => ({ game: 'wire', seed: newSeed(), picks: Array(WIRE_N).fill(null), i: 0, asked: [], out: null });
-function wireHTML(st) {
-  const board = wireBoard(st.seed), out = st.out;
-  if (out) {
-    const rows = out.res.map((r, i) => `<div class="yd-run${r.ok ? ' ok' : ' no'}" style="--d:${i * 0.45}s">
-        <div class="yd-runl"><span class="yd-node">Agent</span><span class="yd-cable" aria-hidden="true"><i></i></span><span class="yd-node sys">${esc(r.name)}</span><span class="yd-stamp">${r.ok ? 'Holds' : 'Breaks'}</span></div>
-        <details class="yd-why"${r.ok ? '' : ' open'}><summary class="sm">${r.ok ? 'Why it holds' : 'What bit you'}</summary>
-          ${r.ok ? '' : `<p class="sm"><b>You wired:</b> ${esc(r.pickedText)}</p>`}
-          <p class="sm"><b>${r.ok ? 'You wired' : 'It needed'}:</b> ${esc(r.answerText)}</p>
-          <p class="sm"><b>The quirk:</b> ${esc(r.quirk)} ${esc(r.why)}</p>
-          <p class="sm yd-card"><b>Pattern:</b> ${esc(r.card)}</p>${st.asked.includes(i) ? '<p class="mute sm">You asked the customer about this one.</p>' : ''}</details></div>`).join('');
-    return `<div class="cr-card yd-res ${out.cleared ? 'ok' : ''}"><div class="cr-title">${out.cleared ? 'Board cleared' : 'Not yet'}: ${out.right} of ${out.total} lines hold</div>
-      <div class="yd-sum">${starRow(out.stars, out.maxStars)}<span class="sm">${out.stars} of ${out.maxStars} stars${out.best ? ' · <b>new best</b>' : ''}</span></div>
-      <div class="mute sm">${out.cleared ? 'The systems you wired right go in your service log as used.' : `${WIRE_CLEAR} of ${WIRE_N} clears it. Each red line says what bit you.`}</div>${rankResult(out)}</div>
-      <div class="yd-runs${SET.reducedMotion ? ' yd-calm' : ''}">${rows}</div>
-      <div class="row" style="margin-top:10px"><button class="btn" data-again>New board</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
-  }
-  const i = st.i, b = board[i], left = WIRE_ASKS - st.asked.length, asked = st.asked.includes(i);
-  const steps = board.map((x, k) => `<button class="yd-step${k === i ? ' now' : ''}${st.picks[k] != null ? ' set' : ''}" data-go="${k}" aria-current="${k === i}"><span class="yd-plug" aria-hidden="true"></span>${esc(x.name)}</button>`).join('');
-  const opts = b.plans.map((p, k) => `<button data-s="${i}" data-p="${k}" class="${st.picks[i] === k ? 'sel' : ''}" aria-pressed="${st.picks[i] === k}"><span class="yd-key">${k + 1}</span>${esc(p)}</button>`).join('');
-  const ask = asked ? `<div class="yd-quote"><b>${esc(b.ask.who)}:</b> "${esc(b.ask.says)}"</div>`
-    : `<div class="row yd-ask"><button class="btn ghost sm" data-ask${left ? '' : ' disabled'}>Ask the customer first</button><span class="mute sm">${left ? `${left} of ${WIRE_ASKS} questions left this board` : 'No questions left this board'}</span></div>`;
-  const ready = st.picks.every(p => p != null), last = i === board.length - 1;
-  const next = !last ? `<button class="btn${st.picks[i] != null && !ready ? '' : ' ghost sm'}" data-next>Next system</button>` : '';
-  return `<div class="yd-steps">${steps}</div>
-    <div class="cr-card yd-sock"><div class="yd-body">
-      <div class="cr-tag">System ${i + 1} of ${board.length}</div>
-      <div class="yd-sys"><b>${esc(b.name)}</b><span class="mute sm">${esc(b.kind)}</span></div>
-      <p class="sm yd-job"><b>Job:</b> ${esc(b.job)}</p>${ask}
-      <p class="sm" style="margin:8px 0 4px"><b>How do you connect it?</b></p>
-      <div class="opts2 cr-opts">${opts}</div></div></div>
-    <div class="row" style="margin-top:10px">${next}<button class="btn${ready ? '' : ' ghost sm'}" id="ydRun"${ready ? '' : ' disabled'}>Run it</button><button class="btn ghost sm" data-back>Leave the board</button></div>`;
-}
-function bindWire(C, pane) {
-  const st = C.yard;
-  if (st.out) { bindFoot(C, pane, 'wire'); return; }
-  const board = wireBoard(st.seed);
-  const redraw = (sel) => { openYard(C); const p = $('#round .rd-sheet .pane'); const el = p && sel ? $(sel, p) : null; if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ } };
-  const go = (k) => { if (k < 0 || k >= board.length) return; st.i = k; sfx('click'); redraw(`[data-go="${k}"]`); };
-  // Picking a plan moves you on to the next system that still needs one.
-  const pick = (k) => {
-    if (!(k >= 0 && k < 3)) return;
-    st.picks[st.i] = k; sfx('click');
-    const nxt = st.picks.findIndex((p, j) => p == null && j > st.i);
-    if (nxt >= 0) { st.i = nxt; redraw(`[data-go="${nxt}"]`); } else redraw(st.picks.every(p => p != null) ? '#ydRun' : `[data-p="${k}"]`);
-  };
-  $$('[data-p]', pane).forEach(b => b.onclick = () => pick(+b.dataset.p));
-  $$('[data-go]', pane).forEach(b => b.onclick = () => go(+b.dataset.go));
-  const nx = $('[data-next]', pane); if (nx) nx.onclick = () => go(st.i + 1);
-  const ak = $('[data-ask]', pane);
-  if (ak) ak.onclick = () => { if (st.asked.length >= WIRE_ASKS || st.asked.includes(st.i)) return; st.asked.push(st.i); sfx('paper'); redraw('[data-p="0"]'); };
-  pane.onkeydown = (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/^[1-3]$/.test(e.key)) { e.preventDefault(); pick(+e.key - 1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); go(st.i + 1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(st.i - 1); }
-  };
-  const run = $('#ydRun', pane);
-  if (run) run.onclick = () => {
-    if (!st.picks.every(p => p != null) || st.out) return;
-    st.out = finishWire(st.seed, st.picks); syncSoon(); bus.emit('yard:progress', {});
-    sfx(st.out.cleared ? 'success' : 'fail'); if (st.out.cleared || st.out.promoted) setTimeout(() => fx('confetti'), 450 * WIRE_N);
-    openYard(C);
-  };
-  bindFoot(C, pane, 'wire');
-}
-function bindFoot(C, pane, game) {
-  const ag = $('[data-again]', pane); if (ag) ag.onclick = () => { sfx('paper'); C.yard = game === 'wire' ? newWire() : { game, seed: newSeed(), i: 0, answers: [], t0: Date.now(), out: null }; openYard(C); };
+function bindFoot(C, pane, fresh) {
+  const ag = $('[data-again]', pane); if (ag) ag.onclick = () => { sfx('paper'); C.yard = fresh(); openYard(C); pane.scrollTop = 0; };
   const bk = $('[data-back]', pane); if (bk) bk.onclick = () => { C.yard = null; openYard(C); };
 }
 
@@ -158,14 +98,15 @@ function logVerdict(j, a) {
   return `Not this time. It broke on line ${j.culprit + 1}.`;
 }
 function logsHTML(st) {
-  const items = logCase(st.seed);
+  const items = logCase(st.seed, st.lv);
+  if (st.def && !st.said) return defendHTML(st.def, 'Juno asks, before you go');
   if (st.out) {
     const o = st.out;
     return `<div class="cr-card yd-res ${o.cleared ? 'ok' : ''}"><div class="cr-title">${o.cleared ? 'Case closed' : 'Not yet'}: ${o.right} of ${o.total} logs solved</div>
-      <div class="yd-sum">${starRow(o.stars, o.maxStars)}<span class="sm">${o.stars} of ${o.maxStars} stars${o.best ? ' · <b>new best</b>' : ''}</span></div>
+      <div class="yd-sum">${starRow(o.stars, o.maxStars)}<span class="sm">${o.stars} of ${o.maxStars} stars${o.best ? ', <b>a new best</b>' : ''}</span>${seal(st.def && defended(st.def.qs, st.def.picks))}</div>
       <div class="mute sm">${o.fast ? 'Quick work, too. ' : ''}${o.cleared ? 'The systems you solved go in your service log.' : `${LOG_CLEAR} of ${LOG_N} clears it.`} Stars: the right line, the right fix, and no hint.</div>${rankResult(o)}</div>
-      ${o.res.map(r => `<div class="note2"><div class="q2">${esc(r.name)} · ${r.ok ? 'solved' : r.lineOk ? 'right line, wrong fix' : r.fixOk ? 'right fix, wrong line' : 'missed'} ${starRow(r.stars)}</div><span class="yd-card">${esc(r.card)}</span></div>`).join('')}
-      <div class="row" style="margin-top:10px"><button class="btn" data-again>New logs</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
+      ${o.res.map(r => `<div class="note2"><div class="q2">${esc(r.name)}: ${r.ok ? 'solved' : r.lineOk ? 'right line, wrong fix' : r.fixOk ? 'right fix, wrong line' : 'missed'} ${starRow(r.stars)}</div><span class="yd-card">${esc(r.card)}</span></div>`).join('')}
+      <div class="row yd-foot"><button class="btn" data-again>New logs</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
   }
   // Until you press Check, the line and the fix are both yours to change: tap another line or another fix.
   const i = st.i, it = items[i], a = st.answers[i] || {}, done = !!a.done;
@@ -180,10 +121,11 @@ function logsHTML(st) {
   }).join('');
   const hint = done ? '' : a.hint ? '<p class="sm yd-dex"><b>Dex:</b> "I crossed out the lines that are fine. It broke on one of the three still lit."</p>'
     : '<div class="row yd-ask"><button class="btn ghost sm" data-hint>Ask Dex for a hint</button><span class="mute sm">costs one star</span></div>';
-  const fixes = a.line != null ? `<p class="sm" style="margin:8px 0 4px"><b>What fixes it?</b>${done ? '' : ` <span class="mute">You picked line ${a.line + 1}. Tap another line to change it.</span>`}</p><div class="opts2 cr-opts">${it.fixes.map((f, k) => {
+  const fixes = a.line != null ? `<p class="sm" style="margin:8px 0 4px"><b>What fixes it?</b>${done ? '' : ` <span class="mute">You picked line ${a.line + 1}. Click another line to change it.</span>`}</p><div class="opts2 cr-opts">${it.fixes.map((f, k) => {
+    if (j && k !== j.fix && k !== a.fix) return ''; // once it is checked, only yours and the right one
     let cls = a.fix === k ? 'sel' : ''; if (j) cls = k === j.fix ? 'right' : k === a.fix ? 'pick wrong' : '';
     return `<button data-fix="${k}" class="${cls}" aria-pressed="${a.fix === k}"${done ? ' disabled' : ''}><span class="yd-key">${k + 1}</span>${esc(f)}</button>`; }).join('')}</div>`
-    : '<p class="mute sm" style="margin-top:6px">Read from the top and tap the first line where something is already wrong. Later lines only carry the mistake forward.</p>';
+    : '<p class="mute sm" style="margin-top:6px">Read from the top. When you have a line, three ways to fix it appear here.</p>';
   const ready = a.line != null && a.fix != null;
   const reveal = j ? `<div class="reveal cr-rev ${j.ok ? 'ok' : 'no'}"><div class="yd-vd"><b>${logVerdict(j, a)}</b>${starRow(logStars(j, a.hint))}</div>
       <p class="sm"><b>Line ${j.culprit + 1}, where it broke:</b> ${esc(j.why)}</p>
@@ -191,25 +133,25 @@ function logsHTML(st) {
       <p class="sm yd-card"><b>Pattern:</b> ${esc(j.card)}</p></div>` : '';
   const foot = done ? `<button class="btn" id="ydNext">${i + 1 < items.length ? 'Next log' : 'See how you did'}</button>`
     : `<button class="btn" id="ydCheck"${ready ? '' : ' disabled'}>Check</button>`;
+  const said = it.note ? `<p class="yd-said"><b>${esc(it.note.who)}:</b> "${esc(it.note.says)}"</p>` : '';
   return `<div class="cr-prog">${items.map((_, k) => { const b = st.answers[k]; const ok = b && b.done && judgeLog(items[k], b.line, b.fix).ok; return `<i class="${k < i ? (ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`; }).join('')}</div>
-    ${yardLab}<div class="cr-card"><div class="cr-tag">Log ${i + 1} of ${items.length} · ${esc(it.name)} <span class="yd-time" data-t0="${st.t0}"></span></div>
-      <p class="sm" style="margin:4px 0"><b>Job:</b> ${esc(it.job)}</p>
-      <div class="yd-term"><div class="yd-tbar" aria-hidden="true"><i></i><i></i><i></i><span>run.log · ${esc(it.name)}</span></div>
-        <div class="yd-log" role="group" aria-label="Log lines">${lines}</div></div>${hint}${fixes}${reveal}</div>
-    <div class="row" style="margin-top:10px">${foot}<button class="btn ghost sm" data-back>Leave the logs</button></div>`;
+    <div class="cr-card"><div class="cr-tag">Log ${i + 1} of ${items.length}: ${esc(it.name)} <span class="yd-time" data-t0="${st.t0}"></span></div>
+      <p class="sm" style="margin:4px 0"><b>Job:</b> ${esc(it.job)}${/[.?!]$/.test(it.job) ? '' : '.'}</p>${done ? '' : '<p class="yd-goal">Click the first line where something is already wrong, then pick what fixes it. Later lines only carry the mistake forward.</p>'}${said}
+      <div class="yd-case"><div><div class="yd-term"><div class="yd-tbar" aria-hidden="true"><i></i><i></i><i></i><span>run.log, ${esc(it.name)}</span></div>
+        <div class="yd-log" role="group" aria-label="Log lines">${lines}</div></div>${hint}</div><div class="yd-fixes">${fixes}${reveal}</div></div></div>
+    <div class="row yd-foot">${foot}<button class="btn ghost sm" data-back>Leave the logs</button></div>`;
 }
 function bindLogs(C, pane) {
-  bindReplay(pane);
   const st = C.yard;
-  if (st.out) { bindFoot(C, pane, 'logs'); return; }
+  if (st.def && !st.said) {
+    const keys = bindDefend(pane, st.def, sel => { openYard(C); refocus(sel); }, () => { st.said = true; if (defended(st.def.qs, st.def.picks)) earning(() => st.made.forEach(setDefended)); KIT.progress(); openYard(C); pane.scrollTop = 0; refocus('[data-again]'); });
+    pane.onkeydown = e => { keys(e); }; return;
+  }
+  if (st.out) { bindFoot(C, pane, newLogs); return; }
   const a = (st.answers[st.i] = st.answers[st.i] || { line: null, fix: null, done: false, hint: false });
-  const it = logCase(st.seed)[st.i];
+  const it = logCase(st.seed, st.lv)[st.i];
   // Every pick redraws the sheet, so put keyboard focus back on what was just picked.
-  const redraw = (sel) => {
-    openYard(C);
-    const p = $('#round .rd-sheet .pane'); const el = p && sel ? $(sel, p) : null;
-    if (el) try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
-  };
+  const redraw = sel => { openYard(C); refocus(sel); if (sel === '#ydNext') { const rv = $('.yd-fixes', pane), q = rv && rv.getBoundingClientRect(), box = pane.getBoundingClientRect(); if (q && q.top > box.top + box.height * 0.4) pane.scrollTop += q.top - box.top - 60; } };
   const pickLine = (k) => { if (a.done || !(k >= 0 && k < it.lines.length) || (a.hint && !it.shortlist.includes(k))) return; if (a.line !== k) { a.line = k; sfx('click'); } redraw(`[data-line="${k}"]`); };
   const pickFix = (k) => { if (a.done || a.line == null || !(k >= 0 && k < it.fixes.length)) return; a.fix = k; sfx('click'); redraw(`[data-fix="${k}"]`); };
   const check = () => {
@@ -236,14 +178,16 @@ function bindLogs(C, pane) {
   const nx = $('#ydNext', pane);
   if (nx) nx.onclick = () => {
     sfx('paper');
-    if (st.i + 1 < LOG_N) { st.i++; openYard(C); return; }
-    st.out = finishLogs(st.seed, st.answers, Math.round((Date.now() - st.t0) / 1000)); syncSoon(); bus.emit('yard:progress', {});
+    if (st.i + 1 < LOG_N) { st.i++; openYard(C); pane.scrollTop = 0; refocus('[data-line="0"]'); return; }
+    st.out = finishLogs(st.seed, st.answers, Math.round((Date.now() - st.t0) / 1000), st.lv); KIT.progress();
+    // then: on what other job would the same thing have been right?
+    const made = logCase(st.seed, st.lv).filter(x => x.made); st.made = made.map(x => x.id); if (made.length) st.def = { qs: defendSet(st.seed, made.map(x => logDefence(x.made))), picks: [], i: 0 };
     if (st.out.cleared || st.out.promoted) fx('confetti');
-    openYard(C);
+    openYard(C); pane.scrollTop = 0; refocus('[data-why="0"]');
   };
   const t = $('.yd-time', pane);
-  if (t) { const tick = () => { if (!t.isConnected) return; const s = Math.round((Date.now() - st.t0) / 1000); t.textContent = `· ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; setTimeout(tick, 1000); }; tick(); }
-  bindFoot(C, pane, 'logs');
+  if (t) { const tick = () => { if (!t.isConnected) return; const s = Math.round((Date.now() - st.t0) / 1000); t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; setTimeout(tick, 1000); }; tick(); }
+  bindFoot(C, pane, newLogs);
 }
 
 /* ---------- service log (Career > Systems, notebook > Systems) ---------- */
@@ -256,7 +200,7 @@ export function serviceLogHTML() {
       <div class="mute sm">${esc(s.kind)}</div>
       ${lv ? `<div class="sm"><b>Quirk:</b> ${esc(s.quirk)}</div><div class="sm yd-card"><b>Pattern:</b> ${esc(s.card)}</div><div class="mute sm">${s.right} right in ${s.seen} time${s.seen === 1 ? '' : 's'} met</div>` : '<div class="mute sm">Not met yet. Meet it in the Integration Yard, east of the city.</div>'}</div>`;
   }).join('');
-  return `<p class="mute sm">Every system you work with goes here, with its quirk and the pattern it teaches. Levels: seen, used (1 right), known (3), expert (6). ${met.length} of ${log.length} met.</p>${rows}`;
+  return `<p class="mute sm">Every system you work with goes here, with its quirk and the pattern it teaches. Levels: seen, used (1 right), known (3), expert (6). ${met.length} of ${log.length} met.</p>${rows}${kitHTML()}`;
 }
 
 /* ---------- wagon recall (practice only) ---------- */

@@ -100,6 +100,7 @@ export function fitView(game) {
   const w = el.clientWidth, h = el.clientHeight; if (!(w > 0 && h > 0)) return;
   const v = viewScale(w, h, world.forceDpr || window.devicePixelRatio || 1, isLite(game));
   const W = Math.round(w * v.px), H = Math.round(h * v.px), s = game.scale;
+  world.lite = isLite(game);                              // a slow machine: scenes may leave out a layer (side-life.js)
   if (W === s.gameSize.width && H === s.gameSize.height && v.px === world.px && v.zoom === world.zoom && s.canvas.style.width === w + 'px') return;
   world.px = v.px; world.zoom = v.zoom;
   s.getParentBounds();

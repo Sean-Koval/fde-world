@@ -13,8 +13,9 @@ import { tramProps } from './tram.js';
 import { setDensity, artCanvas, addArt } from './density.js';
 
 // Vite resolves these at build time; files that do not exist simply are not in the map.
-const PNG = import.meta.glob('../assets/*.png', { eager: true, query: '?url', import: 'default' });
-const JSONS = import.meta.glob('../assets/*.json', { eager: true, import: 'default' });
+// The sheet of flat buildings (buildings.png) stays out of the page: every building in the game has a 3D model (bld3d.js).
+const PNG = import.meta.glob(['../assets/*.png', '!../assets/buildings.png'], { eager: true, query: '?url', import: 'default' });
+const JSONS = import.meta.glob(['../assets/*.json', '!../assets/buildings.json'], { eager: true, import: 'default' });
 const PEOPLE = import.meta.glob('../art/people.js');
 
 const KINDS = ['tiles', 'props', 'buildings', 'ui'];
@@ -121,7 +122,7 @@ export function buildTextures(scene) {
     }
   }
   Object.assign(A.frames.props = A.frames.props || {}, tramProps(scene)); // the tram stops' shelters, drawn with the tram
-  registerBuildings(scene); // the 3D buildings (tools/art/vol) take the place of any flat drawing of the same name
+  A.usingArt.buildings = registerBuildings(scene) > 0; // the 3D buildings (tools/art/vol); a style without a model keeps its placeholder
   // glow + particles + misc textures (world-owned, always generated)
   makeFxTextures(scene);
   initSeasons(T, art.tiles?.json?.tiles, A.frames);
