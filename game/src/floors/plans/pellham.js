@@ -50,6 +50,8 @@ export default {
     // operations
     ['money_bench4', 31.6, 4.4, { m: 'ash', a: 'steel', seed: 3 }], ['chair', 32.6, 3.4, { dir: 'down', m: 'iron' }], ['chair', 35.6, 3.4, { dir: 'down', m: 'iron' }], ['chair', 32.6, 6.4, { m: 'iron' }], ['chair', 35.6, 6.4, { m: 'iron' }],
     ['desk', 40, 5, { id: 'log', m: 'ash', dual: 1, seed: 1 }], ['chair', 41, 4, { dir: 'down', m: 'coral' }], ['server', 44, 2, { seed: 5 }], ['files', 39.6, 2], ['files', 38.6, 2, { on: 'box' }], ['boxes', 31.2, 8.7], ['table', 41.8, 8.6, { on: 'coffee', m: 'ash' }], ['cooler', 44, 8.4], ['plant', 44, 11.9, { m: 'iron', seed: 3 }], ['bin', 38.8, 5.4], ['plant', 34, 8.7, { m: 'iron', seed: 6 }],
+    // the back hall: one long runner
+    ['rug', 27.4, 12.4, { w: 15.6, h: 1.2, m: 'plum', kind: 'plain' }],
     // client rooms
     ['rug', 1.3, 13.2, { w: 5.6, h: 4.2, m: 'red' }], ['money_wing', 1.9, 14.6, { m: 'green', dir: 'right' }], ['money_wing', 5.2, 14.6, { m: 'green', dir: 'left' }], ['table_round', 3, 14.2, { m: 'walnut', on: 'coffee' }], ['money_glassv', 7, 11, { m: 'gold' }], ['rug', 8, 13.6, { w: 4.8, h: 2.8, m: 'plum' }], ['money_wing', 8.3, 14.3, { m: 'coral' }], ['money_wing', 11.4, 14.3, { m: 'coral', dir: 'left' }], ['coffee_table', 9.4, 14.4, { m: 'walnut' }], ['shelf_low', 4.1, 11.9, { m: 'walnut', on: 'plant' }], ['plant_tall', 1, 12, { m: 'gold' }], ['plant', 1, 16.8, { m: 'gold', seed: 4 }],
     // reception

@@ -71,7 +71,7 @@ export function bakeFloor(plan, env = {}) {
 
   // outside: paving in front, planting round the sides
   const gd = MAT[plan.outside?.ground || 'steel'], lawn = [mix(P.g1, P.g2, 0.3), mix(P.g1, P.g2, 0.42)], shade = k => mix(k, P.u0, night * 0.55);
-  put((x, y) => {
+  if (!env.lawn) put((x, y) => { // the season's own lawn covers all of this
     const ty = Math.floor(y / TP);
     if (ty >= g.H) { const lx = ((x % 48) + 48) % 48, row = Math.floor(y / 24), ly = y - row * 24, l = (lx + (row & 1) * 24) % 48; if (ty >= g.H + 3) return shade(P.s0); return shade(!l || !ly ? gd.s : ly === 1 || l === 1 ? gd.l : hash2(x, y) % 31 === 0 ? gd.s : mix(gd.b, gd.l, 0.35)); }
     const h = hash2(x >> 3, y >> 3), tx = ((x % 8) + 8) % 8, ty8 = ((y % 8) + 8) % 8, tuft = h % 5 === 0 && ty8 > 2 && ty8 < 6 && (tx === 2 + (h >> 4) % 3 || (tx === 4 + (h >> 4) % 3 && ty8 > 3)); return shade(tuft ? mix(P.g2, P.g3, 0.35) : lawn[hash2(x >> 5, y >> 4) & 1]);
