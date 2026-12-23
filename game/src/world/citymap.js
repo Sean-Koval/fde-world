@@ -50,8 +50,10 @@ export const BENDS = {
   v22: [[38, 0], [42, -1.3], [47, 0]],
   v47: [[2, 0], [6, -1.3], [10.4, 0], [38.5, 0], [43, 1.4], [48, 0]],
 };
-export function bendAt(id, t) {
-  const c = BENDS[id]; if (!c) return 0;
+export const bendAt = (id, t) => along(BENDS[id], t);
+// how far a street with these points has moved at t (Harbor Park has streets of its own, parkmap.js)
+export function along(c, t) {
+  if (!c) return 0;
   if (t <= c[0][0]) return c[0][1]; if (t >= c[c.length - 1][0]) return c[c.length - 1][1];
   let i = 0; while (c[i + 1][0] < t) i++;
   const [a, u] = c[i], [b, v] = c[i + 1], k = (t - a) / (b - a); return u + (v - u) * (1 - Math.cos(k * Math.PI)) / 2;
