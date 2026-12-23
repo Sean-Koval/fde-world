@@ -526,6 +526,8 @@ try {
     await page.evaluate(() => window.__bus.emit('world:enter', { scenarioId: 'ins-claims-00' })); await waitScr(page, 'brief');
     // The player found every fact, then pasted the same template into every card.
     await page.evaluate(B => { const C = window.__round, R = C.R; R.found = C.sc.facts.map(f => f.id); R.problem = { ...B.problem }; R.plan = { parts: [...B.plan.parts], st: [...B.plan.st], slice: B.plan.slice, exit: B.plan.exit }; R.design = { ...B.design }; R.probes = ['q1', 'q2']; R.probeAns = [B.probe, B.probe]; R.judgeCall = B.judgeCall; R.exec = B.exec; C.go('judging'); }, BOILER);
+    // A round scored without having played go-live gets its eight weeks before the verdict: skip on.
+    await waitScr(page, 'golive', 30000); await page.evaluate(() => [...document.querySelectorAll('#round .rd-dock .btn')].find(b => /Skip to the verdict/.test(b.textContent)).click());
     await waitScr(page, 'debrief', 30000); await sleep(400);
     await dock(page, 0); await sleep(150);
     const t = await page.evaluate(() => ({ text: document.querySelector('#round').innerText, res: window.__round.R.res }));

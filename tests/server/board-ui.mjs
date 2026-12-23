@@ -68,6 +68,8 @@ async function askFirst(page, sid, q) {
 }
 async function finish(page) {
   await page.evaluate(B => { const C = window.__round, R = C.R; R.problem = { ...B.problem }; R.plan = { parts: [...B.plan.parts], st: [...B.plan.st], slice: B.plan.slice, exit: B.plan.exit }; R.design = { ...B.design }; R.probes = ['q1', 'q2']; R.probeAns = [B.probe, B.probe]; R.judgeCall = B.judgeCall; R.exec = B.exec; C.go('judging'); }, BOILER);
+  // A round scored without having played go-live gets its eight weeks before the verdict: skip on.
+  await waitScr(page, 'golive', 30000); await page.evaluate(() => [...document.querySelectorAll('#round .rd-dock .btn')].find(b => /Skip to the verdict/.test(b.textContent)).click());
   await waitScr(page, 'debrief', 30000);
   const r = await page.evaluate(() => ({ res: window.__round.R.res, srv: window.__round.R.srv, full: !!(window.__round.sc.answer_key && window.__round.sc.facts.length > 3) }));
   await page.evaluate(() => window.__round.closeRound());
