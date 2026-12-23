@@ -148,4 +148,4 @@ body.in-round.rd-wide:not(.look-calm):not(.rd-talk) .rd-dock .row, body.rd-wide 
 /* Ten steps on a phone: the row shrinks to the screen, so the last name is never cut. */
 @media (max-width: 560px) { .rd .rd-steps { min-width: 0; } .rd .rd-steps .st { min-width: 0; } .rd .rd-steps .st.now { flex: 0 0 auto; min-width: 58px; } .rd .rd-steps .st.now > span { overflow: visible; } }
 /* The verdict stamps in from three times its size: no sideways scrollbar for that moment. */
-#round { overflow-x: hidden; }
+body.in-round[class] #round { overflow-x: hidden; }
