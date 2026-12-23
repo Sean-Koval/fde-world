@@ -1,6 +1,7 @@
 // The whiteboard: draw a system from pieces and arrows, drag it about, and watch a case walk through it. Shared by the
 // design step, Sam's review, the debrief and Blueprint Works. Everything works by mouse, touch and keyboard.
 // The model is core/steps/board.js; see docs/DESIGN_BOARD.md for the interface.
+import { uiK, pointOf } from '../../ui/scale.js';
 import './board.css';
 import { esc } from '../../core/text.js';
 import { calmMotion } from '../../core/settings.js';
@@ -132,13 +133,13 @@ export function mountBoard(el, o) {
   }
 
   /* ---- pointer ---- */
-  const at = e => { const r = surf.getBoundingClientRect(); return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale]; };
+  const at = e => { const r = surf.getBoundingClientRect(); const k = scale * uiK(); return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
   const under = (x, y, not) => b.nodes.slice().reverse().find(n => n.id !== not && x > n[X] - 6 && x < n[X] + NW + 6 && y > n[Y] - 6 && y < n[Y] + NH + 6);
   if (!ro) {
     $$('.bd-add', el).forEach(p => {
       p.onclick = () => { if (p.dataset.dragged) { delete p.dataset.dragged; return; } add(p.dataset.k, p.dataset.w); };
       p.onpointerdown = e => { if (e.pointerType === 'touch') return; const sx = e.clientX, sy = e.clientY; let g = null;
-        const mv = q => { if (!g && Math.hypot(q.clientX - sx, q.clientY - sy) > 8) { g = p.cloneNode(true); g.classList.add('ghosting'); document.body.appendChild(g); p.dataset.dragged = 1; } if (g) { g.style.left = q.clientX + 'px'; g.style.top = q.clientY + 'px'; } };
+        const mv = q => { if (!g && Math.hypot(q.clientX - sx, q.clientY - sy) > 8) { g = p.cloneNode(true); g.classList.add('ghosting'); document.body.appendChild(g); p.dataset.dragged = 1; } if (g) { [g.style.left, g.style.top] = pointOf(q).map(v => v + 'px'); } };
         const up = q => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!g) return; g.remove(); const r = scr.getBoundingClientRect(); if (q.clientX > r.left && q.clientX < r.right && q.clientY > r.top && q.clientY < r.bottom) { const [x, y] = at(q); add(p.dataset.k, p.dataset.w, [clamp(x - NW / 2, W - NW), clamp(y - NH / 2, height() - NH)]); } setTimeout(() => { delete p.dataset.dragged; }, 0); };
         addEventListener('pointermove', mv); addEventListener('pointerup', up); };
     });

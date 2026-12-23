@@ -51,7 +51,7 @@ function done(C) { const w = workOf(C.R), el = $('#say', C.main); if (el) el.rep
 /* ---- a slip, the note about it, and the answer that comes back ---- */
 export function showBad(C) {
   const bn = C.sc.bad_news, p = person(C.sc, bn.from), ex = C.sc.executive, R = C.R, w = workOf(R), t0 = Date.now(), nm = firstName(ex.name); sfx('alert'); C.speaker(bn.from, 'new_fact'); let first = null;
-  C.overlay(`<div class="frame letter ex-bad" role="dialog" aria-modal="true" aria-label="${esc(p.name)} has news about ${isAccess(C.sc) ? 'access' : 'the timeline'}" style="max-width:580px;max-height:90vh;overflow:auto">
+  C.overlay(`<div class="frame letter ex-bad" role="dialog" aria-modal="true" aria-label="${esc(p.name)} has news about ${isAccess(C.sc) ? 'access' : 'the timeline'}" style="max-width:580px;max-height:calc(90 * var(--vh));overflow:auto">
     <div class="tag">Before you meet ${esc(nm)}</div><div class="from">${C.portraitImg(bn.from, 'worried')}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
     <p style="font-size:16px;margin:6px 0 10px">${esc(bn.text)}</p><div id="badLog"></div>
     <label class="l" for="badAns" id="badL">Write ${esc(nm)} a short note about it</label><textarea id="badAns" rows="5" placeholder="What ${esc(nm)} needs to know, and what you need from them"></textarea>

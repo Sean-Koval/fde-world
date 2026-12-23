@@ -2,6 +2,7 @@
 // talks with staff, and what happens when you use a person, a thing, the whiteboard or the door. The scene is
 // scenes/Office.js; the two talk over the bus (docs/FLOORS.md). Without a canvas (calm look) the same people and
 // things are a plain list.
+import { uiK, uiW, rectOf } from '../ui/scale.js';
 import './floor.css';
 import { bus } from '../bus.js';
 import { esc, firstName } from '../core/text.js';
@@ -66,10 +67,10 @@ function paintPrompt(C) {
 }
 function place(C) {
   const el = C.main && $('#flPrompt', C.main), o = world.office, t = o && o.near; if (!el || el.hidden) return false; if (!t) return true;
-  const a = o.anchorAt(t.x, t.kind === 'look' || t.kind === 'desk' ? (t.top ?? t.y - 30) - 6 : t.y - 40)(), w = el.offsetWidth, h = el.offsetHeight;
-  el.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, a.x - w / 2))) + 'px'; el.style.top = Math.round(Math.max(topOf() + 6, a.top - h)) + 'px'; return true;
+  const a = o.anchorAt(t.x, t.kind === 'look' || t.kind === 'desk' ? (t.top ?? t.y - 30) - 6 : t.y - 40)(), w = el.offsetWidth, h = el.offsetHeight, K = uiK();
+  el.style.left = Math.round(Math.max(8, Math.min(uiW() - w - 8, a.x / K - w / 2))) + 'px'; el.style.top = Math.round(Math.max(topOf() + 6, a.top / K - h)) + 'px'; return true;
 }
-const topOf = () => { const r = document.querySelector('#round .rd-top')?.getBoundingClientRect(); return r ? r.bottom : 0; };
+const topOf = () => { const e = document.querySelector('#round .rd-top'); return e ? rectOf(e).bottom : 0; };
 
 /* ---------- using things ---------- */
 export function useFloor(C, u) {

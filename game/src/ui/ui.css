@@ -29,12 +29,17 @@
   --accent: var(--gold); --good: var(--ok); --bad: var(--no); --cool: var(--info);
 }
 
+/* The interface grows in steps on a big window (scale.js): every layer of it carries the zoom. #hud, #round and the start
+   screen are in index.html. Inside a layer write lengths as always, and calc(90 * var(--vh)) in place of 90vh. */
+#speech, .ui-tip, .wk-ghost, .bd-add.ghosting { zoom: var(--k); }
+
 /* ---------- icons: <i class="ui-ic" style="--x:3;--y:1"> from ui.js icon(); glyphs take the text colour ---------- */
 .ui-ic, .ui-gl { --s: 24px; display: inline-block; flex: none; width: var(--s); height: var(--s); vertical-align: middle; font-style: normal; image-rendering: pixelated; }
 .ui-ic { background: var(--ui-sheet) calc(var(--x) * var(--s) * -1) calc(var(--y) * var(--s) * -1) / calc(var(--ui-cols) * var(--s)) auto no-repeat; }
 .ui-gl { background: currentColor; -webkit-mask: var(--ui-sheet) calc(var(--x) * var(--s) * -1) calc(var(--y) * var(--s) * -1) / calc(var(--ui-cols) * var(--s)) auto no-repeat;
   mask: var(--ui-sheet) calc(var(--x) * var(--s) * -1) calc(var(--y) * var(--s) * -1) / calc(var(--ui-cols) * var(--s)) auto no-repeat; }
 .ui-gl { --s: 16px; }
+.ui-soft .ui-ic, .ui-soft .ui-gl { image-rendering: auto; } /* a size between whole pixels: scale.js swaps the sheet */
 .ui-ic.x2 { --s: 48px; }
 .ui-off .ui-ic, .ui-ic.off { filter: grayscale(1) brightness(.75); opacity: .7; }
 

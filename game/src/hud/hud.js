@@ -1,6 +1,7 @@
 // DOM HUD over the canvas: week marker, clock, buttons, minimap, door prompt, off-screen arrow, touch joystick,
 // toasts and the iris transition. Emits `hud:notes`, `hud:menu`, `hud:sound`, `hud:music` on the bus. The game menu and
 // full map live in gamemenu.js.
+import { uiK, uiW, uiH, rectOf } from '../ui/scale.js';
 import { bus } from '../bus.js';
 import { world } from '../world/state.js';
 import { isoWeek, store } from '../world/util.js';
@@ -161,6 +162,7 @@ export class Hud {
     const key = info.key || (world.touch ? 'TAP TO ENTER' : 'E / ENTER');
     const html = `<div class="nm">${esc(info.title)}</div><div class="st ${info.cls || ''}">${esc(info.status)}</div>` + (info.locked ? '' : `<span class="key">${keyHTML(key)}</span>`);
     if (this._ph !== html) { this.prompt.innerHTML = html; this._ph = html; }
+    const K = uiK(); x /= K; y /= K; if (yBelow != null) yBelow /= K; // from the page to the interface's own pixels
     // keep the bubble on screen: below the HUD row and inside the side edges
     const pw = this.prompt.offsetWidth || 180, ph = this.prompt.offsetHeight || 60;
     const vw = this.root.clientWidth || window.innerWidth;
@@ -170,7 +172,7 @@ export class Hud {
     const boxes = this.panelBoxes(), clear = (cx, top) => !boxes.some(b => cx - pw / 2 < b.right + 3 && cx + pw / 2 > b.left - 3 && top < b.bottom + 3 && top + ph > b.top - 3);
     const below = yBelow != null && (y < ph + 88 || !clear(x, y - ph));
     this.prompt.classList.toggle('below', below);
-    if (below) y = Math.min((this.root.clientHeight || window.innerHeight) - 8, yBelow);
+    if (below) y = Math.min((this.root.clientHeight || window.innerHeight) - ph - 8, yBelow); // and never past the bottom edge
     else y = Math.max(ph + 88, y);
     for (const x0 = x, n = below ? 0 : ph; !clear(x, y - n) && x > pw / 2 + 6 && x0 - x < 260;) x = Math.max(pw / 2 + 6, x - 6); // still under one: aside, towards the open middle
     this.prompt.style.left = Math.round(x) + 'px'; this.prompt.style.top = Math.round(y) + 'px';
@@ -184,13 +186,13 @@ export class Hud {
   panelBoxes() {
     const t = performance.now(); if (this._boxes && t - this._boxT < 300) return this._boxes;
     this._boxT = t;
-    return (this._boxes = [...this.root.querySelectorAll('.hud-panel, .btn, .minimap, .zmini')].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height));
+    return (this._boxes = [...this.root.querySelectorAll('.hud-panel, .btn, .minimap, .zmini')].map(rectOf).filter(r => r.width && r.height));
   }
   setArrow(x, y, angle) {
     if (x == null) { this.arrow.classList.add('hidden'); return; }
-    this.arrow.classList.remove('hidden');
+    this.arrow.classList.remove('hidden'); x /= uiK(); y /= uiK();
     // never on top of a panel, a button, the small map or the door bubble: it slides in along its own line until clear
-    const boxes = this.prompt.classList.contains('hidden') ? this.panelBoxes() : [...this.panelBoxes(), this.prompt.getBoundingClientRect()];
+    const boxes = this.prompt.classList.contains('hidden') ? this.panelBoxes() : [...this.panelBoxes(), rectOf(this.prompt)];
     const on = () => boxes.some(b => x > b.left - 27 && x < b.right + 27 && y > b.top - 27 && y < b.bottom + 27);
     for (let i = 0; i < 90 && on(); i++) { x -= Math.cos(angle) * 5; y -= Math.sin(angle) * 5; }
     this.arrow.style.left = Math.round(x) + 'px'; this.arrow.style.top = Math.round(y) + 'px';
@@ -215,8 +217,8 @@ export class Hud {
   // iris: close to a point (screen px) or open from it. Returns a promise.
   iris(mode, cx, cy, ms = mode === 'close' ? IRIS_SHUT : IRIS_OPEN) {
     const elx = this.irisEl;
-    const W = window.innerWidth, H = window.innerHeight;
-    cx = cx ?? W / 2; cy = cy ?? H / 2;
+    const K = uiK(), W = uiW(), H = uiH();
+    cx = cx == null ? W / 2 : cx / K; cy = cy == null ? H / 2 : cy / K;
     const maxR = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 4;
     const fast = world.reducedMotion;
     if (mode === 'open' && !this.irisClosed) return Promise.resolve();
@@ -266,7 +268,7 @@ export class Hud {
     if (scale) this.miniScale = scale;
     const css = this.miniCanvas.clientWidth, cssH = this.miniCanvas.clientHeight;
     if (!css) return;
-    const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+    const dpr = Math.max(2, Math.min(4, (window.devicePixelRatio || 1) * uiK()));
     const cw = Math.round(css * dpr), ch = Math.round(cssH * dpr);
     const c = this.miniCanvas;
     if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
@@ -304,7 +306,7 @@ export class Hud {
     if (!this.zBase || !world.minimap) return;
     const css = this.zminiCanvas.clientWidth, cssH = this.zminiCanvas.clientHeight;
     if (!css) return;
-    const dpr = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+    const dpr = Math.max(2, Math.min(4, (window.devicePixelRatio || 1) * uiK()));
     const cw = Math.round(css * dpr), ch = Math.round(cssH * dpr), c = this.zminiCanvas;
     if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; this.zLayer = null; }
     const s = this.zScale * (cw / this.zBase.width) / 16, u = dpr;
@@ -325,7 +327,7 @@ export class Hud {
     const R = 50;
     const move = (e) => {
       if (e.pointerId !== id) return;
-      let dx = e.clientX - cx, dy = e.clientY - cy;
+      let dx = e.clientX / uiK() - cx, dy = e.clientY / uiK() - cy;
       const d = Math.hypot(dx, dy); if (d > R) { dx *= R / d; dy *= R / d; }
       knob.style.transform = `translate(${dx}px, ${dy}px)`;
       const mag = Math.min(1, d / R);
@@ -345,7 +347,7 @@ export class Hud {
     };
     this.joy.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
-      const r = this.joy.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
+      const r = rectOf(this.joy); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
       id = e.pointerId; try { this.joy.setPointerCapture(id); } catch (_) {}
       move(e);
     });

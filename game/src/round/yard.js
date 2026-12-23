@@ -1,6 +1,7 @@
 // The Integration Yard's sheet (opened inside the Switch House, bus 'hud:yard'): pick a game, play Map the Fields,
 // Night Run or Log Detective, see the result. Also the service log, shown in Career > Systems and the notebook's
 // Systems tab. Logic lives in core/yard*.js; the first two games' screens are in yard-map.js and yard-night.js.
+import { rectOf } from '../ui/scale.js';
 import './career.css';
 import './tower.css';
 import './yard.css';
@@ -151,7 +152,7 @@ function bindLogs(C, pane) {
   const a = (st.answers[st.i] = st.answers[st.i] || { line: null, fix: null, done: false, hint: false });
   const it = logCase(st.seed, st.lv)[st.i];
   // Every pick redraws the sheet, so put keyboard focus back on what was just picked.
-  const redraw = sel => { openYard(C); refocus(sel); if (sel === '#ydNext') { const rv = $('.yd-fixes', pane), q = rv && rv.getBoundingClientRect(), box = pane.getBoundingClientRect(); if (q && q.top > box.top + box.height * 0.4) pane.scrollTop += q.top - box.top - 60; } };
+  const redraw = sel => { openYard(C); refocus(sel); if (sel === '#ydNext') { const rv = $('.yd-fixes', pane), q = rv && rectOf(rv), box = rectOf(pane); if (q && q.top > box.top + box.height * 0.4) pane.scrollTop += q.top - box.top - 60; } };
   const pickLine = (k) => { if (a.done || !(k >= 0 && k < it.lines.length) || (a.hint && !it.shortlist.includes(k))) return; if (a.line !== k) { a.line = k; sfx('click'); } redraw(`[data-line="${k}"]`); };
   const pickFix = (k) => { if (a.done || a.line == null || !(k >= 0 && k < it.fixes.length)) return; a.fix = k; sfx('click'); redraw(`[data-fix="${k}"]`); };
   const check = () => {

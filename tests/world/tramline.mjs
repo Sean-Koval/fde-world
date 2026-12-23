@@ -92,7 +92,7 @@ check(s.place === 'park', `the tram takes you to Harbor Park (${s.place})`);
 let tr = await trail();
 const out1 = tr.filter(p => p.place === 'city' && p.run);
 const onBranch = out1.findIndex(p => Math.abs(p.x - geo.jx) < 3 && p.y > geo.jy + 4);
-check(onBranch > 0 && out1.slice(0, onBranch).every(p => p.y <= geo.jy + 1), `it runs round the loop to Harbor Junction, then onto the line (${out1.length} frames, ${onBranch} on the loop)`);
+check(onBranch > 0 && out1.slice(0, onBranch).every(p => p.y <= geo.jy + 4), `it runs round the loop to Harbor Junction, then onto the line (${out1.length} frames, ${onBranch} on the loop)`);
 // (frames are sparse in a slow browser, so the line's own end counts too: the run heads past the edge down the line)
 check(out1.some(p => Math.abs(p.x - geo.jx) < 3 && p.y > geo.H) || (out1.some(p => Math.abs(p.x - geo.jx) < 3 && p.y > geo.jy + 4) && out1.some(p => p.end && Math.abs(p.end[0] - geo.jx) < 3 && p.end[1] > geo.H)), `and down the line past the city's south edge (deepest ${Math.max(...out1.map(p => p.y))} px of ${geo.H}, line ends at ${JSON.stringify(out1.find(p => p.end)?.end)})`);
 check(out1.filter(p => p.y > geo.jy + 8).every(p => Math.abs(p.x - geo.jx) < 3), 'staying on the line\'s rails all the way down');

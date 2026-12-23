@@ -95,7 +95,7 @@
 .wk-tag.mid { background: var(--gold); } .wk-tag.no { background: var(--no); }
 /* on a wide screen the drawing stays in view beside the question */
 @media (min-width: 1000px) {
-  .rd-sheet .pane.wk-atable { width: min(1120px, 100%); min-height: min(660px, 90vh); }
+  .rd-sheet .pane.wk-atable { width: min(1120px, 100%); min-height: min(660px, calc(90 * var(--vh))); }
   .wk-atable .wk-table { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 0 18px; align-items: start; }
   .wk-atable .wk-sn { display: none; }
   .wk-draft > div:first-child { position: sticky; top: 72px; }

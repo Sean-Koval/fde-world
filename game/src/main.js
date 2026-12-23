@@ -1,4 +1,5 @@
 // World owner. Boots Phaser (pixelArt, whole-number zoom, canvas sized by fitView in world/state.js), the DOM HUD, audio, and the round UI.
+import './ui/scale.js'; // the interface's size, set before anything is measured
 import { installUI } from './ui/ui.js'; // first, so every screen's own CSS comes after the shared style
 import Phaser from 'phaser';
 import './world/quicktex.js';

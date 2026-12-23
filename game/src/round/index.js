@@ -1,6 +1,7 @@
 // Round UI controller (round owner). DOM only, no Phaser. initRound({root}) is called once by main.js.
 // Listens: world:enter, hud:notes, hud:menu, hud:career, hud:reset, hud:sound. Emits: round:open, round:phase, round:speaker, round:closed,
 // fx, sfx, settings. Saves the round in progress to fdeg2.round and resumes it.
+import { uiK, rectOf } from '../ui/scale.js';
 import './round.css';
 import { scrGoLive } from './golive.js';
 import { goLiveOn } from '../core/golive.js';
@@ -559,10 +560,10 @@ function makeController(root) {
     },
     keepVisible(f) {
       if (!f || !f.isConnected || !C.shell) return;
-      const sc = C.root, r = f.getBoundingClientRect(), vv = window.visualViewport;
-      const top = ($('.rd-top', C.shell) || { getBoundingClientRect: () => ({ bottom: 0 }) }).getBoundingClientRect().bottom + 8;
-      const dock = $('.rd-dock', C.shell), dockTop = dock && !dock.hidden && !C.shell.classList.contains('rd-typing') ? dock.getBoundingClientRect().top : Infinity;
-      const bottom = Math.min(dockTop, vv ? vv.offsetTop + vv.height : window.innerHeight) - 8;
+      const sc = C.root, r = rectOf(f), vv = window.visualViewport;
+      const bar = $('.rd-top', C.shell), top = (bar ? rectOf(bar).bottom : 0) + 8;
+      const dock = $('.rd-dock', C.shell), dockTop = dock && !dock.hidden && !C.shell.classList.contains('rd-typing') ? rectOf(dock).top : Infinity;
+      const bottom = Math.min(dockTop, (vv ? vv.offsetTop + vv.height : window.innerHeight) / uiK()) - 8;
       if (r.bottom > bottom) sc.scrollTop += Math.min(r.bottom - bottom, r.top - top);
       else if (r.top < top) sc.scrollTop -= top - r.top;
     },

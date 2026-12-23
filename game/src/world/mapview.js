@@ -2,6 +2,7 @@
 // and jumps to a place. The World Map sheet and the City Map (M) are both one of these.
 //   new MapView(host, { here, focus, list, onPick, onGround })
 // Everything you can press is a button with a label; arrow keys move between them by direction, + and - zoom.
+import { uiK, rectOf, pointOf } from '../ui/scale.js';
 import '../round/worldmap.css';
 import { world } from './state.js';
 import { currentSeason } from './seasons.js';
@@ -106,7 +107,7 @@ export class MapView {
   sy(y) { return (y - this.at.y) * this.at.s + this.vh / 2; }
   settle() {
     clearTimeout(this.wait); this.size(); this.at = { ...this.bound(this.cam) }; this.cam = { ...this.at }; this.camEl.style.transform = '';
-    const { x, y, s } = this.at, dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1)); let k = 1;
+    const { x, y, s } = this.at, dpr = Math.max(1, Math.min(3, (window.devicePixelRatio || 1) * uiK())); let k = 1;
     while (this.vw * this.vh * dpr * dpr / k / k > 1.25e6) k++;
     const q = dpr / k, wide = s <= this.lo * 1.02 ? 0 : 0.14, W = Math.ceil(this.vw * (1 + wide * 2) * q), H = Math.ceil(this.vh * (1 + wide * 2) * q), S = s * q;
     const x0 = Math.round((x - W / S / 2) * S) / S, y0 = Math.round((y - H / S / 2) * S) / S;
@@ -134,7 +135,7 @@ export class MapView {
     // the cartouche: a scroll with the map's title, out at sea
     this.cart.className = 'mv-cart' + (small ? ' small' : ''); this.cart.style.display = close ? 'none' : ''; this.cart.style.left = Math.round(sx(small ? 105 : 93)) + 'px';
     const lead = this.lock || (close ? this.focusName && this.focusName !== 'world' ? this.focusName : (REGIONS.find(r => this.at.x >= r.x && this.at.x < r.x + r.w && this.at.y >= r.y && this.at.y < r.y + r.h) || {}).id : null);
-    const over = el => { const a = el.getBoundingClientRect(), b = this.host.getBoundingClientRect(); return a.width ? [a.left - b.left - this.host.clientLeft, a.top - b.top - this.host.clientTop, a.width, a.height] : null; };
+    const over = el => { const a = rectOf(el), b = rectOf(this.host); return a.width ? [a.left - b.left - this.host.clientLeft, a.top - b.top - this.host.clientTop, a.width, a.height] : null; };
     const blocks = [over(this.cart), ...[...this.host.querySelectorAll('.mv-zoom')].map(over)].filter(Boolean), sites = [];
     if (!close) blocks.push([sx(COMPASS[0] - 6), sy(COMPASS[1] - 9), 12 * s, 15 * s]);
     for (const st of this.sites) { const b = box(siteBox(st)); if (inView(b)) { blocks.push(b); sites.push([st, b]); } }
@@ -201,7 +202,7 @@ export class MapView {
   // ---------------------------------------------------------------- hands
   gestures() {
     const h = this.host, pts = new Map(); let start = null, moved = false;
-    const xy = e => { const r = h.getBoundingClientRect(); return [e.clientX - r.left - h.clientLeft, e.clientY - r.top - h.clientTop]; };
+    const xy = e => { const r = rectOf(h), [x, y] = pointOf(e); return [x - r.left - h.clientLeft, y - r.top - h.clientTop]; };
     h.addEventListener('pointerdown', e => { if (e.target.closest('.mv-zoom')) return; if (e.button > 0) return; cancelAnimationFrame(this.anim); pts.set(e.pointerId, xy(e)); if (pts.size === 1) moved = false; start = { cam: { ...this.cam }, pts: new Map(pts) }; });
     h.addEventListener('pointermove', e => {
       if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, xy(e));

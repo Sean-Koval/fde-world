@@ -3,6 +3,7 @@
 // picture in core/docks-scene.js, stars and the save in core/docks.js.
 // Load the Ship: sort every crate (now, blocked, later), put the "now" crates in order on the plan, set sail, watch the days
 // go by, plan again if news arrives, answer two questions about your choices, see the stars.
+import { uiK } from '../ui/scale.js';
 import './career.css';
 import './tower.css';
 import './yard.css';
@@ -233,7 +234,7 @@ function dragBox(el, st, fixed, onPick, onDrop) {
   el.onclick = () => { if (!moved) onPick(); };
   if (fixed.includes(id)) return;
   el.onpointerdown = e => { if (e.button) return; moved = false; from = { x: e.clientX, w: el.parentElement.getBoundingClientRect(), range: +el.closest('.dk-chart').dataset.range }; el.setPointerCapture(e.pointerId); };
-  el.onpointermove = e => { if (!from) return; const dx = e.clientX - from.x; if (!moved && Math.abs(dx) < 6) return; moved = true; el.classList.add('drag'); el.style.transform = `translate(${dx}px,-3px)`; };
+  el.onpointermove = e => { if (!from) return; const dx = e.clientX - from.x; if (!moved && Math.abs(dx) < 6) return; moved = true; el.classList.add('drag'); el.style.transform = `translate(${dx / uiK()}px,-3px)`; };
   el.onpointercancel = () => { from = null; el.classList.remove('drag'); el.style.transform = ''; };
   el.onpointerup = e => {
     if (!from) return; const f = from; from = null; if (!moved) return;
