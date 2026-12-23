@@ -43,6 +43,8 @@ for (const id of ids) {
     for (const [k, how] of [['the cross', () => ev(() => document.querySelector('.look .lk-x').click())], ['Escape', () => page.keyboard.press('Escape')], ['a tap outside', () => page.mouse.click(5, 630)]]) {
       await put('look', L[0].id); await until(i => window.__world.office.near?.id === i, 1500, L[0].id); await page.keyboard.press('e'); const up = await until(() => window.__round.looking && document.querySelector('.look')); await how(); await sleep(120); s = await state(); check(up && !s.over && !s.look && s.mode === 'walk' && !s.sheet, `${id}: a look closes with ${k}`);
     }
+    await put('look', L[0].id); await until(i => window.__world.office.near?.id === i, 1500, L[0].id); await page.keyboard.press('e'); await until(() => document.querySelector('.look')); await until(() => document.querySelector('.lk-pic')?.naturalWidth > 0, 1500);
+    const card = await ev(() => ({ pic: document.querySelector('.lk-pic')?.naturalWidth || 0, go: [...document.querySelectorAll('.look .btn:not(.ghost)')].filter(b => b.offsetWidth).length })); check(card.pic > 0 && card.go === 1, `${id}: the card shows the thing itself and one way on (${card.pic}px, ${card.go})`); await page.keyboard.press('Escape'); await sleep(120);
     s = await state(); check(s.seen === 1, `${id}: seen once, kept once`);
   }
   // a numbered talk: on, back, on to the end, and out

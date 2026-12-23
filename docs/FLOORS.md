@@ -111,6 +111,12 @@ What looking round left in the round: `R.seen = [{ id, at, q }]`, `R.foundBy = {
 `R.at = { x, y, facing }`. `seenNotes(sc, R)` in `core/floor.js` turns `R.seen` into notes with their source, for any
 step that wants to offer what the player saw as evidence.
 
+## Looking at things
+
+A look opens a card (`round/looks.js`, `looks.css`): a picture of the thing cut from the room (`Office.pictureOf`), then the thing
+itself. `screen` and `board` take their material from the words in `title` and `source` (`surface()`): a wall screen is lit,
+a clipboard or a printout is paper, and boards are white, chalk or cork. So name the real object in `source`.
+
 ## What you see outside
 
 `floors/outside.js` paints the street from the City's own map and art, so the view is the company's real one.
