@@ -16,6 +16,8 @@ export function greenery(map) {
   const clear = (x, y) => !boxes.some((b) => x > b.x - 7 && x < b.x + b.w + 7 && y > b.y - 3 && y < b.y + b.h + 9);
   const beds = new Set(); for (const p of map.promenades || []) for (const [a, b] of p.runs) for (let t = a; t <= b; t++) beds.add(p.axis === 'h' ? `${t},${p.at + 1}` : `${p.at + 1},${t}`);
   const add = (kind, x, y) => { if (clear(x, y)) out.push({ name: 'wild_' + kind, x: Math.round(x), y: Math.round(y) }); };
+  // how far a lawn tile is from anything: wide open grass gets more growing in it, so no part of a green lies bare
+  const lone = (x, y) => { for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (!lawn(tile(x + a, y + b))) return false; const px = x * T + 8, py = y * T + 8; return !boxes.some((b) => px > b.x - 26 && px < b.x + b.w + 26 && py > b.y - 26 && py < b.y + b.h + 26); };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const n = tile(x, y), r = (k) => rnd(x, y, 300 + k), px = x * T, py = y * T;
     if (ok && !ok(x, y)) continue;
@@ -26,9 +28,10 @@ export function greenery(map) {
     if (wet) { for (let k = 0; k < 2; k++) if (r(k + 5) < 0.8) add('reed', px + 3 + r(k + 7) * 10, py + 5 + r(k + 9) * 10); continue; }
     const kerb = [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([a, b]) => hard(tile(x + a, y + b)));
     const drift = at(nz.big, x * 13 + 70, y * 13 + 31) / 255, kind = ['flowers', 'flowers_b', 'flowers_c'][Math.floor(rnd(x >> 3, y >> 3, 7) * 3)];
+    const wide = lone(x, y);
     if (kerb && drift > 0.4 && r(11) < 0.5) add(r(12) < 0.7 ? kind : 'grass', px + 4 + r(13) * 8, py + 7 + r(14) * 7);  // borders along the walks
-    else if (drift > 0.52) {                                   // meadows: thin at the rim, thick with one kind of flower in the middle
-      const thick = Math.min(1, (drift - 0.52) / 0.2);
+    else if (drift > (wide ? 0.4 : 0.52)) {                    // meadows: thin at the rim, thick with one kind of flower in the middle
+      const thick = Math.min(1, (drift - (wide ? 0.38 : 0.52)) / 0.2);
       for (let k = 0; k < 3; k++) if (r(20 + k) < thick * (k ? 0.55 : 0.8)) add(r(24 + k) < 0.35 + thick * 0.3 ? kind : 'grass', px + 2 + r(28 + k) * 12, py + 4 + r(32 + k) * 11);
     }
     else if (r(19) < 0.05) add('grass', px + 3 + r(20) * 10, py + 6 + r(21) * 9);

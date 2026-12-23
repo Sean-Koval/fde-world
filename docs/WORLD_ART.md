@@ -30,3 +30,22 @@ A side zone's layout can add `lights: (z) => [{ x, y, rx, ry, a, color }]` and `
 ## Wind
 
 Give a sprite `.bend = bendOf(name)` (`world/wind.js`) and it leans in the gusts, its foot fixed.
+
+## Laying out a place's ground
+
+A side area returns these from `groundSpec` (Harbor Park and the city get theirs from `world/ground/index.js`):
+
+- `marks`: what is painted or let into the paving. Lines, bays with stencilled text, hatching, crane rails, inlaid stars, oil and tyre marks. `world/ground/marks.js` lists the fields. Paint wears through by itself.
+- `borders`: a Set of `'x,y'` lawn tiles dug as flower beds, with a stone edging and rows of plants for the season.
+- `mown(x, y)`: 1, 2 or 3 for striped lawns (north-south, slantwise, east-west), 0 for meadow. Snow hides it.
+- `paving2(x, y)`: the name of one of `EXTRA`'s materials for a single tile (`concrete`, `quaysetts`).
+
+Harbor Park's streets have one paving to a neighbourhood: `parkDistrict` in `world/ground/index.js`.
+
+The other end of the tram line is painted ahead, a few milliseconds a frame (`groundAhead`), so the ride never waits for it.
+
+## Light
+
+- A 3D building's own light (`world/bldlights.js`) is painted into the night's lamplight picture, not laid on top, so it colours the paving and shows on the water. Zones collect it in `z.spills`.
+- A boat's lamp hangs where `LAMP` in `world/harbour.js` says, and trembles on the water below it.
+- The Docks' ship, crane, cargo and bollards come from `tools/art/docks.py`; their lit windows are pictures of their own (`dock_ship_lit`).
