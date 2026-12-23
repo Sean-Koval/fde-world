@@ -49,7 +49,7 @@ await Promise.all(arg('sizes', 'desk,hd,low,wide').split(',').map(async size => 
     if (sessionStorage.getItem('__init')) return; sessionStorage.setItem('__init', '1'); localStorage.clear();
     localStorage.setItem('fdeg2.settings', JSON.stringify({ mode: 'scripted' })); localStorage.setItem('fdeg2.pro', JSON.stringify({ tier: 3, up: [1], hist: h, seen: true })); localStorage.setItem('fdeg2.guide', JSON.stringify('no'));
   }, HIST);
-  await page.goto(srv.url, { waitUntil: 'load' });
+  await page.goto(srv.url, { waitUntil: 'load', timeout: 90000 });
   await page.waitForFunction(() => window.__world?.hud && window.__world.city?.player && window.__world.mode === 'city', { timeout: 90000 }); await sleep(1200);
   await page.evaluate(() => { window.__world.city.scene?.pause?.(); }); // the city stands still: it is not what is looked at here
   const shut = () => page.evaluate(() => { window.__round.closeSheet?.(); window.__world.hud.gameMenu.close(); });

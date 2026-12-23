@@ -29,11 +29,13 @@ await Promise.all(arg('sizes', 'hd,qhd,ultra').split(',').map(async size => {
   await page.waitForFunction(() => window.__world?.hud && window.__world.city?.player && window.__world.mode === 'city', { timeout: 90000 }); await sleep(1200);
   const say = (ok, what, more) => check(ok, `${size}: ${what}`, more), ev = (f, ...a) => page.evaluate(f, ...a), shot = async n => { if (OUT) await page.screenshot({ path: path.join(OUT, `${size}-${n}.png`) }); };
   const mid = s => ev(s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.height]; }, s);
+  const frames = () => ev(() => new Promise(r => { const t = performance.now(); let n = 0; const f = () => { if (++n > 3 && performance.now() - t > 200) r(); else requestAnimationFrame(f); }; f(); })); // a slow machine may draw one a second
+  const still = async s => { let a = null; for (let i = 0; i < 30; i++) { await frames(); const b = JSON.stringify(await mid(s)); if (b === a) return; a = b; } }; // until it has stopped moving
   const tapAt = async s => { const m = await mid(s); if (!m) throw new Error(`${size}: nothing at ${s}`); await page.mouse.click(m[0], m[1]); return m; };
   // press on `from`, go to `to` in steps, and say how far the middle of `held` is from where the pointer has carried it
   const drag = async (from, to, held) => {
     const a = await mid(from), h0 = held && await mid(held), z = typeof to === 'string' ? await mid(to) : [a[0] + to[0], a[1] + to[1]];
-    await page.mouse.move(a[0], a[1]); await page.mouse.down(); await page.mouse.move((a[0] + z[0]) / 2, (a[1] + z[1]) / 2, { steps: 4 }); await page.mouse.move(z[0], z[1], { steps: 4 }); await sleep(60);
+    await page.mouse.move(a[0], a[1]); await page.mouse.down(); await page.mouse.move((a[0] + z[0]) / 2, (a[1] + z[1]) / 2, { steps: 4 }); await page.mouse.move(z[0], z[1], { steps: 4 }); await frames();
     const h1 = held && await mid(held), off = h1 ? (h0 ? [h1[0] - h0[0] - (z[0] - a[0]), h1[1] - h0[1] - (z[1] - a[1])] : [h1[0] - z[0], h1[1] - z[1]]) : null;
     return { off: off && Math.round(Math.hypot(...off)), drop: async () => { await page.mouse.up(); await sleep(150); } };
   };
@@ -42,14 +44,15 @@ await Promise.all(arg('sizes', 'hd,qhd,ultra').split(',').map(async size => {
   const layers = await ev(() => ['#hud', '#round', '#speech'].map(s => { const r = document.querySelector(s)?.getBoundingClientRect(); return r ? [r.width, r.height].map(Math.round).join('x') : 'none'; }));
   say(layers.every(l => l === `${width}x${height}` || l === 'none' || l === '0x0'), 'every layer covers the whole window and no more', layers);
   // ---- the street
-  const near = await ev(async () => { const c = window.__world.city, l = c.lots.find(l => l.id === 'fs-onboard-01'); c.cancelPath?.(); c.player.body.reset(l.stand.x, l.stand.y); c.cameras.main.centerOn(l.stand.x, l.stand.y); await new Promise(r => setTimeout(r, 900));
-    const p = document.querySelector('#hud .prompt').getBoundingClientRect(), [x] = c.toScreen(l.door.x, l.door.y); return { x, mid: p.left + p.width / 2, left: p.left, right: p.right, top: p.top, bottom: p.bottom, w: p.width }; });
+  await ev(() => { const c = window.__world.city, l = c.lots.find(l => l.id === 'fs-onboard-01'); c.cancelPath?.(); c.player.body.reset(l.stand.x, l.stand.y); c.cameras.main.centerOn(l.stand.x, l.stand.y); });
+  await page.waitForFunction(() => window.__world.city.active?.id === 'fs-onboard-01' && !document.querySelector('#hud .prompt').classList.contains('hidden'), { timeout: 20000 }); await still('#hud .prompt');
+  const near = await ev(() => { const c = window.__world.city, l = c.active, p = document.querySelector('#hud .prompt').getBoundingClientRect(), [x] = c.toScreen(l.door.x, l.door.y); return { x, mid: p.left + p.width / 2, left: p.left, right: p.right, top: p.top, bottom: p.bottom, w: p.width }; });
   say(Math.abs(near.mid - near.x) < near.w && near.left >= 0 && near.right <= width && near.top >= 0 && near.bottom <= height, 'a door\'s bubble is at its door', near);
   await page.hover('#hud .btn[data-tip]'); await sleep(700);
   const tip = await ev(() => { const t = document.querySelector('.ui-tip.on')?.getBoundingClientRect(), b = document.querySelector('#hud .btn[data-tip]:hover')?.getBoundingClientRect(); return t && b ? { gap: Math.max(t.top - b.bottom, b.top - t.bottom), apart: Math.max(t.left - b.right, b.left - t.right), in: t.right <= innerWidth && t.left >= 0 } : null; });
   say(tip && tip.gap >= 0 && tip.gap < 30 && tip.apart < 0 && tip.in, 'a tip is beside its button', tip);
   await page.mouse.move(width / 2, height / 2);
-  const talk = await ev(async () => { const c = window.__world.city, hud = window.__world.hud; hud.say(c, c.player, { key: 'me', name: 'Me', text: 'A line said by somebody standing right here, long enough to fill the bubble across.', ms: 9000 }); await new Promise(r => setTimeout(r, 400));
+  const talk = await ev(async () => { const c = window.__world.city, hud = window.__world.hud; hud.say(c, c.player, { key: 'me', name: 'Me', text: 'A line said by somebody standing right here, long enough to fill the bubble across.', ms: 9000 }); await new Promise(r => setTimeout(r, 400)); for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
     const b = document.querySelector('#speech .sp-bubble').getBoundingClientRect(), t = document.querySelector('#speech .sp-tail').getBoundingClientRect(), [x, y] = c.toScreen(c.player.x, c.player.y), [, head] = c.toScreen(c.player.x, c.player.y - c.player.displayHeight); hud.hush(); return { x, tail: t.left + t.width / 2, gap: Math.max(head - b.bottom, b.top - y), in: b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight }; });
   say(Math.abs(talk.tail - talk.x) < 14 * k && talk.gap >= 0 && talk.gap < 60 * k && talk.in, 'a speech bubble points at who is talking', talk);
   // ---- the maps
@@ -59,9 +62,9 @@ await Promise.all(arg('sizes', 'hd,qhd,ultra').split(',').map(async size => {
   say(map >= 17, 'the city map opens with every building', map); await shot('map');
   const site = '.mv-site[data-id="ins-claims-00"], .mv-site[data-id="ins-uw-01"]', id = await ev(s => document.querySelector(s)?.dataset.id, site);
   if (id) { const m = await mid(`.mv-site[data-id="${id}"]`), hit = await ev(([x, y]) => document.elementFromPoint(x, y)?.closest('.mv-site')?.dataset.id, m); say(hit === id, 'a building on the map is pressed where it is drawn', { hit, id }); }
-  const host = await mid('.mv'); await page.mouse.move(host[0], host[1]); await page.mouse.wheel({ deltaY: -300 }); await sleep(500);
+  const host = await mid('.mv'); await page.mouse.move(host[0], host[1]); await page.mouse.wheel({ deltaY: -300 }); await still('.mv-site[data-id="hq"]');
   const pan = await ev(() => { const b = [...document.querySelectorAll('.mv-site')].map(e => [e.dataset.id, e.getBoundingClientRect()]); const h = document.querySelector('.mv').getBoundingClientRect(); const c = b.filter(([, r]) => r.left > h.left + 200 && r.right < h.right - 200 && r.top > h.top + 150 && r.bottom < h.bottom - 150)[0]; return c && [c[0], c[1].left, c[1].top]; });
-  if (pan) { await page.mouse.move(host[0], host[1]); await page.mouse.down(); await page.mouse.move(host[0] + 60, host[1] + 40, { steps: 5 }); await page.mouse.up(); await sleep(500); const q = await ev(i => { const r = document.querySelector(`.mv-site[data-id="${i}"]`)?.getBoundingClientRect(); return r && [r.left, r.top]; }, pan[0]); say(q && q[0] - pan[1] <= 64 && q[1] - pan[2] <= 44 && (Math.abs(q[0] - pan[1] - 60) < 5 || Math.abs(q[1] - pan[2] - 40) < 5), 'the map moves as far as the hand does', { pan, q }); }
+  if (pan) { await page.mouse.move(host[0], host[1]); await page.mouse.down(); await page.mouse.move(host[0] + 60, host[1] + 40, { steps: 5 }); await page.mouse.up(); await still(`.mv-site[data-id="${pan[0]}"]`); const q = await ev(i => { const r = document.querySelector(`.mv-site[data-id="${i}"]`)?.getBoundingClientRect(); return r && [r.left, r.top]; }, pan[0]); say(q && q[0] - pan[1] <= 64 && q[1] - pan[2] <= 44 && (Math.abs(q[0] - pan[1] - 60) < 5 || Math.abs(q[1] - pan[2] - 40) < 5), 'the map moves as far as the hand does', { pan, q }); }
   await ev(() => window.__world.hud.gameMenu.close());
   // ---- a round: the cards, the plan, the design board
   await ev(() => window.__bus.emit('world:enter', { scenarioId: 'fs-onboard-01' })); await page.waitForFunction(() => window.__round.R?.scr === 'brief', { timeout: 20000 }); await sleep(900);
@@ -70,6 +73,7 @@ await Promise.all(arg('sizes', 'hd,qhd,ultra').split(',').map(async size => {
   say(read.size >= 17 && read.chars < 105, 'the brief is easy to read: large, and lines no longer than about 100 letters', read);
   await dock(); await page.waitForFunction(() => window.__round.R.scr === 'discovery', { timeout: 15000 }); await sleep(500);
   const who = await ev(() => window.__round.sc.facts.filter(f => f.hint_q)[0]); await click(`#round .chip[data-id="${who.holder}"]`); await page.waitForSelector('#round #q');
+  await sleep(400); await ev(() => window.__world.office.aim(1)); await frames(); // the camera glides over to them; no need to wait for it
   const tray = await ev(i => { const m = document.querySelector('#round .rd-main').getBoundingClientRect(), a = window.__world.office.anchorFor(i)?.(); return { head: a?.top, feet: a?.bottom, tray: m.top, end: m.bottom }; }, who.holder);
   say(tray.feet && tray.head > 54 * k && tray.feet <= tray.tray + 2 && Math.abs(tray.end - height) < 2, 'who you talk to is in view above the talk', tray);
   await page.focus('#round #q'); await page.keyboard.type(who.hint_q); await page.keyboard.press('Enter'); await page.waitForFunction(() => !window.__round.busy && window.__round.R.log.length > 0, { timeout: 20000 }); await sleep(400); await shot('talk');
