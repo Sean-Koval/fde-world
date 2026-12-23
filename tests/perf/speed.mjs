@@ -28,7 +28,7 @@ check(files.filter(f => /^ground_/.test(f)).length === 8 && files.filter(f => /^
 // ---- how long it takes. REF: the sum below on the computer the limits were set on.
 const REF = 320, sum = () => { const t = performance.now(); let x = 0; for (let i = 0; i < 6e7; i++) x = (x * 31 + i) | 0; return performance.now() - t + (x === 1 ? 1 : 0); };
 const busy = Math.max(1, os.loadavg()[0] / (os.cpus().length * 0.6));   // other work on this computer at the same time
-sum(); const slow = Math.min(5, Math.max(1, sum() / REF) * busy); console.log(`this computer: limits x${slow.toFixed(2)}`);
+sum(); const pace = Math.max(1, sum() / REF); const slow = Math.min(5, pace * busy); console.log(`this computer: limits x${slow.toFixed(2)}`);
 const LOAD = { first: { screen: 350, walk: 2800, clear: 3300, all: 3800 }, again: { screen: 350, walk: 2300, clear: 2900, all: 3300 } };
 const LIMIT = [[/^enter a company/, 1400], [/^back out/, 1000], [/^into |^out of /, 1500], [/^tram/, 3200], [/sharp/, 600], [/./, 280]];
 const site = await serve(dir), browser = await launch(), errors = [];
