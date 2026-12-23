@@ -42783,16 +42783,6 @@
    },
    {
     "who": "dale",
-    "q": "Who decides whether an item gets a refund, a repair or a rejection?",
-    "found": [],
-    "want": [
-     "fact",
-     "F2"
-    ],
-    "src": "sample"
-   },
-   {
-    "who": "dale",
     "q": "Can you tell me about what happens after a return arrives?",
     "found": [],
     "want": [
@@ -49052,13 +49042,13 @@
   },
   "rt-returns-01": {
    "quality": "auto",
-   "pass": 178,
-   "cases": 178,
+   "pass": 177,
+   "cases": 177,
    "rate": 100,
    "by": {
     "sample": [
-     79,
-     79
+     78,
+     78
     ],
     "trigger": [
      30,
@@ -49091,7 +49081,7 @@
    },
    "heldout": [
     15,
-    84
+    83
    ]
   },
   "tc-billing-01": {

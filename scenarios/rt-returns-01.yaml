@@ -85,7 +85,8 @@ hidden:
       - '{name} lives with that every day. Go ask, they won''t bite.'
       - That's a {name} question. Say I sent you.
     knows:
-    - about: "what success looks like"
+    - id: K_jess_1
+      about: "what success looks like"
       say: "The satisfaction score back where it was, and Marisol's people not drowning. Hollis would say fewer chargebacks. Nobody's handed me a target, so if you've got a number in mind, bring it and I'll argue with you."
       sample_questions:
       - "What would success look like for you?"
@@ -96,28 +97,32 @@ hidden:
       - "How will you know this paid off?"
       - "What result would make you happy at the end of the year?"
       - "What does good look like, and where are you today?"
-    - about: "why the guarantee was launched"
+    - id: K_jess_2
+      about: "why the guarantee was launched"
       say: "Because our gear's good and nobody believed us. The old promise ran to a page of conditions. I wanted one sentence you could say out loud at a campfire."
       sample_questions:
       - "Why did you decide to launch the lifetime Trail Guarantee?"
       - "What made you start the guarantee?"
       - "Where did the idea for the guarantee come from?"
       - "What was the goal of the Trail Guarantee?"
-    - about: "what the guarantee promises"
+    - id: K_jess_3
+      about: "what the guarantee promises"
       say: "If it lets you down out there, we make it right, for life. Repair it, swap it or pay you back. It's meant for gear that gave out. Gear you've gone off is an ordinary return."
       sample_questions:
       - "What does the Trail Guarantee actually promise the customer?"
       - "What exactly is covered by the guarantee?"
       - "How does the lifetime guarantee work?"
       - "What are the terms of the Trail Guarantee?"
-    - about: "whether the guarantee could change"
-      say: "The small print, sure, have at it. The promise stays. I've got it on a mug."
+    - id: K_jess_4
+      about: "whether the guarantee could change"
+      say: "The small print, sure, have at it. That's me and Hollis. The promise stays. I've got it on a mug."
       sample_questions:
       - "Are you open to changing the wording of the guarantee?"
       - "Is the guarantee itself off the table?"
       - "Would you ever tighten or limit the guarantee?"
       - "Could the guarantee rules be changed?"
-    - about: "one customer it went wrong for"
+    - id: K_jess_5
+      about: "one customer it went wrong for"
       say: "Carla, in Boise. She sent a sleeping bag back. First letter, lovely. Second letter, still lovely. The third one came from her bank. I think about Carla a lot."
       sample_questions:
       - "Can you walk me through one recent complaint that ended badly?"
@@ -125,7 +130,8 @@ hidden:
       - "Can you give me an example of an unhappy customer?"
       - "Which customer story sticks with you?"
       - "What does a bad review say?"
-    - about: "why they want refunds to be automatic"
+    - id: K_jess_6
+      about: "why they want refunds to be automatic"
       say: "Because that's what they're waiting for. Nobody has ever written in to ask us for a longer email."
       sample_questions:
       - "Why do you want refunds issued automatically instead of just answering faster?"
@@ -133,22 +139,25 @@ hidden:
       - "Is the pain the refund or the wait for an answer?"
       - "Do customers care more about a fast reply or a fast refund?"
       - "Why automate the refund as well as the email?"
-    - about: "what an automated mistake would cost"
+    - id: K_jess_7
+      about: "what an automated mistake would cost"
       say: "Somebody finds a trick, it goes up on a forum, and Hollis prints the forum out and leaves it on my chair."
       sample_questions:
       - "What's the worst thing that could happen if an automated refund went out wrong?"
       - "What are you afraid of if this makes a mistake?"
       - "What would a bad mistake look like in public?"
       - "How much risk are you willing to take with automatic refunds?"
-    - about: "how customer satisfaction has moved"
-      say: "It's been sliding since spring. I get one line on a chart and it doesn't say why. The nice letters still come, they're mostly about the stores."
+    - id: K_jess_8
+      about: "how customer satisfaction has moved"
+      say: "We ask one question after every reply, out of five stars, and it's been sliding since spring. It doesn't say why. Whether those people come back and shop, nobody's looked. The nice letters are mostly about the stores."
       sample_questions:
       - "Has customer satisfaction or repeat purchasing dropped since the backlog started?"
       - "What's your satisfaction score doing?"
       - "Are you losing customers over this?"
       - "Do people buy again after a bad return?"
       - "How do customers rate you now?"
-    - about: "chargebacks"
+    - id: K_jess_9
+      about: "chargebacks"
       say: "Those letters go to Marisol. What I get is the CFO's face. She'll tell you what they cost and why people do it."
       sample_questions:
       - "What reasons do customers give when they file a chargeback?"
@@ -156,62 +165,153 @@ hidden:
       - "How many chargebacks a month, and what do they cost?"
       - "Why are card chargebacks climbing?"
       - "What do the card companies say about the disputes?"
-    - about: "what customers are told to expect"
+    - id: K_jess_10
+      about: "what customers are told to expect"
       say: "The website says \"a few days once we've had a look\". I wrote that. It was true when I wrote it."
       sample_questions:
       - "How soon do customers expect their money, and what do we tell them?"
       - "What do you promise people about timing?"
       - "What does the website say about how long a refund takes?"
       - "What are customers told when they send something back?"
-    - about: "what was expected before the launch"
+    - id: K_jess_11
+      about: "what was expected before the launch"
       say: "We guessed. Merchandising had a spreadsheet and it was off by a lot. Nobody's asked to see it since."
       sample_questions:
       - "Did anyone estimate the extra returns before the guarantee launched?"
       - "How far off was the forecast?"
       - "What did you expect to happen to returns when you launched it?"
       - "Was there a plan for more returns?"
-    - about: "who has to agree"
+    - id: K_jess_12
+      about: "who has to agree"
       say: "Finance, it's their money. Dale, it's his floor. Legal read the guarantee once and sighed, so I'd take them something nice."
       sample_questions:
       - "Which other departments need to agree before we change how refunds work?"
       - "Who else has to be on board?"
       - "Do finance or legal need to approve this?"
       - "Who could block this project?"
-    - about: "telling customers it's an AI"
+    - id: K_jess_13
+      about: "telling customers it's an AI"
       say: "Tell them. If it signs itself Skye and Skye isn't real, I'll be mortified."
       sample_questions:
       - "How do you feel about customers knowing they're talking to an AI?"
       - "Should we tell customers a machine wrote it?"
       - "Would your customers mind getting an answer from a bot?"
       - "What tone or voice should replies have?"
-    - about: "returns to a store"
+    - id: K_jess_14
+      about: "returns to a store"
       say: "Same promise. You hand it over the counter, you get a smile, and the store puts it on the truck to Dale with all the others."
       sample_questions:
       - "How do returns made in one of the 38 stores differ from ones bought online?"
       - "Can people return things in a store?"
       - "Do store returns go through the same process?"
       - "Is it different for online orders?"
-    - about: "the part to fix first"
+    - id: K_jess_15
+      about: "the part to fix first"
       say: "The quiet bit. After they've sent it and before they hear from us. That's where I lose them. What goes on in there, you'd have to ask Dale."
       sample_questions:
       - "If we could only fix one part of the returns experience, which would you choose?"
       - "What would you fix first?"
       - "Which part of this matters most to you?"
       - "What's the biggest problem from the customer's side?"
-    - about: "what comes back most"
+    - id: K_jess_16
+      about: "what comes back most"
       say: "Boots and jackets, always. Somebody's between sizes and buys both. I do it too."
       sample_questions:
       - "Which products get returned the most?"
       - "What kind of items come back?"
       - "Which categories have the highest return rate?"
       - "What are the main reasons people return things?"
-    - about: "what returns cost the business"
+    - id: K_jess_17
+      about: "what returns cost the business"
       say: "Hollis quotes that one in every meeting and I look at the ceiling. I can tell you what people say about us. The margin's upstairs."
       sample_questions:
       - "How much do returns cost the company?"
       - "What does one return cost you?"
       - "What's the financial impact of returns?"
       - "What do returns do to your margin?"
+    - id: K_jess_18
+      about: "why this is happening now"
+      say: "Hollis saw the chargeback line in a meeting and asked me about it in front of everybody. So. Now."
+      sample_questions:
+      - "Why now?"
+      - "What made you decide to tackle returns now?"
+      - "What triggered this project?"
+    - id: K_jess_19
+      about: "how many wrong refunds they could live with"
+      say: "Nobody's ever asked me that! A nice person refused bothers me more than a cheeky one getting away with a fleece. Hollis would give you the opposite answer."
+      sample_questions:
+      - "What error rate on automatic refunds would you accept?"
+      - "How many mistakes could you live with?"
+      - "Would you rather refund someone wrongly or refuse someone wrongly?"
+    - id: K_jess_20
+      about: "who feels the wait most"
+      say: "Everybody who posts a box. The online people feel it more, they've got no counter to go and lean on."
+      sample_questions:
+      - "Which customers are most affected by slow returns?"
+      - "Who suffers most from the delay?"
+      - "Is it worse for online shoppers?"
+    - id: K_jess_21
+      about: "which teams touch a return"
+      say: "Marisol's people answer, Dale's people look inside, finance settles up with the card companies. I made the promise, so it all lands on me when it's late."
+      sample_questions:
+      - "Who are all the teams involved in a return?"
+      - "Which departments touch a return from start to finish?"
+      - "Who does what in the returns process?"
+    - id: K_jess_22
+      about: "how it was before the guarantee"
+      say: "Quicker. Nobody complained, so nobody wrote it down. I wish we had."
+      sample_questions:
+      - "Before the Trail Guarantee, how long did customers wait for their money?"
+      - "How were returns before the launch?"
+      - "Was it faster a year ago?"
+    - id: K_jess_23
+      about: "people taking advantage of the guarantee"
+      say: "There's always somebody with a tent from the nineties. Dale could tell you what really turns up. I'd rather be fooled now and then than be mean to a person like Carla."
+      sample_questions:
+      - "How many people abuse the lifetime guarantee?"
+      - "Do customers take advantage of the guarantee?"
+      - "Are you worried about people gaming it?"
+    - id: K_jess_24
+      about: "whether older purchases count"
+      say: "Yes! All of it, even the ugly fleece from the nineties. Finance found that out at the launch party."
+      sample_questions:
+      - "does the guarantee apply to stuff people bought before it launched?"
+    - id: K_jess_25
+      about: "paying before the box has been looked at"
+      say: "I'd love that on a poster. It's Dale's rule and it's older than I am here. Go and ask what it's for."
+      sample_questions:
+      - "Would you be ok refunding a customer before the item arrives back at the center?"
+      - "What's the policy on refunding before the item comes back? Do you ever do that?"
+    - id: K_jess_26
+      about: "money back or a replacement"
+      say: "About even. People want the thing they bought, working. The ones who want the money have usually lost their temper first."
+      sample_questions:
+      - "Do people mostly want money back, or a replacement?"
+    - id: K_jess_27
+      about: "watching the returns floor"
+      say: "I cut the ribbon on the new dock. Does that count? I had very big scissors. I should go when there isn't a photographer."
+      sample_questions:
+      - "When was the last time you sat with the returns center and watched a box go through?"
+    - id: K_jess_28
+      about: "what the emails are about"
+      say: "I read the nice ones. Marisol reads the rest, and she can tell you what's in them to the last question mark."
+      sample_questions:
+      - "how long does a refund really take, start to finish"
+      - "Did anyone look at why the emails are coming in before asking for a bot?"
+      - "What share of the emails are new return requests and what share are people asking where their refund is?"
+    - id: K_jess_29
+      about: "who can say yes to a refund"
+      say: "The agents up to a point, and Marisol or Theo past it. Marisol knows where the point is. Whether the two of them say the same thing, ask nicely."
+      sample_questions:
+      - "Who approves a refund above a certain amount?"
+      - "Who has the final say on whether a refund goes out?"
+      - "Have refund amounts or rules differed between customers for the same issue? How do you handle that?"
+      - "ok basic question, how does a refund actually get approved today, step by step"
+    - id: K_jess_30
+      about: "why stores send returns on"
+      say: "The stores sell. They haven't got anyone who knows what a rope should feel like. So it all goes to Dale."
+      sample_questions:
+      - "Why do store returns get shipped to the center instead of being handled at the store?"
     asides:
       tried: We hired a consultant to rewrite all our replies so they'd sound warmer. They do! They're lovely. People still
         write back asking the same thing.
@@ -259,14 +359,16 @@ hidden:
       - '{name}. Not me.'
       - You'd want {name}. I only find out when a customer does.
     knows:
-    - about: "when the backlog started"
+    - id: K_marisol_1
+      about: "when the backlog started"
       say: "Spring. Returns went up and we didn't. Then two of mine left and nobody's come to sit in the chairs."
       sample_questions:
       - "When did the backlog start growing, and what changed around that time?"
       - "How long have you been six days behind?"
       - "Why did the care team fall behind?"
       - "Was it always this bad?"
-    - about: "time per email and screens"
+    - id: K_marisol_2
+      about: "time per email and screens"
       say: "Couple of minutes when it's easy. Two screens, the help desk and the orders, and you copy from one to the other. The typing's quick. Finding something to tell them is slow."
       sample_questions:
       - "How many minutes does one email take an agent?"
@@ -274,90 +376,197 @@ hidden:
       - "How many systems do your agents have to open to answer one question?"
       - "What systems does an agent use to answer a return question?"
       - "What software do the agents work in?"
-    - about: "how much one agent gets through"
+    - id: K_marisol_3
+      about: "how much one agent gets through"
       say: "Depends who's in. One of mine clears a pile before lunch. A new one clears half of it and worries. I don't put a chart on the wall."
       sample_questions:
       - "How many tickets does one agent close on a normal day?"
       - "How many emails can an agent handle in an hour?"
       - "How productive is the team?"
       - "What is each agent's workload?"
-    - about: "the order they work in"
+    - id: K_marisol_4
+      about: "the order they work in"
       say: "Oldest first. Unless somebody writes in capitals, then it gets opened early. I didn't say that."
       sample_questions:
       - "Do you work the queue oldest first, or do some tickets jump the line?"
       - "How do you decide which email to answer first?"
       - "Is there any priority in the inbox?"
       - "Who decides what gets answered next?"
-    - about: "templates"
+    - id: K_marisol_5
+      about: "templates"
       say: "We've got them. My agents keep the first line and rewrite the rest, because the rest doesn't answer anything."
       sample_questions:
       - "What replies do you already have as templates or macros?"
       - "Do agents actually use the templates?"
       - "Are there standard answers you copy and paste?"
       - "Do you have canned responses?"
-    - about: "chat against email"
+    - id: K_marisol_6
+      about: "chat against email"
       say: "Chat gets answered while they're sitting there. Email waits. Same questions in both, they just swear faster in chat."
       sample_questions:
       - "How is the work split between chat and email?"
       - "Is chat also behind?"
       - "Do people ask different things in chat than in email?"
       - "Which channel is worse, chat or email?"
-    - about: "exchanges"
+    - id: K_marisol_7
+      about: "exchanges"
       say: "Same as a refund with a second box at the end. The new size doesn't go until the old one's been dealt with. So they write about that too."
       sample_questions:
       - "How do exchanges work differently from refunds?"
       - "What happens when someone wants a different size?"
       - "Are exchanges easier than returns?"
       - "How does an exchange get processed?"
-    - about: "what a customer leaves out"
+    - id: K_marisol_8
+      about: "what a customer leaves out"
       say: "The order number. Every time. They send me a photo of a boot and the word \"broken\"."
       sample_questions:
       - "What information is usually missing from a customer's first message?"
       - "What do you have to write back and ask for?"
       - "Do customers give you what you need?"
       - "How clear are the emails you get?"
-    - about: "checking the replies"
+    - id: K_marisol_9
+      about: "checking the replies"
       say: "Me and Theo read a few when it's quiet. It hasn't been quiet since spring."
       sample_questions:
       - "How do you measure whether an agent gave a good answer?"
       - "Does anybody review replies today?"
       - "How do you check quality on the team?"
       - "How do you know an agent's answer was right?"
-    - about: "a chargeback on an open return"
+    - id: K_marisol_10
+      about: "a chargeback on an open return"
       say: "Then it's the bank's clock. We send them what we've got and stop writing to the customer. If it's still on Dale's floor, what we've got isn't much."
       sample_questions:
       - "How do you handle it when a customer has already filed a chargeback but the return is still in progress?"
       - "What do you do when the bank opens a dispute?"
       - "Who deals with chargeback paperwork?"
       - "What evidence do you send the card company?"
-    - about: "what an AI mustn't say unchecked"
+    - id: K_marisol_11
+      about: "what an AI mustn't say unchecked"
       say: "Anything with a promise in it. A date, an amount, a \"yes, that's covered\". Somebody here has to stand behind it."
       sample_questions:
       - "What would you be nervous about letting an AI say to a customer?"
       - "What should a bot never tell a customer?"
       - "Which replies must a person check?"
       - "Would you trust an AI to write to customers?"
-    - about: "what the team would do with the time"
+    - id: K_marisol_12
+      about: "what the team would do with the time"
       say: "Call people. We used to. And the odd ones, where you have to think. Those get whatever's left of the day."
       sample_questions:
       - "If the backlog disappeared tomorrow, what would your agents spend their time on?"
       - "What would the team do with the time saved?"
       - "What work isn't getting done?"
       - "What do you wish you had time for?"
-    - about: "hours"
+    - id: K_marisol_13
+      about: "hours"
       say: "Weekdays, and a skeleton crew on Saturday. Monday's the bad one. Monday has the whole weekend in it."
       sample_questions:
       - "What hours does the care team work?"
       - "Which day is the worst for the inbox?"
       - "Do you cover weekends or nights?"
       - "When is the team busiest in the week?"
-    - about: "training a new agent"
+    - id: K_marisol_14
+      about: "training a new agent"
       say: "Couple of weeks on the easy ones, sitting next to somebody. The strange ones take a year. Mostly they turn round and ask me."
       sample_questions:
       - "How long does it take to train a new agent?"
       - "How do new agents learn the job?"
       - "How quickly does someone new get up to speed?"
       - "What do new people struggle with?"
+    - id: K_marisol_15
+      about: "what an agent checks before refunding"
+      say: "Is it in the window, is there a receipt, is it under their limit. And has Dale's side looked at it yet. That last one's the one we sit and wait for."
+      sample_questions:
+      - "What must an agent check before giving a refund?"
+      - "What are the steps before someone gets refunded?"
+      - "What do you verify before paying a customer back?"
+    - id: K_marisol_16
+      about: "refunds that went out wrong"
+      say: "Finance finds those at month end, if anybody does. They send me a list. It's never a long list, and I don't believe it."
+      sample_questions:
+      - "How often does a refund go out wrong?"
+      - "Who catches a wrong refund?"
+      - "Do you ever refund the wrong amount?"
+    - id: K_marisol_17
+      about: "cases that always need a person"
+      say: "Anybody who got hurt. Anybody whose rope let go. Anybody who's written three times. Those come to me and I pick up the phone."
+      sample_questions:
+      - "Are there customers or situations that should always be handled by a real person?"
+      - "Which cases should never go to a machine?"
+      - "When does somebody need a human?"
+    - id: K_marisol_18
+      about: "why people go to their bank"
+      say: "They got tired of waiting. That's all it is. Ask me about the waiting and you'll have the reason."
+      sample_questions:
+      - "What are the reasons customers open a dispute with the bank?"
+      - "Why do people file chargebacks?"
+      - "What makes a customer call their card company?"
+    - id: K_marisol_19
+      about: "workarounds"
+      say: "There's a list of sentences that calm people down. Somebody made a bingo card out of it."
+      sample_questions:
+      - "What workarounds has the team come up with?"
+      - "What tricks do your agents use to get through the queue?"
+      - "How are you coping with the backlog?"
+    - id: K_marisol_20
+      about: "handing a ticket over"
+      say: "It's in the notes, if they wrote one. If they didn't, you start again and the customer tells it twice."
+      sample_questions:
+      - "When a shift ends, how does the next agent know what's been done?"
+      - "How do tickets get handed over?"
+      - "What happens to a half-finished ticket?"
+    - id: K_marisol_21
+      about: "the part of the day they dread"
+      say: "First thing. You open it and yesterday's still there, with the night on top."
+      sample_questions:
+      - "What part of the day do your agents dread the most?"
+      - "What's the worst part of the job?"
+      - "What do your agents hate doing?"
+    - id: K_marisol_22
+      about: "asking the returns floor about one box"
+      say: "I ring Dale. Dale goes and looks, and rings back when there's a minute. We've stopped doing it for every one, or that's all either of us would do."
+      sample_questions:
+      - "Do you ever have to call or message the warehouse to find out about a return?"
+      - "how long does the warehouse take to answer you when u ask about a box"
+      - "if a refund's late who do you chase about it"
+      - "how often do you have to call or email the returns center to ask about a box"
+    - id: K_marisol_23
+      about: "refunds to keep the peace"
+      say: "Theo does. I don't. Ask us both again on a Friday."
+      sample_questions:
+      - "Do agents ever give a refund early just to calm someone down?"
+      - "do you ever just refund someone to make them go away lol"
+    - id: K_marisol_24
+      about: "a return nobody can find"
+      say: "We ask for the tracking slip and wait. Some are still on a truck. Some have been sitting at Dale's with no label."
+      sample_questions:
+      - "what do you do if the customer says they sent it but theres no record of it"
+    - id: K_marisol_25
+      about: "when the answer was no"
+      say: "They write back. Then they ask for a manager. Then it's me, and I say no again, slower."
+      sample_questions:
+      - "How often do customers write in to dispute a denied return, and what do you do then?"
+    - id: K_marisol_26
+      about: "languages and lookups"
+      say: "I do the Spanish ones. For the order, we search on the email address. People have three of those."
+      sample_questions:
+      - "Do you get emails in Spanish or other languages, and who takes them?"
+      - "When you look up an order, how do you find the right one if they didn't give a number?"
+    - id: K_marisol_27
+      about: "whether agents would welcome AI"
+      say: "If it types \"it's being processed\" for them, they'll bring it cake. If it argues with customers and they mop up after it, no cake."
+      sample_questions:
+      - "How do your agents feel about an AI answering customers?"
+      - "How does your team feel about having AI answer some of these?"
+    - id: K_marisol_28
+      about: "what they did about the pile so far"
+      say: "Overtime until people got sick of it. Then Theo and me on tickets. No temps till the holidays, that's Jess's end."
+      sample_questions:
+      - "Are you using overtime or temps to get through the backlog?"
+    - id: K_marisol_29
+      about: "when the new size is out of stock"
+      say: "Then it turns into a refund, and it goes to the back of the line it was just in."
+      sample_questions:
+      - "What happens when the replacement size is out of stock?"
     asides:
       tried: They gave us nicer templates. "We totally understand how you feel." My agents don't totally understand, so they
         delete that line.
@@ -414,7 +623,8 @@ hidden:
       - '{name} would know that. It''s office work.'
       - I'd ask {name}. They deal with that upstairs.
     knows:
-    - about: "how much the benches can do"
+    - id: K_dale_1
+      about: "how much the benches can do"
       say: "On a full day we about keep level with the trucks. We're not often full. It's a small room and people have holidays."
       sample_questions:
       - "How many boxes can your fourteen benches get through in a day?"
@@ -422,84 +632,202 @@ hidden:
       - "How many returns does one inspector do in a shift?"
       - "Are all the benches staffed?"
       - "Can you keep up with the volume?"
-    - about: "staffing on the floor"
+    - id: K_dale_2
+      about: "staffing on the floor"
       say: "I got two more people after spring. I asked for four. The new ones are careful, and careful isn't quick to begin with."
       sample_questions:
       - "Has your headcount changed since returns went up?"
       - "How many people work on the floor?"
       - "Did you get more staff?"
       - "Are you hiring more inspectors?"
-    - about: "training an inspector"
+    - id: K_dale_3
+      about: "training an inspector"
       say: "About a month before I'd leave somebody alone at a bench. Longer for tents. You have to put a tent up to know anything about it."
       sample_questions:
       - "How long does it take to train a new inspector?"
       - "How do people learn to inspect?"
       - "What does it take to be a good inspector?"
       - "How soon can a new person work a bench alone?"
-    - about: "guarantee items at the bench"
+    - id: K_dale_4
+      about: "guarantee items at the bench"
       say: "They take longer. With an ordinary return I'm asking whether it's been worn. With a guarantee one I'm asking how it broke, and that's a proper look."
       sample_questions:
       - "Do Trail Guarantee items take longer to inspect than regular returns?"
       - "How do you inspect a guarantee claim?"
       - "Are guarantee returns different on the floor?"
       - "What has the guarantee changed for your team?"
-    - about: "scanning boxes in"
-      say: "Every box is scanned when it comes off the truck, before anything else is done with it. That's a rule and nobody skips it."
+    - id: K_dale_5
+      about: "scanning boxes in"
+      say: "Every box is scanned when it comes off the truck, before anything else is done with it. The scan goes straight into the order system. That's a rule and nobody skips it."
       sample_questions:
       - "Do you scan every parcel when it comes in, or only when it reaches a bench?"
       - "When does a box get scanned?"
       - "How do you know a box has arrived?"
       - "Is there a record of when each return lands?"
       - "What gets captured at the dock?"
-    - about: "a box with nothing in it to say whose it is"
+    - id: K_dale_6
+      about: "a box with nothing in it to say whose it is"
       say: "There's a label on the outside with the order on it. If that's come off, Connie looks them up by name. We get one most days. Last week it was just a sock."
       sample_questions:
       - "How do you match a box to an order when there's no paperwork in it?"
       - "What if a box has no label?"
       - "How do you know whose return it is?"
       - "What happens to boxes you can't identify?"
-    - about: "where the gear ends up"
+    - id: K_dale_7
+      about: "where the gear ends up"
       say: "As new goes back on the shelf. Marked but sound goes to the outlet store. What's broken gets stripped for buckles and zips, and then it's thrown out."
       sample_questions:
       - "What happens to the returned gear afterwards: resold, repaired, or thrown out?"
       - "Where do returned items go after inspection?"
       - "How much gets resold?"
       - "Do you repair anything?"
-    - about: "inspectors who don't agree"
+    - id: K_dale_8
+      about: "inspectors who don't agree"
       say: "They call Wendell over. If Wendell isn't sure, they call me, and I take it to the window for the light."
       sample_questions:
       - "How often do two inspectors disagree about the same item, and who settles it?"
       - "Do your inspectors all grade the same way?"
       - "What happens when an inspector isn't sure?"
       - "How consistent is the grading?"
-    - about: "the inspection rules"
+    - id: K_dale_9
+      about: "the inspection rules"
       say: "There's a laminated sheet at every bench. I wrote it, and I go through it each winter. Climbing gear has its own binder and you sign for it."
       sample_questions:
       - "Are the inspection rules written down somewhere?"
       - "When were the inspection rules last updated?"
       - "Is there a checklist for the inspectors?"
       - "How does an inspector know what grade to give?"
-    - about: "the busiest time"
+    - id: K_dale_10
+      about: "the busiest time"
       say: "After the holidays, the same as everyone in this trade. I borrow people from the stores. Jess has the count, if you want it."
       sample_questions:
       - "When is your busiest time of year, and how far behind do you get?"
       - "When do the trucks get fullest?"
       - "Is there a peak season on the floor?"
       - "What happens here after the holidays?"
-    - about: "computers on the floor"
+    - id: K_dale_11
+      about: "computers on the floor"
       say: "There's one at the receiving desk, that's Connie's, and one in my office. The benches have a pen and good light."
       sample_questions:
       - "What computers or devices do you have on the floor?"
       - "Do the inspectors use tablets or scanners at the bench?"
       - "What systems do you use in the returns center?"
       - "Is there a screen at each bench?"
-    - about: "how the inspectors would take new software"
+    - id: K_dale_12
+      about: "how the inspectors would take new software"
       say: "Show it to Wendell first, slowly, and leave it there a week. If Wendell likes it they'll all like it. I'd want to try it myself as well."
       sample_questions:
       - "Would your team use a new tool?"
       - "How would the inspectors feel about using a tablet?"
       - "How do people on the floor take to new software?"
       - "What would make your people accept a change?"
+    - id: K_dale_13
+      about: "telling wear from a fault"
+      say: "Where it's gone tells you. A seam that's let go on a clean jacket, that's ours. A hole in the knee with mud round it, that was a good weekend."
+      sample_questions:
+      - "How do your inspectors tell normal wear and tear from a defect?"
+      - "What criteria decide whether an item qualifies under the guarantee?"
+      - "How do you know if it was our fault or the customer's?"
+    - id: K_dale_14
+      about: "who decides a guarantee case"
+      say: "My people say what state it's in. Whether the guarantee covers it is up to Marisol or Theo. We don't argue with customers down here."
+      sample_questions:
+      - "Who decides when a product is too worn for the guarantee?"
+      - "Who has the last word on a guarantee claim?"
+      - "Do your inspectors decide if a claim is approved?"
+    - id: K_dale_15
+      about: "what head office gets wrong"
+      say: "They think of a box as one thing. Somebody has to take the boot out, turn it over and look at the sole, and that's a person's time."
+      sample_questions:
+      - "What do people at headquarters get wrong about the returns center?"
+      - "What does upstairs not understand about your work?"
+      - "What do you wish the office knew?"
+    - id: K_dale_16
+      about: "what they wish came in the box"
+      say: "What was wrong with it. One line from the customer would save my people a good while looking for a leak in a boot."
+      sample_questions:
+      - "What information do you wish came in the box?"
+      - "What's missing from the return label?"
+      - "What would make inspecting quicker?"
+    - id: K_dale_17
+      about: "mistakes at the bench"
+      say: "It happens. I pull a few boxes every week after they've been graded and look again. If it's the same person twice, we sit down together."
+      sample_questions:
+      - "How often do your inspectors get it wrong?"
+      - "Does anybody check the inspectors' work?"
+      - "How do you control quality at the benches?"
+    - id: K_dale_18
+      about: "what would make the job easier"
+      say: "Room by the dock, and nobody asking me to hurry. In that order."
+      sample_questions:
+      - "What would make your job easier?"
+      - "If you could change one thing on the floor, what would it be?"
+      - "What do you need most down here?"
+    - id: K_dale_19
+      about: "talking to the care team"
+      say: "Marisol rings, and I go and look. It takes as long as it takes to find the box. We don't have another way."
+      sample_questions:
+      - "how often does customer care call you looking for a box"
+      - "Do you guys ever talk to the care team directly, or is it all through a system?"
+      - "if care needs an answer fast on one box how do they get it from you"
+    - id: K_dale_20
+      about: "time to inspect one item"
+      say: "A shirt's a minute or two. A tent can be most of half an hour, because you've got to put it up."
+      sample_questions:
+      - "How long does it take to inspect one item?"
+    - id: K_dale_21
+      about: "boxes that go missing"
+      say: "We find them. There was one behind the freezer door from May. The customer had written four times about it, I was told. I felt bad about that."
+      sample_questions:
+      - "Do things ever get lost between the dock and the bench?"
+      - "do boxes ever get lost in here"
+    - id: K_dale_22
+      about: "sorting boxes when they arrive"
+      say: "No, it's one line. From the outside a guarantee boot and a shirt that didn't fit look the same."
+      sample_questions:
+      - "How do you know from the box if it is a guarantee claim or a regular return?"
+      - "How do warranty claims get separated from ordinary returns when they arrive?"
+    - id: K_dale_23
+      about: "a target for the floor"
+      say: "Nobody's given me one. I'd ask them to come and stand here for a morning first."
+      sample_questions:
+      - "Is there a target for how fast a return should be turned around?"
+      - "Is there a target for how quickly each return should be inspected, and are you hitting it?"
+    - id: K_dale_24
+      about: "holding a box, or saying no"
+      say: "If we can't give them anything for it, it goes on the shelf by the door until care hears back from the customer. Some have been there a good while."
+      sample_questions:
+      - "Do you ever hold a return because you need to ask the customer something?"
+      - "What happens to stuff when you say no, do you mail it back?"
+    - id: K_dale_25
+      about: "how the boxes have changed"
+      say: "More of everything, and older. We used to get clean shirts. Now we get a tent with a story in it."
+      sample_questions:
+      - "How did the volume change after the Trail Guarantee started?"
+      - "how many boxes a day are you getting now vs before the guarantee"
+      - "How has the mix of what's coming in changed since the guarantee started?"
+    - id: K_dale_26
+      about: "boxes from the stores"
+      say: "They come on the same trucks. Some stores send every day and some wait until they've got a cage full."
+      sample_questions:
+      - "How do boxes from the 38 stores get to you?"
+      - "How long do the stores hold returns before they ship them?"
+    - id: K_dale_27
+      about: "telling suppliers about faults"
+      say: "I put a bad boot on the product team's desk once. They gave it back to me. We don't keep a count."
+      sample_questions:
+      - "Do you track which defects keep coming back and tell the suppliers?"
+    - id: K_dale_28
+      about: "what goes upstairs each week"
+      say: "Boxes in and boxes out, on one sheet. Nobody's ever rung me about it."
+      sample_questions:
+      - "What report do you send upstairs every week, and what's in it?"
+    - id: K_dale_29
+      about: "a very bad day"
+      say: "The first Monday in May. Both trucks were early, and we had boxes stacked in the lunch room. Everybody ate standing up."
+      sample_questions:
+      - "What happens on the days when the seven o'clock truck is overloaded?"
+      - "What was the worst day you've had here since the guarantee started?"
     asides:
       tried: We put in a second conveyor two years ago. Boxes come off the truck faster, but they still end up waiting for
         a person, so it didn't change much.
@@ -609,7 +937,6 @@ hidden:
     - "How many returns are sitting unopened right now?"
     - "Why do refunds take so long?"
     - "What slows the refund down on your side?"
-    - "Who decides whether an item gets a refund, a repair or a rejection?"
     follow_up:
       triggers:
       - why a refund waits for the slip

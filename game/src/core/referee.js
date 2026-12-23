@@ -4,7 +4,8 @@ import { lc, has, firstQ, isPitch, BROAD, words, firstName, QSTART } from './tex
 import { factOf } from './round-state.js';
 import { withTimeout } from './ai.js';
 import { overlapMatch, isFollow, bareFollow, expand, numberContext, briefWord, stems, leadFor } from './understand.js';
-import { rankFacts, rankKnows } from './nearest.js';
+import { rankFacts } from './nearest.js';
+import { rankAsked } from './asked.js';
 import { senseOf, offTopic, steerQ, ASKING } from './sense.js';
 
 // A question that says nothing (random keys, placeholder text, words in no order, a run of keywords with no question
@@ -238,26 +239,32 @@ function pointsBack(sc, R, t, who, k) {
   return top && top.score >= NEAR.miss ? null : followRef(f);
 }
 
-// Small answers (YAML `knows`): a good question about something true and ordinary (how long training takes, why a policy
-// was launched) that holds no fact. Free like an aside, no finding. It has to come closer than the fact, and clearly so
-// when the question already reached one: nobody should lose a finding to small talk.
-const KNOW = { fact: 0.75, over: 0.12, delivery: 0.8, aside: 0.8, herring: 0.8, broad: 0.8, other: 0.5 };
-function knowsRef(sc, R, t, who, r) {
-  const x = expand(t), top = rankKnows(sc, x, who)[0]; if (!top) return null;
-  const facts = rankFacts(sc, x, R.found), best = facts.find(f => f.who === who), rival = facts.find(f => f.who !== who);
-  const kind = r.kind === 'broad' && words(t) >= 4 && !BROAD.test(t.trim()) ? 'other' : r.kind, got = kind === 'fact' || kind === 'follow';
-  const beat = got ? (facts.find(f => f.id === (kind === 'follow' ? r.id + '+' : r.id)) || { score: 0 }).score : best ? best.score : 0;
-  if (top.score < (got ? KNOW.fact : KNOW[kind] || KNOW.other) || top.score < beat + (got ? KNOW.over : 0)) return null;
-  if (kind === 'redirect' && rival && rival.score > top.score) return null;
-  return { kind: 'aside', id: top.id, hits: [] };
-}
+// Where a scenario carries `asked` (core/asked.js), what the question is after is read from how people really word it,
+// and the keyword reading only stands in when nothing there comes close. Small answers (YAML `knows`: how long training
+// takes, why a policy was launched) hold no fact: free like an aside, no finding.
+const ASKED = { any: 0.12, over: 0.04, fact: 0.15, firm: 0.25, delivery: 0.35, sure: 0.2, theirs: 0.03 };
 const knowOf = (c, id) => (c.knows || []).find(k => k.id === id);
+function askedRef(sc, R, t, who, r, not) {
+  // "Tell me about returns in general" is an opener: the general line stands and asks for a real question.
+  if ((r.kind === 'partial' || r.kind === 'herring') && OPENER.test(lc(t))) return null;
+  const all = rankAsked(sc, t, not), base = id => id.replace(/\+$/, '');
+  const mine = all.find(x => x.who === who), rival = all.find(x => x.who !== who && factOf(sc, base(x.id))); if (!mine) return null;
+  const got = r.kind === 'fact' || r.kind === 'follow', near = mine.score >= ASKED.sure ? 1 : 0.5;
+  if (rival && rival.score >= ASKED.fact && rival.score > mine.score + ASKED.theirs && !got && !knowOf(sc.cast.find(c => c.id === who), mine.id)) return { kind: 'redirect', redirect: rival.who, hits: [] };
+  if (mine.score < (got ? ASKED.fact : r.kind === 'delivery' ? ASKED.delivery : ['aside', 'broad', 'pitch'].includes(r.kind) ? ASKED.firm : ASKED.any)) return null;
+  if (got) { const id = r.kind === 'follow' ? r.id + '+' : r.id, had = all.find(x => x.id === id); if (base(mine.id) === r.id || mine.score < (had ? had.score : 0) + ASKED.over) return null; }
+  const f = factOf(sc, base(mine.id));
+  if (f) {
+    if (R.found.includes(f.id) && hasNewFollow(f, R)) { const plus = all.find(x => x.id === f.id + '+'), plain = all.find(x => x.id === f.id); if (plus && plus.score >= plain.score) return { ...followRef(f), near }; }
+    const m = meaningRef(sc, R, f, who); return m && { ...m, near };
+  }
+  return { kind: knowOf(sc.cast.find(c => c.id === who), mine.id) ? 'aside' : 'herring', id: mine.id, hits: [], near };
+}
 
-export function scriptedRef(sc, R, q, who) {
+export function scriptedRef(sc, R, q, who, not = false) {
   const r = factRef(sc, R, q, who);
-  if (['pitch', 'nonsense', 'list', 'elab'].includes(r.kind) || !(sc.cast.find(c => c.id === who).knows || []).length) return r;
-  const t = lc(firstQ(q)); if (bareFollow(t)) return r;
-  return knowsRef(sc, R, t, who, r) || r;
+  if (!sc.asked || ['nonsense', 'list', 'elab'].includes(r.kind) || bareFollow(lc(firstQ(q)))) return r;
+  return askedRef(sc, R, firstQ(q), who, r, not) || r;
 }
 function factRef(sc, R, q, who) {
   const ns = nonsenseQ(sc, q); if (ns) return ns;

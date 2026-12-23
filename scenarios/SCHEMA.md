@@ -53,13 +53,15 @@ Existing fields stay: `id, name, role, persona, goals, speaking_style, holds, if
 | `say` | facts, traps, `follow_up`, red herrings, asides | The spoken line. `text` stays the plain record that the notebook, the grader and the sheets use. Without `say`, `text` is spoken. |
 | `lines` | stakeholders | Lists of small lines in that person's voice: `vague` (they need a narrower question), `lost` (they didn't understand), `unsure`, `again` (you asked that already), `list` (you asked five things at once), `expand` (you ask for more and there is none), `send` (go and see `{name}`), `done`, `bye`. |
 | `asides` | stakeholders | Small talk that answers a question about them, the town or the office. Free, and never a fact. |
-| `knows` | stakeholders | Optional list of `{about, say, sample_questions}`: small true answers to good questions that hold no fact, so a precise question doesn't get a shrug. Free, no finding, no fact's number, no hint at the design. At least 3 sample questions each. |
+| `knows` | stakeholders | Optional list of `{id, about, say, sample_questions}` (id `K_<who>_…`): small true answers to good questions that hold no fact, so a precise question doesn't get a shrug. Free, no finding, no fact's number, no hint at the design. Needs `scenarios/asked/<id>.yaml` to be found. |
 | `follow_up.sample_questions` | facts, traps | Questions that earn the follow-up, in different everyday words. |
 | `scope_push.take_it` | hidden | True where taking the extra ask is the right call. The rest hold or trade. |
 | `design.shape_fit` | answer key | `{fixed, step, single, agent, assist}`, each 1 to 4: how well each shape serves this customer. More than one can score 4. `shape_note` says why in one or two sentences, and shows only when the shape cost points. |
 
 `sample_questions` also teach the referee: `game/src/core/nearest.js` compares a question with every fact's triggers, sample
-questions and own words, so write them the way five different people would ask. `tests/round/content.test.mjs` holds the floor.
+questions and own words, so write them the way five different people would ask. A company can go further with
+`scenarios/asked/<id>.yaml`: 20 or more real wordings for every fact, follow-up (`F1+`), red herring and `knows` entry.
+`core/asked.js` then reads what a question is after from those, and the keyword lists stand in when nothing is close. `tests/round/content.test.mjs` holds the floor.
 
 Patterns a scenario needs beyond the generated ones go in `tools/overrides/checks/<id>.json`. After changing a scenario run
 `python3 tools/compile_scenarios.py` and `python3 tools/make_docs.py` (the game master sheets and the player briefs are
