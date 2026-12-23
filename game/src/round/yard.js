@@ -54,7 +54,7 @@ function rankHTML() {
 // Under a result: points gained, and a promotion if there was one.
 function rankResult(o) {
   if (o.promoted) return `<div class="yd-promo">${badge(o.rank.i)}<div><b>Promoted to ${esc(o.promoted)}</b><div class="sm">${esc(o.rank.says)}</div></div></div>`;
-  return `<div class="mute sm yd-gain">${o.gained > 0 ? `+${o.gained} yard point${o.gained === 1 ? '' : 's'}. ` : ''}${esc(o.rank.name)}${o.rank.next ? `, ${o.rank.need} more to ${esc(o.rank.next)}` : ''}.</div>`;
+  return `<div class="mute sm yd-gain">${o.gained > 0 ? `+${o.gained} yard point${o.gained === 1 ? '' : 's'}. ` : ''}${o.rank.next ? `You are a ${esc(o.rank.name)}, ${o.rank.need} more to ${esc(o.rank.next)}` : `You are a ${esc(o.rank.name)}, the top rank`}.</div>`;
 }
 
 function menuHTML() {
@@ -106,7 +106,7 @@ function logsHTML(st) {
       <div class="yd-sum">${starRow(o.stars, o.maxStars)}<span class="sm">${o.stars} of ${o.maxStars} stars${o.best ? ', <b>a new best</b>' : ''}</span>${seal(st.def && defended(st.def.qs, st.def.picks))}</div>
       <div class="mute sm">${o.fast ? 'Quick work, too. ' : ''}${o.cleared ? 'The systems you solved go in your service log.' : `${LOG_CLEAR} of ${LOG_N} clears it.`} Stars: the right line, the right fix, and no hint.</div>${rankResult(o)}</div>
       ${o.res.map(r => `<div class="note2"><div class="q2">${esc(r.name)}: ${r.ok ? 'solved' : r.lineOk ? 'right line, wrong fix' : r.fixOk ? 'right fix, wrong line' : 'missed'} ${starRow(r.stars)}</div><span class="yd-card">${esc(r.card)}</span></div>`).join('')}
-      <div class="row" style="margin-top:10px"><button class="btn" data-again>New logs</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
+      <div class="row yd-foot"><button class="btn" data-again>New logs</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
   }
   // Until you press Check, the line and the fix are both yours to change: tap another line or another fix.
   const i = st.i, it = items[i], a = st.answers[i] || {}, done = !!a.done;
@@ -122,9 +122,10 @@ function logsHTML(st) {
   const hint = done ? '' : a.hint ? '<p class="sm yd-dex"><b>Dex:</b> "I crossed out the lines that are fine. It broke on one of the three still lit."</p>'
     : '<div class="row yd-ask"><button class="btn ghost sm" data-hint>Ask Dex for a hint</button><span class="mute sm">costs one star</span></div>';
   const fixes = a.line != null ? `<p class="sm" style="margin:8px 0 4px"><b>What fixes it?</b>${done ? '' : ` <span class="mute">You picked line ${a.line + 1}. Tap another line to change it.</span>`}</p><div class="opts2 cr-opts">${it.fixes.map((f, k) => {
+    if (j && k !== j.fix && k !== a.fix) return ''; // once it is checked, only yours and the right one
     let cls = a.fix === k ? 'sel' : ''; if (j) cls = k === j.fix ? 'right' : k === a.fix ? 'pick wrong' : '';
     return `<button data-fix="${k}" class="${cls}" aria-pressed="${a.fix === k}"${done ? ' disabled' : ''}><span class="yd-key">${k + 1}</span>${esc(f)}</button>`; }).join('')}</div>`
-    : '<p class="mute sm" style="margin-top:6px">Read from the top and tap the first line where something is already wrong. Later lines only carry the mistake forward.</p>';
+    : '<p class="mute sm" style="margin-top:6px">Read from the top. When you have a line, three ways to fix it appear here.</p>';
   const ready = a.line != null && a.fix != null;
   const reveal = j ? `<div class="reveal cr-rev ${j.ok ? 'ok' : 'no'}"><div class="yd-vd"><b>${logVerdict(j, a)}</b>${starRow(logStars(j, a.hint))}</div>
       <p class="sm"><b>Line ${j.culprit + 1}, where it broke:</b> ${esc(j.why)}</p>
@@ -135,10 +136,10 @@ function logsHTML(st) {
   const said = it.note ? `<p class="yd-said"><b>${esc(it.note.who)}:</b> "${esc(it.note.says)}"</p>` : '';
   return `<div class="cr-prog">${items.map((_, k) => { const b = st.answers[k]; const ok = b && b.done && judgeLog(items[k], b.line, b.fix).ok; return `<i class="${k < i ? (ok ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`; }).join('')}</div>
     <div class="cr-card"><div class="cr-tag">Log ${i + 1} of ${items.length}: ${esc(it.name)} <span class="yd-time" data-t0="${st.t0}"></span></div>
-      <p class="sm" style="margin:4px 0"><b>Job:</b> ${esc(it.job)}${/[.?!]$/.test(it.job) ? '' : '.'}</p>${said}
+      <p class="sm" style="margin:4px 0"><b>Job:</b> ${esc(it.job)}${/[.?!]$/.test(it.job) ? '' : '.'}</p>${done ? '' : '<p class="yd-goal">Tap the first line where something is already wrong, then pick what fixes it. Later lines only carry the mistake forward.</p>'}${said}
       <div class="yd-case"><div><div class="yd-term"><div class="yd-tbar" aria-hidden="true"><i></i><i></i><i></i><span>run.log, ${esc(it.name)}</span></div>
-        <div class="yd-log" role="group" aria-label="Log lines">${lines}</div></div>${hint}</div><div class="yd-fixes">${fixes}</div></div>${reveal}</div>
-    <div class="row" style="margin-top:10px">${foot}<button class="btn ghost sm" data-back>Leave the logs</button></div>`;
+        <div class="yd-log" role="group" aria-label="Log lines">${lines}</div></div>${hint}</div><div class="yd-fixes">${fixes}${reveal}</div></div></div>
+    <div class="row yd-foot">${foot}<button class="btn ghost sm" data-back>Leave the logs</button></div>`;
 }
 function bindLogs(C, pane) {
   const st = C.yard;
@@ -150,7 +151,7 @@ function bindLogs(C, pane) {
   const a = (st.answers[st.i] = st.answers[st.i] || { line: null, fix: null, done: false, hint: false });
   const it = logCase(st.seed, st.lv)[st.i];
   // Every pick redraws the sheet, so put keyboard focus back on what was just picked.
-  const redraw = sel => { openYard(C); refocus(sel); };
+  const redraw = sel => { openYard(C); refocus(sel); if (sel === '#ydNext') { const rv = $('.yd-fixes', pane), q = rv && rv.getBoundingClientRect(), box = pane.getBoundingClientRect(); if (q && q.top > box.top + box.height * 0.4) pane.scrollTop += q.top - box.top - 60; } };
   const pickLine = (k) => { if (a.done || !(k >= 0 && k < it.lines.length) || (a.hint && !it.shortlist.includes(k))) return; if (a.line !== k) { a.line = k; sfx('click'); } redraw(`[data-line="${k}"]`); };
   const pickFix = (k) => { if (a.done || a.line == null || !(k >= 0 && k < it.fixes.length)) return; a.fix = k; sfx('click'); redraw(`[data-fix="${k}"]`); };
   const check = () => {

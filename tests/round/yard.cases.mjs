@@ -2,8 +2,8 @@
 import './ls-mock.mjs';
 import { SYSTEMS, LOG_N, LOG_CLEAR, YARD, loadYard, resetYard, levelOf, serviceLog, metCount,
   roundSystem, finishRound, setDefended, logCase, judgeLog, finishLogs, logStars, RANKS, rankOf, yardPoints, MAX_POINTS } from '../../game/src/core/yard.js';
-import { mapBoard, runMap, rightWires, mapDefence, sameName, TREATS, EXPORTS, LEVELS, applyOne } from '../../game/src/core/yard-map.js';
-import { JOBS, DIALS, jobDials, nightJob, runNight, nightDefence, nightWhy, nightLog, logDefence, LOG_KINDS, RISKS } from '../../game/src/core/yard-night.js';
+import { mapBoard, runMap, rightWires, mapDefence, sameName, TREATS, EXPORTS, LEVELS, applyOne, mapPattern } from '../../game/src/core/yard-map.js';
+import { JOBS, DIALS, jobDials, nightJob, runNight, nightDefence, nightWhy, nightPattern, RISKS_SHORT, nightLog, logDefence, LOG_KINDS, RISKS } from '../../game/src/core/yard-night.js';
 import { defendSet, rng } from '../../game/src/core/side.js';
 import { DRILLS, loadDrills, skillMap, SKILLS, exportText, parseSave } from '../../game/src/core/career.js';
 import { kindOf, DRILL_KINDS } from '../../game/src/core/drills.js';
@@ -79,6 +79,19 @@ export async function run(assert) {
   { const j = jobs[0], r = runNight(j, { ...j.best, bad: j.best.bad === 'blank' ? 'park' : 'blank' }); ok(r.stars < 3 && r.faults.some(f => f.dial === 'bad') && r.feed.length > 2 && r.curve.length > 60, 'a wrong lever costs a star, names itself, and shows on the feed'); }
   const nd = { long: 0, short: 0, n: 0 }; jobs.forEach((j, i) => { for (const q of defendSet(i + 1, nightDefence(j))) { const L = q.options.map(o => o.length); nd.n++; nd.long += L[q.answer] === Math.max(...L); nd.short += L[q.answer] === Math.min(...L); } });
   ok(nd.long / nd.n < 0.5 && nd.short / nd.n < 0.5, `nor here (longest ${(nd.long / nd.n).toFixed(2)}, shortest ${(nd.short / nd.n).toFixed(2)})`);
+
+  // the customers don't say the same three things: every kind of job is described in many ways, and the voice changes, never the meaning
+  { const said = {}; for (const s of SYSTEMS) for (let k = 1; k <= 60; k++) { const j = nightJob(s.id, k * 6151, 2); j.facts.forEach((f, i) => { const key = i === 0 ? `job ${j.shape}` : i === 1 ? `alarm ${j.want.tell}` : i === 2 ? `twice ${j.rewrite ? 'same' : j.keys ? 'keys' : 'none'}` : `late ${j.load}`; (said[key] ||= new Set()).add(f.says.replace(/\d+:\d\d [AP]M/, 'T')); }); }
+    ok(Object.entries(said).every(([k, v]) => v.size >= (/^job|^alarm/.test(k) ? 7 : 3)) && Object.keys(said).length === 11, `many voices for each thing a customer can mean (${Object.entries(said).map(([k, v]) => `${k} ${v.size}`).join(', ')})`);
+    const all = Object.values(said).flatMap(v => [...v]); ok(new Set(all).size === all.length && !all.some(t => BRANDS.test(t) || /[\u2013\u2014]|undefined/.test(t)), 'no line means two things, and none names a real product'); }
+  ok(Object.keys(RISKS).every(k => RISKS_SHORT[k]), 'every risk has a short name for a phone');
+  // what you take away is about this round: the lever or the field that hurt, and what was true here
+  { const nights = new Set(), maps = new Set();
+    for (const j of jobs) { const p = nightPattern(j); nights.add(p.text); assert.ok(jobDials(j).some(d => d.id === p.dial) && p.text.length > 60 && !/undefined/.test(p.text)); const bad = runNight(j, { ...j.best, bad: j.best.bad === 'blank' ? 'park' : 'blank' }).faults, q = nightPattern(j, bad); assert.equal(q.dial, bad[0].dial, 'the lever that hurt first'); }
+    for (const s of SYSTEMS) for (let k = 1; k <= 10; k++) { const B = mapBoard(s.id, k * 7919, 2), w = rightWires(B), f = B.fields[k % B.fields.length], p = mapPattern(B, runMap(B, w).lines), q = mapPattern(B, runMap(B, { ...w, [f.target]: { src: B.columns.find(c => c.name !== f.src).name, treat: f.treat } }).lines); maps.add(p.text); assert.ok(p.text.includes(B.fields.find(x => x.target === p.target).why) && !/undefined|Here: Here/.test(p.text + q.text)); assert.ok(q.target === f.target || runMap(B, w).broken === 0); }
+    ok(nights.size >= 8 && maps.size >= 40, `the thing to remember changes with the round (${nights.size} for nights, ${maps.size} for exports)`); }
+  { let zero = 0, low = 0, dots = 0; for (let k = 1; k <= 120; k++) { const B = mapBoard('chartbridge', k * 101, 4), f = B.fields.find(x => x.target === 'pulse'); if (f) { zero += f.treat === 'zero'; low += B.sample.some(x => x.truth.pulse !== '' && +x.truth.pulse < 40); } const all = runMap(B, Object.fromEntries(B.fields.map(x => [x.target, { src: x.src, treat: x.treats[0] }]))); dots += all.lines.some(l => l.bad.some(b => /\."\./.test(b.text))); }
+    ok(!zero && !low && !dots, 'an empty heart rate never means zero, nobody has a pulse of 3, and no sentence ends twice'); }
 
   // which system comes up: all nine, and never the one you just had
   const came = new Set(); let again = false; for (let sd = 1; sd < 200; sd++) { const a = roundSystem(sd, 'quarry'); came.add(a); if (a === 'quarry') again = true; }

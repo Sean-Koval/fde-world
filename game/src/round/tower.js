@@ -141,6 +141,7 @@ function listHTML() {
 }
 function bindList(C, pane) {
   bindThreshold(pane);
+  const nx = $('.tw-floor.next', pane) || $('.tw-floor', pane); if (nx && pane.scrollTop < 1) pane.scrollTop = Math.max(0, nx.offsetTop - pane.clientHeight * 0.5); // floor 1 is at the foot of a long list
   $$('[data-floor]', pane).forEach(b => b.onclick = () => { const n = +b.dataset.floor; if (!startFloor(n)) return; sfx('door'); openTower(C); });
 }
 

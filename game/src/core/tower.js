@@ -8,7 +8,7 @@ import { makeDrill, gradeAnswer, kindOf } from './drills.js';
 import { recordDrill } from './career.js';
 import { TURN_KINDS, bankQuestions } from './tower-turns.js';
 import { makeCase, marksOf, outcome, after, CARD_IDS, CAUSES } from './tower-cases.js';
-import { cleanDefended, DEFEND_N } from './side.js';
+import { cleanDefended, DEFEND_N, subSeed, newSeed } from './side.js';
 import { rulesOf, wingOf, WINGS, CASE_INTRO, HIGH_FLOORS, HIGH_KINDS, HIGH_MASTERS, HIGH_LIFE, HIGH_PIECES, HIGH_SORTS, highQuestions } from './tower-high.js';
 export { rulesOf, wingOf, WINGS };
 
@@ -234,7 +234,9 @@ export const kindLabel = k => HIGH_KINDS[k] || (kindOf(k) || {}).label || k;
 export const floorLabel = f => f.boss ? 'Live case' : f.mix ? [...new Set(f.kinds)].map(kindLabel).join(' + ') : kindLabel(f.kind);
 
 const MISS_MAX = 60;
-const fresh = () => ({ top: 0, tries: {}, best: {}, found: {}, sorted: {}, miss: {}, dv: {}, run: null });
+const CASE_V = 2; // goes up when the same seed would build a different case
+
+const fresh = () => ({ top: 0, tries: {}, best: {}, found: {}, sorted: {}, miss: {}, dv: {}, who: 0, run: null }); // who: this player's own number, so two players meet different cases
 export const TOWER = fresh();
 const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 export function loadTower() {
@@ -248,6 +250,7 @@ export function loadTower() {
     if (obj(s.found)) for (const k of Object.keys(s.found)) if (floorOf(+k) && Array.isArray(s.found[k])) TOWER.found[k] = s.found[k].filter(x => x === 'a' || x === 'b');
     if (obj(s.miss)) for (const k of Object.keys(s.miss).slice(-MISS_MAX)) if (s.miss[k] === 0 || s.miss[k] === 1) TOWER.miss[k] = s.miss[k];
     TOWER.dv = cleanDefended(s.dv, k => !!(floorOf(+k) || {}).boss);
+    TOWER.who = Number.isInteger(s.who) && s.who > 0 ? s.who >>> 0 : 0;
     TOWER.run = cleanRun(s.run);
   }
   return TOWER;
@@ -256,9 +259,9 @@ function cleanRun(r) {
   const f = r && floorOf(r.n); if (!f || !Number.isFinite(r.seed)) return null;
   const out = { n: r.n, seed: r.seed >>> 0, i: r.i | 0, res: Array.isArray(r.res) ? r.res : [], done: !!r.done };
   if (!f.boss) return { ...out, owed: obj(r.owed) ? r.owed : {} };
-  if (!Array.isArray(r.steps)) return null;   // a landing left half done before landings were cases: start it again
+  if (!Array.isArray(r.steps) || r.v !== CASE_V) return null;   // a landing left half done before its cases changed: start it again
   out.steps = r.steps.map(x => ({ open: Array.isArray(x && x.open) ? x.open.filter(c => CARD_IDS.includes(c)) : [], causes: Array.isArray(x && x.causes) ? x.causes.filter(c => CAUSES[c]) : [], act: x && typeof x.act === 'string' ? x.act : null }));
-  out.tell = Number.isInteger(r.tell) ? r.tell : null;
+  out.tell = Number.isInteger(r.tell) ? r.tell : null; if (r.v) out.v = r.v | 0;
   return out;
 }
 const save = () => store.set('tower', TOWER);
@@ -301,7 +304,8 @@ export function startFloor(n) {
   if (!canClimb(n)) return null;
   const f = floorOf(n), t = (TOWER.tries[n] = (TOWER.tries[n] | 0) + 1), ks = f.kinds || [f.kind];
   TOWER.run = { n, seed: hashSeed(n, t), i: 0, res: [], done: false };
-  if (f.boss) Object.assign(TOWER.run, { steps: [], tell: null });
+  // the first landing you see is not the first one everybody sees
+  if (f.boss) { TOWER.who ||= newSeed(); Object.assign(TOWER.run, { seed: subSeed(TOWER.run.seed ^ TOWER.who, 7), steps: [], tell: null, v: CASE_V }); }
   else TOWER.run.owed = Object.fromEntries(Object.entries(TOWER.miss).filter(([k]) => ks.includes(k.split('-')[0])));
   save();
   return TOWER.run;

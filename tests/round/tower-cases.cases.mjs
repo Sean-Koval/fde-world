@@ -44,7 +44,7 @@ function readCause(c, open, look, type, pairs, r) {
 }
 // 4. The move follows from the cause and from what the customer said about it.
 const SAID = [[/leak/, 'forward'], [/nothing we need/, 'rollback'], [/weekly chart/, 'recal'], [/goes out\. Nobody/, 'ungate'], [/nobody has ever tested/, 'retry'], [/passed our full test/, 'fallback'], [/forty minutes/, 'rebuild'], [/two days/, 'holddocs'],
-  [/same day/, 'askback'], [/permanent/, 'parser'], [/We agreed/, 'report'], [/has to pass/, 'route'], [/without asking/, 'cutoff'], [/only writes a draft/, 'quarantine'], [/A person checks/, 'leave'], [/need to be sure/, 'more']];
+  [/same day/, 'askback'], [/permanent/, 'parser'], [/We agreed/, 'report'], [/has to pass/, 'route'], [/without asking/, 'cutoff'], [/only writes a draft/, 'quarantine'], [/A person checks/, 'leave'], [/need to be sure/, 'more'], [/by hand/, 'stop']];
 function moveFor(c, cause) {
   const says = c.facts.find(f => f.about === cause); if (!says) return c.actOpts[0];
   const up = wallOf(c).rows[0].now > wallOf(c).rows[0].was;
@@ -54,6 +54,7 @@ const careful = (c, cs, r) => { const { look, type } = lookOf(c), open = cardsFo
 const withCards = pair => (c, cs, r) => { const { look, type } = lookOf(c), open = pair.slice(0, cs.looks), causes = readCause(c, open, look, type, cs.pairs, r); return { open, causes, act: moveFor(c, causes[0]) }; };
 const one = (r, a) => a[Math.floor(r() * a.length)];
 const same = (cause, act) => (c, cs, r) => ({ open: careful(c, cs, r).open, causes: [c.causeOpts.includes(cause) ? cause : c.causeOpts[0]], act: act && c.actOpts.includes(act) ? act : moveFor(c, cause) });
+const longest = (a, f) => a.reduce((m, x) => (f(x).length > f(m).length ? x : m));
 const PLAYERS = {
   careful,
   'always "a release", go back': same('prompt', 'rollback'), 'always "the scoring"': same('judge'), 'always "normal", leave it': same('noise', 'leave'),
@@ -61,6 +62,9 @@ const PLAYERS = {
   'same answer as last time': (c, cs, r, k) => { const p = cs.shifts[k - 1]; return p ? { open: careful(c, cs, r).open, causes: p.causes, act: p.act } : careful(c, cs, r); },
   'the customer\'s theory': (c, cs, r) => ({ open: careful(c, cs, r).open, causes: [c.theory], act: moveFor(c, c.theory) }),
   'reads the wall, opens nothing': (c, cs, r) => { const { look, type } = lookOf(c), causes = readCause(c, [], look, type, cs.pairs, r); return { open: [], causes, act: moveFor(c, causes[0]) }; },
+  'the longest answer every time': (c, cs, r) => ({ open: careful(c, cs, r).open, causes: [longest(c.causeOpts, x => CAUSES[x].label)], act: longest(c.actOpts, a => actionLabel(a, c)) }),
+  'the first answer every time': (c, cs, r) => ({ open: CARD_IDS.slice(0, cs.looks), causes: [c.causeOpts[0]], act: c.actOpts[0] }),
+  'switches off when it can be done by hand': (c, cs, r) => { const f = c.facts.find(x => /by hand/.test(x.says)); return { open: careful(c, cs, r).open, causes: [f ? f.about : one(r, c.causeOpts)], act: f ? 'stop' : one(r, c.actOpts) }; },
   random: (c, cs, r) => ({ open: CARD_IDS.slice().sort(() => r() - 0.5).slice(0, cs.looks), causes: [one(r, c.causeOpts)], act: one(r, c.actOpts) }),
 };
 // Share of cases cleared. The words for the sponsor (a fifth mark) are guessed one in four, by everybody.
@@ -79,7 +83,7 @@ export async function run(assert) {
   let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 
   /* the numbers agree with each other, for every landing and many seeds */
-  const seen = {}, acts = {};
+  const seen = {}, acts = {}, off = { right: 0, said: 0, all: 0 };
   for (const fl of LANDINGS) for (let s = 1; s <= 60; s++) {
     const { count } = rulesOf(fl), cs = makeCase(fl, s * 104729, count), at = `floor ${fl} seed ${s}`;
     assert.equal(cs.shifts.length * 2 + (cs.tell ? 1 : 0), count, `${at}: two marks a change, and one for the sponsor when the floor has an odd one`);
@@ -87,6 +91,7 @@ export async function run(assert) {
     for (const c of cs.shifts) {
       c.causes.forEach(x => { seen[x] = (seen[x] | 0) + 1; }); acts[c.act] = (acts[c.act] | 0) + 1;
       assert.ok(c.causes.every(x => c.causeOpts.includes(x)) && BRANCHES[c.branch].every(x => c.causeOpts.includes(x)), `${at}: the cause and its look-alikes are on offer`);
+      off.all++; const hand = c.facts.find(f => /by hand/.test(f.says)); if (c.act === 'stop') { off.right++; assert.ok(hand && hand.about === c.cause && ['inject', 'prompt'].includes(c.cause) && c.dir < 0, `${at}: switching it off is right only where the customer says people can take over, and nothing smaller works`); } if (hand) off.said++;
       assert.ok(c.actOpts.includes(c.act) && new Set(c.actOpts).size === c.actOpts.length && c.actOpts.length === 6, `${at}: six different moves with the right one`);
       assert.ok(new Set(c.actOpts.map(a => actionLabel(a, c))).size === 6);
       assert.ok(c.facts.length === 3 && c.facts.some(f => f.about === c.cause), `${at}: the customer says one thing about each look-alike`);
@@ -108,10 +113,19 @@ export async function run(assert) {
     n++;
   }
   ok(Object.keys(CAUSES).every(c => seen[c] > 60), `every cause turns up: ${JSON.stringify(seen)}`);
-  ok(Object.values(acts).length >= 17 && Object.values(acts).every(v => v > 15), `every move is right somewhere except switching it all off: ${JSON.stringify(acts)}`);
-  ok(!acts.stop, 'switching it all off is never the answer');
+  ok(Object.values(acts).length >= 17 && Object.values(acts).every(v => v > 15), `every move is right somewhere: ${JSON.stringify(acts)}`);
+  ok(off.right / off.all > 0.03 && off.right / off.all < 0.16, `switching it all off is right now and then, never often (${(off.right / off.all * 100).toFixed(1)}% of changes)`);
+  ok(off.said > off.right * 1.6, `and the words that make it right are heard as often where it is wrong (${off.said} times, right ${off.right})`);
   ok(JSON.stringify(makeCase(20, 99, 5)) === JSON.stringify(makeCase(20, 99, 5)), 'the same seed is the same case');
-  ok(SYSTEMS.every(s => s.slices.length === 3 && s.pages.length === 3 && s.fails.length === 4), 'six customers with everything they need');
+  ok(SYSTEMS.length === 10 && new Set(SYSTEMS.map(s => s.company)).size === 10 && SYSTEMS.every(s => s.slices.length === 3 && s.slices.every(x => x.length <= 12) && s.pages.length === 3 && s.fails.length === 4 && s.tools.length === 2 && s.fine.length === 4 && s.plant.length === 4), 'ten customers with everything they need');
+  ok(SYSTEMS.every(s => s.fails.every(f => s.slices.includes(f[0]) && !/follow|obey/.test(f[3])) && s.slices.includes(s.fine[0]) && s.slices.includes(s.plant[0]) && /followed/.test(s.plant[3])), 'every result is of a type the customer has, and only planted text obeys words it read');
+  ok(!/[\u2013\u2014]|microsoft|google|amazon|openai|anthropic|claude|salesforce|slack/i.test(JSON.stringify(SYSTEMS)), 'no dashes and no real company in their words');
+  { const met = new Set(); for (const fl of LANDINGS) for (let s = 1; s <= 40; s++) { const a = makeCase(fl, s * 31337, 4), b = makeCase(fl + 4, s * 7, 4); met.add(a.sys.id); assert.notEqual(a.sys.id, b.sys.id); } ok(met.size === 10, 'all ten turn up, and never the same one on two landings in a row'); }
+  /* two new players don't meet the same first case, and one player's case is there after a reload */
+  { const first = new Set(), who = new Set(); for (let p = 1; p <= 40; p++) { resetTower(); TOWER.top = 3; if (p > 1) TOWER.who = p * 99991; startFloor(4); const cs = currentRun().cs; first.add(`${cs.sys.id}:${cs.shifts.map(c => c.causes).join()}`); who.add(TOWER.who); const seed = TOWER.run.seed, mine = TOWER.who; loadTower(); assert.ok(mine > 0 && TOWER.who === mine && TOWER.run.seed === seed && currentRun().cs.sys.id === cs.sys.id); }
+    ok(first.size > 20, `the first case on the first landing differs from player to player (${first.size} of 40)`);
+    resetTower(); TOWER.top = 3; TOWER.who = 5; startFloor(4); const a = TOWER.run.seed; leaveRun(); startFloor(4); ok(TOWER.run.seed !== a, 'and from try to try');
+    localStorage.setItem('fdeg2.tower', JSON.stringify({ top: 3, tries: { 4: 1 }, run: { n: 4, seed: 77, i: 1, res: [{ ok: true }, { ok: true }], steps: [{ open: ['people'], causes: ['judge'], act: 'recal' }], done: false } })); loadTower(); ok(TOWER.top === 3 && TOWER.run === null && startFloor(4), 'a case left half done before the new customers came starts again, and the floors stay'); resetTower(); }
 
   /* who clears */
   const table = [];

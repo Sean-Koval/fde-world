@@ -9,13 +9,14 @@
 //   harm   started too early, people used something nobody had checked.
 // Redo and harm go by your numbers: a crate waits for what it should come after when you put that first, whoever does it.
 // Put it behind, and the crate goes ahead without it.
-// The sailing day is the best plan anyone could make (searched below) plus a few days, fewer at the harder levels.
+// The sailing day is the best plan anyone could make (searched below). Level 1 has no days to spare, because the
+// chart there shows every wait and the day a plan ends. Where the chart hides the waits there is a day or two of slack.
 import { JOBS } from './docks-jobs.js';
 import { rng, shuffled, pick, subSeed, defendSet } from './side.js';
 
 export const BINS = ['now', 'blocked', 'later'];
 export const RULES = [null,
-  { facts: 2, hidden: 0, asks: 0, crates: 10, slack: 1, change: 0 },
+  { facts: 2, hidden: 0, asks: 0, crates: 10, slack: 0, change: 0 },   // no days to spare: the chart shows the day a plan ends, so a bad order shows before it costs
   { facts: 3, hidden: 0, asks: 0, crates: 11, slack: 1, change: 0.35 },
   { facts: 3, hidden: 1, asks: 2, crates: 12, slack: 2, change: 1 },
   { facts: 4, hidden: 2, asks: 3, crates: 13, slack: 2, change: 1 },

@@ -4,7 +4,7 @@
 import './side.css';
 import { esc } from '../core/text.js';
 import { CARDS, CARD_IDS, CAUSES, wallOf, reading, actionLabel, theoryLine, defendCase, needs } from '../core/tower-cases.js';
-import { openCard, callShift, nextShift, tellSponsor, shiftResult, rulesOf, masterOf, defendLanding, landingDefended } from '../core/tower.js';
+import { currentRun, openCard, callShift, nextShift, tellSponsor, shiftResult, rulesOf, masterOf, defendLanding, landingDefended } from '../core/tower.js';
 import { $, $$, sfx, glyph } from './dom.js';
 import { factsHTML, faceOf, still, defendHTML, bindDefend, refocus } from './side.js';
 import { earning } from './sidekit.js';
@@ -14,8 +14,9 @@ import { dayChart, rowChart, beforeNow, spark, shareBars, agoStrip, bindTips } f
 let draft = null, why = null, flip = null;
 const draftOf = run => { const key = `${run.n}:${run.seed}:${run.i}`; if (!draft || draft.key !== key) draft = { key, causes: [], act: null }; return draft; };
 
-const roomW = () => Math.min(1080, Math.max(300, (window.innerWidth || 1280) - 44));
-const wide = () => (window.innerWidth || 1280) >= 900;
+const SIDE = 350, GAP = 14; // the column with what the customer said, beside the wall on a wide screen
+const wide = () => (window.innerWidth || 1280) >= 1000;
+const roomW = () => { const all = Math.min(1168, Math.max(300, (window.innerWidth || 1280) - 44)); return wide() ? all - SIDE - GAP : all; };
 
 const LAMP = { ok: glyph('check'), no: glyph('close') };
 export function lampsHTML(run, what = 'marks win the landing') {
@@ -42,13 +43,14 @@ const doubtLine = run => { const m = masterOf(run.n), got = run.res.filter(x => 
 /* ---------- the wall ---------- */
 const P = x => `${Math.round(x * 100)}%`;
 function wallHTML(c, after) {
-  const w = wallOf(c), W = roomW(), two = wide(), a = two ? Math.round(W * 0.56) - 34 : W - 26, b = two ? W - Math.round(W * 0.56) - 40 : W - 26;  const s = c.sys, now = w.rows[0], tile = (v, l) => `<div><b>${v}</b><small>${esc(l)}</small></div>`;
+  const w = wallOf(c), W = roomW(), two = wide(), a = two ? Math.round(W * 0.56) - 34 : W - 26, b = two ? W - Math.round(W * 0.56) - 40 : W - 26;
+  const s = c.sys, now = w.rows[0], tile = (v, l) => `<div><b>${v}</b><small>${esc(l)}</small></div>`;
   return `<div class="tc-wall"><header class="tc-head"><div class="tc-id"><b><i aria-hidden="true"></i>${esc(s.company)}</b><small>The system ${esc(s.does)}. An LLM judge scores a sample.</small></div>
       ${tile(s.volume.toLocaleString('en-US'), `${s.items} a day`)}${tile(P(now.now), 'passed now')}${tile(P(now.was), 'passed before')}</header>
-    <section class="tc-panel"><h3>The judge's score, day by day</h3><p class="tc-sub">Share it passed, of ${w.perDay} scored a day. The shaded band is where 19 normal days in 20 fall. Diamonds are outside it.</p>
-      <div class="tc-plot">${dayChart(w, c, { width: a, after })}</div></section>
+    <section class="tc-panel"><h3>The judge's score, day by day</h3><p class="tc-sub">Share it passed, of ${w.perDay} scored a day. 19 normal days in 20 fall in the grey band. Diamonds are outside it.</p>
+      <div class="tc-plot">${dayChart(w, c, { width: a, after, height: two ? 196 : 0 })}</div></section>
     <section class="tc-panel"><h3>The same score, by type of work</h3><p class="tc-sub">The last 4 days against the 10 before. The number is the change in points.</p>
-      <div class="tc-plot">${rowChart(w.rows, { width: b })}</div>${beforeNow}</section>
+      <div class="tc-plot">${rowChart(w.rows, { width: b, rowH: two ? 36 : 44 })}</div>${beforeNow}</section>
     <details class="tc-nums"><summary>See the numbers</summary><div class="tc-tw"><table class="cr-tbl"><thead><tr><th></th><th>Before</th><th>Last 4 days</th></tr></thead><tbody>${w.rows.map(r => `<tr><th>${esc(r.name)}</th><td>${P(r.was)} ± ${Math.round(r.wasM * 100)} (${r.wasN})</td><td>${P(r.now)} ± ${Math.round(r.nowM * 100)} (${r.nowN})</td></tr>`).join('')}</tbody></table>
       <table class="cr-tbl"><thead><tr><th>Day</th><th>Score</th></tr></thead><tbody>${w.score.map((v, i) => `<tr><th>${c.startDay + i + 1}</th><td>${P(v)}</td></tr>`).join('')}</tbody></table></div></details></div>`;
 }
@@ -74,10 +76,10 @@ function cardBody(id, c, W) {
   return `<ol class="tc-traces">${x.rows.map(t => `<li><span class="tc-tag">${esc(t.type)}</span><dl><dt>In</dt><dd>${esc(t.came)}</dd><dt>Out</dt><dd>${esc(t.went)}</dd></dl><p>${esc(t.note)}</p></li>`).join('')}</ol>`;
 }
 function evidenceHTML(run, c, st, locked) {
-  const left = run.cs.looks - st.open.length, W = roomW(), per = wide() ? Math.min(3, Math.max(2, st.open.length)) : 1, cw = Math.floor((W - 20 - (per - 1) * 10) / per) - 28;
+  const left = run.cs.looks - st.open.length, W = roomW(), per = wide() ? 2 : 1, cw = Math.floor((W - 20 - (per - 1) * 10) / per) - 28;
   const open = st.open.map(id => `<article class="tc-card open${flip === id && !still() ? ' flip' : ''}" data-open="${id}" tabindex="-1"><h4>${cardPic(id)}${esc(CARDS[id].label)}</h4>${cardBody(id, c, Math.max(240, Math.min(460, cw)))}</article>`).join('');
   const shut = CARD_IDS.filter(id => !st.open.includes(id)).map(id => `<button class="tc-card shut" data-card="${id}">${cardPic(id)}<span><b>${esc(CARDS[id].label)}</b><small>${esc(CARDS[id].what)}</small></span></button>`).join('');
-  return `<section class="tc-ev"><h3>Evidence <span class="tc-looks">${locked ? `You opened ${st.open.length}` : left > 0 ? `You can open ${left} more` : 'No looks left'}</span></h3>
+  return `<section class="tc-ev" data-at="cards"><h3>Evidence <span class="tc-looks">${locked ? `You opened ${st.open.length}` : left > 0 ? `You may open ${left}${st.open.length ? ' more' : ` of these ${CARD_IDS.length}`}` : 'That was your last one'}</span></h3>
     ${open ? `<div class="tc-open" data-n="${st.open.length}">${open}</div>` : ''}${locked ? '' : left > 0 ? `<div class="tc-shut">${shut}</div>` : `<p class="mute sm">Left closed: ${CARD_IDS.filter(id => !st.open.includes(id)).map(id => esc(CARDS[id].label.toLowerCase())).join(', ')}.</p>`}</section>`;
 }
 
@@ -86,10 +88,14 @@ function callHTML(run, c, st) {
   const d = draftOf(run), two = run.cs.pairs, none = !st.open.length;
   const cause = id => `<button role="${two ? 'checkbox' : 'radio'}" aria-checked="${d.causes.includes(id)}" data-cause="${id}"><i aria-hidden="true"></i><span>${esc(CAUSES[id].label)}</span></button>`;
   const act = id => `<button role="radio" aria-checked="${d.act === id}" data-act="${id}"><i aria-hidden="true"></i><span>${esc(actionLabel(id, c))}</span></button>`;
-  const ready = d.causes.length && d.act;
-  return `<section class="tc-call"><div><h3>What caused it?${two ? ' <small>One, or two at once</small>' : ''}</h3><div class="tc-opts" role="${two ? 'group' : 'radiogroup'}" aria-label="The cause">${c.causeOpts.map(cause).join('')}</div></div>
-    <div><h3>What do you do?</h3><div class="tc-opts" role="radiogroup" aria-label="Your move">${c.actOpts.map(act).join('')}</div></div>
-    <div class="tc-go"><button class="btn" id="tcCall"${ready ? '' : ' disabled'}>Make the call</button><span class="sm mute">${!ready ? 'Pick a cause and a move.' : none ? 'You have opened nothing. A right guess earns no marks.' : 'You can\'t change it after this.'}</span></div></section>`;
+  return `<section class="tc-call"><div data-at="cause"><h3>What caused it?${two ? ' <small>One, or two at once</small>' : ''}</h3><div class="tc-opts" role="${two ? 'group' : 'radiogroup'}" aria-label="The cause">${c.causeOpts.map(cause).join('')}</div></div>
+    <div data-at="move"><h3>What do you do?</h3><div class="tc-opts" role="radiogroup" aria-label="Your move">${c.actOpts.map(act).join('')}</div></div></section>
+    <div class="tc-foot"><ol class="tc-steps" aria-label="What to do on this change">${stepsHTML(run, st, d)}</ol><span class="sm">${d.causes.length && d.act ? (none ? 'You have opened nothing, and a guess earns no marks.' : 'You can\'t change it after this.') : ''}</span><button class="btn" id="tcCall"${d.causes.length && d.act ? '' : ' disabled'}>Make the call</button></div>`;
+}
+// The bar at the bottom: the four things to do, each a way there, with a tick when it is done.
+function stepsHTML(run, st, d) {
+  const step = (at, name, done, note, small) => `<li><button data-jump="${at}" class="${done ? 'done' : ''}">${done ? glyph('check') : ''}<b>${name}</b><b class="few" aria-hidden="true">${small}</b><small>${note}</small></button></li>`;
+  return step('wall', 'Read the wall', false, 'look first', 'Wall') + step('cards', 'Open cards', st.open.length >= run.cs.looks, `${st.open.length} of ${run.cs.looks}`, 'Cards') + step('cause', 'Name the cause', !!d.causes.length, d.causes.length ? 'picked' : 'not yet', 'Cause') + step('move', 'Choose a move', !!d.act, d.act ? 'picked' : 'not yet', 'Move');
 }
 function resultHTML(run, c, st) {
   const o = shiftResult(run.cs, run.i, st), m = o.marks, names = c.causes.map(x => CAUSES[x].label.toLowerCase()).join(', and ');
@@ -117,9 +123,10 @@ export function caseHTML(run, notes = '') {
   const c = cs.shifts[run.i], st = run.steps[run.i] || { open: [], causes: [], act: null }, locked = !!st.act, m = masterOf(run.n), r = locked ? shiftResult(cs, run.i, st) : null;
   const both = r && r.marks.cause && r.marks.act, line = locked ? (both ? m.right : m.wrong)[(run.seed + run.i) % 3] : opener(run, c);
   return `${top}${sayHTML(run, line, locked ? (both ? 'happy' : 'worried') : 'talk')}${lampsHTML(run)}</div>${trackHTML(run)}
-    ${wallHTML(c, r && r.after.score)}${locked ? resultHTML(run, c, st) : factsHTML([...c.facts.map(f => ({ who: f.who, says: f.says })), { who: 'A guess from their team', says: theoryLine(c) }]) + notes}
-    ${evidenceHTML(run, c, st, locked)}${locked ? '' : callHTML(run, c, st)}
-    <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="twLeave">Stop for now</button></div>`;
+    <div class="tc-room${locked ? ' told' : ''}"><div class="tc-w" data-at="wall">${wallHTML(c, r && r.after.score)}</div>
+      <div class="tc-aside">${locked ? resultHTML(run, c, st) : factsHTML([...c.facts.map(f => ({ who: f.who, says: f.says })), { who: 'A guess from their team', says: theoryLine(c) }]) + notes}</div>
+      ${evidenceHTML(run, c, st, locked)}</div>
+    ${locked ? '' : callHTML(run, c, st)}<div class="row tc-leave"><button class="btn ghost sm" id="twLeave">Stop for now</button></div>`;
 }
 
 // redraw() draws the sheet again; done(result) runs when the landing is scored and defended.
@@ -129,12 +136,13 @@ export function bindCase(pane, run, redraw, done, leave) {
   $$('[data-card]', pane).forEach(b => { b.onclick = () => { const id = b.dataset.card; if (!openCard(id)) return; flip = id; sfx('paper'); redraw(); const el = $(`#round [data-open="${id}"]`); if (el) { try { el.focus({ preventScroll: true }); } catch (e) { /* ignore */ } el.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }); } }; });
   $$('[data-cause]', pane).forEach(b => { b.onclick = () => { const id = b.dataset.cause; d.causes = d.causes.includes(id) ? d.causes.filter(x => x !== id) : run.cs.pairs ? [...d.causes, id].slice(-2) : [id]; sfx('blip'); again(`[data-cause="${id}"]`); }; });
   $$('[data-act]', pane).forEach(b => { b.onclick = () => { d.act = b.dataset.act; sfx('blip'); again(`[data-act="${d.act}"]`); }; });
+  $$('[data-jump]', pane).forEach(b => { b.onclick = () => { const el = $(`[data-at="${b.dataset.jump}"]`, pane); if (el) { sfx('click'); el.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' }); } }; });
   const arrows = (sel, e) => { const all = $$(sel, pane), i = all.indexOf(document.activeElement), k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (i < 0 || !k) return false; e.preventDefault(); all[(i + k + all.length) % all.length].focus(); return true; };
   const call = $('#tcCall', pane); if (call) call.onclick = () => { const m = callShift(d.causes, d.act); if (!m) return; sfx(m.cause && m.act ? 'success' : 'fail'); redraw(); pane.scrollTop = 0; refocus('#tcNext'); };
   $$('[data-tell]', pane).forEach(b => { b.onclick = () => { const r = tellSponsor(+b.dataset.tell); if (!r) return; sfx(r.ok ? 'success' : 'fail'); again('#tcNext'); }; });
   const nx = $('#tcNext', pane); if (nx) nx.onclick = () => { const r = nextShift(); if (!r) return; sfx('paper'); if (!r.more) why = { key: run.seed, n: run.n, r, qs: defendCase(run.cs), picks: [], i: 0 }; redraw(); pane.scrollTop = 0; refocus(['[data-why="0"]', '[data-tell="0"]', '[data-card]']); };
   let onWhy = null;
-  if (why) onWhy = bindDefend(pane, why, again, () => { const w = why; why = null; earning(() => defendLanding(w.n, w.picks.filter((p, i) => p === w.qs[i].answer).length)); done(w.r); });
+  if (why) onWhy = bindDefend(pane, why, again, () => { const w = why; why = null; if (w.r.cleared) earning(() => defendLanding(w.n, w.picks.filter((p, i) => p === w.qs[i].answer).length)); done(w.r); });
   pane.onkeydown = e => { if (onWhy && onWhy(e)) return; if (arrows('[data-cause]', e) || arrows('[data-act]', e)) return; if (/^[1-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { const b = $(`[data-tell="${+e.key - 1}"]`, pane); if (b && !b.disabled) { e.preventDefault(); b.click(); } } };
   const lv = $('#twLeave', pane); if (lv) lv.onclick = () => leave();
 }
@@ -147,3 +155,6 @@ export function recapHTML(run) {
     return `<div class="tc-recap ${full ? 'ok' : 'no'}"><b>${full ? glyph('check') : glyph('close')} Days ${c.startDay + 1}–${c.startDay + 14}: ${esc(c.causes.map(x => CAUSES[x].label).join(' · '))}</b><p>${esc(o.truth)}</p><p class="mute sm">${esc(o.key)}</p></div>`; }).join('');
 }
 export const sealFor = n => (landingDefended(n) ? '<span class="sd-seal" title="You cleared this landing and could say what decided it">Defended</span>' : '');
+
+// Test hook: the page tests play the change on the wall well from here (the answers are in the page code anyway).
+if (typeof window !== 'undefined') window.__spire = () => { const run = currentRun(), c = run && run.cs && run.cs.shifts[run.i]; return c ? { needs: needs(c), causes: c.causes, act: c.act, tell: null } : { tell: run && run.cs && run.cs.tell ? run.cs.tell.answer : null, why: why && !why.picks[why.i] ? why.qs[why.i].answer : null }; };
