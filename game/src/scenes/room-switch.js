@@ -13,7 +13,7 @@ import { textWidth } from '../world/pixelfont.js';
 import { SYSTEMS, YARD, loadYard, yardLine, rankOf, metCount, levelOf, ROUND_STARS, LOG_N } from '../core/yard.js';
 import { ROADS, roadY, wagonAt, WAGON_X } from '../world/yardmap.js';
 import { vboards, boards, bricks } from './side-art.js';
-import { shunterTex, parkedTex } from './art-yard.js';
+import { shunterTex, parkedTex, smallTex } from './art-yard.js';
 import { roomOf, paintShell, planks, prism, panelled, grain, sign, papers, wallLamp, piece, cast, castBox, person, lamp, view, shafts, hour, yAt, H, RW, CX } from './room-kit.js';
 
 const NAME = 'Juno Okafor, switch operator';
@@ -60,11 +60,14 @@ function floor(x, y) {
 function channel(a) {                                       // the cable channels: a steel frame, wires under a run of open grating
   const seg = (f) => { for (const R of RUNS) for (let i = 0; i + 1 < R.length; i++) { const [x0, y0] = R[i], [x1, y1] = R[i + 1], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2), h = Math.abs(x1 - x0) > Math.abs(y1 - y0) * 0.2; for (let k = 0; k <= n; k++) f((x0 + (x1 - x0) * k / n) * 2, (y0 + (y1 - y0) * k / n) * 2, h, k, i); } };
   seg((x, y) => a.px('#23252f', x - 8, y - 8, 17, 17)); seg((x, y) => a.px('#8c93a6', x - 7, y - 7, 15, 15)); seg((x, y) => a.px('#5d6375', x - 6, y - 6, 14, 14)); seg((x, y) => a.px('#1b1d28', x - 5, y - 5, 11, 11));
-  WIRES.forEach((c, j) => seg((x, y) => a.px(c, x - 4 + j * 2.6, y - 4 + j * 2.6, 1.5, 1.5))); seg((x, y, h, k) => { if (k % 9 < 2) (h ? a.px('#5d6375', x, y - 5, 1, 11) : a.px('#5d6375', x - 5, y, 11, 1)); });
+  WIRES.forEach((c, j) => seg((x, y) => a.px(shade(c, -0.36), x - 4 + j * 2.6, y - 4 + j * 2.6, 1.5, 1.5))); seg((x, y, h, k) => { if (k % 9 < 2) (h ? a.px('#5d6375', x, y - 5, 1, 11) : a.px('#5d6375', x - 5, y, 11, 1)); });
   for (const R of RUNS) for (const [x, y] of R.slice(1, -1)) { a.px('#23252f', x * 2 - 10, y * 2 - 10, 21, 21).px('#7d8397', x * 2 - 9, y * 2 - 9, 19, 19).px('#a9afbf', x * 2 - 9, y * 2 - 9, 19, 1); for (let k = 0; k < 16; k += 4) for (let q = 0; q < 16; q += 4) a.px('#666c80', x * 2 - 7 + k + (q % 8 ? 2 : 0), y * 2 - 7 + q, 2, 1); for (const s of [-7, 6]) for (const t of [-7, 6]) a.px('#2b2e3a', x * 2 + s, y * 2 + t, 2, 2); }
 }
 function paint(a) {
   paintShell(a, PLAN, { wall, floor, cap: '#51362f', trim: ORANGE, door: '#3c6db0' });
+  // the walked way from the door to the steps, between worn yellow lines; a mat for the stove
+  for (let y = 322; y < 478; y++) for (const [x0, k] of [[384, 1], [452, 2]]) { const x = x0 + Math.round(Math.sin((y - 322) / 156 * Math.PI) * -7); if (H(y >> 2, k) % 7 && !(y > 326 && y < 350)) a.px(H(y >> 1, k + 3) % 5 ? '#c9a03a' : '#a98a48', x, y, 4, 1); }
+  a.rect(26, 352, 112, 62, (x, y) => { const e = Math.min(x - 26, 137 - x, y - 352, 413 - y); return e < 2 ? '#5a221d' : e < 5 ? '#d9b46a' : e < 7 ? '#5a221d' : (Math.abs((x - 82) % 22) + Math.abs((y - 383) % 22)) % 22 < 3 ? '#d9b46a' : (x + y) % 3 ? '#8f3a32' : '#86352e'; }); for (let y = 353; y < 413; y += 4) a.px('#d9b46a', 138, y, 4, 2);
   channel(a);
   for (const [x0, x1] of STEPS) { const X = x0 * 2, w = (x1 - x0) * 2, y = 284; a.px('rgba(16,14,28,0.35)', X + 5, y + 32, w + 2, 8); for (const [dy, h, g] of [[1, 12, 0], [18, 10, 4]]) { a.rect(X - g, y + dy, w + g * 2, h, (x, yy) => shade(deck(x, yy + dy), dy > 5 ? -0.1 : -0.03)); a.px('#fff0b0', X - g, y + dy + h - 3, w + g * 2, 1).px('#e2ac30', X - g, y + dy + h - 2, w + g * 2, 2).px('#5a2f27', X - g, y + dy + h, w + g * 2, 6).px('#241612', X - g, y + dy + h + 5, w + g * 2, 1); } }
   // a rubber mat along the levers, worn by a century of feet
@@ -72,13 +75,13 @@ function paint(a) {
   // the night clock's plate, the panel's plate; a semaphore arm hung up over the panel; lamps
   sign(a, 'NIGHT CLOCK', 73, 180, { bg: '#23314a', pad: 4, trim: '#efe6cc' });
   { const x = 700, y = 73 - 13; a.px('#5a1f1a', x, y - 1, 84, 12).px('#d8493d', x + 1, y, 82, 9).px('#f08a7c', x + 1, y, 82, 1).px('#f6f1e2', x + 12, y, 10, 9).px('#23252f', x + 72, y - 3, 15, 15).px('#c94f45', x + 74, y - 1, 5, 5).px('#6cc48a', x + 80, y + 5, 5, 5); }
-  wallLamp(a, 130, 62); wallLamp(a, 486, 62, '#c9ced8');
+  wallLamp(a, 130, 62);
   // the block shelf under the right-hand windows: three instruments and their bells
   { a.px('#4a2f1c', 486, 144, 140, 9).px('#b98a58', 487, 144, 138, 5).px('#e0b987', 487, 144, 138, 1); for (const x of [500, 600]) a.px('#4a2f1c', x, 153, 6, 10); for (let i = 0; i < 3; i++) { const x = 492 + i * 44; a.px('#3a2217', x, 110, 26, 34).px('#8f5b3c', x + 1, 111, 24, 32).px('#c08a58', x + 1, 111, 24, 1).px('#c08a58', x + 1, 111, 1, 32).oval(x + 13, 124, 9, 9, '#8a5f24').oval(x + 13, 124, 8, 8, '#f6efd8').px('#c94f45', x + 6, 120, 4, 3).px('#4f9a62', x + 17, 120, 4, 3).px('#23252f', x + 8, 137, 10, 4).px(BRASS, x + 9, 138, 8, 2); a.oval(x + 34, 141, 6, 6, '#8a5f24').oval(x + 33, 139, 5, 5, BRASS).px('#f7e2a0', x + 30, 136, 3, 2).px('#4a2f1c', x + 28, 143, 12, 2); } }
 }
 
 /* ------------------------------------------------------------------ the yard outside */
-const VX = 64, VW = 280, VH = 70, GROUND = 66;
+const VX = 64, VW = 280, VH = 70, GROUND = 63;
 function yard(a, when, season) {
   const W = VW * 2, day = when === 'day', night = when === 'night', winter = season === 'winter', N = (d, k, n) => (day ? d : night ? n : k);
   N(['#8cc6e8', '#a6d4ee', '#c2e2f2', '#ddeef2'], ['#74639a', '#b8788e', '#e59c78', '#f6c483'], ['#141b3b', '#1a244a', '#22305c', '#2c3d6c']).forEach((c, i) => a.px(c, 0, 10 + i * 13, W, 15)); a.px(N('#8cc6e8', '#74639a', '#141b3b'), 0, 0, W, 11);
@@ -94,7 +97,7 @@ function yard(a, when, season) {
   { const x = 556; a.px(T('#e9e6dc'), x - 40, 30, 3, 40).px(T('#d8493d'), x - 56, 33, 17, 6).px(N('#6cc48a', '#8cf0a8', '#8cf0a8'), x - 38, 33, 3, 3); }
   // ballast, two roads, a platform edge right under the glass
   const G = N(winter ? ['#d5dbe2', '#b6bcc6', '#eef2f7'] : ['#8a8178', '#6f675f', '#a39a8f'], ['#6d5a68', '#574a5a', '#86707a'], ['#2a3150', '#222843', '#363f62']); a.rect(0, GROUND, W, 90, (x, y) => { const n = H(x >> 1, y); return n % 7 === 0 ? G[2] : n % 4 === 0 ? G[1] : G[0]; });
-  for (const y of [74, 92]) { for (let x = 0; x < W; x += 13) a.px(T('#5f4330'), x, y - 3, 7, 10); a.px('#23252f', 0, y + 1, W, 3).px(N('#dfe3ea', '#e8c0a0', '#7f8fc0'), 0, y, W, 1); } a.px(T('#d9d0ba'), 0, 100, W, 6).px(T('#eab93c'), 0, 101, W, 1).px(T('#a99f8c'), 0, 106, W, 40);
+  for (const [y, g, k] of [[69, 5, 9], [84, 9, 15]]) { for (let x = 0; x < W; x += k) a.px(k > 9 ? T('#5a4334') : G[1], x, y - 2, k * 0.55, g + 7).px(k > 9 ? T('#7a5c48') : G[1], x, y - 2, k * 0.55, 1); for (const q of [0, g]) a.px('#23252f', 0, y + q + 1, W, 1 + (k > 9)).px(N('#dfe3ea', '#e8c0a0', '#7f8fc0'), 0, y + q, W, 1); } a.px(T('#d9d0ba'), 0, 104, W, 6).px(T('#eab93c'), 0, 106, W, 2).px(T('#a99f8c'), 0, 110, W, 40);
   if (night) for (const x of [96, 250, 400]) { a.oval(x, 58, 12, 9, 'rgba(255,196,110,0.18)').oval(x, 58, 6, 5, 'rgba(255,214,140,0.4)').px('#ffe9b0', x - 2, 55, 4, 5); }
 }
 
@@ -116,9 +119,9 @@ const drawDiagram = (a, w, h) => {
   a.px('#23140f', 0, 0, w, h).px('#8a5f3c', 1, 1, w - 2, h - 2).px('#c08f5c', 1, 1, w - 2, 2).px('#5d3d25', 1, h - 3, w - 2, 2).px('#101722', 5, 15, w - 10, h - 20).px('#16212f', 6, 16, w - 12, h - 22); for (let x = 12; x < w - 8; x += 12) a.px('#1b2938', x, 16, 1, h - 22); for (let y = 22; y < h - 6; y += 12) a.px('#1b2938', 6, y, w - 12, 1);
   const t = 'SWITCH HOUSE', tw = textWidth(t, 2); a.text(t, (w - tw) / 2, 3, '#f7ecd0', 2); a.px(ORANGE, 8, 8, (w - tw) / 2 - 14, 2).px(ORANGE, (w + tw) / 2 + 6, 8, (w - tw) / 2 - 14, 2);
   a.oval(MX(8), MY(7), 9, 8, '#c9d2de').oval(MX(8), MY(7), 7, 6, '#16212f').px('#c9d2de', MX(8) - 8, MY(7) - 1, 16, 2); for (let i = 0; i < 5; i++) a.px('#7d8aa0', MX(4.2) + i * 7, MY(3) - 1, 5, 6);
-  for (const [id, x0, x1, c] of [['siding', ROADS.siding[0][0], 38.6, '#7d8aa0'], ['top', 10.4, 39.6, '#f1ece0'], ['loop', 17.4, 38.6, '#7d8aa0'], ['bottom', 13.8, 39.6, '#f1ece0']]) for (let x = MX(x0); x < MX(x1); x++) { const X = 3 + (x - 8) / 4.55; a.px(c, x, MY(roadY(id, X)), 1, 2); }
+  for (const [id, x0, x1, c] of [['siding', ROADS.siding[0][0], 38.6, '#7d8aa0'], ['top', 10.4, 39.6, '#e9d9a0'], ['loop', 17.4, 38.6, '#7d8aa0'], ['bottom', 13.8, 39.6, '#e9d9a0']]) for (let x = MX(x0); x < MX(x1); x++) { const X = 3 + (x - 8) / 4.55; const y = MY(roadY(id, X)), gap = Math.floor(x) % 23 === 0; a.px('#05070c', x, y - 1, 1, 5).px(gap ? '#05070c' : c, x, y, 1, 3); }
   a.px('#f08a4b', MX(20), MY(13), 24, 7).px('#5a2f1c', MX(20) + 1, MY(13) + 1, 22, 5).text('HERE', MX(20) + 5, MY(13) + 1, '#ffe2a0'); a.px('#7d8aa0', MX(35), MY(19), 3, 13).px('#7d8aa0', MX(37.4), MY(19), 3, 13);
-  let i = 0; WAGON_X.forEach((row, r) => row.forEach(c => { const s = SYSTEMS[i++]; if (!s) return; const p = wagonAt(r, c), on = levelOf(s.id) > 0, x = MX(p.x / 16), y = MY(roadY(r ? 'bottom' : 'top', p.x / 16)) - 5; a.px('#05070c', x - 3, y - 2, 7, 5).px(on ? '#ffd76a' : '#33405a', x - 2, y - 1, 5, 3); if (on) a.px('#fff7d6', x - 2, y - 1, 2, 1); }));
+  let i = 0; WAGON_X.forEach((row, r) => row.forEach(c => { const s = SYSTEMS[i++]; if (!s) return; const p = wagonAt(r, c), on = levelOf(s.id) > 0, x = MX(p.x / 16), y = MY(roadY(r ? 'bottom' : 'top', p.x / 16)) - 5; a.px('#05070c', x - 5, y - 5, 11, 8).px(on ? '#e09a2c' : '#4b5b7a', x - 4, y - 4, 9, 6).px(on ? '#ffd76a' : '#263248', x - 3, y - 3, 7, 4); if (on) a.px('#fff7d6', x - 3, y - 3, 3, 2); }));
 };
 const drawClock = (a, w) => {                                // the night clock: noon to noon, the dark hours marked in blue
   const c = w / 2; a.oval(c + 3, c + 4, c - 4, c - 4, 'rgba(16,12,20,0.4)').oval(c, c, c - 2, c - 2, '#1d1f2a').oval(c, c, c - 3, c - 3, '#4a4e5e').oval(c - 1, c - 1, c - 5, c - 5, '#8c93a6').oval(c, c, c - 7, c - 7, '#23252f').oval(c, c, c - 9, c - 9, (x, y) => { const r = Math.hypot(x - c, y - c), an = Math.atan2(y - c, x - c); return r > c - 15 ? (an > -2.7 && an < 0 ? '#2c4d86' : '#dfd6bc') : '#f8f2dc'; });
@@ -135,7 +138,7 @@ const drawConsole = (a, w, h) => {                            // the console: a 
   a.rect(3, 30, w - 6, h - 31, (x, y) => (y < 32 ? '#23252f' : (x - 3) % 36 < 2 ? '#343847' : (x - 3) % 36 === 2 ? '#7d8397' : y > h - 6 ? '#343847' : '#565c70')); for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) a.px('#3a3e4d', 13 + i * 36, 38 + k * 4, 18, 2);
   a.poly([[8, 8], [w - 8, 8], [w - 1, 31], [1, 31]], (x, y) => (y < 10 ? '#c9ced8' : y > 28 ? '#5d6375' : '#8c93a6')); a.px(ORANGE, 1, 31, w - 2, 2);
   a.poly([[40, 2], [77, 2], [79, 24], [38, 24]], '#1d1f2a').poly([[42, 4], [75, 4], [77, 21], [40, 21]], '#123428'); for (let k = 0; k < 4; k++) a.px('#7fe0a8', 45, 7 + k * 4, [20, 13, 24, 9][k], 1); a.px('#c9ffe0', 45 + 11, 19, 3, 2);
-  for (const [x, c] of [[14, '#d8574f'], [21, '#f2c14e'], [28, '#6cc48a'], [84, '#4fb0c6'], [91, '#f2c14e'], [98, '#d8574f']]) a.px('#23252f', x, 13, 5, 5).px(c, x + 1, 13, 3, 3).px('#23252f', x - 1, 22, 6, 5).px('#e9e0c8', x, 22, 4, 3); a.oval(104, 16, 4, 4, '#1d1f2a').oval(104, 16, 3, 3, '#f8f2dc');
+  for (const [x, c] of [[14, '#d8574f'], [21, '#f2c14e'], [28, '#6cc48a'], [84, '#4fb0c6'], [91, '#f2c14e']]) a.px('#23252f', x, 13, 5, 5).px(c, x + 1, 13, 3, 3).px('#23252f', x - 1, 22, 6, 5).px('#e9e0c8', x, 22, 4, 3); a.oval(102, 19, 5, 5, '#1d1f2a').oval(102, 19, 4, 4, '#f8f2dc').px('#d8493d', 102, 16, 1, 4);
 };
 const drawPrinter = (a, w, h) => {                            // the log printer: a teleprinter on its table, paper running over the back and down to the floor
   for (const x of [4, w - 9]) a.px('#3a2217', x, 44, 6, h - 46).px('#8f5b3c', x + 1, 44, 2, h - 46); a.px('#4a2f1c', 6, h - 14, w - 12, 3); a.px('#3a2217', 0, 38, w, 8).px('#a5774b', 1, 38, w - 2, 4).px('#d8b27c', 1, 38, w - 2, 1).px('#5d3d25', 1, 42, w - 2, 3);
@@ -155,7 +158,10 @@ const drawStove = (a, w, h) => {                               // the stove, its
   a.rect(3, 34, w - 8, h - 40, (x, y) => (y < 37 ? '#7d8397' : x < 6 ? '#5d6272' : x > w - 10 ? '#2b2e3a' : '#474b5b')).px('#23252f', 3, 37, w - 8, 2); a.px('#16171f', 11, 44, w - 24, 16).px('#2a1410', 13, 46, w - 28, 12); a.px(BRASS, w - 12, 50, 3, 5); a.oval(w - 16, 30, 8, 6, '#3f8f6a').oval(w - 18, 28, 4, 3, '#8fd0b0').px('#2f6a4e', w - 27, 28, 4, 2).px('#23252f', w - 21, 19, 11, 2).px('#23252f', w - 22, 20, 2, 5).px('#23252f', w - 11, 20, 2, 5); a.meta = {};
 };
 const drawReel = (a, w, h) => { const rim = (x, c) => { a.oval(x, h - 25, 13, 23, shade(c, -0.45)).oval(x - 1, h - 25, 12, 22, (xx, yy) => ((xx + 60) % 7 < 1 ? shade(c, -0.25) : yy < h - 38 ? shade(c, 0.12) : c)); }; rim(w - 16, '#8a5f3c'); a.rect(16, h - 42, w - 34, 34, (x, y) => shade(['#f08a4b', '#d9743a', '#f29c62'][(x >> 1) % 3], y < h - 34 ? 0.15 : y > h - 16 ? -0.3 : 0)); rim(16, '#a5774b'); a.oval(15, h - 25, 5, 8, '#5d3d25').oval(15, h - 25, 3, 5, '#1b1420'); for (const y of [h - 42, h - 9]) a.px('#5d6272', 13, y, 4, 3); a.sag('#f08a4b', 40, h - 12, w - 1, h - 3, 3, 2); };
-const drawLockers = (a, w, h) => { for (let i = 0; i < 3; i++) { const x = 1 + i * 21, c = ['#8a9a7a', '#7d8d6e', '#8a9a7a'][i]; a.rect(x, 8, 20, h - 12, (xx) => (xx < x + 2 ? shade(c, 0.25) : xx > x + 17 ? shade(c, -0.3) : c)); for (let k = 0; k < 4; k++) a.px(shade(c, -0.45), x + 5, 15 + k * 4, 10, 1); a.px('#f6f0de', x + 6, 34, 8, 5).px('#23252f', x + 15, 46, 2, 7); } a.poly([[3, 1], [w - 3, 1], [w - 1, 8], [1, 8]], '#b3c0a0').px('#23252f', 1, h - 4, w - 2, 3); a.px('#f08a4b', 8, -2, 16, 6).px('#e9b93c', 6, 3, 20, 2); };
+const drawBuckets = (a, w, h) => {                             // fire buckets on their stand, red outside, sand in them
+  a.px('#3a2217', 2, h - 10, 5, 9).px('#3a2217', w - 7, h - 10, 5, 9).px('#8f5b3c', 1, h - 15, w - 2, 5).px('#c08f5c', 1, h - 15, w - 2, 1).px('#4a2f1c', 1, h - 10, w - 2, 2);
+  for (let i = 0; i < 3; i++) { const x = 11 + i * 17; a.poly([[x - 7, 8], [x + 7, 8], [x + 5, h - 15], [x - 5, h - 15]], (xx) => (xx < x - 3 ? '#f08a7c' : xx > x + 3 ? '#8f2a24' : '#d8493d')).oval(x, 8, 7, 3, '#8f2a24').oval(x, 8, 6, 2, '#d9bd86').px('#f6f1e2', x - 3, 15, 6, 5).px('#d8493d', x - 2, 16, 4, 1); for (let k = 0; k <= 12; k++) a.px('#8c93a6', x - 6 + k, 7 - Math.sin(k / 12 * Math.PI) * 6, 1, 1); }
+};
 const drawTable = (a, w, h) => { a.px('#3a2217', 6, 26, 5, h - 28).px('#3a2217', w - 11, 26, 5, h - 28).px('#8f5b3c', 6, 26, 2, h - 28).oval(w / 2, 20, w / 2 - 1, 10, '#3a2217').oval(w / 2, 18, w / 2 - 2, 9, (x, y) => (y < 11 ? '#c08f5c' : grain('#a5774b', 7)(x, y))); a.px('#23252f', 12, 9, 8, 9).px('#d8574f', 13, 10, 6, 7).px('#f0988c', 13, 10, 2, 7).px('#23252f', 26, 13, 8, 9).px('#4fb0c6', 27, 14, 6, 7).px('#f6f0de', 36, 12, 11, 7).px('#e2ac60', 38, 9, 7, 4); };
 const drawStool = (a, w, h) => { for (const [x0, x1] of [[9, 6], [w - 10, w - 7], [w / 2, w / 2]]) a.line('#3a2217', x0, 10, x1, h - 4, 3); a.px('#8a5f24', 8, h - 12, w - 16, 2).oval(w / 2, 8, w / 2 - 2, 6, '#5a221d').oval(w / 2, 6, w / 2 - 3, 5, '#a8443a').px('#d8806f', 9, 3, 8, 1); };
 const drawRail = (x0, x1) => (a, w) => {                        // the operating floor's rail: iron posts, two orange bars
@@ -176,17 +182,18 @@ function furnish(z) {
   P.cabinet = piece(z, 'sh_cabinet', 29, 42, drawCabinet, 374, 140, { box: [374, 170, 29, 12] }); castBox(z, [374, 171, 28, 11], 3, 3);
   P.stove = piece(z, 'sh_stove', 28, 38, drawStove, 13, 142, { box: [14, 168, 24, 11] }); castBox(z, [14, 168, 24, 11]);
   P.table = piece(z, 'sh_table', 27, 24, drawTable, 44, 178, { box: [46, 192, 23, 9] }); castBox(z, [47, 193, 21, 8], 5, 3);
-  P.reel = piece(z, 'sh_reel', 32, 26, drawReel, 340, 196, { box: [342, 212, 27, 9] }); castBox(z, [342, 213, 27, 8], 6, 3);
-  P.lockers = piece(z, 'sh_lockers', 33, 40, drawLockers, 312, 74, { box: [312, 102, 32, 12] });
+  P.reel = piece(z, 'sh_reel', 32, 26, drawReel, 352, 188, { box: [354, 204, 27, 9] }); castBox(z, [354, 205, 27, 8], 6, 3);
+  P.buckets = piece(z, 'sh_buckets', 28, 21, drawBuckets, 312, 96, { box: [313, 106, 26, 10] }); castBox(z, [313, 107, 26, 9], 5, 2);
+  for (const [n, x, y, b] of [['trolley', 306, 226, [26, 8]], ['toolbox', 336, 234, [14, 6]]]) { const im = z.add.image(x, y, smallTex(z, n)).setOrigin(0.5, 1).setDepth(y), B = [x - b[0] / 2, y - b[1], b[0], b[1]]; z.solids3d.push({ x: B[0], y: B[1], w: B[2], h: B[3] }); castBox(z, B, 5, 2); z.roomParts.push({ k: n, x: im.x, y, solids: [{ x: B[0], y: B[1], w: B[2], h: B[3] }] }); }
   P.stool = piece(z, 'sh_stool', 15, 17, drawStool, 246, 100, { box: [248, 110, 11, 6] }); castBox(z, [249, 110, 10, 6], 4, 2);
   const cut = [[60, STEPS[0][0]], [STEPS[0][1], CONSOLE.x - 2], [CONSOLE.x + CONSOLE.w + 2, STEPS[1][0]], [STEPS[1][1], 292]];
   cut.forEach(([x0, x1], i) => piece(z, `sh_rail_${i}`, x1 - x0, 80, drawRail(x0, x1), x0, 76, { depth: i === 3 ? 119 : 143 }));
   // the train that goes by, on the near road
-  z.shTrain = [shunterTex(z), parkedTex(z, 'tank'), parkedTex(z, 'box')].map((k, i) => z.add.image(-200, 52 + (i ? 0 : 0), k).setOrigin(0.5, 1).setDepth(-10.3).setVisible(false)); z.shT = { x: 420, wait: 3, on: false };
-  z.shLive = z.add.graphics().setDepth(-8.7); z.shFire = z.add.graphics().setDepth(179.1); z.shOver = z.add.graphics().setDepth(208.1); z.shGlow = z.add.graphics().setDepth(9001).setBlendMode('ADD');
+  z.shTrain = [shunterTex(z), parkedTex(z, 'tank'), parkedTex(z, 'box')].map(k => z.add.image(-200, 49, k).setOrigin(0.5, 1).setDepth(-10.3).setVisible(false)); z.shT = { x: 420, wait: 3, on: false };
+  z.shLive = z.add.graphics().setDepth(-8.7); z.shFire = z.add.graphics().setDepth(180.1); z.shOver = z.add.graphics().setDepth(208.1); z.shGlow = z.add.graphics().setDepth(9001).setBlendMode('ADD');
   shafts(z, [[69, 86, 98, 70], [89, 105, 98, 70], [108, 124, 98, 70], [127, 143, 98, 70], [242, 262, 80, 96], [265, 285, 80, 96], [288, 308, 80, 96]]);
   tint(z);
-  lamp(z, 65, 37, { floor: [70, 108, 1] }); lamp(z, 243, 37, { floor: [246, 108, 1.1] }); lamp(z, 36, 64, { s: 1, col: 0xfff0c8, a: 0.75, floor: [38, 124, 1.2] }); lamp(z, 193, 33, { s: 0.8, col: 0x9fd0ff, a: 0.35 }); lamp(z, 155, 120, { col: 0x8cf0b8, a: 0.5, s: 0.5, floor: [155, 158, 0.9] });
+  lamp(z, 65, 37, { floor: [70, 108, 1] }); lamp(z, 36, 64, { s: 1, col: 0xfff0c8, a: 0.75, floor: [38, 124, 1.2] }); lamp(z, 193, 33, { s: 1, col: 0xbfd8ff, a: 0.4, floor: [193, 110, 1.6] }); lamp(z, 329, 104, { s: 0.01, floor: [300, 112, 1] }); lamp(z, 155, 120, { col: 0x8cf0b8, a: 0.5, s: 0.5, floor: [155, 158, 0.9] });
   lamp(z, 118, 178, { floor: [122, 206, 1.4], s: 0.45, a: 0.6 }); lamp(z, 372, 34, { floor: [372, 118, 1.4], s: 0.7 }); lamp(z, 25, 168, { col: 0xff9a4a, floor: [32, 186, 1.2], s: 0.6 }); lamp(z, 208, 236, { s: 1.3, a: 0.2 });
 }
 function boardsOf(z) { const P = z.room3, old = P.diagram; if (old) { old.img.destroy(); z.roomParts.splice(z.roomParts.indexOf(old), 1); } P.diagram = piece(z, 'sh_diagram', DIAG.w, DIAG.h, drawDiagram, DIAG.x, DIAG.y, { depth: -9, state: SYSTEMS.map(s => (levelOf(s.id) ? 1 : 0)).join('') }); }
@@ -194,7 +201,7 @@ function tint(z) { const h = hour(), c = h === 'day' ? 0xffffff : h === 'dusk' ?
 function move(z, dt) {                                        // the train: in from the east behind the glass, and away west
   const t = z.shT; if (!t.on) { if ((t.wait -= dt) <= 0) { t.on = true; t.x = 420; } } else { t.x -= dt * 34; if (t.x < -120) { t.on = false; t.wait = 16; } }
   if (t.on !== t.was) { t.was = t.on; for (const [a, b] of z.shLevers) { a.setVisible(!t.on); b.setVisible(t.on); } }
-  z.shTrain.forEach((s, i) => s.setVisible(t.on).setPosition(Math.round((t.x + i * 51 + (i ? 4 : 0)) * 2) / 2, 53 + (Math.sin(t.x * 0.9 + i) > 0.6 ? 0.5 : 0)));
+  z.shTrain.forEach((s, i) => s.setVisible(t.on).setPosition(Math.round((t.x + i * 51 + (i ? 4 : 0)) * 2) / 2, 49 + (Math.sin(t.x * 0.9 + i) > 0.6 ? 0.5 : 0)));
 }
 const px = (g, c, a, x, y, w, h) => g.fillStyle(c, a).fillRect(x, y, w, h);
 function hand(g, c, x, y, a, len, w) { g.fillStyle(c, 1); for (let r = -3; r < len; r += 0.5) g.fillRect(Math.round((x + Math.cos(a) * r - w / 2) * 2) / 2, Math.round((y + Math.sin(a) * r - w / 2) * 2) / 2, w, w); }

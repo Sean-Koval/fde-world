@@ -1,17 +1,18 @@
 // Inside the side zones' three businesses: the Harbour Master's office (Decomposition Docks), the Drafting Hall
 // (Blueprint Works) and the Switch House (Integration Yard). Each is a room you walk into from the building's door,
 // served by the same Zone scene as the outside (data { id, room: 'inside' }), the way the Spire's floors are.
-// A room is one baked texture (floor, walls, the front wall with the building's own four windows) plus furniture
+// The office and the Switch House are drawn in room-harbour.js and room-switch.js (what they share: room-kit.js); the
+// Drafting Hall is here. A room is one baked texture (floor, walls, the front wall with its windows) plus furniture
 // drawn as separate images, so you walk behind a desk and not over it. Each room has someone to talk to and
 // stations that open the zone's games:
 //   Harbour Master's office: Captain Ines Vale at her desk, the manifest board (Load the Ship), the chart table
 //     (First Crate) and the harbour log (how many jobs have sailed).
 //   Drafting Hall: Teo Halden at the lead's desk, the big drafting board (Draft and Test), the incident wall
 //     (Find the Break) and the plan chest (stars per level).
-//   Switch House: Juno Okafor by the track diagram, the switch console (the Yard and your rank), the patch panel
+//   Switch House: Juno Okafor by the levers, the switch console (the Yard and your rank), the patch panel
 //     (Map the Fields), the night clock (Night Run), the log printer (Log Detective) and the service log cabinet.
 // The walls, floor and colours follow each building's outside: cream boards and teal trim, brick under a saw-tooth
-// skylight, red brick and a signal board. Walk out through the door gap at the bottom to go back outside.
+// skylight, red brick and cream boards. Walk out through the door gap at the bottom to go back outside.
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, ensurePerson } from '../world/assets.js';
@@ -19,9 +20,9 @@ import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { makeCanvas, hash2, shade } from '../world/util.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
-import { PUZZLES, DOCKS, DRILL_N, loadDocks, docksLine, totalStars as docksStars, maxStars as docksMax, clearedCount } from '../core/docks.js';
 import { LEVELS as WORK_LEVELS, BRIEFS, loadWorks, worksLine, levelOpen as worksOpen, starsOf, WORKS, BREAK_N } from '../core/works.js';
-import { SYSTEMS, YARD, loadYard, yardLine, rankOf, metCount, ROUND_STARS, LOG_N } from '../core/yard.js';
+import { HARBOUR_ROOM } from './room-harbour.js';
+import { SWITCH_ROOM } from './room-switch.js';
 
 const T = 16;
 export const BIZ_ROOM = { w: 26, h: 16 };            // tiles: 416 x 256 px, about a desktop screen at the city zoom
@@ -36,21 +37,6 @@ const rectOn = (ctx) => (col, x, y, w, h) => { ctx.fillStyle = col; ctx.fillRect
 
 /* ------------------------------------------------------------------ shared drawing */
 
-function floorPlanks(ctx, a, b) {
-  const rect = rectOn(ctx);
-  for (let y = WALL, row = 0; y < FRONT; y += 8, row++) {
-    let x = SIDE - ((row * 13) % 40);
-    while (x < RW - SIDE) {
-      const len = 32 + (hash2(x + 3, row) % 3) * 8;
-      const base = (hash2(x, row) % 2) ? a : b;
-      rect(shade(base, ((hash2(row, x) % 5) - 2) * 0.03), x, y, len, 8);
-      rect(shade(base, 0.12), x, y, len, 1);
-      rect(shade(base, -0.35), x + len - 1, y, 1, 8);
-      x += len;
-    }
-    rect(shade(b, -0.4), SIDE, y + 7, RW - SIDE * 2, 1);
-  }
-}
 function floorTiles(ctx, a, b, size = 16) {
   const rect = rectOn(ctx);
   for (let y = WALL; y < FRONT; y += size) for (let x = SIDE; x < RW - SIDE; x += size) {
@@ -164,117 +150,6 @@ function roomTexture(z, def) {
   z.textures.addCanvas(key, c);
   return key;
 }
-
-/* ------------------------------------------------------------------ the Harbour Master's office */
-
-const HM_NAME = 'Captain Ines Vale, harbour master';
-const HM = {
-  board: { x: 34, y: 14, w: 84, h: 48 },
-  desk: { x: CX - 44, y: 112, w: 88, h: 26 },
-  vale: { x: CX, y: 118 },
-  chart: { x: 292, y: 150, w: 72, h: 34 },
-  log: { x: 56, y: 152, w: 26, h: 32 },
-};
-function harbourLines() {
-  const n = clearedCount(), sailed = n ? `${n} of ${PUZZLES.length} jobs have sailed with two stars or more. ` : '';
-  return [
-    'Welcome aboard. Every ship out of this harbour carries the first slice of somebody\'s job, and nothing more.',
-    'The manifest board has every job waiting. Load the crates that belong in the first sailing and leave the rest on the dock.',
-    'Three piles: sails now, waits for somebody\'s yes, or not this time. Then the order. A crate loaded before the one it needs just sits there.',
-    'Don\'t sail on what worked last time. The customer\'s news is different every voyage, and it moves crates.',
-    'The ship leaves on a fixed day. Look for the longest chain of waits: that is your voyage, and everything else fits around it.',
-    `${sailed}The chart table runs First Crate: two crates from one job, which goes first. Quick practice between sailings.`,
-  ];
-}
-const HARBOUR = {
-  id: 'docks',
-  outside: 'the quay',
-  theme: { side: '#b9ae94', front: '#c9bea2', trim: '#3f7a7f', door: '#2f5d62', floorMat: '#7a5c3e', windows: [0.15, 0.31, 0.69, 0.85] },
-  setup: () => loadDocks(),
-  floor: ctx => floorPlanks(ctx, '#8a6a48', '#7a5c3e'),
-  backWall(ctx) {
-    const rect = rectOn(ctx);
-    rect('#0b0c14', 0, 0, RW, WALL);
-    rect('#d9cfb4', SIDE, 2, RW - SIDE * 2, WALL - 4);                          // painted boards, as outside
-    for (let y = 6; y < WALL - 2; y += 4) rect('rgba(11,12,20,0.09)', SIDE, y, RW - SIDE * 2, 1);
-    rect('#2f5d62', SIDE, WALL - 20, RW - SIDE * 2, 18); rect('#3f7a7f', SIDE, WALL - 20, RW - SIDE * 2, 2);  // teal wainscot
-    for (let x = SIDE + 6; x < RW - SIDE; x += 12) rect('rgba(11,12,20,0.18)', x, WALL - 18, 1, 16);
-    // two windows onto the harbour, a ship on the horizon
-    for (const wx of [140, 236]) {
-      rect('#0b0c14', wx - 2, 8, 44, 36); rect('#8fc7e0', wx, 10, 40, 18); rect('#bfe3f2', wx, 10, 40, 4);
-      rect('#2f6f94', wx, 28, 40, 14); for (let k = 0; k < 6; k++) rect('#5aa0c4', wx + 3 + k * 6, 31 + (k % 3) * 3, 4, 1);
-      rect('#0b0c14', wx + 19, 10, 2, 32); rect('#0b0c14', wx, 26, 40, 2);
-      rect('#e9e0c8', wx - 2, 44, 44, 3);
-    }
-    rect('#3a3f5e', 248, 22, 14, 4); rect('#e06e5a', 252, 18, 2, 4); rect('#f4f1e8', 250, 26, 10, 2);           // the ship
-    rect('#3a3f5e', 156, 20, 2, 8); rect('#3a3f5e', 152, 20, 10, 1);                                              // a crane
-    plaque(ctx, 'HARBOUR MASTER', CX, 14, '#23243a', '#4fb0c6');
-    // the ship's wheel and the bell on the right
-    rect('#0b0c14', 316, 14, 26, 26); rect('#8a5a36', 318, 16, 22, 22); rect('#d9cfb4', 324, 22, 10, 10); rect('#8a5a36', 327, 25, 4, 4);
-    for (const [dx, dy] of [[-3, 0], [23, 0], [10, -13], [10, 13]]) rect('#6e4a30', 327 + dx - 8 + 8, 25 + dy, 4, 4);
-    rect('#0b0c14', 364, 16, 18, 22); rect('#f2c14e', 366, 20, 14, 14); rect('#fff1b8', 368, 21, 4, 8); rect('#5a3a26', 371, 14, 4, 6); rect('#0b0c14', 372, 34, 2, 3);
-    sconce(ctx, 124, 20); sconce(ctx, 292, 20);
-  },
-  lights: [{ x: 124, y: 22 }, { x: 292, y: 22 }],
-  furnish(z) {
-    const b = HM.board;
-    z.bizBoard = piece(z, 'biz_hm_board', b.w, b.h, (ctx, rect, w, h) => {  // the manifest board: pinned jobs
-      rect('#0b0c14', 0, 0, w, h); rect('#6e4a30', 1, 1, w - 2, h - 2); rect('#c99a62', 3, 3, w - 6, h - 6);
-      for (let i = 0; i < 6; i++) { const px = 6 + (i % 3) * 25, py = 6 + Math.floor(i / 3) * 20; rect('#f4f1e8', px, py, 20, 16); rect('#b9ae94', px + 2, py + 4, 14, 1); rect('#b9ae94', px + 2, py + 7, 12, 1); rect('#b9ae94', px + 2, py + 10, 15, 1); rect(['#e06e5a', '#4fb0c6', '#f2c14e'][i % 3], px + 9, py - 1, 2, 2); }
-      drawText(ctx, 'JOBS', w - 22, h - 9, '#2b1e14');
-    }, b.x, b.y, 0);
-    const d = HM.desk;
-    z.bizDesk = piece(z, 'biz_hm_desk', d.w, d.h, (ctx, rect, w, h) => {
-      rect('#0b0c14', 0, 0, w, h); rect('#8a5a36', 1, 1, w - 2, 8); rect('#a06a40', 1, 1, w - 2, 2);
-      rect('#6e4a30', 1, 9, w - 2, h - 10); for (let x = 8; x < w - 4; x += 24) rect('#5a3a26', x, 12, 16, h - 16);
-      rect('#f4f1e8', 10, 2, 18, 6); rect('#e8e0c8', 30, 3, 14, 5); rect('#2b1e14', 12, 4, 12, 1);             // ledger and papers
-      rect('#0b0c14', w - 20, -0, 8, 8); rect('#4fb0c6', w - 19, 1, 6, 4);                                       // a lamp
-    }, d.x, d.y, 12);
-    const ch = HM.chart;
-    z.bizChart = piece(z, 'biz_hm_chart', ch.w, ch.h, (ctx, rect, w, h) => {  // the chart table: a sea chart and dividers
-      rect('#0b0c14', 0, 0, w, h); rect('#6e4a30', 1, 1, w - 2, h - 2); rect('#8fc7e0', 4, 3, w - 8, 18);
-      rect('#e9e0c8', 10, 6, 18, 10); rect('#e9e0c8', 40, 10, 22, 8); rect('#2f6f94', 4, 3, w - 8, 1);
-      for (let k = 0; k < 5; k++) rect('#e06e5a', 26 + k * 3, 12 - (k % 2), 2, 1);
-      rect('#0b0c14', 54, 4, 1, 10); rect('#0b0c14', 58, 4, 1, 10); rect('#5a3a26', 4, 24, 6, h - 26); rect('#5a3a26', w - 10, 24, 6, h - 26);
-    }, ch.x, ch.y, 12);
-    const lg = HM.log;
-    z.bizLog = piece(z, 'biz_hm_log', lg.w, lg.h, (ctx, rect, w, h) => {      // the harbour log on its stand
-      rect('#0b0c14', 0, 0, w, 12); rect('#2f5d62', 1, 1, w - 2, 10); rect('#f4f1e8', 3, 2, 9, 8); rect('#f4f1e8', 14, 2, 9, 8); rect('#0b0c14', 12, 1, 2, 10);
-      rect('#0b0c14', 10, 12, 6, h - 14); rect('#5a3a26', 11, 12, 4, h - 14); rect('#0b0c14', 4, h - 3, 18, 3);
-    }, lg.x, lg.y, 8);
-    // stacked crates and barrels by the walls, a coil of rope
-    piece(z, 'biz_hm_crates', 34, 30, (ctx, rect, w, h) => {
-      for (const [x, y] of [[0, 12], [16, 12], [8, 0]]) { rect('#0b0c14', x, y, 18, 18); rect('#b07a44', x + 1, y + 1, 16, 16); rect('#8a5a36', x + 1, y + 8, 16, 2); rect('#8a5a36', x + 8, y + 1, 2, 16); }
-    }, 360, 196, 12);
-    piece(z, 'biz_hm_barrel', 14, 18, (ctx, rect, w, h) => { rect('#0b0c14', 0, 0, w, h); rect('#8a5a36', 1, 1, w - 2, h - 2); rect('#3b3d4c', 1, 4, w - 2, 2); rect('#3b3d4c', 1, 12, w - 2, 2); rect('#a06a40', 3, 1, 3, h - 2); }, 22, 204, 8);
-    piece(z, 'biz_hm_rope', 16, 8, (ctx, rect) => { rect('#0b0c14', 0, 0, 16, 8); rect('#d9b98a', 1, 1, 14, 6); rect('#b0905e', 4, 3, 8, 2); }, 250, 196, 0);
-  },
-  people(z) {
-    z.bizHost = person(z, 'docks-master', 'Harbour master', 61, HM.vale.x, HM.vale.y, 'down');
-  },
-  hint: touch => `The Harbour Master's office. ${touch ? 'Tap' : 'Walk up to'} the manifest board for Load the Ship, or the chart table for First Crate. ${touch ? 'Walk out the door' : 'Walk out the door at the bottom'} to go back.`,
-  spots: z => [
-    { kind: 'harbourmaster', door: z.bizDesk.door, top: HM.vale.y - 34 },
-    { kind: 'board', door: { x: HM.board.x + HM.board.w / 2, y: WALL + 2 }, top: HM.board.y },
-    { kind: 'chart', door: z.bizChart.door, top: z.bizChart.top },
-    { kind: 'log', door: z.bizLog.door, top: z.bizLog.top },
-  ],
-  info(z, spot) {
-    const tap = world.touch;
-    if (spot.kind === 'harbourmaster') return { title: HM_NAME, status: 'Runs the harbour and every sailing.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
-    if (spot.kind === 'board') return { title: 'Manifest board', status: `Load the Ship · ${docksStars()} of ${docksMax()} stars`, cls: 'ok', key: tap ? 'TAP TO PICK A JOB' : 'E TO PICK A JOB' };
-    if (spot.kind === 'chart') { const d = DOCKS.drill; return { title: 'Chart table', status: d.tries ? `First Crate · best ${d.best} of ${DRILL_N}` : 'First Crate: which crate loads first?', cls: 'ok', key: tap ? 'TAP TO PLAY' : 'E TO PLAY' }; }
-    return { title: 'Harbour log', status: docksLine(), cls: 'done', key: tap ? 'TAP TO READ' : 'E TO READ' };
-  },
-  interact(z, spot) {
-    if (spot.kind === 'harbourmaster') { z.talk(z.bizHost, harbourLines(), 'docks-master', HM_NAME); return; }
-    if (spot.kind === 'board') { sfx('paper'); stop(z); bus.emit('hud:docks', { view: 'jobs' }); return; }
-    if (spot.kind === 'chart') { sfx('paper'); stop(z); bus.emit('hud:docks', { view: 'drill' }); return; }
-    sfx('paper');
-    const n = clearedCount();
-    world.hud?.say(z, z.bizLog.img, { key: 'biz-note', name: 'Harbour log', text: n ? `${n} of ${PUZZLES.length} jobs sailed with two stars or more, ${docksStars()} of ${docksMax()} stars in all. ${DOCKS.drill.tries ? `Best First Crate run: ${DOCKS.drill.best} of ${DRILL_N}.` : 'No First Crate runs logged yet.'}` : 'No sailings logged yet. The first job on the manifest board is a gentle one.' });
-  },
-};
 
 /* ------------------------------------------------------------------ the Drafting Hall */
 
@@ -398,132 +273,6 @@ const WORKS_ROOM = {
   },
 };
 
-/* ------------------------------------------------------------------ the Switch House */
-
-const SH_NAME = 'Juno Okafor, switch operator';
-const SH = {
-  board: { x: 120, y: 10, w: 176, h: 52 },
-  console: { x: CX - 46, y: 90, w: 92, h: 28 },
-  juno: { x: 66, y: 112 },
-  patch: { x: 312, y: 14, w: 78, h: 48 },
-  printer: { x: 314, y: 148, w: 40, h: 32 },
-  cabinet: { x: 40, y: 158, w: 38, h: 36 },
-};
-function switchLines() {
-  const r = rankOf();
-  return [
-    'Switch House. Every system in the Yard is wired through this room, and every one of them has a quirk.',
-    'The patch panel is Map the Fields: two systems that both hold the same records, and names that lie. Look at the values before you join anything.',
-    'The night clock is Night Run. Set how a job behaves when things go wrong, then go home. You find out in the morning.',
-    'The printer is Log Detective. Find the line where the job first broke, not the loudest error after it.',
-    'Rate limits, pagination, time zones, webhooks that arrive twice. Ask before you wire anything the obvious way.',
-    'The cabinet keeps your service log: every system you have met, and how well you know it.',
-    r.next ? `You're ${r.name} right now. ${r.need} more point${r.need === 1 ? '' : 's'} to ${r.next}.` : `You're ${r.name}. Nobody in the Yard knows these systems better.`,
-  ];
-}
-const SWITCH = {
-  id: 'yard',
-  outside: 'the yard',
-  theme: { side: '#6e392c', front: '#7a4234', trim: '#f08a4b', door: '#3c6db0', floorMat: '#3b3d4c', windows: [0.165, 0.34, 0.66, 0.84] },
-  setup: () => loadYard(),
-  floor: ctx => floorTiles(ctx, '#4b4f63', '#42465a'),
-  backWall(ctx) {
-    const rect = rectOn(ctx);
-    rect('#0b0c14', 0, 0, RW, WALL);
-    brick(ctx, SIDE, 2, RW - SIDE * 2, WALL - 4, '#8a4a3a');
-    // the track diagram on the left: lines, points and a train
-    rect('#0b0c14', 22, 12, 88, 46); rect('#23243a', 23, 13, 86, 44);
-    rect('#6a6f86', 28, 24, 76, 2); rect('#6a6f86', 28, 42, 76, 2);
-    for (let k = 0; k < 10; k++) rect('#6a6f86', 48 + k * 2, 26 + k * 1.6, 2, 2);
-    rect('#6cc48a', 34, 22, 4, 6); rect('#e06e5a', 80, 40, 4, 6); rect('#f2c14e', 62, 22, 10, 6);
-    drawText(ctx, 'TRACKS', 30, 48, '#a0a4b8');
-    sconce(ctx, 116, 66, '#f08a4b'); sconce(ctx, 302, 66, '#f08a4b');
-  },
-  lights: [{ x: 116, y: 68 }, { x: 302, y: 68 }],
-  furnish(z) {
-    const b = SH.board;
-    z.bizSwitch = piece(z, 'biz_sh_board', b.w, b.h, (ctx, rect, w, h) => { // the signal board: a lamp for every circuit
-      rect('#0b0c14', 0, 0, w, h); rect('#3b3d4c', 1, 1, w - 2, h - 2); rect('#23243a', 4, 12, w - 8, h - 16);
-      const label = 'SWITCH HOUSE', tw = textWidth(label); rect('#f08a4b', 4, 3, w - 8, 2); drawText(ctx, label, Math.round(w / 2 - tw / 2), 4, '#f4f1e8');
-      for (let r = 0; r < 4; r++) for (let c = 0; c < 14; c++) { rect('#0b0c14', 10 + c * 11, 16 + r * 8, 6, 5); rect('#3a3f5e', 11 + c * 11, 17 + r * 8, 4, 3); }
-    }, b.x, b.y, 0);
-    z.bizLamps = z.add.graphics().setDepth(b.y + b.h + 1);
-    const co = SH.console;
-    z.bizConsole = piece(z, 'biz_sh_console', co.w, co.h, (ctx, rect, w, h) => { // the operator's console: levers and a screen
-      rect('#0b0c14', 0, 0, w, h); rect('#4b4f63', 1, 1, w - 2, 10); rect('#6a6f86', 1, 1, w - 2, 2); rect('#3b3d4c', 1, 11, w - 2, h - 12);
-      rect('#0b0c14', w / 2 - 14, 2, 28, 8); rect('#2b4a3c', w / 2 - 13, 3, 26, 6); rect('#6cc48a', w / 2 - 11, 5, 10, 1); rect('#6cc48a', w / 2 - 11, 7, 16, 1);
-      for (let k = 0; k < 4; k++) { rect('#0b0c14', 8 + k * 6, 2, 2, 8); rect(k % 2 ? '#e06e5a' : '#f2c14e', 7 + k * 6, 2, 4, 2); }
-      for (let k = 0; k < 4; k++) { rect('#0b0c14', w - 30 + k * 6, 2, 2, 8); rect(k % 2 ? '#6cc48a' : '#4fb0c6', w - 31 + k * 6, 2, 4, 2); }
-      for (let x = 8; x < w - 4; x += 20) rect('#2a2c3a', x, 14, 14, h - 18);
-    }, co.x, co.y, 12);
-    const p = SH.patch;
-    z.bizPatch = piece(z, 'biz_sh_patch', p.w, p.h, (ctx, rect, w, h) => { // the patch panel: jacks and cables
-      rect('#0b0c14', 0, 0, w, h); rect('#3b3d4c', 1, 1, w - 2, h - 2);
-      for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) { rect('#0b0c14', 6 + c * 9, 6 + r * 10, 4, 4); rect('#a0a4b8', 7 + c * 9, 7 + r * 10, 2, 2); }
-      const cables = [['#e06e5a', 8, 6, 44, 26], ['#4fb0c6', 26, 16, 62, 36], ['#f2c14e', 44, 6, 17, 36], ['#6cc48a', 62, 26, 35, 16]];
-      for (const [col, x0, y0, x1, y1] of cables) for (let k = 0; k <= 20; k++) { const t = k / 20; rect(col, Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * 6), 2, 2); }
-      drawText(ctx, 'PATCH', 4, h - 8, '#a0a4b8');
-    }, p.x, p.y, 0);
-    const pr = SH.printer;
-    z.bizPrinter = piece(z, 'biz_sh_printer', pr.w, pr.h, (ctx, rect, w, h) => { // the log printer: a teleprinter and its paper
-      rect('#0b0c14', 0, 8, w, h - 8); rect('#6a6f86', 1, 9, w - 2, 10); rect('#4b4f63', 1, 19, w - 2, h - 20);
-      rect('#0b0c14', 8, 0, 22, 10); rect('#f4f1e8', 9, 0, 20, 10); for (let y = 2; y < 9; y += 2) rect('#6a6f86', 11, y, 6 + (y % 3) * 4, 1); rect('#e06e5a', 11, 6, 10, 1);
-      for (let k = 0; k < 5; k++) rect('#23243a', 5 + k * 6, 12, 4, 3);
-      rect('#f4f1e8', 26, 19, 6, h - 20);
-    }, pr.x, pr.y, 10);
-    const cb = SH.cabinet;
-    z.bizCabinet = piece(z, 'biz_sh_cabinet', cb.w, cb.h, (ctx, rect, w, h) => { // the service log cabinet: one drawer per kind of system
-      rect('#0b0c14', 0, 0, w, h); rect('#5a8ad0', 1, 1, w - 2, 2); rect('#3c6db0', 1, 3, w - 2, h - 4);
-      for (let y = 5; y < h - 4; y += 10) { rect('#0b0c14', 3, y + 8, w - 6, 1); rect('#f4f1e8', w / 2 - 5, y + 2, 10, 4); rect('#f2c14e', w / 2 - 2, y + 6, 4, 1); }
-    }, cb.x, cb.y, 12);
-    piece(z, 'biz_sh_cables', 26, 16, (ctx, rect, w, h) => {              // a crate of spare cable
-      rect('#0b0c14', 0, 4, w, 12); rect('#b07a44', 1, 5, w - 2, 10); rect('#8a5a36', 1, 9, w - 2, 2);
-      for (const [x, col] of [[3, '#e06e5a'], [9, '#4fb0c6'], [15, '#f2c14e']]) { rect(col, x, 0, 6, 6); rect('#0b0c14', x + 2, 2, 2, 2); }
-    }, 366, 204, 10);
-    piece(z, 'biz_sh_lockers', 30, 42, (ctx, rect, w, h) => {
-      rect('#0b0c14', 0, 0, w, h); for (let k = 0; k < 2; k++) { rect('#6a6f86', 1 + k * 14, 1, 13, h - 2); for (let y = 4; y < 14; y += 3) rect('#3b3d4c', 4 + k * 14, y, 7, 1); rect('#f2c14e', 11 + k * 14, 22, 1, 3); }
-    }, 18, 76, 10);
-  },
-  people(z) { z.bizHost = person(z, 'yard-operator', 'Switch operator', 83, SH.juno.x, SH.juno.y, 'down'); },
-  update(z, dt) { // the signal board blinks
-    if (!z.bizLamps) return;
-    z.bizLampT = (z.bizLampT || 0) - dt;
-    if (z.bizLampT > 0) return;
-    z.bizLampT = world.reducedMotion ? 99 : 0.4;
-    z.bizLampN = (z.bizLampN || 0) + 1;
-    const g = z.bizLamps, b = SH.board, cols = [0x6cc48a, 0xf2c14e, 0xe06e5a, 0x4fb0c6];
-    g.clear();
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 14; c++) {
-      const h = hash2(c * 7 + z.bizLampN, r * 13);
-      if (h % 3) continue;
-      g.fillStyle(cols[(h >> 3) % cols.length], 1).fillRect(b.x + 11 + c * 11, b.y + 17 + r * 8, 4, 3);
-    }
-  },
-  hint: touch => `The Switch House. ${touch ? 'Tap' : 'Walk up to'} the patch panel for Map the Fields, the clock for Night Run, the printer for Log Detective, or the console for your rank. Walk out the door at the bottom to go back.`,
-  spots: z => [
-    { kind: 'operator', door: { x: SH.juno.x, y: SH.juno.y + 4 }, top: SH.juno.y - 34 },   // talk from in front of her, not on top of her
-    { kind: 'console', door: z.bizConsole.door, top: z.bizConsole.top },
-    { kind: 'patch', door: { x: SH.patch.x + SH.patch.w / 2, y: WALL + 2 }, top: SH.patch.y },
-    { kind: 'printer', door: z.bizPrinter.door, top: z.bizPrinter.top },
-    { kind: 'cabinet', door: z.bizCabinet.door, top: z.bizCabinet.top },
-  ],
-  info(z, spot) {
-    const tap = world.touch;
-    if (spot.kind === 'operator') return { title: SH_NAME, status: 'Keeps every circuit in the Yard switched right.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
-    if (spot.kind === 'console') { const r = rankOf(); return { title: 'Switch console', status: `Yard rank: ${r.name}. ${yardLine()}`, cls: 'ok', key: tap ? 'TAP TO OPEN' : 'E TO OPEN' }; }
-    if (spot.kind === 'patch') { const w = YARD.maps; return { title: 'Patch panel', status: w.tries ? `Map the Fields, best ${w.stars} of ${ROUND_STARS} stars` : 'Map the Fields: join two systems that disagree.', cls: 'ok', key: tap ? 'TAP TO WIRE' : 'E TO WIRE' }; }
-    if (spot.kind === 'printer') { const l = YARD.logs; return { title: 'Log printer', status: l.tries ? `Log Detective, best ${l.best} of ${LOG_N}` : 'Log Detective: where did the job first break?', cls: 'ok', key: tap ? 'TAP TO READ' : 'E TO READ' }; }
-    return { title: 'Service log', status: `${metCount()} of ${SYSTEMS.length} systems met.`, cls: 'done', key: tap ? 'TAP TO OPEN' : 'E TO OPEN' };
-  },
-  interact(z, spot) {
-    if (spot.kind === 'operator') { z.talk(z.bizHost, switchLines(), 'yard-operator', SH_NAME); return; }
-    if (spot.kind === 'console') { sfx('click'); stop(z); bus.emit('hud:yard', {}); return; }
-    if (spot.kind === 'patch') { sfx('click'); stop(z); bus.emit('hud:yard', { game: 'map' }); return; }
-    if (spot.kind === 'printer') { sfx('paper'); stop(z); bus.emit('hud:yard', { game: 'logs' }); return; }
-    sfx('paper'); stop(z); bus.emit('hud:career', { tab: 'systems' });
-  },
-};
-
-export const ROOM_LAYOUTS = { docks: roomLayout(HARBOUR), works: roomLayout(WORKS_ROOM), yard: roomLayout(SWITCH) };
+export const ROOM_LAYOUTS = { docks: HARBOUR_ROOM, works: roomLayout(WORKS_ROOM), yard: SWITCH_ROOM };
 // Speech keys of the people inside, so the prompt hides while they talk.
 export const ROOM_GUIDE_KEYS = { harbourmaster: 'docks-master', lead: 'works-lead', operator: 'yard-operator', log: 'biz-note', plans: 'biz-note' };

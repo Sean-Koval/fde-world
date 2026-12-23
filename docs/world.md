@@ -152,17 +152,24 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
 
 The door of the Docks' Harbour Master's office, the Works' Drafting Hall and the Yard's Switch House takes you into a
 room: the same Zone scene restarted with `room: 'inside'` (`zone:goto {id, room, from}`, `z.goRoom(room, from)`).
-Rooms are in `game/src/scenes/zone-rooms.js` (`ROOM_LAYOUTS`), 26 x 16 tiles, drawn to match the outside (its windows,
-colours and sign), with `fit: true` so the camera zooms in until the room fills the screen. Walk down through the
+Rooms are in `game/src/scenes/zone-rooms.js` (`ROOM_LAYOUTS`: the Drafting Hall; `room-harbour.js` and `room-switch.js`
+hold the other two, on `room-kit.js`), 26 x 16 tiles, drawn to match the outside (its windows, colours and sign), with `fit: true` so the camera zooms in until the room fills the screen. Walk down through the
 doorway, or use the door spot, to come back out at the door (`from: 'inside'` spawns there, with no hint).
 
 - Harbour Master's office: Captain Ines Vale at the desk (talks about the jobs you have cleared), the manifest board
   (opens the job list, `hud:docks {view:'jobs'}`), the chart table (First Crate, `view:'drill'`) and the harbour log.
 - Drafting Hall: Teo Halden, design lead, the big drafting board (Draft and Test), the incident wall (Find the Break,
   `hud:works {game:'breaks'}`) and the plan chest (stars per level).
-- Switch House: Juno Okafor, switch operator (talks about your Yard rank), the signal board, the console (the Yard's
-  menu), the patch panel (Map the Fields, `hud:yard {game:'wire'}` or `'map'`; `'night'` is Night Run), the log printer (Log Detective, `game:'logs'`) and the
-  service log cabinet (Career > Systems).
+- Switch House: Juno Okafor, switch operator (talks about your Yard rank), the console (the Yard's
+  menu), the patch panel (Map the Fields, `hud:yard {game:'map'}`), the night clock (Night Run, `game:'night'`), the log
+  printer (Log Detective, `game:'logs'`) and the service log cabinet (Career > Systems).
+
+The office and the Switch House are painted at 2x from a plan (`PLAN` in each file): the foot of the back wall and the
+edge of the front wall as points, so walls slant, step back or make a bay, and the wall's face is laid along them.
+`room-kit.js` turns the same points into what stops your feet (`wallSolids`), cuts windows as holes over a view that
+keeps the hour and the season, and stands furniture (`piece`) with its depth at its base; a base given as a `poly`
+stands at an angle. Raised floors are solid along their edge but for the steps. `def.draw(z, t)` draws what moves; with
+reduced motion it is drawn once and holds still.
 
 Tests: `node tests/world/rooms.mjs [--no-build] [--shots]` walks into each room, to every spot, uses each one and walks
 out, on desktop and phone.

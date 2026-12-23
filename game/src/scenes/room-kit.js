@@ -40,28 +40,31 @@ export function wallSolids(plan) {
 // th: { floor(x, y), wall(u, v, seg), cap, trim, door } ; plan.windows: [{ seg, u0, u1, v0, v1, bars, rails, frame }] in art px.
 export function paintShell(a, plan, th) {
   const W = RW * 2, HH = plan.H * 2, S = SIDE * 2, foot = x => Math.round(yAt(plan.back, (x + 0.5) / 2) * 2), front = x => Math.round(yAt(plan.front, (x + 0.5) / 2) * 2);
-  for (let x = S; x < W - S; x++) column(a, x, foot(x), front(x), th.floor);
-  for (let x = GAP.x0 * 2; x < GAP.x1 * 2; x++) column(a, x, front(x), RH * 2, th.floor);
-  // shade on the floor along the walls: deepest right under the back wall, softer down the left side
-  for (let x = S; x < W - S; x++) { const y = foot(x); for (const [h, k] of [[22, 0.1], [12, 0.13], [5, 0.2]]) a.px(`rgba(${SHADE},${k})`, x, y, 1, h); }
-  for (const [w, k] of [[16, 0.09], [7, 0.12]]) a.px(`rgba(${SHADE},${k})`, S, foot(S), w, front(S) - foot(S));
-  // the back wall, unrolled
-  let u = 0; plan.segs = [];
+  // floor and wall go down pixel by pixel into one buffer: a fillRect for each would take half a second
+  const id = a.ctx.createImageData(W, RH * 2), buf = new Uint32Array(id.data.buffer), seen = new Map(), dot = (x, y, c) => { let v = seen.get(c); if (v === undefined) { const n = parseInt(c.slice(1), 16); v = (255 << 24 | (n & 255) << 16 | (n & 0xff00) | n >> 16) >>> 0; seen.set(c, v); } if (y >= 0) buf[y * W + x] = v; };
+  for (let x = S; x < W - S; x++) { const gap = x >= GAP.x0 * 2 && x < GAP.x1 * 2; for (let y = foot(x), y1 = gap ? RH * 2 : front(x); y < y1; y++) dot(x, y, th.floor(x, y)); }
+  plan.segs = []; let u = 0;
   for (let i = 0; i + 1 < plan.back.length; i++) {
     const [ax, ay] = plan.back[i], [bx, by] = plan.back[i + 1]; if (bx === ax) { plan.segs.push(null); continue; }
     const dy = by - ay, len = Math.hypot(bx - ax, dy) * 2, lit = dy < 0 ? -0.17 : dy > 0 ? 0.07 : 0; plan.segs.push({ x0: ax * 2, x1: bx * 2, u0: u, len, lit, ay: ay * 2, by: by * 2 });
-    for (let x = ax * 2; x < bx * 2; x++) {
-      const y1 = foot(x), q = (x - ax * 2) / ((bx - ax) * 2) * len;
-      for (let v = 0; v < HH; v++) { const c = th.wall(u + q, v, i, q, len); if (c) a.px(lit ? shade(c, lit) : c, x, y1 - HH + v, 1, 1); }
-      a.px('#0b0c14', x, 0, 1, Math.max(0, y1 - HH - 9)).px(th.cap, x, y1 - HH - 9, 1, 9).px(shade(th.cap, 0.3), x, y1 - HH - 9, 1, 1).px(shade(th.cap, -0.45), x, y1 - HH - 1, 1, 1);
-    }
+    for (let x = ax * 2; x < bx * 2; x++) { const y0 = foot(x) - HH, q = (x - ax * 2) / ((bx - ax) * 2) * len; for (let v = 0; v < HH; v++) { const c = th.wall(u + q, v, i, q, len); dot(x, y0 + v, lit ? shade(c, lit) : c); } }
+    u += len;
+  }
+  a.ctx.putImageData(id, 0, 0);
+  // shade on the floor along the walls: deepest right under the back wall, softer down the left side
+  for (let x = S; x < W - S; x++) { const y = foot(x); for (const [h, k] of [[22, 0.1], [12, 0.13], [5, 0.2]]) a.px(`rgba(${SHADE},${k})`, x, y, 1, h); }
+  for (const [w, k] of [[16, 0.09], [7, 0.12]]) a.px(`rgba(${SHADE},${k})`, S, foot(S), w, front(S) - foot(S));
+  // the back wall's top, and the dark over it, where the picture behind the windows must not show
+  for (let i = 0; i + 1 < plan.back.length; i++) {
+    const [ax, ay] = plan.back[i], [bx] = plan.back[i + 1]; if (bx === ax) continue;
+    for (let x = ax * 2; x < bx * 2; x++) { const y1 = foot(x) - HH; a.px('#0b0c14', x, 0, 1, Math.max(0, y1 - 9)).px(th.cap, x, y1 - 9, 1, 9).px(shade(th.cap, 0.3), x, y1 - 9, 1, 1).px(shade(th.cap, -0.45), x, y1 - 1, 1, 1); }
     // where a slanted wall meets the next one: a crease; where a wall steps back: its dark end
     if (i) { const prev = plan.back[i - 1]; if (prev[0] === ax) { const hi = Math.min(prev[1], ay) * 2, lo = Math.max(prev[1], ay) * 2; a.px(shade(th.cap, -0.3), ax * 2 - (prev[1] > ay ? 6 : 0), hi - HH - 9, 6, lo - hi + 9); a.px(`rgba(${SHADE},0.35)`, ax * 2 - 1, lo - HH, 2, HH); } else a.px(`rgba(${SHADE},0.32)`, ax * 2 - 1, ay * 2 - HH, 2, HH - 1); }
-    u += len;
   }
   for (const w of plan.windows || []) paintWindow(a, plan, w, foot, HH);
   // side walls and the front wall, seen from above: a pale edge toward the room
   const cap = (x, y, w, h) => { a.px(shade(th.cap, -0.62), x, y, w, h); a.px(th.cap, x + 2, y + 2, w - 4, h - 4); };
+  a.px('#0b0c14', 0, 0, S, RH * 2).px('#0b0c14', W - S, 0, S, RH * 2);
   { const y0 = foot(S) - HH - 9, y1 = front(S) + 18; cap(4, y0, S - 4, y1 - y0); a.px(shade(th.cap, 0.25), S - 4, foot(S) - HH, 1, front(S) - foot(S) + HH); const r0 = foot(W - S - 1) - HH - 9, r1 = front(W - S - 1) + 18; cap(W - S, r0, S - 4, r1 - r0); a.px(shade(th.cap, 0.3), W - S + 2, r0 + 2, 1, r1 - r0 - 4); }
   for (let x = 4; x < W - 4; x++) {
     const X = Math.max(S, Math.min(W - S - 1, x)), y = front(X); if (x >= GAP.x0 * 2 && x < GAP.x1 * 2) continue; const inside = x >= S && x < W - S;
@@ -73,7 +76,6 @@ export function paintShell(a, plan, th) {
     for (const s of [-1, 1]) { const X = s < 0 ? x0 - 14 : x1 + 8; a.px(shade(th.door, -0.6), X - 1, y - 24, 8, 26).px(th.door, X, y - 23, 6, 24).px(shade(th.door, 0.28), X, y - 23, 1, 24).px(shade(th.door, -0.3), X + 2, y - 19, 3, 7).px(shade(th.door, -0.3), X + 2, y - 9, 3, 7).px('#e8c25a', s < 0 ? X + 4 : X + 1, y - 11, 1, 3); }
     a.px(`rgba(${SHADE},0.3)`, x0 + 6, y - 24, x1 - x0 - 8, 24); a.px('#4a3424', x0 + 5, y - 26, x1 - x0 - 10, 24); a.rect(x0 + 7, y - 24, x1 - x0 - 14, 20, (x, yy) => ((x + yy) % 4 < 2 ? '#8a6844' : '#7a5a3a')); a.px('#a9855c', x0 + 7, y - 24, x1 - x0 - 14, 1); }
 }
-function column(a, x, y0, y1, fill) { let run = y0, c = fill(x, y0); for (let y = y0 + 1; y <= y1; y++) { const n = y < y1 ? fill(x, y) : null; if (n !== c) { if (c) a.px(c, x, run, 1, y - run); run = y; c = n; } } }
 // A window in wall segment w.seg: frame, holes for glass, bars, a sill. bars and rails: where they stand, 0..1.
 function paintWindow(a, plan, w, foot, HH) {
   const s = plan.segs[w.seg], F = w.frame || '#efe6d0', X = u => s.x0 + u / s.len * (s.x1 - s.x0), xa = Math.round(X(w.u0)), xb = Math.round(X(w.u1)), lo = shade(F, -0.34), k = s.lit, c = q => (k ? shade(q, k) : q);
@@ -181,7 +183,7 @@ function lightRoom(z) { const g = z.roomShafts, [, a] = DAYLIGHT[hour()]; if (g)
 export function roomOf(def) {
   return {
     size: ROOM, exit: 'none', indoor: true, fit: true,
-    setup(z) { Object.assign(z, { nightLights: null, nightK: -1, nightT: 0, roomParts: [], roomShade: null, roomView: null, roomShafts: null, roomT: 0, roomTick: 0 }); def.setup(z); },
+    setup(z) { Object.assign(z, { nightLights: null, nightK: -1, nightT: 0, roomParts: [], roomShade: null, roomView: null, roomShafts: null, roomT: 0, roomTick: 0 }); z.events?.once('shutdown', () => { z.roomParts = null; }); def.setup(z); },
     spawn: () => ({ x: CX, y: FRONT - 6, facing: 'up' }),
     ground(z) {
       def.view?.(z);
@@ -193,7 +195,7 @@ export function roomOf(def) {
     guide(z) { def.people(z); def.draw?.(z, 0); nightTick(z, 9); },
     refresh: z => def.refresh?.(z),
     update(z, dt) {
-      nightTick(z, dt); if ((z.roomTick -= dt) <= 0) { z.roomTick = 0.08; if (z.roomView?.turn()) def.turned?.(z); lightRoom(z); if (!world.reducedMotion) def.draw?.(z, z.roomT); } if (!world.reducedMotion) { z.roomT += Math.min(dt, 0.1); def.move?.(z, Math.min(dt, 0.1)); }
+      nightTick(z, dt); if ((z.roomTick -= dt) <= 0) { z.roomTick = 0.08; const turned = z.roomView?.turn(); if (turned) def.turned?.(z); lightRoom(z); if (!world.reducedMotion || turned || (z.roomStill = (z.roomStill || 0) + 1) % 120 === 0) def.draw?.(z, z.roomT); } if (!world.reducedMotion) { z.roomT += Math.min(dt, 0.1); def.move?.(z, Math.min(dt, 0.1)); }
     },
     exitCheck(z) { const p = z.player; if (p.y > RH - 5 && p.body.velocity.y > 5 && p.x > GAP.x0 && p.x < GAP.x1) z.goRoom(null, 'inside'); },
     hint: touch => def.hint(touch),

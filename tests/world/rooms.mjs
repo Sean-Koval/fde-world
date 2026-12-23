@@ -1,7 +1,7 @@
 // Business insides: the Harbour Master's office (Decomposition Docks), the Drafting Hall (Blueprint Works) and the Switch
 // House (Integration Yard) each have a room you walk into. The door takes you in; the room fills most of the screen;
 // you can walk to every spot; each person talks; each piece of furniture opens its game or answers; nothing in a room
-// overlaps; walking down through the doorway (or the door spot) puts you back outside at the door. Desktop and phone.
+// overlaps, every bit of floor can be walked to from the door and nothing traps you; walking down through the doorway (or the door spot) puts you back outside at the door. Desktop and phone.
 //   node tests/world/rooms.mjs [--no-build] [--shots] [--only=desktop|phone]
 import puppeteer from 'puppeteer';
 import { execSync } from 'node:child_process';
@@ -28,7 +28,7 @@ const ROOMS = [
     opens: [['drafting', 'Blueprint Works', () => true], ['incidents', 'Blueprint Works', () => window.__round.works?.game === 'breaks' || !!document.querySelector('#round .wk-brk, #round [data-break]')]],
     says: ['plans'] },
   { id: 'yard', door: 'house', person: 'operator', name: /Juno/, sheet: 'Integration Yard',
-    opens: [['console', 'Integration Yard', () => true], ['patch', 'Integration Yard', () => window.__round.yard?.game === 'map'], ['printer', 'Integration Yard', () => window.__round.yard?.game === 'logs'], ['cabinet', null, () => true]],
+    opens: [['console', 'Integration Yard', () => true], ['patch', 'Integration Yard', () => window.__round.yard?.game === 'map'], ['clock', 'Integration Yard', () => window.__round.yard?.game === 'night'], ['printer', 'Integration Yard', () => window.__round.yard?.game === 'logs'], ['cabinet', null, () => true]],
     says: [] },
 ];
 
@@ -97,16 +97,25 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       const z = window.__world.zone, cam = z.cameras.main, ww = z.W * 16, wh = z.H * 16;
       const shown = Math.min(1, (ww * cam.zoom) / cam.width) * Math.min(1, (wh * cam.zoom) / cam.height);
       const fill = Math.min(1, (ww * cam.zoom) / cam.width);
-      // furniture never overlaps other furniture
-      const parts = z.children.list.filter(o => o.type === 'Image' && /^biz_/.test(o.texture?.key || '')).map(o => ({ k: o.texture.key, x: o.x, y: o.y, w: o.displayWidth, h: o.displayHeight }));
+      // furniture never overlaps other furniture: where it touches the floor, for the rooms drawn by room-kit.js (a thing
+      // may stand in front of another there), else its whole picture
+      const parts = z.roomParts?.length ? z.roomParts.flatMap(p => p.solids.map(s => ({ k: p.k, x: s.x, y: s.y, w: s.w, h: s.h }))) : z.children.list.filter(o => o.type === 'Image' && /^biz_/.test(o.texture?.key || '')).map(o => ({ k: o.texture.key, x: o.x, y: o.y, w: o.displayWidth, h: o.displayHeight }));
       const bad = [];
       for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
         const a = parts[i], b = parts[j];
-        if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) bad.push(`${a.k}/${b.k}`);
+        if (a.k !== b.k && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) bad.push(`${a.k}/${b.k}`);
       }
-      return { zoom: cam.zoom, shown, fill, n: parts.length, bad, spawn: [Math.round(z.player.x), Math.round(z.player.y)], spots: z.L.spots(z).map(s => s.kind) };
+      // flood the floor with a pair of feet (10 x 6) from the door
+      const solid = [...z.solids3d, ...z.colliders.filter(c => c.body).map(c => ({ x: c.body.x, y: c.body.y, w: c.body.width, h: c.body.height }))];
+      const free = (x, y) => !solid.some(s => x - 5 < s.x + s.w && x + 5 > s.x && y - 7 < s.y + s.h && y - 1 > s.y), S = 4, grid = new Map(), seen = new Set(), key = (x, y) => y * 1000 + x;
+      for (let y = 40; y < wh - 12; y += S) for (let x = 16; x < ww - 12; x += S) if (free(x, y)) grid.set(key(x, y), [x, y]);
+      const todo = [[208, 236]]; seen.add(key(208, 236)); while (todo.length) { const [x, y] = todo.pop(); for (const [dx, dy] of [[S, 0], [-S, 0], [0, S], [0, -S]]) { const k = key(x + dx, y + dy); if (grid.has(k) && !seen.has(k)) { seen.add(k); todo.push([x + dx, y + dy]); } } }
+      const cutOff = z.L.spots(z).filter(s => ![...seen].some(k => Math.abs(k % 1000 - s.door.x) <= S && Math.abs(Math.floor(k / 1000) - s.door.y - 10) <= S)).map(s => s.kind), shut = [...grid.keys()].filter(k => !seen.has(k)).length;
+      return { cutOff, shut, floor: grid.size, zoom: cam.zoom, shown, fill, n: new Set(parts.map(p => p.k)).size, bad, spawn: [Math.round(z.player.x), Math.round(z.player.y)], spots: z.L.spots(z).map(s => s.kind) };
     });
     check(lay.n >= 4 && !lay.bad.length, `${lay.n} pieces of furniture, none overlapping${lay.bad.length ? ': ' + lay.bad.join(', ') : ''}`);
+    check(!lay.cutOff.length && lay.floor > 800, `from the door you can walk to every spot${lay.cutOff.length ? ': not to ' + lay.cutOff.join(', ') : ''}`);
+    check(lay.shut === 0, `no floor you can see but not reach (${lay.shut} of ${lay.floor} places)`);
     check(vp.name === 'phone' ? lay.zoom >= 2 : lay.fill > 0.85, `the room fills the screen (zoom ${lay.zoom}, ${Math.round(lay.fill * 100)}% of the width)`);
     check(lay.spots.includes('door') && lay.spots.includes(R.person), `the room has a person and a way out (${lay.spots.join(', ')})`);
     if (SHOTS) await page.screenshot({ path: `/tmp/room-${R.id}-${vp.name}.png` });
