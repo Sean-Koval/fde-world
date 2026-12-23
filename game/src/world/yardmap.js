@@ -152,10 +152,10 @@ export function yardTile(x, y) {
 export function yardProps() {
   const out = [], taken = new Set();
   const add = (name, tx, ty) => { out.push({ name, tx, ty, x: tx * T + 8, y: ty * T + 15 }); taken.add(`${tx},${ty}`); };
-  // the way in: the city sign, lamps either side of the path, a map post where it meets the knoll
-  add('signpost', 4, 12); add('lamp', 7, 12); add('lamp', 7, 16); add('wayfinder', 2, 11);
-  // the overlook: a bench on the knoll's edge looking east at the Switch House, a lamp and a bin beside it
-  add('bench_e', OVERLOOK.x, OVERLOOK.y); add('lamp', 9, 12); add('bin', 10, 16);
+  // the way in: the city sign, lamps either side of the path
+  add('signpost', 4, 12); add('lamp', 7, 12); add('lamp', 7, 16);
+  // the overlook: a bench on the knoll's edge looking east at the Switch House, a bin beside it
+  add('bench_e', OVERLOOK.x, OVERLOOK.y); add('bin', 10, 16);
   add('tree_round', 3, 9); add('bush', 4, 16); 
   // Dex's corner: a bench looking up at the Switch House, a bin at its end; a rack by the door; a hydrant
   add('bench_n', 15, 17); add('bin', 17, 15); add('bike_rack', 20, 18); add('hydrant', 19, 12); add('toolbox', 30, 17); add('hut', 36, 18);

@@ -22,10 +22,7 @@ const LATERAL = 12;               // how close to the rails' middle counts as "o
 
 // ------------------------------------------------------------------ art
 // The cars are drawn by tools/art/vol/tram.py, one picture for each way a car can run (e, w, n, s), as the leading or the
-// trailing car, with its doors shut, ajar or open. Every picture's origin is the middle of the car on the rails.
-export function tramFrame(axis, dx, dy, front, phase) {
-  return `${axis === 'h' ? (dx < 0 ? 'w' : 'e') : (dy < 0 ? 'n' : 's')}_${front ? 'front' : 'rear'}_${phase}`;
-}
+// trailing car, with its doors shut, sliding or open, and one every nine degrees between those for the corners. Every picture's origin is the middle of the car on the rails.
 export function makeTramTextures(scene) {
   const tex = scene.textures.get('bld_tram'); if (!tex || tex.has('e_front_0|day')) return;
   if (!tex.customData.density) setDensity(tex, 2);
@@ -39,14 +36,33 @@ export function tramProps(scene) {
   for (const name of ['tram_stop', 'tram_stop_v']) { const m = STOP_META[name]; out[name] = { key: 'bld_tram', frame: `${name}|day`, meta: { w: m.w, h: m.h, anchor: m.a, collide: { x: m.c[0], y: m.c[1], w: m.c[2], h: m.c[3] }, over: ['lit', 'snow'].map(k => { const f = TRAM[name].f, [, , , , ox, oy] = f[k]; return { kind: k, frame: `${name}|${k}`, x: (ox - f.day[4]) / 2, y: (oy - f.day[5]) / 2 }; }) }, placeholder: false }; }
   return out;
 }
+// Round a corner the rails bend through a quarter circle (world/ground/artwork.js), and a car stands on two sets of
+// wheels: the front ones follow the bend first, the back ones after, and the car lies along the line between them.
+const BEND = 8, WHEELS = 12, STEP = 9;   // the bend's radius; wheels this far from the car's middle; degrees between pictures
+export function bendAt(segs, i, t, loop) {
+  const g = segs[i], n = segs.length, prev = loop ? segs[(i + n - 1) % n] : segs[i - 1], next = loop ? segs[(i + 1) % n] : segs[i + 1];
+  let a = null, b = null, u = 0;
+  if (prev && prev.axis !== g.axis && t >= 0 && t < BEND) { a = prev; b = g; u = (BEND + t) / (2 * BEND); }
+  else if (next && next.axis !== g.axis && t <= g.len && g.len - t < BEND) { a = g; b = next; u = (BEND - g.len + t) / (2 * BEND); }
+  if (!a) return { x: g.a[0] + g.dx * t, y: g.a[1] + g.dy * t };
+  const [cx, cy] = b.a, c = BEND * (1 - Math.cos(u * Math.PI / 2)), s = BEND * (1 - Math.sin(u * Math.PI / 2));
+  return { x: cx + b.dx * c - a.dx * s, y: cy + b.dy * c - a.dy * s };
+}
+// Where a car stands: its middle, and its heading in degrees clockwise from east. bend(back): a point on the bent rails.
+export function carPose(bend, back) {
+  const f = bend(back - WHEELS), r = bend(back + WHEELS), deg = (Math.atan2(f.y - r.y, f.x - r.x) * 180 / Math.PI + 360) % 360;
+  return { x: (f.x + r.x) / 2, y: (f.y + r.y) / 2, deg, up: Math.abs(Math.sin(deg * Math.PI / 180)) };
+}
+const WAY = { 0: 'e', 90: 's', 180: 'w', 270: 'n' };
 function dressCar(c, at, phase, dark) {
-  const g = at.seg, n = tramFrame(g.axis, g.dx, g.dy, c.front, phase), m = TRAM[n], x = Math.round(at.x * 2) / 2, y = Math.round((at.y + (g.axis === 'h' ? 3 : 0)) * 2) / 2;
+  const d = (Math.round(at.deg / STEP) * STEP) % 360, end = c.front ? 'front' : 'rear', n = WAY[d] ? `${WAY[d]}_${end}_${d % 180 ? Math.min(1, phase) : phase}` : `t${d}_${end}`;
+  const m = TRAM[n], tilt = 2 / Math.PI * Math.asin(Math.min(1, at.up)), x = Math.round(at.x * 2) / 2, y = Math.round((at.y + 3 * (1 - tilt)) * 2) / 2;
   if (c.name !== n) { c.name = n; c.s.setTexture('bld_tram', `${n}|day`).setOrigin(0, 0); c.lit.setTexture('bld_tram', m.f.lit ? `${n}|lit` : `${n}|day`).setOrigin(0, 0); }
   // x0, u1: the frame's left and top measured from the car's middle on the rails
   c.s.setPosition(x + m.x0 + m.f.day[4] / 2, y - m.u1 + m.f.day[5] / 2);
   const l = m.f.lit || m.f.day; // the gangway end of a car has nothing that shines
   c.lit.setPosition(x + m.x0 + l[4] / 2, y - m.u1 + l[5] / 2).setAlpha(m.f.lit && dark > 0.25 ? Math.min(0.95, dark * 1.2) : 0);
-  c.s.setDepth(g.axis === 'h' ? at.y + 6 : at.y + CAR / 2);
+  c.s.setDepth(at.y + 6 + (CAR / 2 - 6) * at.up);
 }
 
 // ------------------------------------------------------------------ what it blocks
@@ -81,6 +97,8 @@ function polyAt(r, u) {
   for (const g of segs) if (u <= g.s0 + g.len) { const t = u - g.s0; return { x: g.a[0] + g.dx * t, y: g.a[1] + g.dy * t, seg: g }; }
   const g = segs[segs.length - 1], t = u - g.s0; return { x: g.a[0] + g.dx * t, y: g.a[1] + g.dy * t, seg: g };
 }
+// The same point with the corners rounded as the rails are.
+function polyBend(r, u) { const i = r.segs.findIndex(g => u <= g.s0 + g.len); return u <= 0 || i < 0 ? polyAt(r, u) : bendAt(r.segs, i, u - r.segs[i].s0, false); }
 export class Tram {
   constructor(scene, city, { nightDepth = 9000 } = {}) {
     this.scene = scene; this.city = city;
@@ -130,13 +148,18 @@ export class Tram {
   }
   // A point `back` px behind the tram's leading end: on the loop, or on the line while it runs off or on it.
   at(back) { return this.run ? polyAt(this.run, this.run.u - back) : this.pointAt(this.s - back); }
+  bend(back) {
+    if (this.run) return polyBend(this.run, this.run.u - back);
+    const s = this.wrap(this.s - back), i = Math.max(0, this.segs.findIndex(g => s <= g.s0 + g.len)); return bendAt(this.segs, i, s - this.segs[i].s0, true);
+  }
   place() {
     const dark = world.darkness || 0;
     this.cars.forEach((c, i) => {
-      dressCar(c, this.at(CAR / 2 + i * (CAR + GAP)), doorPhase(this.stopped, this.dwell), dark);
+      c.pose = carPose(b => this.bend(b), CAR / 2 + i * (CAR + GAP));
+      dressCar(c, c.pose, doorPhase(this.stopped, this.dwell), dark);
     });
-    const f = this.at(0), g = f.seg;
-    if (dark > 0.3) this.glow.setVisible(true).setPosition(f.x + g.dx * 3, f.y + g.dy * 8 - (g.axis === 'h' ? 2 : 0)).setAlpha(Math.min(0.8, dark));
+    const f = this.cars[0].pose, a = f.deg * Math.PI / 180;
+    if (dark > 0.3) this.glow.setVisible(true).setPosition(f.x + Math.cos(a) * 23, f.y + Math.sin(a) * 28 - 2 * (1 - f.up)).setAlpha(Math.min(0.8, dark));
     else this.glow.setVisible(false);
   }
   // Is any of this box (world px) where the tram stands now? The city asks before every step.
@@ -300,7 +323,7 @@ export class PassingTram {
   place() {
     const dark = world.darkness || 0;
     this.cars.forEach((c, i) => {
-      dressCar(c, this.at(CAR / 2 + i * (CAR + GAP)), 0, dark);
+      dressCar(c, carPose(b => polyBend(this.run, this.u - b), CAR / 2 + i * (CAR + GAP)), 0, dark);
     });
   }
   start() {

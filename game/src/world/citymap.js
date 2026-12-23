@@ -409,27 +409,24 @@ export function buildCity(companies) {
   // The plaza (docs/CITY_DESIGN.md, "B2 Plaza"): the big fountain stands where the plaza's two axes cross (the
   // north-south gates and the east gate), with benches round it facing the water, two tiles out, and gaps lined up
   // with every way in. Trees shade the north benches' backs; lamps mark the four corners round the fountain; a
-  // coffee cart by the east gate gives a second reason to stop; planters flank HQ's door.
+  // coffee cart by the east gate gives a second reason to stop.
   place('fountain_lg', 39 * T + 8, 26 * T + 14, [[0, 0], [0, 2], [0, -2]], { anim: true });
   place('bench', 37 * T, 21 * T + 15, [[0, 0], [-4, 0], [0, -2]]); place('bench', 42 * T, 21 * T + 15, [[0, 0], [4, 0], [0, -2]]);
   place('bench_n', 37 * T, 28 * T + 13, [[0, 0], [-4, 0], [0, 2]]); place('bench_n', 42 * T, 28 * T + 13, [[0, 0], [4, 0], [0, 2]]);
   place('coffee_cart', 42 * T + 8, 20 * T + 0, [[0, 0], [4, 0], [0, -4]]);
   place('bin', 35 * T + 6, 28 * T + 12, [[0, 0], [-2, 0]]); place('bin', 44 * T + 2, 21 * T + 14, [[0, 0], [2, 0]]);
-  for (const x of [36 * T + 8, 43 * T + 6]) place('lamp', x, 25 * T + 13, [[0, 0], [0, 3], [0, -3]], { lamp: true });
-  place('planter', 30 * T + 8, 28 * T + 14, around); place('planter', 34 * T + 8, 28 * T + 14, around);
-  place('wayfinder', 44 * T + 2, 27 * T + 14, [[0, 0], [0, 4], [-4, 0]]);
+  for (const x of [36, 42]) place('lamp', x * T + 8, 25 * T + 13, [[0, 0]], { lamp: true }); // the same distance either side of the fountain
 
-  // tram stops: a shelter on each platform, a map post and a bin at its ends
+  // tram stops: a shelter on each platform, and a rack for bikes
   for (const s of tramStops) place(s.axis === 'h' ? 'tram_stop' : 'tram_stop_v', s.shelter.x, s.shelter.y, [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]], { stop: s.id });
   for (const s of tramStops) {
     const pf = s.platform;
-    // an east-west platform: the map post at one end, at the other a rack with the bikes parked along the platform
+    // an east-west platform: at one end a rack with the bikes parked along the platform
     // (the shelter's roof reaches over the furniture zone beside it, so the rack stands on the platform itself)
     if (s.axis === 'h') {
-      place('wayfinder', pf.x0 * T + 8, pf.y0 * T + 14, [[0, 0], [4, 0], [-4, 0]]);
       if (!place(RACKS_V[hash2(pf.x1, pf.y0) % RACKS_V.length], ...baseAt('bike_rack_v', pf.x1, s.side > 0 ? pf.y0 - 1 : pf.y0, s.side > 0 ? 6 : 2), [[0, 0], [0, 4], [2, 0]])) place('bin', pf.x1 * T + 8, pf.y0 * T + 13, [[0, 0], [0, -3]]);
     }
-    // (on a north-south platform the shelter fills it: its rack, map post and bin go in the furniture zone beside it,
+    // (on a north-south platform the shelter fills it: its rack goes in the furniture zone beside it,
     // with the promenade's furniture below)
   }
 
@@ -461,22 +458,13 @@ export function buildCity(companies) {
     else if (s.feature === 'flowers') { place('flower_bed', fx * T + 8, fy * T + 8, [[0, 0], [0, 4]]); place('flower_bed', fx * T + 8, fy * T + 24, [[0, 0], [0, -2]]); }
     // a mosaic is flat paving (drawn in tram.js), so the square stays open
     else if (s.feature === 'fountain') place('fountain', (s.c + 1) * T + 8, (s.r + 1) * T + 11, [[0, 0], [0, -2], [0, -4]], { anim: true });
-    // lamps on two corners of the middle, where they light the square without standing in a walking line
-    const corners = [[s.c, s.r], [s.c + 2, s.r + 2], [s.c + 2, s.r], [s.c, s.r + 2]].filter(([x, y]) => !railSet.has(y * W + x) && Math.abs(x + 0.5 - (fx + 0.5)) >= 1.5);
-    if (s.feature === 'flowers' || s.feature === 'mosaic') for (const [x, y] of corners.slice(0, 2)) place('lamp', x * T + 8, y * T + 13, [[0, 0]], { lamp: true });
-    // every square is a decision point: a map post on a free corner of its middle (drawn heads-up)
-    const ring = [[s.c, s.r], [s.c + 2, s.r], [s.c, s.r + 2], [s.c + 2, s.r + 2]].filter(([x, y]) => !railSet.has(y * W + x));
-    for (const [x, y] of ring) {
-      const ox = x === s.c ? -4 : 4; // toward the square's outer edge, clear of the feature in the middle
-      if (place('wayfinder', x * T + 8 + ox, y * T + 14, [[0, 0], [0, -3], [-ox, 0], [-ox, -3]])) break;
-    }
+    // no posts on a mosaic: a square is for walking across, and the beds either side of it carry the lamps
   });
 
-  // Promenade furniture, run by run. Planted runs take turns: a shady run (trees down the strip with lamps
-  // between them, the furniture zones beside it left open) and a sitting run (low planting in the strip with
-  // benches, cafe tables, bike racks, bins and a lamp in the furniture zones beside it). Nothing is placed beside
-  // a crossing, so every crossing stays open from lane to lane. Tall things (lamps) stand only on the far side of
-  // whatever is in the strip, so nothing is drawn over anything else.
+  // Promenade furniture, run by run. Each planted run is one picture, laid out from the middle of its bed outward and
+  // the same on both sides: a lamp (or a tree) in the middle, shrubs the same distance either side, inside the kerb.
+  // What stands beside a bed (a bench, a rack, cafe tables) is centred on it too. Nothing is nudged: what doesn't fit
+  // its place is left out, and the lanes and crossings stay open.
   const MARKET = [['h' + ROAD_ROWS[2], 31], ['h' + ROAD_ROWS[1], 63]];
   const CAFE_AT = new Set(['learn', 'C:2:0', 'A:1:1', 'C:3:1', 'B:3:0', 'A:3:1']);
   const cafeCols = [];
@@ -484,7 +472,8 @@ export function buildCity(companies) {
     const key = lot.kind === 'learn' ? 'learn' : `${lot.block}:${lot.zone}:${Math.round((lot.cx / T - BLOCKS[lot.block] - 4.5) / 9)}`;
     if (CAFE_AT.has(key)) cafeCols.push({ row: lot.at, x0: Math.round(lot.cx / T) - 4, x1: Math.round(lot.cx / T) + 3 });
   }
-  let turn = 0, lampTurn = 0, sitTurn = 0;
+  const MAIL = new Set(['h' + ROAD_ROWS[0] + ':9', 'h' + ROAD_ROWS[2] + ':52']); // two beds with a mailbox beside them
+  let turn = 0, sitTurn = 0;
   for (const p of proms) {
     const h = p.axis === 'h';
     const stop = stopOf(p);
@@ -499,7 +488,6 @@ export function buildCity(companies) {
           else {
             const [zx] = xy(p, a, o);
             place(RACKS_V[hash2(a, b) % RACKS_V.length], ...baseAt('bike_rack_v', zx, a), [[0, 0], [0, 8], [0, -8]]);
-            if (!place('wayfinder', zx * T + 8, b * T + 14, [[0, 0], [0, 4]])) place('bin', zx * T + 8, b * T + 13, [[0, 0], [0, 3]]);
           }
         }
         continue;
@@ -511,82 +499,45 @@ export function buildCity(companies) {
         for (const pos of [a, b]) if (Math.abs(pos - market[1]) >= 2) place('bush', ...at(pos, 1, 1));
         continue;
       }
-      // a run by a door is always a sitting run: that is where people lock their bikes
-      const byDoor = h && n >= 3 && !zs.every(o => o !== 0) && (doorCols.get(p.at) || []).some(dc => (dc < a ? a - dc : dc > b ? dc - b : 0) <= 4);
-      // the main street is a boulevard: every run that isn't by a door is shady (trees and bannered lamps)
-      const sitting = n >= 2 && (byDoor || (p.id !== 'h' + MAIN_STREET && turn++ % 2 === 1));
-      if (!sitting) {
-        // shade: tree, lamp, tree down the strip (two tiles apart across the map, three down it, so they never overlap)
-        const step = h ? 2 : 3, count = Math.floor((n - 1) / step) + 1, first = a + Math.floor((n - 1 - step * (count - 1)) / 2);
-        // (the main street's shade runs start with a bannered lamp, so the boulevard is lit end to end)
-        let i0 = lampTurn++; if (p.id === 'h' + MAIN_STREET) i0 = 1;
-        for (let k = 0, i = i0; k < count; k++, i++) {
-          const pos = first + k * step;
-          // the middle line of a way in from the north or south edge runs down this strip: keep it clear
-          const [sx] = xy(p, pos, 1); if (!h && ['north', 'south'].some(side => cityWalk(side) && sx === cityWalk(side).a.span[0] + 1)) continue;
-          if (i % 2 === 0) place('tree_round', ...at(pos, 1, 1), [[0, 0], [0, -2]]);
-          else { const q = at(pos, 1, 1); place(lampFor(...q, p.id), ...q, [[0, 0]], { lamp: true }); }
-        }
-        continue;
-      }
-      // sitting (docs/CITY_DESIGN.md, "Promenades"): low planting in the strip makes the seats' backs; each bench
-      // faces out to the walking lane and the shopfronts beside it (bench_n on the north side of an east-west
-      // promenade, bench on the south side, bench_w / bench_e on a north-south one), with a bin at its end, never in
-      // front of it. Benches either side of the strip are offset along it, not set back to back. A bike rack stands
-      // only by a door on the door side; cafe tables only in front of a cafe.
-      const front = zs.includes(2); // something short will stand in front of the strip
-      const lampEnd = (lampTurn++ % 2) ? a : b, other = lampEnd === a ? b : a;
-      // the lamp goes in first, in the strip at one end of the run, so the street keeps its rhythm of light;
-      // seats and tables fit round it
-      const stripLamp = n >= 4 && (() => { const q = at(lampEnd, 1, 1); return place(lampFor(...q, p.id), ...q, [[0, 0]], { lamp: true }); })();
-      if (h && !front && n >= 3) place('flower_bed', ...at(m0, 1, n % 2 ? 0 : 8), [[0, 0], [8, 0], [-8, 0]]);
-      else for (const pos of n >= 3 ? [a, b] : [a]) if (!(stripLamp && pos === lampEnd)) place('bush', ...at(pos, 1, 1));
-      const seatSide = (sitTurn++ % 2) ? 2 : 0; // which side gets the bench when the run is too short for both
-      const doors = h ? (doorCols.get(p.at) || []) : [];
-      zs.forEach((o) => {
-        const [x, y] = xy(p, m0, o);
-        if (!h) { // north-south: one bench, on alternate sides, facing out; a bin below it
-          if (zs.length > 1 && o !== seatSide && n < 6) { if (n >= 3) place('planter', ...at(m0, o)); return; }
-          const pos = zs.length > 1 && n >= 6 ? (o === 0 ? a + 1 : b - 2) : a + (n >= 4 ? 1 : 0);
-          place(o === 0 ? 'bench_w' : 'bench_e', ...baseAt('bench_w', x, pos));
-          if (n >= 4) place('bin', ...at(Math.min(b, pos + 2), o), [[0, 0], [0, 3]]);
-          return;
-        }
-        const cafe = o === 0 && cafeCols.find(c => c.row === p.at && m0 >= c.x0 && m0 <= c.x1);
-        // a door within a few tiles of this run, on the side it faces (only the north side of a promenade has doors)
-        const door = o === 0 && n >= 3 && doors.map(dc => ({ dc, d: dc < a ? a - dc : dc > b ? dc - b : 0 })).filter(q => q.d <= 4).sort((u, v) => u.d - v.d)[0];
-        if (cafe && n >= 3) { place('cafe_table', ...at(a, o, 4)); place('cafe_table', ...at(b, o, -4)); if (n >= 5) place('planter', ...at(m0, o)); }
-        else if (door) {
-          // the rack sits at the run's end nearest the door, the bikes parallel to the walk
-          const end = door.dc <= m0 ? a : b, rx = n >= 5 ? (end === a ? a + 2 : b - 2) : m0;
-          place(RACKS_H[hash2(rx, p.at) % RACKS_H.length], ...at(rx, o, n % 2 || n >= 5 ? 0 : 8), [[0, 0], [end === a ? 8 : -8, 0], [end === a ? -8 : 8, 0]]);
-          if (n >= 7) { const bx = end === a ? b - 1 : a + 1; place('bench_n', ...at(bx, o, end === a ? 0 : 8)); place('bin', ...at(end === a ? b : a, o, end === a ? 3 : -3)); }
-        } else if (zs.length === 1 || o === seatSide || n >= 5) {
-          // the bench: on its own, or offset from the one across the strip when both sides get one
-          const both = zs.length > 1 && n >= 5;
-          const bpos = both ? (o === 0 ? a + 1 : b - 1) : m0, d = both ? 0 : (n % 2 ? 0 : 8);
-          place(o === 0 ? 'bench_n' : 'bench', ...at(bpos, o, d), [[0, 0], [8, 0], [-8, 0], [16, 0], [-16, 0], [24, 0], [-24, 0]]);
-          if (n >= 3) { const bin = both ? (o === 0 ? a : b) : (o === 0 ? other : lampEnd); place('bin', ...at(bin, o, bin < bpos ? -7 : 7), [[0, 0], [bin < bpos ? -2 : 2, 0]]); }
-        } else if (n >= 3) place('planter', ...at(m0, o, n % 2 ? 0 : 8));
-        if (n >= 4 && o === 2) { const q = at(other, o); place(lampFor(...q, p.id), ...q, [[0, 0]], { lamp: true }); }
-      });
-      if (!stripLamp && zs.includes(0) && n >= 3) for (const q of [at(lampEnd, 0), at(other, 0)]) if (place(lampFor(...q, p.id), ...q, [[0, 0]], { lamp: true })) break;
+      const mid = (a + b + 1) * T / 2, off = xy(p, a, 1)[h ? 1 : 0] * T + T / 2; // the middle of the bed, along it and across it
+      // put a thing with the middle of its base `d` px along the bed from its middle, `o` zones off the strip
+      const set = (name, d = 0, o = 0, extra = {}) => { const m = PROP_META[name], down = m.a[1] * m.h - (m.c[1] + m.c[3] / 2);
+        const [x, y] = h ? [mid + d, off + o] : [off + o, mid + d]; return place(name, Math.round(x), Math.round(y + down), [[0, 0]], extra); };
+      const lamp = () => { const q = h ? [mid, off] : [off, mid]; return [0, 3].some(d => set(lampFor(...q, p.id), 0, d, { lamp: true })); };
+      const shrubs = () => { const d = n * T / 2 - (h ? 12 : 9); if (d < 9) set('bush'); else for (const k of [-1, 1]) set('bush', k * d, 0, { bed: true }); };
+      const [north, south] = [zs.includes(0), zs.includes(2)], green = g[xy(p, m0, 1)[1]][xy(p, m0, 1)[0]].startsWith('grass');
+      if (!green) continue; // a platform's own paving
+      // you walk in from the north or south edge down the middle of this strip: its first beds are flowers only
+      const wayIn = !h && ['north', 'south'].some(side => { const w = cityWalk(side); return w && xy(p, a, 1)[0] === w.a.span[0] + 1 && (side === 'north' ? a < 26 : b > H - 27); });
+      if (wayIn) continue;
+      const door = h && north && n >= 3 && (doorCols.get(p.at) || []).some(dc => (dc < a ? a - dc : dc > b ? dc - b : 0) <= 4);
+      const cafe = h && north && n >= 3 && cafeCols.some(c => c.row === p.at && m0 >= c.x0 && m0 <= c.x1);
+      if (cafe || door) { // tables in front of a cafe, a rack by a door: low planting in front, so nothing tall covers them
+        if (cafe) for (const k of [-1, 1]) set('cafe_table', k * (n >= 4 ? 20 : 13), -T + 3);
+        else set(RACKS_H[hash2(m0, p.at) % RACKS_H.length], 0, -T + 3);
+        shrubs();
+      } else if (n === 1) { if ((!h || south) && !lamp()) set('bush'); } // (the little beds by the tram's north rail stay low, under the district's sign)
+      else if (n === 2) { if (h) lamp(); else set('tree_round'); }
+      else if (h && n >= 5) { lamp(); for (const k of [-1, 1]) set('tree_round', k * (n * T / 2 - 11), 0, { bed: true }); }
+      else if (!h && n >= 5 && turn++ % 2) for (const k of [-1, 1]) set('tree_round', k * 24);
+      else { lamp(); if (h) shrubs(); } // (down a north-south bed the lamp would stand over its own shrub: flowers only)
+      // a seat on the bed's long side, its back to the planting; a bin at the end of the longer ones
+      if (n < 3) { if (h && south && MAIL.has(`${p.id}:${a}`)) set('mailbox', 0, T + 7, { bed: true }); continue; }
+      if (h && south) { if (set('bench', 0, T + 3) && n >= 4) set('bin', 25, T + 3); }
+      else if (!h && zs.length) { const o = zs.length > 1 ? (sitTurn++ % 2 ? 2 : 0) : zs[0]; const k = (o - 1) * (T + 4); if (set(o ? 'bench_e' : 'bench_w', 0, k, { bed: true }) && n >= 5) set('bin', 25, k, { bed: true }); }
     }
   }
   // District signature at the doors: the Financial District's banks get a pair of brass bollards either side of the
-  // crossing to their door and Health Row's clinics a pair of planters, where the furniture leaves room.
+  // crossing to their door and Civic Center's hall its flagpoles: both, or neither.
   for (const lot of lots) {
     if (lot.kind !== 'company') continue;
     const b = lotBoxes(lot); if (!b) continue;
     const dc = Math.floor((b.apron.x + b.apron.w / 2) / T), row = lot.at;
-    const d = districtAt(dc, row), item = { financial: 'dbollard', health: 'planter', civic: 'flagpole' }[d];
+    const d = districtAt(dc, row), item = { financial: 'dbollard', civic: 'flagpole' }[d];
     if (!item || MARKET.some(([id, pos]) => id === lot.street && Math.abs(pos - dc) <= 4)) continue; // the market keeps its spot
-    for (const side of [-1, 1]) place(item, (dc + side * 2) * T + 8 - side * 4, row * T + 13, [[0, 0], [side * 4, 0], [side * 8, 0]]);
+    const cx = Math.round(b.apron.x + b.apron.w / 2), y = row * T + 13;
+    for (const d of [28, 32, 36, 24]) if ([-1, 1].every(k => pl.fits(item, cx + k * d, y))) { for (const k of [-1, 1]) place(item, cx + k * d, y); break; }
   }
-  // two mailboxes, each in a furniture zone at the first free spot near where it is asked for
-  const slide = [...Array(12)].map((_, k) => [(k % 2 ? -1 : 1) * Math.ceil(k / 2) * 16, 0]);
-  place('mailbox', 64 * T + 8, (ROAD_ROWS[1] + 2) * T + 13, slide); place('mailbox', 7 * T + 8, ROAD_ROWS[0] * T + 13, slide);
-
   // Financial park (A2): pines along the gravel walk, benches facing it
   place('bench', 7 * T + 8, 19 * T + 12, around); place('bench', 14 * T, 19 * T + 12, around);
   for (const [x, y] of [[5, 18.6], [9.5, 18.9], [12, 18.6], [2, 18.6]]) place('tree_pine', x * T + 8, y * T + 14, around);
@@ -689,7 +640,7 @@ export const PROP_META = {
   cafe_table: { w: 24, h: 16, a: [0.5, 0.9375], c: [3, 9, 18, 5] },
   bench_v: { w: 12, h: 32, a: [0.5, 0.9688], c: [2, 4, 8, 26] },
   // the city design pass (docs/CITY_DESIGN.md): benches in all four facings (`bench` faces south), bike racks with
-  // the bikes parked in them, a stone planter, the plaza's big fountain and the map posts
+  // the bikes parked in them, a stone planter and the plaza's big fountain
   bench_n: { w: 32, h: 20, a: [0.5, 0.95], c: [2, 12, 28, 6] },
   bench_w: { w: 14, h: 34, a: [0.5, 0.9412], c: [2, 6, 10, 25] },
   bench_e: { w: 14, h: 34, a: [0.5, 0.9412], c: [2, 6, 10, 25] },
@@ -834,7 +785,8 @@ function makePlacer(g, lots) {
     return true;
   };
   const shrink = (r, k) => ({ x: r.x + k, y: r.y + k, w: r.w - 2 * k, h: r.h - 2 * k });
-  function fits(name, x, y) {
+  // bed: planted together with what stands in the same bed, so a leaf may lie over a pole; their feet still keep apart
+  function fits(name, x, y, bed = false) {
     const b = propBoxes(name, x, y);
     if (!groundOk(b.base)) return (fits.why = 1, null);
     if (solid.some(r => overlaps(b.base, r, 2))) return (fits.why = 2, null);
@@ -843,12 +795,12 @@ function makePlacer(g, lots) {
     if (keepClear.some(r => overlaps(leafy ? b.base : b.sprite, r))) return (fits.why = 4, null);
     if (signs.some(r => overlaps(shrink(b.sprite, 3), r))) return (fits.why = 5, null); // nothing drawn over a district sign
     if (leafy) {
-      if (furniture.some(f => overlaps(b.base, f.base, 3) || overlaps(shrink(b.sprite, 3), f.sprite))) return (fits.why = 6, null);
+      if (furniture.some(f => overlaps(b.base, f.base, bed ? 2 : 3) || (!bed && overlaps(shrink(b.sprite, 3), f.sprite)))) return (fits.why = 6, null);
       if (foliage.some(f => overlaps(b.base, f.base, 1))) return (fits.why = 7, null);
     } else {
       const me = shrink(b.sprite, 1);
       if (furniture.some(f => overlaps(me, shrink(f.sprite, 1)))) return (fits.why = 8, null);
-      if (foliage.some(f => overlaps(me, shrink(f.sprite, 3)) || overlaps(b.base, f.base, 3))) return (fits.why = 9, null);
+      if (foliage.some(f => (!bed && overlaps(me, shrink(f.sprite, 3))) || overlaps(b.base, f.base, bed ? 2 : 3))) return (fits.why = 9, null);
     }
     // never on a walking lane, a crossing or the rails
     if (blockedTiles(b.base).some(([tx, ty]) => forbidden[ty * W + tx])) return (fits.why = 10, null);
@@ -866,7 +818,7 @@ function makePlacer(g, lots) {
   function place(name, x, y, nudges = [[0, 0]], extra = {}) {
     if (!PROP_META[name]) { props.push({ name, x, y, ...extra }); return true; }
     for (const [dx, dy] of nudges) {
-      const f = fits(name, x + dx, y + dy); if (!f) continue;
+      const f = fits(name, x + dx, y + dy, extra.bed); if (!f) continue;
       props.push({ name, x: x + dx, y: y + dy, ...extra });
       (FOLIAGE.has(name) ? foliage : furniture).push(f.b);
       for (const i of f.tiles) { if (main.seen[i]) { main.seen[i] = 0; mainN--; } blocked[i] = 1; }
@@ -878,5 +830,5 @@ function makePlacer(g, lots) {
   }
   const avoid = (r) => walks.push(r);
   const forbid = (i) => { forbidden[i] = 1; };
-  return { place, avoid, forbid, props, dropped };
+  return { place, fits, avoid, forbid, props, dropped };
 }

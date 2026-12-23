@@ -124,7 +124,7 @@ export function docksProps() {
   const add = (name, tx, ty) => { out.push({ name, tx, ty, x: tx * T + 8, y: ty * T + 15 }); taken.add(`${tx},${ty}`); };
   // the harbour road: the city's sign, lamps down the path and along the promenade, benches and flower beds
   add('signpost', 23, 4);
-  [[17, 4], [5, 5], [11, 6], [25, 5], [34, 5]].forEach(([x, y]) => add('lamp', x, y));
+  [[17, 4], [5, 5], [10, 5], [25, 5], [34, 5]].forEach(([x, y]) => add('lamp', x, y));
   add('bench', 8, 6); add('bench', 32, 5); add('bin', 6, 7); add('flower_bed', 14, 5); add('flower_bed', 28, 4); add('bike_rack', 22, 6);
   // the lookout: a telescope at the rail, the signal mast that flies a flag for every level you've cleared, a bench
   add('telescope', LOOKOUT.x, LOOKOUT.y); add('signalmast', 12, 8); add('bench', 15, 7); add('lamp', 17, 7);

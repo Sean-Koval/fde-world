@@ -24,14 +24,16 @@ Status: **done** in this pass, **next** for a later pass.
    of those, `bike_rack_v*` (nose-on) along north-south walks and on east-west platforms. A rack stands within a few
    tiles of a door or at a tram stop, on the door's side of the promenade. No bike is ever drawn outside a rack.
 4. **Bins at the end of a bench, never in front of it;** one at each tram stop and food stall.
-5. **Map posts at decision points.** One `wayfinder` design city-wide (slim post, green stripe, heads-up map with a
-   red you-are-here dot) at each tram stop, in squares with an open middle, and in the plaza by the east gate.
+5. **No map posts.** Taken out on 2026-12-23: the minimap and the M key show the map, and the posts took walking room.
+   Squares stay open; their mosaics carry no lamps or posts.
+   **Beds are laid out from their middle** (citymap.js, "Promenade furniture"): a lamp or tree in the centre, shrubs the
+   same distance either side, a bench or rack centred on the bed. Nothing is nudged; what doesn't fit is left out.
 6. **Fountains are nodes.** The plaza fountain stands where the plaza's north-south and east-west axes cross, with
    seats round it two tiles out and gaps lined up with every way in.
 7. **Lamps and trees keep a rhythm.** Shady runs alternate tree, lamp, tree down the strip; sitting runs put a lamp at
    one end. Lamps never stand under a canopy.
 8. **Vignettes, not scatter.** Things come in groups that say who uses the place: bench + bin + lamp + low planting;
-   rack + shelter + map post; cafe tables + planter in front of a cafe. Plain paving between groups.
+   rack + shelter; cafe tables + planter in front of a cafe. Plain paving between groups.
 9. **One light, one view.** Every sprite is drawn in the same 3/4 view, lit from the upper left, with the palette's
    own darker outline and a small soft shadow (`tools/art/pix.py`). The new street props are in
    `tools/art/furniture.py` and land in the props atlas through `npm run art`.
@@ -71,11 +73,11 @@ room (the flower and mosaic squares). **done** Next: a low sittable ring round t
 Now: the two-tier `fountain_lg` (with a sittable rim) on the crossing of the north-south gates and the east gate;
 `bench` pair north of it and `bench_n` pair south of it, all looking at the water, the north-south axis left open
 between each pair; lamps either side of the fountain; a coffee cart in the north-east corner as a second reason to
-stop; bins at the outer ends of the bench pairs; a map post by the east gate; planters flanking HQ's door. **done**
+stop; bins at the outer ends of the bench pairs;  **done**
 
-**Tram stops.** The shelter has the seats. East-west platforms: map post at one end, a nose-on rack at the other
+**Tram stops.** The shelter has the seats. East-west platforms: a nose-on rack at one end
 (the shelter's roof reaches over the furniture zone beside it). North-south platforms: the shelter fills the
-platform, so the rack and the map post stand in the furniture zone beside it. Bin at the platform end. **done**
+platform, so the rack stands in the furniture zone beside it. Bin at the platform end. **done**
 
 **A2 Financial park.** Benches already face the gravel walk with pines behind them. **done** (kept)
 
@@ -145,7 +147,7 @@ terrace, where the top track runs beside a platform (yellow safety line) behind 
 drops from the knoll to the meadow and the apron (level 1) where the Switch House stands and Dex waits by the door;
 stairs in the wall join the apron to the platform. The bottom track lies in a cutting (level 0, stairs down at x
 29-30) and runs east under a brick overbridge that leads to a lookout on the south bank (`bench_n` pair looking down
-into the cutting). Vignettes: the way in (sign, lamps, map post), the overlook (bench, lamp, bin), Dex's corner
+into the cutting). Vignettes: the way in (sign, lamps), the overlook (bench, lamp, bin), Dex's corner
 (bench looking at the door, bin, a rack by the door), the break spot (coffee cart, bench, bin, lamp), the lookout.
 
 **Blueprint Works** (`world/worksmap.js`). Purpose: design AI systems, then break them on purpose. The way in from

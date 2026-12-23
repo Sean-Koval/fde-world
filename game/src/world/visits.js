@@ -7,6 +7,7 @@ import { canAct, facePerson } from './people.js';
 import { world } from './state.js';
 import { visitLine, gossipLine } from '../core/town.js';
 import { frontDepth } from './solid.js';
+import { doorSwing } from './doorswing.js';
 import { mulberry32 } from './util.js';
 
 const NEAR = 380;       // px from the player: only businesses you could see get visitors
@@ -69,6 +70,7 @@ export class Visits {
     v.outAt = this.clock + this.inside[0] + this.rnd() * (this.inside[1] - this.inside[0]);
     p.away = true; p.path = null; p.goal = null;
     const s = p.s;
+    if (v.lot.doorFx) doorSwing(this.scene, v.lot).pass(120);
     if (world.reducedMotion || !this.scene.tweens) s.setVisible(false);
     else this.scene.tweens.add({ targets: s, alpha: 0, duration: 180, onComplete: () => { if (p.away) s.setVisible(false); s.setAlpha(1); } });
   }
@@ -76,6 +78,7 @@ export class Visits {
     const v = p.visit, lot = v.lot, s = p.s;
     this.peds.dropVisit(p); this.active.delete(p);
     p.away = false;
+    if (lot.doorFx) doorSwing(this.scene, lot).pass(500);
     s.setPosition(...inAt(lot)).setVisible(true).setAlpha(1); s.setDepth(frontDepth(this.scene.fronts, s.x, s.y));
     p.path = [[lot.door.x, lot.door.y + 3], [lot.stand.x, lot.stand.y], [lot.stand.x + (this.rnd() < 0.5 ? -14 : 14), lot.stand.y + 2]];
     p.goal = null; p.stall = 0; p.held = 0; p.cx = s.x; p.cy = s.y;
