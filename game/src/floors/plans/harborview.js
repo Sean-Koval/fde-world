@@ -59,7 +59,7 @@ export default {
     // out in front of the wing
     ['money_pier', 27, 21], ['money_hedge', 1, 22.4, { w: 11, seed: 2, flowers: 1 }], ['money_hedge', 14, 22.4, { w: 11, seed: 3, flowers: 1 }],
   ],
-  people: { teresa: { x: 3.5, y: 11.8, face: 'down' }, andre: { x: 25.4, y: 18.3, face: 'down' }, ruth: { x: 4.4, y: 5.4, face: 'down' }, lukas: { x: 12.8, y: 5.8, face: 'down' } },
+  people: { teresa: { x: 3.5, y: 11.8, face: 'down' }, andre: { x: 25.4, y: 17, face: 'down' }, ruth: { x: 4.4, y: 5.4, face: 'down' }, lukas: { x: 12.8, y: 5.8, face: 'down' } },
   exec: { x: 26.4, y: 4.7, face: 'left' }, teammate: { x: 19.5, y: 4.7, face: 'right' }, desk: { x: 23.5, y: 3.8, face: 'up' },
   meet: [[21.3, 4.6, 'down'], [25, 4.6, 'down'], [19.5, 6.2, 'right'], [26.4, 6.2, 'left']],
   staff: [
