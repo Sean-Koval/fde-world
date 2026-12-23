@@ -139,10 +139,12 @@ try {
     const left = await page.evaluate(() => window.__round.R.budget);
     check(t === `Finish with ${left} questions left?` && (await page.evaluate(() => window.__round.R.scr)) === 'discovery', `4: the confirm says how many questions are left ("${t}")`);
     await page.evaluate(() => window.__round.pickPerson('chris')); await sleep(100);
-    for (let i = 0; i < 6; i++) { await setVal(page, '#q', `What do brokers say about our response times, part ${i}?`); await page.evaluate(() => document.querySelector('#round #ask').click()); await page.waitForFunction(n => !window.__round.busy && window.__round.R.log.length > n, {}, i); await sleep(80); }
+    // Six different questions, some of them small talk that costs nothing: the sixth brings the news.
+    const six = ['What does a normal Monday look like for you?', 'How do brokers usually reach you?', 'Who do you hand a file to when you are done with it?', 'What software do you have open all day?', 'What was the last complaint you heard?', 'Who covers for you when you are away?'], lastQ = six[5];
+    for (const q of six) { const n = await page.evaluate(() => window.__round.R.log.length); await setVal(page, '#q', q); await page.evaluate(() => document.querySelector('#round #ask').click()); await page.waitForFunction(n => !window.__round.busy && window.__round.R.log.length > n, {}, n); await sleep(80); }
     await page.waitForSelector('#round #sayNews', { timeout: 4000 }).catch(() => {});
     const d = await page.evaluate(() => ({ you: (document.querySelector('#round #dlgbox .mute') || {}).textContent || '', news: !!document.querySelector('#round #sayNews') }));
-    check(d.news && /part 5/.test(d.you), `6: news lands under the answer and "You:" stays (${JSON.stringify(d)})`);
+    check(d.news && d.you.includes(lastQ), `6: news lands under the answer and "You:" stays (${JSON.stringify(d)})`);
     const steps = await page.evaluate(() => [...document.querySelectorAll('#round .rd-steps .st')].map(s => s.textContent));
     check(steps.includes('Review') && steps.includes('Exec'), `10: the phase bar has Review and Exec (${steps.join(' ')})`);
     await page.close();

@@ -195,7 +195,7 @@ export async function ask(C, qText) {
   C.save(true); C.render();
   if (sh) {
     setTimeout(() => {
-      if (!C.R || C.R !== R) return;
+      if (!C.R || C.R !== R || R.found.includes(sh.id)) return; // a second quick question must not bring it twice
       R.found.push(sh.id); R.shiftAt[sh.id] = R.act;
       R.log.push({ i: R.log.length, to: who, q: '', a: sh.text, hits: [sh.id], kind: 'shift', src: 'script', fresh: true });
       C.newNotes++; sfx('alert'); C.speaker(who, 'new_fact'); C.toast(`Something changed: ${firstName(person(sc, who).name)} has news`);
