@@ -14,7 +14,7 @@ import { groundBase } from '../world/occlude.js';
 import { standInZone } from '../world/bld3d.js';
 import { LEVELS, BRIEFS, loadWorks, worksLine, levelOpen, starsOf, WORKS, BREAK_N } from '../core/works.js';
 import { WORKS_TERRAIN, PATH, HALL, RIG, WREN, TABLE_X, TABLE_ROW, WEIR, FALLS, STREAM, POND, NAPKIN, COMPASS, PLANTING, worksTile, worksProps } from '../world/worksmap.js';
-import { drawTerrain, terrainWalk, puddlesOf } from '../world/terrain-draw.js';
+import { drawTerrain, puddlesOf } from '../world/terrain-draw.js';
 import { waterFx } from '../world/water-fx.js';
 import { SKIRT } from '../world/skirt.js';
 export { worksTile, worksProps };
@@ -109,9 +109,9 @@ function drawWeirs(z) {
   const g = z.add.graphics().setDepth(-9.5);
   for (const w of [FALLS, WEIR]) {
     const x0 = w.x0 * T, x1 = (w.x1 + 1) * T, y = w.y * T;
-    g.fillStyle(0x0b0c14, 1).fillRect(x0, y - 1, x1 - x0, 1);
-    g.fillStyle(0x8c8676, 1).fillRect(x0, y, x1 - x0, 3); g.fillStyle(0xb9b2a2, 1).fillRect(x0, y, x1 - x0, 1);
-    for (let x = x0; x < x1; x += 5) g.fillStyle(0x6e6a5e, 1).fillRect(x, y + 1, 1, 2);       // the joints in the sill (the water: world/water-fx.js)
+    g.fillStyle(0x0b0c14, 1).fillRect(x0, y - 0.5, x1 - x0, 0.5);
+    g.fillStyle(0x9a8f7a, 1).fillRect(x0, y, x1 - x0, 3); g.fillStyle(0xd9ccaf, 1).fillRect(x0, y, x1 - x0, 1); g.fillStyle(0x5f5040, 1).fillRect(x0, y + 2.5, x1 - x0, 0.5);
+    for (let x = x0 + 3; x < x1; x += 6) { g.fillStyle(0x5f5040, 1).fillRect(x, y, 0.5, 3); g.fillStyle(0xfbf1d6, 1).fillRect(x + 0.5, y, 2, 0.5); }  // the joints in the sill (the water: world/water-fx.js)
   }
 }
 
@@ -189,12 +189,13 @@ function drawTables(z) {
 export const WORKS_LAYOUT = {
   exit: 'east',
   signLabel: 'TO THE CITY',
+  flow: [0, 26],            // the stream runs south (world/water.js)
   spawn: (z, from) => from === 'inside' ? { x: HALL.cx, y: HALL.bottom + 14, facing: 'down' } : { x: 37 * T, y: 14 * T + 10, facing: 'left' },
   setup(z) {
     loadWorks();
     // One scene serves every zone, so clear what a visit before this one left on it.
     z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.inlay = null; z.nightGlow = null; z.lanternGlow = null; z.water = null; z.napkin = null;
-    z.terrain = null; z.walkRoute = null; z.walkLeg = null; z.walkBlock = null;
+    z.terrain = null;
     const off = bus.on('works:progress', () => { if (z.sys.isActive()) { drawTables(z); drawBunting(z); } });
     z.events.once('shutdown', () => { off && off(); world.hud?.hush('works-wren'); });
   },
@@ -209,7 +210,7 @@ export const WORKS_LAYOUT = {
     z.wren.s.play(`${key}_idle_down`);
     z.addStatic(WREN.x - 5, WREN.y - 5, 10, 5);
   },
-  update: (z, dt) => { z.water?.update(dt); updateRig(z, dt); updateInlay(z, dt); updateGlow(z); terrainWalk(z); },
+  update: (z, dt) => { z.water?.update(dt); updateRig(z, dt); updateInlay(z, dt); updateGlow(z); },
   refresh(z) { drawTables(z); drawBunting(z); },
   hint: touch => touch ? 'Blueprint Works. Follow the paving to the Drafting Hall door and tap it to go in. The Test Rig is up the stairs. Walk off the right edge to go back.' : 'Blueprint Works. Follow the paving to the Drafting Hall door and press E to go in. The Test Rig is up the stairs. Walk off the right edge to go back.',
   spots: z => [{ kind: 'hall', door: z.hall.door, top: z.hall.top + 40 }, { kind: 'rig', door: z.rig.door, top: z.rig.top + 4 }, ...(z.napkin ? [{ kind: 'napkin', door: z.napkin.door, top: z.napkin.top }] : []), { kind: 'wren', door: z.wren.door },

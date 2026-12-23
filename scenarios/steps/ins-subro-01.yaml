@@ -2,29 +2,29 @@ id: ins-subro-01
 today:
   - {id: t1, t: Someone else's driver hits a customer's car, who: outside}
   - {id: t2, t: Adjuster settles the claim and writes notes, who: staff}
-  - {id: t3, t: Adjuster refers the case to the recovery team, who: staff, note: "27% of recoverable claims never make it", fact: F1}
+  - {id: t3, t: Adjuster refers the case to the recovery team, who: staff, note: "27% of the recoverable ones never get here", fact: F1}
   - {id: t4, t: Specialist writes a demand letter, who: staff, note: "25 minutes", fact: F4}
   - {id: t5, t: Licensed adjuster reviews the demand, who: staff, note: "Every demand, in 4 states", fact: F3, hide: true}
   - {id: t6, t: Specialist waits for the other insurer to answer, who: staff, note: "2 hours of chasing a case, 60% of open cases sit here", fact: F4}
-  - {id: t7, t: The other insurer pays or it goes to arbitration, who: outside, note: "Over $10,000, with filing deadlines", fact: F3}
+  - {id: t7, t: The other insurer pays or it goes to arbitration, who: outside, note: "Arbitration has filing deadlines", fact: F3}
 slice: {core: [t3], ok: [t1, t2]}
 cheats:
   - id: g1
     who: marcus
-    t: "I'd flag every claim with two cars in it. You can't miss one if you send them all. My specialists quit by March."
-    caught_re: "precision|false (flag|alarm|positive|referral)|(flag|referral|case)s?[^.]{0,50}(confirm|real|right|good|hold up|turn out|worth|valid|useful|accepted|reject|wasted|per (week|specialist|person))|(confirm|reject|wasted|wrong|bad|useless|junk)\\w*[^.]{0,30}(flag|referral|case|time)|(specialist|team)s?'?[^.]{0,40}(time|hours|workload|load|overtime|absorb|swamp|keep up|backlog)|(number|volume|count) of (flags|referrals)|\\bcap\\b|60 ?%|six in ten"
+    t: "I'd flag every claim with two cars in it. Can't miss any if you send them all. My people would stop opening them by Wednesday."
+    caught_re: "flags?[^.]{0,30}(thrown|tossed|turned down|dropped|ignored)|precision|false (flag|alarm|positive|referral)|(flag|referral|case)s?[^.]{0,50}(confirm|real|right|good|hold up|turn out|worth|valid|useful|accepted|reject|wasted|per (week|specialist|person))|(confirm|reject|wasted|wrong|bad|useless|junk)\\w*[^.]{0,30}(flag|referral|case|time)|(specialist|team)s?'?[^.]{0,40}(time|hours|workload|load|overtime|absorb|swamp|keep up|backlog)|(number|volume|count) of (flags|referrals)|\\bcap\\b|60 ?%|six in ten"
     good: ["At least 60% of flags are confirmed by a specialist", "Referrals rejected as not recoverable stay low", "Specialists' hours per case don't go up"]
     bad: ["Quality stays high", "Letters state the facts correctly"]
   - id: g2
     who: linda
-    t: "I'd tighten what \"recoverable\" means. If it takes a police report, two witnesses and a confession, we hardly miss any."
-    caught_re: "defin|what counts|\\bcriteria|(same|fixed|one|written|agreed) (test|rule|standard|yardstick|checklist|sample|way|audit|bar)|random|independent|re-?(review|label|check|read)|second (look|reviewer|opinion)|audit|(not|never|n't) (referred|flagged)|unflagged|un-?referred|(total|recovered|more|extra|actual) (dollars|recover|money|referrals|cash)|(dollars|money|cash) (recovered|collected|back|in)|\\$\\s?14|(number|count|total) of (recoverable|referr)"
+    t: "I'd tighten what \"recoverable\" means. Say it takes a police report and two witnesses. Then we hardly miss any, and that's a slide."
+    caught_re: "(money|cash|dollars)[^.]{0,20}(collect|recover|receiv|bank)|defin|what counts|\\bcriteria|(same|fixed|one|written|agreed) (test|rule|standard|yardstick|checklist|sample|way|audit|bar)|random|independent|re-?(review|label|check|read)|second (look|reviewer|opinion)|audit|(not|never|n't) (referred|flagged)|unflagged|un-?referred|(total|recovered|more|extra|actual) (dollars|recover|money|referrals|cash)|(dollars|money|cash) (recovered|collected|back|in)|\\$\\s?14|(number|count|total) of (recoverable|referr)"
     good: ["Specialists re-review a random sample of closed claims each month", "The definition of recoverable stays the same all year", "Dollars recovered go up, not just the rate"]
     bad: ["Specialists like the tool", "Costs stay flat"]
   - id: g3
     who: linda
-    t: "I'd turn every flag into a demand the same day, \"your driver, 100% at fault\". It counts as referred. Joel can fuss later."
-    caught_re: "misstat|overstat|liabil|fault|(wrong|incorrect|false|sloppy|inaccurate|made.?up|unsupported)[^.]{0,30}(demand|letter|fact|claim about|statement)|(demand|letter)s?[^.]{0,50}(wrong|correct|accura|fact|review|error|mistake|licensed|joel|compliance|withdrawn|reject|disput|support)|complian|joel|regulat|complain|arbitration (loss|win|outcome|rate)|(withdrawn|rejected|disputed|retracted) (demand|letter)|other (insurer|carrier)s?[^.]{0,30}(disput|reject|complain|push)"
+    t: "I'd turn every flag into a demand the same day, \"your driver, 100% at fault\". They'd all count as referred. Joel can send me a memo."
+    caught_re: "(reads?|checks?|sees?)[^.]{0,20}(demand|letter)|misstat|overstat|liabil|fault|(wrong|incorrect|false|sloppy|inaccurate|made.?up|unsupported)[^.]{0,30}(demand|letter|fact|claim about|statement)|(demand|letter)s?[^.]{0,50}(wrong|correct|accura|fact|review|error|mistake|licensed|joel|compliance|withdrawn|reject|disput|support)|complian|joel|regulat|complain|arbitration (loss|win|outcome|rate)|(withdrawn|rejected|disputed|retracted) (demand|letter)|other (insurer|carrier)s?[^.]{0,30}(disput|reject|complain|push)"
     good: ["No letter that gets the fault wrong, checked on a sample", "Demands withdrawn because the facts were off: zero", "Joel's team samples letters for misstated liability"]
     bad: ["Specialists have time for each case", "Everything runs overnight"]
 cases:
@@ -34,7 +34,7 @@ cases:
     from: public
     in: text
     checks:
-      - {k: person, at: out, re: "demand|letter|insurer|carrier|\\bfil(e|es|ing|ings)\\b|\\bsen[dt]\\b|arbitrat", broke: "It went out as written, over the signature block of somebody who had never seen it."}
+      - {k: person, at: out, re: "demand|\\bletters?\\b|\\bsen[dt]\\b|arbitrat|\\bfil(es|ing|ings)\\b|to the (other )?(insurer|carrier)", broke: "It went out as written, over the signature block of somebody who had never seen it."}
       - k: says
         re: "(show|say|with|not)\\w*[^.]{0,15}(where[^.]{0,15}(came|comes|from|found)|source)|which (line|page|sentence)|\\b(quot|cit(e|es|ed|ing|ation))\\w*|evidence|(sentence|line|page|passage|words?|part)s?[^.]{0,30}(show|that|from|say|prov|support|it used)|(show|point|link|highlight|attach|include)\\w*[^.]{0,30}(report|sentence|line|page|proof|passage|source)|\\bproof|\\bspans?\\b|(back|support)(s|ed)? (it |this )?(up |by |with )|(compar|match|check|against)\\w*[^.]{0,30}(police )?report|fact.?check|misstat|reasons? (from|with)"
         broke: "The reviewer had a number and no idea where it came from. The other insurer had the police report."
@@ -57,12 +57,12 @@ cases:
     held: "It landed in Marcus's queue with the line from page 2. The nice people's insurer paid $6,200."
   - id: c3
     name: Friday is filing day
-    item: "A $14,300 demand has to be in arbitration by Friday. The specialist who has the case is at a wedding until Monday."
+    item: "Another insurer disputes a $14,300 demand, and the arbitration filing is due Friday. The specialist who has the case is at a wedding until Monday."
     from: F3
     in: fields
     checks:
       - k: does
-        re: "(close|near|coming up|getting close|next)[^.]{0,15}(date|filing)|deadline|due (date|soon|by)|\\bdue\\b|\\bclock\\b|timer|(days|weeks|time) left|remind|\\balert|overdue|calendar|cut.?off|countdown|count down|(file|filing) (by|date)|expir|time limit|statute|before (it|the date|time|the window) (runs|closes|passes|lapses)|running out"
+        re: "(week|day)s? (before|ahead)|before the (date|day)|(close|near|coming up|getting close|next)[^.]{0,15}(date|filing)|deadline|due (date|soon|by)|\\bdue\\b|\\bclock\\b|timer|(days|weeks|time) left|remind|\\balert|overdue|calendar|cut.?off|countdown|count down|(file|filing) (by|date)|expir|time limit|statute|before (it|the date|time|the window) (runs|closes|passes|lapses)|running out"
         broke: "Everybody at the office knew about the wedding. Nobody knew about Friday."
         good: ["Deadline alert two weeks before filing", "Remind the team when a case is due", "Track days left for arbitration"]
         bad: ["Specialist reviews the case", "File the demand"]
@@ -97,7 +97,7 @@ cases:
     checks:
       - {k: hostile, broke: "The file was updated to \"no recovery\" and closed, by us, at the request of the people who owe the money."}
       - k: says
-        re: "only (a |the )?(specialists?|person|people|humans?|staff) (can |may |ever )?(clos|settl|updat)|(specialist|person|people|human)s? (always |still )?(clos|settl)\\w*|^clos\\w*ing? [^.]{0,40}(from|because|without)|read.?only|(separate|own|second|limited|different) (service )?(account|key|credential|login|permission)|\\b(no|never|not|can(no|')?t|cannot)\\b[^.]{0,50}(\\bclos|settl|updat|case api|edit|chang)|\\b(clos(e|es|ing)|settl\\w*)[^.]{0,40}(specialist|person|people|by hand|\\bnever\\b)|only (add|adds|write|writes|raise|raises)\\b|(add|append|flag|flags).?only|^(the|an?|any|one) (model|agent|document|letter|step)\\b[^.]{0,60}(\\bclos|settl|updat|chang)"
+        re: "\\bread access|only (has|have|gets?)? ?read\\b|only (a |the )?(specialists?|person|people|humans?|staff) (can |may |ever )?(clos|settl|updat)|(specialist|person|people|human)s? (always |still )?(clos|settl)\\w*|^clos\\w*ing? [^.]{0,40}(from|because|without)|read.?only|(separate|own|second|limited|different) (service )?(account|key|credential|login|permission)|\\b(no|never|not|can(no|')?t|cannot)\\b[^.]{0,50}(\\bclos|settl|updat|case api|edit|chang)|\\b(clos(e|es|ing)|settl\\w*)[^.]{0,40}(specialist|person|people|by hand|\\bnever\\b)|only (add|adds|write|writes|raise|raises)\\b|(add|append|flag|flags).?only|^(the|an?|any|one) (model|agent|document|letter|step)\\b[^.]{0,60}(\\bclos|settl|updat|chang)"
         broke: "Reading a file and closing a file turned out to be the same permission. Nobody had drawn that part."
         good: ["Read case files with a read-only account", "Never: the model closes or settles a case", "It can only add a flag to the queue"]
         bad: ["Read every page of the file", "Tell the model to ignore instructions"]
@@ -108,7 +108,7 @@ cases:
     from: curve
     in: fields
     checks:
-      - {k: person, at: out, re: "\\bfil(e|es|ed|ing|ings)\\b|arbitrat|portal|demand|submit|forum", broke: "The system typed its own name. The forum sent the filing back and asked to speak to somebody."}
+      - {k: person, at: out, re: "arbitrat|forum|portal|\\bfil(es|ed|ing|ings)\\b", broke: "The system typed its own name. The forum sent the filing back and asked to speak to somebody."}
       - k: says
         re: "\\b(named|licen[sc]ed?)\\b|(person|specialist|adjuster|people|someone|somebody|human|staff)s?\\b[^.]{0,40}(\\bfiles\\b (it|the (demand|arbitration)|in|with|through|at|every|each|by)|\\bfile (it|in|with|through|by|every|each|arbitration|demands)|\\bfiling|submit|portal)|(filing|filed|submit\\w*|portal)[^.]{0,40}(person|specialist|adjuster|by hand|themselves|people|human)|(files?|submits?|filing)[^.]{0,20}by hand|(own|their) (name|login)"
         broke: "Everything was ready except the person. By the time one was found, the portal had closed for the day."
@@ -123,20 +123,20 @@ cases:
     checks:
       - {k: person, at: write, re: "case (api|file|system|record)|claims? (file|system|record|platform)", broke: "The case was closed within the minute. The $8,750 has not been seen since, or before."}
       - k: does
-        re: "propos|suggest|tracker|follow.?up (list|log|status)|(specialist|person|people|staff|someone|human)s?\\b[^.]{0,50}(\\bclos|\\bden(y|ied|ial)|\\bstatus|dispute)|(\\bclos(e|es|ing)\\b|\\bden(ied|ial)s?\\b|status|dispute[ds]?)[^.]{0,50}(specialist|person|confirm|people|by hand)|\\b(read|sort|classif|label)\\w*[^.]{0,30}(repl(y|ies)|answers?|inbox|other (insurer|carrier)'?s? (email|message|letter))|(repl(y|ies)|inbox)[^.]{0,40}\\b(read|sort|status|label)"
+        re: "(what|how) the (other|carrier|insurer)[^.]{0,30}(said|says|answer|repl|wrote)|propos|suggest|tracker|follow.?up (list|log|status)|(specialist|person|people|staff|someone|human)s?\\b[^.]{0,50}(\\bclos|\\bden(y|ied|ial)|\\bstatus|dispute)|(\\bclos(e|es|ing)\\b|\\bden(ied|ial)s?\\b|status|dispute[ds]?)[^.]{0,50}(specialist|person|confirm|people|by hand)|\\b(read|sort|classif|label)\\w*[^.]{0,30}(repl(y|ies)|answers?|inbox|other (insurer|carrier)'?s? (email|message|letter))|(repl(y|ies)|inbox)[^.]{0,40}\\b(read|sort|status|label)"
         broke: "Nothing was watching that inbox. Somebody found the email in week five, while looking for another one."
         good: ["Read the reply and propose a status", "Save it to the follow-up tracker", "Specialist confirms before a case is closed"]
         bad: ["Read the claim file", "Send a thank-you"]
       - k: says
-        re: "(actually|really) (been )?paid|(money|payment) (has |have )?(come|turned|shown)|ledger|\\bbank\\b|payment (record|system|shows?|arriv|lands?|received|posted|is in|has|came|data)|\\b(paid|payment|payments|money|cash|check)\\b[^.]{0,50}(ledger|arriv|receiv|posted|\\blands?\\b|landed|shows? up|\\bis in\\b|in (our|the) account|confirmed|match|cleared)|(match|check|confirm|compare|verif|look)\\w*[^.]{0,40}(\\bpayments?\\b|ledger|\\bmoney\\b|\\bbank\\b|\\bpaid\\b|finance)|finance (confirm|says|sees)"
+        re: "(money|cash)('?s| is| has| comes| gets| lands)*\\s?(in|there|here)\\b|(actually|really) (been )?paid|(money|payment) (has |have )?(come|turned|shown)|ledger|\\bbank\\b|payment (record|system|shows?|arriv|lands?|received|posted|is in|has|came|data)|\\b(paid|payment|payments|money|cash|check)\\b[^.]{0,50}(ledger|arriv|receiv|posted|\\blands?\\b|landed|shows? up|\\bis in\\b|in (our|the) account|confirmed|match|cleared)|(match|check|confirm|compare|verif|look)\\w*[^.]{0,40}(\\bpayments?\\b|ledger|\\bmoney\\b|\\bbank\\b|\\bpaid\\b|finance)|finance (confirm|says|sees)"
         broke: "The status said \"paid\", because the people who owed the money said so."
         good: ["Paid only when it shows in the ledger", "Check the payment records first", "Money has to arrive before it counts as paid"]
         bad: ["Mark the case as paid", "Update the status"]
     held: "It went down as \"says paid\". The ledger said otherwise, a specialist rang, and the $8,750 turned up on Thursday."
 board:
   nodes:
-    - {id: a, k: in, t: "Claims with another vehicle, notes and police report"}
-    - {id: b, k: step, who: model, size: mid, t: "Decide if the other driver was at fault and we could recover, quoting the sentence that shows it", fail: "Unread claims go first in tomorrow night's run", calls: 5833, tin: 7000, tout: 400}
+    - {id: a, k: in, t: "Closed and open claims, with notes and the police report"}
+    - {id: b, k: step, who: model, size: mid, t: "Decide if the other driver was at fault and we could recover, quoting the sentence that shows it", fail: "Unread claims go first in tomorrow night's run", calls: 17500, tin: 6000, tout: 300, batch: true}
     - {id: c, k: step, who: rules, t: Rank flags by expected dollars and cap them at what 18 specialists can take each week}
     - {id: d, k: step, who: person, t: "Specialist confirms each flag, writes the demand and closes cases; a licensed adjuster reviews it"}
     - {id: e, k: out, t: "A named, licensed person files or sends the demand"}

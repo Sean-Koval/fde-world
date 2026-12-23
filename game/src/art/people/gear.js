@@ -68,18 +68,18 @@ export function drawBack(R, spec, J, pose) {
   const worn = spec.worn || {}, id = worn.back || spec.back, ch = J.chest, h = J.torso, Mc = J.Mc, lg = lagOf(pose);
   if (id === 'backpack' || id === 'pack' || id === 'courier') {
     const c = R.mat('pack', pick(CLOTH, id === 'backpack' ? 'forest' : id === 'courier' ? 'orange' : spec.bagColor || 'slateblue', 'forest'), 'cloth', 5), st = R.mat('packs', SHOES.brown, 'cloth', 4), g = R.m('gold');
-    const o = lg(0.3), big = id === 'courier' ? 1.25 : 1;
-    R.cone(add(ch([0, h * 0.22, -6.4]), o), add(ch([0, h - 1.8, -5.8]), o), 4.9 * big, 4.3 * big, c, BACK, { side: Mc[0], sz: 0.72, paint: (x, y, z, p) => { if (id === 'courier') { if (y > 3.4 && y < 5.6) { p.m = R.m('silver'); p.b = 0; } return; } if (abs(y - h * 0.5) < 0.5) { p.m = st; } if (z < -1 && y > h * 0.5) p.b += 0.5; if (z < 0 && abs(x) < 0.8 && abs(y - h * 0.5) < 1.2) { p.m = g; p.b = 0; } } });
-    if (id !== 'courier') { R.cone(add(ch([0, h * 0.2, -9.0]), o), add(ch([0, h * 0.4, -8.8]), o), 3.1, 2.8, c, BACK, { side: Mc[0], sz: 0.6, bias: 0.5 }); R.cone(add(ch([-3.6, h + 0.6, -5.4]), o), add(ch([3.6, h + 0.6, -5.4]), o), 1.7, 1.7, R.mat('roll', CLOTH.camel, 'cloth', 5), BACK); }
+    const o = lg(0.3), big = id === 'courier' ? 2.15 : 1.6, up = id === 'courier' ? 4.6 : 0.8;
+    R.cone(add(ch([0, h * 0.22, -6.4]), o), add(ch([0, h - 1.8 + up, -5.8]), o), 4.9 * big, 4.5 * big, c, BACK, { side: Mc[0], sz: 0.72 / big * 1.15, paint: (x, y, z, p) => { if (id === 'courier') { if (y > 3.4 && y < 5.6) { p.m = R.m('silver'); p.b = 0; } return; } if (abs(y - h * 0.5) < 0.5) { p.m = st; } if (z < -1 && y > h * 0.5) p.b += 0.5; if (z < 0 && abs(x) < 0.8 && abs(y - h * 0.5) < 1.2) { p.m = g; p.b = 0; } } });
+    if (id !== 'courier') { R.cone(add(ch([0, h * 0.2, -9.0]), o), add(ch([0, h * 0.4, -8.8]), o), 3.1, 2.8, c, BACK, { side: Mc[0], sz: 0.6, bias: 0.5 }); R.cone(add(ch([-8.6, h + 1.9, -5.4]), o), add(ch([8.6, h + 1.9, -5.4]), o), 2.2, 2.2, R.mat('roll', CLOTH.camel, 'cloth', 5), BACK); }
     for (const s of [1, -1]) { R.cone(ch([s * 4.0, h - 0.4, -2]), ch([s * 4.3, h - 2.6, 3.2]), 1.0, 1.0, st, T, { lift: 0.5 }); R.cone(ch([s * 4.3, h - 2.6, 3.2]), ch([s * 4.9, h * 0.42, 2.6]), 1.0, 0.9, st, T, { lift: 0.5 }); }
   }
   if (id === 'cape') {
     const c = R.mat('cape', CLOTH.red, 'cloth', 5), g = R.m('gold');
     // panels of cloth from the shoulders down: each row hangs a little further behind the last, so it streams
-    const rows = 5, cols = 5, pt = (i, j) => {
-      const v = j / rows, u = (i / (cols - 1)) * 2 - 1, w = 6.4 + v * 3.2, back = -3.4 - v * 2.2;
+    const rows = 5, cols = 7, pt = (i, j) => {
+      const v = j / rows, u = (i / (cols - 1)) * 2 - 1, w = 8.2 + v * 4.2, back = -5.4 - v * 1.6;
       const wave = sin(v * 5 - pose.lag[0] * 2 + u * 2.4) * v * (0.5 + abs(pose.lag[2]) * 0.35);
-      return add(ch([u * w, h - 0.8 - v * 20 + (abs(pose.lag[2]) * v * v * 1.6), back + abs(u) * 2.4 * (1 - v * 0.6)]), add(lg(v * 2.1), [0, 0, wave]));
+      return add(ch([u * w, h - 0.8 - v * 20 + (abs(pose.lag[2]) * v * v * 1.6), back + abs(u) * 2.8 * (1 - v * 0.5)]), add(lg(v * 2.1), [0, 0, wave]));
     };
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) R.cone(pt(i, j), pt(i, j + 1), 2.1, 2.1, c, BACK, { side: Mc[0], sz: 0.42, bias: (i % 2) && j > 0 ? -0.5 : 0 });
     R.cone(ch([-4.8, h - 0.7, 0]), ch([4.8, h - 0.7, 0]), 2.4, 2.4, c, BACK, { side: [0, 1, 0], sz: 1.5, lift: 0.3, paint: (x, y, z) => x > -0.6 });
@@ -87,7 +87,8 @@ export function drawBack(R, spec, J, pose) {
   }
   if (id === 'wings' || id === 'jetpack') {
     const s0 = R.m('steel'), k = R.mat('jet', CLOTH.red, 'shine', 5);
-    for (const s of [1, -1]) { R.cone(ch([s * 2.6, h * 0.2, -5.4]), ch([s * 2.6, h - 2, -5.4]), 2.3, 2.3, s0, BACK); R.ell(ch([s * 2.6, h - 0.6, -5.4]), [2.0, 2.4, 2.0], Mc, k, BACK); R.cup(ch([s * 2.6, h * 0.02, -5.4]), ch([s * 2.6, h * 0.12, -5.4]), 2.2, 1.6, R.m('ink'), BACK); }
+    for (const s of [1, -1]) { const x = s * 8.2; R.cone(ch([x, h * 0.2, -5.4]), ch([x, h + 1.6, -5.4]), 2.9, 2.9, s0, BACK); R.ell(ch([x, h + 3.4, -5.4]), [2.8, 3.4, 2.8], Mc, k, BACK); R.cup(ch([x, h * -0.06, -5.4]), ch([x, h * 0.12, -5.4]), 2.9, 2.0, R.m('ink'), BACK); R.cone(ch([s * 10.4, h * 0.25, -5.4]), ch([s * 13.2, h * -0.02, -5.4]), 1.4, 0.9, k, BACK); R.cone(ch([s * 4.4, h - 0.6, 1.5]), ch([s * 4.7, h * 0.45, 3.2]), 0.9, 0.9, R.m('ink'), T, { lift: 0.5 }); }
+    R.cone(ch([-6, h * 0.55, -5.2]), ch([6, h * 0.55, -5.2]), 2.4, 2.4, s0, BACK);
   }
 }
 
@@ -101,7 +102,7 @@ export function drawHeld(R, spec, J, pose) {
   if (prop === 'phone') { R.box(add(Rr, mv(Mc, [0.8, 1.2, 0.8])), [1.1, 1.9, 0.4], Mc, R.m('ink'), PROP, { paint: (x, y, z, p, H) => { if (H.face === 5) { p.m = R.mat('screen', CLOTH.sky, 'glow', 2); } } }); }
   const hold = prop ? null : worn.hand || spec.hold;
   if (hold && !(pose.pYaw > 30)) {
-    if (hold === 'cup' || hold === 'mug') { const c = add(Rr, mv(Mc, [0, 0.6, 1.0])); R.cup(c, add(c, [0, 3.6, 0]), 1.35, 1.75, w, PROP, { paint: (x, y, z, p, H) => { if (H.cap === 1) { p.m = R.m('leather'); p.b = 0; } else if (y > 0.9 && y < 2.6) { p.m = R.m('leather'); p.b = 0; } } }); }
+    if (hold === 'cup' || hold === 'mug') { const c = add(Rr, mv(Mc, [0, 0.6, 1.0])); R.cup(c, add(c, [0, 4.4, 0]), 1.6, 2.1, w, PROP, { paint: (x, y, z, p, H) => { if (H.cap === 1) { p.m = R.m('leather'); p.b = 0; } else if (y > 0.9 && y < 2.6) { p.m = R.m('leather'); p.b = 0; } } }); }
     if (hold === 'briefcase') { const c = add(Rr, [0, -3.6, 0]); R.box(c, [1.3, 2.7, 4.2], J.Mp, R.m('leather'), PROP, { paint: (x, y, z, p) => { if (abs(y - 0.9) < 0.35) p.b -= 1; if (abs(abs(z) - 2) < 0.5 && y > 0.4 && y < 1.6) { p.m = R.m('gold'); } } }); R.box(add(c, [0, 3.1, 0]), [0.5, 0.5, 1.4], J.Mp, R.m('ink'), PROP); }
     if (hold === 'tablet') { const c = add(L, mv(Mc, [-1.4, 0.6, 1.2])); R.box(c, [2.5, 3.2, 0.5], Mc, R.m('ink'), PROP, { paint: (x, y, z, p, H) => { if (H.face === 4 && abs(x) < 2 && abs(y) < 2.6) { p.m = R.mat('screen', CLOTH.sky, 'glow', 2); } } }); }
     if (hold === 'folder' || hold === 'binder') { const c = add(L, mv(Mc, [-1.0, 1.0, 0.6])); R.box(c, [2.7, 3.6, hold === 'binder' ? 1.1 : 0.6], Mc, R.mat('fold', pick(CLOTH, spec.holdColor || 'mustard', 'mustard'), 'cloth', 5), PROP, { paint: (x, y, z, p, H) => { if (H.face === 4 && y > 0.4 && y < 1.8 && abs(x) < 1.5) { p.m = w; } else if (H.face === 2) { p.m = w; } } }); }

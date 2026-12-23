@@ -34,7 +34,7 @@ Status: **done** in this pass, **next** for a later pass.
    rack + shelter + map post; cafe tables + planter in front of a cafe. Plain paving between groups.
 9. **One light, one view.** Every sprite is drawn in the same 3/4 view, lit from the upper left, with the palette's
    own darker outline and a small soft shadow (`tools/art/pix.py`). The new street props are in
-   `tools/art/streetprops.py` and land in the props atlas through `npm run art`.
+   `tools/art/furniture.py` and land in the props atlas through `npm run art`.
 
 ## City (`game/src/world/citymap.js`)
 
@@ -181,7 +181,7 @@ side-map work; nothing here moves an edge exit.
   Lane's lamps are black heritage iron with brass trim (`lamp_iron`), the Insurance Quarter's carry hanging flower
   baskets (`lamp_basket`), the Financial District's banks have brass-banded bollards by their doors (`dbollard`),
   Health Row's clinics planters, Civic Center's hall two flagpoles on its front lawn. **done** (layout chunk 1)
-  Underfoot too (layout chunk 2, `world/paving.js`, colours in `PAVING`): where a promenade crosses to a company's
+  Underfoot too (`world/ground/`: materials per district in `materials.js`, artwork in `artwork.js`): where a promenade crosses to a company's
   door it is paved in that district's setts (grey granite for Financial, pale stone with mint joints for Health Row,
   warm brick for Insurance, dark setts with a bronze edge for Legal Lane, limestone with a blue edge for Civic), and a
   band of the same setts runs along the walking lane in front of each building. A tram platform or a square that
@@ -200,7 +200,7 @@ Pictures in `docs/city-design/` (made with `node tools/map-shots.mjs`): `plaza.p
 `layout1-financial-district.png`; layout chunk 2: `layout2-before-city.png` / `layout2-after-city.png` (whole map),
 `layout2-*-financial.png`, `layout2-*-south.png`, `layout2-park-point.png`.
 
-## Art added (`tools/art/streetprops.py`)
+## Art added (`tools/art/furniture.py`)
 
 `bench_n`, `bench_w`, `bench_e`; `bike_rack`, `bike_rack_b`, `bike_rack_c` (three hoops, two or three bikes, side
 view); `bike_rack_v`, `bike_rack_v_b` (two hoops, nose-on bikes); `planter` (a granite trough with a clipped shrub,

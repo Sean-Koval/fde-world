@@ -150,13 +150,15 @@
   .rd .cr-map { columns: 1; }
   .rd .cr-hero { gap: 12px; padding: 12px; flex-wrap: wrap; } .rd .cr-hero img { width: 56px; height: 56px; } .rd .cr-hero .cr-title { font-size: 19px; }
   .rd .cr-hero .btn { width: 100%; }
-  .rd .cr-steps li span { display: none; } .rd .cr-steps li b { font-size: 11px; line-height: 1.25; }
+  .rd .cr-steps li span { display: none; } .rd .cr-steps li b { font-size: 12px; line-height: 1.25; }
   .rd .cr-stats { gap: 6px; } .rd .cr-stats div { display: block; padding: 10px; } .rd .cr-stats b { display: block; margin-top: 4px; }
   .rd .cr-row { flex-wrap: wrap; gap: 10px 12px; } .rd .cr-row > .btn { width: 100%; } .rd .cr-row > .ui-ic { --s: 24px !important; align-self: flex-start; }
   .rd .tm-me { flex-wrap: nowrap; } .rd .tm-me .btn { width: auto; }
   .rd .tm-maker { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .rd .tm-prev { top: 60px; z-index: 3; grid-template-columns: auto auto 1fr; justify-items: start; align-items: end; padding: 10px 12px; } .rd .tm-prev .ch-stage-host { width: 126px; min-width: 126px; } .rd .tm-prev .ch-moves { display: none; } .rd .tm-prev .btn { justify-self: end; }
+  .rd .tm-prev { top: 60px; z-index: 3; grid-template-columns: auto auto 1fr; justify-items: start; align-items: end; padding: 10px 12px; } .rd .tm-prev .ch-stage-host { width: 126px; min-width: 126px; } .rd .tm-prev .ch-moves, .rd .tm-prev .ch-turn { display: none; } .rd .tm-prev .tm-por { width: 72px; height: 72px; } .rd .tm-prev .btn { justify-self: end; }
   .rd .tm-op { width: 40px; height: 40px; } .rd .tm-op canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .rd .tm-op.pic { width: 58px; height: 58px; }
   .rd .tm-dl { grid-template-columns: 1fr 44px; } .rd .tm-dl span:nth-child(2) { grid-column: 1; }
 }
+@media (max-width: 560px) { .rd .tm-prev { grid-template-columns: 126px minmax(0, 1fr) auto; gap: 8px; padding: 8px; } .rd .tm-prev .ch-stage button { display: none; } .rd .tm-prev #tmPor { max-width: 100%; height: auto; } .rd .tm-prev > .btn { justify-self: end; padding-inline: 8px; } }
+.rd .pane section.pa { margin-top: 18px; }

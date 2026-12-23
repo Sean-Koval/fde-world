@@ -72,9 +72,9 @@ export function standBuilding(scene, name, left, top, { nightDepth = 9000 } = {}
   for (const [k, f] of Object.entries(m.frames)) if (k.startsWith('snow:') && k !== 'snow:main') snow.push(put(`${name}|${k}`, f[4] / ART, f[5] / ART, top + m.layers[k.slice(5)] + 0.1).setVisible(false));
   // the light it throws on the ground, under its own lit windows
   const pool = spillTexture(scene, name, m);
-  if (pool) lit.push(scene.add.image(left + pool.x, top + pool.y, pool.key).setOrigin(0, 0).setDepth(nightDepth + 0.5).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0));
+  const spill = pool ? { key: pool.key, x: left + pool.x, y: top + pool.y } : null; // painted into the night's lamplight picture (world/light.js)
   const rects = m.solid.map(([x, y, w, h]) => ({ x: left + x, y: top + y, w, h }));
-  return { parts, lit, snow, rects, depth: back, meta: m };
+  return { parts, lit, snow, spill, rects, depth: back, meta: m };
 }
 
 // Stand one in a side zone (scenes/Zone.js and its layouts): the building, its walls, shadow, flags and night windows, all
@@ -93,6 +93,7 @@ export function standInZone(z, name, { left, doorX, bottom, id }) {
   rt.draw(g, -x0, -y0); g.destroy(); o.shade = rt;
   const winter = currentSeason() === 'winter'; for (const s of b.snow) s.setVisible(winter);
   z.solids3d = z.solids3d || []; z.solids3d.push(...b.rects);
+  if (b.spill) (z.spills = z.spills || []).push(b.spill);
   z.litParts = z.litParts || []; z.litParts.push(...b.lit);
   z.flourishes = z.flourishes || []; z.flourishes.push(...addFlourishes(z, name, left, top, Math.max(...b.parts.map(p => p.depth)), o));
   z.occ?.add({ id, rect: { x: left, y: top, w: m.w, h: m.h }, front: o.base.y + 4, parts: () => [...o.parts, ...o.snow] });
@@ -170,7 +171,7 @@ export function addFlourishes(scene, name, left, top, depth, lot) {
     if (f.type === 'flag') { const g = scene.add.graphics().setDepth(depth + 0.2); out.push({ type: 'flag', g, x, y, c: f.c, ph: (x * 7 + y) % 6 }); }
     if (f.type === 'smoke') out.push({ type: 'smoke', g: scene.add.graphics().setDepth(9000 - 2).setAlpha(0.75), x, y, ph: (x * 5) % 9 });
     if (f.type === 'blink') { const s = scene.add.image(x, y, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setTint(f.tint || 0xff5a4a).setScale(0.16).setDepth(9002); out.push({ type: 'blink', s, ph: (x * 3) % 5 }); }
-    if (f.type === 'spin') { const g = scene.add.graphics().setDepth(depth + 0.2); out.push({ type: 'spin', g, x, y, r: f.r || 9, c: f.c }); }
+    if (f.type === 'spin') { const g = scene.add.graphics().setDepth(depth + 0.2); out.push({ type: 'spin', g, x, y, r: f.r || 9, ky: f.ky || 0.9, n: f.n || 4, rate: f.rate || 1, c: f.c }); }
   }
   return out;
 }
@@ -193,8 +194,8 @@ export function updateFlourishes(list, time, view, still) {
       }
     } else if (f.type === 'blink') f.s.setAlpha(still ? 0.6 : (Math.sin(time / 420 + f.ph) > 0.2 ? 0.9 : 0.12));
     else if (f.type === 'spin') {
-      const a = still ? 0.4 : time / 900; f.g.setVisible(true).clear().lineStyle(1, hex(f.c?.[0] || 's4'), 1);
-      for (let i = 0; i < 4; i++) f.g.lineBetween(f.x, f.y, f.x + Math.cos(a + i * Math.PI / 2) * f.r, f.y + Math.sin(a + i * Math.PI / 2) * f.r * 0.9);
+      const a = still ? 0.4 : time * f.rate / 900; f.g.setVisible(true).clear().lineStyle(1, hex(f.c?.[0] || 's4'), 1);
+      for (let i = 0; i < f.n; i++) f.g.lineBetween(f.x, f.y, f.x + Math.cos(a + i * 2 * Math.PI / f.n) * f.r, f.y + Math.sin(a + i * 2 * Math.PI / f.n) * f.r * f.ky);
     } else if (f.type === 'smoke') {
       f.g.setVisible(!still); if (still) continue;
       const step = Math.floor(time / 110); if (f.step === step) continue; f.step = step;

@@ -25,13 +25,30 @@ try {
     await page.waitForSelector(bubble);
     const read = () => page.$eval(bubble, el => ({
       text: el.textContent, portrait: !!el.querySelector('canvas, img'),
-      action: el.querySelector('[data-next]')?.textContent, w: el.offsetWidth, right: el.getBoundingClientRect().right,
+      action: el.querySelector('.go')?.firstChild.textContent, w: el.offsetWidth, right: el.getBoundingClientRect().right,
+      backDisabled: el.querySelector('.prev')?.disabled,
     }));
     let line = await read();
     assert.match(line.text, /Marlo.*1 of 7/s);
-    assert.ok(line.portrait && line.action === 'Next');
+    assert.ok(line.portrait && line.action === 'Next' && line.backDisabled);
     assert.ok(line.right <= (touch ? 390 : 1280));
-    if (touch) await page.tap(bubble + ' [data-close]');
+    if (!touch) {
+      await page.keyboard.press('Tab');
+      assert.ok(await page.$eval(bubble, el => el.querySelector('.sp-x') === document.activeElement));
+      await page.keyboard.down('Shift'); await page.keyboard.press('Tab'); await page.keyboard.up('Shift');
+      assert.ok(await page.$eval(bubble, el => el.querySelector('.go') === document.activeElement));
+    }
+    if (process.argv.includes('--shots')) {
+      await page.waitForFunction(sel => getComputedStyle(document.querySelector(sel)).opacity === '1', {}, bubble);
+      await page.screenshot({ path: 'tests/out/town-talk-' + (touch ? 'phone' : 'desktop') + '.png' });
+    }
+    if (touch) await page.tap(bubble + ' .go');
+    else await page.keyboard.press('e');
+    assert.match((await read()).text, /2 of 7/);
+    if (touch) await page.tap(bubble + ' .prev');
+    else await page.keyboard.press('q');
+    assert.match((await read()).text, /1 of 7/);
+    if (touch) await page.tap(bubble + ' .sp-x');
     else await page.keyboard.press('Escape');
     assert.equal(await page.$(bubble), null);
     assert.ok(await page.evaluate(() => !window.__world.paused && !window.__world.zone.conversation));
@@ -40,12 +57,34 @@ try {
     for (let i = 1; i <= 7; i++) {
       line = await read();
       assert.match(line.text, new RegExp(i + ' of 7'));
-      assert.equal(line.action, i === 7 ? 'Close' : 'Next');
-      if (touch) await page.tap(bubble + ' [data-next]');
+      assert.equal(line.action, i === 7 ? 'Done' : 'Next');
+      if (touch) await page.tap(bubble + ' .go');
       else await page.keyboard.press('Enter');
     }
     assert.equal(await page.$(bubble), null);
     assert.ok(await page.evaluate(() => document.activeElement === window.__world.game.canvas));
+    await page.waitForFunction(() => !window.__world.hud.prompt.classList.contains('hidden'));
+    await talk();
+    await page.waitForSelector(bubble);
+    // The shared bubble starts listening for outside presses after the opening event.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    if (touch) await page.touchscreen.tap(12, 260);
+    else await page.mouse.click(12, 260);
+    assert.equal(await page.$(bubble), null);
+    assert.ok(await page.evaluate(() => !window.__world.zone.hand.talking && !window.__world.hud.speech.live));
+    await page.waitForFunction(() => !window.__world.hud.prompt.classList.contains('hidden'));
+    await talk();
+    await page.waitForSelector(bubble);
+    assert.ok(await page.evaluate(() => {
+      const { hud, zone } = window.__world;
+      const field = document.createElement('input');
+      document.body.append(field);
+      field.focus();
+      hud.hush('docks-hand');
+      const preserved = document.activeElement === field;
+      field.remove();
+      return preserved && !zone.conversation && !hud.speech.live && !zone.hand.talking;
+    }), 'hushing the guide releases the keyboard and both conversation handles immediately');
     await page.waitForFunction(() => !window.__world.hud.prompt.classList.contains('hidden'));
     await talk();
     await page.evaluate(() => window.__world.zone.player.body.reset(320, 180));

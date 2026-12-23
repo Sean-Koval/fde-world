@@ -5,7 +5,7 @@ import { floorFn, wallFn } from './grounds.js';
 import { MOUNTS } from './mounts.js';
 import { PIECES } from './furniture.js';
 
-export const MARGIN = { x: 2, top: 2, bottom: 4 };       // tiles drawn round the plan
+export const MARGIN = { x: 7, top: 2, bottom: 4 };       // tiles drawn round the plan (wide at the sides: the panel on the left covers some)
 const U = 16;                                              // world units per tile
 
 export function parsePlan(plan) {
@@ -50,10 +50,18 @@ export function pieceSolid(p, x, y, o = {}) {
   return { x: (x + s[0] * k) * U + 1, y: (y + s[1]) * U, w: s[2] * k * U - 2, h: s[3] * U };
 }
 
+// Does this thing stand outdoors: off the plan, or in a room with no roof?
+export function offPlan(g, n, x, y, o = {}, rooms = null) { const p = PIECES[n], k = g.at(Math.floor(x + (o.w || p.fw) / 2), Math.floor(y + (o.h || p.fd) / 2)); return k === ' ' || !!rooms?.[k]?.out; }
+
 const CAP = { b: '#54506a', l: '#6f6a86', h: '#918caa', d: '#383449', o: INK };
 function capH(c, x, y, w) { R(c, CAP.o, x, y, w, 1); R(c, CAP.h, x, y + 1, w, 1); R(c, CAP.l, x, y + 2, w, 3); R(c, CAP.b, x, y + 5, w, CAP_H - 7); R(c, CAP.d, x, y + CAP_H - 2, w, 1); R(c, CAP.o, x, y + CAP_H - 1, w, 1); }
 
-// env: { night 0..1, scene?: window view painter }
+// env: { night 0..1,
+//   sky?: { hour, dusk, weather }   what the light through the windows is like
+//   street?: canvas                 the real ground in front of the door (floors/outside.js), as wide as the picture
+//   lawn?: canvas, plant?(c, g, taken)  this season's grass and planting for the other sides
+//   wear?(canvas)                   weather on what stands outdoors: rooms marked `out`, things off the plan
+//   view?: true }                   leave the glass open: the scene hangs the live view behind it (result.glass says where)
 export function bakeFloor(plan, env = {}) {
   const g = parsePlan(plan), night = env.night || 0, day = Math.max(0, 1 - night * 1.4);
   const ox = MARGIN.x * TP, oy = MARGIN.top * TP, CW = (g.W + 2 * MARGIN.x) * TP, CH = (g.H + MARGIN.top + MARGIN.bottom) * TP;
@@ -68,6 +76,8 @@ export function bakeFloor(plan, env = {}) {
     if (ty >= g.H) { const lx = ((x % 48) + 48) % 48, row = Math.floor(y / 24), ly = y - row * 24, l = (lx + (row & 1) * 24) % 48; if (ty >= g.H + 3) return shade(P.s0); return shade(!l || !ly ? gd.s : ly === 1 || l === 1 ? gd.l : hash2(x, y) % 31 === 0 ? gd.s : mix(gd.b, gd.l, 0.35)); }
     const h = hash2(x >> 3, y >> 3), tx = ((x % 8) + 8) % 8, ty8 = ((y % 8) + 8) % 8, tuft = h % 5 === 0 && ty8 > 2 && ty8 < 6 && (tx === 2 + (h >> 4) % 3 || (tx === 4 + (h >> 4) % 3 && ty8 > 3)); return shade(tuft ? mix(P.g2, P.g3, 0.35) : lawn[hash2(x >> 5, y >> 4) & 1]);
   }, -ox, -oy, CW, CH);
+  if (env.lawn) { c.fillStyle = c.createPattern(env.lawn, 'repeat'); c.fillRect(-ox, -oy, CW, CH); }
+  if (env.street) c.drawImage(env.street, -ox, g.H * TP);
 
   // floors, each tile from its room; a thin wall's tile is shared by the rooms beside it
   for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) {
@@ -81,14 +91,23 @@ export function bakeFloor(plan, env = {}) {
     if (d && d.floor !== a.floor) { R(c, P.w1, x * TP, (y + 1) * TP - 2, TP, 5); R(c, P.w4, x * TP, (y + 1) * TP - 1, TP, 2); }
     if (r && r.floor !== a.floor) { R(c, P.w1, (x + 1) * TP - 2, y * TP, 5, TP); R(c, P.w4, (x + 1) * TP - 1, y * TP, 2, TP); }
   }
+  if (env.plant) env.plant(c, g, (x, y) => (plan.items || []).some(([n, a, b, o = {}]) => { const p = PIECES[n]; return p && x + 1 > a && x < a + (o.w || p.fw) && y + 1 > b && y - 1 < b + (o.h || p.fd); }));
   // flat things: rugs, mats
-  for (const [n, x, y, o = {}] of plan.items || []) { const p = PIECES[n]; if (p && p.flat) { c.save(); c.translate(Math.round(x * TP), Math.round(y * TP)); p.draw(c, (o.w || p.fw) * TP, (o.h || p.fd) * TP, o); c.restore(); } }
+  for (const [n, x, y, o = {}] of plan.items || []) { const p = PIECES[n]; if (!p || !p.flat) continue; const w = (o.w || p.fw) * TP, h = (o.h || p.fd) * TP;
+    if (env.wear && offPlan(g, n, x, y, o)) { const [k, q] = makeCanvas(w, h); p.draw(q, w, h, o); c.drawImage(env.wear(k), Math.round(x * TP), Math.round(y * TP)); continue; }
+    c.save(); c.translate(Math.round(x * TP), Math.round(y * TP)); p.draw(c, w, h, o); c.restore(); }
 
-  // light through the windows, thrown down and to the right on the floor under them
-  if (day > 0.05) for (const [n, x, y, o = {}] of plan.walls || []) {
+  // rooms with no roof get the weather too
+  if (env.wear) for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) if (g.open(x, y) && room(g.at(x, y)).out) { const [k, q] = makeCanvas(TP, TP); q.drawImage(cv, x * TP + ox, y * TP + oy, TP, TP, 0, 0, TP, TP); c.drawImage(env.wear(k), x * TP, y * TP); }
+    else if (env.wear && g.isV(x, y)) for (const [sx, k0] of [[0, g.at(x - 1, y)], [16, g.at(x + 1, y)]]) if (k0 !== ' ' && k0 !== '#' && room(k0).out) { const [k, q] = makeCanvas(16, TP); q.drawImage(cv, x * TP + sx + ox, y * TP + oy, 16, TP, 0, 0, 16, TP); c.drawImage(env.wear(k), x * TP + sx, y * TP); }
+  // light through the windows, thrown on the floor under them: it leans with the sun, reddens at dusk, goes flat and grey
+  // under cloud, and after dark is only the street lamps' glow
+  const sky = env.sky || { hour: 10, dusk: 0, weather: 'clear' }, grey = sky.weather !== 'clear', lamp = night > 0.6;
+  const lean = grey || lamp ? 0 : Math.max(-0.75, Math.min(0.75, (12.6 - sky.hour) * 0.16)), beam = lamp ? P.y2 : grey ? P.u4 : sky.dusk > 0.4 ? P.o3 || P.y2 : P.y3, force = lamp ? 0.07 : grey ? 0.09 : 0.17 * Math.max(day, 0.4), long = lamp ? 40 : grey ? 48 : 74;
+  for (const [n, x, y] of plan.walls || []) {
     const m = MOUNTS[n]; if (!m || !m.light) continue;
-    const y0 = (y + 2) * TP, w = m.light - 8, x0 = Math.round(x * TP) + 6;
-    for (let k = 0; k < 74; k++) { const xs = x0 + (k * 0.42 | 0), a = 0.17 * day * (1 - k / 110); if (!g.open(Math.floor((xs + w / 2) / TP), Math.floor((y0 + k) / TP))) break; const gap = Math.abs(k - 34) < 2 ? 0 : 1; if (!gap) continue; A(c, P.y3, a, xs, y0 + k, (w >> 1) - 2, 1); A(c, P.y3, a, xs + (w >> 1) + 2, y0 + k, (w >> 1) - 2, 1); }
+    const y0 = (y + 2) * TP, w = m.light - 8, x0 = Math.round(x * TP) + 4;
+    for (let k = 0; k < long; k++) { const xs = x0 + Math.round(k * lean), a = force * (1 - k / (long * 1.4)); if (!g.open(Math.floor((xs + w / 2) / TP), Math.floor((y0 + k) / TP))) break; if (!grey && !lamp && Math.abs(k - long * 0.46) < 1.5) continue; A(c, beam, a, xs, y0 + k, (w >> 1) - 2, 1); A(c, beam, a, xs + (w >> 1) + 2, y0 + k, (w >> 1) - 2, 1); }
   }
   // the room's own shade: under the back walls and beside the side walls
   for (const q of g.cells) if (!q.low && g.open(q.x, q.y1 + 1)) { const y = (q.y1 + 1) * TP; A(c, INK, 0.3, q.x * TP, y, TP, 3); A(c, INK, 0.18, q.x * TP, y + 3, TP, 4); A(c, INK, 0.08, q.x * TP, y + 7, TP, 6); }
@@ -105,10 +124,12 @@ export function bakeFloor(plan, env = {}) {
     if (!n(-1)) { R(c, INK, q.x * TP, fy, 1, WALL_H); A(c, P.white, 0.25, q.x * TP + 1, fy, 2, WALL_H); }
     if (!n(1)) { R(c, INK, (q.x + 1) * TP - 1, fy, 1, WALL_H); A(c, INK, 0.25, (q.x + 1) * TP - 5, fy, 4, WALL_H); }
   }
-  const lamps = [], screens = [];
+  const lamps = [], screens = [], glass = [];
+  const pane = (k, x, y, w, h) => { const t = k.getTransform(); glass.push({ x: t.e + x, y: t.f + y, w, h }); };
+  const hole = env.view ? (k, x, y, w, h) => { k.clearRect(x, y, w, h); pane(k, x, y, w, h); } : null;
   for (const [n, x, y, o = {}] of plan.walls || []) {
     const m = MOUNTS[n]; if (!m) continue; const px = Math.round(x * TP), py = y * TP + (o.y ?? m.y);
-    c.save(); c.translate(px, py); m.draw(c, o, { ...env, night }); c.restore();
+    c.save(); c.translate(px, py); m.draw(c, o, { ...env, night, hole, glass: pane }); c.restore();
     if (m.lamp) lamps.push([(px + m.w / 2) / 2, (py + 6) / 2]); if (m.glow) screens.push([px / 2, py / 2, m.w / 2, m.h / 2]);
   }
   for (const q of g.cells) if (!q.low) capH(c, q.x * TP, q.y0 * TP - CAP_H, TP);
@@ -123,7 +144,7 @@ export function bakeFloor(plan, env = {}) {
     const x = v.x * TP + 9, w = 14, y0 = v.top ? v.y0 * TP - 2 : v.y0 * TP - LOW_H, y1 = (v.y1 + 1) * TP + (v.bottom ? -CAP_H + 1 : -LOW_H);
     drawV(c, x, y0, w, y1 - y0, v.bottom);
   }
-  return { canvas: cv, g, lamps, screens, ox: ox / 2, oy: oy / 2 };
+  return { canvas: cv, g, lamps, screens, glass, ox: ox / 2, oy: oy / 2 };
 }
 function drawV(c, x, y, w, h, bottom) {
   R(c, CAP.o, x, y, w, h); R(c, CAP.b, x + 1, y, w - 2, h); R(c, CAP.h, x + 1, y, 1, h); R(c, CAP.l, x + 2, y, 4, h); R(c, CAP.d, x + w - 2, y, 1, h);

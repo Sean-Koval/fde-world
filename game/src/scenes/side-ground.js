@@ -9,13 +9,14 @@
 //
 // spec: { id, mat: { <code>: { m: material, cls: 'hi'|'mid'|'low'|'sea' } }, walls: { hi: style, mid: style },
 //         fade(x) 0..1 (a wall's height at column x, in tiles), over(ctx, px) draws more on top, under: { <code>: like } }
-// Materials: atlas (the tile sheet's own tile, so it runs on into the scenery past the map), flags, brick, sand, rock,
+// Materials: atlas (the city painter's own grass and paths, so it runs on into the scenery past the map), flags, brick, sand, rock,
 // concrete, ballast, setts, gravel. The water itself is left clear with only its shallows and depth tinted over it.
 import { T, terrainColliders } from '../world/terrain.js';
 import { makeCanvas, hash2 } from '../world/util.js';
 import { addArt } from '../world/density.js';
 import { currentSeason } from '../world/seasons.js';
-import { A, tileGid } from '../world/assets.js';
+import { soilOf } from '../world/ground/soil.js';
+import { drawRails } from '../world/ground/artwork.js';
 
 export const S = 2, TP = T * S;                       // art px per world px, art px per tile
 const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
@@ -129,9 +130,8 @@ function paint(z, t, spec, season) {
     tile[i] = idOf(c.m, c.g || t.ground[y][x]);
     cls[i] = RANK[c.cls || (kd === 'water' ? 'sea' : t.level[y][x] >= 2 ? 'hi' : t.level[y][x] >= 1 ? 'mid' : 'low')];
   }
-  // the tile sheet, for grass and paths
-  const sheets = A.tilesets.map(ts => { const src = z.textures.get(ts.key).getSourceImage(); const [c, g] = makeCanvas(src.width, src.height); g.drawImage(src, 0, 0); return { ts, w: src.width, q: src.width / (ts.columns * T), d: g.getImageData(0, 0, src.width, src.height).data }; });
-  const atlas = (name, tx, ty, px, py) => { const gid = tileGid(name, tx, ty), s = sheets.find(q => gid >= q.ts.firstgid && gid < q.ts.firstgid + q.ts.count) || sheets[0], i = gid - s.ts.firstgid; const ax = ((i % s.ts.columns) * T + px) * s.q, ay = (Math.floor(i / s.ts.columns) * T + py) * s.q, o = (ay * s.w + ax) * 4; return [s.d[o], s.d[o + 1], s.d[o + 2]]; };
+  // grass and paths, as the city's ground painter draws them (world/ground/soil.js)
+  const soils = {}, soil = (n) => soils[n] || (soils[n] = soilOf(n, season)), atlas = (name, x, y) => { const d = soil(name), o = ((y & 511) * 512 + (x & 511)) * 4; return [d[o], d[o + 1], d[o + 2]]; };
   // how far each tile of water is from land, smoothed: the sea gets deeper as it leaves the shore
   const far = new Float32Array(t.W * t.H).fill(99); { const q = []; for (let i = 0; i < far.length; i++) if (cls[i]) { far[i] = 0; q.push(i); } while (q.length) { const i = q.shift(), x = i % t.W, y = (i / t.W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, j = ny * t.W + nx; if (nx < 0 || ny < 0 || nx >= t.W || ny >= t.H || far[j] <= far[i] + 1) continue; far[j] = far[i] + 1; q.push(j); } } }
   // quadratic B-spline weights: an edge between two tiles runs straight along their border, and rounds every corner
@@ -191,12 +191,12 @@ function paint(z, t, spec, season) {
   const plain = new Uint8Array(t.W * t.H);
   for (let ty = 0; ty < t.H; ty++) for (let tx = 0; tx < t.W; tx++) {
     const me = ty * t.W + tx, m = mats[tile[me]]; if (!uni[me] || winter && m.m !== 'atlas' && cls[me]) continue; let w = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) w |= walled[cy(ty + j) * t.W + cx(tx + i)]; if (w) continue; plain[me] = 1;
-    const grass = m.m === 'atlas' && m.g.startsWith('grass'); let img = null; if (cls[me] && m.m === 'atlas') { img = new Uint8Array(T * T * 3); for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) img.set(atlas(m.g, tx, ty, x, y), (y * T + x) * 3); }
+    const grass = m.m === 'atlas' && m.g.startsWith('grass'); let img = null; if (cls[me] && m.m === 'atlas') { img = soil(m.g); }
     for (let py = 0; py < TP; py++) for (let px = 0; px < TP; px++) {
       const x = tx * TP + px, y = ty * TP + py, o = y * W + x, q = o * 4;
       if (!cls[me]) { D[q] = 16; D[q + 1] = 44; D[q + 2] = 92; D[q + 3] = Math.min(95, Math.max(0, (depth[o] - 1.4) * 26)); if (depth[o] < 1.6 && spec.sandy) { D[q] = 116; D[q + 1] = 200; D[q + 2] = 196; D[q + 3] = Math.max(0, 1 - depth[o] / 1.6) * 150; } continue; }
       let r, g, b, k; const f = (y >> 2) * W4 + (x >> 2);
-      if (img) { const i = ((py >> 1) * T + (px >> 1)) * 3; r = img[i]; g = img[i + 1]; b = img[i + 2]; k = 1; if (grass) { const e = Math.min(1, Math.min(x, W - x, y, HH - y) / 70); k = 1 + (N74[f] - 0.5) * 0.13 * e; if (!winter && e > 0.3) { const h = hash2(x >> 1, y); if (h % 53 === 0) k *= 0.88; else if (h % 67 === 0) k *= 1.1; } } }
+      if (img) { const i = ((y & 511) * 512 + (x & 511)) * 4; r = img[i]; g = img[i + 1]; b = img[i + 2]; k = 1; if (grass) { const e = Math.min(1, Math.min(x, W - x, y, HH - y) / 70); k = 1 + (N74[f] - 0.5) * 0.13 * e; if (!winter && e > 0.3) { const h = hash2(x >> 1, y); if (h % 53 === 0) k *= 0.88; else if (h % 67 === 0) k *= 1.1; } } }
       else { const i = ((y & 127) * P + (x & 127)) * 3; r = m.a[i]; g = m.a[i + 1]; b = m.a[i + 2]; k = 1 + (N60[f] - 0.5) * 0.12 + (N17[f] - 0.5) * 0.05; if (N44 && m.m !== 'sand' && N44[f] > 0.6) { const h = hash2(x >> 1, (y >> 1) + 9); if (h % 47 === 0) { [r, g, b] = LEAF[(fall ? 0 : 3) + (h >>> 8) % 3]; k = 1; } } }
       D[q] = Math.min(255, r * k); D[q + 1] = Math.min(255, g * k); D[q + 2] = Math.min(255, b * k); D[q + 3] = 255;
     }
@@ -235,7 +235,7 @@ function paint(z, t, spec, season) {
     }
     let col;
     if (m.m === 'atlas') {
-      const w = WHO[o], gx = w % t.W, gy = (w / t.W) | 0; col = atlas(m.g, gx, gy, (x % TP) >> 1, (y % TP) >> 1);
+      col = atlas(m.g, x, y);
       if (m.g.startsWith('grass')) {                     // blades between the tile's own, and slow light and dark drifts
         const e = Math.min(1, Math.min(x, W - x, y, HH - y) / 70), n = N74[(y >> 2) * W4 + (x >> 2)] - 0.5; col = mul(col, 1 + n * 0.13 * e);
         const h = hash2(x >> 1, y); if (e > 0.3 && !winter && h % 53 === 0) col = mul(col, 0.88); else if (e > 0.3 && !winter && h % 67 === 0) col = mul(col, 1.1);
@@ -292,4 +292,11 @@ export function planks(g, X, Y, w, h, dir = 'v') {
     else { g.px(c, X + i, Y, n, h); g.px('rgba(255,232,196,0.22)', X + i, Y, 1, h); g.px('#5d3d25', X + i + n - 1, Y, 1, h); for (let q = 3; q < h; q += 9) if (hash2(q + Y, i + X) % 3 === 0) g.px('rgba(70,42,22,0.35)', X + i + 2 + (hash2(i, q) % 2), Y + q, 1, 5); g.px('#4a3222', X + i + 2, Y + 5, 1, 1); g.px('#4a3222', X + i + 2, Y + h - 6, 1, 1); }
   }
   if (g.winter) for (let i = 0; i < w * h / 40; i++) { const x = hash2(i, X) % w, y = hash2(i, Y + 7) % h; if (x > w * 0.25 && x < w * 0.7) continue; g.px('rgba(244,247,251,0.85)', X + x, Y + y, Math.min(5, w - x), 2); }
+}
+
+// The tram's rails (and the fenced cuttings where they leave the map), as the city's own streets draw them.
+export function railArt(W, H, rails, cut) {
+  const N = 32, [c, ctx] = makeCanvas(W * N, H * N), im = ctx.createImageData(W * N, H * N);
+  drawRails({ S: N, X0: 0, Y0: 0, w: W * N, h: H * N, out: new Uint32Array(im.data.buffer), map: { rails, cut, railSet: new Set(rails.map(([x, y]) => `${x},${y}`)) } });
+  ctx.putImageData(im, 0, 0); return c;
 }

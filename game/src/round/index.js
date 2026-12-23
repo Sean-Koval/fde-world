@@ -12,7 +12,7 @@ import { AI, connectAI, onAI, useAI } from '../core/ai.js';
 import { getScenario } from '../core/scenarios.js';
 import { PRO, TIERS, isUnlocked, recordRound, resetProgress, _notify } from '../core/progress.js';
 import { PH, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '../core/round-state.js';
-import { winBar, holdFocus, twoTap, glyph } from '../ui/ui.js';
+import { winBar, holdFocus, twoTap, glyph, icon as uiIcon } from '../ui/ui.js';
 import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon, offerCard } from './dom.js';
 import { noteRound } from '../core/medals.js';
 import { startFaces } from './faces.js';
@@ -56,7 +56,7 @@ const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFr
   review: S.scrReview, exec: S.scrExec, golive: scrGoLive, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
 
 // The icon each window carries in its bar.
-const SHEET_ICON = { menu: 'gear', career: 'brief', notebook: 'notes', learn: 'cap', worldmap: 'world', works: 'plug', yard: 'plug', docks: 'cards', tower: 'trophy' };
+const SHEET_ICON = { menu: 'gear', career: 'brief', notebook: 'notes', learn: 'cap', worldmap: 'world', works: 'scroll', yard: 'plug', docks: 'cards', tower: 'trophy' };
 
 let C = null;
 
@@ -89,6 +89,7 @@ export async function initRound({ root } = {}) {
   bus.on('hud:sound', p => { if (p && typeof p.on === 'boolean' && p.on !== SET.sound) { SET.sound = p.on; saveSettings(); } });
   onSettings(() => { bus.emit('settings', { ...SET }); C.applyLook(); });
   onAI(() => { C.updateTop(); if (C.R && C.R.scr === 'brief') C.render(); if (C.sheet === 'menu') C.menu(); });
+  C.applyLook();
   document.addEventListener('keydown', e => C.onKey(e));
   // Typing tracker: letters that interrupt wait for a pause, and on touch screens the dock steps aside while you type.
   root.addEventListener('input', () => { C.lastInput = Date.now(); }, true);
@@ -192,6 +193,7 @@ function makeController(root) {
     },
     applyLook() {
       document.body.classList.toggle('look-calm', SET.look === 'calm');
+      document.body.classList.toggle('ui-still', calmMotion());
       if (C.shell) { C.shell.classList.toggle('calm-motion', calmMotion() || SET.look === 'calm'); C.shell.classList.toggle('calm', SET.look === 'calm'); }
     },
 
@@ -287,12 +289,12 @@ function makeController(root) {
     },
     openLocked(sc) {
       C.sc = sc; C.R = null; C.locked = sc; C.switching = null;
-      bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role } });
+      bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role, spec: specFor(sc, sc.executive.id || 'exec', sc.executive.role, true) } });
       C.render();
     },
     askSwitch(saved, sc) {
       C.sc = sc; C.R = null; C.locked = null;
-      bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role } });
+      bus.emit('round:open', { scenarioId: sc.id, cast: sc.cast.map(c => ({ id: c.id, name: c.name, role: c.role, spec: specFor(sc, c.id, c.role) })), executive: { id: sc.executive.id || 'exec', name: sc.executive.name, role: sc.executive.role, spec: specFor(sc, sc.executive.id || 'exec', sc.executive.role, true) } });
       C.switching = saved; C.drawSwitch();
     },
     // Only when as many engagements are open as fit: go back to one, or let one go to make room.
@@ -457,7 +459,7 @@ function makeController(root) {
         <span class="mode ${modeCls}" title="Stakeholders: ${modeCls === 'claude' ? 'played by Claude' : 'scripted answers'}">${modeTxt}</span>
         ${C.R ? `<span class="clk" id="clk" aria-label="Time played">${fmtClock(C.R.act / 1000)}</span>` : ''}
         ${C.R && C.saveError ? '<button class="ib txt" id="draftIssue" aria-label="Unsaved changes">Unsaved</button>' : C.R ? `<span class="svd" id="svd" role="img" aria-label="Saved on this device" data-tip="Saved on this device after every step">${glyph('check')}<b>Saved</b></span>` : ''}
-        ${canRoam(C) && !C.roaming ? '<button class="ib txt" id="tRoam">Walk around</button>' : ''}${C.R && C.R.scr !== 'judging' ? '<button class="ib txt" id="tOut">Step out</button>' : ''}
+        ${canRoam(C) && !C.roaming ? `<button class="ib txt" id="tRoam" aria-label="Walk around" title="Walk around">${glyph('walk')}<span>Walk around</span></button>` : ''}${C.R && C.R.scr !== 'judging' ? `<button class="ib txt" id="tOut" aria-label="Step out to the city" title="Step out">${uiIcon('exit')}<span>Step out</span></button>` : ''}
         <button class="ib snd" id="tSound" aria-pressed="${!!SET.sound}" aria-label="Sound" data-tip="Sound is ${SET.sound ? 'on' : 'off'}">${icon(SET.sound ? 'sound' : 'mute')}</button>
         <button class="ib" id="tNotes" data-tip="Notebook (N)" aria-label="Notebook${n ? ', ' + n + ' new' : ''}">${icon('icon_notes') || 'N'}${n ? `<span class="badge">${n}</span>` : ''}</button>
         <button class="ib" id="tMenu" data-tip="Menu (Esc)" aria-label="Menu">${icon('icon_menu') || '='}</button>`;

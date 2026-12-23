@@ -1,0 +1,138 @@
+looks:
+  - id: inbox_wall
+    at: inbox
+    kind: screen
+    title: The big screen on the end wall
+    source: Claims inbox screen in the claims hall
+    says: clue
+    about: F1
+    data:
+      cols: [From, Subject, Status]
+      rows:
+        - [R. Quill, "Any news?", "! unread"]
+        - [R. Quill, "Any news? (2)", "! unread"]
+        - [K. Obuya, "New claim, tree on garage", "! unread"]
+        - [R. Quill, "HELLO", "! unread"]
+        - [The Dunns, "Just checking in on our roof", "! unread"]
+        - [P. Whitcombe, "Photos you asked for", opened]
+        - [The Dunns, "Is this the right address?", "! unread"]
+      foot: "New claims do not go to the top. Nothing goes to the top."
+    remark: One of these is a new claim. R. Quill has a point.
+    note: Most of the subject lines on the claims inbox screen ask for news, some from the same person more than once.
+  - id: dana_log
+    at: report
+    kind: notice
+    title: A page left on the printer
+    source: Dana Cole's time sheet, on the claims hall printer
+    says: fact
+    about: F3
+    data:
+      head: "D. Cole. One week, timed"
+      text: "Typing things that are already typed: 40% of the week. Roofs looked at: 2. Walks to this printer: 7. Times it worked: 2. If you find this, it isn't a complaint. It's arithmetic."
+    note: Dana timed a week and found 40% of it went on retyping details that were already in an email.
+  - id: archive_label
+    at: log
+    kind: binder
+    title: Cards hanging under the gauges
+    source: Archive cards on the server room wall
+    says: fact
+    about: F4
+    data:
+      pages:
+        - { title: Closed claims, text: "Three years, every decision. Outcome field: filled in on all of them. If you find an empty one, come and tell Wen. Wen would like to know who." }
+        - { title: Adjuster notes, text: "Free text. We do not edit these and neither should you. One of them is a recipe." }
+        - { title: Special investigations, text: "Small claims confirmed as fraud: about 2%. Ask before you open these." }
+    note: The archive holds three years of claim decisions with clean outcomes and free-text notes, and about 2% of small claims turned out to be fraud.
+  - id: state_map
+    at: binder
+    kind: board
+    title: Twelve binders with colored spines
+    source: State binders in the compliance library
+    says: clue
+    about: F2
+    data:
+      lines: ["Green spine  the usual", "Blue spine  tell them first", "Red spine  a person signs, no exceptions", "Bent spine  Ana took it to a hearing"]
+    remark: The red ones are the fattest on the shelf.
+    note: Ana keeps a binder for each state. Some have a red spine, which means a person has to sign.
+  - id: api_page
+    at: plan
+    kind: screen
+    title: A page pinned to the board
+    source: Reference page on the project room wall
+    says: clue
+    about: T1
+    data:
+      cols: [Field, What it's for]
+      rows:
+        - [claim_id, Which claim]
+        - [amount, How much]
+        - [payee_name, Who gets it]
+        - ["! payee_account", "! Where it goes. Updated if different"]
+        - [api_key, Same as every other page]
+      foot: "Last edited by Wen. Comments: 'we should split this one day' (Wen)"
+    remark: It's beautifully written. That doesn't make me feel better.
+    note: The documentation for the payment call includes the payee's account, which is updated if it's different.
+  - id: sixty
+    at: shelf
+    kind: notice
+    title: A draft slide under a trophy
+    source: Slide on the shelf in Tom's corner office, with a finance note clipped to it
+    says: counter
+    about: M1
+    against: { who: tom, id: M1 }
+    data: { head: "$60 a touch. What if nobody touches it?", text: "Clipped underneath, from finance: Tom, the $60 is an adjuster's full cost divided by claims closed. It has the mail, the phone and the data entry in it. Happy to talk before you show this to anyone." }
+    remark: The note is dated before the meeting with the CFO.
+    note: Finance told Tom that the $60 covers everything an adjuster does, including mail and data entry, not only paying claims.
+  - id: harbor_clipping
+    at: magazine
+    kind: notice
+    title: Trade magazine, one page folded down
+    source: Magazine on the front room table
+    says: counter
+    about: M1
+    against: { who: tom, id: R1 }
+    data: { head: "Harbor Point pays claims in seconds", text: "Further down: the program covers chipped windshields in two states, up to a fixed amount, paid to repair shops the company already works with." }
+    note: Harbor Point's instant payments are for chipped windshields in two states, paid to repair shops it already knows.
+  - id: with_marisol
+    at: staff1
+    kind: shadow
+    title: The spare chair by Marisol
+    source: Beside Marisol Tejada in the claims hall
+    says: color
+    data:
+      steps:
+        - { t: "10:02", do: "Marisol opens an email. No claim number. A photo of a ceiling, sideways.", say: "Somebody's kitchen. Okay. Who are you, kitchen?" }
+        - { t: "10:05", do: "She finds the person by street name, then copies the address across, one box at a time.", say: "It's all in the email. It just isn't in the right boxes." }
+        - { t: "10:12", do: "The policy number in the email belongs to a man in another town.", say: "They read it off an old bill. Everybody reads it off an old bill." }
+        - { t: "10:14", do: "The next email is from the same kitchen, sent a week later.", say: "And now she's angry. I would be." }
+        - { t: "10:16", do: "She writes back to both, by hand, and doesn't press F7.", say: "F7 says we value your patience. I took the key off." }
+    remark: There's a gap in the keyboard where F7 used to be.
+    note: Marisol spent fourteen minutes on one kitchen ceiling, most of it copying boxes and finding the right policy.
+  - id: f7
+    at: queue
+    kind: notice
+    title: A letter marked DO NOT FILE
+    source: Sorting table in the mailroom
+    says: color
+    data: { head: "Re: Re: We value your patience", text: "Dear Meridian, I have no more of it. It ran out with the ceiling. Yours, wet. (Across the top, in D. Cole's writing: 'Do not file. We fixed this one. She sent a cake.')" }
+    note: Somebody answered the "we value your patience" message by post, and the mailroom has kept the letter out on the table.
+staff:
+  - { id: staff1, name: Marisol Tejada, role: Claims adjuster, look: with_marisol, lines: ["Pull that chair over. Don't lean on the keyboard, it's missing a key.", "I'd take the help tomorrow. Dana wants to watch it make a mistake first.", "Dana's the one to ask about time. She's got a stopwatch."] }
+  - { id: staff2, name: Arthur Pell, role: "Claims adjuster, part time", lines: ["I retired in the spring. Then they rang about the inbox.", "In my day we had a tray. When the tray was full you went home."] }
+  - { id: staff3, name: Bao Pham, role: "Platform engineer, borrowing a desk", lines: ["The server room's freezing, so I work out here. They think I'm support now.", "Wen wrote the manual. If something isn't in it, tell Wen.", "Everything uses the one login. It's been like that since we launched."] }
+  - { id: staff4, name: Lowell Quade, role: Claims adjuster, lines: ["Hail, hail, tree, hail. The board behind my screen is all roofs.", "Can't talk. If I look away I lose my place."] }
+  - { id: staff5, name: Ines Duarte, role: Mail and scanning, lines: ["A lady sent us a piece of the ceiling. I didn't know which tray.", "If it says urgent I put it with the other urgents. They're all over there."] }
+  - { id: staff6, name: Renske Odell, role: Field inspector, lines: ["The shingles on the store wall are so new people know what hail does. Golf balls do it too, if anyone asks.", "I like ladders. Nobody emails you on a ladder.", "Half my visits, they thought I was the answer to their email. I'm just the ladder."] }
+  - { id: staff7, name: Ruben Quill, role: "Policyholder, waiting", lines: ["I wrote. I wrote again. Then I put my shoes on.", "They're nice here. I just want to know if it's a yes or a no."] }
+  - { id: staff8, name: Joan Ellery, role: Compliance assistant, lines: ["Ana's in the library. Say what you mean and you'll be fine.", "I look after the binders. If you take one, sign for it, please."] }
+back:
+  tom: Tell me you've brought me a number.
+  ana: Welcome back. What did you need to check?
+  wen: Hi again. Did you bring the drawing?
+  dana: You again. I've finished the sandwich.
+overheard:
+  - "Is a trampoline a building?"
+  - "He's sent the same photo four times. It's a good photo."
+  - "It says urgent. They all say urgent."
+  - "Ana wants to know who wrote 'probably fine' in the notes."
+  - "She's still got no ceiling."

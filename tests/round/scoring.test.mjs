@@ -64,7 +64,7 @@ ok(execQuestion(byId('ins-uw-01')) === 'Why not just hire three more underwriter
   ok(partLabel('Bank-change requests to a human call-back workflow') === 'bank-change requests', partLabel('Bank-change requests to a human call-back workflow'));
   ok(partLabel('Triage by request type and sender authority') === 'triage by request type', partLabel('Triage by request type and sender authority'));
   const sc = byId('fs-ap-01'), R = playStrong(sc);
-  R.plan.parts = ['Inbox triage of every incoming document', 'Read invoices', '', '', '']; R.plan.st = ['Now', 'Now', 'Now', 'Now', 'Now'];
+  R.plan.parts = ['Inbox triage of every incoming document', 'Read invoices', '', '', '']; R.plan.st = ['Now', 'Now', 'Now', 'Now', 'Now']; R.plan.slice = 'One plant: a clerk enters each one and a different person approves it';
   const g = score(sc, R).gap.plan;
   ok(/^Your plan has no part for: .*three-way match/.test(g) && !/compare/i.test(g), 'plan gap lists missing parts: ' + g);
 }

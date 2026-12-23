@@ -1,0 +1,125 @@
+looks:
+  - id: script_log
+    at: search
+    kind: screen
+    title: Email search, last night
+    source: Wall screen in the contractor cabin
+    says: fact
+    about: F4
+    data:
+      cols: ["Started", "Got to", "Stopped at"]
+      rows:
+        - ["9:00 pm", "message 11,204", "!15 min limit"]
+        - ["9:15 pm", "message 11,190", "!15 min limit"]
+        - ["9:30 pm", "message 11,236", "!15 min limit"]
+        - ["9:45 pm", "stopped by hand", "S.M. went home"]
+      foot: "Search 1 of 1. Expected size 40,000 messages, about 6 million tokens. Each run begins at message 1."
+    remark: It read the same eleven thousand messages three times.
+    note: Large email searches return up to 40,000 messages (about 6 million tokens), stop at a 15-minute limit and start again from the beginning.
+  - id: spring_board
+    at: hours
+    kind: board
+    title: What we tried in the spring
+    source: Corkboard in the clerks' room
+    says: fact
+    about: F5
+    data:
+      lines: ["Asked them to narrow it  25", "Said fine  15", "Said thank you  1", "Extension, needs a written notice  one, 10 days", "Extension notices sent this month  0"]
+    remark: 15 out of 25, and then they got busy and stopped.
+    note: Last spring 15 of 25 requesters (60%) agreed to narrow a request. The law also allows one 10-day extension with a written notice, which is hardly used.
+  - id: caution_list
+    at: binder
+    kind: binder
+    title: Names to watch for
+    source: Binder on the bookshelf in Aisha's office
+    says: fact
+    about: F6
+    data:
+      pages:
+        - { title: "How to use this list", text: "These people are suing the county. If one of them asks for emails, trial counsel reads the release before it goes. About 30% of email requests this year belonged on this list." }
+        - { title: "Known problems with this list", text: "They don't always use the same name. One of them uses her dog's." }
+    note: About 30% of email requests come from people suing the county, and trial counsel has to see those releases first. It depends on a clerk recognizing the name.
+  - id: door_pile
+    at: inbox
+    kind: pile
+    title: Folders on the trolley
+    source: Requests waiting on a trolley behind the public counter
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: "Request: collision report", lines: ["Pages: 2", "Came in on the 3rd. Opened on the 24th.", "Opened at 9:10, sent at 9:40"], stamp: "DONE, LATE" }
+        - { head: "Request: fence permit, Alder Lane", lines: ["Pages: 3", "Note: neighbor also asked. And the other neighbor."], stamp: DONE }
+        - { head: "Request: all emails mentioning the fairground", lines: ["Folder one of several, tied with string", "In since August"], stamp: OPEN }
+    remark: It sat for three weeks and took half an hour.
+    note: A collision report waited three weeks to be opened and then took half an hour. A request for every email mentioning the fairground has been open since August.
+  - id: monitor_list
+    at: scanner
+    kind: notice
+    title: Checklist taped to the scanner
+    source: A pad of them hangs off the scanner in the stack room
+    says: clue
+    about: F2
+    data: { head: "BEFORE IT GOES", text: "Numbers? Children's names? Open case? Reason given for each one? Second person: ____________. On this copy, and on the four behind it, the last line has never been filled in." }
+    note: The clerks' release checklist has a line for a second person, and it's blank on all five copies by the scanner.
+  - id: pinned_request
+    at: pinned
+    kind: notice
+    title: A request somebody kept
+    source: Pinned to the wall of the clerks' room
+    says: clue
+    about: T1
+    data: { head: "Describe the records you are requesting:", text: "Everything on the paving bid. Your lawyer said this one's fine as it is, so no need to black anything out. Under it, in a clerk's handwriting: Aisha, did you? And under that: No. A.B." }
+    note: Somebody wrote on the public request form that Aisha had agreed to a release with nothing blacked out. She hadn't.
+  - id: time_sheets
+    at: letters
+    kind: chart
+    title: A folder with its tape still on
+    source: The clerks' time sheets, in a folder on Greg's desk
+    says: counter
+    about: M1
+    against: { who: greg, id: M1 }
+    data: { type: bars, labels: ["Finding it", "Reading and blacking out", "Letters and packing"], values: [15, 65, 20], mark: [1], unit: "%", foot: "Compliment slip: Greg, when you get a minute. Rosa. April." }
+    remark: The summary is clipped to the outside, so you didn't have to open it either.
+    note: The clerks' time sheets put finding records at 15% of the hours on an email request, and reading and redacting at 65%.
+  - id: one_thread
+    at: staff2
+    kind: shadow
+    title: The stool beside Dot
+    source: Beside Dot Pickering in the clerks' room
+    says: color
+    data:
+      steps:
+        - { t: "10:02", do: "Dot opens an email about a broken gate. A resident has left her home phone number. Dot blacks it out.", say: "There's one." }
+        - { t: "10:04", do: "The reply quotes the whole first email. The number is there again. She blacks it out again.", say: "And there she is again." }
+        - { t: "10:09", do: "Six replies later she's still blacking out the same number.", say: "People say just take out the duplicates. They're not duplicates, though. This one says thanks at the top." }
+        - { t: "10:13", do: "She scrolls back up. The number is showing in the fourth reply. She sits very still, then fixes it.", say: "That's how it happens. You look at a thing nine times." }
+    note: Dot had to redact the same phone number in every reply on a thread, and nearly missed one.
+  - id: elevator
+    at: kiosk
+    kind: notice
+    title: Taped to the request kiosk
+    source: Kiosk in the public lobby
+    says: color
+    data: { head: "WORKING", text: "Somebody has added, in pen: technically. Somebody else has filed a records request for its repair history. They had to do it on paper." }
+    note: The request kiosk in the lobby works, technically.
+staff:
+  - { id: staff1, name: Lorna Fitch, role: Counter clerk, lines: ["Take a number. It doesn't mean anything, people just like having one.", "Mr. Abernathy sits over there on Tuesdays. He reads the old zoning maps for fun."] }
+  - { id: staff2, name: Dot Pickering, role: Records clerk, look: one_thread, lines: ["Pull that stool over. Mind the box.", "I like the little ones. Somebody needs a thing and you hand it to them."] }
+  - { id: staff3, name: Emeka Obi, role: Records clerk, lines: ["I've had the fairground since August. There's a stack of small ones under it with my name on them.", "They asked for 'the livestock incident'. Nobody writes 'the livestock incident' in an email."] }
+  - { id: staff4, name: Wilfred Stroud, role: Stack room attendant, lines: ["Everything's in order. It's just an order from 1974.", "Third row's births, fifth row's bridges. Don't ask me about the fourth row.", "I found somebody's lunch in 'Drainage, 1988'. I've logged it."] }
+  - { id: staff5, name: Marguerite Holm, role: Scanning clerk, lines: ["Flat, straight, lights, click. Four thousand times and it's still a bit satisfying.", "I just turn paper into pictures. The clerks do the hard part."] }
+  - { id: staff6, name: Sunil Mehta, role: Systems technician, lines: ["I start the big searches before I go home. I've stopped expecting them to be there in the morning.", "Ask Ken what the portal lets a script do. He'll answer that exact question."] }
+  - { id: staff7, name: Eustace Abernathy, role: Member of the public, lines: ["Did you know the car wash was zoned for a lighthouse? We're ninety miles inland.", "I've never asked for anything complicated. I just like it here."] }
+  - { id: staff8, name: Paige Sorrell, role: Aide to the county administrator, lines: ["He has a hearing on the budget and he's practicing on people. You did well.", "There's a folder from records on his desk. I dust it."] }
+back:
+  greg: Hey! Good news, bad news, or the kind where you make a face first?
+  rosa: Oh good, you came back. Hold this end.
+  ken: Welcome back. Same scope, or has it changed?
+  aisha: Come in. Did you find out who decides?
+overheard:
+  - "Is a sticky note a record? It's on a record."
+  - "Number sixty-one? Sixty-one? He's gone to lunch."
+  - "He asked for everything. I said everything what. He said yes."
+  - "It's day nine. Nobody panic. It's day nine."
+  - "Who's 'Sheriff Bob'? There's never been a Sheriff Bob."

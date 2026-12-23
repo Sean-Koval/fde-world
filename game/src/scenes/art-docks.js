@@ -41,7 +41,7 @@ export const marketTex = (z) => tex(z, 'docks_market', MARKET.w * 2, MARKET.h * 
     a.px('rgba(20,16,26,0.35)', bx, 96, bw, 4);
   }
   for (const x of [11, 58, 105, 152, 199]) { a.px('#e3d6b8', x, 72, 6, 80).px('#a3916f', x + 5, 72, 2, 80).px('#f3ecd9', x, 72, 2, 80).px('#b7a98b', x - 1, 146, 9, 6); }
-  plate(a, 'FISH MARKET', 112, 44, { bg: '#1f5560', trim: '#efe5cd' }); a.px('#5b3126', 74, 58, 2, 8).px('#5b3126', 148, 58, 2, 8);
+  plate(a, 'FISH MARKET', 88, 44, { bg: '#1f5560', trim: '#efe5cd' }); a.px('#5b3126', 50, 58, 2, 8).px('#5b3126', 124, 58, 2, 8);
   a.outline();
 });
 

@@ -49,6 +49,8 @@ export function lastAnswerNote(sc, R) {
   if (l.kind === 'pitch') return `That was a pitch: you described what you would build. ${fn} answered politely, but you learned nothing about the problem. Ask about their work instead.`;
   if (l.kind === 'nonsense') return `${fn} couldn't find a question in that, so it earned nothing. It cost no question. Ask about one thing in plain words.`;
   if (l.kind === 'list') return `That was a list of topics in one question. ${fn} wouldn't answer any of them, and it still cost a question. Ask about one thing, then follow the answer.`;
+  if (l.kind === 'aside' && /^K_/.test(l.id || '')) return `A fair question, and it cost you nothing. It's background, so there's nothing to write down. Listen for who or what ${fn} mentions, and ask about that.`;
+  if (l.kind === 'aside') return `A good question to ask anyone, and it cost you nothing. Now use what it tells you: go after the one thing in that answer you'd want a number for.`;
   if (l.kind === 'delivery') return `Good delivery question. It cost no question. Who pays, how long data access takes, who owns it after launch and who signs off decide when a plan can start.`;
   if (l.kind === 'herring') return `That is a side issue. It sounds important, but it is not what stalls the work. Don't spend more questions on it.`;
   if (l.kind === 'partial') return `${fn} stayed general. That usually means you are close. Ask a narrower question on the same subject.`;

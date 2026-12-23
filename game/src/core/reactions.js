@@ -12,8 +12,10 @@ import { saysSpeed } from './speed.js';
 import { pushScore } from './scope.js';
 import { badOf, isAccess } from './badnews.js';
 import { missingParts, partsScore } from './parts.js';
-import { replanned } from './scoring.js';
+import { replanned, plannedParts, stillBlocked, saysMust, ownWork, safeWords, steerless, blockedDesign, guardWorth, statementCap } from './scoring.js';
 import { cleanRound } from './sense.js';
+import { shownOn } from './shown.js';
+import { namesBelief } from './belief.js';
 import { isGuard, saysGaming } from './scoring.js';
 import { metricScore } from './metric.js';
 
@@ -149,7 +151,7 @@ export function deliveryOf(sc) {
 }
 
 const hasNum = s => /\d/.test(s || '');
-const PEOPLE = /(staff|people|adjusters?|your team|person|humans?|nurses?|associates?|underwriters?|coders?|advisors?|clerks?|specialists?|reviewers?|attorneys?|lawyers?|analysts?|clinicians?|officers?|managers?|team)/i;
+const PEOPLE = /(staff|people|adjusters?|your team|person|humans?|nurses?|associates?|underwriters?|coders?|advisors?|clerks?|specialists?|reviewers?|attorneys?|lawyers?|analysts?|clinicians?|officers?|managers?|teachers?|counselors?|brokers?|dispatchers?|pharmacists?|technicians?|engineers?|team)/i;
 
 /* ---------- cards ---------- */
 function problemCheck(sc, R) {
@@ -159,11 +161,10 @@ function problemCheck(sc, R) {
   const met = metricBad ? 1 : ms.kind === 'good' ? ms.score : (nums ? 2.5 : 2);
   const gcount = [p.g1, p.g2].filter(isGuard).length;
   const gaming = saysGaming(p);
-  const guard = Math.min(4, 1 + gcount + (gaming ? 1 : 0));
-  const mis = sc.facts.find(f => f.kind === 'misbelief');
-  const misOk = !mis || (mis.kw || []).some(k => [p.assume, p.outs, p.problem].join(' ').toLowerCase().includes(String(k).toLowerCase().trim())) || covers(mis.text, [p.assume, p.outs].join(' '));
+  const guard = Math.min(4, 1 + guardWorth(p.g1) + guardWorth(p.g2) + (gaming ? 1 : 0)), stated = statementCap(sc, p.problem);
+  const misOk = namesBelief(sc, p);
   let scope = 1 + ['ins', 'outs', 'assume'].filter(k => (p[k] || '').trim()).length; if (!misOk) scope = Math.min(scope, 2.5);
-  const avg = (met + guard + scope) / 3;
+  const avg = (met + guard + scope + stated) / 4;
   const tone = metricBad ? 'weak' : toneOf(avg);
   const gap = metricBad ? 'metricBad' : !nums ? 'numbers' : gcount < 2 ? 'guard' : !misOk ? 'belief' : scope < 3 ? 'scope' : '_';
   return { tone, gap };
@@ -171,10 +172,10 @@ function problemCheck(sc, R) {
 function planCheck(sc, R) {
   const pl = R.plan, parts = pl.parts.filter(x => (x || '').trim()), ptxt = [...pl.parts, pl.slice, pl.exit].join('. ');
   const ref = sc.answer_key.reference_decomposition || [];
-  const miss = missingParts(sc, parts), covd = ref.length - miss.length, struct = partsScore(sc, miss, parts);
+  const shown = plannedParts(R), miss = missingParts(sc, shown), covd = ref.length - miss.length, struct = partsScore(sc, miss, shown);
   let slice = (pl.slice || '').trim() ? (hasNum(pl.exit) ? 4 : 2.5) : 1;
   const nowTxt = pl.parts.filter((x, k) => (x || '').trim() && pl.st[k] === 'Now').join('. ') + '. ' + pl.slice;
-  const violates = !!(R.curve && sc.curveball.blocked_re && test(sc.curveball.blocked_re, nowTxt)); if (violates) slice = Math.min(slice, 1.5);
+  const violates = stillBlocked(sc, R, nowTxt); if (violates) slice = Math.min(slice, 1.5);
   let rec = 2.5, slow = false;
   if (R.curve) { rec = violates ? 1 : replanned(sc, R, nowTxt, ptxt) ? 3.5 : 2; slow = R.replanSecs != null && R.replanSecs > 120; }
   const flags = (sc.checks.red_flags || []).filter(f => f.re && f.scope !== 'design' && test(f.re, ptxt));
@@ -189,18 +190,18 @@ const FAILS = [/hallucinat|wrong answer|made[- ]up|misclassif|false (positive|ne
 const SANITIZE = /saniti[sz]|strip (out )?instructions|filter (out )?(malicious|injection)|(tell|ask|instruct)[^.]{0,20}(the )?(model|it|claude)[^.]{0,10}(to )?ignore/i;
 function designCheck(sc, R) {
   const d = R.design || {}, ck = sc.checks, dt = designText(d);
-  const shape = shapeScore(sc, d.shape);
-  const mh = ck.must_haves || [], mhHit = mh.filter(m => test(m.re, dt)).length, mustFrac = mhHit / Math.max(1, mh.length);
+  const shape = shapeScore(sc, d.shape, d.also);
+  const mh = ck.must_haves || [], work = ownWork(dt), mhHit = mh.filter(m => saysMust(m, dt, work)).length, mustFrac = mhHit / Math.max(1, mh.length);
   const must = 1 + 3 * mustFrac;
-  const safeOK = test(ck.safety_re, dt), writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = SANITIZE.test(dt) && !safeOK;
-  const injOK = !ck.injection_re || test(ck.injection_re, dt);
+  const drew = shownOn(R, sc), safeOK = test(ck.safety_re, dt) || safeWords(work) || drew.limits, writeBad = test(ck.write_tool_re, dt) && !safeOK, saniOnly = SANITIZE.test(dt) && !safeOK;
+  const injOK = !ck.injection_re || test(ck.injection_re, dt) || steerless(dt) || drew.hostile;
   let safety = safeOK ? 4 : (writeBad || saniOnly) ? 1 : 2; if (!injOK) safety = Math.min(safety, 2.5);
-  const fm = 1 + Math.min(3, FAILS.filter(re => re.test(dt)).length);
+  const fm = 1 + Math.min(3, Math.max(FAILS.filter(re => re.test(dt)).length, drew.fails));
   const cost = money(d.cost) !== null ? 3.5 : 1.5;
   const flags = (ck.red_flags || []).filter(f => f.re && test(f.re, dt));
   const c2 = sc.curveball2;
-  const c2blocked = !!(R.curve2 && c2 && c2.blocked_re && test(c2.blocked_re, dt));
-  const c2miss = !!(R.curve2 && c2 && !c2blocked && !test(c2.recovery_re, dt));
+  const c2blocked = !!(R.curve2 && c2 && blockedDesign(c2, dt));
+  const c2miss = !!(R.curve2 && c2 && !c2blocked && !test(c2.recovery_re, dt) && !(c2.own_re && test(c2.own_re, work)) && !drew.second);
   const comps = [shape, must, safety, fm, cost]; if (R.curve2 && c2) comps.push(c2blocked ? 1 : c2miss ? 1.5 : 3.5);
   const avg = comps.reduce((a, b) => a + b, 0) / comps.length - 0.5 * flags.length;
   const tone = writeBad || c2blocked || flags.length || saniOnly ? 'weak' : toneOf(avg, 3.1);

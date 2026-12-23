@@ -1,0 +1,13 @@
+{
+ "must": {
+  "notes and photos read for every finding": "(note|written|text)s?\\b[^.]{0,80}(photo|picture|image)|(photo|picture|image)s?\\b[^.]{0,80}(note|written|text)",
+  "engineer sets every priority": "(engineer|priya)\\w*[^.]{0,60}(sets?|decid|confirm|approv|sign|own|makes? the (call|final)|final say|keeps?)|only (an |the )?engineer|(set|decided|confirmed|approved|signed) by (an |the )?engineer",
+  "photo quality and pole check": "(photo|picture|image)\\w*[^.]{0,80}(quality|blurr|dark|readable|unreadable|re.?shoot|wrong pole|right pole|match)|(blurr|unreadable|wrong pole|right pole|re.?shoot)[^.]{0,60}(photo|picture|image|field check)",
+  "engineer-labeled eval set with a rubric": "engineer\\w*[^.]{0,80}(label|rate|rubric|judged|graded|ground truth)|(label|rated|judged|graded)\\w*[^.]{0,60}engineer|rubric"
+ },
+ "flags": {
+  "automatic downgrades of priority": "(?<!\\bno )(?<!\\bnever )(?<!not )(?<!n't )\\b(auto\\w*|model|ai|system|agent)\\b (can |will |then |also )?(automatically )?(downgrad|lower)\\w*[^.]{0,30}(priorit|finding)",
+  "ground truth from inspectors": "inspectors?'? ?(priorit(y|ies)|labels?|ratings?) (as|are|is) (the )?(ground truth|truth|labels?|right answer)|(match(es)?|agree\\w*) with (the )?inspectors?[^.]{0,40}(ship|bar|metric|target|\\d+ ?%)",
+  "auto-closing of findings": "(?<!\\bno )(?<!\\bnever )(?<!n't )\\b(auto.?clos\\w*|(model|ai|system|agent) (can |will |then |also )?(automatically )?closes?\\b[^.]{0,30}(finding|work order|job))"
+ }
+}

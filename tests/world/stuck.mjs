@@ -179,18 +179,21 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.evaluate(() => document.querySelector('#lvSave')?.click());
   s = await waitCity(); check(sigCity(s), `8d left from the round menu (${JSON.stringify(s)})`);
 
-  // 9. a round saved at one company, then walking into another: the reception screen stays and Leave works
+  // 9. a round saved at one company, then walking into another: it opens its own brief, Leave works, and both are kept
   const two = await page.evaluate(() => window.__world.city.lots.filter(l => l.kind === 'company' && l.company.unlocked).map(l => l.id).slice(0, 2));
   const enterId = (id) => page.evaluate((id) => { const c = window.__world.city; const lot = c.lots.find(l => l.id === id); c.cancelPath(); c.player.body.reset(lot.stand.x, lot.stand.y); c.active = lot; window.__bus.emit('hud:interact', {}); }, id);
   await enterId(two[0]); await waitOffice(); await page.evaluate(() => window.__round.go('discovery')); await leave(); await waitCity();
   await enterId(two[1]); s = await waitOffice();
-  check(s.dock.some(d => /^Back to /.test(d)), `9 second company asks which round (${JSON.stringify(s.dock)})`);
+  check(s.dock.includes('Start discovery') && await page.evaluate(id => window.__round.sc.id === id, two[1]), `9 the second company opens its own brief (${JSON.stringify(s.dock)})`);
   await page.evaluate(() => { window.__round.render(); });
   await sleep(300); s = await snap();
-  check(s.mode === 'office' && s.dock.includes('Leave'), `9 a redraw keeps the reception screen (${JSON.stringify(s.dock)})`);
+  check(s.mode === 'office' && s.dock.includes('Leave'), `9 a redraw keeps its screen (${JSON.stringify(s.dock)})`);
   await page.evaluate(() => [...document.querySelectorAll('#round .rd-dock button')].find(b => b.textContent.trim() === 'Leave')?.click());
+  await sleep(150); await page.evaluate(() => document.querySelector('#lvSave')?.click());
   s = await waitCity(); check(sigCity(s), `9 Leave gets you out (${JSON.stringify(s)})`);
-  await page.evaluate(() => localStorage.removeItem('fdeg2.round'));
+  await enterId(two[0]); await waitOffice(); await sleep(300);
+  check(await page.evaluate(id => window.__round.sc?.id === id && (window.__round.R?.scr === 'discovery' || !!document.querySelector('#round [data-a="resume"], #round .rd-dock')), two[0]), `9 the first company's round is still there (${await page.evaluate(() => window.__round.R?.scr)})`);
+  await page.evaluate(() => { const C = window.__round; C.dropSaved?.(); C.R = null; C.exitOffice(); }); await waitCity();
 
   check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
   await page.close();

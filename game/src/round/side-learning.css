@@ -8,7 +8,7 @@
 .rd .field-lab summary {
   padding:12px; cursor:pointer; color:var(--tint); font:12px/1.5 var(--pixel,monospace);
 }
-.rd .field-lab summary small { float:right; color:#fcdd91; text-transform:uppercase; font-size:10px; }
+.rd .field-lab summary small { float:right; color:#fcdd91; text-transform:uppercase; font-size:12px; }
 .rd .lab-body { border-top:1px solid #ffffff40; padding:4px 12px 12px; }
 .rd .lab-body p { margin:8px 0; }
 .rd .lab-row { display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin:8px 0 0; }

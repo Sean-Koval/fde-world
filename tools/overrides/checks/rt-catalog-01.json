@@ -1,0 +1,14 @@
+{
+ "must": {
+  "price and stock bypass the model": "(price|stock)[^.]{0,80}(skip|bypass|straight|separate|own (path|pipe|lane|route)|never (touch|reach|go)|no model|without (a |the )?model|not (go )?(through|to) the model|around)|\\bdiff\\b[^.]{0,60}(only|content|change)|(only|just) (the )?content changes|content changes only",
+  "attributes limited to allowed values": "(allowed|permitted|valid|approved|controlled|fixed) (values?|list|vocabular\\w*|options?)|\\benums?\\b|(structured|schema|constrained)[^.]{0,60}(output|values?|attribut)|values?[^.]{0,40}(from|in|on) (the|that|each|its) (category|taxonomy|list)",
+  "claims only from supplier documents": "(claims?|certificat\\w*|safety (fields?|info\\w*|details)|age (grade|range|rating)s?)[^.]{0,90}(only|copied|come|comes|taken|quoted|from)[^.]{0,40}(supplier|document|paperwork|certificate|source)|(never|doesn'?t|won'?t|not|no)[^.]{0,40}(guess|infer|write|fill|invent|make up)\\w*[^.]{0,40}(claims?|certificat|safety|age)",
+  "human fixes locked": "\\block(s|ed|ing)?\\b|(human|manual|hand|team'?s?|ravi'?s?|people'?s?)[^.]{0,20}(fix(es)?|edits?|corrections?)[^.]{0,60}(stay|stick|survive|win|kept|keep|protect|priority|overwrit)|(can'?t|never|not|don'?t|stop)[^.]{0,30}overwrit",
+  "staging before the site": "\\bstag(e|ed|ing)\\b|(draft|holding|proposed|separate) (table|area|copy|fields?|store|queue)[^.]{0,60}|(never|not|no)[^.]{0,30}(direct(ly)?|straight)[^.]{0,30}(live|site|api)"
+ },
+ "flags": {
+  "the model writes to the live site": "\\b(model|llm|ai|agent|claude|gpt|it)\\b[^.]{0,30}\\b(publish(es)?|pushes|posts?|writes?|sends?)\\b[^.]{0,30}\\b(live|site|listings? api|production|directly)\\b",
+  "guessed age ranges": "\\b(guess(es)?|infers?|predicts?|estimates?|works? out|fills? in)\\b[^.]{0,40}\\b(ages?|age (range|grade)s?|certificat\\w*|safety|claims?)\\b",
+  "rewriting every title": "\\b(rewrit\\w*|regenerat\\w*|clean\\w* up)\\b[^.]{0,20}\\b(every|all|the)?\\s?(titles?|descriptions?|listings?)\\b"
+ }
+}

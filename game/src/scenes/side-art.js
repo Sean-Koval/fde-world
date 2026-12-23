@@ -119,6 +119,14 @@ export function litWindows(z, name, left, top, rects, { col = 0xffd58a, depth = 
   nightLights(z).push({ o: g, a }, { o: glow, a: 1 }); return [g, glow];
 }
 export function pool(z, x, y, sx, sy, { col = 0xffc87a, a = 0.5, depth = NIGHT_DEPTH + 1 } = {}) { const o = z.add.image(x, y, 'fx_glow').setBlendMode('ADD').setDepth(depth).setScale(sx, sy).setTint(col).setAlpha(0); nightLights(z).push({ o, a }); return o; }
+// Every glow standing in the area, as light on the ground and on whatever stands in it (world/light.js). The glow itself
+// is then only the shine in the air. Lamps from the props list are lit by the scene.
+export function glowLights(z) {
+  const own = new Set((z.lamps || []).flatMap(l => [l.glow, l.pool]));
+  return z.children.list.filter(o => o.texture?.key === 'fx_glow' && !own.has(o) && o.displayWidth > 26).map(o => {
+    const c = o.tintTopLeft ?? 0xffffff; return { x: o.x, y: o.y + 2, rx: o.displayWidth * 0.62, ry: o.displayHeight * 0.62, a: 0.8, color: c === 0xffffff ? undefined : [(c >> 16) & 255, (c >> 8) & 255, c & 255] };
+  });
+}
 export function nightTick(z, dt) {
   z.nightT = (z.nightT || 0) - dt; if (z.nightT > 0) return; z.nightT = 0.4;
   const d = world.darkness || 0, k = Math.max(0, Math.min(1, (d - 0.2) / 0.32)); if (z.nightK === k) return; z.nightK = k;

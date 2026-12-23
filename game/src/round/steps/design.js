@@ -51,7 +51,7 @@ export function scrDesign(C) {
 }
 // The testing buttons: the reference board and the sample's words, or a lazy one.
 export function fillDesign(C, k) {
-  const sc = C.sc, R = C.R, w = workOf(R), s = sc.samples[k === 'weak' ? 'design_weak' : 'design_strong']; Object.assign(R.design, s); R.design.shape = shapeOf(s.shape); w.done.design = true;
+  const sc = C.sc, R = C.R, w = workOf(R), s = sc.samples[k === 'weak' ? 'design_weak' : 'design_strong']; Object.assign(R.design, s); R.design.shape = shapeOf(s.shape); delete R.design.also; w.done.design = true;
   w.board = k === 'weak' || !(sc.steps && sc.steps.board) ? boardFromText(s) : tidy(cleanBoard(sc.steps.board)); w.board.src = 'sample'; w.evals.src = 'sample';
 }
 
@@ -82,9 +82,13 @@ async function cases(C) {
   const el = $('#cases', C.main), R = C.R, w = workOf(R); if (!el) return; const v = await stepCall(C, 'cases'); if (C.R !== R || !el.isConnected) return; const list = (v && v.cases) || [], last = w.last || {}, n = runsLeft(R), open = c => R.guided || last[c.id] || w.runs.some(r => r.cases.some(x => x.id === c.id)), hid = list.filter(c => !open(c)).length;
   el.innerHTML = `<div class="stp-ch"><div><h2>What could turn up</h2><p class="mute">${hid === list.length && hid ? `${hid} real things from ${esc(C.sc.company)} are waiting face down. Draw what you think it takes, then run them.` : hid ? `${hid} new ${hid === 1 ? 'one is' : 'ones are'} face down until you run the board again.` : `Real things from ${esc(C.sc.company)} that you know about so far.`}</p></div>
       <button class="btn" id="runAll"${n > 0 && boardReady(w) && !running ? '' : ' disabled'}>${n > 0 ? 'Run them through' : 'No dry runs left'}</button></div>
-    <div class="stp-tray" role="list">${list.map(c => { const r = last[c.id]; if (!open(c)) return `<div class="stp-case down" role="listitem"><div class="k">${KIND[c.in] || ''}</div><i aria-hidden="true"></i><span class="sr">Face down until you run the board</span></div>`; return `<div class="stp-case${r ? (r.ok ? ' ok' : ' no') : ''}" role="listitem" data-c="${c.id}" tabindex="0"><div class="k">${KIND[c.in] || ''}${r ? `<span>${r.ok ? 'Held' : 'Broke'}</span>` : ''}</div><b>${esc(c.name)}</b><p>${esc(c.item)}</p>${r ? `<p class="r">${esc(r.line)}</p>${r.why && r.why !== r.line ? `<p class="y">${esc(r.why)}</p>` : r.ok && r.at && nodeOf(w.board, r.at) ? `<p class="y">Handled by "${esc(shortly(nodeOf(w.board, r.at).t))}".</p>` : ''}${!r.ok && ['does', 'says', 'branch'].includes(r.k) && !w.claims[c.id] ? `<button type="button" class="btn ghost sm" data-claim="${c.id}">My board covers this</button>` : ''}` : ''}</div>`; }).join('')}</div>`;
+    <div class="stp-tray" role="list">${list.map(c => { const r = last[c.id]; if (!open(c)) return `<div class="stp-case down" role="listitem"><div class="k">${KIND[c.in] || ''}</div><i aria-hidden="true"></i><span class="sr">Face down until you run the board</span></div>`; return `<div class="stp-case${r ? (r.ok ? ' ok' : ' no') : ''}" role="listitem" data-c="${c.id}" tabindex="0"><div class="k">${KIND[c.in] || ''}${r ? `<span>${r.ok ? 'Held' : 'Broke'}</span>` : ''}</div><b>${esc(c.name)}</b><p>${esc(c.item)}</p>${r ? `<p class="r">${esc(r.line)}</p>${r.why && r.why !== r.line ? `<p class="y">${esc(r.why)}</p>` : r.ok && r.at && nodeOf(w.board, r.at) ? `<p class="y">Handled by "${esc(shortly(nodeOf(w.board, r.at).t))}".</p>` : ''}${!r.ok && ['does', 'says', 'branch'].includes(r.k) && !(w.claims[c.id] && nodeOf(w.board, w.claims[c.id].at)) ? `<button type="button" class="btn ghost sm" data-claim="${c.id}">My board covers this</button>` : ''}${!r.ok && ['person', 'reader', 'hostile'].includes(r.k) && r.at && !(w.claims[c.id] && w.claims[c.id].at === 'used') ? (w.claims[c.id] ? `<button type="button" class="btn sm" data-again="${c.id}">Look at this one again</button>` : `<button type="button" class="btn ghost sm" data-not="${c.id}">That's not what it does</button>`) : ''}` : ''}</div>`; }).join('')}</div>`;
   $('#runAll', el).onclick = () => runAll(C);
   $$('[data-claim]', el).forEach(b => { b.onclick = () => { claiming = b.dataset.claim; C.toast('Tap the piece that handles it.'); scrollTo($('#bd', C.main)); $('#bd', C.main).classList.add('claiming'); }; });
+  // A verdict that turned on what a piece does: the customer says which words they read, the player rewords the piece, and
+  // that one case is looked at again, once.
+  $$('[data-not]', el).forEach(b => { b.onclick = () => { const id = b.dataset.not, q = last[id]; w.claims[id] = { at: 'ask' }; w.said = { who: C.sc.cast[0].id, t: q.word ? `I read "${q.word}" on this one. If it doesn't do that, write what it does, and I'll look again.` : 'That is how I read this one. If it does something else, write that on it, and I will look again.', mood: 'think' }; C.save(); speak(C); cases(C); if (V) { V.select(q.at); V.point(q.at); } sfx('pop'); setTimeout(() => { const x = $('#dSay', C.main); if (x) scrollTo(x, 'start'); }, 60); }; });
+  $$('[data-again]', el).forEach(b => { b.onclick = () => { b.disabled = true; again(C, b.dataset.again); }; });
   $$('.stp-case', el).forEach(x => { const go = () => { const r = last[x.dataset.c]; if (r && V && !running) V.play({ path: [], ...r }, { fast: true }); }; x.onclick = e => { if (!e.target.closest('button')) go(); }; });
 }
 async function runAll(C) {
@@ -112,6 +116,10 @@ Never-notes: ${JSON.stringify(w.board.never.filter(Boolean))}
 Cases: ${JSON.stringify(list.map(c => ({ id: c.id, what: `${c.name}. ${c.item}` })))}
 Reply with JSON only: {"by":{"<case id>":"<piece id or null>"}}`);
   if (!v || !v.by) return null; const out = {}; for (const c of list) if (typeof v.by[c.id] === 'string' && nodeOf(w.board, v.by[c.id])) out[c.id] = v.by[c.id]; return out;
+}
+async function again(C, cid) {
+  const R = C.R, w = workOf(R), v = await stepCall(C, 'run', { reads: w.reads }); if (C.R !== R) return; const mine = v && v.results.find(x => x.id === cid); if (!mine) { cases(C); return; }
+  w.claims[cid] = { at: 'used' }; w.last = { ...(w.last || {}), [cid]: mine }; w.said = { who: C.sc.cast[0].id, t: mine.ok ? 'That reads differently. It holds.' : 'I still read it the same way.', mood: mine.ok ? 'happy' : 'think' }; sfx(mine.ok ? 'success' : 'fail'); C.save(); speak(C); cases(C);
 }
 async function claimPick(C, id) {
   if (!claiming || !id) return; const cid = claiming, R = C.R, w = workOf(R); claiming = null; const el = $('#bd', C.main); if (el) el.classList.remove('claiming');

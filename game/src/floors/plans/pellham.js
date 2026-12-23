@@ -31,13 +31,13 @@ export default {
     '#llllllllllll#rrrrrrrrrrrrr#                  ',
     '###################rrr######                  ',
   ],
-  rooms: { a: { name: "Advisors' room", floor: 'carpet_plum', wall: 'money_silk' }, c: { name: 'Garden court', floor: 'money_lawn', wall: 'money_garden' }, o: { name: 'Operations', floor: 'money_ops', wall: 'money_plain' }, m: { name: 'Client rooms', floor: 'walnut', wall: 'plum' }, r: { name: 'Reception', floor: 'herring', wall: 'money_silk' }, b: { name: 'Back hall', floor: 'money_ops', wall: 'money_plain' }, l: { name: 'Library', floor: 'herringdark', wall: 'law' }, w: { name: 'Project room', floor: 'oakdark', wall: 'library' }, v: { name: 'Compliance', floor: 'carpet_steel', wall: 'library' } },
+  rooms: { a: { name: "Advisors' room", floor: 'carpet_plum', wall: 'money_silk' }, c: { out: true, name: 'Garden court', floor: 'money_lawn', wall: 'money_garden' }, o: { name: 'Operations', floor: 'money_ops', wall: 'money_plain' }, m: { name: 'Client rooms', floor: 'walnut', wall: 'plum' }, r: { name: 'Reception', floor: 'herring', wall: 'money_silk' }, b: { name: 'Back hall', floor: 'money_ops', wall: 'money_plain' }, l: { name: 'Library', floor: 'herringdark', wall: 'law' }, w: { name: 'Project room', floor: 'oakdark', wall: 'library' }, v: { name: 'Compliance', floor: 'carpet_steel', wall: 'library' } },
   walls: [
     ['window_tall', 1.5, 0, { m: 'walnut', drape: 'plum' }], ['window_tall', 3.7, 0, { m: 'walnut', drape: 'plum', seed: 3 }], ['money_ticker', 6.2, 0, { id: 'ticker' }], ['window_tall', 13, 0, { m: 'walnut', drape: 'plum', seed: 5 }], ['window_tall', 15.2, 0, { m: 'walnut', drape: 'plum', seed: 6 }],
     ['money_lattice', 21.4, 0], ['money_lattice', 24.4, 0, { seed: 4 }], ['money_lattice', 27.6, 0, { seed: 7 }],
     ['window_wide', 32, 0, { blind: 1, seed: 8 }], ['board', 35.2, 0, { id: 'board', seed: 1 }], ['window', 41, 0, { blind: 1, seed: 9 }], ['pipes', 42.4, 0],
     ['money_oil', 1.8, 10], ['money_oil', 4.4, 10, { seed: 2 }], ['tv', 8.8, 10, { title: 'CLIENT CALL', art: 'doc', art2: 'table' }], ['sconce', 7.6, 10], ['sconce', 11.6, 10],
-    ['fireplace', 20.6, 10], ['money_gardenview', 26.4, 10, { m: 'white' }], ['notice', 30.2, 10, { m: 'blue' }], ['corkboard', 32, 10, { id: 'notices' }], ['hooks', 34.4, 10], ['picture', 43, 10, { seed: 2 }], ['clock', 38.6, 10], ['extinguisher', 39.8, 10], ['calendar', 41, 10],
+    ['fireplace', 20.6, 10], ['money_gardenview', 26.4, 10, { m: 'white' }], ['notice', 30.2, 10, { m: 'blue' }], ['corkboard', 32, 10, { id: 'notices' }], ['hooks', 34.4, 10, { id: 'coats' }], ['picture', 43, 10, { seed: 2 }], ['clock', 38.6, 10], ['extinguisher', 39.8, 10], ['calendar', 41, 10],
     ['picture', 28.5, 14, { seed: 1 }], ['cert', 38.7, 14, { m: 'walnut' }],
     ['money_oil', 7.6, 18, { seed: 1 }], ['money_oil', 9.6, 18, { seed: 3 }],
   ],
@@ -57,9 +57,9 @@ export default {
     // the head of advisory
     ['bookshelf', 1, 20, { m: 'walnut', seed: 2 }], ['bookshelf', 4.05, 20, { m: 'walnut', seed: 6 }], ['money_tallclock', 11.9, 20], ['rug', 6.4, 21.2, { w: 5.6, h: 3.4, m: 'plum' }], ['desk', 7.6, 22, { m: 'walnut', lamp: 1, seed: 1 }], ['chair', 8.6, 21, { dir: 'down', m: 'plum' }], ['armchair', 2, 22.6, { m: 'red' }], ['lamp_floor', 4.4, 22.8],
     // project room
-    ['whiteboard', 33.4, 16, { id: 'desk', seed: 2 }], ['rug', 28.4, 17.8, { w: 7.8, h: 3.7, m: 'green' }], ['table_long', 29.3, 18.4, { m: 'oak' }], ['shelf_low', 28.1, 16, { m: 'walnut', on: 'plant' }],
+    ['whiteboard', 33.4, 16, { id: 'desk', seed: 2 }], ['rug', 28.4, 17.8, { w: 7.8, h: 3.7, m: 'green', kind: 'round' }], ['table_long', 29.3, 18.4, { m: 'oak', kind: 'oval', on: 'charts' }], ['shelf_low', 28.1, 16, { m: 'walnut', on: 'plant' }],
     // compliance
-    ['files3', 42, 16, { m: 'walnut' }], ['files', 38, 16, { m: 'walnut', on: 'plant' }], ['rug', 38.4, 18.2, { w: 6.2, h: 3, m: 'navy' }], ['desk', 39.4, 18.8, { m: 'walnut', lamp: 1, seed: 2 }], ['chair', 40.4, 17.8, { dir: 'down', m: 'navy' }], ['table', 42.9, 19.6, { id: 'queue', on: 'print', m: 'walnut' }],
+    ['files3', 42, 16, { id: 'cabinet', m: 'walnut' }], ['files', 38, 16, { m: 'walnut', on: 'plant' }], ['rug', 38.4, 18.2, { w: 6.2, h: 3, m: 'navy' }], ['desk', 39.4, 18.8, { m: 'walnut', lamp: 1, seed: 2 }], ['chair', 40.4, 17.8, { dir: 'down', m: 'navy' }], ['table', 42.9, 19.6, { id: 'queue', on: 'print', m: 'walnut' }],
     // the front garden
     ['money_pier', 27, 22, { m: 'brick' }], ['money_hedge', 28.6, 23.6, { w: 7, flowers: 1, seed: 6 }], ['money_topiary', 36.4, 23.6], ['money_hedge', 38, 23.6, { w: 7, flowers: 1, seed: 8 }],
   ],

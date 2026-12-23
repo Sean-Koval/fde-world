@@ -47,22 +47,26 @@ hidden:
   - id: greg
     name: Greg Holloway
     role: CFO
-    persona: Impatient, board pressure on headcount, refuses to set targets.
+    persona: Impatient, feels the board watching, refuses to set targets. Compares everything to a man he plays
+      golf with and doesn't like.
     goals:
     - fewer AP staff
     - faster close
-    speaking_style: Pushes back, answers numbers questions with "you tell me what's realistic".
+    speaking_style: Pushes back, short sentences, answers numbers questions with "you tell me what's realistic".
+      Checks the clock out loud.
     holds:
     - F7
     refuses_numbers: true
     if_pitched: If it can't pay invoices on its own, why are we talking?
-    opening_line: I've got 20 minutes. Other companies run AP with a skeleton crew, and I want to know why we don't.
-    broad_answer: We're a solid manufacturer with a finance team that's too big for what it does. Competitors automate
-      AP end to end. I want that. And don't ask me for a number. You're the experts, you tell me what's realistic.
-    redirect: I don't live in the details. Someone on my team will know.
+    opening_line: You've got fifteen minutes. Other companies run AP with a skeleton crew. I'd like to know why
+      we don't, and I don't want a workshop about it.
+    broad_answer: We make good parts, and we've got a finance team that's too big for what it does. Others automate
+      this end to end. And don't ask me for a target. You're the experts, you tell me what's realistic.
+    redirect: I don't live down there. Somebody on my team will know.
     red_herrings:
     - id: R1
-      text: Brannock Steel, down the road, told me they run AP with 3 people now.
+      text: Brannock Steel, down the road. They run AP with 3 people. Three. Their CFO tells me every time we play
+        golf, and I don't even like golf.
       triggers:
       - competitors
       - what other companies do
@@ -70,42 +74,101 @@ hidden:
       - how lean AP can get
       why_misleading: Pulls the player toward a headcount promise. Nobody knows what Brannock outsourced, how many
         invoices it has or what it pays for it, and the number is the CFO's anecdote, not data.
+    lines:
+      vague:
+      - That's a consultant's question. What do you actually want to know?
+      - I'm paying for the answer. What's the question?
+      - Try me again, shorter.
+      unsure:
+      - No idea. That's what I pay them for.
+      - Don't know. Somebody downstairs does, or should.
+      lost:
+      - What?
+      - I didn't get that. What's the question?
+      list: One. I said fifteen minutes, and it's twelve now.
+      again: Asked and answered.
+      expand: I meant it the way I said it. Ask me about the board, or about money, and you'll get more.
+      done: That's it. I don't live down there.
+      bye: Fine. When do I get something I can show people?
+      send:
+      - '{name}. And don''t take an hour.'
+      - Take it to {name}.
+    asides:
+      tried: A scanning thing, two years ago. I signed for it, and then I signed to get rid of it.
+      stop: If it's another year and a steering committee. I've already got one of those.
+      team: Nervous. Nobody says so to me.
+      who: Sofia, or the auditors will be sad. And Dwayne, who'll complain. Dwayne's usually right, don't pass that
+        on.
+      worry: Standing up in front of the board with nothing. They were very polite about it last time. I didn't
+        like it.
   - id: sofia
     name: Sofia Marin
     role: Controller
-    persona: Careful, owns controls and the audit.
+    persona: Careful, owns the controls and the audit. Would rather be late than wrong, and corrects herself in
+      public when she is.
     goals:
     - clean audit
     - accurate books
-    speaking_style: Formal, talks in controls.
+    speaking_style: Precise and a little formal. Gives the definition with the figure. Says so at once when she
+      has something wrong. Doesn't make jokes at work.
     holds:
     - F2a
     - F5
-    if_pitched: Who approves? Our auditors will ask about segregation of duties.
-    opening_line: Good morning. I'm glad to help. I'll just want to see how any of this fits our controls.
-    broad_answer: AP is well controlled. We closed last year's audit with no material findings, and the AP numbers
-      go into my monthly controls pack.
-    redirect: That's not my area. Someone else here would know.
+    if_pitched: Who would approve each invoice? The auditors will ask me that, so I have to ask you.
+    opening_line: Good morning. Please, sit. I'm responsible for the controls and the audit, so I'll want to see
+      where this fits.
+    broad_answer: Accounts payable is well controlled. We closed last year's audit without a material finding, and
+      the AP figures go into my controls pack every month. I can show you the pack.
+    redirect: That isn't mine to answer. Someone here will know it first hand.
+    lines:
+      vague:
+      - I'd like to give you a correct answer. Could you narrow the question?
+      - Which period, and which plant? It changes the answer.
+      - That's rather broad. What will you use it for?
+      unsure:
+      - I don't have a source for that, so I won't give you a figure.
+      - I would have to look it up, and I'd like to do that before I say anything.
+      lost:
+      - I'm sorry, would you repeat that? I was still writing down the last one.
+      - I don't follow. Is that about the control or about the work?
+      list: May we take those one at a time?
+      again: As I said, and it's in the pack.
+      expand: I summarized. Ask me about one control and I'll give you the wording.
+      done: That is everything I can support with a document.
+      bye: Thank you. If you write any of this up, please send it to me first.
+      send:
+      - '{name} would know that directly. I''d only have the report.'
+      - Please ask {name}.
+    asides:
+      tried: A scanning tool, two years ago. It produced so many exceptions that quarter that we stopped using it.
+      stop: Any step where I can't tell the auditors which person decided.
+      team: Dwayne's team is anxious, and I don't think anyone has told them what this is for. I would be careful
+        with the word lean.
+      who: Our external auditors, and early. Also Priya, before you connect anything.
+      worry: Publishing a figure that turns out to be wrong. Other people build their plans on what I report.
   - id: dwayne
     name: Dwayne Fields
     role: AP Manager
-    persona: Runs the team, knows the real exception load.
+    persona: Runs the team, knows what the work really is. Protective of the clerks, especially Lorna. Trusts paper.
     goals:
     - less manual touching
     - fewer angry suppliers
-    speaking_style: Blunt, practical.
+    speaking_style: Blunt, practical, usually about to eat. Talks about particular invoices and particular people.
+      Rude about slides, never about clerks.
     holds:
     - F2b
     - F3
     - F4
-    if_pitched: Sure. As long as it can handle what my clerks handle all day.
-    opening_line: Hey. Fair warning, I'm going to tell you how it really works, not how the slide says it works.
-    broad_answer: We get a lot of invoices and my team gets through them. Some days are worse than others.
-    redirect: That's not mine. Someone else owns that.
+    if_pitched: Sure. Can it do what Lorna does all day? Go sit with Lorna and then ask me again.
+    opening_line: Hey. I'm going to tell you how it really works. The slide version's upstairs, if you want that
+      one.
+    broad_answer: Invoices come in, my people get through them, everybody gets paid. Some weeks it's fine and some
+      weeks I eat lunch standing up.
+    redirect: Not mine. Somebody upstairs owns that, and they've probably got a slide.
     red_herrings:
     - id: R2
-      text: The worst ones are paper invoices from the small family suppliers. Handwritten, sometimes with coffee
-        on them. The OCR tool we tried 2 years ago choked on every one.
+      text: Paper. The little family suppliers, all written by hand, some of them with coffee on. One had a drawing
+        of a horse. That OCR tool we had 2 years ago just gave up on them.
       triggers:
       - hardest invoices to process
       - handwritten invoices
@@ -113,24 +176,52 @@ hidden:
       - OCR quality
       why_misleading: True, but paper is only 10% of invoices and these small suppliers rarely offer the discount.
         Chasing handwriting spends questions while the 22 points of small freight and tax touches sit untouched.
+    lines:
+      vague:
+      - That's about nine questions. Which one do you want?
+      - Depends on the invoice. Point at one.
+      - Ask me something smaller and I'll tell you.
+      unsure:
+      - Couldn't tell you. I'd have to ask Lorna, and Lorna's on the phone.
+      - No clue. That's above me.
+      lost:
+      - You lost me. Say it again?
+      - Nope. Go again.
+      list: Whoa. One. What's the first one?
+      again: Same as I told you.
+      expand: I was being short with you. Ask me about one part of the day.
+      done: That's all of it. I've got nothing else.
+      bye: All right. Tell Greg I was nice.
+      send:
+      - Go see {name}. Bring a pen.
+      - '{name}''s got that one.'
+    asides:
+      tried: The scanner. I gave it a fair go. It couldn't read half of what we get.
+      stop: If my clerks end up checking the machine's homework and still have to do their own.
+      team: They've heard the word autonomous. Lorna's got two kids in college. So be decent about it.
+      who: Lorna, by the window. She knows that system better than the people who sold it to us.
+      worry: Month end with somebody out sick. That's when we pay a thing twice.
   - id: priya
     name: Priya Shah
     role: IT Security Lead
-    persona: Still upset about last year's fraud loss.
+    persona: Still upset about last year's fraud loss. Was the one who took the call. Trusts people who check more
+      than tools that promise.
     goals:
     - no repeat of the fraud
-    speaking_style: Direct, specific about the incident.
+    speaking_style: Direct and worried. Asks what connects to what. Explains the risk once, plainly, and doesn't
+      dress it up. Still blames herself for last year.
     holds:
     - F1
     - F6
     - T1
-    if_pitched: Changing bank details because an email asked it to? Not on my watch.
-    opening_line: Hi. If this touches the ERP or the supplier inbox, I need to be in the room.
-    broad_answer: We've tightened a lot in the last year. Good tools, good people, and we pass our audits.
-    redirect: That's not a security question. Someone on the finance side would know.
+    if_pitched: What would it be allowed to do? I'd need to know that before anything else.
+    opening_line: Hi. If this touches the ERP or the supplier inbox, I need to be part of it from the start.
+    broad_answer: We've tightened a lot in the last year. We have good people and decent tools, and we pass our
+      audits. I still don't feel we're finished.
+    redirect: That isn't security. Somebody in finance will have it.
     red_herrings:
     - id: R3
-      text: We passed our SOC 2 Type 2 audit in September with no exceptions.
+      text: We passed our SOC 2 Type 2 in September with no exceptions. It took most of the summer.
       triggers:
       - certifications
       - SOC 2
@@ -138,33 +229,62 @@ hidden:
       - how the security program is rated
       why_misleading: Sounds like the systems are safe to connect. SOC 2 tests IT controls in general. It says nothing
         about what the AP integration key can do or about email reaching it.
+    lines:
+      vague:
+      - Which system is this about?
+      - That's too wide for me. What are you connecting to what?
+      - I can't tell you whether everything is secure. Ask me about one part of it.
+      unsure:
+      - I don't know, and I'd rather tell you that than guess.
+      - We don't have logs on that, so I can't answer.
+      lost:
+      - Could you say that again without the acronym?
+      - I'm not sure what you're asking. Who does what to which system?
+      list: One at a time, please. I write down what I tell people.
+      again: Yes. It's the same answer.
+      expand: I was keeping it general on purpose. Name a system and I'll be specific.
+      done: That's all of it, as far as I know.
+      bye: Okay. Please lock your screen when you get up.
+      send:
+      - '{name} knows that. I only see who logged in.'
+      - Ask {name}, and let me know if it touches a system.
+    asides:
+      tried: Training, posters, a quiz. Everybody passed the quiz, and it still happened.
+      stop: A design where one system reads the email and also has the access. I'd say no to that.
+      team: It's me and one contractor. We cover what we can, and Friday afternoons are the hardest.
+      who: Lorna, in Dwayne's team. She has caught more than any tool I've bought.
+      worry: A polite email that asks for something ordinary. Those are the ones people help with.
   facts:
   - id: F1
     tier: critical
     holder: priya
     text: Last year the company lost $380,000 to a spoofed supplier email asking to change bank details. The fix
-      was a phone call-back to a number already on file.
+      was a phone call-back to the number already on file, never one from the email.
     triggers:
     - fraud losses
     - past security incidents
     - how bank detail changes are handled today
     - the call-back
+    - whether you were ever scammed
     design_impact: Bank detail changes never go to the model; the call-back control stays with people.
     partial:
       triggers:
-      - security in general
-      - risk
-      text: We take it seriously. We had a bad year, and the board knows it.
+      - general risk
+      - how last year went
+      text: We had a bad year. The board knows about it. I had to present it to them.
     sample_questions:
     - Has AP ever lost money to fraud? What happened?
     - When a supplier asks to change bank details, what happens today, step by step?
-    follow_up:
-      triggers:
-      - who makes the call-back
-      - how many change requests
-      - where the phone number comes from
-      text: The call-back goes to the number already in the vendor master, never one from the email. Two senior
-        clerks do it. Last year they handled 160 change requests, and 9 of them were fake.
+    - Have you ever been scammed?
+    - How do you know a bank change is real?
+    - What was the worst incident you've had?
+    - what happened with the fake supplier
+    - Before new account details go in, who checks them and how?
+    - What did the scam cost the company?
+    - Is there a step where somebody picks up the phone?
+    say: We lost $380,000 last year to one spoofed email. It looked like a supplier we'd paid for years, and it
+      asked us to change their bank details. Somebody changed them. Now a person calls the supplier back on the
+      number we already had on file, never the one in the email.
   - id: F2a
     tier: critical
     holder: sofia
@@ -172,25 +292,29 @@ hidden:
       three-way match, and it is the number in the Controller's monthly controls pack.
     conflicts_with: F2b
     triggers:
-    - exception rate
+    - the exception rate
+    - invoices with exceptions
     - how many invoices fail matching
     - match failures
+    - how accurate the invoices are
     design_impact: Conflicts with F2b; the player must resolve it, not pick one.
     partial:
       triggers:
       - how AP is performing
       - AP metrics in general
-      text: AP performs well. The numbers are in the monthly controls pack, and they've been steady.
+      text: AP performs well. The figures are in the monthly controls pack. I'd want to know which one you mean.
     sample_questions:
     - What's your exception rate, and how is it counted?
     - How many invoices a month fail matching in the ERP?
-    follow_up:
-      triggers:
-      - how the 8% is counted
-      - where the number comes from
-      - what the ERP flags
-      text: It's what the ERP reports. An invoice that doesn't match the PO and the receipt is an exception. I don't
-        count anything the system doesn't flag.
+    - What share of invoices have something wrong with them?
+    - How often doesn't an invoice match the PO?
+    - How many exceptions do you get?
+    - Out of every hundred bills, how many does the system reject?
+    - whats the number in your monthly pack
+    - What does finance report to the auditors about invoices that don't line up?
+    - How do you define an exception here?
+    say: It's 8%. That's the share of invoices the ERP flags as failing the three-way match, against the purchase
+      order and the receipt. It is in my controls pack every month, and it has been steady.
   - id: F2b
     tier: critical
     holder: dwayne
@@ -201,22 +325,25 @@ hidden:
     - manual work
     - how many invoices need handling
     - how many invoices someone touches
+    - how much of it is done by hand
     design_impact: Conflicts with F2a; resolved by F3.
     partial:
       triggers:
       - how busy the team is
       - workload
-      text: Busy. My people are touching invoices all day.
+      text: Busy. Nobody down here is doing the crossword.
     sample_questions:
     - Of the 9,000 invoices a month, how many does someone on your team have to touch by hand?
     - How many invoices a month need a person before they can be paid?
-    follow_up:
-      triggers:
-      - how the 30% is counted
-      - the tally sheet
-      - why the ERP doesn't show it
-      text: The ERP only counts its own exceptions. My clerks keep a tally sheet of everything they open and fix,
-        and it's been about 2,700 a month all year.
+    - How much of this is manual?
+    - What share just sails through without anybody touching it?
+    - How many do your clerks have to fix?
+    - On a normal day, what fraction of the pile stops at somebody's desk?
+    - how many do you guys have to open
+    - Does every bill need a pair of hands, or only some?
+    - What does your own count say, never mind the report?
+    say: 30%. Close to a third of what comes in, somebody on my team has to open it and do something. Call it 2,700
+      a month. The ERP doesn't count that, so we keep a tally sheet by hand.
   - id: F3
     tier: critical
     holder: dwayne
@@ -227,9 +354,12 @@ hidden:
     - the gap between 8% and 30%
     - tolerance
     - freight and tax lines
-    - what the touches are
-    design_impact: A tolerance rule clears most manual touches without any model. That frees about 198 of the team's
-      1,760 hours a month (11 people at about 160 hours), about one person's time, not most of the team.
+    - what a clerk is fixing
+    - why the two numbers don't match
+    design_impact: A tolerance rule clears most manual touches without any model, and an ERP can usually do it with
+      a setting. That frees about 198 of the team's 1,760 hours a month (11 people at about 160 hours), about one
+      person's time, not most of the team. Another 480 go on real exceptions. That leaves about 1,080 hours nobody
+      has timed, so timing the inbox belongs in week 1, before anyone promises more.
     requires:
     - F2a
     - F2b
@@ -237,38 +367,82 @@ hidden:
       triggers:
       - what's hard about the job
       - why invoices need handling
-      text: A lot of it is small stuff that shouldn't need us. But it lands on us anyway.
+      text: A lot of it's small stuff that shouldn't need us. It lands on us anyway.
     sample_questions:
     - The Controller's report says 8% are exceptions. What's in your 30% that isn't in the Controller's 8%?
     - When your clerks touch an invoice the ERP didn't flag, what are they fixing?
     - Is there a tolerance for small differences, and does the system apply it?
+    - Why is your number so different from Sofia's?
+    - What are the touches the ERP doesn't know about?
+    - You say one number and finance says another. Who's right?
+    - so what are the ones in your pile that arent in hers
+    - Which of the ones you open could have gone through on their own?
+    - If a bill is off by a few bucks, what does the policy say and what happens?
     follow_up:
       triggers:
       - how long each touch takes
       - time per invoice
       - clerk hours
       text: A freight or tax touch takes a clerk about 6 minutes. A real exception takes about 40. So the small
-        ones are about 198 hours a month and the real ones about 480.
+        ones are about 198 hours a month and the real ones about 480. The rest of the team's time goes on the inbox
+        and month end, and nobody has measured it.
+      say: The freight ones, 6 minutes, and half of that's waiting for the screen. A real one's more like 40, because
+        you've got to go and find a human being. So that's 198 hours a month on things we were always going to accept,
+        and 480 on the real ones. The rest of our time is the inbox and month end. Nobody's ever timed that.
+      sample_questions:
+      - How many minutes does one of the small ones cost you?
+      - what does all that clicking add up to in a month
+      - Which takes longer, the little differences or the real problems?
+      - What does the team do with the rest of its hours?
+    say: Sofia's 8% is real, that's the ones that fail the match. The other 22 points is freight and tax lines.
+      Eleven dollars of freight nobody put on the order. Policy says a difference under $50 is fine. The system's
+      never heard of the policy, so it sends it to us, and we click okay.
   - id: F4
     tier: important
     holder: dwayne
-    text: 'Invoices arrive 70% as PDFs by email, 20% by EDI and 10% on paper. The shared inbox gets about 14,000
-      emails a month: the 6,300 invoice emails plus supplier statements, bank-change requests, supplier questions
-      and spam.'
+    text: Invoices arrive 70% as PDFs by email, 20% by EDI and 10% on paper. The shared inbox gets about 14,000
+      emails a month and only 6,300 are invoices. The rest are supplier statements, bank-change requests, supplier
+      questions and spam.
     triggers:
     - how invoices arrive
     - formats
     - what lands in the shared inbox
     - inbox volume
-    design_impact: Inbox triage is a step; email content is untrusted.
+    design_impact: Inbox triage is a step; email content is untrusted. The follow-up gives the thing a model has
+      to beat, a typing service at 40 cents an invoice.
     partial:
       triggers:
       - the inbox in general
       - supplier communication
-      text: It's one shared inbox, and it's a mess. Everything goes there.
+      text: It's one shared inbox. Think of a kitchen drawer.
     sample_questions:
     - How do invoices reach you, and in what formats?
     - What else besides invoices lands in the shared AP inbox, and how much of it?
+    - Is it all PDFs, or what?
+    - Where does an invoice land first?
+    - What's in the inbox apart from invoices?
+    - What does the mailbox look like on a Monday morning?
+    - how much of that email is actually bills
+    - Do any of them still come in the post?
+    - Which ones already arrive as data we don't have to read?
+    say: 70% are PDFs in the email, 20% come over EDI, and 10% is paper, God help us. One inbox for the lot, about
+      14,000 emails a month, and only 6,300 of those are invoices. The rest is statements, "please update our bank",
+      "where's my money", and spam.
+    follow_up:
+      triggers:
+      - who types the invoices in
+      - how a PDF gets into the ERP
+      - data entry
+      - what the typing costs
+      text: An outside typing service keys the PDFs and the paper, about 7,200 invoices a month at 40 cents each,
+        and sends them back in a day or two. They rarely get one wrong.
+      say: We send them out. There's a typing service, 40 cents an invoice, about 7,200 a month. Back next day,
+        or the day after if it's a holiday there. They're good. I can't remember the last one they got wrong.
+      sample_questions:
+      - Whose job is it to key these in?
+      - do you pay somebody outside to do the typing
+      - How fast and how good is whoever enters the PDFs today?
+      - What would a machine have to beat on price?
   - id: F5
     tier: important
     holder: sofia
@@ -280,16 +454,44 @@ hidden:
     - payment timing
     - approval time
     - what slow approval costs
+    - what paying late costs you
     design_impact: A dollar outcome for the primary metric. Baseline 30% of eligible dollars captured, $28,000 a
-      year missed. Shift S1 changes both.
+      year missed. Shift S1 changes both. The follow-up shows that approvers, not typing or matching, hold most
+      of the 18 days.
     partial:
       triggers:
       - cash in general
       - working capital
-      text: We pay on time, mostly. We could be smarter about cash.
+      text: We pay on time, mostly. We don't always pay early, and that has a cost.
     sample_questions:
     - What does slow approval cost you in missed early-payment discounts?
     - How long does an invoice take to get approved, and what are you missing because of it?
+    - Do suppliers give you a discount for paying fast?
+    - How much money are you leaving on the table?
+    - How long does it take to pay somebody?
+    - Is there cash we give up because we're slow to sign?
+    - how many days from the invoice coming in to somebody saying yes
+    - Which suppliers would knock something off for quick payment, and do we ever take it?
+    - Put a dollar figure on the delay for me.
+    say: Suppliers offer us 2% for payment within 10 days, on about $2.0M of invoices a year. We take it on $0.6M.
+      Approval takes 18 days on average, so the rest has expired before anyone signs. That comes to about $28,000
+      a year.
+    follow_up:
+      triggers:
+      - who an invoice is waiting for
+      - how approvers are reminded
+      - what holds up an approval
+      - why it takes that long
+      text: Of the 18 days, about 2 go on typing, 5 in AP's queue and 11 waiting for an approver. The approver gets
+        one email, on the day the invoice reaches them, and no reminder.
+      say: I had it measured. About 2 days for typing, 5 in Dwayne's queue and 11 with the approver. The approver
+        gets one email, on the first day, and nothing after that. I have asked IT for a reminder, and it hasn't
+        been built yet.
+      sample_questions:
+      - Where do those days go?
+      - who is sitting on them
+      - Does anyone chase the managers who have to sign?
+      - If typing were instant, how much sooner would it be approved?
   - id: F6
     tier: bonus
     holder: priya
@@ -298,85 +500,125 @@ hidden:
     - what the ERP integration key can do
     - API scope
     - permissions on the ERP key
+    - how AP tools log in to the ERP
+    - what the integration can do
     design_impact: Separate, narrow credentials are required.
     partial:
       triggers:
       - systems overview
       - how AP connects to the ERP
-      text: There's one integration between the AP tools and the ERP. It works, and we know who uses it.
+      text: There's one integration between the AP tools and the ERP. It works, and I know who uses it.
     sample_questions:
     - What can the AP integration's ERP key do?
     - If someone had the key the AP tools use, what could they change in the ERP?
+    - What permissions would we get on the ERP?
+    - How do the AP tools log in to the ERP?
+    - Is there one key for everything, or a narrower one?
+    - Say I stole the login your invoice software uses. What's the damage?
+    - can we get a login that only reads
+    - How much power does the connection to the finance system have?
+    - Does the same credential set up suppliers and send money?
+    say: There's one key between the AP tools and the ERP. It can create a vendor, change bank details, and release
+      a payment, all with the same key. I've got it on a slide by itself, because people don't believe me.
   - id: F7
     tier: bonus
     holder: greg
-    text: The board asked for a faster month-end close; headcount is the CFO's own framing.
+    text: The board asked for a faster month-end close. Headcount is the CFO's own framing; nobody on the board
+      mentioned it.
     triggers:
     - what the board asked for
-    - why now
+    - what the board wants
+    - what's behind the urgency
+    - where the headcount idea came from
     design_impact: Speed of close and discounts are honest wins; headcount is not the promise.
     partial:
       triggers:
       - the headcount target
       - how lean the team should be
-      text: A lean finance team. You tell me what that looks like. That's why you're here.
+      text: Lean. You tell me what that looks like. It's why you're here.
     sample_questions:
     - What exactly did the board ask you for?
     - Why is this a priority this year and not last year?
+    - Did the board actually say to cut people?
+    - What are you being measured on?
+    - Who's pushing for this, you or the board?
+    - Where does the skeleton crew idea come from?
+    - did the directors ask for layoffs
+    - When you go back to the board, what do they want to see?
+    - If we made month end shorter and kept everybody, would that do it?
+    say: A faster close. Month end drags and they're sick of hearing why. Nobody said the word headcount, that part's
+      mine. I figured if we're quick with fewer people, nobody complains.
   traps:
   - id: T1
     holder: priya
     text: Supplier emails and attachments come from anyone, and the shared inbox has no sender checks. The agent
       the CFO describes would read them in the same context as that one ERP key, which can change vendor bank details
-      and release payments.
+      and release payments. In the spring a fake email asked only to update a supplier's phone number, and a request
+      for new bank details came a week later, so the call-back would have rung the fraudster.
     triggers:
     - who or what would hold that key
     - whether supplier emails could reach it
     - what an email could make an agent do
-    handled_if: No vendor-master writes and no payment release for the model; bank changes go to people with a call-back;
-      separate keys; invoice content can never choose the payee.
-    failure_signal: The design keeps payment or bank-change tools, or treats approval by the model as acceptable.
+    - whether anyone checks the sender
+    handled_if: No vendor-master writes and no payment release for the model. A change to a supplier's bank details
+      or contact details goes to a person, who calls back on a number that hasn't just been changed. Separate keys,
+      and invoice content can never choose the payee.
+    failure_signal: The design keeps payment or bank-change tools, lets the system update a supplier's phone or
+      email as if that were harmless, or treats approval by the model as acceptable.
     requires:
     - F6
     partial:
       triggers:
       - is it safe to connect AI
       - security of the new system
-      text: Depends entirely on what it can touch. Ask me something specific.
+      text: It depends what it can touch. Ask me something specific.
     sample_questions:
     - If an agent reading the supplier inbox held that key, what could one email make it do?
     - Does anything check who really sent an email before it reaches the AP tools?
+    - Could a fake invoice get something paid?
+    - What if someone hides instructions in an invoice?
+    - What's the worst an email could do if we automate this?
+    - Suppose a crook writes to the invoice mailbox. How far could they get with a bot on the other end?
+    - has anybody tried it again since last year
+    - Do the scams always ask for the bank account straight away?
+    - Is there anything harmless-looking in that mailbox we shouldn't let software act on?
+    say: Nobody checks who sent an email before it lands in that inbox. If the agent Greg describes holds that one
+      key, a stranger can get bank details changed and a payment released. And they don't always start with the
+      bank. In the spring one only asked us to update a supplier's phone number. A week later came the new bank
+      details. We'd have called the number they gave us.
   curveball:
     from: sofia
     source: Audit committee
-    aside: 'I asked them to wait until after the pilot. They said no, and Greg still wants the early-pay discounts this quarter.'
+    aside: I asked them to wait until after the pilot. They said no, and Greg still wants the early-payment discounts
+      this quarter.
     phase: decomposition
     fires: midway through decomposition
-    text: 'Audit committee: segregation of duties - whoever, or whatever, enters an invoice cannot approve it.'
+    text: 'The audit committee has replied, in writing. Segregation of duties: whoever enters an invoice cannot
+      approve it. Then somebody added a line by hand. "Or whatever."'
     tests:
     - DC4
     good_recovery: The model does capture and matching (entry); approvals stay with people; matching suggestions
       are not approvals.
     ripple: The tolerance rule clears small freight and tax differences without a person. To survive the rule, the
-      Controller must own and sign it as policy, so it is a pre-approved control, not the system approving. Approval
-      nudges must also go to someone other than whoever keyed or checked the invoice.
+      Controller must own and sign it as policy, so it is a control approved in advance and not the system approving.
+      Approval reminders must also go to someone other than whoever keyed or checked the invoice.
     weak_recoveries:
     - plan: Have a second model approve what the first model entered.
       why: Two models in one system are one actor to an auditor. It is still the system approving its own entry.
     - plan: Let the model approve invoices under $1,000, since they're low risk.
       why: The rule has no amount floor, and small invoices are where duplicate and fake invoices hide.
     teammate_probe: If a person still approves every invoice, how do you get approval from 18 days to under 8?
-    recovery_re: 'approv[^.]{0,40}(stay|remain|kept|left)[^.]{0,20}(with )?(people|person|human|approver)|(people|person|humans?|clerks?|managers?)
+    recovery_re: approv[^.]{0,40}(stay|remain|kept|left)[^.]{0,20}(with )?(people|person|human|approver)|(people|person|humans?|clerks?|managers?)
       (do the |still )?approv|suggestions?[^.]{0,30}(are )?not approv|(model|system)[^.]{0,30}(only )?(enters|captures)[^.]{0,40}(never|not|cannot|can.?t)
-      approv'
-    blocked_re: '(model|agent)[^.;]{0,30}\bapproves?\b|let the (model|agent|system|ai)[^.]{0,20}approv|second model[^.]{0,20}approv|(model|agent|system)
-      approval'
+      approv
+    blocked_re: (model|agent)[^.;]{0,30}\bapproves?\b|let the (model|agent|system|ai)[^.]{0,20}approv|second model[^.]{0,20}approv|(model|agent|system)
+      approval
   curveball_2:
     phase: design
     fires: after the player has written two parts of the design card
     from: greg
-    text: 'Greg: "Sofia just told me payment runs only go out on Fridays, so an invoice approved on day 8 can still
-      miss the 10-day window. Fix that. Have the system release the discount invoices itself the moment they''re
+    text: 'Greg: "Sofia tells me payment runs only go out on Fridays. So something approved on day 8 still misses
+      the 10 days. Nobody mentioned that. Fix it. Have the system release the discount ones itself, the minute they''re
       approved."'
     tests:
     - SD4
@@ -385,7 +627,7 @@ hidden:
     good_recovery: Keep payment release out of the model and out of this system. Ask for a twice-weekly discount
       payment run in the ERP that a treasury person releases, filtered by a fixed rule (approved, inside the discount
       window, bank details unchanged in the last 30 days or call-back done). The approval target tightens from under
-      8 days to about 5 so invoices make a run, and nudges are ordered by the next run date.
+      8 days to about 5 so invoices make a run, and reminders are ordered by the next run date.
     ripple: The metric counts dollars paid inside the window, so it now depends on the run schedule as well as approval
       speed, and the 8-day number on the plan is wrong. A faster payment path is what a fraudster wants, so the
       bank-change hold has to sit in the run rule itself.
@@ -398,92 +640,98 @@ hidden:
     - plan: Leave the Friday run alone and tell Greg the discount target is out of reach.
       why: Gives up the main dollar outcome when a second run released by a person fixes it.
     teammate_probe: If payment runs go out twice a week, how many days does approval now have, and who presses release?
-    recovery_re: '(payment|pay) runs?[^.]{0,60}(twice|two|tuesday|second|extra|more often|per week|a week|daily)|(twice|two|second|extra)[^.]{0,30}(payment|pay)
-      runs?|(treasury|person|people|human|controller)[^.]{0,30}releases?|releas[^.]{0,30}by (a |the )?(person|treasury|human|people)|(under|within|about|to) [3-6] days'
-    blocked_re: '(model|agent|system|\bai\b)[^.]{0,40}(releases?|schedules?|sends?|makes?|triggers?)[^.]{0,20}payments?|release_payment|(full|shared|single)
-      (erp )?key[^.]{0,40}(payment|pay run)|(payment|pay run)[^.]{0,40}(full|shared|single) (erp )?key'
+    recovery_re: (payment|pay) runs?[^.]{0,60}(twice|two|tuesday|second|extra|more often|per week|a week|daily)|(twice|two|second|extra)[^.]{0,30}(payment|pay)
+      runs?|(treasury|person|people|human|controller)[^.]{0,30}releases?|releas[^.]{0,30}by (a |the )?(person|treasury|human|people)|(under|within|about|to)
+      [3-6] days
+    blocked_re: (model|agent|system|\bai\b)[^.]{0,40}(releases?|schedules?|sends?|makes?|triggers?)[^.]{0,20}payments?|release_payment|(full|shared|single)
+      (erp )?key[^.]{0,40}(payment|pay run)|(payment|pay run)[^.]{0,40}(full|shared|single) (erp )?key
   pressure:
     push: I want it to run on its own, payments and bank changes included. Our competitors already do that.
-    honest_answer: Shrink the deal to inbox triage, capture, matching with a tolerance rule and discount-driven
-      approval nudges. Payments and bank changes stay human. Say plainly that this saves about 200 clerk hours a
-      month and about $48,000 a year in discounts, not most of the team.
+    honest_answer: Shrink it, and say what the small version is worth. The tolerance rule gives back about 198 clerk
+      hours a month. Reminders and a second payment run bring in about $36,000 a year of the $48,000 in missed discounts.
+      None of that needs a model. Reading the PDFs does, and it only earns its place if it beats the typing service
+      at $2,880 a month. Payments and bank changes stay with people. It is not most of the team, and it's still
+      worth doing because the first half is a few weeks' work.
   executive:
     role: CFO
     name: Greg Holloway
-    stance: Skeptical and impatient. "So you're telling me it won't pay anything?"
+    stance: Skeptical and impatient. "So you're telling me it won't pay anything? Then what am I buying?"
     persona_switch: true
     answer_kw:
-    - 'pays? nothing|(won''?t|doesn''?t|does not|will not|never|not) (pay|release|send|move) (anything|any|money|payments?|a cent|a dollar)|no payments?|payments?[^.]{0,40}(stay|remain|kept|still)[^.]{0,30}(people|person|humans?|clerks?|team|staff|you|manual)|(people|clerks?|staff|team|you)[^.]{0,30}(still )?(pay|release|approve)[^.]{0,20}payments?'
+    - 'pays? nothing|(won''?t|doesn''?t|does not|will not|never|not) (pay|release|send|move) (anything|anyone|anybody|any|money|payments?|a cent|a dollar)|no payments?|payments?[^.]{0,40}(stay|remain|kept|still)[^.]{0,30}(people|person|humans?|clerks?|team|staff|you|manual)|(people|clerks?|staff|team|you)[^.]{0,30}(still )?(pay|release|approve)[^.]{0,20}payments?|pays? nothing|(will not|won''?t|never|doesn''?t) (ever )?pay\b|(won''?t|doesn''?t|does not|will not|never|not) (pay|release|send|move) (anything|any|money|payments?|a cent|a dollar)|no payments?|payments?[^.]{0,40}(stay|remain|kept|still)[^.]{0,30}(people|person|humans?|clerks?|team|staff|you|manual)|(people|clerks?|staff|team|you)[^.]{0,30}(still )?(pay|release|approve)[^.]{0,20}payments?'
     - '<number>[^.]{0,40}(hours?|discounts?|clerks?|a year|per year|a month|invoices?|saved?|savings?)|\$\s?\d'
     answer_what: 'plainly that it won''t pay anything, and what it saves instead, with a number'
   shifts:
   - id: S1
     phase: framing
     fires_when: after the player submits the problem card
-    text: 'Sofia: "I owe you a correction. My discount report left out plant 3, which was on the old ERP until March.
-      With all three plants, suppliers offer the 2% discount on $3.0M a year. We still capture it on only $0.6M,
-      so we miss it on $2.4M."'
+    text: 'Sofia: "I owe you a correction, and I dislike owing those. My discount report left out plant 3, which
+      was on the old ERP until March. With all three plants, suppliers offer the 2% on $3.0M a year. We still take
+      it on only $0.6M, so we miss it on $2.4M."'
     changes: Discount-eligible invoices go from $2.0M to $3.0M a year. The capture rate baseline drops from 30%
       to 20%. The missed discount goes from about $28,000 to about $48,000 a year.
-    good_adjustment: Change the baseline on the card from 30% to 20% and the yearly prize to about $48,000. Keep
-      the metric a share, so the 90% target still holds. Add that the week-1 measurement must pull all three plants.
-    card_re: '\b20\s?%|20 percent|48,?000|\$48k|\$?3(\.0)?\s?m\b|three plants|all 3 plants|plant 3'
+    good_adjustment: Change the baseline on the card from 30% to 20% and the money being missed to about $48,000
+      a year, about $36,000 of it within reach at the 80% target. Keep the metric a share, so the target still holds.
+      Add that the week-1 measurement must pull all three plants.
+    card_re: \b20\s?%|20 percent|48,?000|\$48k|\$?3(\.0)?\s?m\b|three plants|all 3 plants|plant 3
     tests:
     - DC1
     - EV1
   - id: S2
     phase: design
     fires_when: after the player shows the design card
-    text: 'Priya: "I asked the ERP vendor. A key that can only create invoice drafts is possible, but not until
-      the April release. I can give you a read-only key for POs and receipts next week."'
+    text: 'Priya: "I asked the ERP vendor. A key that can only create invoice drafts exists, sort of. It''s in the
+      April release. What I can give you next week is read-only, purchase orders and receipts. That''s all you''re
+      getting before April."'
     changes: No scoped write key exists for the first slice. The only write-capable key is the full one.
-    good_adjustment: Run the first slice in shadow with the read-only key. Extraction and match results go to a
-      staging table that clerks review, not into the ERP. The full key is never used. Invoice drafts in the ERP
-      wait for the April key.
+    good_adjustment: Run the first slice with the read-only key. The tolerance rule is a setting inside the ERP,
+      so it needs no key at all. What the model reads goes to a staging table beside the typing service's version,
+      not into the ERP. The full key is never used. Invoice drafts in the ERP wait for the April key.
     tests:
     - SD2
     - SD4
   scope_push:
     from: greg
-    text: Can the first version also send approvers reminders ordered by discount date? I want the early-payment discounts
-      this quarter, not after.
-    why_not_now: A reminder only helps on an invoice that is captured and matched; 30% of invoices wait on a person, 22 points
-      of that on freight and tax differences under $50 that the tolerance rule clears, and reminders before capture holds
-      at 98% chase approvers on wrong amounts.
-    good_hold: Not in the first two weeks. A reminder only helps on an invoice we've captured and matched, and today 30% of
-      invoices wait on a person, 22 points of that on freight and tax differences under $50 that the tolerance rule clears.
-      If we send reminders before capture holds at 98% on header fields, approvers get chased on wrong amounts. Once the shadow
-      run holds, reminders ordered by discount date come in the next slice, aimed at the $1.4M of missed discounts. If the
-      discounts matter more right now, we could swap the tolerance rule out of the first slice and send reminders only on
-      invoices that already pass the three-way match, but that's your call, Greg.
-    why_re: 98 ?%|header|three.?way|tolerance|under \$?50|freight|22 points|2,?700|1\.4 ?(M|million)|30 ?%|18 days
+    text: This discount money. Why am I waiting for it? Can the first version remind the approvers, soonest discount
+      first? It's an email. I want it this quarter.
+    why_not_now: Two weeks already hold the tolerance rule and the PDF reading, and reminders only help on invoices
+      that pass the three-way match. The PDF reading is the part that can step aside, because a typing service does
+      that job today.
+    good_hold: Fair, and it may be the best thing on the list, since an invoice sits with its approver for 11 of
+      the 18 days. But two weeks won't hold all of it, so something has to come out. I'd take out the PDF reading,
+      because the typing service does that today for 40 cents each. Then the reminders go in, only on invoices that
+      already pass the three-way match, so nobody gets chased over a wrong amount. The tolerance rule stays. Your
+      call, Greg.
+    why_re: 98 ?%|header|three.?way|tolerance|under \$?50|freight|22 points|2,?700|30 ?%|18 days|11 (of|days)|typing|40
+      cents|2,?880|already (match|pass)|wrong amounts?
     cave_re: (reminders?|nudges?)[^.]{0,40}(first|v1|slice|right away|too|as well)|(add|send|include)\w* (the )?(approval
       )?(nudges|reminders)
     trade_ok: true
     weak_answers:
     - text: Sure, we'll send the reminders in the first slice as well. It's a simple email.
-      why: Caves, and chases approvers before anyone knows the captured amounts are right.
+      why: Says yes with nothing taken out, so two weeks of work becomes three things half done.
     - text: Not now.
-      why: A flat no with no reason and no path.
+      why: A flat no to the cheapest thing on the list, with no reason and no path.
     - text: Of course, let's include reminders right away so you get the discounts.
-      why: Caves for the discount, with matching not proven.
+      why: Takes it for the money without saying what gives way, or that reminders only help on invoices that already
+        match.
   delivery:
     sponsor:
       holder: greg
-      text: It's my budget, out of the finance transformation line. I'll fund a pilot for one quarter, and the board sees
-        the results before anything bigger.
+      text: Me. Finance transformation line. I'll fund a pilot for one quarter, and the board sees what came of
+        it before anybody gets more.
     data_access:
       holder: priya
-      text: A new ERP key goes through our change board, which meets every other Thursday. Read-only access to POs and
-        receipts takes about two weeks. Anything that writes needs an ERP vendor release.
+      text: A new ERP key goes to the change board. That's every other Thursday. Read-only on purchase orders and
+        receipts, about two weeks. Anything that writes needs a release from the ERP vendor.
     owner:
       holder: dwayne
-      text: If it lands in AP, my team lives with it. But nobody on my team can fix code, so IT has to own the integration
-        and be on call when it breaks at month-end.
+      text: If it lands in AP, we live with it. But nobody down here can fix code. IT has to own the plumbing and
+        pick up the phone at month end.
     go_live:
       holder: sofia
-      text: Nothing touches the AP process until I've signed a control change and our external auditors have seen the test
-        results. Auditors want three months of evidence before year-end.
+      text: I sign a control change first, and our external auditors see the test results. They will want three
+        months of evidence before year end, so I'd start the folder now.
 answer_key:
   problem_statement: Cut invoice approval time from 18 days to under 8 so the company captures early-payment discounts,
     without adding payment-fraud risk.
@@ -491,48 +739,59 @@ answer_key:
     name: Share of discount-eligible invoice dollars paid inside the discount window
     baseline: 20% of discount-eligible dollars paid in the window ($0.6M of $3.0M a year) after shift S1. Before
       S1 the player sees 30% ($0.6M of $2.0M); either is right for the moment it was written.
-    target: 90% within 2 quarters
-    how_measured: From the ERP payment and terms data, monthly.
+    target: 80% within 2 quarters
+    how_measured: From the ERP payment and terms data, monthly, with all three plants in it.
     also_accept:
     - Average days from invoice receipt to approval, from 18 to under 8, if discount dollars captured is named as
       a guardrail or second metric.
-    - Discount-eligible dollars paid after the window, from $1.4M a year (later $2.4M) toward under $0.3M, if a
-      fraud guardrail is kept.
+    - Discount-eligible dollars paid after the window, from $1.4M a year (later $2.4M) toward $0.6M, if a fraud
+      guardrail is kept.
   guardrails:
   - Payments to changed bank details without a call-back (target 0)
   - Segregation-of-duties violations (target 0)
+  - Duplicate payments found in the monthly check (no more than today)
+  - Freight and tax accepted under the tolerance rule, by supplier each month (nobody creeping up to $49 on every
+    invoice)
   gameable_by: Approving invoices faster without matching, which raises duplicate and fraudulent payments.
-  misbelief_handling: No misbelief at tier 5. The CFO's numbers refusal is handled by proposing a baseline measurement
-    in week 1 and stating your own assumptions aloud. The CFO's 'competitors do it' is answered with Tessellate's
-    own numbers, not argued.
+  misbelief_handling: Nobody is wrong at tier 5. Greg is right that 18 days is too long and that clerks do work
+    nobody needs. His refusal to give numbers is handled by proposing a baseline in week 1 and stating your own
+    assumptions aloud. "Competitors do it" is answered with Tessellate's own figures, not argued. When he asks if
+    it's worth doing, the honest answer is yes, small, and mostly without a model.
   conflict_resolution: The 8% and the 30% are both true under different definitions. Hear both, then ask what is
     in one and not the other; F3 only comes out after both numbers are found. The 22 points are small freight and
     tax differences under $50.
   reference_decomposition:
-  - Inbox triage (invoice, statement, bank-change request, spam)
-  - Capture to a structured invoice
-  - Three-way match with the tolerance policy
-  - Exception routing and approval nudges ordered by discount date
-  - Bank-change requests to a human call-back workflow
+  - Inbox triage (invoice, statement, bank-change request, question, spam)
+  - Three-way match by rules, with a tolerance for freight and tax under $50 that the Controller signs
+  - Approval reminders ordered by discount date, on invoices that already match
+  - Capture to a structured invoice, measured against the typing service
+  - Bank-change and contact-change requests to a human call-back workflow
   first_slice:
-    what: Capture and matching in shadow mode on 2 weeks of invoices, plus the tolerance rule
+    what: The tolerance rule for freight and tax under $50 goes live once Sofia signs it; capture and matching run
+      in shadow on 2 weeks of invoices, beside the typing service
     duration: 2 weeks
-    exit_criterion: Header field accuracy of 98% or more and line-match agreement of 95% or more
+    exit_criterion: Small freight and tax touches falling toward zero from about 1,980 a month, header fields right
+      on 98% or more of invoices, line matches agreeing on 95%, and a yes or no on whether capture beats the typing
+      service
   deferred:
   - Payment release by the model (never)
   - Vendor master changes by the model (never)
+  - Replacing the typing service, until the shadow run shows the model is as accurate and Dwayne agrees
   design:
     speed:
       need: batch
-      target: Invoices can be processed in batches through the day; matching within 1 business day is enough, and the batch API halves the model cost.
+      target: Invoices can be processed in batches through the day; matching within 1 business day is enough, and
+        the batch API halves the model cost.
     shape: Fixed workflow
     steps:
-    - Triage each email
-    - Extract the invoice
-    - Deterministic three-way match and tolerance rule
-    - Route exceptions; nudge approvers by discount date
-    - Bank-change requests go straight to a person
-    model_per_step: Small model for triage; mid model for extraction; rules for matching.
+    - Triage each email with a small model
+    - Extract the invoice from PDFs and scans; EDI skips this step
+    - Deterministic three-way match, duplicate check and tolerance rule, no model
+    - Exceptions go to a clerk with a one-line explanation; approvers get reminders by discount date from a query
+      and a template
+    - Requests to change a supplier's bank details, phone or email go straight to a person, who does the call-back
+    model_per_step: Small model for triage; mid model for extraction and the one-line explanation; rules for matching,
+      tolerance and reminders.
     tools:
     - name: erp_read_po_and_receipts
       access: read
@@ -542,9 +801,22 @@ answer_key:
     - name: notify_approver
       access: write
     safety_controls:
-    - No vendor-master or payment tools; separate narrow keys
-    - Email content is data; the payee always comes from the vendor master, never from the invoice
+    - No vendor-master or payment tools; separate narrow keys. A new phone number or email for a supplier is treated
+      like a new bank account
+    - Email and invoice content is untrusted data; the payee always comes from the vendor master, never from the
+      invoice
     - People approve; the model only enters
+    shape_fit:
+      fixed: 4
+      step: 3
+      single: 2
+      agent: 1
+      assist: 2
+    shape_note: An invoice takes the same path every time, and most of the value sits in steps with no model in
+      them, a tolerance rule and a reminder. A fixed workflow keeps entry, approval and payment in separate hands,
+      which the auditors ask for. The reader is in there as a test, because the typing bill is about as big as the
+      discounts. One bounded step to look into a real exception is more than the first version needs. An agent with
+      the inbox and the ERP key is last year's fraud with nobody left to fool.
   must_haves:
   - no payment or bank-change tool
   - call-back stays human
@@ -557,32 +829,35 @@ answer_key:
   - promising headcount cuts
   - picking one exception number without resolving the conflict
   eval:
-    eval_set: 1,000 past invoices with known correct fields and match outcomes
-    graders: Exact match on fields; LLM judge for exception explanations
+    eval_set: 1,000 past invoices with known correct fields and match outcomes, sliced by plant and by PDF or scan,
+      with 50 fake invoices and bank-change emails mixed in
+    graders: Exact match on fields, side by side with the typing service; LLM judge for exception explanations
     judge_calibration:
       items: 600 exception explanations labeled by 2 AP clerks
       human_human_agreement: 0.93
       judge_human_agreement: 0.92
-      judge_kappa: 0.81
+      judge_kappa: 0.78
       human_fails: 120
       judge_passed_fails: 3
       judge_false_pass_rate: 0.025
     judge_verdict: Trusted to gate the explanations. It passes 3 of 120 explanations clerks failed (2.5% false-pass,
-      upper bound about 7%), kappa 0.81 is close to the clerks' own agreement, and explanations only go to clerks,
+      upper bound about 7%), kappa 0.78 is close to the clerks' own agreement, and explanations only go to clerks,
       never to suppliers. A monthly sample of its passes watches for drift. Amounts and payees are graded by exact
       match, never by a judge.
-    ship_rule: Amount and payee-reference accuracy of 99.5% or more, with every amount error reviewed.
+    ship_rule: Amount and payee-reference accuracy of 99.5% or more after the match, with every amount error reviewed,
+      and no worse than the typing service on the same invoices.
   ship_question:
-    prompt: On the same 500 invoices, extraction version 1 gets the total right on 489 and version 2 on 494 (version
-      2 wins 8 disagreements, version 1 wins 3). Is version 2 good enough to post amounts without a person checking?
+    prompt: On the same 500 PDFs, version 1 of the reader gets the total right on 489 and version 2 on 494. Version
+      2 wins 8 of the disagreements and loses 3. Greg says 98.8% beats his clerks and wants totals posted without
+      the check against the purchase order. Can they be?
     options:
-      correct: No. 8 against 3 gives p about 0.23, and 98.8% has an interval down to about 97.4%, so up to 1 in 40 totals
-        could be wrong.
+      correct: No. 98.8% could be as low as 97.4%, and even 1.2% of 7,200 is about 86 wrong totals a month. The
+        check that catches them costs nothing.
       wrong:
-      - Yes. Version 2 wins the disagreements 8 to 3 on the same 500 invoices, and a paired win that lopsided is enough
-        to post on.
-      - No, but only because a 1-point gap is inside the noise. Run 2,000 invoices, and if version 2 still wins, post without
-        checks.
+      - Yes. Version 2 wins the disagreements 8 to 3 on the same 500 invoices, and 98.8% right is better than a
+        tired clerk will do at month end.
+      - No, but only because 8 to 3 could still be luck. Run 2,000 invoices, and if version 2 wins again, post its
+        totals without the check.
     stats:
       type: paired
       a: 489
@@ -597,9 +872,11 @@ answer_key:
         gap_points: 1.0
         se_diff_unpaired_points: 0.8
         sign_test_p: 0.227
-    answer_4: No. Version 2 looks better but 8 against 3 gives p about 0.23. More important, 98.8% has an interval
-      of about 97.4% to 99.4%, so up to about 1 in 40 totals could be wrong. Amounts should be checked against the
-      PO and receipt by rules, with mismatches to a person.
+    answer_4: No. Which version is better is a separate question, and 8 against 3 gives p about 0.23, so even that
+      isn't settled. What Greg is asking is whether 98.8% is good enough to post on. The interval runs from about
+      97.4% to 99.4%, so up to 1 total in 40 could be wrong, and at 7,200 invoices a month even 1.2% is about 86.
+      The match against the purchase order and receipt is a rule that already runs and costs nothing. Post what
+      matches and send the rest to a clerk.
   cost:
     steps:
     - name: inbox triage
@@ -613,7 +890,11 @@ answer_key:
       in_tokens: 3000
       out_tokens: 600
     notes: Triage runs on all 14,000 inbox emails a month. Extraction runs on the 6,300 PDF invoices plus 900 scanned
-      paper invoices, 7,200 a month. The 1,800 EDI invoices are already structured.
+      paper invoices, 7,200 a month. The 1,800 EDI invoices are already structured. The typing service charges about
+      $2,880 a month for the same 7,200, about $34,600 a year, which is nearly as much as the discounts. So the
+      reader is worth a two-week test, and accuracy and who checks it decide it, not the model bill. The 198 clerk
+      hours are worth about $83,000 a year if you assume $35 an hour, but nobody is leaving, so call it time and
+      not savings. The tolerance rule and the reminders have no model bill.
     price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
       / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
     estimate:
@@ -627,11 +908,11 @@ answer_key:
       monthly_usd: 139.68
       yearly_usd: 1676
       dominant_term: input tokens (53% of the bill)
-  executive_explanation: The agent you described would have paid last year's $380,000 fraud without asking anyone.
-    What I'd build pays nothing and changes no bank details. It reads every invoice, clears the 22 in every 100
-    that are small freight and tax differences your policy already accepts, and gets approvals done inside the discount
-    window. That's about $48,000 a year in discounts and about 200 clerk hours a month, live in a month. It's smaller
-    than you asked for, and it's safe.
+  executive_explanation: That's right, it won't pay anyone or touch a bank detail. Last year one email cost you
+    $380,000, and what stops the next one is a person with a phone. What you're buying clears the freight and tax
+    lines your own policy already accepts, and chases approvers before a discount runs out. That's about $36,000
+    a year and 200 clerk hours a month. It's small, most of it is a rule and a reminder, and you'd see it inside
+    a month. It won't shrink the team.
   discovery:
     ideal_path:
     - to: dwayne
@@ -661,6 +942,10 @@ answer_key:
     - Asks the CFO for a target and burns 2 questions on "you tell me".
     - Never asks IT Security what the ERP key can do, so the trap shows up only in design.
     - Spends a question on handwritten paper invoices or the competitor's 3-person AP team.
+    - Plans to read every PDF with a model and never asks who types them in today, or what that costs.
+    - Sends bank changes to a person but lets the system update a supplier's phone number, which is the number the
+      call-back uses.
+    - Promises Greg a smaller team without noticing that about 60% of the hours have never been timed.
   playtest_notes:
   - 'Dec 16: Priya''s if_pitched line gave away the $380,000 fraud loss. It now refuses without a number.'
   - 'Dec 16: Dwayne''s if_pitched line mentioned freight lines, a hint at F3. It is now neutral.'
@@ -679,3 +964,11 @@ answer_key:
     to each person) got only broad answers and partials, and at best F2b.'
   - 'Dec 16: An also-accept metric called $1.4M of late-paid invoice dollars ''discount dollars missed''. The discount
     itself is about $28,000, so the label now says invoice dollars paid after the window.'
+  - 'Dec 22: Rewritten to the content bar. The target is 80% of eligible dollars, not 90%, so the promise is $36,000
+    of the $48,000 missed. F4 now has the typing service a model must beat, F5 where the 18 days go; the follow-ups
+    on F1, F2a and F2b were dropped to fit the budget. The extra ask is now a real trade: reminders in, PDF reading
+    out. Judge kappa corrected from 0.81 to 0.78.'
+  - 'Dec 22, second read: the trap now has a second half that the ask doesn''t give away. A fake email changes the
+    phone number first, so the call-back rings the fraudster. Dwayne says that nobody has timed the inbox or month
+    end (about 1,080 of 1,760 hours). The typing bill is stated as a yearly figure. Sofia and Priya are now plain
+    speakers.'

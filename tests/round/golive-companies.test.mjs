@@ -1,0 +1,106 @@
+// node tests/round/golive-companies.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { goLiveOn, playLive } from '../../game/src/core/golive.js';
+import { newRound, upgradeRound } from '../../game/src/core/round-state.js';
+import { score } from '../../game/src/core/scoring.js';
+import { cleanBoard } from '../../game/src/core/steps/board.js';
+import { launchWeek } from '../../game/src/core/steps/replay.js';
+
+const companies = JSON.parse(readFileSync(new URL('../../game/src/data/scenarios.json', import.meta.url))).scenarios;
+assert.equal(companies.length, 25);
+const weak = cleanBoard({ nodes: [
+  { id: 'i', k: 'in', t: 'Inbox' }, { id: 'm', k: 'step', who: 'model', t: 'Automatically handle everything' },
+  { id: 'o', k: 'out', t: 'Done' },
+], edges: [{ a: 'i', b: 'm' }, { a: 'm', b: 'o' }] });
+const round = (sc, board) => ({ ...newRound(sc), work: { board }, curve: 1, curve2: 1 });
+function finish(sc, R, pick) {
+  const snapshot = JSON.stringify(R), picks = {};
+  let run = playLive(sc, R);
+  for (let guard = 0; run.waiting && guard < 20; guard++) {
+    const last = run.beats.at(-1);
+    assert.equal(last.key, run.waiting);
+    assert.ok(last.choices.length >= 2);
+    picks[run.waiting] = pick === 'last' ? last.choices.length - 1 : pick;
+    const restored = upgradeRound(JSON.parse(JSON.stringify({ ...R, live: { at: run.beats.length, picks, engine: 'cases' } })), sc);
+    run = playLive(sc, R, picks);
+    assert.deepEqual(playLive(sc, restored, restored.live.picks), run, sc.id + ' after reload');
+  }
+  assert.equal(JSON.stringify(R), snapshot, sc.id + ' must not change a card or score');
+  assert.ok(run.ending && !run.waiting);
+  assert.deepEqual(run.weeks.map(w => w.week), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual([...new Set(run.beats.map(b => b.week))], [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.ok(run.weeks.every(w => w.apps > 0 && w.drop >= 0 && w.drop <= 100 && w.kept >= 0));
+  assert.ok(Object.keys(picks).length >= 2);
+  return { run, picks };
+}
+const openers = new Set();
+for (const sc of companies) {
+  assert.ok(goLiveOn(sc), sc.id + ' must offer go-live');
+  assert.ok(!goLiveOn({ ...sc, checks: null }), 'hold back cases during server grading');
+  const R = round(sc, cleanBoard(sc.steps.board)), W = round(sc, weak);
+  const before = score(sc, structuredClone(R));
+  const { run: good, picks } = finish(sc, R, 0), { run: bad } = finish(sc, W, 'last');
+  openers.add(good.signoff);
+  assert.deepEqual(score(sc, structuredClone({ ...R, live: { picks, end: true, done: true } })), before);
+  assert.equal(good.ending.tone, 'good', sc.id);
+  assert.equal(bad.ending.tone, 'bad', sc.id);
+  assert.ok(good.kept > bad.kept, sc.id);
+  for (const [d, run] of [[R, good], [W, bad]]) {
+    for (const c of launchWeek(sc, structuredClone(d))) {
+      const event = run.beats.find(b => b.beat.lever === c.id);
+      assert.ok(event && event.text.includes(c.line), sc.id + ' must match its own launch replay ' + c.id);
+      assert.equal(run.start[c.id], c.ok);
+      assert.ok(event.cause?.quote || event.cause?.missing);
+      assert.ok(event.beat.from === 'exec' || sc.cast.some(p => p.id === event.beat.from));
+    }
+  }
+  const repaired = finish(sc, W, 0).run;
+  assert.ok(repaired.weeks.at(-1).drop < bad.weeks.at(-1).drop, sc.id + ' must carry a fix forward');
+  const old = { ...newRound(sc), design: sc.samples.design_strong, problem: sc.samples.problem_strong, plan: sc.samples.plan };
+  if (!sc.go_live) {
+    const text = finish(sc, old, 0).run, missing = finish(sc, { ...old, design: sc.samples.design_weak }, 'last').run;
+    assert.ok(Object.values(text.start).filter(Boolean).length > Object.values(missing.start).filter(Boolean).length, sc.id + ' old text');
+  }
+  assert.equal(playLive(sc, newRound(sc)).none, true);
+}
+assert.equal(openers.size, 25);
+console.log('All 25 companies: eight weeks, strong and weak boards, legacy text, recovery, saved choices and unchanged scores');
+
+// A viable mix of code and people gets the same launch as the original board.
+for (const id of ['en-outage-01', 'rt-returns-01', 'tc-billing-01']) {
+  const sc = companies.find(c => c.id === id), rules = cleanBoard(sc.steps.board);
+  for (const n of rules.nodes) if (n.who === 'model') n.who = 'rules';
+  assert.equal(finish(sc, round(sc, rules), 0).run.ending.tone, 'good', id);
+}
+// Older Larchmont saves already have numeric choice keys even if a drawing exists.
+const bank = companies.find(c => c.id === 'fs-onboard-01');
+const old = { ...newRound(bank), design: bank.samples.design_weak, problem: bank.samples.problem_weak,
+  plan: { parts: ['Approve accounts automatically'], st: ['Now'] }, live: { at: 4, picks: {} } };
+let classic = playLive(bank, old);
+for (let i = 0; classic.waiting && i < 15; i++) {
+  old.live.picks[classic.waiting] = classic.beats.at(-1).choices.length - 1;
+  classic = playLive(bank, old, old.live.picks);
+}
+assert.equal(classic.ending.title, 'Shut down');
+assert.match(classic.ending.text, /promised its examiners/);
+assert.deepEqual(playLive(bank, { ...old, work: { board: bank.steps.board } }, old.live.picks), classic);
+console.log('Rules with no model and in-progress Larchmont saves still work');
+
+// Waiting on expansion buys staff time. Use it to repair the next failed
+// case without pulling the whole week's work off the new route.
+const college = companies.find(c => c.id === 'ed-advising-01');
+const risky = round(college, weak);
+const reserve = {}, expand = {};
+for (const c of launchWeek(college, structuredClone(risky))) {
+  reserve['case.' + c.id] = expand['case.' + c.id] = 1;
+}
+reserve['size.2'] = 1; expand['size.2'] = 0;
+const loose = playLive(college, risky, expand), careful = playLive(college, risky, reserve);
+const nextMiss = loose.beats.find(e => e.week > 2 && e.beat.tone === 'bad' && e.choices.length);
+assert.ok(nextMiss);
+reserve[nextMiss.key] = expand[nextMiss.key] = 0;
+assert.equal(playLive(college, risky, expand).weeks[nextMiss.week - 1].pause, true);
+assert.equal(playLive(college, risky, reserve).weeks[nextMiss.week - 1].pause, false);
+assert.ok(careful.weeks[1].apps < loose.weeks[1].apps);
+console.log('Holding expansion reserves time for the next repair');

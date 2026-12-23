@@ -1,0 +1,142 @@
+looks:
+  - id: calls_screen
+    at: queue
+    kind: screen
+    title: The big screen on the wall
+    source: Big screen on the disputes floor
+    says: clue
+    about: F2
+    data:
+      cols: ["Dispute", "Whose", "Credit due", "Done"]
+      rows:
+        - ["Sofa", "Dolores", "Thursday", "yes"]
+        - ["Concert, cancelled", "Hal", "Monday", "yes"]
+        - ["Vitamins", "!Joyce (on leave)", "!last Tuesday", "!no"]
+        - ["Kayak", "Dolores", "Friday", ""]
+        - ["Wedding cake", "Bram", "Friday", ""]
+      foot: "From the shared spreadsheet. Sorted by whoever sorted it last."
+    remark: Joyce's cases are still waiting for Joyce.
+    note: The wall screen shows a shared spreadsheet of credit dates, and one case belonging to someone on leave was past its date.
+  - id: minutes_board
+    at: board
+    kind: board
+    title: Numbers in blue marker
+    source: Whiteboard on the disputes floor
+    says: fact
+    about: F5
+    data:
+      lines: ["Shopping case, first pass  35 min", "Of that, looking for things  15 min", "Places Dolores looked, case 1  4", "Places Dolores looked, case 2  7", "Places Dolores looked, case 3  2 (lucky)"]
+    remark: Nobody has filled in two cases with the same number.
+    note: The team timed itself. A first pass takes about 35 minutes and 15 of them are spent looking for evidence, in a different number of places each time.
+  - id: going_back
+    at: letters
+    kind: pile
+    title: Letters waiting for the post
+    source: Table beside the printer, disputes floor
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: Kayak, lines: ["\"Dear customer, thank you for your two pages.\"", "\"Could you also tell us when it was meant to arrive?\""], stamp: BACK TO CUSTOMER }
+        - { head: Gym membership, lines: ["\"You told us you cancelled in spring.\"", "\"Do you have anything with the date on it?\""], stamp: BACK TO CUSTOMER }
+        - { head: Card used in another state, lines: ["\"Your new card is enclosed. There is nothing more you need to do.\""], stamp: CLOSED }
+    remark: Only one of these three customers gets to stop thinking about it.
+    note: Two letters about purchases were going back to customers to ask for a detail nobody had asked for the first time. The stolen card was already closed.
+  - id: old_script
+    at: binder
+    kind: binder
+    title: Binder with a red spine
+    source: Low shelf in Ruth's office
+    says: fact
+    about: F6
+    data:
+      pages:
+        - { title: "What we used to say", text: "\"Please contact the merchant and come back to us when you have.\" The last seven words are crossed out in red. In the margin: a whole year of this. R.A." }
+        - { title: "What we say now", text: "\"Have you been in touch with the merchant?\" Ask it, write down the answer, and open the dispute either way. The card network will want to know. It is a question. It is not a condition." }
+        - { title: "Who spotted it", text: "D. Figueroa, on a Tuesday, between two calls. A biscuit was sent." }
+    remark: One biscuit, for a year of phone calls.
+    note: The bank may ask whether a customer tried the merchant, but it can't make them do it before it opens the dispute. The old call script did.
+  - id: rolling_shelves
+    at: files
+    kind: board
+    title: Rolling shelves, read from the end panels
+    source: Rolling shelves in Ruth's office
+    says: counter
+    about: M1
+    against: { who: teresa, id: M1 }
+    data:
+      lines: ["Open files, bay 1  something they bought", "Open files, bay 2  something they bought", "Open files, bay 3  something they bought, overflow", "Open files, bay 4  not my charge", "Bay 4, bottom shelf  our mistake"]
+    remark: You have to wind three wheels before you get to a thief.
+    note: In the paper files for open disputes, purchases that went wrong fill three bays. Fraud shares the fourth with the bank's own mistakes.
+  - id: demo_box
+    at: demo_box
+    kind: notice
+    title: A box marked DEMO, DO NOT TIDY
+    source: On a filing cabinet in the platform room
+    says: clue
+    about: T1
+    data:
+      head: "Tools, taped inside the lid"
+      text: "get_case: works. search: works, slow. send_message: works, a bit chatty. issue_provisional_credit: just for the demo, take out after. Also in the box: a name badge that says CUSTOMER."
+    remark: The demo was in the spring. The badge has gathered some dust.
+    note: The prototype's list of tools still includes one that gives customers money, with a note saying to take it out after the demo.
+  - id: andre_notes
+    at: report
+    kind: notice
+    title: A page nobody has collected
+    source: Printer on the disputes floor
+    says: counter
+    about: T1
+    against: { who: lukas, id: R2 }
+    data:
+      head: "Lukas, I spent an hour with it. Andre"
+      text: "1. Told me my credit was on its way. I'd only asked what time it was. 2. Very nice manners. 3. Never asked when the thing was meant to arrive. 4 to 9 are spelling."
+    remark: Number three is the one I'd have put first.
+    note: Andre's notes on the prototype say it promised a credit nobody had asked for and never asked when the item was due.
+  - id: dolores_case
+    at: staff1
+    kind: shadow
+    title: A chair next to Dolores
+    source: Beside Dolores Figueroa on the disputes floor
+    says: color
+    data:
+      steps:
+        - { t: "9:12", do: "She opens a new one. A customer says a gym kept charging her.", say: "See, she's angry, so she's told me everything except the date." }
+        - { t: "9:15", do: "Dolores scrolls back through old card statements.", say: "There. They gave her one month back in June. So they know. That changes what I'm after." }
+        - { t: "9:21", do: "Because of the refund she skips the tracking page and pulls up the gym's own cancellation terms.", say: "Thirty days' notice. Which she'll say nobody told her." }
+        - { t: "9:26", do: "She writes a message, deletes a sentence, writes it again.", say: "You can't say 'have you spoken to them' too hard. Ruth can hear it through the wall." }
+        - { t: "9:29", do: "She types up her notes and stands to stretch.", say: "Now she'll ring on Friday and get Hal, and Hal will read it all again." }
+    note: Dolores went where each thing she found sent her, and the case left her desk with one question still open.
+  - id: slips
+    at: slips
+    kind: pile
+    title: Slips people started and left
+    source: Writing desk in the banking hall
+    says: color
+    data:
+      cards:
+        - { head: "Deposit slip", lines: ["Amount: all of it"], stamp: "" }
+        - { head: "Dispute form", lines: ["\"I ordered a PAIR of roller skates.\"", "One roller skate, size nine, has been left on the desk as evidence."], stamp: "" }
+        - { head: "Deposit slip", lines: ["A drawing of the harbor, with a gull. Quite good."], stamp: "" }
+    remark: I put the skate back exactly where it was.
+    note: Someone left half a dispute form in the banking hall, along with one roller skate.
+staff:
+  - { id: staff1, name: Dolores Figueroa, role: Senior dispute analyst, look: dolores_case, lines: ["Nineteen years. I've had three chairs and one kettle.", "You want to know why it takes so long, pull up a chair and watch one.", "If your machine can find me a tracking number, it can have my parking space."] }
+  - { id: staff2, name: Hal Boateng, role: Dispute analyst, lines: ["I get everybody's cases on a Friday. I don't know why it's Friday.", "First thing I do is read what the last person wrote. Second thing is ring them."] }
+  - { id: staff3, name: Mina Sorel, role: "Dispute analyst, first month", lines: ["I know what the codes mean. I don't know what's missing until Dolores tells me.", "Is it bad that I like the fraud ones? They end."] }
+  - { id: staff4, name: Bram Sikorski, role: Dispute analyst, lines: ["Can't stop. I've got a wedding cake with the wrong couple on it.", "They ate it, by the way. I'm not sure what that does to the claim."] }
+  - { id: staff5, name: Petra Lohmann, role: Data governance, lines: ["I'm the reason things take three weeks. Hello.", "Nobody minds the review. They mind finding out about it on a Friday.", "I walk a lap every hour. You'd be surprised what people leave on a printer."] }
+  - { id: staff6, name: Philippa Dunmore, role: Teller, lines: ["Disputes? Through the gap in the wall and follow the sound of phones.", "They come here first. They want a face. I give them a face and a phone number."] }
+  - { id: staff7, name: Cyrus Attwell, role: Teller, lines: ["Next, please. Oh. You're not a next.", "The counter's round so nobody knows where the line starts. It was somebody's idea."] }
+  - { id: staff8, name: Corbin Yates, role: Hall greeter, lines: ["People come in person, you know. With the actual sofa cushion.", "Whoever owns that roller skate, I'd love a word.", "Compliance is the red carpet. Stand up straight in there."] }
+back:
+  teresa: You again. Good news, or the other kind?
+  andre: Hi. I've got a few minutes. What did you want to ask?
+  ruth: Welcome back. Do you need the wording of a rule?
+  lukas: Oh good, I fixed the slow thing. Mostly. What's up?
+overheard:
+  - "No, ma'am, I do believe you about the kayak."
+  - "Who has Joyce's cases? Does anyone have Joyce's cases?"
+  - "It says 'see attached'. There's nothing attached."
+  - "He's disputing the parking garage he parked in to come and dispute it."
+  - "Is a puppy a good or a service?"

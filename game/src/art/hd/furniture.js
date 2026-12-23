@@ -51,16 +51,76 @@ add('table_round', 2, 2, 8, (c, w, d, o) => {
   const r = mulberry32((o.seed || 2) * 3); for (let k = 0; k < 16; k++) R(c, mix(m.l, m.b, 0.5), 12 + r() * 34 | 0, d - 50 + r() * 24 | 0, 5, 1);
   if (o.on === 'coffee') { mug(c, 20, d - 46, 'red'); mug(c, 38, d - 38, 'teal'); paper(c, 27, d - 40, 9, 9); } else if (o.on === 'plant') potted(c, 27, d - 48);
 });
-// The long table in a meeting or project room.
-add('table_long', 6, 2, 12, (c, w, d, o) => {
-  const s = slab(c, 4, 4, w - 8, d - 14, 20, o.m || 'walnut', { r: 6, seed: 9 }), m = matOf(o.m || 'walnut');
-  A(c, INK, 0.55, 5, s.fy + 2, w - 10, s.fh); for (const x of [22, w - 40]) { slab(c, x, d - 26, 18, 14, 14, m, { shadow: false, flat: true }); }
-  const r = mulberry32(o.seed || 4);
-  if (!o.bare) {
-    for (let k = 0; k < 4; k++) { const x = 18 + k * ((w - 50) / 3) + r() * 8 | 0; paper(c, x, s.ty + 8 + (r() * 18 | 0), 12, 14, { head: [P.r2, P.u2, P.g2, P.y1][k] }); }
-    laptop(c, (w >> 1) - 12, s.ty + 2); mug(c, 46, s.ty + 6, 'teal'); mug(c, w - 60, s.ty + 24, 'red'); R(c, INK, (w >> 1) + 24, s.ty + 16, 12, 6); R(c, P.s1, (w >> 1) + 25, s.ty + 17, 10, 3); R(c, P.g3, (w >> 1) + 29, s.ty + 18, 2, 1);
-  }
-});
+// The long table in a meeting or project room. `kind` is its build and `on` is what this team leaves lying on it, so no
+// two project rooms need look alike: see TABLES and SPREADS.
+const legs = (c, xs, fy, h, m) => { for (const x of xs) { R(c, INK, x, fy, 6, h); R(c, m.b, x + 1, fy, 3, h - 1); R(c, m.h, x + 1, fy, 1, h - 1); } };
+const under = (c, x, y, w, h) => A(c, INK, 0.5, x, y, w, h);
+const TABLES = {
+  slab(c, w, d, o, m) { const s = slab(c, 4, 4, w - 8, d - 14, 20, m, { r: 6, seed: 9 }); under(c, 5, s.fy + 2, w - 10, s.fh); for (const x of [22, w - 40]) slab(c, x, d - 26, 18, 14, 14, m, { shadow: false, flat: true }); return s.ty; },
+  // a boardroom oval on two pedestals
+  oval(c, w, d, o, m) {
+    const cx = w >> 1, cy = 13, rx = cx - 3, ry = 25; shadow(c, 22, d - 14, w - 48, 9);
+    for (const x of [44, w - 62]) { rr(c, INK, x - 5, d - 14, 28, 7, 2); R(c, m.s, x - 4, d - 13, 26, 4); R(c, INK, x, d - 34, 18, 22); R(c, m.d, x + 1, d - 34, 16, 21); R(c, m.s, x + 2, d - 34, 4, 21); }
+    const boat = (y0, col, k = 0) => { for (let y = -ry; y <= ry; y++) { const q = Math.abs(y) / ry, e = Math.round((rx - k) * Math.pow(Math.max(0, 1 - Math.pow(q, 3.2)), 0.5)); if (e > 0) R(c, col, cx - e, y0 + y, e * 2, 1); } };
+    boat(cy + 7, m.o); boat(cy + 6, m.s, 1); boat(cy + 3, m.b, 1); boat(cy, m.o); boat(cy, m.h, 1); boat(cy + 1, m.l, 2); boat(cy + 1, mix(m.l, m.b, 0.55), 13); boat(cy + 1, m.l, 15);
+    const r = mulberry32(5); for (let k = 0; k < 34; k++) R(c, mix(m.l, m.b, 0.4), 26 + r() * (w - 66) | 0, cy - 17 + r() * 36 | 0, 6 + r() * 8 | 0, 1);
+    return -9;
+  },
+  // two tables pushed together, never quite level
+  pair(c, w, d, o, m) {
+    const t = matOf(o.m2 || 'white'), h = (w >> 1) - 5;
+    for (const [x, y, q, k] of [[3, 3, m, 9], [w - h - 3, 6, t, 4]]) { const s = slab(c, x, y, h, d - 17, 20, q, { r: 3, seed: k, H: 6 }); R(c, INK, x + 1, s.fy + 1, h - 2, s.fh + 1); legs(c, [x + 3, x + h - 9], s.fy, d - 12 + (y - 3) - s.fy, matOf('steel')); }
+    return -15;
+  },
+  // planks across two trestles
+  trestle(c, w, d, o, m) {
+    shadow(c, 8, d - 12, w - 20, 7); const fy = 34;
+    for (const x of [26, w - 54]) { line(c, INK, x + 6, fy, x - 2, d - 8, 5); line(c, m.b, x + 6, fy, x - 1, d - 9, 3); line(c, INK, x + 20, fy, x + 28, d - 8, 5); line(c, m.b, x + 20, fy, x + 28, d - 9, 3); R(c, INK, x + 2, d - 20, 23, 5); R(c, m.l, x + 3, d - 19, 21, 2); }
+    const r = mulberry32(8), n = 4, ph = 13; for (let k = 0; k < n; k++) { const x0 = 3 + (r() * 5 | 0), x1 = w - 4 - (r() * 5 | 0), y = -17 + k * ph; R(c, m.o, x0, y, x1 - x0, ph + 1); R(c, mix(m.l, m.b, r() * 0.5), x0 + 1, y + 1, x1 - x0 - 2, ph - 1); R(c, m.h, x0 + 1, y + 1, x1 - x0 - 2, 1); grain(c, x0 + 3, y + 3, x1 - x0 - 8, ph - 4, m, k + 3, 0.1); for (const q of [34, w - 40]) R(c, P.s0, q, y + 6, 2, 2); }
+    R(c, m.o, 5, fy, w - 10, 6); R(c, m.s, 6, fy, w - 12, 4); return -16;
+  },
+  // a glass top on a steel frame: you see the floor and the frame through it
+  glass(c, w, d) {
+    const q = matOf('steel'), H = 40; shadow(c, 8, d - 12, w - 18, 6, 0.16);
+    for (const x of [16, w - 22]) { R(c, INK, x, -8, 6, d - 2); R(c, q.b, x + 1, -7, 3, d - 4); R(c, q.h, x + 1, -7, 1, d - 4); rr(c, INK, x - 5, d - 13, 16, 5, 2); R(c, q.b, x - 4, d - 12, 14, 2); } R(c, INK, 18, 12, w - 36, 5); R(c, q.b, 18, 13, w - 36, 2);
+    c.save(); c.globalAlpha = 0.66; rr(c, P.u4, 3, -16, w - 6, H + 12, 5); c.restore(); A(c, P.white, 0.34, 8, -14, w - 16, 1);
+    c.save(); c.beginPath(); c.rect(5, -15, w - 10, H + 9); c.clip(); for (const [x, n, a] of [[40, 12, 0.32], [60, 4, 0.26], [w - 60, 18, 0.24]]) for (let y = 0; y < H + 10; y++) A(c, P.white, a, x - y * 0.8 | 0, y - 15, n, 1); c.restore();
+    R(c, P.u1, 6, H - 5, w - 12, 1); R(c, P.t3, 5, H - 4, w - 10, 2); R(c, P.u0, 6, H - 2, w - 12, 1); return -14;
+  },
+  // a workshop island: a thick top over drawers and open shelves
+  island(c, w, d, o, m) {
+    const s = slab(c, 4, 4, w - 8, d - 12, 26, matOf(o.m2 || 'navy'), { r: 2, top: m, seed: 6 }), t = matOf(o.m2 || 'navy');
+    for (let k = 0; k < 3; k++) { panel(c, 10 + k * 20, s.fy + 1, 18, 8, t, { knob: P.y2 }); panel(c, 10 + k * 20, s.fy + 10, 18, s.fh - 11, t, { knob: P.y2 }); }
+    for (const x of [76, 126]) { R(c, INK, x, s.fy + 1, 46, s.fh - 2); R(c, t.d, x + 1, s.fy + 2, 44, s.fh - 5); books(c, x + 3, s.fy + 4, 24, s.fh - 8, x); R(c, P.w3, x + 30, s.fy + 8, 13, s.fh - 12); R(c, P.w4, x + 30, s.fy + 8, 13, 1); } return s.ty;
+  },
+  // leather let into the top, with a brass line round it
+  leather(c, w, d, o, m) {
+    const s = slab(c, 4, 4, w - 8, d - 14, 20, m, { r: 8, seed: 9 }), q = matOf(o.m2 || 'green'); under(c, 5, s.fy + 2, w - 10, s.fh);
+    for (const x of [16, w - 32]) { slab(c, x, d - 24, 16, 12, 16, m, { shadow: false, flat: true }); R(c, P.y1, x + 2, d - 17, 12, 1); }
+    rr(c, m.d, 14, s.ty + 5, w - 28, 38, 4); rr(c, P.y2, 15, s.ty + 6, w - 30, 36, 3); rr(c, q.b, 17, s.ty + 8, w - 34, 32, 2); R(c, q.l, 19, s.ty + 8, w - 38, 1); return s.ty;
+  },
+  // three folding tables in a row
+  folding(c, w, d) {
+    const q = matOf('steel'), n = 3, tw = (w - 8) / n | 0;
+    for (let k = 0; k < n; k++) { const x = 4 + k * tw, y = [2, 5, 3][k]; shadow(c, x + 4, d - 14 + y, tw - 8, 5); legs(c, [x + 6, x + tw - 13], 32 + y, d - 42, q); rr(c, INK, x, y - 18, tw - 1, 54, 3); rr(c, P.s4, x + 1, y - 17, tw - 3, 49, 2); R(c, P.white, x + 3, y - 17, tw - 7, 1); R(c, P.s5, x + 3, y - 15, tw - 7, 44); R(c, P.s2, x + 1, y + 31, tw - 3, 3); }
+    return -13;
+  },
+};
+const stack = (c, x, y, n, seed = 1) => { for (let k = 0; k < n; k++) { const j = (seed * 7 + k * 5) % 3; R(c, P.s2, x + j, y - k * 2 + 1, 13, 10); R(c, k % 3 ? P.s5 : P.white, x + j, y - k * 2, 13, 10); } R(c, P.r2, x + 3, y - n * 2 + 4, 7, 1); R(c, P.s3, x + 3, y - n * 2 + 6, 6, 1); };
+const binder = (c, x, y, col) => { A(c, INK, 0.25, x + 2, y + 2, 14, 17); R(c, INK, x, y, 14, 17); R(c, col, x + 1, y + 1, 12, 15); R(c, P.white, x + 4, y + 4, 7, 4); A(c, INK, 0.25, x + 1, y + 1, 2, 15); };
+const conf = (c, x, y) => { R(c, INK, x, y, 12, 6); R(c, P.s1, x + 1, y + 1, 10, 3); R(c, P.g3, x + 5, y + 2, 2, 1); };
+const SPREADS = {
+  papers(c, w, y, r) { const cols = [P.r2, P.u2, P.g2, P.y1]; for (let k = 0; k < 4; k++) paper(c, 18 + k * ((w - 50) / 3) + r() * 8 | 0, y + 8 + (r() * 18 | 0), 12, 14, { head: cols[k] }); laptop(c, (w >> 1) - 12, y + 2); mug(c, 46, y + 6, 'teal'); mug(c, w - 60, y + 24, 'red'); conf(c, (w >> 1) + 24, y + 16); },
+  laptops(c, w, y) { ['chart', 'code', 'table', 'mail'].forEach((a, k) => laptop(c, 20 + k * 41, y + 3 + (k % 2) * 13, a)); mug(c, 51, y + 6, 'gold'); mug(c, 133, y + 25, 'blue'); paper(c, 92, y + 3, 9, 10, { fill: P.y3 }); conf(c, 90, y + 32); },
+  // one big sheet rolled out and held down at the corners
+  plans(c, w, y) { A(c, INK, 0.22, 34, y + 5, 112, 34); R(c, P.u1, 32, y + 3, 112, 34); R(c, P.u2, 33, y + 4, 110, 32); for (let k = 0; k < 10; k++) A(c, P.u4, 0.35, 34 + k * 11, y + 4, 1, 32); for (let k = 1; k < 4; k++) A(c, P.u4, 0.35, 33, y + 4 + k * 8, 110, 1); for (const [a, b, e, f] of [[42, 10, 34, 20], [76, 10, 22, 12], [98, 16, 34, 14]]) frame(c, P.white, a, y + b, e, f); line(c, P.y2, 48, y + 30, 128, y + 9); R(c, P.r2, 126, y + 7, 4, 4); R(c, P.u4, 144, y + 2, 5, 36); R(c, P.u1, 148, y + 2, 1, 36); mug(c, 30, y + 30, 'red'); R(c, INK, 32, y + 1, 9, 6); R(c, P.s3, 33, y + 2, 7, 3); paper(c, 156, y + 10, 12, 14, { head: P.r2 }); R(c, P.y1, 158, y + 30, 14, 2); R(c, P.r2, 172, y + 30, 2, 2); },
+  files(c, w, y) { stack(c, 18, y + 22, 7, 2); stack(c, 36, y + 24, 4, 5); [P.r2, P.u1, P.g2].forEach((q, k) => binder(c, 58 + k * 17, y + 8 + (k % 2) * 6, q)); laptop(c, 114, y + 10, 'doc'); stack(c, 146, y + 23, 9, 3); paper(c, 163, y + 20, 11, 13, { head: P.y1 }); mug(c, 100, y + 30, 'gold'); },
+  parcels(c, w, y) { for (const [x, z, a, b] of [[20, 0, 26, 20], [48, 9, 18, 14], [138, 2, 30, 19]]) { A(c, INK, 0.25, x + 2, y + z + 3, a, b); R(c, P.w0, x, y + z, a, b); R(c, P.w3, x + 1, y + z + 1, a - 2, b - 2); R(c, P.w4, x + 1, y + z + 1, a - 2, 5); R(c, P.y3, x + (a >> 1) - 2, y + z + 1, 4, b - 2); R(c, P.white, x + 3, y + z + b - 8, 7, 5); } laptop(c, 76, y + 6, 'table'); R(c, INK, 108, y + 20, 14, 8); R(c, P.y1, 109, y + 21, 12, 5); R(c, P.r2, 119, y + 23, 4, 2); paper(c, 30, y + 27, 12, 12, { head: P.u2 }); R(c, INK, 124, y + 6, 9, 9); R(c, P.s3, 125, y + 7, 7, 7); R(c, P.w3, 127, y + 9, 3, 3); },
+  charts(c, w, y) { for (const [x, col] of [[20, P.t2], [54, P.r3], [134, P.u2]]) { A(c, INK, 0.22, x + 2, y + 8, 28, 21); R(c, P.s4, x, y + 6, 28, 21); R(c, P.white, x, y + 6, 27, 20); for (let k = 0; k < 5; k++) { const h = 3 + (x * 3 + k * k * 5) % 11; R(c, col, x + 3 + k * 4, y + 23 - h, 3, h); } R(c, P.s2, x + 2, y + 23, 22, 1); } laptop(c, 94, y + 4, 'bars'); mug(c, 84, y + 8, 'plum'); mug(c, 168, y + 8, 'teal'); [P.y2, P.k1, P.u4].forEach((q, k) => { R(c, q, 96 + k * 11, y + 30, 8, 7); A(c, INK, 0.25, 98 + k * 11, y + 32, 4, 1); }); },
+  lunch(c, w, y) { ell(c, 46, y + 19, 17, 13, INK); ell(c, 46, y + 18, 16, 12, (dx, dy, q) => (q > 0.8 ? P.w3 : (dx * 9 + dy * 7 | 0) % 4 === 1 && q < 0.7 ? P.r2 : P.y2)); line(c, P.w2, 32, y + 12, 60, y + 24); line(c, P.w2, 46, y + 7, 46, y + 29); laptop(c, 78, y + 4, 'chart'); mug(c, 68, y + 26, 'teal'); mug(c, 110, y + 9, 'red'); mug(c, 122, y + 27, 'gold'); for (const x of [132, 150]) { R(c, INK, x, y + 8, 14, 12); R(c, P.w4, x + 1, y + 9, 12, 10); R(c, P.g3, x + 2, y + 11, 10, 2); R(c, P.r3, x + 3, y + 14, 8, 2); } paper(c, 90, y + 28, 12, 10, { head: P.g2 }); },
+  samples(c, w, y) { const cs = [P.r3, P.t2, P.y2, P.u2, P.k1, P.g3]; for (let k = 0; k < 9; k++) { const x = 20 + (k % 5) * 14, z = y + 6 + (k / 5 | 0) * 15; R(c, INK, x, z, 12, 12); R(c, cs[k % 6], x + 1, z + 1, 10, 10); A(c, P.white, 0.4, x + 1, z + 1, 10, 1); if (k % 2) R(c, P.white, x + 4, z + 4, 4, 4); } laptop(c, 102, y + 6, 'table'); paper(c, 138, y + 6, 14, 16, { head: P.r2 }); paper(c, 156, y + 14, 12, 14, { head: P.t2 }); mug(c, 134, y + 28, 'gold'); },
+};
+add('table_long', 6, 2, 12, (c, w, d, o) => { const y = (TABLES[o.kind] || TABLES.slab)(c, w, d, o, matOf(o.m || 'walnut')); if (!o.bare) (SPREADS[o.on] || SPREADS.papers)(c, w, y, mulberry32(o.seed || 4)); });
 export function laptop(c, x, y, art = 'chart') { R(c, INK, x, y, 24, 14); R(c, P.u0, x + 1, y + 1, 22, 12); screenArt(c, x + 2, y + 2, 20, 10, art, 4); R(c, INK, x - 1, y + 14, 26, 8); R(c, P.s4, x, y + 14, 24, 6); R(c, P.s2, x + 2, y + 15, 20, 3); R(c, P.s3, x + 9, y + 18, 6, 2); }
 add('table', 2, 1, 14, (c, w, d, o) => { const s = slab(c, 1, d - 28, w - 2, 24, 18, o.m || 'honey', { seed: 6 }), m = matOf(o.m || 'honey'); R(c, INK, 8, s.fy, w - 18, s.fh + 1); if (o.on === 'print') { paper(c, 10, s.ty + 5, 10, 12); paper(c, 24, s.ty + 7, 10, 12, { head: P.r2 }); } if (o.on === 'plant') potted(c, 26, s.ty + 1); if (o.on === 'coffee') { mug(c, 14, s.ty + 8, 'gold'); mug(c, 38, s.ty + 6, 'red'); } if (o.on === 'books') books(c, 14, s.ty - 4, 34, 14, 3); return m; });
 add('bench', 3, 1, 10, (c, w, d, o) => { const m = matOf(o.m || 'green'); shadow(c, 2, d - 8, w - 4, 8); for (const x of [6, w - 11]) { R(c, INK, x, d - 14, 5, 10); R(c, P.s2, x + 1, d - 14, 2, 9); } rr(c, m.o, 1, d - 40, w - 2, 14, 3); rr(c, m.b, 2, d - 39, w - 4, 11, 2); R(c, m.l, 4, d - 39, w - 8, 2); rr(c, m.o, 0, d - 28, w, 16, 3); rr(c, m.l, 1, d - 27, w - 2, 9, 2); R(c, m.h, 3, d - 27, w - 6, 1); R(c, m.s, 1, d - 18, w - 2, 5); for (let x = 32; x < w - 4; x += 32) { R(c, m.b, x, d - 27, 1, 9); R(c, m.s, x, d - 38, 1, 9); } });
@@ -131,7 +191,20 @@ add('teller', 8, 1, 40, (c, w, d, o) => {        // a counter with glass, three 
   for (let k = 0; k < 3; k++) { const x = 12 + k * 82; monitor(c, x + 34, s.ty - 13, { back: true }); A(c, P.u4, 0.32, x, s.ty - 20, 66, 30); A(c, P.white, 0.55, x + 8, s.ty - 17, 2, 14); A(c, P.white, 0.35, x + 12, s.ty - 19, 1, 14); frame(c, P.y1, x, s.ty - 21, 66, 32); R(c, P.y3, x, s.ty - 21, 66, 1); R(c, INK, x + 22, s.ty + 6, 20, 5); R(c, P.s1, x + 23, s.ty + 7, 18, 2); R(c, INK, x + 4, s.ty - 31, 15, 12); R(c, m.b, x + 5, s.ty - 30, 13, 10); text(c, String(k + 1), x + 10, s.ty - 28, P.y3); paper(c, x + 50, s.ty + 12, 9, 7); }
 });
 add('rope', 3, 1, 14, (c, w, d) => { const post = x => { ell(c, x + 3, d - 7, 7, 3, rgba(INK, 0.3)); ell(c, x + 3, d - 9, 6, 2.5, P.w1); ell(c, x + 3, d - 10, 5, 2, P.y1); R(c, P.w1, x + 1, d - 36, 5, 27); R(c, P.y1, x + 2, d - 36, 3, 26); R(c, P.y3, x + 2, d - 36, 1, 24); ell(c, x + 3.5, d - 38, 4, 4, P.w1); ell(c, x + 3.5, d - 38, 3, 3, (dx, dy) => (dx + dy < -0.3 ? P.y3 : P.y1)); }; for (let i = 0; i <= 78; i++) { const t = i / 78, y = d - 32 + Math.sin(Math.PI * t) * 9; R(c, P.r0, 9 + i, y - 1, 1, 5); R(c, P.r2, 9 + i, y, 1, 2); } post(4); post(w - 12); }, { solid: [0, 0.72, 3, 0.16] });
-add('rug', 5, 3, 0, (c, w, d, o) => { const m = matOf(o.m || 'green'), e = matOf(o.m2 || 'cream'); R(c, mix(e.b, INK, 0.15), 2, 3, w - 3, d - 4); R(c, e.l, 0, 0, w - 2, d - 3); for (let y = 0; y < d - 3; y += 3) { R(c, e.h, 0, y, 2, 1); R(c, e.h, w - 4, y, 2, 1); } R(c, m.s, 5, 4, w - 12, d - 11); R(c, m.b, 7, 6, w - 16, d - 15); R(c, e.l, 11, 10, w - 24, 1); R(c, e.l, 11, d - 14, w - 24, 1); R(c, e.l, 11, 10, 1, d - 24); R(c, e.l, w - 14, 10, 1, d - 24); for (let y = 16; y < d - 16; y += 10) for (let x = 18 + ((y / 10 | 0) % 2) * 8; x < w - 20; x += 16) { R(c, m.l, x, y, 3, 1); R(c, m.l, x + 1, y - 1, 1, 3); } }, { solid: false, flat: true, stretch: true });
+// `kind`: field (a border and small flowers), stripe, check, round, medallion or plain with a fringe.
+add('rug', 5, 3, 0, (c, w, d, o) => {
+  const m = matOf(o.m || 'green'), e = matOf(o.m2 || 'cream'), k = o.kind || 'field', W = w - 2, D = d - 3;
+  if (k === 'round') { const cx = w / 2, cy = d / 2; ell(c, cx + 1, cy + 1, W / 2, D / 2, mix(e.b, INK, 0.15)); ell(c, cx, cy, W / 2, D / 2, (dx, dy, q) => (q > 0.95 ? e.l : q > 0.86 ? m.s : q > 0.82 ? e.l : q > 0.55 ? m.b : q > 0.51 ? e.l : q > 0.2 ? m.s : m.b)); return; }
+  R(c, mix(e.b, INK, 0.15), 2, 3, w - 3, d - 4); R(c, e.l, 0, 0, W, D);
+  for (let y = 0; y < D; y += 3) { R(c, e.h, 0, y, 2, 1); R(c, e.h, w - 4, y, 2, 1); }
+  if (k === 'stripe') { for (let x = 4, n = 0; x < W - 4; n++) { const s = [18, 6, 10, 6][n % 4], q = Math.min(s, W - 4 - x); R(c, [m.b, e.l, m.s, e.b][n % 4], x, 2, q, D - 4); x += s; } for (let y = 4; y < D - 3; y += 4) A(c, INK, 0.07, 4, y, W - 8, 1); return; }
+  if (k === 'check') { const s = 16; for (let y = 4; y < D - 4; y += s) for (let x = 4; x < W - 4; x += s) { const a = ((x + y - 8) / s) & 1; R(c, a ? m.b : m.s, x, y, Math.min(s, W - 4 - x), Math.min(s, D - 4 - y)); if (a && x + 10 < W - 4 && y + 10 < D - 4) R(c, m.l, x + 7, y + 7, 2, 2); } return; }
+  R(c, m.s, 5, 4, w - 12, d - 11); R(c, m.b, 7, 6, w - 16, d - 15);
+  if (k === 'plain') { R(c, m.l, 7, 6, w - 16, 1); for (let y = 10; y < d - 12; y += 4) A(c, INK, 0.08, 8, y, w - 18, 1); return; }
+  R(c, e.l, 11, 10, w - 24, 1); R(c, e.l, 11, d - 14, w - 24, 1); R(c, e.l, 11, 10, 1, d - 24); R(c, e.l, w - 14, 10, 1, d - 24);
+  if (k === 'medallion') { const cx = w / 2 - 1, cy = d / 2 - 1; for (let x = 16; x < w - 20; x += 8) for (const y of [6, d - 12]) R(c, e.b, x, y + 1, 3, 2); for (const [a, col] of [[1, e.l], [0.9, m.d], [0.62, e.b], [0.5, m.s], [0.2, e.l]]) { const ry = (d / 2 - 20) * a, rx = ry * 2.1; for (let y = -ry | 0; y <= ry; y++) { const q = Math.round(rx * (1 - Math.abs(y) / ry)); R(c, col, cx - q, cy + y, q * 2, 1); } } for (const [x, y] of [[18, 16], [w - 28, 16], [18, d - 26], [w - 28, d - 26]]) { R(c, e.b, x, y, 6, 6); R(c, m.d, x + 2, y + 2, 2, 2); } return; }
+  for (let y = 16; y < d - 16; y += 10) for (let x = 18 + ((y / 10 | 0) % 2) * 8; x < w - 20; x += 16) { R(c, m.l, x, y, 3, 1); R(c, m.l, x + 1, y - 1, 1, 3); }
+}, { solid: false, flat: true, stretch: true });
 add('mat', 2, 1, 0, (c, w, d, o) => { const m = matOf(o.m || 'iron'); rr(c, m.o, 2, 6, w - 4, d - 10, 2); rr(c, m.s, 3, 7, w - 6, d - 12, 2); for (let y = 9; y < d - 6; y += 3) R(c, m.b, 5, y, w - 10, 1); if (o.text) centerText(c, o.text, 0, w, 14, P.y2); }, { solid: false, flat: true });
 add('kids_table', 2, 2, 4, (c, w, d) => { const s = slab(c, 8, 14, w - 16, 26, 12, 'gold', { flat: true }); for (let k = 0; k < 6; k++) R(c, [P.r2, P.u2, P.g3, P.k0, P.t2, P.w3][k], 14 + k * 6, s.ty + 6 + (k * 7 % 9), 5, 5); paper(c, 34, s.ty + 13, 11, 8); for (const [x, m] of [[0, 'red'], [w - 18, 'blue']]) { const q = matOf(m); shadow(c, x + 1, d - 8, 15, 5); rr(c, q.o, x, d - 24, 18, 18, 4); rr(c, q.l, x + 1, d - 23, 16, 9, 3); R(c, q.b, x + 1, d - 14, 16, 6); } });
 add('kids_rug', 4, 3, 0, (c, w, d) => { const cols = [P.k1, P.y3, P.u4, P.t3, P.r3, P.g4]; for (let y = 0; y < d; y += 16) for (let x = 0; x < w; x += 16) { const k = cols[((x >> 4) * 2 + (y >> 4) * 3) % 6]; R(c, mix(k, P.white, 0.15), x, y, 16, 16); R(c, mix(k, INK, 0.12), x, y + 15, 16, 1); R(c, mix(k, INK, 0.12), x + 15, y, 1, 16); } }, { solid: false, flat: true });

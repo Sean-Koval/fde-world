@@ -1,56 +1,66 @@
+/* Shared script bubble, with room for a third action at a street meeting. */
 #speech .town-script {
-  cursor: default;
-  width: min(355px, var(--sp-max));
-  padding: 10px 14px 12px;
+  background: var(--doc);
+  color: var(--doc-ink);
+  border-color: var(--ui-line);
+  box-shadow: 0 4px 0 var(--ui-line);
+  padding: var(--s3);
+  font: 15px/1.45 var(--body);
+  transition: none;
 }
-#speech .town-script .sp-name, .town-choices {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-#speech .town-script .sp-name {
-  color: #743d26;
-  line-height: 1.45;
-  margin-bottom: 8px;
-}
-.town-script .sp-name img {
+#speech .town-script .sp-face {
   image-rendering: pixelated;
-  background: #d5e5d9;
-  border: 2px solid #342d38;
-  border-radius: 6px;
-  flex: none;
+  background: var(--doc-2);
+  border-color: var(--ui-line);
 }
-.town-script button {
-  border: 2px solid #222033;
-  background: #276056;
-  color: white;
+#speech .town-script .sp-name, #speech .town-script .sp-n {
+  color: var(--doc-ink);
+  font: 21px/1 var(--pixel-face);
+  letter-spacing: normal;
+}
+#speech .town-script .sp-n { color: var(--doc-dim); font-size: 14px; }
+#speech .town-script .sp-role {
+  display: block;
+  font: 13px/1.3 var(--body);
+  color: var(--doc-dim);
+}
+#speech .town-script .sp-foot { gap: var(--s2); flex-wrap: wrap; }
+#speech .town-script .sp-foot:has(.act:not([hidden])) { justify-content: space-between; }
+#speech .town-script .sp-foot:has(.act:not([hidden])) .sp-dots { display: none; }
+#speech .town-script .sp-foot:has(.act:not([hidden])) .sp-b { padding-inline: var(--s2); }
+#speech .town-script .sp-b, #speech .town-script .sp-x {
+  color: var(--doc-ink);
+  background: var(--doc-2);
+  border-color: var(--doc-line-2);
+  font: 21px/1 var(--pixel-face);
   min-width: 44px;
   min-height: 44px;
-  margin-left: auto;
-  border-radius: 5px;
-  cursor: pointer;
-  font: 700 16px var(--body, system-ui);
-  padding: 4px 16px;
+  padding: var(--s1) var(--s3);
 }
-.town-script button:focus-visible { outline: 3px solid #b45429; outline-offset: 2px; }
-.town-script [data-close] {
-  font-size: 24px;
-  padding: 0;
-  background: transparent;
-  color: #312c3e;
-  border-color: transparent;
-}
-.town-choices {
-  margin-top: 10px;
-  color: #585362;
-  font-size: 14px;
-  font-weight: bold;
-}
-#speech .town-script .sp-text {
-  max-height: min(34vh, max(60px, calc(var(--sp-maxh, 100vh) - 102px)));
+#speech .town-script .sp-x { display: grid; place-items: center; border-color: transparent; background: transparent; padding: 0; box-shadow: none; margin: 0; }
+#speech .town-script .sp-x:hover { background: var(--doc-2); }
+#speech .town-script .sp-b[hidden] { display: none; }
+#speech .town-script .sp-b.flat { --lc: var(--doc-line-2); }
+#speech .town-script .sp-b.flat:hover { --lc: var(--doc-ink); }
+#speech .town-script .sp-b:hover { color: var(--doc-ink); background: var(--doc-line); }
+#speech .town-script .sp-b.go { color: var(--gold-ink); background: var(--gold); border-color: var(--ui-line); }
+#speech .town-script .sp-b.go:hover { background: var(--gold-hi); }
+#speech .town-script .sp-b kbd { font-size: 14px; }
+#speech .town-script .sp-text { max-height: min(34vh, max(60px, calc(var(--sp-maxh, 100vh) - 112px))); }
+#speech .town-script button:focus-visible { outline: 3px solid var(--info-d); }
+#speech .town-script.above .sp-tail { border-top-color: var(--ui-line); }
+#speech .town-script.below .sp-tail { border-bottom-color: var(--ui-line); }
+#speech .town-script.above .sp-tail::after { border-top-color: var(--doc); }
+#speech .town-script.below .sp-tail::after { border-bottom-color: var(--doc); }
+#speech .town-script .sp-dots i { background: var(--doc-line); }
+#speech .town-script .sp-dots i.was { background: var(--gold); }
+#speech .town-script .sp-dots i.on { background: var(--doc-accent); }
+@media (max-width: 430px) {
+  #speech .town-script .sp-dots { display: none; }
+  #speech .town-script .sp-foot { justify-content: flex-end; }
+  #speech .town-script .sp-b { padding-inline: var(--s2); }
 }
 @media (max-height: 460px) {
-  #speech .town-script { padding: 4px 10px; }
-  #speech .town-script .sp-name, .town-choices { margin: 0; }
-  .town-script .sp-name img { width: 44px; height: 44px; }
+  #speech .town-script { padding: var(--s1) var(--s2); }
+  #speech .town-script .sp-head, #speech .town-script .sp-foot { margin: 0; }
 }

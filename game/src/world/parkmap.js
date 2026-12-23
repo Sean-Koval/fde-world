@@ -83,10 +83,13 @@ export const boardwalkTop = (x) => shoreRow(x) - 3;
 export function harbourBoats(park) {
   const m = park.marina, pierY0 = (park.H - 3) * T, mx = m.x1 + 2;
   return [
-    { kind: 'sail', x: (m.x0 - 1) * T + 2, y: pierY0 - 8, w: 30, hull: 8 },
-    { kind: 'motor', x: mx * T + 2, y: (shoreRow(mx) + 2) * T + 10, w: 26, hull: 8 },
+    { kind: 'trawler', art: 'boat_trawler', x: (m.x0 - 2) * T + 2, y: pierY0 - 8, w: 54, hull: 12 },
+    { kind: 'motor', art: 'boat_motor', flip: true, x: mx * T + 10, y: (shoreRow(mx) + 2) * T + 10, w: 36, hull: 8 },
     // sails east the whole width, on the row below the marina pier's end (row 47), so it never sails through the pier
-    { kind: 'cruiser', x: 18 * T, y: 48 * T + 14, w: 30, hull: 8, sails: true },
+    { kind: 'cruiser', art: 'boat_sail', x: 18 * T, y: 48 * T + 14, w: 38, hull: 9, sails: true },
+    { kind: 'row', art: 'boat_row', x: 24 * T, y: (shoreRow(24) + 1) * T + 8, w: 32, hull: 8 },
+    { kind: 'buoy', art: 'buoy', x: 11 * T + 8, y: (shoreRow(11) + 3) * T, w: 8, hull: 5 },
+    { kind: 'buoy', art: 'buoy', x: 40 * T + 8, y: (shoreRow(40) + 3) * T, w: 8, hull: 5 },
   ];
 }
 
@@ -182,6 +185,9 @@ export function buildPark(companies) {
   fill(POND.x0, POND.y0, POND.x1, POND.y1, 'water');
   for (let x = POND.x0 - 1; x <= POND.x1 + 1; x++) { set(x, POND.y0 - 1, 'path'); set(x, POND.y1 + 1, 'path'); }
   for (let y = POND.y0 - 1; y <= POND.y1 + 1; y++) { set(POND.x0 - 1, y, 'path'); set(POND.x1 + 1, y, 'path'); }
+  // (an oval, not a box: the corners of the pond are bank, the corners of the walk are lawn)
+  for (const [x, y] of [[POND.x0, POND.y0], [POND.x1, POND.y0], [POND.x0, POND.y1], [POND.x1, POND.y1]]) set(x, y, 'path');
+  for (const [x, y] of [[POND.x0 - 1, POND.y0 - 1], [POND.x1 + 1, POND.y0 - 1], [POND.x0 - 1, POND.y1 + 1], [POND.x1 + 1, POND.y1 + 1]]) set(x, y, 'grass_lush');
   for (let y = 16; y < POND.y0 - 1; y++) set(POND.x0 + 3, y, 'path');                  // up to the north walk
   for (let x = POND.x1 + 2; x < GREEN.x0 - 2; x++) set(x, my, 'path');                  // east to the green's walk
   for (let y = POND.y1 + 2; y < TRUCK_YARD.y0; y++) set(TRUCK_YARD.x0 + 1, y, 'path');  // south to the truck yard
@@ -211,6 +217,7 @@ export function buildPark(companies) {
   }
   // pond coping (the harbour's open water keeps plain water)
   for (let y = POND.y0; y <= POND.y1; y++) for (let x = POND.x0; x <= POND.x1; x++) {
+    if (g[y][x] !== 'water') continue;
     const dry = (a, b) => !g[b]?.[a]?.startsWith('water');
     const sides = [dry(x, y - 1) && 'n', dry(x, y + 1) && 's', dry(x + 1, y) && 'e', dry(x - 1, y) && 'w'].filter(Boolean).join('');
     if (sides) g[y][x] = 'water_' + sides;
@@ -242,9 +249,9 @@ export function buildPark(companies) {
 
   // the tram stop: a shelter and a bench
   at('tram_stop', tramStops[0].shelter.x, tramStops[0].shelter.y, { stop: 'park' });
-  // the green: a fountain in the middle, trees in the four lawns, benches facing the paths, lamps at the crossings
-  at('fountain', (mx + 1) * T, (my + 1) * T + 14, { anim: true });
-  for (const [x, y] of [[25, 18.6], [37, 18.4], [24, 26.6], [39, 26.6], [28, 18.8], [35, 27]]) at('tree_round', x * T + 8, y * T + 12);
+  // the green: the statue of the legendary field engineer in the middle, trees in the four lawns, benches facing the paths, lamps at the crossings
+  at('statue', (mx + 1) * T, (my + 1) * T + 10);
+  for (const [x, y] of [[25, 18.6], [37, 18.4], [24, 26.6], [39, 26.6], [27.3, 18.8], [35, 27]]) at('tree_round', x * T + 8, y * T + 12);
   // benches face the cross walk and the fountain: the north pair look south, the south pair look north
   for (const [x, y] of [[26, 21], [37, 21]]) P('bench', x, y);
   for (const [x, y] of [[26, 25], [37, 25]]) P('bench_n', x, y);
@@ -284,7 +291,11 @@ export function buildPark(companies) {
   // the boardwalk: lamps and benches by the railing, bollards along the edge, a few posts on the marina pier
   const doorCols = lots.filter(l => l.bottom / T >= boardwalkTop(l.cx / T)).map(l => { const b = lotBoxes(l); return Math.floor((b.apron.x + b.apron.w / 2) / T); });
   const nearDoor = (x) => doorCols.some(d => Math.abs(d - x) <= 2);
-  for (let x = 4; x <= W - 4; x += 6) { if (nearDoor(x) || (x >= MARINA.x0 - 1 && x <= MARINA.x1 + 1)) continue; const y = shoreRow(x) - 1; P(x % 12 === 4 ? 'lamp' : 'bench', x, y, x % 12 === 4 ? { lamp: true } : {}); }
+  const pier = (x) => x >= MARINA.x0 - 1 && x <= MARINA.x1 + 1;
+  for (let x0 = 4; x0 <= W - 4; x0 += 6) { // a lamp every twelve tiles, moved along a little where a door or the pier wants the railing clear
+    const lamp = x0 % 12 === 4, x = lamp ? [0, 1, -1, 2, -2, 3, -3, 4].map((d) => x0 + d).find((c) => !nearDoor(c) && !pier(c)) : x0; if (x == null || (!lamp && (nearDoor(x) || pier(x)))) continue;
+    P(lamp ? 'lamp' : 'bench', x, shoreRow(x) - 1, lamp ? { lamp: true } : {});
+  }
   for (let x = 7; x <= W - 4; x += 12) if (!nearDoor(x)) P('bin', x, shoreRow(x) - 1);
   // border trees
   for (let x = 1; x < W - 1; x += 2) { const k = hash2(x, 3) % 3; at(k ? 'tree_round' : 'tree_pine', x * T + 8 + ((hash2(x, 1) % 5) - 2), 1 * T + 12, {}, [[0, 0]]); }

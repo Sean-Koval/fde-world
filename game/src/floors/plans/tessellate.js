@@ -59,11 +59,11 @@ export default {
     // mailroom
     ['money_pigeon', 30, 12, { id: 'inbox' }], ['money_mailcart', 32.8, 16.4], ['boxes', 30.1, 16.7],
     // the CFO
-    ['rug', 1.5, 20, { w: 6, h: 4.2, m: 'teal' }], ['shelf_low', 1.2, 18, { on: 'trophy', m: 'walnut' }], ['desk', 2.6, 20.8, { m: 'walnut', lamp: 1 }], ['chair', 3.6, 19.8, { dir: 'down', m: 'char' }], ['armchair', 1.3, 24, { m: 'teal' }], ['armchair', 4.7, 24, { m: 'teal' }], ['coffee_table', 3, 24.4], ['plant_tall', 7, 18],
+    ['rug', 1.5, 20, { w: 6, h: 4.2, m: 'teal' }], ['shelf_low', 1.2, 18, { on: 'trophy', m: 'walnut' }], ['desk', 2.6, 20.8, { m: 'walnut', lamp: 1 }], ['chair', 3.6, 19.8, { dir: 'down', m: 'char' }], ['armchair', 1.3, 24, { m: 'teal' }], ['armchair', 4.7, 24, { m: 'teal' }], ['coffee_table', 3, 24.4, { id: 'minutes' }], ['plant_tall', 7, 18],
     // front office
-    ['counter_high', 14, 21.7, { w: 3, m: 'teal', top: 'white' }], ['money_samples', 9.4, 20, { id: 'samples' }], ['bench', 9.2, 24.6, { m: 'coral' }], ['mat', 12, 24.9], ['plant', 16, 20, { m: 'white', seed: 5 }], ['cooler', 11.1, 19.9], ['plant', 14.6, 24.8, { m: 'white', seed: 3 }],
+    ['counter_high', 14, 21.7, { w: 3, m: 'teal', top: 'white' }], ['money_samples', 9.4, 20, { id: 'samples' }], ['bench', 9.2, 24.6, { id: 'bench', m: 'coral' }], ['mat', 12, 24.9], ['plant', 16, 20, { m: 'white', seed: 5 }], ['cooler', 11.1, 19.9], ['plant', 14.6, 24.8, { m: 'white', seed: 3 }],
     // project room
-    ['whiteboard', 22.7, 20, { id: 'desk', seed: 3 }], ['rug', 18.2, 21.8, { w: 7.8, h: 3.9, m: 'coral' }], ['table_long', 19, 22.4, { m: 'honey', seed: 6 }], ['plant', 18, 20, { m: 'white', seed: 6 }],
+    ['whiteboard', 22.7, 20, { id: 'desk', seed: 3 }], ['rug', 18.2, 21.8, { w: 7.8, h: 3.9, m: 'coral', kind: 'check' }], ['table_long', 19, 22.4, { m: 'honey', seed: 6, kind: 'pair', on: 'samples', m2: 'coral' }], ['plant', 18, 20, { m: 'white', seed: 6 }],
     // IT security
     ['server', 33, 20, { seed: 4 }], ['server', 34, 20, { seed: 8 }], ['safe', 31.9, 20], ['desk', 30, 22.9, { m: 'char', dual: 1, seed: 2 }], ['chair', 31, 21.9, { dir: 'down', m: 'gold' }], ['files', 34, 23.8, { m: 'char', on: 'box' }], ['plant', 27.1, 24.6, { m: 'gold', seed: 7 }], ['bin', 29.1, 23], ['table', 31, 24.8, { on: 'print', m: 'steel' }], ['coat_rack', 34, 22.2],
     ['money_pallet', 43.6, 12.2, { m: 'teal', n: 2 }], ['money_pallet', 43.6, 13.8, { m: 'gold', n: 3 }], ['money_pallet', 36.6, 12.2, { m: 'coral', n: 2 }],

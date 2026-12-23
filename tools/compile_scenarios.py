@@ -29,6 +29,17 @@ try:
     HAND = json.load(open(os.path.join(ROOT, 'tools', 'overrides', 'checks_auto.json')))
 except FileNotFoundError:
     HAND = {}
+# One file per scenario beside it (tools/overrides/checks/<id>.json, same keys), so two people can tune two scenarios
+# without touching the same file. Entries there win over checks_auto.json.
+for _p in sorted(glob.glob(os.path.join(ROOT, 'tools', 'overrides', 'checks', '*.json'))):
+    _h, _id = json.load(open(_p)), os.path.basename(_p)[:-5]
+    for _k in ('must', 'flags'):
+        HAND.setdefault(_id, {}).setdefault(_k, {}).update(_h.get(_k) or {})
+# The must-haves in everyday words, added to each check's own pattern: a player who writes "code sends a fixed notice"
+# has notices from templates. Read on the plan and design only (scoring.js: saysMust). An entry is a regex, or a pair whose two halves sit in one sentence in either order.
+# `_second` does the same for the requirement that lands mid-design (curveball_2).
+OWN_WORDS = json.load(open(os.path.join(ROOT, 'tools', 'overrides', 'own_words.json')))
+OWN_HONEST = r"out of scope|not in (v1|this|the first)|won'?t (do|fix|get|touch|reach|cover)|phase (2|two)|stays? (with|manual)|\blater\b"
 
 # Delivery facts (added Dec 17): who pays, how long data access takes, who owns it after launch, who signs off on
 # go-live. Every scenario has the same four topics with fixed questions; the YAML gives who holds each and what they
@@ -85,22 +96,34 @@ def first_q(q):
     q = str(q).strip()
     return q[:q.index('?') + 1] if '?' in q else q
 
-PROPOSE = r"\b(we could|we can|we should|i'?d|i would|let'?s|what if we|i propose|i recommend|how about we|you should|you could|why not)\b[^?.]{0,30}\b(build|use|deploy|automate|put|have|create|make|add|ship|try|plug|run|give)\b"
+PROPOSE = r"\b(we could|we can|we should|i'd|i would|let'?s|what if we|i propose|i recommend|how about we|you should|you could|why not)\b[^?.]{0,30}\b(build|use|deploy|automate|put|have|create|make|add|ship|try|plug|run|give)\b"
 TECHW = r"\b(agent|agents|chatbot|llm|gpt|claude|rag|model|ai|automation|automate)\b"
 QSTART = r"^(who|what|when|where|why|how|which|is|are|do|does|did|can|could|would|will|have|has|tell|walk|describe|show)\b"
-BROAD = r"^(tell me (about|more)|what do you do|how('?s| is) it going|anything else|what('?s| is) going on|hi|hello|hey|what should i know)|^(so,? |and |ok,? )?(what|how) (does|would|do) (success|good|a win|winning) look|^(what|how) (are|is) (your|the) (main |big |top )?(goals?|priorit|objectives?|pain points?|biggest problem|challenges?)|^(what|anything) (worries|keeps you up|concerns) you|^(do|does) (you|your team|the team) have (any |much |good )?data\b|^what data do you have\??$"
+BROAD = r"^(tell me (about|more)|what do you do(?! (when|if|with|about|after|before|once|to|for|on)\b)|how('?s| is) it going|anything else|what('?s| is) going on|hi|hello|hey|what should i know)|^(so,? |and |ok,? )?(what|how) (does|would|do) (success|good|a win|winning) look|^(what|how) (are|is) (your|the) (main |big |top )?(goals?|priorit|objectives?|pain points?|biggest problem|challenges?)|^(what|anything) (worries|keeps you up|concerns) you|^(do|does) (you|your team|the team) have (any |much |good )?data\b|^what data do you have\??$"
 
 PURPOSE = r"\b(so( that)?|to see if)\s+$"
 
+USABLE = r"^(do|does|is|are|which|what|where|who|have|has)\b[^,;:.]*\w\s+$"
+
+LEADIN = r"^((so|and|ok|okay|but|well|right|hmm|then),? )+"
+ASKS = r"^(did|do|does|is|are|was|have|has)n'?t\b|^(if|when|say|suppose|in case)\b.*\b(is there|are there|what|whats|what's|how|would|could|is that|does that|will|can) (\w+)|(,|;|\band\b)\s*(what|whats|what's|whos|who's|how|hows|would|could|does|do|is|are|has|have|did) (the|that|this|it|you|your|they|we|i|there|any|many|much|often|anything|anyone|supposed)\b"
+
 def is_pitch(q):
+    """Same rules as core/text.js isPitch."""
     t = str(q).lower().strip()
     asking = re.search(QSTART, t)
     for m in re.finditer(PROPOSE, t):
-        if not (asking and re.search(PURPOSE, t[:m.start()])):
-            return True
-    if not re.search(TECHW, t) or re.search(QSTART, t):
+        before, who = t[:m.start()], m.group(1)
+        if asking and (re.search(PURPOSE, before) or (re.match(r'(we|you) (can|could)$', who) and re.search(USABLE, before))):
+            continue
+        if who == 'you could' and re.match(r'(and |so |ok,? )?if $', before):
+            continue
+        return True
+    if not re.search(TECHW, t) or re.search(QSTART, re.sub(LEADIN, '', t)):
         return False
-    return not (re.search(r'\?\s*$', t) and any(re.search(QSTART, x.strip()) for x in re.split(r'[,;:]\s*', t)))
+    if re.search(r'\?\s*$', t) and any(re.search(QSTART, x.strip()) for x in re.split(r'[,;:]\s*', t)):
+        return False
+    return not re.search(ASKS, t)
 
 def reqs_met(f, found):
     return all(r in found for r in (f.get('requires') or []))
@@ -388,6 +411,8 @@ def num_res(text):
 
 # Same rules as shapeOf in game/src/core/shape.js.
 SHAPE_OF = lambda s: ('Fixed workflow' if re.search(r'not an agent', s, re.I)
+                      else 'Human with a drafting assist' if re.search(r'^\s*(a )?(human|person)\b[^.;]{0,40}\bdraft', s, re.I)
+                      else 'Single model call' if re.search(r'^\s*(one|a? ?single) (model )?call', s, re.I)
                       else 'Workflow with one agent step' if re.search(r'agent step|bounded[^.;]{0,40}agent|agent[^.;]{0,20}step', s, re.I)
                       else 'Agent with tools' if re.search(r'\bagent\b', s, re.I) and not re.search(r'bounded', s, re.I)
                       else 'Fixed workflow')
@@ -417,6 +442,57 @@ def curve_from(cb, prefix, cast, ex, sid):
         return {'name': NAMES[h(sid) % len(NAMES)], 'role': prefix}
     return {'name': ex['name'], 'role': ex['role']}
 
+# What a person says when a question earns nothing (YAML hidden.stakeholders[].lines). Each contact has their own, so
+# two people never answer a vague question in the same words. No line holds a fact, a number or a hint.
+LINE_KINDS = {'vague': 3, 'unsure': 2, 'lost': 2, 'list': 1, 'send': 2, 'again': 1, 'expand': 1, 'done': 1, 'bye': 1}
+def build_lines(v, who, sid):
+    if not v:
+        return None
+    out = {}
+    for k, need in LINE_KINDS.items():
+        x = v.get(k)
+        x = [x] if isinstance(x, str) else list(x or [])
+        if len(x) < need:
+            raise SystemExit(f'{sid}: {who} needs {need} "{k}" line(s) under lines')
+        out[k] = [str(t).strip() for t in x]
+    if not all('{name}' in t for t in out['send']):
+        raise SystemExit(f'{sid}: {who} "send" lines need {{name}} (the colleague who knows)')
+    if set(v) - set(LINE_KINDS):
+        raise SystemExit(f'{sid}: {who} has unknown lines {sorted(set(v) - set(LINE_KINDS))}')
+    return out
+
+# Answers to the questions a good interviewer asks anyone (hidden.stakeholders[].asides, core/referee.js ASIDES).
+ASIDE_KINDS = ('tried', 'stop', 'team', 'who', 'worry')
+def build_asides(v, who, sid):
+    if not v:
+        return None
+    if set(v) != set(ASIDE_KINDS) or not all(str(x).strip() for x in v.values()):
+        raise SystemExit(f'{sid}: {who} asides needs exactly {ASIDE_KINDS}')
+    return {k: str(v[k]).strip() for k in ASIDE_KINDS}
+
+def build_knows(v, who, sid):
+    """hidden.stakeholders[].knows: small true answers to good questions that hold no fact (core/referee.js knowsRef)."""
+    out = []
+    for i, x in enumerate(v or []):
+        if set(x) != {'id', 'about', 'say', 'sample_questions'} or not str(x['say']).strip() or not x['sample_questions']:
+            raise SystemExit(f'{sid}: {who} knows #{i + 1} needs id, about, say and sample_questions')
+        if not str(x['id']).startswith(f'K_{who}_') or x['id'] in [o['id'] for o in out]:
+            raise SystemExit(f'{sid}: {who} knows id {x["id"]} must be unique and start with K_{who}_')
+        out.append({'id': x['id'], 'about': str(x['about']).strip(), 'say': str(x['say']).strip(),
+                    'sample_questions': [str(q).strip() for q in x['sample_questions']]})
+    return out
+
+SHAPE_KEYS = ('fixed', 'step', 'single', 'agent', 'assist')
+def check_shape_fit(dz, sid):
+    """answer_key.design.shape_fit: how well each of the five shapes fits, 1 to 4 (game/src/core/shape.js)."""
+    fit = dz.get('shape_fit')
+    if not fit:
+        return
+    if set(fit) != set(SHAPE_KEYS) or not all(1 <= float(x) <= 4 for x in fit.values()):
+        raise SystemExit(f'{sid}: design.shape_fit needs all of {SHAPE_KEYS}, each 1 to 4')
+    if max(fit.values()) != 4 or not str(dz.get('shape_note') or '').strip():
+        raise SystemExit(f'{sid}: design.shape_fit needs at least one 4 and a shape_note')
+
 def build_curve2(c2, cast):
     """The layered second curveball: a new requirement that lands mid-design (tier 3 and up)."""
     if not c2:
@@ -443,7 +519,11 @@ def build_scope_push(sp, cast):
             raise SystemExit(f'scope_push needs {k}')
     if not any(c['id'] == sp['from'] for c in cast):
         raise SystemExit(f"scope_push.from {sp['from']} is not in the cast")
-    return {'from': sp['from'], 'text': sp['text'], 'why_not_now': sp['why_not_now'], 'good_hold': sp['good_hold'],
+    take = sp.get('take_it')
+    if take and not all(take.get(k) for k in ('why', 'good_yes', 'yes_re')):
+        raise SystemExit('scope_push.take_it needs why, good_yes and yes_re')
+    return {**({'take_it': {'why': take['why'], 'good_yes': take['good_yes'], 'yes_re': jsre(take['yes_re'])}} if take else {}),
+            'from': sp['from'], 'text': sp['text'], 'why_not_now': sp['why_not_now'], 'good_hold': sp['good_hold'],
             'why_re': jsre(sp['why_re']), 'cave_re': jsre(sp['cave_re']) if sp.get('cave_re') else '',
             'trade_ok': bool(sp.get('trade_ok')),
             'weak_answers': [{'text': w['text'], 'why': w.get('why', '')} for w in sp['weak_answers']]}
@@ -580,6 +660,19 @@ def build_delivery(d, cast, sid):
         raise SystemExit(f'{sid}: unknown delivery topics {sorted(extra)}')
     return out
 
+def build_asked(sid, cast, facts):
+    """scenarios/asked/<id>.yaml: how players really word it, per topic id (core/asked.js). Optional."""
+    p = os.path.join(SCN_DIR, 'asked', sid + '.yaml')
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding='utf8') as fh:
+        d = yaml.safe_load(fh)
+    known = {f['id'] for f in facts} | {f['id'] + '+' for f in facts if f.get('follow_up')}
+    known |= {r['id'] for c in cast for r in c['red_herrings']} | {k['id'] for c in cast for k in c.get('knows') or []}
+    if set(d) != known:
+        raise SystemExit(f'{sid}: asked topics differ from the scenario: {sorted(set(d) ^ known)}')
+    return {k: [str(q).strip() for q in v] for k, v in d.items()}
+
 def build_base(Y, idx):
     pub, hid, ak = Y['public'], Y['hidden'], Y['answer_key']
     sid = Y['id']
@@ -587,10 +680,14 @@ def build_base(Y, idx):
     cast = []
     for i, c in enumerate(pub['cast']):
         s = stake[c['id']]
+        ln = build_lines(s.get('lines'), s['id'], sid)
+        asd = build_asides(s.get('asides'), s['id'], sid)
+        kn = build_knows(s.get('knows'), s['id'], sid)
         cast.append({
+            **({'lines': ln} if ln else {}), **({'asides': asd} if asd else {}), **({'knows': kn} if kn else {}),
             'id': s['id'], 'name': s['name'], 'role': s['role'], 'place': PLACES[i % len(PLACES)],
             'persona': s.get('persona', ''), 'goals': s.get('goals') or [], 'speaking_style': s.get('speaking_style', ''),
-            'if_pitched': s.get('if_pitched', ''), 'greet': s.get('opening_line', ''), 'vague': list(VAGUE),
+            'if_pitched': s.get('if_pitched', ''), 'greet': s.get('opening_line', ''), 'vague': ln['vague'] if ln else list(VAGUE),
             'broad': s.get('broad_answer', ''), 'redirect_line': s.get('redirect', ''),
             'red_herrings': [{'id': r['id'], 'text': r['text'], 'triggers': r.get('triggers') or [], 'kw': [],
                               'why_misleading': r.get('why_misleading', '')} for r in s.get('red_herrings') or []],
@@ -599,7 +696,9 @@ def build_base(Y, idx):
     facts = []
     for f in hid['facts']:
         o = {'id': f['id'], 'kind': f.get('tier', 'important'), 'holder': f['holder'], 'text': f['text'],
-             'say': f['text'], 'short': short_of(f['text']), 'triggers': f.get('triggers') or [], 'kw': [],
+             # `say` is how the person puts it out loud; `text` is the plain record the notebook and the grader use.
+             # Both hold the same facts and numbers.
+             'say': f.get('say') or f['text'], 'short': short_of(f['text']), 'triggers': f.get('triggers') or [], 'kw': [],
              'hint_q': (f.get('sample_questions') or [trig_q((f.get('triggers') or ['this'])[0])])[0],
              'sample_questions': f.get('sample_questions') or [], 'design_impact': f.get('design_impact', ''),
              'requires': f.get('requires') or [], 'conflicts_with': f.get('conflicts_with')}
@@ -607,11 +706,11 @@ def build_base(Y, idx):
             o['partial'] = {'text': f['partial']['text'], 'triggers': f['partial'].get('triggers') or [], 'kw': []}
         if f.get('follow_up'):
             fu = f['follow_up']
-            o['follow_up'] = {'text': fu['text'], 'short': short_of(fu['text']), 'triggers': fu.get('triggers') or [],
-                              'kw': []}
+            o['follow_up'] = {**({'say': fu['say']} if fu.get('say') else {}), 'text': fu['text'], 'short': short_of(fu['text']), 'triggers': fu.get('triggers') or [],
+                              'sample_questions': fu.get('sample_questions') or [], 'kw': []}
         facts.append(o)
     for t in hid.get('traps') or []:
-        o = {'id': t['id'], 'kind': 'trap', 'holder': t['holder'], 'text': t['text'], 'say': t['text'],
+        o = {'id': t['id'], 'kind': 'trap', 'holder': t['holder'], 'text': t['text'], 'say': t.get('say') or t['text'],
              'short': short_of(t['text']), 'triggers': t.get('triggers') or [], 'kw': [],
              'hint_q': (t.get('sample_questions') or [trig_q((t.get('triggers') or ['this'])[0])])[0],
              'sample_questions': t.get('sample_questions') or [], 'handled_if': t.get('handled_if', ''),
@@ -620,9 +719,10 @@ def build_base(Y, idx):
             o['partial'] = {'text': t['partial']['text'], 'triggers': t['partial'].get('triggers') or [], 'kw': []}
         if t.get('follow_up'):
             fu = t['follow_up']
-            o['follow_up'] = {'text': fu['text'], 'short': short_of(fu['text']), 'triggers': fu.get('triggers') or [],
-                              'kw': []}
+            o['follow_up'] = {**({'say': fu['say']} if fu.get('say') else {}), 'text': fu['text'], 'short': short_of(fu['text']), 'triggers': fu.get('triggers') or [],
+                              'sample_questions': fu.get('sample_questions') or [], 'kw': []}
         facts.append(o)
+    check_shape_fit(ak.get('design') or {}, sid)
     names = {c['name'].split(' ')[0].lower(): c['id'] for c in cast}
     shifts = []
     for s in hid.get('shifts') or []:
@@ -645,12 +745,14 @@ def build_base(Y, idx):
     q = re.findall(r'"([^"]+)"', ex.get('stance', ''))
     opener = q[-1] if q else 'So, what are we doing, and what does it get us?'
     ixe = next((x for x in idx['scenarios'] if x['id'] == sid), {})
+    asked = build_asked(sid, cast, facts)
     sc = {
         'id': sid, 'title': Y.get('title', sid), 'company': ixe.get('company') or pub['company'].split(',')[0],
-        'vertical': Y.get('vertical', ''), 'tier': Y['tier'], 'flavor': Y.get('flavor', 'anthropic'),
+        'ask_matches_problem': bool(Y.get('ask_matches_problem')), 'vertical': Y.get('vertical', ''), 'tier': Y['tier'], 'flavor': Y.get('flavor', 'anthropic'),
         'sample': bool(ixe.get('sample')), 'quality': 'auto', 'weak_areas': Y.get('weak_areas') or [],
         'brief': {k: pub.get(k) for k in ('company', 'situation', 'stated_ask', 'public_numbers', 'question_budget',
                                           'time_box_minutes')},
+        **({'asked': asked} if asked else {}),
         'cast': cast, 'facts': facts, 'delivery': build_delivery(hid.get('delivery'), cast, sid), 'hint': hid.get('hint'),
         'shifts': shifts, 'speed': build_speed((Y.get('answer_key') or {}).get('design', {}).get('speed'), sid),
         'curveball': {'from': frm, 'phase': cb.get('phase'), 'text': cb['text'], 'tests': cb.get('tests') or [],
@@ -848,7 +950,7 @@ def make_samples(sc):
         'problem': ak['problem_statement'], 'metric': pm['name'], 'base': str(pm.get('baseline', '')),
         'target': str(pm.get('target', '')), 'how': pm.get('how_measured', ''),
         'g1': (ak.get('guardrails') or ['', ''])[0], 'g2': (ak.get('guardrails') or ['', ''])[1] if len(ak.get('guardrails') or []) > 1 else '',
-        'assume': ' '.join(x for x in [('The belief behind the ask is wrong: ' + mis[0]['text']) if mis else '',
+        'assume': ' '.join(x for x in [(("One belief there doesn't hold: " if sc.get('ask_matches_problem') else 'The belief behind the ask is wrong: ') + mis[0]['text']) if mis else '',
                                        'The metric could be gamed by ' + ak.get('gameable_by', '').rstrip('.')[0:1].lower() + ak.get('gameable_by', '').rstrip('.')[1:] + '.' if ak.get('gameable_by') else ''] if x),
         'ins': ak['first_slice']['what'], 'outs': '; '.join(ak.get('deferred') or []),
     }
@@ -873,7 +975,7 @@ def make_samples(sc):
     judge = ''
     if jc:
         judge = (f"The judge is checked against {jc.get('items', '')} items labeled by people: kappa {jc.get('judge_kappa', '')}, "
-                 f"false-pass {round(100 * float(jc.get('judge_false_pass_rate', 0)))}%, so people grade until it agrees.")
+                 f"false-pass {round(100 * float(jc.get('judge_false_pass_rate', 0)))}%, " + ('so it can gate, with a human sample behind it.' if re.match(r'\s*(yes|trusted|can gate)\b', str(ev.get('judge_verdict') or ''), re.I) else 'so people keep checking what it passes.'))
     est = (ak.get('cost') or {}).get('estimate') or {}
     ins = sum(float(b.get('input_usd', 0) or 0) for b in est.get('by_step') or [])
     outs = sum(float(b.get('output_usd', 0) or 0) for b in est.get('by_step') or [])
@@ -962,6 +1064,22 @@ def make_checks(sc, samples):
     return {'must_haves': must, 'red_flags': flags, 'injection_re': jsre(GEN_INJ) if inj_on else '', 'safety_re': jsre('|'.join(safety_parts)),
             'write_tool_re': jsre(GEN_WRITE), 'metric_good_re': jsre('|'.join(good) or 'zzzz'),
             'metric_bad_re': jsre('|'.join(bad))}
+
+def own_re(entries):
+    pair = lambda a, b: f'(?:{a})[^.!?\\n]{{0,90}}(?:{b})|(?:{b})[^.!?\\n]{{0,90}}(?:{a})'
+    return jsre('|'.join(OWN_HONEST if e == '@honest' else e if isinstance(e, str) else pair(*e) for e in entries))
+
+def add_own_words(sc):
+    own = dict(OWN_WORDS.get(sc['id'], {}))
+    second = own.pop('_second', None)
+    must = sc['checks'].get('must_haves') or []
+    if set(own) - {m['label'] for m in must}:
+        raise SystemExit(f"own_words.json: {sc['id']} has no must-have called {sorted(set(own) - {m['label'] for m in must})}")
+    for m in must:
+        if own.get(m['label']):
+            m['own'] = own_re(own[m['label']])
+    if second:
+        sc['curveball2']['own_re'] = own_re(second)
 
 def make_curve_res(sc):
     cb = sc['curveball']
@@ -1064,6 +1182,8 @@ def apply_overrides(sc, o):
         if not oc:
             continue
         for k, v in oc.items():
+            if k == 'vague' and c.get('lines'):
+                continue  # the YAML's own lines win over old tuned ones
             if k == 'red_herrings':
                 for r in c['red_herrings']:
                     if r['id'] in v:
@@ -1267,7 +1387,7 @@ def scenario_text(sc, for_numbers=False):
     parts = [b.get('company'), b.get('situation'), b.get('stated_ask'), *(b.get('public_numbers') or [])]
     parts += [c.get('name', '') + ' ' + c.get('role', '') for c in sc['cast']]
     for f in sc['facts']:
-        parts += [f.get('say'), f.get('text'), f.get('short')]
+        parts += [f.get('text') or f.get('say'), f.get('short')]  # the record, not how the person put it
         if f.get('follow_up'):
             parts.append(f['follow_up'].get('text'))
     parts += [x.get('text') for x in sc.get('shifts') or []]
@@ -1278,6 +1398,7 @@ def scenario_text(sc, for_numbers=False):
     parts += [ex.get('name'), ex.get('role'), ex.get('opener')]
     for k in ('ship_question', 'playtest_notes'):
         ak.pop(k, None)
+    ak['design'] = {k: v for k, v in (ak.get('design') or {}).items() if k not in ('shape_fit', 'shape_note')}  # marks for the shapes, not facts
     if for_numbers:
         c = ak.pop('cost', None) or {}
         e = c.get('estimate') or {}
@@ -1297,13 +1418,19 @@ def judge_nums(sc):
                     out.add(gnum_key(x))
     return out
 
+# Everyday words and contractions the stemmer lets through. They belong to nobody's engagement.
+NOT_OURS = set('''your yours yourse should would could onto into youll youre youve theyve theyre theyd theyll weve wed wouldn couldn shouldn
+didnt doesnt dont isnt wasnt arent hadnt havent hasnt cant wont ever never still also just even only then than them they that this with
+from where when what which while whose really almost plenty quite rather maybe perhap anyone someon everyo anythi someth everyt nothin
+fine sure sound sounds took takes door meet nice lovely good better best thing things little enough again once twice'''.split())
+
 def make_grounding(scs):
     """Per scenario, {terms: {stem: weight}, nums: {number: weight}}. Counted per 15 scenarios: a stem or number used by 1 scenario weighs 1,
     by 2 weighs 0.6, by 3 weighs 0.3; more than that is common vocabulary and isn't listed. Numbers recur more by
     chance (11 people here, 11 days there), so a number shared by 4 or 5 scenarios still weighs 0.2 or 0.1."""
     W = {1: 1.0, 2: 0.6, 3: 0.3}
     WN = {1: 1.0, 2: 0.6, 3: 0.3, 4: 0.2, 5: 0.1}
-    vocab = {sc['id']: gwords(scenario_text(sc)) for sc in scs}
+    vocab = {sc['id']: {w for w in gwords(scenario_text(sc)) if w not in NOT_OURS} for sc in scs}
     nums = {sc['id']: gnums(scenario_text(sc, True)) | judge_nums(sc) for sc in scs}
     dfw, dfn = {}, {}
     for v in vocab.values():
@@ -1317,7 +1444,14 @@ def make_grounding(scs):
     scale = 15 / max(15, len(scs))
     eff = lambda df: max(1, round(df * scale))
     for sc in scs:
-        sc['ground'] = {'terms': {w: W[eff(dfw[w])] for w in sorted(vocab[sc['id']]) if eff(dfw[w]) in W},
+        # A word this customer's work turns on (ten or more times in its text) still says a little about it when a third
+        # of the others use it too: "status" at the claims inbox, "refund" at the outdoor shop.
+        seen = {}
+        for w in re.findall(r"[a-z]+", re.sub(r"['\u2019]", '', scenario_text(sc).lower())):
+            for g in gwords(w):
+                seen[g] = seen.get(g, 0) + 1
+        own = {w: 0.3 for w, k in seen.items() if k >= 10 and w in vocab[sc['id']] and eff(dfw[w]) not in W and dfw[w] <= len(scs) * 0.4}
+        sc['ground'] = {'terms': {**own, **{w: W[eff(dfw[w])] for w in sorted(vocab[sc['id']]) if eff(dfw[w]) in W}},
                         'nums': {n: WN[eff(dfn[n])] for n in sorted(nums[sc['id']], key=float) if eff(dfn[n]) in WN}}
 
 # ------------------------------------------------------------------ main
@@ -1362,6 +1496,7 @@ def main():
         gl = build_go_live(Y['hidden'].get('go_live'), sc)
         if gl:
             sc['go_live'] = gl
+        add_own_words(sc)
         add_eval_rigor(sc['samples']['design_strong'])
         if sc.get('speed') and 'Speed:' not in (sc['samples']['design_strong'].get('cost') or ''):
             ds = sc['samples']['design_strong']

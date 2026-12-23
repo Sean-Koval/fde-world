@@ -15,16 +15,15 @@ import { currentSeason } from '../world/seasons.js';
 import { PUZZLES, LEVELS, levelPuzzles, nextPuzzle, loadDocks, starsFor, docksLine, clearedCount } from '../core/docks.js';
 import { gateToDocksY, docksToGateY } from '../world/parkmap.js';
 import { docksRails, docksLinePath, docksCut } from '../world/docksline.js';
-import { drawStreetArt, PassingTram } from '../world/tram.js';
+import { PassingTram } from '../world/tram.js';
 import { Pedestrians } from '../world/life.js';
 import { Grid } from '../world/pathfind.js';
-import { terrainWalk } from '../world/terrain-draw.js';
 import { docksLean } from '../world/docksview.js';
 import { SKIRT } from '../world/skirt.js';
 import { standInZone } from '../world/bld3d.js';
 import { ZW, ZH, DOCKS_TERRAIN, HARBOR_PARK, PIERS, STAIRS, SLIP, OFFICE, MARKET, WAREHOUSE, LIGHTHOUSE, CRANE, SHIP, HAND, BEACH, BODIES, docksSolids, docksTile, docksProps } from '../world/docksmap.js';
-import { hdGround, steps, planks, S as HD, TP } from './side-ground.js';
-import { put, shadow, blob, litWindows, pool, nightTick, metaOf, NIGHT_DEPTH, SNOWC } from './side-art.js';
+import { hdGround, steps, planks, S as HD, TP, railArt } from './side-ground.js';
+import { put, shadow, blob, litWindows, pool, glowLights, nightTick, metaOf, NIGHT_DEPTH, SNOWC } from './side-art.js';
 import * as art from './art-docks.js';
 import { seaFx, person, stander, Rounds, Gulls } from './side-life.js';
 export { docksTile, docksProps };
@@ -46,7 +45,7 @@ const HAND_LINES = [
 const FADE = (x) => (x > 37.2 ? Math.max(0, 1 - (x - 37.2) / 1.2) : x < 2.6 ? Math.max(0, (x - 1.3) / 1.3) : 1);  // the walls run out into the woods at both ends
 function drawGround(z) {
   const M = { c: { m: 'brick' }, R: { m: 'setts' }, F: { m: 'setts' }, q: { m: 'flags' }, s: { m: 'sand' }, r: { m: 'sand' }, m: { m: 'rock' } };
-  const g = hdGround(z, DOCKS_TERRAIN, { id: 'docks', mat: M, walls: { hi: 'stone', mid: 'quay' }, fade: FADE, sandy: true, coping: '#ddd2bd', trod: (x, y) => (y > 10 && y < 14 ? 0.6 : 0.2), over: (ctx, p) => { dressGround(p); ctx.imageSmoothingEnabled = false; ctx.drawImage(drawStreetArt({ W: ZW, H: ZH, squares: [], tramStops: [], tram: { rails: docksRails(ZW), cut: docksCut(ZW, ZH) } }), 0, 0, ZW * TP, ZH * TP); } });      // the tram's rails, and the fenced cuttings at the edges (they block in the terrain: tram only)
+  const g = hdGround(z, DOCKS_TERRAIN, { id: 'docks', mat: M, walls: { hi: 'stone', mid: 'quay' }, fade: FADE, sandy: true, coping: '#ddd2bd', trod: (x, y) => (y > 10 && y < 14 ? 0.6 : 0.2), over: (ctx, p) => { dressGround(p); ctx.imageSmoothingEnabled = false; ctx.drawImage(railArt(ZW, ZH, docksRails(ZW), docksCut(ZW, ZH)), 0, 0, ZW * TP, ZH * TP); } });      // the tram's rails, and the fenced cuttings at the edges (they block in the terrain: tram only)
   // the sea keeps its depth past the map: the picture's last column and row carried on over the scenery's water, the
   // shallows there running out into deep water within a few tiles
   const key = `${g.key}_far`; if (!z.textures.exists(key)) {
@@ -199,8 +198,8 @@ function drawCrane(z) {
   moveCrane(z.crane, 0);
 }
 function moveCrane(c, dt) {
-  c.t += dt; const k = (Math.sin(c.t * 0.28 - 1.2) + 1) / 2, e = k * k * (3 - 2 * k), a = 0.62 + 0.14 * Math.sin(c.t * 0.28 + 0.4), L = art.JIB.w / 2 - 5;
-  c.jib.setRotation(a); const tx = c.px - Math.cos(a) * L, ty = c.py - Math.sin(a) * L, len = 46 + e * 168, sway = Math.sin(c.t * 1.3) * 1.6, hx = tx + sway, hy = ty + len;
+  c.t += dt; const k = (Math.sin(c.t * 0.28 - 1.2) + 1) / 2, e = k * k * (3 - 2 * k), a = 0.99 + 0.1 * Math.sin(c.t * 0.28 + 0.4), L = art.JIB.w / 2 - 5;
+  c.jib.setRotation(a); const tx = c.px - Math.cos(a) * L, ty = c.py - Math.sin(a) * L, len = 70 + e * 168, sway = Math.sin(c.t * 1.3) * 1.6, hx = tx + sway, hy = ty + len;
   c.load = [hx, hy]; c.hook.setPosition(hx, hy).setRotation(-sway * 0.012).setDepth(hy > 17.4 * T ? SHIP.bottom + 0.8 : CRANE.bottom + 0.4); c.ropes.setDepth(hy > 17.4 * T ? SHIP.bottom + 0.7 : CRANE.bottom + 0.25);
   c.ropes.clear(); c.ropes.lineStyle(0.75, 0x23252f, 1).lineBetween(c.mast[0], c.mast[1], tx + 4, ty + 1).lineBetween(c.mast[0], c.mast[1], c.px - Math.cos(a) * L * 0.55, c.py - Math.sin(a) * L * 0.55 - 3).lineBetween(tx, ty + 1, hx, hy + 1).lineBetween(tx + 1.5, ty + 1, hx + 1, hy + 1);
 }
@@ -262,7 +261,7 @@ function drawLine(z) {
 /* ---------- the water and what floats on it ---------- */
 function drawWater(z) {
   const near = docksProps(), lamps = near.filter(p => p.name === 'lamp' && p.ty >= 13).map(p => { let y = p.ty; while (y < ZH - 1 && !['water', 'bridge'].includes(DOCKS_TERRAIN.kind[y][p.tx])) y++; return [p.x, y * T + 6, 0xffc87a, y - p.ty]; }).filter(l => l[3] < 5).map(l => [l[0], l[1], l[2], l[0] > SHIP.left ? 5 : 12]);          // short beside the ship: no light on its side
-  z.sea = seaFx(z, { reflect: [...lamps, [33.2 * T, 18.6 * T, 0xffe2a8, 4], [18.4 * T, 27.2 * T, 0xff7a5c]], rects: [[0, 15, 40, 13], [40, 18, SKIRT.cols, SKIRT.rows + 10], [1, 28, 39, SKIRT.rows]], shore: z.shore });
+  z.seaFx = seaFx(z, { reflect: [...lamps, [33.2 * T, 18.6 * T, 0xffe2a8, 4], [18.4 * T, 27.2 * T, 0xff7a5c]], rects: [[0, 15, 40, 13], [40, 18, SKIRT.cols, SKIRT.rows + 10], [1, 28, 39, SKIRT.rows]], shore: z.shore });
   const bob = (o, d, dur, ang = 0) => { if (!world.reducedMotion) z.tweens.add({ targets: o, y: `+=${d}`, ...(ang ? { angle: { from: -ang, to: ang } } : {}), duration: dur, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); return o; };
   const float = (key, x, y, opt = {}) => { blob(z, x + 1, y - 1, (opt.w || 30) * 1.02, 6, 0.28, -6); return bob(put(z, key, x, y, opt), opt.d || 1, opt.dur || 1600, opt.ang || 0); };
   const boat = float(art.rowboatTex(z, 0), 11.6 * T, 21.3 * T, { w: 34, ang: 1.5 }); float(art.rowboatTex(z, 1), 18.9 * T, 23.6 * T, { w: 30, dur: 1900, ang: 1.5, flip: true }); float(art.rowboatTex(z, 2), 12 * T - 4, 17.5 * T, { w: 30, dur: 2100, ang: 1.2 });
@@ -328,10 +327,11 @@ export const DOCKS_LAYOUT = {
     if (p.x > ZW * T - 6 && v.x > 5 && row >= HARBOR_PARK.y0 - 1 && row <= HARBOR_PARK.y1 + 1) return { to: 'park', y: docksToGateY(p.y) };
     return null;
   },
-  setup(z) { loadDocks(); Object.assign(z, { pennants: null, board: null, mast: null, terrain: null, walkRoute: null, walkLeg: null, walkBlock: null, nightLights: null, nightK: -1, nightT: 0, rounds: null }); },
+  setup(z) { loadDocks(); Object.assign(z, { pennants: null, board: null, mast: null, terrain: null, nightLights: null, nightK: -1, nightT: 0, rounds: null }); },
   // the city's zoom, like every side map (the skirt fills a big window); on the quay the camera leans south
   lean: (z, py, vh) => docksLean(py, vh),
   tile: docksTile,
+  lights: glowLights, ownWater: true,
   rails: (zw) => docksRails(zw),   // the Harbor Park line runs on through the skirt (Zone.js buildSkirt)
   props: docksProps,
   landmark(z) { drawGround(z); drawWater(z); drawLine(z); drawBuildings(z); drawShip(z); drawCrane(z); },
@@ -345,9 +345,9 @@ export const DOCKS_LAYOUT = {
   refresh(z) { drawPennants(z); drawBoards(z); drawFlags(z); },
   sail(z) { sailShip(z); },
   update(z, dt) {
-    dt = Math.min(dt, 0.1); z.passingTram?.update(dt, z.player); terrainWalk(z); nightTick(z, dt); z.peds?.update(dt, z.player);
+    dt = Math.min(dt, 0.1); z.passingTram?.update(dt, z.player); nightTick(z, dt); z.peds?.update(dt, z.player);
     if (world.reducedMotion) return;
-    z.sea?.update(dt); if (z.crane) moveCrane(z.crane, dt); if (z.water?.tug) moveTug(z, dt); for (const r of z.rounds || []) r.update(dt, z.player); z.gulls?.update(dt, z.player);
+    z.seaFx?.update(dt); if (z.crane) moveCrane(z.crane, dt); if (z.water?.tug) moveTug(z, dt); for (const r of z.rounds || []) r.update(dt, z.player); z.gulls?.update(dt, z.player);
     if (z.light) { z.light.a += dt * 0.5; drawBeam(z.light); }
     z.lifeT = (z.lifeT || 0) + dt; if ((z.lifeTick = (z.lifeTick || 0) - dt) <= 0) { z.lifeTick = 0.1; drawFlags(z, z.lifeT); if (z.fisher) drawRod(z.fisher, z.lifeT); if (z.cat) { const k = Math.floor(z.lifeT * 1.4) % 7 === 0 ? 1 : 0; if (k !== z.cat.k) { z.cat.k = k; z.cat.s.setTexture(art.catTex(z, k)); } } }
   },

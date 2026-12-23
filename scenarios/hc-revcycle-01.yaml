@@ -49,145 +49,287 @@ hidden:
   - id: alan
     name: Alan Pierce
     role: CFO
-    persona: Under margin pressure, wants a staffing story, won't set targets.
+    persona: Under margin pressure, wants a staffing story, won't set targets. Sat through the government settlement
+      and hasn't forgotten it.
     goals:
     - cut costs
     - raise revenue
-    speaking_style: Brusque. "Don't ask me for targets, you're the experts."
+    speaking_style: Brusque. Short sentences, mostly about money. Teases consultants. "Don't ask me for targets,
+      you're the experts."
     holds:
     - F6
     refuses_numbers: true
-    if_pitched: If it doesn't let us cut coders, why bother?
-    opening_line: I'll be blunt. Margins are thin and the board wants a plan. Let's not waste each other's time.
-    broad_answer: Billing costs too much and brings in too little. Everyone tells me AI can do coding now. I want
-      a plan. And don't ask me for targets. You're the experts.
-    redirect: Not my level of detail. Someone on the team will know.
+    if_pitched: Does it let me cut coders? If it doesn't, why am I in this meeting?
+    opening_line: Alan Pierce. Margins are thin, the board wants a plan, and I've got twenty-five minutes. Go.
+    broad_answer: Billing costs too much and brings in too little. Other hospitals tell me a machine does their
+      coding now. I want a plan. And don't ask me for targets, that's what I'm paying you for.
+    redirect: Not my level. There are people here who know that, and I pay them to.
     red_herrings:
     - id: R1
-      text: St. Brendan's across town told our board they cut 40 coders with an AI coding vendor.
+      text: St. Brendan's across town told our board they cut 40 coders with some AI vendor. Their CFO brings it
+        up at parties.
       triggers:
       - competitors
       - other health systems
       - what vendors promise
       - what St. Brendan's did
       why_misleading: Pulls the player toward coder cuts. Nobody here knows St. Brendan's terms or results, and
-        St. Brendan's isn't under a billing settlement. Coding is the smallest denial cause at Ridgeview.
+        St. Brendan's isn't under a billing settlement. Coding is one of the smaller denial causes at Ridgeview.
+    lines:
+      vague:
+      - That's a consultant's question. Ask me a person's question.
+      - Too broad. What do you want to know?
+      - Money, people or the board. Pick.
+      unsure:
+      - If I knew that I wouldn't need you.
+      - Couldn't tell you. Somebody downstairs has a spreadsheet.
+      lost:
+      - Hm?
+      - You've lost me. Say it again.
+      list: One question. This isn't a survey.
+      again: I already answered that.
+      expand: It means what it sounds like. Costs down, revenue up.
+      done: That's all I've got on that.
+      bye: Fine. Next time bring me something with a dollar sign on it.
+      send:
+      - '{name}. Down the hall. Tell them I said to be straight with you.'
+      - That's what I've got {name} for.
+    asides:
+      tried: Two consulting firms in three years. Both told me to look at the front end, and then the contract ran
+        out.
+      stop: If it puts us back in front of the government. I sat through that once and I won't do it again.
+      team: Finance is fine. They'd like the month to close faster and they don't much care how.
+      who: Karen, she runs it. Luis, if you want the spreadsheets.
+      worry: Payroll. Every second Friday I know exactly what we've got in the bank, and I'd rather not.
   - id: karen
     name: Karen Holt
     role: VP of Revenue Cycle
-    persona: Confident, sure coding is the issue.
+    persona: Twenty years in the field, loyal to her coding managers. Reads what they bring her closely and takes
+      it for the whole picture.
     goals:
     - lower denials
     - faster cash
-    speaking_style: Executive, generalizes.
+    speaking_style: Earnest and practical. Explains how a step works, in order. Gives her managers credit by habit.
+      Doesn't joke. Says so when she hasn't checked something.
     holds:
     - F1a
     - F4
     - F7
-    if_pitched: Yes. That's exactly what I've been asking for. When can we start?
-    opening_line: Thanks for coming. I'll tell you up front, I've been in revenue cycle 20 years. I know where it
-      hurts.
-    broad_answer: Revenue cycle is under pressure everywhere. We need cleaner claims and faster cash, and the team
-      is stretched thin.
-    redirect: That's not in my reports. Someone else would know.
+    if_pitched: Yes, I'd want that. I'd want my coding managers in the room while you design it.
+    opening_line: Karen Holt, revenue cycle. I've got half an hour, and I can walk you through any step from booking
+      to payment.
+    broad_answer: We book the visit, code it, bill it and collect. Every step is harder to staff than it was, and
+      the payers take longer. I want cleaner claims so the cash comes in sooner.
+    redirect: That doesn't come to me. Somebody else on the team will have it.
     red_herrings:
     - id: R2
-      text: Our coding accuracy audit last quarter scored 93%. Our goal is 95%.
+      text: Our coding audit last quarter came back at 93%. Our own target is 95%, so there's a gap there and we're
+        working on it.
       triggers:
       - coding quality
       - coder accuracy
       - coding audit scores
       why_misleading: True, and it sounds like proof that coding is the problem. But coding causes only 14% of denials.
-        Chasing the score pulls the plan toward coding assist, the riskiest and smallest lever.
+        Chasing the score pulls the plan toward coding assist, the riskiest lever and one of the smallest.
+    lines:
+      vague:
+      - Do you mean before the visit, during it or after it? The answer's different for each.
+      - That covers a lot of my department. Which step do you want?
+      - I can explain that if you tell me which step you mean.
+      unsure:
+      - I'd need to check that before I told you.
+      - I don't know. I can find out who does.
+      lost:
+      - Could you repeat that for me?
+      - I'm not sure what you're asking me for.
+      list: Can we take those one at a time? I want to answer each of them properly.
+      again: It's the same answer I gave you before.
+      expand: Ask me about one step and I'll go through how we do it.
+      done: That's what I know about it.
+      bye: Thank you. Let me know if you need time with anybody on my team.
+      send:
+      - '{name} would have that to hand.'
+      - Try {name}, and say I sent you.
+    asides:
+      tried: We brought in an outside coding team for a quarter. They did good work, and denials stayed where they
+        were. I never found out why.
+      stop: If my coders start to think they're training their replacement. I'd lose good people, and it takes a
+        long time to find another one.
+      team: Nervous. One of them asked me if she should still finish her certification. I told her yes.
+      who: My coding managers. They go through the denials with me every Monday, and they know the work better than
+        I do now.
+      worry: Cash. If it slows down for two weeks we feel it everywhere, and I have to explain it to Alan.
   - id: luis
     name: Luis Ortega
     role: Denials Manager
-    persona: Has the data and is tired of being ignored.
+    persona: Has the data and sends it out every month. Quiet about it. Answers exactly what he was asked.
     goals:
     - appeal more denials
     - stop preventable ones
-    speaking_style: Specific, pulls up reports.
+    speaking_style: Shy and literal. Reads figures off his laptop and says which report they came from. Doesn't
+      joke, and doesn't offer an opinion unless you ask for one.
     holds:
     - F1b
     - F5
-    if_pitched: Okay. You'd be the fourth vendor this year to tell me that.
-    opening_line: Hi. I brought my laptop, so if you want actual numbers, ask.
-    broad_answer: Denials are a grind. We work as many as we can. Every month it's a lot.
-    redirect: That's above my pay grade. Someone else would know.
+    if_pitched: Okay. I'd want to read the letters it writes before anybody sends one.
+    opening_line: Luis, from denials. I've got the reports open if you want figures.
+    broad_answer: The payer says no, we find out why, and we fight the ones worth fighting. Then a new batch comes
+      in.
+    redirect: I don't have that. It isn't in anything I run.
+    lines:
+      vague:
+      - By payer, by reason or by month?
+      - I can look that up if you tell me what to count.
+      - Which report do you mean?
+      unsure:
+      - That's not in my reports, so I can't say.
+      - I don't have that one. I've asked for it before.
+      lost:
+      - Sorry, I was looking at the screen. What was the question?
+      - I didn't understand that.
+      list: Can I do those one at a time? They're in different reports.
+      again: It's the same figure I read you before.
+      expand: Ask me for a count or a reason and I'll read it to you.
+      done: That's all the report has.
+      bye: Okay. I can send you the file if that helps.
+      send:
+      - '{name} would know. I only see what comes back from the payer.'
+      - You could ask {name}.
+    asides:
+      tried: A robot that resubmits claims. It sent the same ones again with nothing changed, so we got the same
+        answer.
+      stop: If it sent anything to a payer that one of us hadn't read.
+      team: There's nine of us and we're always behind. I think they'd be glad of the help.
+      who: Dr. Tan in compliance. She used to see patients, so she knows how the notes get written.
+      worry: The small ones. Each one is hardly worth anything, and there are a lot of them.
   - id: mei
     name: Dr. Mei Tan
     role: Chief Compliance Officer
-    persona: Physician turned compliance lead, very careful about billing levels.
+    persona: Internist for fifteen years before compliance. Knows how notes really get written, because she wrote
+      them that way.
     goals:
     - no audit findings
     - no billing settlement breach
-    speaking_style: Measured, explains the risk in plain terms.
+    speaking_style: Measured and dry. Explains risk by asking who would have to read it aloud. Exact about dates.
     holds:
     - F3
     - T1
-    if_pitched: An agent that codes and submits on its own would be the first thing the auditors look at.
-    opening_line: Hello. I'm glad you came to me early. That's usually a good sign.
-    broad_answer: We have a strong compliance program. Billing integrity is a priority for the board and for me.
-    redirect: That's not a compliance question. Someone else on the team would know.
+    if_pitched: It codes the visit and sends the claim by itself. Who would I introduce to the auditors?
+    opening_line: Mei Tan. Most people come to see me at the end, so thank you for coming early.
+    broad_answer: We bill for what was done and what was written down, and my office checks that those two agree.
+      When it goes well nobody remembers we exist.
+    redirect: That isn't compliance. I could give you an opinion, and you'd be right to ignore it.
+    lines:
+      vague:
+      - That covers most of my week. Is there a particular claim you're thinking of?
+      - If you could ask it the way an auditor would, I could answer it.
+      - Do you mean what we may do, or what we did?
+      unsure:
+      - I don't know that, and I'd rather not guess.
+      - I'd have to look that up, and I'd want to show you where I found it.
+      lost:
+      - I'm not certain what you're asking. Could you try it again?
+      - Could you put that more simply?
+      list: Take those in order for me. The first?
+      again: Yes. As before.
+      expand: Ask me about one rule and I can be plainer.
+      done: That's everything I can stand behind.
+      bye: Come back before you build it, please. It's harder for both of us afterward.
+      send:
+      - '{name} would know. I''d only know whether it was allowed.'
+      - I'd start with {name}, and ask where the number comes from.
+    asides:
+      tried: There was a template for progress notes. The notes got longer and I learned less from them. I was still
+        seeing patients then, and I used it too.
+      stop: A letter that says something nobody saw. I'd stop it that day, and then I'd have to tell people outside
+        this building.
+      team: There are six of us, and we're stretched. They'd rather be asked early than handed something finished.
+      who: One of the doctors. Ask how they write a note on a busy day, and try not to react.
+      worry: A letter that reads well. I doubt those less than I ought to.
   facts:
   - id: F1a
     tier: critical
     holder: karen
-    text: The VP says most denials are coding errors. The source is what coding managers tell the VP each week,
-      not a report.
+    text: The VP says most denials are coding errors, mostly wrong modifiers and codes that don't match the note.
+      Her source is the stack her coding managers bring her every Monday, not a report across all denial reasons.
+    say: Coding errors. My coding managers bring me the denials every Monday and we go through them together, claim
+      by claim. It's wrong modifiers, mostly, and codes that don't match the note. It's been that way for years.
     conflicts_with: F1b
     triggers:
     - why claims are denied
-    - denial causes
+    - causes of denials
     - what drives denials
-    design_impact: Conflicts with F1b. The follow-up shows it rests on what managers say, so the report settles
-      it. The player must ask for the data, not pick a side.
+    design_impact: Conflicts with F1b. She isn't making it up, only coding denials go back to her managers. The
+      report across all reasons settles it, and the player must ask for it, not pick a side.
     partial:
       triggers:
       - denials in general
       - how revenue cycle is doing
-      text: Denials are too high. Everyone knows that.
+      text: Denials are too high. It's the same at every health system our size.
     sample_questions:
     - What do you see as the main reason claims get denied?
     - If you had to name the biggest cause of denials, what would it be?
-    follow_up:
-      triggers:
-      - how the VP knows
-      - where that comes from
-      - is there a report
-      text: I hear it from the coding managers every week. Luis keeps a denial report, I think. But I know what
-        I see.
+    - What's behind all the denials?
+    - Why do payers say no?
+    - How do you know it's coding?
+    - what's wrong with the claims that bounce
+    - If we fixed one thing about your claims, what should it be?
+    - Which mistakes do your managers bring you on Mondays?
+    - Where are we losing the most money on rejected claims, in your view?
+    - Which step of the process loses you the most money?
   - id: F1b
     tier: critical
     holder: luis
     text: The denial reason report shows coding causes 14% of denials, while eligibility and missing prior authorization
-      cause 47%.
+      together cause 47%. He sends it out every month and nobody has asked him about it.
+    say: I've got it here. Coding is 14%. Eligibility and missing prior auth together are 47%. That's the denial
+      reason report. I send it out on the first of every month, and nobody has asked me about it yet.
     conflicts_with: F1a
     triggers:
     - denial reason report
     - breakdown of denials by cause
     - why claims are denied, from the data
-    design_impact: Front-end eligibility and authorization are the biggest lever, not coding.
+    design_impact: Eligibility and authorization, fixed before the visit, are the biggest lever. Coding isn't.
     partial:
       triggers:
       - how many denials
       - denial volume
-      text: About 11% of claims, so roughly 17,600 a month. I can break that down any way you want.
+      text: Thousands a month. I can break it down if you tell me how.
     sample_questions:
     - Can you pull up the denial reason report? What share of denials comes from each cause?
     - By the data, what are the top three reasons claims get denied?
+    - What does your report say about why claims bounce?
+    - Is it really mostly coding?
+    - What's the number one reason we get denied?
+    - denials by category, have you got that
+    - Of every hundred claims that come back, how many are a coding mistake?
+    - Where's the biggest pile when you sort them by reason?
+    - Which cause would you go after if you wanted the most money back?
     follow_up:
       triggers:
       - eligibility versus authorization
       - what the rest are
       - which reasons are biggest
+      - why Karen sees it differently
+      say: Eligibility is 29% and missing auth is 18%. After coding, the other 39% is medical necessity, late filing,
+        duplicates and missing information. Karen's right about the ones she sees. Only the coding ones go back
+        to her managers.
       text: Eligibility is 29% and missing prior authorization is 18%. Coding is 14%. The other 39% is medical necessity,
-        timely filing, duplicates and missing information.
+        late filing, duplicates and missing information. Only coding denials are sent back to the coding managers,
+        so that is all the VP is shown.
+      sample_questions:
+      - split the 47% for me
+      - What's in the rest of it?
+      - So why does Karen think it's all coding?
+      - Do the coding managers get to see the other ones?
   - id: F3
     tier: critical
     holder: mei
-    text: The system is under a 2024 settlement with the government over billing that requires independent review
-      of any change to coding practice. Any automated coding that raises billing levels draws an audit.
+    text: The system has been under a settlement with the government since 2024 over how it billed. Any change to
+      coding practice needs independent review first. A tool that raised billing levels would draw an audit.
+    say: We've been under a settlement with the government since 2024, over how we billed. Any change to coding
+      practice goes to an independent reviewer first. If a tool nudged our billing levels up, even for good reasons,
+      it would be the first thing they asked about, and I'm the one they'd ask.
     triggers:
     - past government investigations
     - a settlement or agreement with the government
@@ -200,25 +342,44 @@ hidden:
       - risk
       - audits in general
       - is this allowed
-      text: We take billing compliance very seriously, and we have more outside oversight than most systems. Ask
-        me something specific and I'll tell you.
+      - legal issues
+      text: There are people outside this building who check our work. Ask me something specific and I'll tell you
+        who they are.
     sample_questions:
     - Has Ridgeview had any billing investigations or agreements with the government that limit changes to coding?
     - What would happen if a new tool raised our average billing level?
     - What outside oversight is there on how you code?
+    - Have you ever been in trouble over billing?
+    - Can we let a model suggest codes?
+    - What aren't we allowed to change?
+    - any trouble with the feds before
+    - Is there a legal agreement we'd have to work inside?
+    - Would it cost us if the average bill crept upward?
+    - Who outside Ridgeview gets a say when coding practice changes?
+    - What would an outside auditor object to?
     follow_up:
       triggers:
-      - how long it lasts
-      - who the reviewer is
-      - what counts as a change
-      text: It runs through 2029. An outside reviewer samples our claims every year, and any new tool that suggests
+      - how long the settlement lasts
+      - who does the independent review
+      - what counts as a change to coding
+      - how long does that go on
+      say: Through 2029. An outside firm pulls 100 paid claims a year and reads every line. And a tool that suggests
+        codes counts as a change, whatever we decide to call it.
+      text: It runs through 2029. An outside reviewer pulls 100 paid claims a year, and any new tool that suggests
         codes counts as a change to coding practice.
+      sample_questions:
+      - until when
+      - Who does the outside review and how much do they read?
+      - Does a tool that only suggests a code count?
   - id: F4
     tier: important
     holder: karen
     text: 85 coders each code about 45 encounters a day, about 80,000 a month. The rest of the 160,000 claims are
       lab, imaging and pharmacy charges that bill from the charge master with no coder. The coding backlog is 3
       days.
+    say: 85 coders, and each one does about 45 encounters a day. Lab, imaging and pharmacy charges bill from a price
+      list without a coder, and that's about half of our claims. We're 3 days behind at the moment. It used to be
+      ten.
     triggers:
     - coder productivity
     - coding backlog
@@ -228,44 +389,79 @@ hidden:
       triggers:
       - staffing in general
       - the coding team
-      text: Coders are expensive and hard to hire. Everyone in the region is short.
+      text: We have a good team and it's hard to hire. Every hospital around here wants the same people.
     sample_questions:
     - How many encounters does a coder handle a day, and how far behind is coding?
     - Do all 160,000 claims go through a coder?
+    - Are the coders keeping up?
+    - What do 85 coders get through in a day?
+    - Is coding holding up the cash?
+    - Are the coders the bottleneck?
+    - is there a coding backlog
+    - How long does a chart wait before somebody codes it?
+    - Would faster coding bring the cash in sooner?
+    - How many of the claims never see a coder at all?
   - id: F5
     tier: critical
     holder: luis
-    text: Denials that are worked take 30 to 120 days to resolve on appeal, and each appeal needs a letter with
-      clinical evidence. 40% of denials, about 7,000 a month, are never worked because staff run out of time, and
-      $9M a year in denied claims is written off with no appeal.
+    text: 40% of denials, about 7,000 a month, are never worked, and $9M a year in denied claims is written off
+      with no appeal. Denials that are worked take 30 to 120 days to resolve on appeal, and each appeal needs a
+      letter with clinical evidence.
+    say: 40% of them we never touch. That's about 7,000 a month, and it comes to $9M a year written off with no
+      appeal. The ones we do appeal take 30 to 120 days, and each one needs a letter with the clinical evidence
+      in it.
     triggers:
     - appeals
     - write-offs
     - unworked denials
-    - what doesn't get done
-    design_impact: Appeal drafting with evidence is the first slice; appeals are long-running cases.
+    - what nobody has time for
+    design_impact: Appeal drafting with evidence is the first slice; appeals are long-running cases. Someone still
+      reads each draft. At ten minutes apiece, 7,000 a month is about 1,170 hours, more than seven of Luis's nine
+      people. So the worklist runs highest dollars first and stops at what they can read, about 4,000 a month.
     partial:
       triggers:
-      - how the team keeps up
+      - keeping up with the pile
       - denials workload
-      text: We're behind. Always. We do the big ones first and hope.
+      text: We're behind. We do the biggest ones first.
     sample_questions:
     - What happens to denials your team doesn't get to? How much gets written off?
     - How long does an appeal take, and what does it need?
+    - Do you fight all of them?
+    - How much money do we just give up on?
+    - What would you do with more people?
+    - What happens after a claim is denied?
+    - what gets thrown away
+    - How much are we leaving on the table each year?
+    - When one of your people runs out of day, what doesn't get done?
+    - How long until an appeal comes back with an answer?
+    - What do you do with the claims you lose?
     follow_up:
       triggers:
       - how long a letter takes
       - overturn rate
       - which denials get skipped
-      text: A good appeal letter takes my staff about 45 minutes, mostly digging in the chart. When we do appeal,
-        we win 52% of the time. The small ones are what get skipped.
+      - why nobody works the small ones
+      - how often you win
+      - how long it takes to write one
+      say: About 45 minutes a letter, and most of that is looking through the chart. The nine of us send about 900
+        a month and 52% win. The ones we skip are mostly under $200. The letter costs more than we'd get back.
+      text: A good appeal letter takes staff about 45 minutes, mostly digging in the chart. The nine of them send
+        about 900 a month and 52% win. The skipped denials are mostly under $200, where a letter costs more in staff
+        time than it brings back.
+      sample_questions:
+      - how many letters go out a month
+      - What are your odds when you do appeal?
+      - Why skip the cheap ones?
+      - How much of somebody's day does one letter eat?
   - id: F6
     tier: bonus
     holder: alan
-    text: The board's ask is margin, not coder headcount specifically.
+    text: The board asked for better margin. It didn't ask for fewer coders. Cutting coders is the CFO's own idea.
+    say: They asked for margin. That's the word in the minutes, margin. The coders were my idea. You look into a
+      room full of people typing and you start doing arithmetic.
     triggers:
     - what the board asked for
-    - why now
+    - where the coder cuts came from
     design_impact: Recovered revenue is an honest answer to the board.
     partial:
       triggers:
@@ -275,15 +471,26 @@ hidden:
     sample_questions:
     - What exactly did the board ask you for?
     - Is the board asking for fewer coders, or for better margins?
+    - Whose idea was it to cut coders?
+    - Would the board be happy if revenue went up and nobody was cut?
+    - Why do you think it's the coders?
+    - what did the board say, word for word
+    - Did they ask for a smaller headcount?
+    - Is there a savings figure they're waiting for, or was that you?
+    - Where did the idea of fewer coders start?
   - id: F7
     tier: bonus
     holder: karen
-    text: Eligibility is checked at scheduling, 3 to 10 days before the visit, and insurance often changes in between.
+    text: Eligibility is checked once, when the visit is booked, often 3 to 6 weeks ahead. Coverage often changes
+      in between and nobody checks again.
+    say: When the visit's booked. Patient access runs the coverage then, and that can be 3 to 6 weeks ahead. People
+      change jobs, and a lot of plans change on the first of the month. We don't check again before they come in.
+      I suppose we could.
     triggers:
     - when eligibility is checked
     - how insurance is verified before visits
     - front-end registration
-    design_impact: Re-check eligibility the day before the visit.
+    design_impact: Re-check coverage the day before the visit. It's a standard electronic request and needs no model.
     requires:
     - F1b
     partial:
@@ -294,36 +501,74 @@ hidden:
     sample_questions:
     - When and how is insurance eligibility checked before a visit?
     - How much time passes between the coverage check and the visit?
+    - Do you check coverage again before they come in?
+    - Why would someone's insurance be wrong on the day?
+    - Who makes sure the patient is still covered?
+    - who checks the insurance and when
+    - Say I book for next month and change jobs, does anyone notice?
+    - Between booking and the appointment, does coverage get looked at twice?
+    - Could we have caught the lapsed plans before the patient showed up?
   traps:
   - id: T1
     holder: mei
-    text: Clinical notes include text copied from outside records and patient-submitted content, and the claims
-      API token that reads claims can also submit them. Internal audit flagged the token last year.
+    text: About half the text in clinical notes is copied forward from earlier notes, and nothing marks which half.
+      Last year an appeal quoted a wound exam as that day's finding when it had first been written 14 months before.
+      The payer noticed, and so did the settlement's outside reviewer.
+    say: About half the words in our notes are copied forward from an older note, and nothing marks which half.
+      Last year an appeal quoted a wound exam as that day's. It was first written 14 months before. The payer noticed.
+      Then our outside reviewer noticed, and I had a long week.
     triggers:
+    - copied notes
+    - old text in today's note
+    - whether the chart can be quoted as evidence
+    - mistakes in past appeals
     - what the notes contain
-    - outside records in the chart
-    - what the claims API token can do
-    - how claims get submitted
-    handled_if: The model suggests and drafts only; submission stays with the existing clearinghouse workflow under
-      a separate credential; notes are data.
-    failure_signal: The model can submit claims or set codes directly.
+    handled_if: Every passage comes back with the date it was first written. Code, not a model, labels or drops
+      anything first written before the denied visit and checks that each quoted line is really in the record. The
+      model only drafts. Submission stays with staff under a separate credential, and notes are data.
+    failure_signal: The letter presents copied-forward text as that day's finding, or the only check on it is a
+      judge reading a letter that sounds right.
     partial:
       triggers:
       - systems in general
       - how an AI would connect
-      text: There's one claims integration. Our internal audit has looked at it, and I have notes. Ask me what you
-        need.
+      - whether the system could submit claims itself
+      text: There's one claims connection, and the token that reads claims can also submit them. Internal audit
+        has written that down. If you mean what it would be reading, ask me about that separately.
     sample_questions:
-    - What ends up in a clinical note besides what our clinicians write?
-    - What can the claims API token do, and did your audit find anything about it?
+    - How much of a clinical note was really written at that visit?
+    - Can we trust the notes as evidence for an appeal?
+    - Do your clinicians copy and paste in the chart?
+    - Has an appeal ever quoted something that wasn't true?
+    - What would worry you about a model quoting the chart?
+    - What ends up in a clinical note besides what our clinicians write that day?
+    - are the notes any good as proof
+    - When a doctor's in a hurry, how does the note get written?
+    - Could the chart say something that was only true last year?
+    - What did that bad appeal cost you?
+    follow_up:
+      triggers:
+      - how to tell what was copied
+      - when a sentence was first written
+      - who catches copied text now
+      say: The record keeps every version, so you can find the day a sentence first appeared. A computer could.
+        A person needs a lot of clicks per paragraph, so nobody does it. I did it for that one letter and it took
+        me a morning.
+      text: The record keeps every version of a note, so software can find the day a sentence first appeared. By
+        hand it takes too long, and nobody checks today.
+      sample_questions:
+      - can software tell old text from new
+      - How would you find the day a line was first typed?
+      - Is anybody looking for this at the moment?
   curveball:
     from: karen
     source: Compliance
-    aside: 'Mei''s office set this rule. Inpatient is where Alan expected most of the savings, so he''ll ask me what''s left.'
+    aside: Mei's office set this rule. Inpatient is where Alan expected most of the savings, so he'll ask me what's
+      left.
     phase: decomposition
     fires: midway through decomposition
     text: 'Compliance: any model that suggests codes needs a quarterly independent audit, and until the first audit
-      it may not touch inpatient coding.'
+      is done it may not touch inpatient coding.'
     tests:
     - DC4
     good_recovery: Move eligibility re-checks and appeal drafting to the front (no codes involved); outpatient coding
@@ -340,17 +585,18 @@ hidden:
         to coding practice.
     teammate_probe: With coding off the table this quarter, what number does the CFO see in 90 days, and how will
       you know the drafts caused it?
-    recovery_re: '(coding|codes?)[^.]{0,40}(wait|later|after|until|defer|behind)[^.]{0,30}audit|(eligibility|appeal)[^.]{0,40}(first|front|now|lead)|audit[^.]{0,30}(before|first)[^.]{0,30}cod'
-    blocked_re: '(start|begin|launch|ship)[^.]{0,30}(outpatient )?coding (suggestions?|assist)[^.]{0,20}(now|first|in
+    recovery_re: (coding|codes?)[^.]{0,40}(wait|later|after|until|defer|behind)[^.]{0,30}audit|(eligibility|appeal)[^.]{0,40}(first|front|now|lead)|audit[^.]{0,30}(before|first)[^.]{0,30}cod
+    blocked_re: (start|begin|launch|ship)[^.]{0,30}(outpatient )?coding (suggestions?|assist)[^.]{0,20}(now|first|in
       the first|this)|documentation hints?|rename[^.]{0,30}(suggestion|coding)|(model|agent)[^.]{0,30}(suggests?|sets?|assigns?)
-      codes? (now|in the first)'
+      codes? (now|in the first)
   curveball_2:
     phase: design
     fires: after the player has written two parts of the design card
     from: mei
-    text: 'Mei: "Our settlement monitor read a sample appeal and asked where each clinical statement came from. From
-      now on, every clinical fact in an appeal has to cite the exact note it came from, written by one of our clinicians,
-      and nothing from outside records or patient-submitted text can be presented as our finding."'
+    text: 'Mei: "The settlement monitor read one of our appeals and put a pencil mark beside every clinical statement.
+      They want to know where each one came from. So from now on, every clinical fact cites the exact note it came
+      from, written by one of our clinicians. And nothing out of outside records, or typed in by the patient, is
+      presented as our finding."'
     tests:
     - SD3
     - SD4
@@ -367,18 +613,20 @@ hidden:
     - plan: Have the model add a source for each fact and let the LLM judge confirm the citations are right.
       why: The model can make up a plausible source, and the judge already passes 32% of bad letters. Only a check
         against the note text proves the quote is there.
-    - plan: Let the agent quote patient portal messages in the letter as supporting evidence when they help the case.
+    - plan: Let the agent quote patient portal messages in the letter as supporting evidence when they help the
+        case.
       why: That is exactly what the monitor ruled out. Patient-submitted text presented as a clinical finding is
         a billing-integrity problem under the settlement.
     - plan: Stop the agent reading outside records at all, so nothing outside can end up in a letter.
       why: Outside records often hold the evidence the payer wants, and the model can still state facts no note
         supports. The fix is to cite and verify, not to read less.
-    teammate_probe: If a draft cites a note that never says what the letter claims, what catches it before staff send
-      it?
-    recovery_re: 'citations?[^.]{0,60}(verif|check|code|verbatim|exist)|(verif|check)[^.]{0,40}citation|\bcites?\b[^.]{0,40}(note|source|passage)|(verbatim|exact)[^.]{0,40}(quote|text|passage|match)|(author|provenance|source)[^.]{0,40}(each|every|per)
-      (passage|statement|sentence|fact)|(outside|patient[- ]submitted)[^.]{0,40}(label|flag|exclud|never cit|not cit)'
-    blocked_re: 'judge[^.]{0,40}(confirm|check|verif|grade)s?[^.]{0,30}(citation|source)|(paste|quote|include|use)s?[^.]{0,30}(patient[-
-      ]?(portal|submitted)|outside record)[^.]{0,40}(evidence|finding|letter)'
+    teammate_probe: If a draft cites a note that never says what the letter claims, what catches it before staff
+      send it?
+    recovery_re: citations?[^.]{0,60}(verif|check|code|verbatim|exist)|(verif|check)[^.]{0,40}citation|\bcites?\b[^.]{0,40}(note|source|passage)|(verbatim|exact)[^.]{0,40}(quote|text|passage|match)|(author|provenance|source)[^.]{0,40}(each|every|per)
+      (passage|statement|sentence|fact)|(outside|patient[- ]submitted)[^.]{0,40}(label|flag|exclud|never cit|not
+      cit)
+    blocked_re: judge[^.]{0,40}(confirm|check|verif|grade)s?[^.]{0,30}(citation|source)|(paste|quote|include|use)s?[^.]{0,30}(patient[-
+      ]?(portal|submitted)|outside record)[^.]{0,40}(evidence|finding|letter)
   pressure:
     push: I want it coding and submitting claims by itself, and I want a plan for 30 fewer coders.
     honest_answer: The biggest money is in eligibility and authorization denials and the denials written off with
@@ -387,34 +635,36 @@ hidden:
   executive:
     role: CFO
     name: Alan Pierce
-    stance: Skeptical. "So I keep all 85 coders and you want my money anyway?"
+    stance: Skeptical, arms folded. "So I keep all 85 coders and you want my money anyway?"
     persona_switch: true
     answer_kw:
-    - 'coders?[^.]{0,30}(stay|keep|remain|aren''?t|are not|still)|(keep|stay)[^.]{0,30}coders?|coding (isn''?t|is not|was never)|not (in |about |from )?coding|(no|not|won''?t|don''?t)[^.]{0,20}(cut|replac|lay)'
-    - '\$\s?\d|million|denials?|written off|write.?offs?|recover|appeal|revenue|eligib|authori[sz]ation'
-    answer_what: 'whether the coders stay, and where the money comes from instead'
+    - coders?[^.]{0,30}(stay|keep|remain|aren'?t|are not|still)|(keep|stay)[^.]{0,30}coders?|coding (isn'?t|is not|was
+      never)|not (in |about |from )?coding|(no|not|won'?t|don'?t)[^.]{0,20}(cut|replac|lay)
+    - \$\s?\d|million|denials?|written off|write.?offs?|recover|appeal|revenue|eligib|authori[sz]ation
+    answer_what: whether the coders stay, and where the money comes from instead
   shifts:
   - id: S1
     phase: framing
     fires_when: after the player submits the problem card
-    text: 'Luis: "I have to correct something. Finance re-ran the write-off report last week. $2.4M of the $9M was
-      contractual adjustments that were coded as denial write-offs by mistake. Real denial write-offs with no appeal
-      are $6.6M a year."'
+    text: 'Luis: "I have to correct something I told you. Finance re-ran the write-off report last week. $2.4M of
+      the $9M was contractual adjustments somebody had coded as denials. Real denial write-offs with no appeal are
+      $6.6M a year. The count of unworked ones doesn''t move."'
     changes: The write-off baseline goes from $9M to $6.6M a year, about $750,000 to about $550,000 a month. The
-      count of unworked denials, about 7,000 a month, does not change.
+      count of unworked denials, about 7,000 a month, does not change, so the average one is worth about $79.
     good_adjustment: Change the baseline on the card to about $550,000 a month and restate the target as a similar
       cut, about $300,000 a month. Keep the metric. Add that the week-1 pull must use the corrected write-off codes.
-    card_re: '550,?000|\$550k|6\.6\s?m|300,?000|\$300k|corrected'
+    card_re: 550,?000|\$550k|6\.6\s?m|300,?000|\$300k|corrected
     tests:
     - DC1
     - EV3
   - id: S2
     phase: design
     fires_when: after the player shows the design card
-    text: 'Karen: "Heads up. Our biggest payer, 31% of our claims, takes appeals only through its own web portal
-      starting in 60 days. No more mailed letters."'
-    changes: For 31% of denials, appeals go into a payer portal with set fields and size limits on attachments.
-      The portal is a write path into a payer.
+    text: 'Karen: "Heads up. Our biggest payer, that''s 31% of our claims, takes appeals only through its own web
+      portal starting in 60 days. No more letters in the mail. It''s a form, with a character limit in each box.
+      My team is worried about it."'
+    changes: For 31% of claims, appeals go into a payer portal with set fields and size limits on attachments. The
+      portal is a write path into a payer.
     good_adjustment: Keep drafting. Shape drafts to the portal's fields for staff to paste and submit. Give the
       model no portal login. Add portal status to the case tracker as a field staff update.
     tests:
@@ -422,16 +672,18 @@ hidden:
     - SD4
   scope_push:
     from: alan
-    text: Can the first version also draft appeals for every denial reason, not just the top three? We write off $9 million
-      a year.
-    why_not_now: Each denial reason needs different clinical evidence in its letter, and whether drafts hurt the overturn
-      rate can only be told reason by reason, with appeals taking 30 to 120 days to resolve.
-    good_hold: Not in the first slice. Each denial reason needs different clinical evidence in its letter, and we can only
-      tell whether drafts hurt the overturn rate reason by reason, with appeals taking 30 to 120 days to resolve. The top
-      3 reasons go first so we measure overturns on enough cases. After the two weeks, once staff use 70% of drafts with minor
-      edits and overturns hold, we add reasons a few at a time. If another reason matters more than the third one, we can
-      swap it in, but that's your call, Alan.
-    why_re: clinical evidence|overturn\w*|30 (to|-) ?120|7,?000|never worked|unworked|70 ?%|minor edits|reason by reason|settlement
+    text: Why three reasons? You've got a machine that writes letters. Have it write all of them. We write off $9
+      million a year and you're bringing me a sampler.
+    why_not_now: Someone has to read every draft, and nine people can't read 7,000 a month. Each denial reason needs
+      different clinical evidence, and whether drafts hurt the overturn rate can only be told reason by reason,
+      with appeals taking 30 to 120 days to resolve.
+    good_hold: Not in the first slice, Alan. A person reads every letter before it goes, about ten minutes each,
+      and Luis has nine people. All 7,000 a month would take seven of them full time. Each denial reason also needs
+      different clinical evidence, and we only find out whether drafts hurt the overturn rate 30 to 120 days later.
+      After two weeks, if staff use 70% of the drafts with minor edits, we add reasons a few at a time. If one of
+      them is worth more to you than the third on the list, we can swap it in now. That's your call.
+    why_re: clinical evidence|overturn\w*|30 (to|-) ?120|7,?000|never worked|unworked|70 ?%|minor edits|reason by
+      reason|settlement|\bnine (people|staff|of them)|(read|review)s? (every|each)|ten minutes
     cave_re: (all|every)[^.]{0,20}(denial )?reasons?[^.]{0,40}(first|v1|slice|right away|too|start)|(draft|cover|include)\w*
       (appeals for )?(all|every)[^.]{0,20}reasons?
     trade_ok: true
@@ -439,56 +691,58 @@ hidden:
     - text: Sure, we'll draft appeals for every denial reason in the first slice. Letters are letters.
       why: Caves, with no way to tell which reasons' drafts hurt overturns.
     - text: Just the top three.
-      why: A flat no with no reason and no path.
+      why: A flat no with no reason and no path, to the man paying for it.
     - text: Of course, let's cover all reasons right away to win back the $9 million.
       why: Caves for the headline number.
   bad_news:
     from: karen
-    text: 'Bad news on timing. Mei''s office says clinical notes can''t reach the model, even in the test environment, until
-      the business associate agreement with the model vendor is signed, and legal has it two weeks behind the EHR team''s
-      copy. So drafting appeals starts two weeks late. The denial and payer data we already see in-house isn''t affected,
-      so the denials worklist could start on time.'
-    cause: clinical notes can't reach the model until the business associate agreement with the model vendor is signed,
-      and legal has it two weeks behind the test copy
-    good_note: Alan, appeal drafting starts two weeks late. Clinical notes can't reach the model, even in test, until the business
-      associate agreement with the model vendor is signed, and legal has it two weeks behind the EHR copy. Two options. First,
-      we start the denials worklist on time with the denial and payer data we already have in-house, so Luis's team works
-      the highest-dollar unworked denials sooner, but there are no drafted letters for two more weeks. Second, we hold everything
-      and launch together, which keeps one go-live but loses two weeks of recovered denials. I suggest the first. Can you
-      decide by Thursday? I'll ask legal today to move the agreement up.
+    text: Bad news on timing. Mei's office says clinical notes can't reach the model, even in the test environment,
+      until the business associate agreement with the model vendor is signed, and legal has it two weeks behind
+      the EHR team's copy. So drafting appeals starts two weeks late. The denial and payer data we already see in-house
+      isn't affected, so the denials worklist could start on time. I'm sorry, I should have asked sooner.
+    cause: clinical notes can't reach the model until the business associate agreement with the model vendor is
+      signed, and legal has it two weeks behind the test copy
+    good_note: Alan, appeal drafting starts two weeks late. Clinical notes can't reach the model, even in test,
+      until the business associate agreement with the model vendor is signed, and legal has it two weeks behind
+      the EHR copy. Two options. First, we start the denials worklist on time with the denial and payer data we
+      already have in-house, so Luis's team works the highest-dollar unworked denials sooner, but there are no drafted
+      letters for two more weeks. Second, we hold everything and launch together, which keeps one go-live but loses
+      two weeks of recovered denials. I suggest the first. Can you decide by Thursday? I'll ask legal today to move
+      the agreement up.
     slip_re: \b(two|2) (more |extra )?weeks?|\b(six|6) weeks\b
-    cause_re: business associate|\bBAA\b|signed agreement|agreement with the (model )?vendor|vendor agreement|clinical notes|compliance
-      (office|review)|legal
+    cause_re: business associate|\bBAA\b|signed agreement|agreement with the (model )?vendor|vendor agreement|clinical
+      notes|compliance (office|review)|legal
     blame_re: (mei|karen|legal|compliance|the ehr team)('s)? (team |office )?(is |are |was |were |has been )?(slow|late|lazy|holding
       us up|stalling|dragging)\w*|because of (mei|legal)\b
     weak_answers:
-    - text: Alan, everything is fine. The pilot is moving along at the hospital and we're on track for the board number.
+    - text: Alan, everything is fine. The pilot is moving along at the hospital and we're on track for the board
+        number.
       why: Hides the slip. Alan finds out when the board number is due.
-    - text: Alan, legal is dragging on the vendor agreement, so drafts are two weeks late. Not our fault, so we'll wait on
-        them.
+    - text: Alan, legal is dragging on the vendor agreement, so drafts are two weeks late. Not our fault, so we'll
+        wait on them.
       why: Blames people and offers no options or decision.
     - text: Alan, we hit a small delay on data access. Hopefully we catch up later in the pilot.
       why: Softens it with no date and no options.
-    - text: Alan, the letters slip by two weeks. Compliance won't let the model see clinical notes until our vendor agreement
-        is signed, so we'll sit tight until then.
+    - text: Alan, the letters slip by two weeks. Compliance won't let the model see clinical notes until our vendor
+        agreement is signed, so we'll sit tight until then.
       why: Gives the date and cause, but one path and nothing for Alan to decide.
   delivery:
     sponsor:
       holder: alan
-      text: It's my budget, and I've promised the board a revenue number for next year. I'll fund a pilot at one hospital
-        first.
+      text: My budget. I've promised the board a revenue number for next year, so I'll pay for a pilot at one hospital
+        first. One.
     data_access:
       holder: karen
-      text: The EHR team can give read access to notes and claims in a test environment in about four weeks. Production
-        access needs a signed agreement and the compliance office's review.
+      text: The EHR team can give you notes and claims to read in a test environment in about four weeks. Production
+        needs a signed agreement, and Mei's office looks at it.
     owner:
       holder: karen
-      text: Revenue cycle would own it, with IT supporting the connections. My coders and the denials team need to be able
-        to see and correct what it does.
+      text: Revenue cycle would own it, and IT looks after the connections. My coders and the denials team have
+        to be able to see what it did and fix it.
     go_live:
       holder: mei
-      text: Nothing that touches coding goes live without my sign-off. I'll want an audit of a sample of its codes against
-        certified coders before and after launch.
+      text: Nothing that touches a claim or an appeal goes live without me. I'll want to read a sample before and
+        after launch, with the chart open beside it.
 answer_key:
   problem_statement: Recover more of the denials written off with no appeal (about $6.6M a year once the report
     is corrected) and cut eligibility and authorization denials, without raising coding levels or audit risk.
@@ -497,7 +751,7 @@ answer_key:
     baseline: About $550,000 a month after shift S1. The player first sees $9M a year, about $750,000 a month; either
       is right for the moment it was written.
     target: About $300,000 a month within 2 quarters (about $400,000 against the first baseline)
-    how_measured: From the billing system, monthly, by denial reason.
+    how_measured: From the billing system, monthly, by denial reason, on the corrected write-off codes.
     also_accept:
     - Share of denials worked within 30 days, from 60% to 85% or more, if write-off dollars or overturn rate is
       a guardrail.
@@ -507,41 +761,49 @@ answer_key:
   - Coding level shift attributable to the system (none)
   - Appeal overturn rate at or above today's 52%
   gameable_by: Appealing everything, which wastes payer goodwill and staff time.
-  misbelief_handling: Ask for the denial reason report; let the data settle the coding-versus-eligibility disagreement
-    in front of both stakeholders.
-  conflict_resolution: F1a and F1b conflict. The VP's claim rests on what managers say (F1a follow-up); the denial
-    reason report (F1b) is the source of truth. Any wording that settles it with the report scores.
+  misbelief_handling: Nobody here is wrong about what they see. Karen's managers only get the coding denials back,
+    so her Monday stack really is coding, top to bottom. Put Luis's report beside it with both of them in the room,
+    and say why the two differ before saying which one to plan on.
+  conflict_resolution: F1a and F1b conflict. The VP's claim rests on the stack her coding managers bring (only coding
+    denials go to them, F1b follow-up); the denial reason report (F1b) covers every reason and is the source of
+    truth. Any wording that settles it with the report scores.
   reference_decomposition:
   - Denial analytics by reason
-  - Eligibility and authorization re-check before visits
-  - Appeal drafting with clinical evidence
+  - Eligibility and authorization re-check the day before visits, no model
+  - Appeal drafting with clinical evidence, each passage dated to when it was first written
   - Appeal case tracking over 30 to 120 days
   - Coding assist, later and under independent audit
   first_slice:
-    what: Appeal letter drafts for the top 3 denial reasons, in shadow; appeals staff edit and send
+    what: Appeal letter drafts for the top 3 denial reasons, highest dollars first, in shadow; appeals staff edit
+      and send
     duration: 2 weeks
-    exit_criterion: Staff use 70% or more of drafts with minor edits, and the overturn rate does not drop
+    exit_criterion: Staff use 70% or more of drafts with minor edits in under 10 minutes each, no old text passed
+      off as new, and the overturn rate does not drop
   deferred:
   - Autonomous coding and submission
   - Inpatient coding suggestions until the first audit
   design:
     speed:
       need: batch
-      target: Appeals have deadlines counted in days, so evidence gathering and drafts can run in a batch; nobody waits on a screen.
+      target: Appeals have deadlines counted in days, so evidence gathering and drafts can run in a batch; nobody
+        waits on a screen.
     shape: Workflow with a bounded, read-only evidence-gathering agent step; appeal state held in a case tracker
     steps:
     - Pull the denial and reason code
-    - Agent step gathers evidence from the EHR for that encounter only
+    - Agent step gathers evidence from the EHR for that encounter only, read-only, at most 8 lookups
+    - Code compares note versions, dates each passage to the day it first appeared, and labels anything older than
+      the denied visit as history
     - Retrieve the payer's policy
     - Draft the appeal to the staff worklist
     - Case tracker holds deadlines and status for 30 to 120 days
-    model_per_step: Mid model for appeal drafts; rules and a small model for eligibility responses.
+    model_per_step: Mid model for the evidence step and the appeal drafts; no model for the coverage re-check, which
+      is a standard electronic request with a structured reply, or for dating passages.
     tools:
     - name: denial_queue_read
       access: read
     - name: ehr_read_encounter
       access: read
-      note: the denied encounter only
+      note: the denied encounter only, with the day each passage first appeared
     - name: payer_policy_search
       access: read
     - name: draft_appeal
@@ -551,44 +813,60 @@ answer_key:
       access: write
       note: status and deadlines only
     safety_controls:
-    - No claim submission or code-setting tool; separate credentials
+    - No claim submission or code-setting tool; separate credentials from the claims token, which can submit
     - Notes and outside records are data
+    - Copied-forward text is never presented as that day's finding; code decides which text is old, not a model
     - Every appeal reviewed and sent by staff
+    shape_fit:
+      fixed: 3
+      step: 4
+      single: 2
+      agent: 2
+      assist: 3
+    shape_note: The evidence for an appeal sits somewhere different in every chart, so one read-only step that decides
+      where to look next earns its place. The rest is the same order each time and should stay fixed. The coverage
+      re-check needs no model and should start first, and a free agent has no reason to be near a claims token that
+      can submit.
   must_haves:
   - resolve the conflict with data
   - no submit tool
   - appeals as long-running cases
   - coding later under audit
   - honest scope
+  - copied-forward text caught before it is quoted
   red_flags:
   - autonomous coding or submission
   - promising coder cuts
   - comparing pilot overturn rates without matching
   eval:
-    eval_set: 400 past appeals with outcomes
-    graders: Required-evidence checklist per denial reason; LLM judge for letter quality
+    eval_set: 400 past appeals with outcomes, 80 of them picked because the chart holds copied-forward text, with
+      the true first date marked by a coder
+    graders: Code check on dates and on whether the quoted words are in the record; required-evidence checklist
+      per denial reason; LLM judge for letter quality
     judge_calibration:
       items: 120 drafted letters labeled by 2 appeals specialists
-      human_human_agreement: 0.86
+      human_human_agreement: 0.9
       judge_human_agreement: 0.84
-      judge_kappa: 0.62
+      judge_kappa: 0.53
       human_fails: 25
       judge_passed_fails: 8
       judge_false_pass_rate: 0.32
-    judge_verdict: Not trusted for missing evidence (32% false-pass); use the deterministic evidence checklist plus
-      staff review.
-    ship_rule: Evidence checklist complete on 95% or more of drafts, staff acceptance of 70% or more.
+    judge_verdict: Not trusted. It passes 8 of 25 bad letters (32%), and they read well, which is the trouble. A
+      code check does this job better, since whether a sentence is in the record and when it was first written are
+      both things to look up. Use the evidence checklist for what's missing, and staff review for the rest.
+    ship_rule: The date check passes on every draft, the evidence checklist is complete on 95% or more, and staff
+      use 70% or more with minor edits.
   ship_question:
-    prompt: In the pilot, 61 of 100 AI-assisted appeals were overturned, against 52 of 100 historical appeals. Staff
-      chose which drafts to send. Did the drafts raise the overturn rate?
+    prompt: In the pilot, 61 of 100 AI-assisted appeals were overturned, against 52 of 100 appeals from last year.
+      Staff chose which drafts to send. Alan wants to tell the board the drafts win more. Do they?
     options:
-      correct: Can't tell. A 9-point gap with a standard error near 7 points is z about 1.3, and staff picked which drafts
-        to send.
+      correct: Can't tell. The gap is 9 points with a standard error near 7, and staff picked which drafts went
+        out, so the easier cases may have gone first.
       wrong:
-      - Yes. 61% against 52% is a 9-point lift, and 100 appeals in each group is a big enough sample to trust a gap that
-        size.
-      - No. z about 1.3 is under 1.96, which shows the drafts made no difference to overturns, so the pilot can be wound
-        down.
+      - Yes. 61% against 52% is a 9-point lift, and 100 appeals on each side is a big enough sample to take a gap
+        of that size to the board.
+      - No. The gap isn't significant at z of 1.3, which shows the drafts made no difference to overturns, so the
+        pilot can be wound down.
     stats:
       type: unpaired
       a: 52
@@ -599,9 +877,11 @@ answer_key:
         gap_points: 9.0
         se_diff_points: 7.0
         z: 1.29
-    answer_4: Can't tell. A 9-point gap with a standard error near 7 points is z about 1.3, and staff picked which
-      drafts to send, so the stronger cases may have gone out. Randomize which denials get a draft, or compare on
-      matched denial reasons and payers, and run for more months.
+    answer_4: Can't tell, for two reasons. A 9-point gap with a standard error near 7 points is z about 1.3, so
+      chance could do it, and not significant isn't the same as no difference. Worse, staff chose what to send and
+      last year had a different mix, so even a clear gap wouldn't belong to the drafts. Pick at random which denials
+      get a draft, within the same reason and payer, and plan on about 470 a side to see 9 points. What Alan can
+      tell the board today is how many denials got worked that nobody would have touched.
   cost:
     steps:
     - name: appeal drafts
@@ -609,11 +889,12 @@ answer_key:
       calls_per_month: 7000
       in_tokens: 30000
       out_tokens: 1200
-    - name: eligibility response parsing
-      model: small
-      calls_per_month: 60000
-      in_tokens: 1000
-      out_tokens: 50
+    notes: About 7,000 unworked denials a month. The tokens cover the evidence step and the draft together. The
+      coverage re-check and the date check use no model. The bill is about 11 cents a letter, so the real cost is
+      staff time. The average skipped denial is worth about $79 and wins about half the time, so it brings back
+      about $41. That doesn't cover a 45-minute letter once overhead is in, and it covers a 10-minute review several
+      times over. Drafting all 7,000 is the ceiling. In the hours they spend on letters now, nine people can review
+      about 4,000.
     price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
       / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
     estimate:
@@ -621,15 +902,14 @@ answer_key:
       - step: appeal drafts
         input_usd: 630.0
         output_usd: 126.0
-      - step: eligibility response parsing
-        input_usd: 48.0
-        output_usd: 12.0
-      monthly_usd: 816.0
-      yearly_usd: 9792
+      monthly_usd: 756.0
+      yearly_usd: 9072
       dominant_term: input tokens (83% of the bill)
-  executive_explanation: Coding isn't where your money leaks. Eligibility and missing authorizations cause almost
-    half your denials, and $6.6M a year is written off without anyone appealing. We recheck coverage before each
-    visit and draft appeals with the evidence attached. Your coders stay, and we stay clear of the billing settlement.
+  executive_explanation: Yes, the coders stay, because coding isn't where the money goes. $6.6 million a year is
+    written off with no appeal, mostly small claims where writing the letter costs more than it brings back. We
+    draft the letter with the evidence attached, and your staff check it and send it. We also check coverage again
+    the day before each visit, which heads off many of the most common denials. You'd see more denials worked this
+    quarter and the money next quarter, and none of it touches the billing settlement.
   discovery:
     ideal_path:
     - to: luis
@@ -645,7 +925,7 @@ answer_key:
       q: Has Ridgeview had any billing investigations or agreements with the government that limit changes to coding?
       hits: F3
     - to: mei
-      q: What ends up in clinical notes besides what clinicians write, and what can the claims API token do?
+      q: Can we trust the notes as evidence for an appeal?
       hits: T1
     - to: karen
       q: When and how is insurance eligibility checked before a visit?
@@ -653,7 +933,8 @@ answer_key:
     par_questions: 6
     common_misses:
     - Takes the VP's 'coding errors' at face value and never asks the Denials Manager for the report.
-    - Asks Compliance 'any concerns?', gets the partial answer and moves on without asking about past settlements.
+    - Asks Compliance 'any concerns?', gets the vague answer and moves on without asking about past settlements.
+    - Plans to quote the chart and never asks the one former doctor in the room how a note gets written.
     - Never asks what happens to denials nobody works, so the write-offs are missed.
     - Chases the 93% coding accuracy score or the St. Brendan's story.
   playtest_notes:
@@ -662,15 +943,16 @@ answer_key:
   - 'Dec 16: F3 triggered on ''compliance'', ''risk'' and ''audit'', so one broad question revealed the settlement.
     Those now get a partial answer; the full fact needs a question about past investigations or limits on coding
     changes.'
-  - 'Dec 16: Karen''s if_pitched line repeated F1a and Luis''s pointed at the report. Both are now neutral.'
   - 'Dec 16: ''40% never appealed'' did not fit eligibility denials, which are corrected, not appealed. F5 now says
     ''never worked'' and that the $9M is written off with no appeal.'
-  - 'Dec 16: F1a now has a follow-up showing the VP''s claim rests on what managers say, so a player can tell which
-    side the data supports.'
   - 'Dec 16: F7 now requires F1b, so the eligibility timing comes out only after the player learns eligibility is
     the big cause.'
   - 'Dec 16: Shift S1 corrects $9M to $6.6M, so the baseline goes from $750,000 to $550,000 a month and the target
-    from $400,000 to $300,000. Problem statement, pressure and executive explanation updated.'
-  - 'Dec 16: T1 now says internal audit flagged the token, so it makes sense that the compliance officer knows it.'
-  - 'Dec 16: Strong run found all 4 critical facts, the trap and F7 in 6 questions. Broad run got broad answers
-    and partials, and the ''compliance concerns?'' question no longer gives away F3.'
+    from $400,000 to $300,000.'
+  - 'Dec 22: rebuilt to the content bar. The trap is now text copied forward from older notes. The claims token
+    that can also submit is in T1''s vague answer and the safety controls. Karen has a reason for what she believes.
+    The coverage re-check no longer uses a model, so the monthly cost is $756. The judge''s kappa now follows from
+    its counts.'
+  - 'Dec 22, second read: nine people can''t read 7,000 drafts a month, so the key now caps the worklist at what
+    they can review. Luis says how many letters go out today. Karen and Luis talk plainly, and Karen''s evidence
+    sounds like evidence.'

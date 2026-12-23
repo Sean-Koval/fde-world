@@ -19,7 +19,7 @@ export const PARTS = {
   frames: ['dark', 'tortoise', 'gold', 'red', 'blue', 'silver', 'round', 'half', 'clear'],
 };
 export const ACCS = ['glasses', 'lanyard', 'earrings', 'beard', 'headscarf', 'turban'];
-export const PART_LABELS = { skin: 'Skin tone', hair: 'Hair', hairColor: 'Hair colour', outfit: 'Outfit', top: 'Top colour', bottom: 'Trousers', shoes: 'Shoes', build: 'Build', face: 'Face', frames: 'Glasses' };
+export const PART_LABELS = { skin: 'Skin tone', hair: 'Hair', hairColor: 'Hair color', outfit: 'Outfit', top: 'Top color', bottom: 'Trousers', shoes: 'Shoes', build: 'Build', face: 'Face', frames: 'Glasses' };
 export const ACC_LABELS = { glasses: 'Glasses', lanyard: 'Lanyard', earrings: 'Earrings', beard: 'Beard', headscarf: 'Headscarf', turban: 'Turban' };
 
 // The player's default look (same as PLAYER_SPEC in people.js).

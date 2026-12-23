@@ -10,12 +10,12 @@ import { world } from '../world/state.js';
 import { hash2 as hash } from '../world/util.js';
 import { currentSeason } from '../world/seasons.js';
 import { terrainColliders, route, turns, T } from '../world/terrain.js';
-import { terrainWalk } from '../world/terrain-draw.js';
 import { waterFx } from '../world/water-fx.js';
 import { SKIRT } from '../world/skirt.js';
 import { TOWER, TOP, loadTower, WINGS } from '../core/tower.js';
 import * as M from '../world/spiremap.js';
-import { paintHill, useTextures, tex, img, D } from './art-spire.js';
+import { glowLights } from './side-art.js';
+import { paintHill, tex, img, D } from './art-spire.js';
 import { TW, TH, paintTower, towerWindows, hallWindows, markerTex, thingTex, archTex, wallTex, parapetTex, bridgeTex, bridgeRail, domeTex } from './art-spire-tower.js';
 const hash2 = (x, y) => hash(x, y) >>> 1;                // 31 bits, so shifting it never goes negative
 
@@ -38,7 +38,6 @@ export const KEEPER_LINES = [
 function buildHill(z) {
   const season = currentSeason(), key = `spire_hill_${season}`, bank = `spire_banks_${season}`;
   if (!z.textures.exists(key)) {
-    useTextures(z.textures);
     for (const s of ['spring', 'summer', 'fall', 'winter']) for (const k of [`spire_hill_${s}`, `spire_banks_${s}`, `spire_above_${s}`, `spire_below_${s}`]) if (z.textures.exists(k)) z.textures.remove(k);  // one season at a time
     const a = paintHill(t, season, M);
     addArt(z.textures, key, a.ground, D); addArt(z.textures, bank, a.banks, D); z.textures.get(bank).customData.x = a.bankX;
@@ -152,7 +151,7 @@ export function buildKeeper(z) {
 // halo at (x, y), a pool on the ground at (gx, gy)
 function lightAt(z, x, y, gx, gy, s = 0.55, p = 1.3) {
   z.nightLit.push([z.add.image(x, y, 'fx_glow').setBlendMode(ADD).setDepth(NIGHT + 1).setScale(s).setAlpha(0), 0.95]);
-  z.nightLit.push([z.add.image(gx, gy, 'fx_glow').setBlendMode(ADD).setDepth(NIGHT + 1).setScale(p, p * 0.55).setAlpha(0), 0.45]);
+  z.nightLit.push([z.add.image(gx, gy, 'fx_glow').setBlendMode(ADD).setDepth(NIGHT + 1).setScale(p, p * 0.55).setAlpha(0), 0.2]);
 }
 const litNow = () => Math.max(0, Math.min(1, ((world.darkness || 0) - 0.22) / 0.35));
 const shadowAt = (z, x, y, w = 12, h = 5, a = 0.24) => z.add.ellipse(x + 1.5, y - 0.5, w, h, 0x1b1238, a).setDepth(-4.9);
@@ -268,6 +267,7 @@ export const SPIRE_LAYOUT = {
   spawn: (z, from) => from === 'inside' ? { x: AT.x, y: AT.y + 14, facing: 'down' } : { x: 20 * T + 8, y: M.ZH * T - 18, facing: 'up' },
   setup: () => loadTower(),
   tile: M.spireTile,
+  lights: glowLights, ownWater: true,
   props: M.spireProps,
   landmark(z) { buildHill(z); buildThings(z); z.falls = buildFalls(z); z.buildTower(); },
   guide(z) { z.buildKeeper(); z.life = buildLife(z); if (z.flags) drawFlags(z, 0); },
@@ -278,7 +278,7 @@ export const SPIRE_LAYOUT = {
   info: (z, spot) => z.spireInfo(spot),
   interact: (z, spot) => z.spireInteract(spot),
   update(z, dt) {
-    terrainWalk(z); if ((z.wetT = (z.wetT || 0) + dt) > 0.03) { z.waterfx?.update(z.wetT); z.wetT = 0; }      // the stream moves thirty times a second z.falls?.update(dt); z.life?.update(dt);
+    if ((z.wetT = (z.wetT || 0) + dt) > 0.03) { z.waterfx?.update(z.wetT); z.wetT = 0; }      // the stream moves thirty times a second z.falls?.update(dt); z.life?.update(dt);
     const lit = litNow(); if (lit !== z.litWas) { z.litWas = lit; for (const [o, a] of z.nightLit) o.setAlpha(lit * a); }
     if (!world.reducedMotion) { z.flagT = (z.flagT || 0) + dt; if (z.flagT - (z.flagAt || 0) > 0.08) { z.flagAt = z.flagT; drawFlags(z, z.flagT); } }
   },

@@ -3,7 +3,7 @@
 // round everything, colours from art/palette.js. The rooms inside the tower are in art-spire-rooms.js.
 import { makeCanvas, hash2 as hash, hexToRgb, shade } from '../world/util.js';
 import { addArt } from '../world/density.js';
-import { A, tileGid } from '../world/assets.js';
+import { soilCanvas } from '../world/ground/soil.js';
 import { PALETTE as P } from '../art/palette.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 const hash2 = (x, y) => hash(x, y) >>> 1;                // 31 bits, so shifting it never goes negative
@@ -86,7 +86,7 @@ export function paintHill(t, season, m) {
   const st = (x, y) => t.style[Math.max(0, Math.min(t.H - 1, y))][Math.max(0, Math.min(t.W - 1, x))];
   const gr = (x, y) => t.ground[Math.max(0, Math.min(t.H - 1, y))][Math.max(0, Math.min(t.W - 1, x))];
   // the season's own tiles, so the hill matches the forest round it
-  const cut = (name, x, y) => { const g = tileGid(name, x, y); let ts = A.tilesets[0]; for (const s of A.tilesets) if (g >= s.firstgid) ts = s; const i = g - ts.firstgid, im = TEX.get(ts.key).getSourceImage(), n = im.width / ts.columns; return [im, (i % ts.columns) * n, Math.floor(i / ts.columns) * n, n, n]; };
+  const soils = {}, cut = (name, x, y) => [soils[name] || (soils[name] = soilCanvas(name, season)), (x & 15) * 32, (y & 15) * 32, 32, 32];
   const avg = name => { const [q, qx] = makeCanvas(1, 1); qx.imageSmoothingEnabled = true; const [tc, tx] = makeCanvas(16, 16); tx.drawImage(...cut(name, 1, 1), 0, 0, 16, 16); const d = tx.getImageData(0, 0, 16, 16).data; let a = [0, 0, 0]; for (let i = 0; i < 1024; i += 4) { a[0] += d[i]; a[1] += d[i + 1]; a[2] += d[i + 2]; } return a.map(v => v / 256); };
   for (let y = 0; y < t.H; y++) for (let x = 0; x < t.W; x++) { const g = gr(x, y); ctx.drawImage(...cut('grass', x, y), x * S, y * S, S, S); }
   const [dc, dx] = makeCanvas(W, H); for (let y = 0; y < t.H; y++) for (let x = 0; x < t.W; x++) dx.drawImage(...cut('grass_dark', x, y), x * S, y * S, S, S);
@@ -273,8 +273,6 @@ export function paintHill(t, season, m) {
   bx.putImageData(src, 0, 0);
   return { ground: c, banks: bc, bankX: x0 / D };
 }
-let TEX = null;
-export const useTextures = (T) => { TEX = T; };
 
 // a low round shrub
 export function shrub(b, x, y, r, season, seed = 1, deep = false) {
