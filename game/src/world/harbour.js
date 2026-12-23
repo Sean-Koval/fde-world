@@ -6,17 +6,25 @@ import { frame } from './assets.js';
 import { harbourBoats } from './parkmap.js';
 
 const T = 16;
+// where a boat's lamp hangs: right of its middle, up from the water, its colour
+const LAMP = { boat_sail: [0, 40, 0xffe2a8], boat_motor: [-4, 14, 0xfff0cc], boat_trawler: [8, 26, 0xffd892], buoy: [0, 15, 0xff7a5c] };
 // One boat: the hull, its wavering reflection and a wake. set(x, y) keeps them together; y is the waterline.
 export function floatBoat(scene, name, x, y, { flip = false, rock = 2, i = 0 } = {}) {
   const f = frame('props', name); if (!f) return null;
   const mirror = scene.add.image(x, y, f.key, f.frame).setOrigin(0.5, 0).setFlip(flip, true).setDepth(-9.5).setAlpha(0.24).setTint(0x9cc4e8).setScale(1, 0.55);
   const wake = scene.add.graphics().setDepth(-9.45);
   const hull = scene.add.image(x, y, f.key, f.frame).setOrigin(0.5, 1).setFlipX(flip).setDepth(y);
+  // after dark: a lamp at the masthead or in the wheelhouse, and its light trembling on the water under it
+  const L = LAMP[name], shine = L && [scene.add.image(x, y, 'fx_glow').setBlendMode('ADD').setDepth(9001).setScale(0.32).setTint(L[2]).setAlpha(0), scene.add.image(x, y, 'fx_glow').setBlendMode('ADD').setDepth(9001).setTint(L[2]).setAlpha(0)];
   const b = { hull, mirror, wake, x, y, w: f.meta.w, speed: 0, phase: i * 1.9, flip,
     update(t) {
       const still = world.reducedMotion, bob = still ? 0 : Math.sin(t * 1.5 + b.phase) * 0.9;
       hull.setPosition(b.x, b.y + bob).setAngle(still ? 0 : Math.sin(t * 1.1 + b.phase) * rock * 0.6).setDepth(b.y);
       mirror.setPosition(b.x + (still ? 0 : Math.sin(t * 2.3 + b.phase)), b.y - 1 - bob * 0.5).setScale(1, 0.5 + (still ? 0 : Math.sin(t * 2.7 + b.phase) * 0.05));
+      if (shine) {
+        const lit = scene.night?.lit || 0, dx = (flip ? -1 : 1) * L[0], q = still ? 0 : Math.sin(t * 5 + b.phase) * 0.06 + Math.sin(t * 2.1 + b.phase) * 0.08;
+        shine[0].setPosition(b.x + dx, b.y + bob - L[1]).setAlpha(lit * 0.95); shine[1].setPosition(b.x + dx, b.y + 11).setScale(0.3 + q, 0.62 - q).setAlpha(lit * 0.42);
+      }
       wake.clear();
       const half = b.w * 0.42;
       for (let k = 0; k < 14; k++) {                         // foam where the hull meets the water
@@ -31,7 +39,7 @@ export function floatBoat(scene, name, x, y, { flip = false, rock = 2, i = 0 } =
         }
       }
     },
-    parts: () => [hull, mirror, wake], destroy() { hull.destroy(); mirror.destroy(); wake.destroy(); } };
+    parts: () => [hull, mirror, wake, ...(shine || [])], destroy() { shine?.forEach((s) => s.destroy()); hull.destroy(); mirror.destroy(); wake.destroy(); } };
   b.update(0);
   return b;
 }
@@ -84,7 +92,7 @@ export class Harbour {
     this.gulls = new Gulls(scene, { depth: nightDepth - 1 });
   }
   update(dt) {
-    if (world.reducedMotion) return;
+    if (world.reducedMotion) { const l = this.scene.night?.lit || 0; if (l !== this.lit) { this.lit = l; for (const b of this.floats) b.update(0); } return; } // nothing moves, but the lamps still come on
     this.t += dt;
     const c = this.cruiser; if (c) { c.x += dt * c.speed; if (c.x > this.park.W * T + 40) c.x = -40; }  // sails slowly east and comes round again from the west
     const v = this.scene.cameras.main.worldView;
