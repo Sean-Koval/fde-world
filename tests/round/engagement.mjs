@@ -30,7 +30,11 @@ async function desk() {
   await press(p, '[data-fl="s0"]'); await put(p, '#hunch', 'People give up while they wait.');
   await dockOn(p); await until(p, 'discovery'); await press(p, '[data-id="renee"]'); await press(p, '[data-lead="process"]');
   assert.equal((await state(p)).budget, 15, 'a starter costs nothing until it is asked');
-  await press(p, '#ask'); await p.waitForFunction(() => window.__round.R.log.length && !window.__round.busy); assert.equal((await state(p)).budget, 14);
+  // Renee's own account of an ordinary case is free; a question that turns up a finding costs one.
+  await press(p, '#ask'); await p.waitForFunction(() => window.__round.R.log.length && !window.__round.busy);
+  { const s = await state(p); assert.equal(s.budget, s.log[0].hits.length ? 14 : 15); }
+  await put(p, '#q', await p.evaluate(() => window.__round.sc.facts.find(f => f.holder === 'renee').sample_questions[0])); await press(p, '#ask');
+  await p.waitForFunction(() => window.__round.R.log.length > 1 && !window.__round.busy); assert.equal((await state(p)).budget, 14, 'a finding costs a question');
   await dockOn(p); await dockOn(p); await until(p, 'framing');
   // Every card is sorted from the keyboard, and one is pinned.
   await p.focus('#round #deckTop'); for (let i = 0; i < 40 && await p.$('#round #deckTop'); i++) { await p.keyboard.press('123'[i % 3]); await sleep(15); }

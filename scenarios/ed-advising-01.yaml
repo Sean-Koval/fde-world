@@ -88,6 +88,149 @@ hidden:
       send:
       - That's {name}'s area. Go and knock.
       - Ask {name}, and then come and explain it to me.
+    knows:
+    - id: K_lorraine_success
+      about: "what success looks like to her"
+      say: "A student gets to the university and starts where she thought she'd start. I'd like to say that out loud about most of them, and have a chart behind me that agrees."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "What does a good result look like in a year?"
+      - "Which number do you most want to move?"
+    - id: K_lorraine_idea
+      about: "where the idea of an assistant for every student came from"
+      say: "Me, and a student. She held up her phone and said, why can't I just ask this? I didn't have a good answer. So I pictured that, for all of them."
+      sample_questions:
+      - "Where did the idea of an assistant come from?"
+      - "Why an AI assistant and not something else?"
+      - "Whose idea was this?"
+      - "Why does it have to be for every student?"
+    - id: K_lorraine_whynow
+      about: "why now"
+      say: "Last time I stood up in front of the trustees I had a lovely slide and nothing new to say. I drove home and wrote the request at my kitchen table that weekend."
+      sample_questions:
+      - "Why now?"
+      - "Why are you doing this now and not last year?"
+      - "What triggered this project?"
+    - id: K_lorraine_hire
+      about: "hiring more advisors"
+      say: "I ask every single budget. The state gives me money for projects and I can't promise anybody a career out of that. And when I do find a good one, a university hires them off me."
+      sample_questions:
+      - "Why not put the money into more staff?"
+      - "Have you tried to add advising staff?"
+      - "Is there money for more people?"
+    - id: K_lorraine_harm
+      about: "what would follow if it told a student something false"
+      say: "She'd come to my office, and she'd be polite, and that would be the worst of it. What we'd owe her on paper, ask Bernard. I know what I'd feel we owed her."
+      sample_questions:
+      - "What happens if the assistant gives a student wrong information?"
+      - "What if it gets something wrong?"
+      - "What are the consequences of a bad answer from the tool?"
+    - id: K_lorraine_told
+      about: "what the advisors have been told"
+      say: "Ines knows. She asked me one question and I didn't have the answer. The rest have heard something in the break room, and you know what a break room does to a story."
+      sample_questions:
+      - "Do the advisors know about this project?"
+      - "Have you talked to the advising team about it yet?"
+      - "Who have you told about this so far?"
+    - id: K_lorraine_approve
+      about: "who else has to agree"
+      say: "I can start it. I can't finish it by myself. The academic senate has a committee for everything, and Bernard will want ink. Ask him what they'd need to see, he'll have a list."
+      sample_questions:
+      - "Who else has to sign off on this?"
+      - "Who has to approve this besides you?"
+      - "Can you make this decision on your own?"
+    - id: K_lorraine_campuses
+      about: "how the four colleges differ"
+      say: "Four colleges, one catalog, four sets of habits. They'll each tell you they do it the proper way. I taught at one of them, so I'm not allowed an opinion."
+      sample_questions:
+      - "Is advising the same at all four colleges?"
+      - "How do the campuses differ?"
+      - "Does each campus have its own way of doing advising?"
+    - id: K_lorraine_wantrate
+      about: "how many students hope to transfer"
+      say: "Most of them tick that box in their first week. Then there's life. The gap between the ones who tick it and the ones who go, that's what I lie awake doing arithmetic about."
+      sample_questions:
+      - "How many students want to transfer?"
+      - "How many of your students plan to go on to a university?"
+      - "Why do so few students end up transferring?"
+    - id: K_lorraine_responsible
+      about: "who is responsible for a student's plan"
+      say: "Officially? The student. It's in small print on the form. Would you say that to a nineteen-year-old's face? If we wrote it down and handed it over, I think some of it's ours."
+      sample_questions:
+      - "Who's responsible for a student's course plan?"
+      - "Whose fault is it when a plan is wrong?"
+      - "Is the plan yours or is it the student's?"
+    - id: K_lorraine_universities
+      about: "what the universities say"
+      say: "They like our students. They tell me ours work harder than the ones who went straight in. About our paperwork I get a very polite smile. Ines gets the emails behind the smile."
+      sample_questions:
+      - "What's the word on your transfers from the other side?"
+      - "What's your relationship with the four-year universities like?"
+      - "Do the universities give you feedback?"
+    - id: K_lorraine_wait
+      about: "why there's a three-week wait"
+      say: "It crept up. When I was teaching you walked down the hall and somebody had a chair free. Now there's a screen with a number on it. What goes on in those appointments, Ines sits in them."
+      sample_questions:
+      - "Why does it take three weeks to see an advisor?"
+      - "Was the wait always this long?"
+      - "When did the three-week wait start?"
+    - id: K_lorraine_cost
+      about: "what lost credit costs a student"
+      say: "Money she's already spent, and time she can't get back. One of them told me it was a summer of night shifts. How many credits each, Ines went through the files, so ask her."
+      sample_questions:
+      - "What does losing credits cost a student?"
+      - "How much money does a student lose when a class doesn't count?"
+      - "How many credits do they lose on average?"
+    - id: K_lorraine_dropout
+      about: "students who give up"
+      say: "I wish I could tell you. Nobody writes a letter to say they've stopped. There's a chair with somebody in it, and then one Tuesday there isn't."
+      sample_questions:
+      - "Do students drop out because of this?"
+      - "Do people walk off before their appointment comes up?"
+      - "Do you lose students who can't get an appointment?"
+    - id: K_lorraine_hurt
+      about: "which students are hit hardest"
+      say: "The ones with a shift at two. They can't sit under a screen till their number comes up. And the first in the family to try it. Nobody at home told them there was a question to ask."
+      sample_questions:
+      - "Which students are hit hardest?"
+      - "Who suffers most from this?"
+      - "Are some groups of students worse off than others?"
+    - id: K_lorraine_story
+      about: "one student she remembers"
+      say: "A girl from my last biology class. She sent me a photo of her acceptance letter, all exclamation marks. A month later it was her transcript, with one question mark. I kept both."
+      sample_questions:
+      - "Can you tell me about one student this happened to?"
+      - "Do you have an example of a student who lost credits?"
+      - "Is there one student you think about?"
+    - id: K_lorraine_hardcases
+      about: "what she means by the hard cases"
+      say: "The ones where you need a door that shuts and a box of tissues. You can't do that in a hurry. Which ones they are on paper, Ines sorts them in her sleep."
+      sample_questions:
+      - "What do you mean by the hard cases?"
+      - "What should advisors be doing with their time instead?"
+      - "What makes a case hard?"
+    - id: K_lorraine_complaints
+      about: "what students tell her"
+      say: "That they felt stupid. They'll say, everybody else seemed to know. I promise you everybody else was sitting there thinking the same thing."
+      sample_questions:
+      - "What do students complain about?"
+      - "What feedback do you get from students about advising?"
+      - "What do students say to you?"
+    - id: K_lorraine_promised
+      about: "what she has promised"
+      say: "Well. I may have used the word \"every\". Into a microphone. I'm a teacher, I get carried away in front of a room."
+      sample_questions:
+      - "What have you promised people about this?"
+      - "What did you tell the trustees you'd deliver?"
+      - "Have you made any commitments about this already?"
+    - id: K_lorraine_trust
+      about: "whether students would use and believe it"
+      say: "They'd use it tonight. They ask their phones about everything else. It's whether they'd stop and check what it said. I taught for years, I can tell you how many check."
+      sample_questions:
+      - "Would students use an AI assistant?"
+      - "Do you think students would trust it?"
+      - "How do students feel about AI?"
     asides:
       tried: We bought a chat thing for the website before my time in this office. Hollis switched it off, and I
         never got the full story.
@@ -144,6 +287,147 @@ hidden:
       send:
       - '{name} would know that. Say I sent you.'
       - That's {name}'s area. I'd only be repeating it.
+    knows:
+    - id: K_ines_success
+      about: "what success looks like to her"
+      say: "I don't make a phone call in August. That's it. I pick up the phone that month and it's my dentist, and nobody's crying."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would tell you this project worked?"
+      - "What would a good outcome be for advising?"
+    - id: K_ines_changes
+      about: "how news of a rule change reaches advisors"
+      say: "All year, whenever they feel like it. Somebody at a university emails me, or nobody does and a student tells me. I write it on a sticky note. You've seen the wall."
+      sample_questions:
+      - "Do the rules change a lot?"
+      - "How do you find out when a requirement changes?"
+      - "Who tells you when a university changes something?"
+    - id: K_ines_subjects
+      about: "which classes cause the most trouble"
+      say: "Math and anything with a lab. A lab science is never simply a lab science. And the ones with a clever title, nobody at the other end knows what to do with those."
+      sample_questions:
+      - "Which classes have the most trouble transferring?"
+      - "What subjects cause the most problems?"
+      - "Are there courses that hardly ever transfer cleanly?"
+    - id: K_ines_universities
+      about: "where students go, and agreements"
+      say: "Most go to the same handful down the road. The rest go everywhere, one here, one there. No, we don't have something signed with all of them. Hollis can tell you which ones are in the state's system."
+      sample_questions:
+      - "Which universities do your students transfer to?"
+      - "How many universities do you deal with?"
+      - "Do you have agreements with all of them?"
+    - id: K_ines_notes
+      about: "the notes and lists advisors keep"
+      say: "What I told a student goes in the notes box, if there's time. What I know goes on my wall. Tamsin has a notebook she won't lend anybody. I know how that sounds."
+      sample_questions:
+      - "Where do you write down what you told a student?"
+      - "Do advisors keep their own notes?"
+      - "Is there anything you keep outside the official systems?"
+    - id: K_ines_disagree
+      about: "two advisors, two answers"
+      say: "It happens, and it bothers me. We each know our own universities. If you get me for one I don't know, I walk down the hall and ask. If the hall's empty, you get my best guess."
+      sample_questions:
+      - "Does everyone on the team tell students the same thing?"
+      - "If I sat down with your neighbor instead, would I get the same plan?"
+      - "Are you all consistent with each other?"
+    - id: K_ines_majorchange
+      about: "a student who changes major"
+      say: "We start again from the top. Some of what they took still fits, some of it's just nice to have done. I ask about aid first, and if there is any I walk them over to Adaeze."
+      sample_questions:
+      - "What happens when somebody changes their major?"
+      - "How do you handle a change of major?"
+      - "Do students switch programs often?"
+    - id: K_ines_mywrong
+      about: "a time she got it wrong"
+      say: "She came back with the letter in her hand. I'd told her the class was fine. She was kind about it, and I went and sat in my car. Her name's still on my monitor."
+      sample_questions:
+      - "Have you ever given a student the wrong answer?"
+      - "Tell me about a mistake you made."
+      - "What happened the last time you got one wrong?"
+    - id: K_ines_bymajor
+      about: "the same class for different majors"
+      say: "All the time. Fine for one major, no use for the next, same university, same year. That's why I ask what she wants to study before I say a word about classes."
+      sample_questions:
+      - "Can a class count for one major and not another?"
+      - "Does it depend on what they want to study?"
+      - "Is the answer different for each major?"
+    - id: K_ines_contacts
+      about: "who she calls at a university"
+      say: "A person, if I'm lucky. I've got names for maybe ten of them, on the back of a folder. Otherwise it's a general inbox and you wait. When one of my people retires I lose a whole university."
+      sample_questions:
+      - "Who do you call at a university when you're not sure?"
+      - "Do you have contacts at the universities?"
+      - "How do you get an answer out of a university?"
+    - id: K_ines_timing
+      about: "when students should come and when they do"
+      say: "A year ahead, at least. They come the term they're leaving, or with the acceptance letter already in their bag. I don't blame them. Nobody tells them."
+      sample_questions:
+      - "How early should a student come to see you?"
+      - "When do students usually come in about transferring?"
+      - "Do they come too late?"
+    - id: K_ines_busy
+      about: "the busy weeks"
+      say: "The two weeks before registration, and the first week of class. I don't book the dentist in either. We eat standing up and the line goes past the water fountain."
+      sample_questions:
+      - "When's your busiest time?"
+      - "What are the worst weeks of the year?"
+      - "What happens here during registration?"
+    - id: K_ines_bring
+      about: "what students bring to a meeting"
+      say: "The transcript from their other college. They forget it, or it's a photo of half a page. And nobody brings the exact major. They say \"business, I think\", and there are four of those."
+      sample_questions:
+      - "What should students bring to an appointment?"
+      - "What do students forget to bring?"
+      - "What information is usually missing when they arrive?"
+    - id: K_ines_day
+      about: "how appointments are scheduled"
+      say: "Half an hour each, back to back, and I'm late by ten o'clock. A few don't turn up. I use the gap to look things up, so I'm not as cross about it as I should be."
+      sample_questions:
+      - "How long is an appointment?"
+      - "How many students do you see in a day?"
+      - "Do students miss their appointments?"
+    - id: K_ines_training
+      about: "how a new advisor learns"
+      say: "They sit with me, then I sit with them. It's about a year before I'd leave somebody alone with a transfer. The easy appointments, a couple of weeks."
+      sample_questions:
+      - "How long does it take to train a new advisor?"
+      - "How do new advisors learn all this?"
+      - "When is a new person ready to work alone?"
+    - id: K_ines_check
+      about: "who checks an advisor's work"
+      say: "Nobody, unless I ask. The new ones show me theirs. Mine, no one looks at. I've thought about that more than I'd like."
+      sample_questions:
+      - "Does anyone check your plans?"
+      - "Who reviews the advice that goes out?"
+      - "Is there any quality control on advising?"
+    - id: K_ines_misunderstood
+      about: "what people get wrong about the job"
+      say: "That we pick classes. People think it's a timetable. A lot of it is telling someone the plan they had in their head won't work, and staying in the room while they take that in."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "What do outsiders not understand about advising?"
+      - "What part of your work does nobody see?"
+    - id: K_ines_trust
+      about: "what would make her trust a tool"
+      say: "Show me the page it read, so I can read it too. And let me change it. If I have to take its word for anything, I'll do it by hand like I do now."
+      sample_questions:
+      - "What would make you trust a tool like this?"
+      - "What would you need to see before you used it?"
+      - "Would you use an AI draft?"
+    - id: K_ines_elsewhere
+      about: "where else students get advice"
+      say: "A cousin. A friend who went last year. There's an app somebody made. They show me on their phones, and it looks so nice that I hate to say anything."
+      sample_questions:
+      - "Where do students get advice if they can't see you?"
+      - "What do students do while they're waiting for an appointment?"
+      - "Do students plan their classes on their own?"
+    - id: K_ines_wish
+      about: "what she'd ask for"
+      say: "Ten quiet minutes before each one. No, more than ten. I want to have finished my homework before she's in the chair, and not be scrolling while she watches me."
+      sample_questions:
+      - "If you could change one thing, what would it be?"
+      - "What would make your day easier?"
+      - "What do you wish you had?"
     asides:
       tried: A shared inbox, a drop-in hour, and a form, twice. Students filled in the form and then booked an appointment
         anyway, because they wanted to hear it from someone.
@@ -202,6 +486,147 @@ hidden:
       send:
       - That is a matter for {name}.
       - You will want {name}. I would knock first.
+    knows:
+    - id: K_szabo_success
+      about: "what success would be to him"
+      say: "A year in which nobody stands at my counter holding a page that this district printed and cannot stand behind. I have not yet had such a year."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would a good result be for the registrar's office?"
+      - "How would you judge whether this project worked?"
+    - id: K_szabo_decides
+      about: "who decides whether a course transfers"
+      say: "The receiving university decides. We may agree beforehand, in writing, and then they are bound by it. Where nothing is written, the student applies, and waits, and learns the answer there."
+      sample_questions:
+      - "Who decides whether a credit transfers?"
+      - "Does the university have the last word on credit?"
+      - "Can we make a university accept a course?"
+    - id: K_szabo_agreements
+      about: "where the agreements and equivalencies are kept"
+      say: "Not in my cabinets. I used to hold the signed copies, and I gave that up when a second list began to disagree with the first. What advisors work from now, you must ask Ines Calloway."
+      sample_questions:
+      - "Where are the transfer agreements kept?"
+      - "Does your office keep the list of transfer agreements?"
+      - "Who is in charge of the transfer agreements?"
+    - id: K_szabo_catalogyear
+      about: "catalog years"
+      say: "It changes once a year. A student follows the catalog of the year in which they entered. They may elect a newer one, on a form. If they leave us for long enough, the choice is made for them."
+      sample_questions:
+      - "Which catalog applies to a student?"
+      - "How often does the catalog get updated?"
+      - "Can a student switch to a newer catalog?"
+    - id: K_szabo_incoming
+      about: "credit that students bring in"
+      say: "It must arrive sealed, from the other college, not from the student. One of my four reads the course description and enters it by hand. Military credit is the same work with a longer form."
+      sample_questions:
+      - "How do you handle credits from another college?"
+      - "What do you do with a transcript from another school?"
+      - "How does military credit get counted?"
+    - id: K_szabo_changes
+      about: "how his office hears of a university's change"
+      say: "I am not told. The universities write to advising, if they write. When I learn of a change it is because a student is standing in front of me, and by then it is an old change."
+      sample_questions:
+      - "How do you find out when a university changes a requirement?"
+      - "Do the universities notify your office about changes?"
+      - "When does your office learn about a new rule at a university?"
+    - id: K_szabo_appeals
+      about: "appeals after wrong advice"
+      say: "There is a form. I ask for a copy of the advice, the date, and the name of the person who gave it. Most students can supply one of the three. I read every petition, and there are more than I would like."
+      sample_questions:
+      - "What can a student do if they were given bad advice?"
+      - "How does a student appeal a credit decision?"
+      - "Do a lot of petitions come in?"
+    - id: K_szabo_bound
+      about: "whether the district is bound by what a program says"
+      say: "The catalog binds us. I have never been asked whether a computer does. I should prefer that the first answer not come from a student's attorney."
+      sample_questions:
+      - "Does the district have to stand behind what a machine says?"
+      - "If the assistant makes a promise, do we have to keep it?"
+      - "Does advice from a machine count as official advice?"
+    - id: K_szabo_official
+      about: "what makes a course plan official"
+      say: "A name, a date, and the catalog year it was written against. Without those three it is a suggestion. I am shown a great many suggestions."
+      sample_questions:
+      - "When is a plan official?"
+      - "What has to be on a plan for you to accept it?"
+      - "Does a plan need a signature?"
+    - id: K_szabo_errors
+      about: "errors in the records"
+      say: "Names. A student marries, or two students share one. After that, a course entered under a number we retired. We correct them one at a time, and I initial each correction."
+      sample_questions:
+      - "What mistakes do you find in the student records?"
+      - "How accurate are the records?"
+      - "What errors come up most in your files?"
+    - id: K_szabo_legal
+      about: "legal trouble over credits"
+      say: "Not in a courtroom, in my time. I have had letters on very good paper. I answered each with a copy of the catalog page, and I have kept the correspondence."
+      sample_questions:
+      - "Has anyone ever sued over lost credits?"
+      - "Have there been legal problems about this?"
+      - "Has a lawyer ever gotten involved?"
+    - id: K_szabo_numbering
+      about: "course numbers across the four colleges"
+      say: "Within the district, yes. One catalog, one number, one description. It took nine years and one retirement to arrive there, and I would not go through it twice."
+      sample_questions:
+      - "Is a class called the same thing at all of your colleges?"
+      - "Is a course the same at every campus?"
+      - "Is there one catalog for all four colleges?"
+    - id: K_szabo_waiver
+      about: "substitutions and waivers"
+      say: "A department chair may substitute one course for another, on the form, with a signature. It exists when my office has entered it. Something said in a hallway is a conversation."
+      sample_questions:
+      - "Who can waive a requirement?"
+      - "How does a course substitution work?"
+      - "Where are waivers written down?"
+    - id: K_szabo_turnaround
+      about: "how quickly his office works, and when it is busy"
+      say: "In an ordinary week, two or three days for a transcript. In the week after grades, bring a book. We are four, and I will not have anyone hurried into a mistake."
+      sample_questions:
+      - "How long does your office take to process something?"
+      - "When is the registrar's office busiest?"
+      - "How long does a transcript request take?"
+    - id: K_szabo_retention
+      about: "how long records are kept"
+      say: "Transcripts, permanently. Everything else by a schedule, which is written down, and which I follow. There is a room. It is dry, and it is locked."
+      sample_questions:
+      - "How long do you keep student records?"
+      - "What are the rules for keeping and destroying records?"
+      - "Where are the records stored?"
+    - id: K_szabo_consulted
+      about: "whether he was asked about the request"
+      say: "I read of it on an agenda, between the parking report and the cafeteria. Dr. Whitfield means well. I would have asked three questions, and she knows which three."
+      sample_questions:
+      - "Were you consulted about this project?"
+      - "What do you think of the idea of an advising assistant?"
+      - "How did you hear about this request?"
+    - id: K_szabo_case
+      about: "one case he remembers"
+      say: "A student came in with a perfect record and a robe already ordered. One course short. I read the page aloud, twice, because I hoped I had misread it. I had not."
+      sample_questions:
+      - "Can you tell me about one case you remember?"
+      - "Do you have an example of a student this happened to?"
+      - "What's the hardest conversation you've had at the counter?"
+    - id: K_szabo_misunderstood
+      about: "what people get wrong about the registrar"
+      say: "That my office says no. I say where it is written. If the page says yes, I say yes with the same face."
+      sample_questions:
+      - "What do people get wrong about your office?"
+      - "What does a registrar actually do?"
+      - "Why does everyone say you're strict?"
+    - id: K_szabo_program
+      about: "declaring and changing a program"
+      say: "A student declares on a form, and the program is what the form says until there is another form. Many of them have changed their minds and not told us. I cannot record a change of heart."
+      sample_questions:
+      - "How does a student declare a program?"
+      - "What happens on paper when somebody changes their major?"
+      - "Do students keep their declared program up to date?"
+    - id: K_szabo_wish
+      about: "what he would change"
+      say: "That whoever promises a thing would write it down on the day. I would settle for legibly."
+      sample_questions:
+      - "If you could change one thing, what would it be?"
+      - "What would make your work easier?"
+      - "What do you wish people would do differently?"
     asides:
       tried: The district once allowed advisors to promise substitutions by email. I spent two years honoring them.
         The practice has ended.
@@ -257,6 +682,140 @@ hidden:
       send:
       - Please ask {name}. That's not something I see.
       - '{name} can answer that better than I can.'
+    knows:
+    - id: K_hollis_success
+      about: "what success looks like to him"
+      say: "It runs through a registration and nobody rings me. And if someone asks who changed a record, I can answer in under a minute."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would a good outcome be for your team?"
+      - "How would you know this had gone well?"
+    - id: K_hollis_three
+      about: "the three systems and what each holds"
+      say: "The student system holds the record. The audit reads that record. The portal is a window, it shows things and keeps almost nothing. Name one and I'll go into detail."
+      sample_questions:
+      - "What are your three systems?"
+      - "What does each system hold?"
+      - "How do the systems fit together?"
+    - id: K_hollis_usage
+      about: "how much students use the portal and the audit"
+      say: "They come in to see grades and to register, and those days it's nearly everyone. The audit page gets a small part of that. It's four clicks down. I've mentioned the clicks."
+      sample_questions:
+      - "Is the portal used much?"
+      - "Do students look at their own degree audit?"
+      - "What do students do in the portal?"
+    - id: K_hollis_sync
+      about: "how the systems keep in step"
+      say: "Every night. If the job fails, the portal shows yesterday, and a registered student looks unregistered. Somebody's phone rings before six. We take turns being somebody."
+      sample_questions:
+      - "When do the systems update each other?"
+      - "What happens when a sync fails?"
+      - "How fresh is the data in the portal?"
+    - id: K_hollis_notes
+      about: "the advisors' notes field"
+      say: "There's a notes field in the student system. It's plain text. You can open one student's notes. You can't search across them. What people type in it varies a great deal."
+      sample_questions:
+      - "Where are the advisors' notes stored?"
+      - "Can you search the advising notes?"
+      - "Do advisors type up their meetings anywhere?"
+    - id: K_hollis_dirty
+      about: "data that's known to be wrong"
+      say: "The declared major. Students change their minds and nothing makes them tell us. Phone numbers are worse. I know about both, and neither is anyone's job."
+      sample_questions:
+      - "Which data is off?"
+      - "How accurate is the declared major?"
+      - "How clean is the student data?"
+    - id: K_hollis_requests
+      about: "how long a data request takes"
+      say: "If it's a report we already have, a couple of days. If it's new it goes in the queue, and that's weeks. If there are names in it, Bernard has to say yes before I start."
+      sample_questions:
+      - "How long does it take to get data from you?"
+      - "How do I ask for a report?"
+      - "What's the process for a data request?"
+    - id: K_hollis_lastadd
+      about: "the last thing added to the portal"
+      say: "A page for paying parking fines. It works and people use it. It took most of a year, and the parking office picked the color."
+      sample_questions:
+      - "What did your team build most recently?"
+      - "When did the portal last get something new?"
+      - "How long does it take to put a new feature in the portal?"
+    - id: K_hollis_plate
+      about: "what else his team has on this year"
+      say: "Security updates, a review of every login that nobody claims, and two registrations. Anything new goes behind those. I can show you the list. It's in order."
+      sample_questions:
+      - "What's keeping your team busy this year?"
+      - "Do you have time for this project?"
+      - "What are your team's priorities?"
+    - id: K_hollis_offprogram
+      about: "finding classes that won't count"
+      say: "For one student, yes. You open the audit after they've registered and it shows. Nobody runs it across everyone. I've not been asked for that report."
+      sample_questions:
+      - "Would anything catch a student in the wrong class?"
+      - "Is there a warning when a student signs up for the wrong class?"
+      - "Could you list the students who are in classes they don't need?"
+    - id: K_hollis_campuses
+      about: "one setup or four"
+      say: "One of each, for the whole district. The campuses share them. They fill in the same screen in four different ways, which isn't something I can patch."
+      sample_questions:
+      - "Does each campus have its own systems?"
+      - "Is it one system for all four colleges?"
+      - "Do the colleges share the same student system?"
+    - id: K_hollis_outcomes
+      about: "past results from the universities"
+      say: "Our side of it, yes, once Bernard agrees. What the university accepted isn't in my systems. It comes back as a file each fall and goes to the research office."
+      sample_questions:
+      - "Can we get data on what the universities accepted?"
+      - "Do you have records of past transfers?"
+      - "Is there historical data on which credits counted?"
+    - id: K_hollis_load
+      about: "what happens on registration day"
+      say: "The audit slows down first. It was built for one advisor looking at one student. I'd want to test it before I told you how many it can take."
+      sample_questions:
+      - "Could the systems handle thousands of students at once?"
+      - "What happens to the systems on registration day?"
+      - "What would break if everybody used it at the same time?"
+    - id: K_hollis_signin
+      about: "how students sign in"
+      say: "One college account each, a password and a code on their phone. If something wants to know who a student is, it asks that. I won't have a second way in."
+      sample_questions:
+      - "How do students log in?"
+      - "Is there single sign-on?"
+      - "How would a tool know which student it's talking to?"
+    - id: K_hollis_test
+      about: "whether there's a test copy"
+      say: "There's a test copy of the student system. The students in it are made up, and most are named after my team. I've failed algebra twice in there."
+      sample_questions:
+      - "Do you have a test environment?"
+      - "Where could we try this without touching real students?"
+      - "Is there a sandbox?"
+    - id: K_hollis_freeze
+      about: "when nothing may change"
+      say: "Two weeks before registration, nothing changes. Not a button. I put a sign on my door, and people come in and ask me anyway."
+      sample_questions:
+      - "Is there a time when you don't allow changes?"
+      - "Do you have a change freeze?"
+      - "When can we deploy?"
+    - id: K_hollis_consulted
+      about: "whether he was asked, and what he thinks"
+      say: "I was sent the request after it was written. It says \"assistant\" six times and it doesn't say what it reads. I sent it back with a question mark."
+      sample_questions:
+      - "Were you asked about this project beforehand?"
+      - "What do you think of the request?"
+      - "Do you think an assistant is a good idea?"
+    - id: K_hollis_logs
+      about: "what gets logged"
+      say: "Every change to a record: the account, the time, what it was before. If an account has a person's name on it, that's useful. If it says ADMIN2, it isn't, and I've removed ADMIN2."
+      sample_questions:
+      - "Do you log changes to records?"
+      - "Can you see who changed a record?"
+      - "What would you want us to log?"
+    - id: K_hollis_misunderstood
+      about: "what people get wrong about his work"
+      say: "They think I say no. I ask what it reads and what it writes, and people hear no. Then they go and buy something, and I find out from the invoice."
+      sample_questions:
+      - "What do people get wrong about your team?"
+      - "Why do people say you're slow?"
+      - "What does your job involve?"
     asides:
       tried: The chatbot. I kept a printout of what it told people, and I'm happy to show you.
       stop: A shared admin login. Every account has to belong to somebody.

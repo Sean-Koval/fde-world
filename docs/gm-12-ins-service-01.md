@@ -20,6 +20,23 @@ Stood up in front of the board with a number and has to live with it. Quick, lik
 - **Asked about someone else's area:** I don't run that day to day. I'd be the last to hear.
 - **If pitched a solution:** Good. And that's 70% by the third quarter?
 - **Red herring R1:** Northgate Life told a conference that its chatbot handles 70% of customer contacts, and our chair was in the front row. Then I saw 70 in one of our own reports and thought, well, there it is. *Why it misleads:* Northgate counts chat contacts like "what's your fax number", not work that changes a policy. Two unrelated numbers happen to match. It pulls the player toward copying a figure instead of asking what Bayline's own 70% counts.
+- **Can also tell you** (what success looks like): Something I can say out loud to the board without crossing my fingers. Customers hear back sooner, the service bill comes down, and nobody makes me explain it twice. Don't ask me to put figures on those. You bring them.
+- **Can also tell you** (coming back with a lower number): They'd be disappointed, politely, and somebody would say the word Northgate. I'd live. What I couldn't do is stand there with a smaller number and no reason I can give without notes.
+- **Can also tell you** (how long customers wait): Too long, and Frank has it in days on a screen downstairs. What I want is for nobody to have to write to us twice. I didn't put that in the board paper and I should have.
+- **Can also tell you** (cost against service): Both, and cost is the one the board can read. I won't give you the yearly figure, finance would want to argue it with me first. If I could only keep one, I'd keep the faster answers. Don't quote me upstairs.
+- **Can also tell you** (keeping a person in the loop): Upstairs, no. In this room, possibly. Tell me what it does to my number, and get Ellen to give me the reason in one sentence I can read out.
+- **Can also tell you** (complaints that reach the top): Not the papers, and I'd like to keep it that way. I get the ones people address to whoever's in charge. They're beautifully written and they're about waiting.
+- **Can also tell you** (asking Compliance and Fraud first): No. I told them after. Ellen said "I see", very kindly, and I've been hearing it ever since. Hui asked me to put it in writing.
+- **Can also tell you** (what older customers want): To hear from somebody who sounds as if they've read the letter. My aunt writes to her bank by hand and waits by the door. I did think of her when I gave the number. A bit late.
+- **Can also tell you** (dates and the board's calendar): The third quarter is what I said out loud. Before that I'm second on the agenda at the next meeting, after the auditors, and they'll want to see something move on a slide.
+- **Can also tell you** (customers leaving): Some do. They say it's the rate, and sometimes it is. I haven't asked anyone to find out how many just got tired of us.
+- **Can also tell you** (why this is happening now): Our chair came back from a conference full of it, and the cost plan was due the same month. I had a gap on page four. I filled it.
+- **Can also tell you** (why those requests, end to end): Because a thing that's half done still needs a person, and I was asked about people. I listed the four requests I could name. I was on a train.
+- **Can also tell you** (what to do first): Whatever I can show soonest that won't fall over. If you've got two of those, give me the one a customer would notice.
+- **Can also tell you** (the old systems): Old, and I've had two proposals to replace them, each one thicker than the last. Not this year. You'll be working with what's down there. Frank can tell you what it's like to live with.
+- **Can also tell you** (who gets a say): I own it, so it's my name on it. Frank has to be able to run it. If Ellen and Hui both frown at the same page, I'll read that page again.
+- **Can also tell you** (time spent on the service floor): At Christmas, with a tray of something from the good bakery. They stood up when I came in. I didn't love that. I should go down on an ordinary Tuesday.
+- **Can also tell you** (the job, and what people get wrong about it): Meetings about meetings, mostly. People think I like the big numbers. I like a day when nobody has to come and find me.
 
 ### Frank Okoro, Service Director
 
@@ -33,6 +50,28 @@ Reads the mail in person, remembers customers by their letters, protective of hi
 - **Asked about someone else's area:** I only know what comes through this room. That's another room.
 - **If pitched a solution:** Maybe. My people would want to read what it writes before a customer does.
 - **Red herring R2:** January is brutal. The 1099 tax forms go out and messages jump by about a third for 3 weeks. I've got a photo of the pile. *Why it misleads:* True, but it pulls the design toward a one-off tax-form bot. Status questions are the bulk of messages all year, January included.
+- **Can also tell you** (the letters kept from this morning): One's from a gentleman whose wife did all the writing. This is his first go at it, and he's apologized for his spelling. I keep the ones I don't want anybody to answer in a hurry.
+- **Can also tell you** (how long one answer takes): A few minutes, once somebody's got it open. You look up the policy, you find the form, you write two lines. Getting to it is the slow part. Ask me about that.
+- **Can also tell you** (how many people and how much they get through): Fewer than I've got chairs for. A good one clears a tray before lunch. I don't hold them to a count, because then the long letters go to the bottom.
+- **Can also tell you** (what goes wrong on the forms): The date. They put their birthday, bless them. Or they sign for a husband who's sitting right next to them. Then it goes back in the post and we all start again.
+- **Can also tell you** (checking who is writing): On the phone we ask them a few things. With the mail, go and ask Hui. That's a proper conversation and I'd only do half of it.
+- **Can also tell you** (sons and daughters who write in): They're usually kind and usually in a rush. We thank them, and we look for the paperwork before we say anything about the policy. Ellen can tell you exactly who counts.
+- **Can also tell you** (customers who aren't coping): The same question three days running. Or the handwriting changes. Or they thank me for coming round on Sunday. We ring those ourselves, and if it still feels wrong I walk it over to Ellen.
+- **Can also tell you** (the screens they work in): Three. The mailbox, the work system and policy admin, and none of them has met the others. You read it off one and type it in the next. I've seen people hold a ruler to the glass.
+- **Can also tell you** (what the best agents do): They write the way the customer wrote. Long letter, long answer. And they read the last line first, because that's where people put the thing they wanted.
+- **Can also tell you** (requests that go to other departments): Anything with money in it goes upstairs, and anything odd goes to Hui. Then it goes quiet. I can't see their pile, so when the customer asks me, I've got to go and ask somebody else.
+- **Can also tell you** (what's counted in the monthly total): Paper's extra. That comes up on Nadia's cart and it isn't in that figure. The calls aren't either. It's the same people answering all of it, though, so it feels like one pile.
+- **Can also tell you** (when a customer has died): One person takes it and keeps it, so the family only has to say it once. I write the first letter myself when I can. We don't send them a form on day one.
+- **Can also tell you** (people leaving the team): They leave in the first few months, or they stay for good. Nadia's the staying kind. Faisal's in week two, and I'm being very nice.
+- **Can also tell you** (learning the job): A few weeks before they answer anything alone, and most of a year before I'd hand them a death or a divorce. The products they pick up quickly. It's the reading between the lines.
+- **Can also tell you** (what a machine might answer): You'd like me to say the easy ones. I'd want to read a few of its answers aloud to Nadia first. If she doesn't wince, we'll talk about which.
+- **Can also tell you** (what success would look like): That I can see the wood of my desk. And that when somebody writes to us, the next thing that happens is an answer, and they don't have to ring.
+- **Can also tell you** (checking the answers): I read a handful every Friday with a cup of tea. I look for the ones that are correct and unkind. When we've told somebody the wrong thing, they write back, and I ring them and say so.
+- **Can also tell you** (which message gets answered first): Oldest at the top, that's the rule. Then somebody spots a shaky hand or a black-edged envelope and it moves up. I've never told them to stop.
+- **Can also tell you** (customers and the website): Some of them love it. A good many of ours would sooner find a stamp. We send them a leaflet about it, and they write back to thank us for the leaflet.
+- **Can also tell you** (how the pile got this big): It crept up. A couple of people retired and weren't replaced, and email made it easy to write. There used to be one tray. I remember the tray.
+- **Can also tell you** (the promise to the board): Rachel rang me after she'd said it. I like Rachel. I'd have liked the call to come before.
+- **Can also tell you** (the hours they work): Weekdays, and I like them to get home for supper. What comes in overnight is on the mat in the morning. Mondays are deep.
 
 ### Hui Chen, Fraud Lead
 
@@ -45,6 +84,27 @@ Has watched takeovers climb all year and calls the families personally. Never ex
 - **Asked something broad:** We look for fraud on policies. It's a small team with decent tools, and most of the work is checking what happened and when.
 - **Asked about someone else's area:** That isn't something I track. I'd be the wrong source.
 - **If pitched a solution:** Which requests could it act on, and how would it know they were genuine? I'd need both answers before I could agree.
+- **Can also tell you** (who is behind it): When it begins with a message, strangers. When it's family or a carer, I hear of it from Ellen, and later. I don't have a reliable split between the two, so I won't give you one.
+- **Can also tell you** (how a suspicious request reaches them): My tools flag something, or Nadia walks over with a piece of paper, or a customer's family rings. I'd like there to be fewer of the last kind.
+- **Can also tell you** (getting money back): Sometimes, if the other bank is told within a day or two. After that, rarely. The customer is repaid by us, and it's written down as our loss.
+- **Can also tell you** (what the fraud tools do): They score one request at a time. Putting two together on the same policy is done by a person. Kofi goes to the records room and comes back with a folder.
+- **Can also tell you** (criminals using AI): The letters are better written than they were. We used to catch some on the spelling. There's one voice recording I've played four times, and I can't confirm that it's a person.
+- **Can also tell you** (stopping a genuine customer): It happens most weeks. A woman had moved to be near her son and we held up her request. She was reasonable about it. I apologized. It takes one call.
+- **Can also tell you** (what looks suspicious): Urgency. A phone number we haven't seen. Somebody who writes "the policyholder" about themselves. No single one of those proves anything. I look for two together.
+- **Can also tell you** (freezing a policy): I can, and so can two of my team. Once I've been told, it takes a few minutes. How soon I'm told is the part that varies.
+- **Can also tell you** (things launched without them): The message form on the website. I learned about it from a customer. We spent some weeks reading back through what had come in. Nobody meant any harm by it.
+- **Can also tell you** (the team's workload): Six of us. Most alerts are closed the day they come in and nearly all of them are nothing. One that isn't can take a person a week.
+- **Can also tell you** (what should be recorded): What was asked, who asked, what was changed and at what time, in order. I should be able to read it without ringing anybody.
+- **Can also tell you** (employees involved in fraud): Not that I've been able to show. I do check. If there were an open case, I'd tell Ellen, and I wouldn't tell you.
+- **Can also tell you** (what success would look like): A quarter in which I ring nobody's family. And new systems that arrive on my desk before they arrive on the website.
+- **Can also tell you** (one case, told as a story): A retired teacher. She had kept every letter we ever sent her, in order, so we could find the day it went wrong. I told her that helped. I still have her folder on my desk.
+- **Can also tell you** (what people get wrong about them): That I say no to things. I ask what happens first and what happens next. People often stop answering at the second question, and then they tell others I said no.
+- **Can also tell you** (what they need from us): The design on paper, before anything is built. One page for each request type is enough. I'll mark it and send it back the same day.
+- **Can also tell you** (reporting it to the police): We file a report each time, and we tell the state as well. The police are polite. I've been asked to give evidence once.
+- **Can also tell you** (teaching staff about fraud): One hour a year, and I give it. People remember the stories and forget the steps. Nadia argues with me about the steps, which is useful.
+- **Can also tell you** (why thieves choose this company): Our customers are older, and the money sits still for years. Many of them don't open a statement every month. Somebody looking for a quiet account would find one here.
+- **Can also tell you** (how safe the portal is): It's given me less trouble than other things so far. People do use the same password everywhere, so I keep watching it.
+- **Can also tell you** (what they'd ask for): One more analyst, and to be in the first meeting. I've put both in writing. The second one costs nothing.
 
 ### Ellen Burke, Compliance Director
 
@@ -57,6 +117,27 @@ Careful about older customers because she knows some. Measured, kind, immovable 
 - **Asked something broad:** We look after a lot of older customers. Our exams have been clean, and I want to keep it that way by treating people properly.
 - **Asked about someone else's area:** That's outside what I look after. Somebody nearer the work would know.
 - **If pitched a solution:** Perhaps. Tell me which requests it would touch, one at a time, and I'll tell you the rule for each.
+- **Can also tell you** (telling customers it's an AI): In some states we must, and I'd do it in all of them. Some of our customers will wish it good morning. They ought to know who they're talking to.
+- **Can also tell you** (what a customer is told before surrendering): What it will cost them. The surrender charge, that there may be tax, and the cover they give up. In writing, before they sign. A good number change their minds once they've seen it on paper.
+- **Can also tell you** (the time limits set by regulators): There are limits, and they depend on the state and the request. Paying out has the firm ones, because we owe interest if we're late. Tell me which request, and I'll look it up properly.
+- **Can also tell you** (keeping up with every state): The rules do differ, and that's the part people forget. I keep a table, state by state, and send a note round when one changes. Whether it's been read, I couldn't promise you.
+- **Can also tell you** (what an examiner looks for): There's one state or another with us most years. They pull files, and they ask who decided this and why. I like to have a name to give them.
+- **Can also tell you** (disputes over a beneficiary): It does happen, and we usually learn of it after the funeral. Two people each believe it's theirs, and we may have to ask a court. One of those took years, and the form had been perfectly in order.
+- **Can also tell you** (a trusted contact on file): They can, and I wish more did. We ask when the policy is sold, and then we don't ask again. I haven't the count in my head. It's a gentle question, and people like being asked.
+- **Can also tell you** (records and how long they're kept): All of it, and for years after the policy ends. Letters, calls, who changed what. If we can't show it, an examiner will take it that it wasn't done.
+- **Can also tell you** (when an answer becomes advice): An answer can turn into advice quite easily. Telling somebody the value of a policy is information. Telling them it's a good moment to take it out is advice, and only a licensed person may do that.
+- **Can also tell you** (when somebody else must agree): Sometimes the owner can't do it alone. A spouse, or whoever was named for good, has a right in it and has to agree in writing. It isn't common, so people forget to look.
+- **Can also tell you** (what a machine could finish): Perhaps some. I won't give you a list across a desk. Bring me one request, show me what the customer would see, and I'll tell you what has to happen first.
+- **Can also tell you** (what success would look like): That I read the plan early and only had small things to say. And that somebody like my mother could use it and not feel hurried.
+- **Can also tell you** (complaints and what happens to them): Each one is written down and answered by a named person. Most are about waiting. A few are about being passed around. I read every one of them myself, and I don't always sleep well after.
+- **Can also tell you** (customer details and outside suppliers): Details may go to a supplier if there's an agreement, and if I've read it. Health details are stricter still. Please don't paste a customer's letter into anything until I know who's at the other end.
+- **Can also tell you** (how long their own review takes): About a week, if it reaches me as a draft. If it reaches me finished, it takes longer, because then we're both upset.
+- **Can also tell you** (what people get wrong about compliance): That I'm here to catch them out. I've usually got a way it could be done, and people have left the room before I reach it. I do speak slowly.
+- **Can also tell you** (the promise to the board): Rachel told me afterward. I said "I see", which I'm told is worse than shouting. She did come and apologize. She brought shortbread.
+- **Can also tell you** (what happens when a rule is broken): We put it right with the customer first, then we tell the state. There can be a fine. The letters go on for a good while longer than the fine does.
+- **Can also tell you** (approving what customers are sent): Every standard letter comes past me once. I take out the words nobody says at a kitchen table. What an agent writes freehand, I only see if somebody complains.
+- **Can also tell you** (one customer they think about): A gentleman who wanted to take everything out because a new friend had told him to. The agent asked if he'd like to ring his sister first. He did. We never heard about the friend again.
+- **Can also tell you** (teaching staff the rules): Every new agent has a morning with me, and there's a refresher each year with a short test. They pass the test. It's a tired afternoon in January I worry about.
 
 ## What there is to find
 

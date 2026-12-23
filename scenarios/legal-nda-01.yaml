@@ -90,6 +90,217 @@ hidden:
       send:
       - '{name} would know from doing it. I know from reading about it.'
       - Do ask {name}.
+    knows:
+    - id: K_elena_success
+      about: "what success looks like"
+      say: "An associate finishes one sooner, the partner has no more to correct than usual, and no client writes to me about it. If all three are true next year I shall be very pleased, and quietly."
+      sample_questions:
+      - "What does success look like to you?"
+      - "What would you want to be different a year from now?"
+      - "How will we know the project went well?"
+    - id: K_elena_aim
+      about: "the reason for marked-up drafts"
+      say: "Because associates spend their evenings typing things we settled long ago. I'd like the first pass done for them, so they can spend their attention on the clause that deserves it."
+      sample_questions:
+      - "Why did you ask for a first draft of the markup?"
+      - "What problem are you hoping this solves?"
+      - "Why start with NDAs and not another kind of contract?"
+    - id: K_elena_deadline
+      about: "when it should be ready"
+      say: "Nobody has given me a date, and I haven't invented one. I'd like it before the end of the year, and I'd sooner be late than write a letter of apology."
+      sample_questions:
+      - "When do you need this live?"
+      - "Is there a deadline for this project?"
+      - "How soon do you want associates to be using it?"
+    - id: K_elena_promised
+      about: "what the partners and Robert have been told"
+      say: "I told the partners they'd see it before any client's work went near it. Robert asked what happens when it's wrong. He asks that about most things, lunch included."
+      sample_questions:
+      - "What have you told the other partners about this?"
+      - "What does the managing partner expect from it?"
+      - "Have you made any promises about this project?"
+    - id: K_elena_updates
+      about: "who wrote the playbook and who changes it"
+      say: "I wrote it, with two partners and a good deal of coffee. A change comes to me, I ask round, and it goes in the next printing. Whether people wait for the next printing is a question for Theo."
+      sample_questions:
+      - "Who wrote the playbook?"
+      - "Who decides when a playbook position changes?"
+      - "How does a change get into the playbook?"
+    - id: K_elena_contents
+      about: "what the playbook says about a clause, and what may be given up"
+      say: "For each subject it has the wording we ask for, and for most of them something we'd accept instead. Below that, the associate picks up the telephone."
+      sample_questions:
+      - "What does the playbook say about each clause?"
+      - "What is a negotiation position, exactly?"
+      - "Do associates know how far they can give way on a clause?"
+    - id: K_elena_before
+      about: "what it was like before the playbook"
+      say: "Every associate had a drawer. Some of the drawers were excellent. You got a different NDA depending on whose door you knocked on."
+      sample_questions:
+      - "How did people do this before there was a playbook?"
+      - "Why did you write the playbook in the first place?"
+      - "What was it like before?"
+    - id: K_elena_followed
+      about: "whether people keep to the playbook"
+      say: "They all start from it. I designed the tabs myself, so I look for them on the desks. What happens between the desk and the client, Theo sees and I hear about later."
+      sample_questions:
+      - "Do people actually use the playbook?"
+      - "How closely is the playbook followed?"
+      - "Does everyone stick to the standard positions?"
+    - id: K_elena_reasons
+      about: "the thinking behind each position"
+      say: "In my notes, and in the heads of two people who are near retirement. The playbook gives the position and leaves out the argument we had about it."
+      sample_questions:
+      - "Does the playbook say why we ask for something?"
+      - "Why did you settle on these positions?"
+      - "Could an associate look up the argument for a position?"
+    - id: K_elena_gap
+      about: "a clause the playbook doesn't cover"
+      say: "They ask the partner. It says so on the first page. I know the partner isn't always easy to find, and the page doesn't mention that."
+      sample_questions:
+      - "What happens when a clause isn't in the playbook?"
+      - "What if something unusual turns up in an NDA?"
+      - "Who decides on a clause nobody has seen before?"
+    - id: K_elena_market
+      about: "keeping the positions in line with the market"
+      say: "I read what comes back to us. When three firms in a row refuse the same sentence, I start to wonder about our sentence. It's a habit more than a process."
+      sample_questions:
+      - "How do you know the positions are still reasonable?"
+      - "Do you compare your positions with other firms?"
+      - "How do you keep up with what's market standard?"
+    - id: K_elena_standard
+      about: "how many are routine"
+      say: "Fewer than clients suppose and more than associates admit. There's a kind that needs a light hand and ten quiet minutes. I couldn't give you a share, because nobody sorts them."
+      sample_questions:
+      - "How many NDAs are completely routine?"
+      - "Are most of these NDAs simple?"
+      - "Do some NDAs need no changes at all?"
+    - id: K_elena_quality
+      about: "how good and how alike the markups are"
+      say: "A partner's pencil, mostly. Each spring I lay a few side by side. Two careful people will mark the same clause differently, and I can usually tell who trained them."
+      sample_questions:
+      - "How do you judge the quality of a markup?"
+      - "Do two associates mark up the same clause the same way?"
+      - "How do you check the work is good?"
+    - id: K_elena_signoff
+      about: "who reads a markup before it goes out"
+      say: "A partner reads every one. The associate drafts, the partner corrects, and only then does it leave. I wouldn't like to see that step go."
+      sample_questions:
+      - "Who approves the markup before it goes out?"
+      - "Does a partner read every NDA?"
+      - "What review does a draft get?"
+    - id: K_elena_mistake
+      about: "an NDA that went out wrong"
+      say: "One went out with another client's name left in the second paragraph. No harm came of it. I wrote the apology myself, and I could still recite it."
+      sample_questions:
+      - "Has the firm ever sent one out it regretted?"
+      - "What's the worst mistake you've seen in one of these?"
+      - "Can you tell me about one that went badly?"
+    - id: K_elena_learning
+      about: "what associates learn from doing it by hand"
+      say: "How to read slowly. It's where most of them first see a clause do something it doesn't say. If they stop typing these, I'll have to teach that some other way, and I haven't decided how."
+      sample_questions:
+      - "What do associates learn from marking these up themselves?"
+      - "Are you worried juniors won't learn the craft?"
+      - "Would we lose anything if associates stopped doing this by hand?"
+    - id: K_elena_training
+      about: "how new associates are taught"
+      say: "An afternoon with me, the playbook and a stack of old ones to practise on. After that we sit them near somebody patient. Lately that has been Theo."
+      sample_questions:
+      - "How are new associates trained on NDAs?"
+      - "What training do people get on the playbook?"
+      - "How does a new associate learn to do these?"
+    - id: K_elena_ai_rules
+      about: "what the bar, the insurer and firm policy say about AI"
+      say: "The bar expects us to understand a tool, keep confidences and check its work. My policy says the same in two pages. Our insurer sends a form every year, and every year it's longer."
+      sample_questions:
+      - "What are the professional rules about lawyers using AI?"
+      - "Does the firm have a policy on AI?"
+      - "Does your malpractice insurer have a view on AI?"
+    - id: K_elena_draft
+      about: "how good a first draft has to be"
+      say: "About as good as a careful second-year on a Tuesday. Our wording, a light hand, and plain about what it wasn't sure of. I don't need it to be brilliant."
+      sample_questions:
+      - "How good does the first draft need to be?"
+      - "What would a good AI draft look like to you?"
+      - "How accurate would it have to be for you to be happy?"
+    - id: K_elena_never
+      about: "NDAs a person should start"
+      say: "One for a deal the market hasn't heard about, or between two founders who have stopped speaking. Those I'd want in a person's hands from the first line."
+      sample_questions:
+      - "Which NDAs should a machine stay away from?"
+      - "Are there NDAs you'd always want a person to do?"
+      - "What would you leave out of the first version?"
+    - id: K_elena_partners
+      about: "which partners need convincing"
+      say: "The ones with the longest client lists. None of them has objected. Several have told me how interested they'll be to hear how somebody else gets on."
+      sample_questions:
+      - "Which partners are skeptical about this?"
+      - "Who needs to be won over?"
+      - "Is anyone at the firm against it?"
+    - id: K_elena_turnaround
+      about: "how fast clients expect one, and what they complain about"
+      say: "The same day if we can, the next if we can't. A client never complains to me. They mention it to a partner, who mentions it to me. I don't know of one we've lost over it."
+      sample_questions:
+      - "How quickly do clients want their NDA back?"
+      - "Do clients complain about how long it takes?"
+      - "Has being slow ever cost you a client?"
+    - id: K_elena_business
+      about: "what NDA work leads to"
+      say: "It's a small line on the page. But it's the first thing many clients ever ask us for, and people remember how the first thing went."
+      sample_questions:
+      - "Does NDA work bring in bigger work later?"
+      - "How important are NDAs to the firm?"
+      - "Why does the firm bother with NDAs at all?"
+    - id: K_elena_other_ways
+      about: "other things considered, like more people or a higher price"
+      say: "I've suggested a higher fee, and I've suggested a paralegal for the plain ones. Both are still under consideration, which here can be a permanent address."
+      sample_questions:
+      - "Why not just hire more people to do these?"
+      - "Have you thought about raising the price?"
+      - "Could paralegals do the simple ones?"
+    - id: K_elena_groups
+      about: "who else in the firm uses the playbook"
+      say: "Employment borrows it. Litigation has a copy, and I've seen it holding a window open. It was written for the corporate associates and they're the ones I worry about."
+      sample_questions:
+      - "Do other departments use the playbook?"
+      - "Is this only for the corporate team?"
+      - "Could other practice groups use this later?"
+    - id: K_elena_staffing
+      about: "who does the NDA work"
+      say: "Most of the corporate associates take some. It isn't anybody's whole job, though one or two would tell you otherwise. Theo can say what it does to a week."
+      sample_questions:
+      - "How many lawyers work on NDAs?"
+      - "Who does the NDA work here?"
+      - "Is there a dedicated NDA team?"
+    - id: K_elena_volume
+      about: "how the work arrives over the year"
+      say: "In clumps. Quarter end is unkind, and so is the week before a holiday. It has crept up every year since I started counting."
+      sample_questions:
+      - "When are you busiest with NDAs?"
+      - "Is the number of NDAs growing?"
+      - "Are there peaks during the year?"
+    - id: K_elena_tools
+      about: "the systems the lawyers work in"
+      say: "Word, email, and the document system, where everything is supposed to be filed. The playbook itself is a printed book with a copy on the intranet. I'm told people can find it."
+      sample_questions:
+      - "What software do the lawyers use?"
+      - "Is the playbook a document or a database?"
+      - "What systems would this have to fit in with?"
+    - id: K_elena_role
+      about: "the job and what people get wrong about it"
+      say: "People think I keep the library. I look after how we do things, and I still practise. A good week is one where nobody rings to ask which version is current."
+      sample_questions:
+      - "What does a Knowledge Management Partner do?"
+      - "What do people misunderstand about your job?"
+      - "What does a normal week look like for you?"
+    - id: K_elena_wish
+      about: "one thing to change"
+      say: "I'd have every associate and every partner reading from the same page on the same day. I've wanted that since before there were tabs."
+      sample_questions:
+      - "If you could change one thing about how NDAs are done, what would it be?"
+      - "What's on your wish list?"
+      - "What would you fix first with a magic wand?"
     asides:
       tried: Training sessions, twice a year, and I've had the playbook reprinted with tabs. Attendance is excellent
         when there's lunch.
@@ -149,6 +360,217 @@ hidden:
       send:
       - That's {name}. Mornings are best.
       - '{name} would know for certain. I''ve only heard about it.'
+    knows:
+    - id: K_theo_start
+      about: "what he checks first and what's missing"
+      say: "Who it's for, who's on the other side, and which deal. Half the time the email doesn't say which deal, so I go and ask. Then I start reading from the top."
+      sample_questions:
+      - "What do you look at first when an NDA comes in?"
+      - "What information is usually missing when you get one?"
+      - "What do you need to know before you start?"
+    - id: K_theo_playbook_use
+      about: "how he uses the playbook day to day"
+      say: "I check the wording against it. Most of it I know by heart by now. The first-years have it open all day, with a sandwich on it."
+      sample_questions:
+      - "How do you use the playbook day to day?"
+      - "Do you look things up in the playbook?"
+      - "Is the playbook easy to use?"
+    - id: K_theo_returns
+      about: "drafts coming back from partners"
+      say: "I don't keep count. There's usually one on my desk. Sometimes there's a reason in the margin, sometimes it's only crossed out. Ask me why they come back, that's the better question."
+      sample_questions:
+      - "How often does a draft come back from a partner?"
+      - "Do partners explain their edits?"
+      - "What does a partner's feedback look like?"
+    - id: K_theo_wait
+      about: "waiting for the partner to read it"
+      say: "An hour if I'm lucky, overnight if they're on a plane. I send it up and start the next one."
+      sample_questions:
+      - "How long do you wait for a partner to review?"
+      - "Do drafts get stuck with the partner?"
+      - "What do you do while a partner has your draft?"
+    - id: K_theo_gap
+      about: "a clause the playbook doesn't have"
+      say: "I look for one we've done before. If I can't find one, I write something careful and tell the partner I made it up."
+      sample_questions:
+      - "What do you do when the playbook doesn't cover something?"
+      - "How do you handle a clause you've never seen?"
+      - "What if there's no position for a clause?"
+    - id: K_theo_odd
+      about: "odd things in an NDA"
+      say: "This week it was a paragraph about a horse. We don't have a client with a horse. The one people still talk about is from last spring, and Elena had to deal with that, so ask her."
+      sample_questions:
+      - "What's the oddest thing you've seen in an NDA?"
+      - "Have you found anything weird in one of these?"
+      - "Do you ever get surprises in the document?"
+    - id: K_theo_reuse
+      about: "starting from an old markup"
+      say: "If it's the same company on the other side, yes. I open what we sent them last time and work from that. You have to watch for the old client's name."
+      sample_questions:
+      - "Do you reuse old markups?"
+      - "Do you ever copy from a previous NDA?"
+      - "Do you keep examples of past work to start from?"
+    - id: K_theo_load
+      about: "how many he does and in what order"
+      say: "A few most days, with two or three open at once. Whoever has a deal waiting goes first. After that it's whoever has emailed me twice."
+      sample_questions:
+      - "How many NDAs do you do in a day?"
+      - "How do you decide which one to do first?"
+      - "How many do you have open right now?"
+    - id: K_theo_speed
+      about: "how fast it has to go out, and late ones"
+      say: "Same day, mostly. If one lands at five on a Friday it's the same night. I text home, order something, do it, and wait for the partner to finish dinner."
+      sample_questions:
+      - "How quickly do they want it back?"
+      - "What happens when an urgent one comes in late?"
+      - "Do you work nights on these?"
+    - id: K_theo_timesheet
+      about: "time sheets and reviews"
+      say: "I put down what it took. It counts toward my hours like anything else. Nobody was ever made partner for NDAs, though."
+      sample_questions:
+      - "Do you log all your time on NDAs?"
+      - "Does NDA work count toward your targets?"
+      - "Is this work good for your career?"
+    - id: K_theo_missed
+      about: "something he missed"
+      say: "A term that renewed itself every year. I read straight past it. The client's own lawyer caught it, and was nice about it, which was worse."
+      sample_questions:
+      - "Have you ever made a mistake on one?"
+      - "What's something you've missed?"
+      - "Tell me about an NDA you got wrong."
+    - id: K_theo_trust
+      about: "trusting a draft he didn't write"
+      say: "I'd check every line for the first month. The definitions for longer than that. If the definition of confidential information is wrong, everything under it is wrong."
+      sample_questions:
+      - "Would you trust an AI draft?"
+      - "What would you check in a draft someone else made?"
+      - "How long until you'd stop rereading everything?"
+    - id: K_theo_juniors
+      about: "what juniors get wrong"
+      say: "They fix everything. You don't have to win every clause, and the other side stops being friendly. They also skip the definitions, because the definitions are boring."
+      sample_questions:
+      - "What mistakes do new associates make?"
+      - "What do juniors find hard?"
+      - "What do you correct most in a junior's draft?"
+    - id: K_theo_training
+      about: "how a junior learns it"
+      say: "They sit near me and ask. I'd say a couple of months before I let one go up without reading it first. Elena does an afternoon with the playbook, and the lunch is good."
+      sample_questions:
+      - "How long does it take a junior to get good at this?"
+      - "How did you learn to do these?"
+      - "Who trains the new associates?"
+    - id: K_theo_arrives
+      about: "how an NDA gets to him"
+      say: "The partner forwards it, or the client sends it straight to me, because by now they've got my address. Noor opens the matter on the intake desk. There isn't a list anywhere."
+      sample_questions:
+      - "Who sends you the NDAs?"
+      - "How does work get assigned to you?"
+      - "Is there a queue or a shared inbox for NDAs?"
+    - id: K_theo_comments
+      about: "what the other side is told about the changes"
+      say: "I write a short email to go with it, two or three lines on what we changed. If it's touchy the partner writes that, or rings them."
+      sample_questions:
+      - "Do you tell the other side why you changed something?"
+      - "Who writes the cover email?"
+      - "How do you explain a change to the other lawyer?"
+    - id: K_theo_signed
+      about: "what happens once it's signed"
+      say: "The signed copy gets filed under the matter. Nobody makes a list of what we agreed to in the end. I remember the ones that hurt."
+      sample_questions:
+      - "What happens after an NDA is signed?"
+      - "Do you keep track of what was agreed?"
+      - "Where do signed NDAs go?"
+    - id: K_theo_quiet
+      about: "AI people already use"
+      say: "Not with a client's document, not that I've seen. People ask it for a politer way to say no. I've done that."
+      sample_questions:
+      - "Is anybody already using ChatGPT?"
+      - "Have you tried AI for this yourself?"
+      - "Do associates use AI on their own?"
+    - id: K_theo_tools
+      about: "what he has open while he works"
+      say: "Word, my email and the document system. The playbook's printed, so that's under my coffee."
+      sample_questions:
+      - "What programs do you use to mark up an NDA?"
+      - "What's on your screen while you work?"
+      - "Do you use any special software?"
+    - id: K_theo_compare
+      about: "checking the version that comes back"
+      say: "Word's compare. I run it even when they've tracked their changes, because now and then there's one they didn't track."
+      sample_questions:
+      - "How do you check what the other side changed?"
+      - "How do you compare two versions?"
+      - "Do you trust their tracked changes?"
+    - id: K_theo_dread
+      about: "the kind of NDA he likes least"
+      say: "Anything tied to somebody buying a company. Three sets of lawyers, everyone in a hurry, and a side letter nobody mentioned. Give me two small companies who want to have a meeting."
+      sample_questions:
+      - "What kind of NDA is the worst to get?"
+      - "Which NDAs are easy and which are hard?"
+      - "What makes an NDA difficult?"
+    - id: K_theo_same
+      about: "the same edits over and over"
+      say: "A lot of it. There are edits I could type asleep, and some weeks I think I have."
+      sample_questions:
+      - "How repetitive is this work?"
+      - "Do you make the same changes every time?"
+      - "Is most of an NDA the same as the last one?"
+    - id: K_theo_call
+      about: "when he rings the partner"
+      say: "If it could embarrass us with the client, I ring. If it's only wording, I mark it and let them shout."
+      sample_questions:
+      - "When do you ask a partner for help?"
+      - "When do you escalate something?"
+      - "What do you decide yourself and what goes to a partner?"
+    - id: K_theo_success
+      about: "what would make it worth it to him"
+      say: "If I'm home for dinner on a Wednesday, it worked. And if the partners don't notice anything, except that it came up sooner."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would make this worth it for you?"
+      - "How would you know it was helping?"
+    - id: K_theo_time_back
+      about: "what he'd do with time saved"
+      say: "The bigger deals. That's what I'm meant to be learning now. And I'd sit with Imani properly, instead of answering her over my shoulder."
+      sample_questions:
+      - "What would you do with the extra time?"
+      - "If this saved you an hour a day, where would it go?"
+      - "What work are you not getting to?"
+    - id: K_theo_before
+      about: "what's different from when he started"
+      say: "There was no playbook. You asked whoever sat nearest, and I sat near somebody good. That was luck, and I think about it when we get new people."
+      sample_questions:
+      - "What was it like when you started here?"
+      - "How has the job changed in seven years?"
+      - "How did you work before the playbook?"
+    - id: K_theo_others
+      about: "who else does this work"
+      say: "Most of the corporate associates do some. Imani and Rafe are at the long table. The odd ones come to me because I've been here longest."
+      sample_questions:
+      - "Who else does NDAs with you?"
+      - "How many of you do this?"
+      - "Do you get more of these than the others?"
+    - id: K_theo_story
+      about: "one from this week"
+      say: "A small supplier, two pages. Their lawyer had copied it from a contract about boats. We took the boats out, they said fine, and it was signed by lunch."
+      sample_questions:
+      - "What was the last one you did?"
+      - "Can you give me a real example from this week?"
+      - "What did your most recent NDA look like?"
+    - id: K_theo_misread
+      about: "what people get wrong about the job"
+      say: "That it's a quick one. Everybody says \"quick one\" when they send it. Nobody ever sends me a slow one."
+      sample_questions:
+      - "What do people not understand about your job?"
+      - "What do partners not see about this work?"
+      - "What do others get wrong about NDAs?"
+    - id: K_theo_wish
+      about: "what he'd change"
+      say: "Tell me which deal it's for and who's waiting. In the first email. I'd frame that email."
+      sample_questions:
+      - "If you could change one thing, what would it be?"
+      - "What would make your day easier?"
+      - "What do you wish people would do differently?"
     asides:
       tried: I made my own cheat sheet. Then a partner asked for a copy with changes, so now there are two and they
         don't match.

@@ -93,6 +93,154 @@ hidden:
       send:
       - That's {name}. If the answer's bad, I'd like to hear it from you first.
       - Ask {name}, then come and tell me what you heard.
+    knows:
+    - id: K_teresa_success
+      about: "what success looks like"
+      say: "Cost per dispute down, complaints down, and a slide in March I don't have to explain. Make me pick one and it's complaints, because those are the ones that write to the chair."
+      sample_questions:
+      - "What does success look like for you?"
+      - "How will you know this worked?"
+      - "Which number do you most want to move?"
+    - id: K_teresa_cost
+      about: "the cost of one dispute"
+      say: "It's one figure from finance. Analyst time, postage and what we write off, all stirred together. It's on the slide. What I did with it is the more interesting question."
+      sample_questions:
+      - "How much does a dispute cost you?"
+      - "What's your cost per case?"
+      - "What goes into the cost of a dispute?"
+    - id: K_teresa_writeoffs
+      about: "what gets written off"
+      say: "It's in the board pack, in millions, to one decimal place. The board sees it, finance sees it, and I see it when I shut my eyes."
+      sample_questions:
+      - "How much do you write off every year?"
+      - "What are your losses from disputes?"
+      - "Who gets to see the loss figures?"
+    - id: K_teresa_promise
+      about: "what the board was told and by when"
+      say: "That there'd be something working by the end of next quarter and complaints would be heading the right way. I said \"something\". I chose that word on the stairs."
+      sample_questions:
+      - "What did you tell the board?"
+      - "When does this need to be live?"
+      - "What's the deadline for this project?"
+    - id: K_teresa_exam
+      about: "the exam finding, as they remember it"
+      say: "Late. That's the one word I kept. Ruth has all the others, with the punctuation."
+      sample_questions:
+      - "What did the examiners say?"
+      - "Can you tell me about the exam finding?"
+      - "What went wrong in last year's exam?"
+    - id: K_teresa_volume
+      about: "why there are more disputes"
+      say: "A guess. People put everything on a card now, down to a coffee, and complaining got easier. Nobody's proved it to me. I'd love it if you did."
+      sample_questions:
+      - "Why are disputes going up?"
+      - "What's driving the higher volume?"
+      - "How much has the volume grown?"
+    - id: K_teresa_liar
+      about: "who pays when a credit goes to somebody dishonest"
+      say: "Mine. Losses come out of card operations, so every one of them lands on my page. Nobody else has ever volunteered."
+      sample_questions:
+      - "Who pays when you refund somebody who lied?"
+      - "Whose budget takes the loss?"
+      - "Who's responsible if the agent pays out by mistake?"
+    - id: K_teresa_approvals
+      about: "who has to say yes"
+      say: "Ruth, and then the risk committee, and they like paper. Elliot has to like it, and he's seen the demo, so he already does. Andre can't stop it. I'd listen if he tried."
+      sample_questions:
+      - "Who else needs to approve this?"
+      - "Who are the decision makers?"
+      - "Who could stop this project?"
+    - id: K_teresa_silence
+      about: "what customers hear while they wait"
+      say: "A letter at the start, a letter at the end, and a lot of hold music. They ring to ask, and from what I'm told they don't get much for it."
+      sample_questions:
+      - "What do customers hear from you while a dispute is open?"
+      - "How do you keep customers informed?"
+      - "Do customers get updates on their dispute?"
+    - id: K_teresa_sixty
+      about: "whether jobs will go"
+      say: "Keep the sixty. More done by the same people, and they get home on time. I said it to their faces, so I'd better mean it."
+      sample_questions:
+      - "Do you want to reduce the team?"
+      - "Will people lose their jobs?"
+      - "What happens to the analysts if this works?"
+    - id: K_teresa_channels
+      about: "where complaints arrive"
+      say: "The call center, mostly. Some walk into a branch with the actual object. The angry ones write to the chair, and the chair forwards them to me without a word."
+      sample_questions:
+      - "Where do complaints about disputes come in?"
+      - "What do customers complain about?"
+      - "How many complaints do you get?"
+    - id: K_teresa_whole
+      about: "why the whole job and not a piece"
+      say: "Because every time we've fixed one bit, the customer's gone and waited at the next one. I'd take a piece. You'd have to show me it's the right one."
+      sample_questions:
+      - "Why do you want it to handle everything end to end?"
+      - "Would you accept something that only does part of the job?"
+      - "Could we start smaller?"
+    - id: K_teresa_debit
+      about: "debit against credit cards"
+      say: "Debit, for the noise. It's their own money and the rent's due. Credit cards grumble. The rules aren't the same either, but let Ruth do that bit."
+      sample_questions:
+      - "Are debit disputes worse than credit disputes?"
+      - "What's the difference between debit and credit cards for you?"
+      - "Which card type causes more trouble?"
+    - id: K_teresa_leavers
+      about: "customers leaving over a dispute"
+      say: "I've asked twice and been given two answers. I think some of them leave quietly and nobody ticks a box for why. I'd pay good money for that number."
+      sample_questions:
+      - "Do customers leave after a bad dispute?"
+      - "How many customers do you lose because of this?"
+      - "What does a slow dispute do to loyalty?"
+    - id: K_teresa_whynow
+      about: "why now and whose idea"
+      say: "The finding, the complaints, and Elliot watching a demo, all in about a month. I'd like to say it was a plan."
+      sample_questions:
+      - "Why now?"
+      - "Whose idea was this?"
+      - "What made you start this project?"
+    - id: K_teresa_elliot
+      about: "the COO and the chair"
+      say: "Elliot likes things simple. He'll ask you one question and it'll be a fair one. The chair likes a number with an arrow next to it."
+      sample_questions:
+      - "What is the COO like?"
+      - "How do I present this to the board?"
+      - "What does the COO think about this?"
+    - id: K_teresa_floor
+      about: "time spent with the analysts"
+      say: "Last spring. Dolores gave me a chair and a case about a puppy. I got it wrong. Everybody was very kind about it."
+      sample_questions:
+      - "When did you last sit with the disputes team?"
+      - "Have you ever worked a dispute yourself?"
+      - "How often are you on the disputes floor?"
+    - id: K_teresa_report
+      about: "the weekly report"
+      say: "Mondays, one page. Opened, closed, days, complaints. The days line never moves, so I've stopped looking at it first."
+      sample_questions:
+      - "What reports do you get about disputes?"
+      - "Which numbers do you look at every week?"
+      - "How do you track performance?"
+    - id: K_teresa_tolerance
+      about: "how many mistakes are acceptable"
+      say: "Fewer than we make now, and none that end up in the paper. If I have to ring a customer myself, that was one too many."
+      sample_questions:
+      - "How many mistakes can it make?"
+      - "How accurate does it need to be?"
+      - "What error rate is acceptable?"
+    - id: K_teresa_tellai
+      about: "telling customers it's an AI"
+      say: "Say so, straight away. If my father's talking to something at this bank, I want him to know what it is."
+      sample_questions:
+      - "Should customers know it's an AI?"
+      - "Would you tell customers they're talking to a machine?"
+      - "How will customers feel about talking to a bot?"
+    - id: K_teresa_rivals
+      about: "what other banks do"
+      say: "The big ones let you do it in the app, about four taps. I tried it once as a customer. Don't tell anybody I've got an account there."
+      sample_questions:
+      - "What do other banks do about disputes?"
+      - "How do you compare to your competitors?"
+      - "Has another bank done this with AI?"
     asides:
       tried: We bought a case management suite four years ago. It files cases nicely. It didn't make them any quicker.
       stop: Another exam finding. I sat next to Ruth for the last one. I'd switch this off myself before I did that
@@ -139,6 +287,182 @@ hidden:
       send:
       - '{name} would know. I only get the email.'
       - Try {name}, before lunch if you can.
+    knows:
+    - id: K_andre_waiting
+      about: "where a case sits still"
+      say: "Mostly it's waiting for somebody else. The merchant gets their time to answer, or the customer's looking for a receipt. We touch it for small bits in between. Ask me about the ones that come round twice, if you want the long ones."
+      sample_questions:
+      - "Why does a dispute take so long?"
+      - "Where does a case get stuck?"
+      - "What are you waiting for most of the time?"
+    - id: K_andre_caseload
+      about: "how many cases each person has"
+      say: "More than I'd like. A couple of screens each, and some of those are asleep, waiting on somebody. Dolores has the difficult ones, so hers is shorter and worse."
+      sample_questions:
+      - "How many cases does each analyst have?"
+      - "What's a normal caseload?"
+      - "How many cases does an analyst close in a day?"
+    - id: K_andre_calls
+      about: "customers ringing to ask"
+      say: "Whoever picks up the phone. They open the case, read the notes and try to say something useful. If the last person wrote a lot, it goes well. Hal gets most of them on a Friday."
+      sample_questions:
+      - "What happens when a customer calls to ask about their case?"
+      - "Who answers the customers' calls?"
+      - "How many calls do you get about open cases?"
+    - id: K_andre_quick
+      about: "the ones that are quickly settled"
+      say: "Our own mistakes. A double charge at a gas station, it's right there on the screen, you fix it and you say sorry. I wish there were more of those."
+      sample_questions:
+      - "Which disputes are easy?"
+      - "What kind of case can you close right away?"
+      - "Are there cases that don't need an analyst?"
+    - id: K_andre_allocation
+      about: "how cases are handed out"
+      say: "They come off the top of the queue, oldest first. I pull out the odd ones and give them to Dolores, and I find something kind for whoever's new."
+      sample_questions:
+      - "How do cases get assigned?"
+      - "Who decides which analyst gets a case?"
+      - "How do you prioritize the queue?"
+    - id: K_andre_screens
+      about: "the systems on the desk"
+      say: "The disputes system, the network's portal, the customer's old statements, and whatever the carrier has. I copy between them. The second monitor was the best thing that's happened to us."
+      sample_questions:
+      - "Which systems do you use to work a case?"
+      - "What software do the analysts work in?"
+      - "How many systems do you switch between?"
+    - id: K_andre_merchant
+      about: "dealing with merchants"
+      say: "It usually goes the customer's way in the end, once the network's time runs out. We still have to sit and wait for it to run out. I had a florist last month who never said a word."
+      sample_questions:
+      - "What if the merchant doesn't respond?"
+      - "How do merchants reply to a dispute?"
+      - "What are merchants like to deal with?"
+    - id: K_andre_refund
+      about: "who can give money back"
+      say: "An analyst can, on their own cases, up to a limit. Over that they come to me, and I read it and sign. I say yes to most of them."
+      sample_questions:
+      - "Who can approve a refund?"
+      - "Do analysts decide on credits themselves?"
+      - "When does a case have to come to you for approval?"
+    - id: K_andre_trick
+      about: "what people do that isn't in the procedure"
+      say: "There's a notepad that goes round, direct numbers for merchants who actually pick up. The airline one's worth a lot. It isn't in the procedure and I haven't asked who started it."
+      sample_questions:
+      - "What shortcuts do analysts use?"
+      - "What do people do that isn't in the manual?"
+      - "Are there any unofficial tricks?"
+    - id: K_andre_training
+      about: "training somebody new"
+      say: "A month before they take their own cases, with somebody beside them. They know the codes quickly. Mina's about there now. The rest of it takes a good deal longer."
+      sample_questions:
+      - "How long does it take to train a new analyst?"
+      - "How do new analysts learn the job?"
+      - "When is somebody new ready to work alone?"
+    - id: K_andre_argue
+      about: "cases people disagree on"
+      say: "Whether a thing was as described. A sofa came in green and the website said sage. We had four people round one monitor. The customer got it, in the end."
+      sample_questions:
+      - "Which cases do analysts disagree about?"
+      - "What are the hardest cases to decide?"
+      - "What do you do when two analysts see it differently?"
+    - id: K_andre_late
+      about: "noticing a date is close"
+      say: "Somebody notices, or somebody tells me. I look at the wall screen in the morning and walk over to whoever's name it is. How the dates are kept, Ruth can tell you properly."
+      sample_questions:
+      - "How do you know when a deadline is coming up?"
+      - "Do you get a warning before a case is late?"
+      - "How do you keep on top of the due dates?"
+    - id: K_andre_asked
+      about: "whether the team was asked"
+      say: "No. I heard on a Tuesday and so did they. Dolores asked who'd be checking its work, and nobody had an answer, so I said I'd ask you."
+      sample_questions:
+      - "Was your team consulted about the agent?"
+      - "Did anyone ask you before deciding this?"
+      - "How did you hear about this project?"
+    - id: K_andre_success
+      about: "what a good result would be"
+      say: "Fewer of them coming round again, and people leaving at five. If the phones went quieter I'd notice that as well."
+      sample_questions:
+      - "What would success look like for your team?"
+      - "What would a good result be for you?"
+      - "How would you know it's helping?"
+    - id: K_andre_wish
+      about: "what would help the team"
+      say: "To be able to search the old cases properly. I know I've seen that gym before, and I couldn't tell you when. And a printer that doesn't need talking to."
+      sample_questions:
+      - "What would help your team the most?"
+      - "If you could change one thing, what would it be?"
+      - "What do you wish you had?"
+    - id: K_andre_quality
+      about: "checking closed cases"
+      say: "I read a few closed ones every week, the odd-looking ones. When somebody's got one wrong it was usually late in the day. We sit down and go through it together."
+      sample_questions:
+      - "How do you check the quality of the work?"
+      - "Do you review closed cases?"
+      - "How do you find out an analyst made a mistake?"
+    - id: K_andre_busy
+      about: "busy times"
+      say: "Mondays, in a week. In a year it's after the holidays, when people look at the statement and remember what never arrived."
+      sample_questions:
+      - "When are you busiest?"
+      - "Is there a peak season for disputes?"
+      - "Which months are the worst?"
+    - id: K_andre_badday
+      about: "a bad day"
+      say: "The network's portal went down for an afternoon last summer. Everything with a date on it, and nobody could send a thing. We wrote it all out in a document and put it in after seven."
+      sample_questions:
+      - "What was your worst day this year?"
+      - "What does a bad day look like?"
+      - "What happens when a system goes down?"
+    - id: K_andre_customers
+      about: "what customers say to them"
+      say: "They think we've forgotten about them. And a lot of them want to know if they did something wrong. I tell them they didn't. It takes one minute and it's the best minute of the call."
+      sample_questions:
+      - "What do customers complain to you about?"
+      - "How do customers feel during a dispute?"
+      - "What do people say when you speak to them?"
+    - id: K_andre_uploads
+      about: "what customers send in"
+      say: "Screenshots, mostly. Sometimes a whole email thread, printed out and then photographed. Somebody left a roller skate downstairs as evidence. Just the one."
+      sample_questions:
+      - "What do customers send you as evidence?"
+      - "What kind of documents come in?"
+      - "How good is the material people upload?"
+    - id: K_andre_crew
+      about: "staffing and hours"
+      say: "Sixty when everybody's in, and everybody's never in. Eight till six, with a few on a Saturday. I've got two desks empty and I've stopped putting jackets on the chairs."
+      sample_questions:
+      - "How is your team staffed?"
+      - "What hours does the team work?"
+      - "Do you have enough analysts?"
+    - id: K_andre_leave
+      about: "when somebody is off"
+      say: "Their cases get shared out. Whoever gets one reads the notes from the top and rings the customer. Joyce is on leave now, and I've still got a few of Joyce's to place."
+      sample_questions:
+      - "What happens to cases when somebody goes on leave?"
+      - "How does a case get handed over to another analyst?"
+      - "Do cases change hands?"
+    - id: K_andre_prototype
+      about: "what they made of the prototype"
+      say: "Very polite. I gave Lukas a page of notes and most of them got fixed. I'd like to see it on a hard case, something with a gym in it."
+      sample_questions:
+      - "Have you tried Lukas's prototype?"
+      - "What did you think of the demo?"
+      - "What was your feedback on the prototype?"
+    - id: K_andre_lose
+      about: "telling a customer no"
+      say: "Some of them, yes. The merchant sends proof it was delivered, signature and all, and that's that. Then I ring them. A letter's a cold way to hear it."
+      sample_questions:
+      - "How often does the customer lose?"
+      - "What happens when you turn a customer down?"
+      - "How do you tell someone they won't get their money?"
+    - id: K_andre_myth
+      about: "what people get wrong about the job"
+      say: "That we're on the bank's side, or on the customer's. I just want to know what happened. There was a kayak, so where's the kayak?"
+      sample_questions:
+      - "What do people misunderstand about your job?"
+      - "What does head office not see about this work?"
+      - "What do you like about the job?"
     asides:
       tried: Second monitors, last year. That did help. Before that it was a new phone script, and I don't think
         anyone uses it.
@@ -188,6 +512,189 @@ hidden:
       send:
       - I'd only be quoting {name}, so please ask {name}.
       - Please ask {name}, and make a note of what you're told.
+    knows:
+    - id: K_ruth_person
+      about: "whether a person has to decide"
+      say: "The rule says we must investigate and be able to explain the outcome. It doesn't say a person's hand has to be on it. Our own policy does. I wrote that line."
+      sample_questions:
+      - "Does a human have to make the decision?"
+      - "Is it legal for software to decide a dispute?"
+      - "Which decisions have to be made by a person?"
+    - id: K_ruth_letter
+      about: "the letter when a customer is turned down"
+      say: "What we found, in plain words. That they can ask to see the papers we relied on. And what happens to any money we've put back. I keep the template, and the analyst writes the finding."
+      sample_questions:
+      - "What has to be in a denial letter?"
+      - "How do you tell a customer the dispute was refused?"
+      - "What are the rules when you decide against the customer?"
+    - id: K_ruth_file
+      about: "what a case file must show"
+      say: "The date they told us, what we did, what we wrote to them, and why we decided. The analyst puts the reason in the case notes. An examiner should be able to follow it without ringing anybody."
+      sample_questions:
+      - "What has to be in a case file?"
+      - "What do you document for each dispute?"
+      - "What do examiners want to see in a file?"
+    - id: K_ruth_consistent
+      about: "whether analysts decide alike"
+      say: "I read a handful each month, side by side, and talk to Andre about the ones that don't match. It's a small sample. I'd say so to anybody who asked."
+      sample_questions:
+      - "How do you make sure decisions are consistent?"
+      - "Do all the analysts decide the same way?"
+      - "How do you check the analysts' work?"
+    - id: K_ruth_commit
+      about: "what was promised to the regulator"
+      say: "That we'd put right what they found and be able to show our work. They'll look again at the next exam. If you ask me what they found, I'll go through it."
+      sample_questions:
+      - "What did you promise the regulator?"
+      - "What was in your reply to the finding?"
+      - "What do you have to fix before the next exam?"
+    - id: K_ruth_skipped
+      about: "what gets skipped when it's busy"
+      say: "Writing down why. The decision goes in and the reason is two words. I understand it, they're busy. I still send it back."
+      sample_questions:
+      - "Which step do people skip?"
+      - "Where does practice differ from the policy?"
+      - "What do analysts forget to do?"
+    - id: K_ruth_proto
+      about: "having seen the prototype"
+      say: "I saw it for five minutes, over Lukas's shoulder. It was friendly. I haven't signed anything, and nobody's asked me to yet."
+      sample_questions:
+      - "Have you seen the prototype?"
+      - "Did you approve the prototype?"
+      - "What do you think of what Lukas built?"
+    - id: K_ruth_words
+      about: "what they'd need to see first"
+      say: "The exact sentences, before anybody receives one. And what it says when it isn't sure. I read slowly, so please don't send them on a Friday."
+      sample_questions:
+      - "What are your conditions for automated messages to customers?"
+      - "How would you review the messages an AI sends?"
+      - "What would make you comfortable with automated messages?"
+    - id: K_ruth_papers
+      about: "asking customers for documents"
+      say: "We can ask, and we start on the day they tell us, whether the papers have come or not. We may want it from them in writing soon after. If we do, we have to say so."
+      sample_questions:
+      - "Can we require documents before we start?"
+      - "Do customers have to send proof?"
+      - "When does the investigation have to begin?"
+    - id: K_ruth_data
+      about: "what mustn't leave the bank"
+      say: "Card numbers, and anything that would let somebody pretend to be that customer. Petra's group keeps the list. I'd also keep back the letters where people tell us about their divorce."
+      sample_questions:
+      - "What customer data can't be shared with an AI provider?"
+      - "What are the privacy rules for dispute data?"
+      - "Can we send case files to an outside model?"
+    - id: K_ruth_keep
+      about: "how long records are kept"
+      say: "The rule says two years. We keep them longer, because the questions come later than you'd expect."
+      sample_questions:
+      - "How long do you keep dispute files?"
+      - "What's the retention period?"
+      - "When can records be deleted?"
+    - id: K_ruth_fair
+      about: "treating groups of customers fairly"
+      say: "There could be a risk, and we don't measure it well. We don't hold the information you'd need to check it. I'd want outside help before we started guessing."
+      sample_questions:
+      - "Are some customers treated worse than others?"
+      - "Do you check for bias in decisions?"
+      - "How do you know the process is fair?"
+    - id: K_ruth_overrule
+      about: "who can overrule compliance"
+      say: "On our own policy, the chief risk officer can. On the rule itself, nobody at the bank can. I'd put it in writing either way."
+      sample_questions:
+      - "Who can overrule you?"
+      - "Can Teresa go over your head?"
+      - "Do you have a veto on this project?"
+    - id: K_ruth_policy
+      about: "changing the bank's own policy"
+      say: "It can be changed, if there's a good reason and it goes through the committee. That takes a couple of months. People often mix it up with the rule, so do ask me which is which."
+      sample_questions:
+      - "Can the bank's policy be changed?"
+      - "Which rules are yours and which are the law?"
+      - "How long does it take to change a policy?"
+    - id: K_ruth_success
+      about: "what success looks like"
+      say: "An exam where nobody has to explain anything. And a customer who reads our letter once and understands it. I'd be very content with that."
+      sample_questions:
+      - "What does success look like for you?"
+      - "What would a good outcome be for compliance?"
+      - "What do you want from this project?"
+    - id: K_ruth_day
+      about: "the day, and what people assume"
+      say: "Reading letters before they go, mostly. Somebody stands beside me while I read, which doesn't make me quicker. People think I like saying no. I like being asked early."
+      sample_questions:
+      - "What does your day look like?"
+      - "What do people get wrong about compliance?"
+      - "What's your role in disputes?"
+    - id: K_ruth_network
+      about: "when the network's rules change"
+      say: "The law, seldom. The card network changes its own rules about twice a year and sends a long document. I read it with a pencil and tell Andre which pages matter."
+      sample_questions:
+      - "How often do the rules change?"
+      - "How do you keep up with card network rules?"
+      - "Who tells the analysts when a rule changes?"
+    - id: K_ruth_regcomplaints
+      about: "complaints sent to the regulator"
+      say: "Some customers write to the regulator instead of us. Those come to me, and I answer each one myself. There are more of them than there used to be."
+      sample_questions:
+      - "Do customers complain to the regulator?"
+      - "How many formal complaints do you get?"
+      - "What happens when somebody complains to the CFPB?"
+    - id: K_ruth_penalty
+      about: "what follows a breach"
+      say: "First a finding, and a letter from us saying how we'll put it right. If the same thing comes back they can make it public and they can make it expensive."
+      sample_questions:
+      - "What happens if we break the rules?"
+      - "What are the penalties?"
+      - "Could the bank be fined?"
+    - id: K_ruth_ai
+      about: "rules about AI"
+      say: "There isn't a separate one for this. The dispute rule applies whoever does the work, a person or a program. Our own committee has added a page of its own."
+      sample_questions:
+      - "Are there regulations about using AI?"
+      - "What do regulators say about AI in banking?"
+      - "Is there an internal policy on AI?"
+    - id: K_ruth_disclose
+      about: "telling customers about the AI"
+      say: "I'd tell them, near the top, where it gets read. If somebody asks for a person they should get one, and quickly."
+      sample_questions:
+      - "Do we have to tell customers it's an AI?"
+      - "Can a customer ask for a human?"
+      - "Should the messages say a machine wrote them?"
+    - id: K_ruth_exam
+      about: "how an exam goes"
+      say: "They send a list of the cases they want and we have a short while to find everything. Then they sit downstairs and ask very polite questions. The polite ones are the ones to prepare for."
+      sample_questions:
+      - "How does an exam work?"
+      - "How do you prepare for an exam?"
+      - "What do examiners ask for?"
+    - id: K_ruth_asked
+      about: "whether they were consulted"
+      say: "After it was written. I asked for one word to be changed, and I see it's still there."
+      sample_questions:
+      - "Were you consulted about this request?"
+      - "When did you hear about the plan?"
+      - "Did Teresa involve you early?"
+    - id: K_ruth_teresa
+      about: "working with Teresa"
+      say: "Teresa moves quickly and tells me the truth. We don't always like each other's answers. We sat through that exam side by side, and I haven't forgotten it."
+      sample_questions:
+      - "How do you work with Teresa?"
+      - "Do you and Teresa agree on this?"
+      - "Is there pressure on you to say yes?"
+    - id: K_ruth_training
+      about: "teaching analysts the rules"
+      say: "An hour with me in their first week, and once a year for everybody. I use our old letters. People remember a bad letter."
+      sample_questions:
+      - "How do analysts learn the rules?"
+      - "What compliance training do you give?"
+      - "How well do analysts know the regulation?"
+    - id: K_ruth_business
+      about: "whose cards the rule covers"
+      say: "It protects people. A company's card runs on its contract, so most of this doesn't apply. We look after those as well, but it's a different conversation."
+      sample_questions:
+      - "Do the same rules apply to business cards?"
+      - "Which customers does the rule cover?"
+      - "Are business accounts handled differently?"
     asides:
       tried: A chatbot, for balances. It told a customer we'd be closed on a day when we were open, so we took it
         down.
@@ -244,6 +751,189 @@ hidden:
       send:
       - Oh, that's {name}. {name} will know.
       - Ask {name}. I never learned that side of it.
+    knows:
+    - id: K_lukas_madeup
+      about: "what the prototype was run on"
+      say: "Made up, all of them. I wrote them on a train. They're good! They're also all a bit like me, so everybody in them is polite and has a receipt."
+      sample_questions:
+      - "Did you test the prototype on real cases?"
+      - "What data did you use for the prototype?"
+      - "Has it seen any real customers?"
+    - id: K_lukas_measured
+      about: "how the prototype was judged"
+      say: "So I read the answers and they looked right to me. Okay. I know. There's a spreadsheet where I started scoring them, and it has about a dozen rows."
+      sample_questions:
+      - "How do you know the prototype works?"
+      - "Did you measure how accurate it is?"
+      - "How often is the prototype right?"
+    - id: K_lukas_surprise
+      about: "something odd it did"
+      say: "So I asked about one case and it told me about somebody else's, same first name. Very confident, very kind. I fixed that. I still check the names."
+      sample_questions:
+      - "What mistakes does your prototype make?"
+      - "What went wrong when you built it?"
+      - "Has the prototype done anything strange?"
+    - id: K_lukas_approved
+      about: "who gave permission"
+      say: "Okay, so, nobody signed a thing. It's the test system, so I didn't need a form for that. Petra found out from a page on the printer and we had a talk."
+      sample_questions:
+      - "Who gave you permission to build this?"
+      - "Did anyone approve the prototype?"
+      - "Is the prototype official?"
+    - id: K_lukas_twice
+      about: "the same action sent twice"
+      say: "There's a reference number on each one, and I think the disputes system would refuse the second. I say I think. I haven't tried it, and I'd want to before anybody relied on it."
+      sample_questions:
+      - "What happens if the same request is sent twice?"
+      - "Does the system catch duplicates?"
+      - "Is it safe to retry a call?"
+    - id: K_lukas_elsewhere
+      about: "where the rest of the information is"
+      say: "No way. There's scanned letters on a shared drive, there's email, there's whatever Dolores knows. The system's got the case and the amounts. I drew all of it once. It's a big drawing."
+      sample_questions:
+      - "Is everything about a case in one system?"
+      - "What information lives outside the disputes system?"
+      - "Where are the letters and documents kept?"
+    - id: K_lukas_log
+      about: "what the prototype logs"
+      say: "It writes a text file on my laptop. Every question, every answer, with the time. It's really readable. Nobody else can read it, because it's on my laptop."
+      sample_questions:
+      - "Does the prototype keep a log?"
+      - "What gets recorded when it runs?"
+      - "Can we see what the agent did afterwards?"
+    - id: K_lukas_duefield
+      about: "dates in the system"
+      say: "There's the date it was opened, that's a proper field. A due date, no. People work that out themselves. Ruth can tell you how they keep it."
+      sample_questions:
+      - "Is there a deadline field in the system?"
+      - "Can I query the due dates?"
+      - "Which date fields does the system have?"
+    - id: K_lukas_history
+      about: "old closed cases"
+      say: "I can get you closed disputes, the reason code, and whether the customer kept the money. The codes are what somebody picked from a list in a hurry, so, you know. Getting it out of production is the slow bit."
+      sample_questions:
+      - "Do you have historical dispute data?"
+      - "Can we get past cases with their outcomes?"
+      - "How clean is the dispute data?"
+    - id: K_lukas_load
+      about: "whether it can take the volume"
+      say: "It'd be fine? Every analyst's on it all day and it doesn't sweat. There's a nightly job that makes it slow for an hour, so not then."
+      sample_questions:
+      - "Can the API handle the volume?"
+      - "Are there rate limits?"
+      - "Will this scale to all the disputes?"
+    - id: K_lukas_contact
+      about: "knowing when a customer was contacted"
+      say: "Letters, yes, there's a date when one goes out. Phone calls, only if somebody types it in. So it knows about half of it."
+      sample_questions:
+      - "Does the system record contact with the customer?"
+      - "Can you see when we last wrote to a customer?"
+      - "Are phone calls logged on the case?"
+    - id: K_lukas_inbound
+      about: "how answers from outside get in"
+      say: "They land in the network's portal and a person copies them across. There's no file and there's no feed. I got a price for a feed once and it went on a list."
+      sample_questions:
+      - "How do merchant answers get into the system?"
+      - "Is there a connection to the card network?"
+      - "Is any of this automatic, or does somebody copy it over?"
+    - id: K_lukas_oncall
+      about: "who looks after the disputes system"
+      say: "We do. There's a phone that goes round the four of us, and it's mostly quiet. That's for the disputes system, though. My thing isn't on anybody's phone."
+      sample_questions:
+      - "Who supports the disputes system?"
+      - "Who gets called when the disputes system breaks?"
+      - "Is there support at night?"
+    - id: K_lukas_leftout
+      about: "what the prototype doesn't do"
+      say: "Waiting. It does a case in one sitting and then it sort of ends. Real ones don't. I had a plan for that and the plan's on the whiteboard. Ask me what a real one goes through."
+      sample_questions:
+      - "What doesn't the prototype do?"
+      - "What did you leave out?"
+      - "What's missing before this could be real?"
+    - id: K_lukas_success
+      about: "what success looks like"
+      say: "That it goes live and I can stop calling it a prototype. And in a year's time somebody other than me can explain the diagram."
+      sample_questions:
+      - "What does success look like for you?"
+      - "What are you hoping for with this?"
+      - "What would a good result be for your team?"
+    - id: K_lukas_why
+      about: "why they built it"
+      say: "So I had an API nobody was doing anything fun with, and I'd been reading about MCP. Two evenings later it could read a case. Then I couldn't leave it alone."
+      sample_questions:
+      - "Why did you build the prototype?"
+      - "How did the prototype start?"
+      - "What gave you the idea?"
+    - id: K_lukas_model
+      about: "the model and the prompt"
+      say: "Claude, whichever was newest that week, and a prompt about a page long. I change it when it annoys me. I should really write down why each time."
+      sample_questions:
+      - "Which model does the prototype use?"
+      - "How is the prompt set up?"
+      - "Can I see the prompt?"
+    - id: K_lukas_cost
+      about: "speed and running cost"
+      say: "A few seconds a question, usually. This morning it was more like a minute and I don't know why. The bill's tiny, but it's only me using it. I haven't multiplied it out."
+      sample_questions:
+      - "How fast is the prototype?"
+      - "What does it cost to run?"
+      - "How much would this cost at full volume?"
+    - id: K_lukas_security
+      about: "the security review"
+      say: "Not yet. They want a diagram, which, great, I've got one. They also want to know where the text goes when it leaves the building. That's a longer meeting."
+      sample_questions:
+      - "Has there been a security review?"
+      - "What does security say about this?"
+      - "What do we need for security approval?"
+    - id: K_lukas_time
+      about: "how much help the platform team can give"
+      say: "Me, when I can get away from the migration. Officially a day a week. Unofficially just ping me, I'm usually looking for an excuse."
+      sample_questions:
+      - "How much time can you give this project?"
+      - "Who from your team can help us?"
+      - "Are you available to work on this?"
+    - id: K_lukas_migration
+      about: "the banking migration"
+      say: "Core banking. It's the big one. It's been coming for two years and it's in everybody's calendar. The dates move. If something changes that hits you, I'll shout."
+      sample_questions:
+      - "What is the migration about?"
+      - "How does the migration affect this project?"
+      - "When is the core banking migration?"
+    - id: K_lukas_docs
+      about: "documentation"
+      say: "There's the diagram, and there's a readme that says \"todo\" in a few places. The disputes API's got real docs. Somebody before me was very tidy."
+      sample_questions:
+      - "Is there documentation?"
+      - "Can I see the API docs?"
+      - "How well is the prototype documented?"
+    - id: K_lukas_system
+      about: "the disputes system itself"
+      say: "We bought it a few years back and people have been bending it ever since. It isn't pretty. The API came later and that's the good bit."
+      sample_questions:
+      - "What is the disputes system like?"
+      - "How old is the disputes system?"
+      - "Did you build the disputes system or buy it?"
+    - id: K_lukas_where
+      about: "where the prototype runs"
+      say: "On the test system, off my laptop. If I close the lid it goes to sleep. That's why I walk round the building with it open."
+      sample_questions:
+      - "Where does the prototype run?"
+      - "Is the prototype connected to production?"
+      - "Is it in a test environment?"
+    - id: K_lukas_badday
+      about: "something that broke"
+      say: "So somebody renamed a field on a Friday, and every case looked empty for an hour. Nothing was lost. I aged, though. Now there's a rule about Fridays."
+      sample_questions:
+      - "What was your worst incident?"
+      - "Has the system ever failed badly?"
+      - "What's the last thing that broke?"
+    - id: K_lukas_mcp
+      about: "what the MCP server is"
+      say: "So it's a plug. One side's the disputes system, the other side's the model, and it lets the model ask for things by name. The nice part is I could swap either side."
+      sample_questions:
+      - "What is an MCP server?"
+      - "How does Claude talk to the disputes system?"
+      - "How is the prototype put together?"
     asides:
       tried: There was a rules engine before me. Eleven hundred rules. The guy who wrote it left and took the reasons
         with him.

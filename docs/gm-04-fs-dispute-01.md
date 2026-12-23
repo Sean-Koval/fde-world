@@ -21,6 +21,27 @@ Runs card operations and presents it to the board. Quick, funny, sure that fraud
 - **Asked about someone else's area:** That's floor detail. I get the summary on Mondays. It's a good summary, but it's a summary.
 - **If pitched a solution:** Good. What do I tell the board it saves? And don't say it depends.
 - **Red herring R1:** Fraud losses went up 18% last year. The board chair read that number out loud, twice, looking at me. *Why it misleads:* True, and it feeds her belief (M1). Those are dollars written off. Fraud disputes close in about 2 days with the network's tools, and the analysts' hours go into purchases that went wrong (F1, F5).
+- **Can also tell you** (what success looks like): Cost per dispute down, complaints down, and a slide in March I don't have to explain. Make me pick one and it's complaints, because those are the ones that write to the chair.
+- **Can also tell you** (the cost of one dispute): It's one figure from finance. Analyst time, postage and what we write off, all stirred together. It's on the slide. What I did with it is the more interesting question.
+- **Can also tell you** (what gets written off): It's in the board pack, in millions, to one decimal place. The board sees it, finance sees it, and I see it when I shut my eyes.
+- **Can also tell you** (what the board was told and by when): That there'd be something working by the end of next quarter and complaints would be heading the right way. I said "something". I chose that word on the stairs.
+- **Can also tell you** (the exam finding, as they remember it): Late. That's the one word I kept. Ruth has all the others, with the punctuation.
+- **Can also tell you** (why there are more disputes): A guess. People put everything on a card now, down to a coffee, and complaining got easier. Nobody's proved it to me. I'd love it if you did.
+- **Can also tell you** (who pays when a credit goes to somebody dishonest): Mine. Losses come out of card operations, so every one of them lands on my page. Nobody else has ever volunteered.
+- **Can also tell you** (who has to say yes): Ruth, and then the risk committee, and they like paper. Elliot has to like it, and he's seen the demo, so he already does. Andre can't stop it. I'd listen if he tried.
+- **Can also tell you** (what customers hear while they wait): A letter at the start, a letter at the end, and a lot of hold music. They ring to ask, and from what I'm told they don't get much for it.
+- **Can also tell you** (whether jobs will go): Keep the sixty. More done by the same people, and they get home on time. I said it to their faces, so I'd better mean it.
+- **Can also tell you** (where complaints arrive): The call center, mostly. Some walk into a branch with the actual object. The angry ones write to the chair, and the chair forwards them to me without a word.
+- **Can also tell you** (why the whole job and not a piece): Because every time we've fixed one bit, the customer's gone and waited at the next one. I'd take a piece. You'd have to show me it's the right one.
+- **Can also tell you** (debit against credit cards): Debit, for the noise. It's their own money and the rent's due. Credit cards grumble. The rules aren't the same either, but let Ruth do that bit.
+- **Can also tell you** (customers leaving over a dispute): I've asked twice and been given two answers. I think some of them leave quietly and nobody ticks a box for why. I'd pay good money for that number.
+- **Can also tell you** (why now and whose idea): The finding, the complaints, and Elliot watching a demo, all in about a month. I'd like to say it was a plan.
+- **Can also tell you** (the COO and the chair): Elliot likes things simple. He'll ask you one question and it'll be a fair one. The chair likes a number with an arrow next to it.
+- **Can also tell you** (time spent with the analysts): Last spring. Dolores gave me a chair and a case about a puppy. I got it wrong. Everybody was very kind about it.
+- **Can also tell you** (the weekly report): Mondays, one page. Opened, closed, days, complaints. The days line never moves, so I've stopped looking at it first.
+- **Can also tell you** (how many mistakes are acceptable): Fewer than we make now, and none that end up in the paper. If I have to ring a customer myself, that was one too many.
+- **Can also tell you** (telling customers it's an AI): Say so, straight away. If my father's talking to something at this bank, I want him to know what it is.
+- **Can also tell you** (what other banks do): The big ones let you do it in the app, about four taps. I tried it once as a customer. Don't tell anybody I've got an account there.
 
 ### Andre Jackson, Disputes Team Lead
 
@@ -33,6 +54,31 @@ Came up through the queue and still works it. Remembers cases by what was bought
 - **Asked something broad:** We open them, we chase what's missing, and we close them. Some of them we open again. Everybody here works hard, and the queue doesn't get much shorter.
 - **Asked about someone else's area:** That's not something my team sees. Somebody else would have to tell you.
 - **If pitched a solution:** Maybe. I'd want to see it on some of our real cases before I said yes. I can pick a few difficult ones for you.
+- **Can also tell you** (where a case sits still): Mostly it's waiting for somebody else. The merchant gets their time to answer, or the customer's looking for a receipt. We touch it for small bits in between. Ask me about the ones that come round twice, if you want the long ones.
+- **Can also tell you** (how many cases each person has): More than I'd like. A couple of screens each, and some of those are asleep, waiting on somebody. Dolores has the difficult ones, so hers is shorter and worse.
+- **Can also tell you** (customers ringing to ask): Whoever picks up the phone. They open the case, read the notes and try to say something useful. If the last person wrote a lot, it goes well. Hal gets most of them on a Friday.
+- **Can also tell you** (the ones that are quickly settled): Our own mistakes. A double charge at a gas station, it's right there on the screen, you fix it and you say sorry. I wish there were more of those.
+- **Can also tell you** (how cases are handed out): They come off the top of the queue, oldest first. I pull out the odd ones and give them to Dolores, and I find something kind for whoever's new.
+- **Can also tell you** (the systems on the desk): The disputes system, the network's portal, the customer's old statements, and whatever the carrier has. I copy between them. The second monitor was the best thing that's happened to us.
+- **Can also tell you** (dealing with merchants): It usually goes the customer's way in the end, once the network's time runs out. We still have to sit and wait for it to run out. I had a florist last month who never said a word.
+- **Can also tell you** (who can give money back): An analyst can, on their own cases, up to a limit. Over that they come to me, and I read it and sign. I say yes to most of them.
+- **Can also tell you** (what people do that isn't in the procedure): There's a notepad that goes round, direct numbers for merchants who actually pick up. The airline one's worth a lot. It isn't in the procedure and I haven't asked who started it.
+- **Can also tell you** (training somebody new): A month before they take their own cases, with somebody beside them. They know the codes quickly. Mina's about there now. The rest of it takes a good deal longer.
+- **Can also tell you** (cases people disagree on): Whether a thing was as described. A sofa came in green and the website said sage. We had four people round one monitor. The customer got it, in the end.
+- **Can also tell you** (noticing a date is close): Somebody notices, or somebody tells me. I look at the wall screen in the morning and walk over to whoever's name it is. How the dates are kept, Ruth can tell you properly.
+- **Can also tell you** (whether the team was asked): No. I heard on a Tuesday and so did they. Dolores asked who'd be checking its work, and nobody had an answer, so I said I'd ask you.
+- **Can also tell you** (what a good result would be): Fewer of them coming round again, and people leaving at five. If the phones went quieter I'd notice that as well.
+- **Can also tell you** (what would help the team): To be able to search the old cases properly. I know I've seen that gym before, and I couldn't tell you when. And a printer that doesn't need talking to.
+- **Can also tell you** (checking closed cases): I read a few closed ones every week, the odd-looking ones. When somebody's got one wrong it was usually late in the day. We sit down and go through it together.
+- **Can also tell you** (busy times): Mondays, in a week. In a year it's after the holidays, when people look at the statement and remember what never arrived.
+- **Can also tell you** (a bad day): The network's portal went down for an afternoon last summer. Everything with a date on it, and nobody could send a thing. We wrote it all out in a document and put it in after seven.
+- **Can also tell you** (what customers say to them): They think we've forgotten about them. And a lot of them want to know if they did something wrong. I tell them they didn't. It takes one minute and it's the best minute of the call.
+- **Can also tell you** (what customers send in): Screenshots, mostly. Sometimes a whole email thread, printed out and then photographed. Somebody left a roller skate downstairs as evidence. Just the one.
+- **Can also tell you** (staffing and hours): Sixty when everybody's in, and everybody's never in. Eight till six, with a few on a Saturday. I've got two desks empty and I've stopped putting jackets on the chairs.
+- **Can also tell you** (when somebody is off): Their cases get shared out. Whoever gets one reads the notes from the top and rings the customer. Joyce is on leave now, and I've still got a few of Joyce's to place.
+- **Can also tell you** (what they made of the prototype): Very polite. I gave Lukas a page of notes and most of them got fixed. I'd like to see it on a hard case, something with a gym in it.
+- **Can also tell you** (telling a customer no): Some of them, yes. The merchant sends proof it was delivered, signature and all, and that's that. Then I ring them. A letter's a cold way to hear it.
+- **Can also tell you** (what people get wrong about the job): That we're on the bank's side, or on the customer's. I just want to know what happened. There was a kayak, so where's the kayak?
 
 ### Ruth Adeyemi, Compliance Officer
 
@@ -45,6 +91,32 @@ One of three people in compliance. Signed the reply to last year's finding. Calm
 - **Asked something broad:** Disputes are closely regulated. We have a policy for each step, and most days we follow it. If you have a particular step in mind I can be more useful.
 - **Asked about someone else's area:** That isn't my area. Please ask the person who does it every day.
 - **If pitched a solution:** When you say it decides, could you tell me who would be responsible for the decision? I'd need a person's name.
+- **Can also tell you** (whether a person has to decide): The rule says we must investigate and be able to explain the outcome. It doesn't say a person's hand has to be on it. Our own policy does. I wrote that line.
+- **Can also tell you** (the letter when a customer is turned down): What we found, in plain words. That they can ask to see the papers we relied on. And what happens to any money we've put back. I keep the template, and the analyst writes the finding.
+- **Can also tell you** (what a case file must show): The date they told us, what we did, what we wrote to them, and why we decided. The analyst puts the reason in the case notes. An examiner should be able to follow it without ringing anybody.
+- **Can also tell you** (whether analysts decide alike): I read a handful each month, side by side, and talk to Andre about the ones that don't match. It's a small sample. I'd say so to anybody who asked.
+- **Can also tell you** (what was promised to the regulator): That we'd put right what they found and be able to show our work. They'll look again at the next exam. If you ask me what they found, I'll go through it.
+- **Can also tell you** (what gets skipped when it's busy): Writing down why. The decision goes in and the reason is two words. I understand it, they're busy. I still send it back.
+- **Can also tell you** (having seen the prototype): I saw it for five minutes, over Lukas's shoulder. It was friendly. I haven't signed anything, and nobody's asked me to yet.
+- **Can also tell you** (what they'd need to see first): The exact sentences, before anybody receives one. And what it says when it isn't sure. I read slowly, so please don't send them on a Friday.
+- **Can also tell you** (asking customers for documents): We can ask, and we start on the day they tell us, whether the papers have come or not. We may want it from them in writing soon after. If we do, we have to say so.
+- **Can also tell you** (what mustn't leave the bank): Card numbers, and anything that would let somebody pretend to be that customer. Petra's group keeps the list. I'd also keep back the letters where people tell us about their divorce.
+- **Can also tell you** (how long records are kept): The rule says two years. We keep them longer, because the questions come later than you'd expect.
+- **Can also tell you** (treating groups of customers fairly): There could be a risk, and we don't measure it well. We don't hold the information you'd need to check it. I'd want outside help before we started guessing.
+- **Can also tell you** (who can overrule compliance): On our own policy, the chief risk officer can. On the rule itself, nobody at the bank can. I'd put it in writing either way.
+- **Can also tell you** (changing the bank's own policy): It can be changed, if there's a good reason and it goes through the committee. That takes a couple of months. People often mix it up with the rule, so do ask me which is which.
+- **Can also tell you** (what success looks like): An exam where nobody has to explain anything. And a customer who reads our letter once and understands it. I'd be very content with that.
+- **Can also tell you** (the day, and what people assume): Reading letters before they go, mostly. Somebody stands beside me while I read, which doesn't make me quicker. People think I like saying no. I like being asked early.
+- **Can also tell you** (when the network's rules change): The law, seldom. The card network changes its own rules about twice a year and sends a long document. I read it with a pencil and tell Andre which pages matter.
+- **Can also tell you** (complaints sent to the regulator): Some customers write to the regulator instead of us. Those come to me, and I answer each one myself. There are more of them than there used to be.
+- **Can also tell you** (what follows a breach): First a finding, and a letter from us saying how we'll put it right. If the same thing comes back they can make it public and they can make it expensive.
+- **Can also tell you** (rules about AI): There isn't a separate one for this. The dispute rule applies whoever does the work, a person or a program. Our own committee has added a page of its own.
+- **Can also tell you** (telling customers about the AI): I'd tell them, near the top, where it gets read. If somebody asks for a person they should get one, and quickly.
+- **Can also tell you** (how an exam goes): They send a list of the cases they want and we have a short while to find everything. Then they sit downstairs and ask very polite questions. The polite ones are the ones to prepare for.
+- **Can also tell you** (whether they were consulted): After it was written. I asked for one word to be changed, and I see it's still there.
+- **Can also tell you** (working with Teresa): Teresa moves quickly and tells me the truth. We don't always like each other's answers. We sat through that exam side by side, and I haven't forgotten it.
+- **Can also tell you** (teaching analysts the rules): An hour with me in their first week, and once a year for everybody. I use our old letters. People remember a bad letter.
+- **Can also tell you** (whose cards the rule covers): It protects people. A company's card runs on its contract, so most of this doesn't apply. We look after those as well, but it's a different conversation.
 
 ### Lukas Brandt, Platform Engineer
 
@@ -58,6 +130,32 @@ Built the prototype in his evenings and is openly proud of it. Quick, generous w
 - **Asked about someone else's area:** Ha, no. I know what the data looks like. I couldn't tell you why anybody does that.
 - **If pitched a solution:** Yes! That's basically what I've got. I can show you, it takes five minutes. Ten. It was slow this morning.
 - **Red herring R2:** The COO watched it chat with a customer. Well, with me, I was the customer. He clapped. Somebody filmed it. *Why it misleads:* Pulls the player toward building on the chat demo. The delay is missing evidence, and the prototype carries the credit tool (T1).
+- **Can also tell you** (what the prototype was run on): Made up, all of them. I wrote them on a train. They're good! They're also all a bit like me, so everybody in them is polite and has a receipt.
+- **Can also tell you** (how the prototype was judged): So I read the answers and they looked right to me. Okay. I know. There's a spreadsheet where I started scoring them, and it has about a dozen rows.
+- **Can also tell you** (something odd it did): So I asked about one case and it told me about somebody else's, same first name. Very confident, very kind. I fixed that. I still check the names.
+- **Can also tell you** (who gave permission): Okay, so, nobody signed a thing. It's the test system, so I didn't need a form for that. Petra found out from a page on the printer and we had a talk.
+- **Can also tell you** (the same action sent twice): There's a reference number on each one, and I think the disputes system would refuse the second. I say I think. I haven't tried it, and I'd want to before anybody relied on it.
+- **Can also tell you** (where the rest of the information is): No way. There's scanned letters on a shared drive, there's email, there's whatever Dolores knows. The system's got the case and the amounts. I drew all of it once. It's a big drawing.
+- **Can also tell you** (what the prototype logs): It writes a text file on my laptop. Every question, every answer, with the time. It's really readable. Nobody else can read it, because it's on my laptop.
+- **Can also tell you** (dates in the system): There's the date it was opened, that's a proper field. A due date, no. People work that out themselves. Ruth can tell you how they keep it.
+- **Can also tell you** (old closed cases): I can get you closed disputes, the reason code, and whether the customer kept the money. The codes are what somebody picked from a list in a hurry, so, you know. Getting it out of production is the slow bit.
+- **Can also tell you** (whether it can take the volume): It'd be fine? Every analyst's on it all day and it doesn't sweat. There's a nightly job that makes it slow for an hour, so not then.
+- **Can also tell you** (knowing when a customer was contacted): Letters, yes, there's a date when one goes out. Phone calls, only if somebody types it in. So it knows about half of it.
+- **Can also tell you** (how answers from outside get in): They land in the network's portal and a person copies them across. There's no file and there's no feed. I got a price for a feed once and it went on a list.
+- **Can also tell you** (who looks after the disputes system): We do. There's a phone that goes round the four of us, and it's mostly quiet. That's for the disputes system, though. My thing isn't on anybody's phone.
+- **Can also tell you** (what the prototype doesn't do): Waiting. It does a case in one sitting and then it sort of ends. Real ones don't. I had a plan for that and the plan's on the whiteboard. Ask me what a real one goes through.
+- **Can also tell you** (what success looks like): That it goes live and I can stop calling it a prototype. And in a year's time somebody other than me can explain the diagram.
+- **Can also tell you** (why they built it): So I had an API nobody was doing anything fun with, and I'd been reading about MCP. Two evenings later it could read a case. Then I couldn't leave it alone.
+- **Can also tell you** (the model and the prompt): Claude, whichever was newest that week, and a prompt about a page long. I change it when it annoys me. I should really write down why each time.
+- **Can also tell you** (speed and running cost): A few seconds a question, usually. This morning it was more like a minute and I don't know why. The bill's tiny, but it's only me using it. I haven't multiplied it out.
+- **Can also tell you** (the security review): Not yet. They want a diagram, which, great, I've got one. They also want to know where the text goes when it leaves the building. That's a longer meeting.
+- **Can also tell you** (how much help the platform team can give): Me, when I can get away from the migration. Officially a day a week. Unofficially just ping me, I'm usually looking for an excuse.
+- **Can also tell you** (the banking migration): Core banking. It's the big one. It's been coming for two years and it's in everybody's calendar. The dates move. If something changes that hits you, I'll shout.
+- **Can also tell you** (documentation): There's the diagram, and there's a readme that says "todo" in a few places. The disputes API's got real docs. Somebody before me was very tidy.
+- **Can also tell you** (the disputes system itself): We bought it a few years back and people have been bending it ever since. It isn't pretty. The API came later and that's the good bit.
+- **Can also tell you** (where the prototype runs): On the test system, off my laptop. If I close the lid it goes to sleep. That's why I walk round the building with it open.
+- **Can also tell you** (something that broke): So somebody renamed a field on a Friday, and every case looked empty for an hour. Nothing was lost. I aged, though. Now there's a rule about Fridays.
+- **Can also tell you** (what the MCP server is): So it's a plug. One side's the disputes system, the other side's the model, and it lets the model ask for things by name. The nice part is I could swap either side.
 
 ## What there is to find
 

@@ -89,6 +89,147 @@ hidden:
       send:
       - Who knows that? {name} knows that.
       - Go and find {name}.
+    knows:
+    - id: K_gwen_success
+      about: "what success looks like to her"
+      say: "My phone's quiet at four. The parking lot's empty on a Saturday. Is that a metric? It's my metric. Walter will want something with a decimal point."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "What number do you want to see change?"
+    - id: K_gwen_turnaround
+      about: "how long entries take, now and before"
+      say: "In days? Mei-Lin has that. What do I know? Before the tariffs nobody rang me about it. Now they ring at four, with the container number ready."
+      sample_questions:
+      - "How long does an entry take from start to finish?"
+      - "What was the turnaround before the tariffs?"
+      - "How slow is it right now?"
+    - id: K_gwen_promised
+      about: "what clients have been told about timing"
+      say: "On paper? Nothing with a number in it. Out loud, to the patio furniture people, on a bad Friday? I said \"soon\". Did that help? It didn't."
+      sample_questions:
+      - "What have you promised your clients?"
+      - "Do you have an SLA with your importers?"
+      - "What do you tell clients about how long it takes?"
+    - id: K_gwen_storage
+      about: "port storage charges"
+      say: "Who pays for the parking? They do. Who do they forward the bill to, with a note? Me. Every port has its own price list, and it gets worse the longer the box sits."
+      sample_questions:
+      - "Who pays the storage at the port?"
+      - "How much does storage cost per day?"
+      - "Do you ever cover the port fees yourself?"
+    - id: K_gwen_fees
+      about: "how the brokerage charges"
+      say: "By the entry, and a bit more for every line past the first few. Does a hard line pay better than an easy one? It doesn't. Should it? Don't start me."
+      sample_questions:
+      - "How do you make money on an entry?"
+      - "What do you charge your clients?"
+      - "What's your pricing?"
+    - id: K_gwen_overtime
+      about: "what the weekend work costs"
+      say: "Time and a half, plus pizza. Have I added it up? Once. Did I like it? I closed the spreadsheet and ordered the pizza."
+      sample_questions:
+      - "What does the overtime cost you?"
+      - "How many people work on Saturdays?"
+      - "How often do you work weekends?"
+    - id: K_gwen_mistakes
+      about: "wrong codes, from her side"
+      say: "Do I lie awake over that? Rafael does it for the two of us. He knows who pays and who gets the letter. Me? I get the phone call."
+      sample_questions:
+      - "What happens if a code is wrong?"
+      - "Who pays when you make a mistake?"
+      - "How bad is a wrong tariff code?"
+    - id: K_gwen_volume
+      about: "whether the volume stays, and the busy season"
+      say: "Everybody told me it'd settle by summer. Did it settle? Look at the calendar. Is there still a busy season? I couldn't tell you where it starts."
+      sample_questions:
+      - "Will the extra volume last?"
+      - "When's your busy season?"
+      - "Why is entry volume up so much?"
+    - id: K_gwen_decides
+      about: "who has the final say"
+      say: "Me, for the money. Rafael, for anything with a code in it. And Walter, because it's his name on the door, and his grandfather's. Does Walter say much? He looks at the license on the wall."
+      sample_questions:
+      - "Who makes the final decision on this?"
+      - "Who else has to agree?"
+      - "What does Walter think about it?"
+    - id: K_gwen_quit
+      about: "losing a specialist"
+      say: "We'd be in on Sundays too. Each of them knows some client's goods by heart, and that walks out the door with them. Has anybody updated their resume? I try not to look at the printer."
+      sample_questions:
+      - "What if one of your specialists left?"
+      - "Are you worried about people quitting?"
+      - "Do you have trouble keeping people?"
+    - id: K_gwen_order
+      about: "which entry goes first"
+      say: "First come, first served. That's the rule. Do I break it when somebody big shouts? I do. Does the team love that? They don't."
+      sample_questions:
+      - "Which entries get done first?"
+      - "Do big clients jump the queue?"
+      - "How do you prioritize the work?"
+    - id: K_gwen_others
+      about: "other brokers"
+      say: "Are they drowning too? Same water. A man at a conference told me his entries file themselves. Did I believe him? I wrote it down, didn't I?"
+      sample_questions:
+      - "What are your competitors doing?"
+      - "Are other brokers using AI?"
+      - "How do you compare with other brokers?"
+    - id: K_gwen_idea
+      about: "where the request came from"
+      say: "My idea. It was a Sunday, I was reading an invoice with a slice in my other hand, and I thought, why's a person doing this? So I wrote you people an email."
+      sample_questions:
+      - "Whose idea was this project?"
+      - "Why did you ask for automatic filing?"
+      - "What made you think of using AI for this?"
+    - id: K_gwen_whynow
+      about: "why now"
+      say: "Why now? Three Saturdays in a row, and then I dropped a pizza on the stairs and nobody laughed. That's when I knew."
+      sample_questions:
+      - "Why are you doing this now?"
+      - "What triggered this?"
+      - "Why is this urgent?"
+    - id: K_gwen_story
+      about: "one shipment that went badly"
+      say: "The pool toys people. Their box sat there over a holiday weekend, in the sun, with a line of children waiting on it. Did they make the season? Nearly. They sent me a photo of an empty shelf."
+      sample_questions:
+      - "Tell me about one shipment that went badly."
+      - "Can you give me an example of a client who had to wait?"
+      - "What was the worst day you had with a client?"
+    - id: K_gwen_clientsai
+      about: "how clients would take it"
+      say: "Would the patio furniture people care who does it, a person or a toaster? They wouldn't. Would the careful ones? They'd want it in writing. Desmond knows what their contracts say."
+      sample_questions:
+      - "How would your clients feel about AI doing this?"
+      - "Do we have to tell the importers about it?"
+      - "Would any client object to you using AI?"
+    - id: K_gwen_told
+      about: "what the team has been told"
+      say: "Do they know? They know you're here. They've counted the chairs. Did I make a speech? I put a note on the pizza box."
+      sample_questions:
+      - "Have you told the team about this project?"
+      - "Do the classifiers know why we're here?"
+      - "Was the team consulted?"
+    - id: K_gwen_flow
+      about: "who does what, from papers to filing"
+      say: "Papers come in, a clerk opens them, Mei-Lin's people work out what's in the box, a broker looks, out it goes. Did I make it sound easy? I did. It isn't."
+      sample_questions:
+      - "Can you walk me through how an entry gets done?"
+      - "Who does what in the process?"
+      - "What are the steps from the invoice to the filing?"
+    - id: K_gwen_numbers
+      about: "what she keeps an eye on"
+      say: "Entries out the door, hours worked, calls before lunch. Do I have a dashboard? I have a whiteboard. Can I read my own writing on it? Mostly."
+      sample_questions:
+      - "What numbers do you look at every day?"
+      - "What reports do you get?"
+      - "How do you know how operations are doing?"
+    - id: K_gwen_clients
+      about: "what kind of clients they have"
+      say: "Lamps, pumps, dog beds, one man who only does zippers. Do the small ones shout? Never. Do they get the same service? They get whatever's left by Friday. I don't love that."
+      sample_questions:
+      - "What kind of clients do you have?"
+      - "What do your importers bring in?"
+      - "Are your clients mostly big or small?"
     asides:
       tried: Did we hire? We hired two. They're lovely. It takes a year before Rafael stops reading over their shoulders,
         so, next year.
@@ -134,6 +275,154 @@ hidden:
       send:
       - '{name} can tell you better than I can.'
       - That belongs to {name}.
+    knows:
+    - id: K_rafael_success
+      about: "what success looks like to him"
+      say: "I would read a file, understand it, and approve it, without having to walk upstairs and ask anyone what they meant. And I would like to be home for dinner on a Friday."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would a good result be for the brokers?"
+      - "How would you know that this had worked?"
+    - id: K_rafael_review
+      about: "how he goes through the day's codes"
+      say: "The new ones first. Anything near an extra tariff I read slowly. Familiar goods from a careful importer go faster, but I still read them. Some take a minute. Some I carry about until the afternoon."
+      sample_questions:
+      - "How do you review a code?"
+      - "How much time do you spend on each approval?"
+      - "How do you decide what to look at closely?"
+    - id: K_rafael_waiting
+      about: "entries that wait for a broker"
+      say: "Yes, that happens. If it reaches me late it waits overnight. When two of us are away it is worse. I would rather it waited than have me sign it with my coat on."
+      sample_questions:
+      - "Do entries ever get stuck waiting for you?"
+      - "How long does something wait for a broker's approval?"
+      - "Are the brokers a bottleneck?"
+    - id: K_rafael_sendback
+      about: "work he sends back"
+      say: "Most days. Often the code is right and the reason is missing. I write \"because?\" in the margin and return it. I am told there is now a mug."
+      sample_questions:
+      - "Do you return a lot of codes to the classifiers?"
+      - "Why would you reject a code?"
+      - "What do you do when you disagree with a classifier?"
+    - id: K_rafael_audit
+      about: "what a customs audit is like"
+      say: "They choose the entries and you bring the papers. They are polite, and they are very patient. The last one took most of a season. I wore the same tie on the first day and the last."
+      sample_questions:
+      - "What happens in a customs audit?"
+      - "How does an audit work?"
+      - "How long does an audit take?"
+    - id: K_rafael_risky
+      about: "goods that are risky to get wrong"
+      say: "Anything with steel or aluminum in it. Whether the extra tariff applies can turn on what the thing is for. After that, goods that do two jobs, and parts of machines I have never seen."
+      sample_questions:
+      - "Which products are the riskiest to classify?"
+      - "What goods worry you the most?"
+      - "Where is a mistake the most expensive?"
+    - id: K_rafael_records
+      about: "what has to be kept"
+      say: "The papers, the reason, what we relied on, and who approved it, for years afterwards. The papers we have. The reason is sometimes in an email, and sometimes in somebody's memory."
+      sample_questions:
+      - "What records do you have to keep?"
+      - "How do you document why a code was chosen?"
+      - "How long do you keep the paperwork?"
+    - id: K_rafael_correct
+      about: "correcting an entry after filing"
+      say: "We file a correction, and the client pays the difference or gets it back. There are some months in which that is simple. After that it is a protest and a great deal of paper. It is better to tell them before they tell you."
+      sample_questions:
+      - "What if you spot an error once it's gone out?"
+      - "Can you correct an entry once it's filed?"
+      - "How long do you have to fix an error?"
+    - id: K_rafael_ruleschange
+      about: "hearing about a new tariff rule"
+      say: "Customs publishes a notice, very often on a Friday. I read it over the weekend and talk the team through it on Monday. What the software picks up by itself, Desmond can show you."
+      sample_questions:
+      - "How do you hear about new tariff rules?"
+      - "How does the team learn about a change?"
+      - "How often do the tariffs change?"
+    - id: K_rafael_cheaper
+      about: "clients asking for a lower duty"
+      say: "It happens. I tell them the code follows the goods, and the duty follows the code, in that order. Most accept it. One went to another broker, and I shook his hand."
+      sample_questions:
+      - "Do clients ask you for a cheaper code?"
+      - "Do importers ever push back on a code?"
+      - "What do you do when a client wants to pay less duty?"
+    - id: K_rafael_brokers
+      about: "the other two brokers"
+      say: "Solange Mbeki is one, and you should meet her. We do not always agree. We put the thing on the table and each of us explains, and whoever is still talking after ten minutes is usually wrong."
+      sample_questions:
+      - "Who are the other brokers?"
+      - "Do the three of you always agree?"
+      - "What happens when the brokers disagree with each other?"
+    - id: K_rafael_ruling
+      about: "asking customs for a ruling"
+      say: "When the duty is large and none of us can agree. You write to customs, you send a sample, and you wait about a month. Then you are bound by the answer, so I do not ask lightly."
+      sample_questions:
+      - "When is it time to ask for a binding ruling?"
+      - "What is a binding ruling?"
+      - "How long does it take to get a ruling from customs?"
+    - id: K_rafael_otherfields
+      about: "what else on the entry goes wrong"
+      say: "Origin. Goods can pass through three countries and only one of them counts. Then value, when buyer and seller are cousins. Quantity is usually somebody's tired thumb."
+      sample_questions:
+      - "What else on an entry can be wrong besides the code?"
+      - "Do you have problems with country of origin?"
+      - "What other fields cause trouble with customs?"
+    - id: K_rafael_repeat
+      about: "a part that was classified before"
+      say: "If the part is the same and the code was approved, the team uses it and it does not come to me. I see what is new. What the system holds about an old part, Desmond can show you."
+      sample_questions:
+      - "If you've classified a part before, do you check it again?"
+      - "Do approved codes get reviewed again?"
+      - "Can the team reuse a code without asking you?"
+    - id: K_rafael_letters
+      about: "letters from customs"
+      say: "I open them myself. I answer by the date they give, with a copy of what we relied on. Then I stamp it and it goes in the box on my shelf. After that you would have to ask Desmond."
+      sample_questions:
+      - "What do you do when customs writes to you?"
+      - "How many letters from customs do you get?"
+      - "Who answers the notices from customs?"
+    - id: K_rafael_missing
+      about: "when the facts are not there"
+      say: "Then I do not sign. It goes back to Mei-Lin's team and they write to the importer. I have been offered some very confident guesses."
+      sample_questions:
+      - "What do you do when there isn't enough information?"
+      - "Can you approve a code if the description is vague?"
+      - "What if nobody knows what the product is?"
+    - id: K_rafael_case
+      about: "one case he remembers"
+      say: "A picnic basket with cutlery inside. Is it a basket, or is it cutlery? We gave it a whole morning. I went home and told my wife, and she said, it is a picnic."
+      sample_questions:
+      - "Can you tell me about a difficult case?"
+      - "What's the hardest thing you've ever had to classify?"
+      - "Do you have an example of a tricky product?"
+    - id: K_rafael_howdecide
+      about: "how a code is decided"
+      say: "You begin with the words of the heading, then the notes to the chapter, then what customs has said about similar goods. The rate comes last. If I see somebody look at the rate first, we have a talk."
+      sample_questions:
+      - "How do you work out the right code?"
+      - "What are the rules for classifying a product?"
+      - "How does the tariff schedule work?"
+    - id: K_rafael_tool
+      about: "what a tool would have to show him"
+      say: "What it believes the goods are, which facts it used, and the reason, in words I could repeat to customs without blushing. And what it did not know. The last one never told us that."
+      sample_questions:
+      - "What would you need to see from an AI before you approved its code?"
+      - "What would make you trust a tool?"
+      - "How should a suggestion be shown to you?"
+    - id: K_rafael_consulted
+      about: "whether he was asked"
+      say: "Gwen told me in the corridor, walking quickly. I asked who would sign. She said we would talk about it, and here you are."
+      sample_questions:
+      - "Were you asked about this before the request went out?"
+      - "What do you think of the idea?"
+      - "Are you in favor of this project?"
+    - id: K_rafael_license
+      about: "what the license means"
+      say: "There is an examination, and most people fail it the first time. I did. After that your name is on the work, and it can be taken away from you. I keep mine where I can see it."
+      sample_questions:
+      - "What does it mean to be a licensed broker?"
+      - "How do you get a broker's license?"
+      - "Can you lose your license?"
     asides:
       tried: We bought a tool that gave a code and a percentage. It could not say why it chose the code, so none
         of us could approve it. We stopped after two months.
@@ -187,6 +476,168 @@ hidden:
       send:
       - Oh, {name}! Definitely {name}.
       - I'd ask {name}, they'll know.
+    knows:
+    - id: K_meilin_success
+      about: "what success looks like to her"
+      say: "I go home while it's still light! And somebody on my team says \"look at this one!\" because they've got time to look at it. We used to do that a lot."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you know this had worked?"
+      - "What would a good result be for your team?"
+    - id: K_meilin_worstdesc
+      about: "the worst descriptions"
+      say: "\"Normal goods\"! That's my favorite. \"As discussed\" is another. And one just said \"blue\". We opened the crate and it wasn't even blue!"
+      sample_questions:
+      - "What's the worst invoice description you've seen?"
+      - "Can you give me an example of a bad description?"
+      - "What do people write on invoices?"
+    - id: K_meilin_perday
+      about: "how much one person gets through"
+      say: "Depends who's got the spoons and who's got the pumps! Somebody on spoons flies. Somebody on pumps does a few and goes home cross. I don't count. Counting makes people hurry."
+      sample_questions:
+      - "How much does a classifier get done in a day?"
+      - "How productive is each person?"
+      - "How much work does each specialist have?"
+    - id: K_meilin_lookup
+      about: "finding out what was decided last time"
+      say: "That importer's parts list, in the software! If it isn't there I shout across the room. Somebody always remembers a hinge."
+      sample_questions:
+      - "How do you find out how you classified something last time?"
+      - "Where do you look up an old decision?"
+      - "Can you see what code a part got before?"
+    - id: K_meilin_hardest
+      about: "the hardest things to classify"
+      say: "Anything that does two jobs! A lamp that's also a speaker. A stool that's a toolbox. And parts for a machine, because nobody ever sends me the machine."
+      sample_questions:
+      - "What are the hardest products to classify?"
+      - "What kind of goods give you the most trouble?"
+      - "Which items take the most thinking?"
+    - id: K_meilin_disagree
+      about: "two classifiers, two codes"
+      say: "Oh yes! We had a week over a garden gnome with a bottle opener. We put it on the table, everybody says why, and in the end Rafael comes down and we all behave."
+      sample_questions:
+      - "Do classifiers ever disagree about a code?"
+      - "Would two of your people give the same product the same code?"
+      - "How consistent is your team?"
+    - id: K_meilin_tariffs
+      about: "what the new tariffs added to a line"
+      say: "More questions! Which country, which metal, how much of it. And then an extra code riding on top of the code. Some lines have more code than description now."
+      sample_questions:
+      - "What did the new tariffs change for your work?"
+      - "What extra steps are there on each line now?"
+      - "How has your job changed since the tariffs?"
+    - id: K_meilin_training
+      about: "how a new person learns"
+      say: "Kitchenware first! Spoons don't hurt anybody. A few months and they're some use to me, and about a year until Rafael stops reading over their shoulder."
+      sample_questions:
+      - "How do you train a new classifier?"
+      - "When does a new hire start to pull their weight?"
+      - "What do new people start with?"
+    - id: K_meilin_handout
+      about: "how the work is shared out"
+      say: "By importer, mostly. You get to know people's stuff! Piet has the plumbing. If somebody's buried, we swap, and then he complains about my lamps."
+      sample_questions:
+      - "How do you divide the work across the team?"
+      - "Who gets which entries?"
+      - "Does each person have their own importers?"
+    - id: K_meilin_samples
+      about: "photos and samples"
+      say: "All the time! A photo if they've got one. If it's here, Bartholomew opens the crate for me. Look at my desk, it's all things nobody asked to have back."
+      sample_questions:
+      - "Do you ever get to see the actual product?"
+      - "Do you ask for photos or samples?"
+      - "What are all these things on your desk?"
+    - id: K_meilin_notclassify
+      about: "work that isn't classifying"
+      say: "Typing! Emails! Reading a website about hinges at nine at night. Gwen had somebody follow us round with a clock once. Ask her what the clock said, I never heard."
+      sample_questions:
+      - "What fills your day apart from picking codes?"
+      - "How much of your day is really classification?"
+      - "What do you do that feels like a waste of your skills?"
+    - id: K_meilin_importers
+      about: "good and bad importers"
+      say: "The shoe people are angels! They send a drawing. Then there's somebody who only ever writes \"gifts\". Gifts! What's in a gift? That's the whole idea of a gift!"
+      sample_questions:
+      - "Which importers are easy to work with?"
+      - "Which clients send the worst paperwork?"
+      - "Who sends you good information?"
+    - id: K_meilin_weekends
+      about: "working weekends"
+      say: "By Sunday I put salt in my coffee and drank it! We read everything twice and half of it goes in. Whether we slip more, Rafael keeps a book on that."
+      sample_questions:
+      - "Do you make more mistakes when you work weekends?"
+      - "How do the weekends affect the team?"
+      - "What's a Saturday shift like?"
+    - id: K_meilin_languages
+      about: "languages on the paperwork"
+      say: "English, sort of! The Chinese ones I can read. Piet gets the Dutch and has a go at the German. For the rest there's a translation page open on every screen."
+      sample_questions:
+      - "Which languages do you get on the paperwork?"
+      - "Do you have to translate the paperwork?"
+      - "Who reads the foreign documents?"
+    - id: K_meilin_wish
+      about: "what she'd like a computer to do"
+      say: "The dull bits! Anything I could do with my eyes shut. But it keeps its hands off the drawer of odd things. Those are mine, I get there early for those."
+      sample_questions:
+      - "What would you like a computer to do for you?"
+      - "If you could hand off one part of your job, what would it be?"
+      - "What should we leave alone?"
+    - id: K_meilin_steps
+      about: "how she works out a new thing"
+      say: "I pick it up. What's it made of? What's it for? Who'd buy it? Then the tariff book, then the rulings, then I ask somebody who'll disagree with me. That's the fun part!"
+      sample_questions:
+      - "How do you classify something from scratch?"
+      - "What steps do you go through with a new part?"
+      - "How do you figure out what something is?"
+    - id: K_meilin_tools
+      about: "what's open on her desk"
+      say: "The filing software, the tariff book, the rulings site, somebody's website, and a magnet. You'd be amazed what people call steel. Never go anywhere without a magnet!"
+      sample_questions:
+      - "What tools do you use every day?"
+      - "What do you have open on your screen?"
+      - "What software do the classifiers work in?"
+    - id: K_meilin_check
+      about: "who looks at a code before it goes"
+      say: "I read the new people's work. Anything new goes to one of the brokers after that. Joanie reads mine, because I asked her to, and she enjoys it far too much."
+      sample_questions:
+      - "Who checks a classifier's work?"
+      - "What happens after you've picked a code?"
+      - "Do you review your team's codes?"
+    - id: K_meilin_order
+      about: "what gets done first"
+      say: "Oldest on top! Until Gwen runs in with a container number written on her hand. Then that's on top. Some days she's got two hands."
+      sample_questions:
+      - "What order do you work in?"
+      - "How do you decide what to do next?"
+      - "What happens when something's urgent?"
+    - id: K_meilin_mistake
+      about: "a mistake of her own"
+      say: "I once spent two days on a cake stand and called it a hat rack! It had a little hook. Rafael still sends me pictures of cakes. I keep the hook in my drawer."
+      sample_questions:
+      - "Have you ever gotten one completely wrong?"
+      - "Tell me about a mistake you made."
+      - "What's your most embarrassing classification?"
+    - id: K_meilin_contacts
+      about: "who answers at the importer"
+      say: "Whoever sent the invoice! Some nice person in shipping who's never seen the thing. They ask purchasing, purchasing asks the factory, and the factory's asleep."
+      sample_questions:
+      - "Who do you talk to at the importer?"
+      - "Who actually knows what the product is?"
+      - "Why does it take importers so long to answer?"
+    - id: K_meilin_trust
+      about: "what would make her team trust it"
+      say: "Let it tell me what it doesn't know! I'd trust that. If it's cheerful about everything, it's a salesman, and I've met those."
+      sample_questions:
+      - "What would make you trust an AI?"
+      - "What would you want from an AI tool?"
+      - "Do you think AI could do your job?"
+    - id: K_meilin_notes
+      about: "writing down the reason"
+      say: "Some do! Joanie writes novels. Piet writes \"obviously\". I've asked him what's obvious about it, and he wrote \"see above\"."
+      sample_questions:
+      - "Do you write down why you chose a code?"
+      - "Are the reasons for a code recorded anywhere?"
+      - "What notes do classifiers leave?"
     asides:
       tried: A form for importers, with twelve boxes. They wrote "see invoice" in every box. All twelve! I was almost
         impressed.
@@ -242,6 +693,147 @@ hidden:
       send:
       - '{name} would know. I only keep the records.'
       - That's a question for {name}.
+    knows:
+    - id: K_desmond_success
+      about: "what success looks like to him"
+      say: "Nothing goes out that nobody meant to send. The overnight jobs are green. And people tell me before they connect something. That last one would be new."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would a good outcome be for IT?"
+      - "How would you know this had gone well?"
+    - id: K_desmond_interface
+      about: "whether other programs can connect"
+      say: "Yes. It has an interface for other programs, and it's documented. The larger importers send us files through it already. It uses one login for everybody. You should ask me what that login can do."
+      sample_questions:
+      - "Can we connect our own program to the filing system?"
+      - "Does the filing software have an API?"
+      - "How would we integrate with your system?"
+    - id: K_desmond_inbox
+      about: "how documents arrive"
+      say: "The larger importers send files straight in. Everyone else emails, and it all lands in one inbox. A rule sorts it by the sender's address. If the address is new, Hal looks at it."
+      sample_questions:
+      - "How do the documents get to you?"
+      - "How do invoices arrive?"
+      - "How is the inbox sorted?"
+    - id: K_desmond_scans
+      about: "the quality of the documents"
+      say: "About a third come as PDFs. Most of those are clean, some are photographs, and one importer still sends faxes. You can see the thumb in the photographs."
+      sample_questions:
+      - "How many of the invoices are PDFs?"
+      - "What quality are the documents?"
+      - "Are the invoices digital or scanned?"
+    - id: K_desmond_partsdb
+      about: "the parts databases"
+      say: "Each importer has their own. A part number, a description, a code, and a tick for approved. The number and the code are always there. The description often isn't much."
+      sample_questions:
+      - "What's in the parts database?"
+      - "Does every importer have their own parts database?"
+      - "How complete are the parts databases?"
+    - id: K_desmond_times
+      about: "times and status history"
+      say: "Yes. When the documents came in and when the entry went out are both stored. I could give you the gap between them. Nobody's asked for it."
+      sample_questions:
+      - "Do you store when documents arrive and when entries go out?"
+      - "Can we measure how long each entry takes?"
+      - "Are there timestamps in the system?"
+    - id: K_desmond_approval
+      about: "who can press file"
+      say: "Brokers and a few senior clerks have the button. There's a field for who approved it, and the software wants that filled in. It doesn't look at what's in it."
+      sample_questions:
+      - "Who's able to file an entry in the software?"
+      - "Does the system require an approval before filing?"
+      - "Who has permission to submit?"
+    - id: K_desmond_vendor
+      about: "who makes the filing software"
+      say: "A vendor's. They release twice a year. If we want something changed it goes on a list, and some of my requests have been on it longer than Tuan's been here."
+      sample_questions:
+      - "Who makes the filing software?"
+      - "Did you build the software yourselves?"
+      - "How quickly can the software be changed?"
+    - id: K_desmond_tables
+      about: "how the tariff tables are updated"
+      say: "The filing software loads the schedule and the extra-tariff lists from customs every night, at two. I read the job report with my coffee. It's been green all year."
+      sample_questions:
+      - "How do tariff updates get into the software?"
+      - "Where does the tariff schedule come from?"
+      - "Are the tariff tables up to date?"
+    - id: K_desmond_outage
+      about: "when the link to customs is down"
+      say: "They queue, and go when it's back. It's happened a couple of times this year, for an hour or so. If it's longer there's a paper procedure. I've printed it, in case."
+      sample_questions:
+      - "What happens when the connection to customs is down?"
+      - "How often do you have outages?"
+      - "What's your backup plan if the system fails?"
+    - id: K_desmond_reasons
+      about: "whether the reason for a code is stored"
+      say: "Only the code. There's a comment box. Most of them are empty, and some say \"obviously\". The emails with the real answers stay in people's mailboxes."
+      sample_questions:
+      - "Does the software store why a code was chosen?"
+      - "Is there a field for the reasoning behind a code?"
+      - "What gets saved along with the code?"
+    - id: K_desmond_plate
+      about: "the IT team and its workload"
+      say: "There are four of us. This quarter it's the backups, the vendor's update and the printers. The printers take the most. I could give you a day a week, if I'm told early."
+      sample_questions:
+      - "How many of you are there in IT?"
+      - "What else is your team working on?"
+      - "How much time could you give this project?"
+    - id: K_desmond_security
+      about: "security and clients' questions about it"
+      say: "No incident that I know of. The big importers send me a questionnaire every year, and I answer it myself. It's long. Question nine asks if we've ever connected anything we regretted."
+      sample_questions:
+      - "Have you ever had a security incident?"
+      - "Do clients ask how you protect their data?"
+      - "What are your security requirements?"
+    - id: K_desmond_status
+      about: "whether clients can see progress"
+      say: "No. They ring, or they write to Gwen. The software knows where each entry is. It could show them. That's a page somebody would have to build."
+      sample_questions:
+      - "Can an importer look up how far along you are?"
+      - "How do importers find out the status of a shipment?"
+      - "Is there a client portal?"
+    - id: K_desmond_test
+      about: "a safe place to test"
+      say: "There's a training copy. It talks to a test system at customs, and nothing sent from it counts. The goods in it are all bananas. Whoever set it up liked bananas."
+      sample_questions:
+      - "Do you have a test environment?"
+      - "Where can we try things safely?"
+      - "Is there a sandbox for the filing software?"
+    - id: K_desmond_quality
+      about: "fields that can't be trusted"
+      say: "The weights. Some are in pounds and some are in kilos, and the field doesn't say which. Every field is filled in. I check that every morning. It isn't the same thing."
+      sample_questions:
+      - "How good is your data?"
+      - "Which fields are unreliable?"
+      - "What's wrong with the data that I should know about?"
+    - id: K_desmond_reports
+      about: "getting data out"
+      say: "Tell me the importer and the fields. A small one I can do the same day. If it has more than one importer in it, I'll stop, and we'll talk about why you need that."
+      sample_questions:
+      - "Can you export some data for me?"
+      - "How long does it take to get a report from you?"
+      - "How do I ask you for data?"
+    - id: K_desmond_retype
+      about: "why invoices are typed in by hand"
+      say: "The emailed ones, yes. Hal types those. There's an import function, but it needs a layout for each importer, and there are a lot of importers. We've set up eleven."
+      sample_questions:
+      - "Why are invoices still typed in by hand?"
+      - "Is there a lot of manual data entry?"
+      - "Can the software import an invoice?"
+    - id: K_desmond_consulted
+      about: "whether he was asked"
+      say: "I was copied in. I replied with one question, about what it would be connected to. The conversation moved on, and I think my question is still at the bottom of it."
+      sample_questions:
+      - "Were you involved in this request?"
+      - "What do you think of this project?"
+      - "Did anyone ask IT before this started?"
+    - id: K_desmond_misunderstood
+      about: "what people get wrong about his job"
+      say: "They think I'd stop them. I'd only like to know. People tell me on the day, or the day after. And they apologize, which makes it hard to say anything."
+      sample_questions:
+      - "What do people get wrong about IT?"
+      - "What does your job involve?"
+      - "What do you wish people understood about your work?"
     asides:
       tried: A vendor connected a reader to our document inbox. It read the newsletters as well as the invoices,
         and classified a horoscope. We disconnected it after a week.

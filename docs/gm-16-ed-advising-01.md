@@ -20,6 +20,26 @@ Taught freshman biology for nineteen years. Still thinks in students she could n
 - **Asked something broad:** I had a student in here last week, two jobs, one semester left, and nobody could tell her what to sign up for. That shouldn't be hard. I want them all to leave us with a plan they can believe.
 - **Asked about someone else's area:** Now that I'd be bluffing on. Somebody closer to it will know.
 - **If pitched a solution:** One for every student, on their phone, at eleven at night when the kids are asleep? Yes. Oh, I would love that. What does it need from me?
+- **Can also tell you** (what success looks like to her): A student gets to the university and starts where she thought she'd start. I'd like to say that out loud about most of them, and have a chart behind me that agrees.
+- **Can also tell you** (where the idea of an assistant for every student came from): Me, and a student. She held up her phone and said, why can't I just ask this? I didn't have a good answer. So I pictured that, for all of them.
+- **Can also tell you** (why now): Last time I stood up in front of the trustees I had a lovely slide and nothing new to say. I drove home and wrote the request at my kitchen table that weekend.
+- **Can also tell you** (hiring more advisors): I ask every single budget. The state gives me money for projects and I can't promise anybody a career out of that. And when I do find a good one, a university hires them off me.
+- **Can also tell you** (what would follow if it told a student something false): She'd come to my office, and she'd be polite, and that would be the worst of it. What we'd owe her on paper, ask Bernard. I know what I'd feel we owed her.
+- **Can also tell you** (what the advisors have been told): Ines knows. She asked me one question and I didn't have the answer. The rest have heard something in the break room, and you know what a break room does to a story.
+- **Can also tell you** (who else has to agree): I can start it. I can't finish it by myself. The academic senate has a committee for everything, and Bernard will want ink. Ask him what they'd need to see, he'll have a list.
+- **Can also tell you** (how the four colleges differ): Four colleges, one catalog, four sets of habits. They'll each tell you they do it the proper way. I taught at one of them, so I'm not allowed an opinion.
+- **Can also tell you** (how many students hope to transfer): Most of them tick that box in their first week. Then there's life. The gap between the ones who tick it and the ones who go, that's what I lie awake doing arithmetic about.
+- **Can also tell you** (who is responsible for a student's plan): Officially? The student. It's in small print on the form. Would you say that to a nineteen-year-old's face? If we wrote it down and handed it over, I think some of it's ours.
+- **Can also tell you** (what the universities say): They like our students. They tell me ours work harder than the ones who went straight in. About our paperwork I get a very polite smile. Ines gets the emails behind the smile.
+- **Can also tell you** (why there's a three-week wait): It crept up. When I was teaching you walked down the hall and somebody had a chair free. Now there's a screen with a number on it. What goes on in those appointments, Ines sits in them.
+- **Can also tell you** (what lost credit costs a student): Money she's already spent, and time she can't get back. One of them told me it was a summer of night shifts. How many credits each, Ines went through the files, so ask her.
+- **Can also tell you** (students who give up): I wish I could tell you. Nobody writes a letter to say they've stopped. There's a chair with somebody in it, and then one Tuesday there isn't.
+- **Can also tell you** (which students are hit hardest): The ones with a shift at two. They can't sit under a screen till their number comes up. And the first in the family to try it. Nobody at home told them there was a question to ask.
+- **Can also tell you** (one student she remembers): A girl from my last biology class. She sent me a photo of her acceptance letter, all exclamation marks. A month later it was her transcript, with one question mark. I kept both.
+- **Can also tell you** (what she means by the hard cases): The ones where you need a door that shuts and a box of tissues. You can't do that in a hurry. Which ones they are on paper, Ines sorts them in her sleep.
+- **Can also tell you** (what students tell her): That they felt stupid. They'll say, everybody else seemed to know. I promise you everybody else was sitting there thinking the same thing.
+- **Can also tell you** (what she has promised): Well. I may have used the word "every". Into a microphone. I'm a teacher, I get carried away in front of a room.
+- **Can also tell you** (whether students would use and believe it): They'd use it tonight. They ask their phones about everything else. It's whether they'd stop and check what it said. I taught for years, I can tell you how many check.
 
 ### Ines Calloway, Lead Transfer Advisor
 
@@ -33,6 +53,26 @@ Fifteen years of advising. Eats lunch at her desk, keeps a wall of sticky notes,
 - **Asked about someone else's area:** That isn't advising. Somebody else here will know, and I don't want to send you wrong.
 - **If pitched a solution:** Where would it get the answer from? That's my first question. I'd want to see the source before I told a student anything.
 - **Red herring R1:** They don't read email, so they want us to text. We've asked for a texting tool three times. One of them asked me to do her course plan over Instagram. *Why it misleads:* Pulls the talk toward channels. The plans go wrong because of where the transfer information comes from, and that would happen over text too.
+- **Can also tell you** (what success looks like to her): I don't make a phone call in August. That's it. I pick up the phone that month and it's my dentist, and nobody's crying.
+- **Can also tell you** (how news of a rule change reaches advisors): All year, whenever they feel like it. Somebody at a university emails me, or nobody does and a student tells me. I write it on a sticky note. You've seen the wall.
+- **Can also tell you** (which classes cause the most trouble): Math and anything with a lab. A lab science is never simply a lab science. And the ones with a clever title, nobody at the other end knows what to do with those.
+- **Can also tell you** (where students go, and agreements): Most go to the same handful down the road. The rest go everywhere, one here, one there. No, we don't have something signed with all of them. Hollis can tell you which ones are in the state's system.
+- **Can also tell you** (the notes and lists advisors keep): What I told a student goes in the notes box, if there's time. What I know goes on my wall. Tamsin has a notebook she won't lend anybody. I know how that sounds.
+- **Can also tell you** (two advisors, two answers): It happens, and it bothers me. We each know our own universities. If you get me for one I don't know, I walk down the hall and ask. If the hall's empty, you get my best guess.
+- **Can also tell you** (a student who changes major): We start again from the top. Some of what they took still fits, some of it's just nice to have done. I ask about aid first, and if there is any I walk them over to Adaeze.
+- **Can also tell you** (a time she got it wrong): She came back with the letter in her hand. I'd told her the class was fine. She was kind about it, and I went and sat in my car. Her name's still on my monitor.
+- **Can also tell you** (the same class for different majors): All the time. Fine for one major, no use for the next, same university, same year. That's why I ask what she wants to study before I say a word about classes.
+- **Can also tell you** (who she calls at a university): A person, if I'm lucky. I've got names for maybe ten of them, on the back of a folder. Otherwise it's a general inbox and you wait. When one of my people retires I lose a whole university.
+- **Can also tell you** (when students should come and when they do): A year ahead, at least. They come the term they're leaving, or with the acceptance letter already in their bag. I don't blame them. Nobody tells them.
+- **Can also tell you** (the busy weeks): The two weeks before registration, and the first week of class. I don't book the dentist in either. We eat standing up and the line goes past the water fountain.
+- **Can also tell you** (what students bring to a meeting): The transcript from their other college. They forget it, or it's a photo of half a page. And nobody brings the exact major. They say "business, I think", and there are four of those.
+- **Can also tell you** (how appointments are scheduled): Half an hour each, back to back, and I'm late by ten o'clock. A few don't turn up. I use the gap to look things up, so I'm not as cross about it as I should be.
+- **Can also tell you** (how a new advisor learns): They sit with me, then I sit with them. It's about a year before I'd leave somebody alone with a transfer. The easy appointments, a couple of weeks.
+- **Can also tell you** (who checks an advisor's work): Nobody, unless I ask. The new ones show me theirs. Mine, no one looks at. I've thought about that more than I'd like.
+- **Can also tell you** (what people get wrong about the job): That we pick classes. People think it's a timetable. A lot of it is telling someone the plan they had in their head won't work, and staying in the room while they take that in.
+- **Can also tell you** (what would make her trust a tool): Show me the page it read, so I can read it too. And let me change it. If I have to take its word for anything, I'll do it by hand like I do now.
+- **Can also tell you** (where else students get advice): A cousin. A friend who went last year. There's an app somebody made. They show me on their phones, and it looks so nice that I hate to say anything.
+- **Can also tell you** (what she'd ask for): Ten quiet minutes before each one. No, more than ten. I want to have finished my homework before she's in the chair, and not be scrolling while she watches me.
 
 ### Bernard Szabo, District Registrar
 
@@ -46,6 +86,26 @@ Keeper of the catalog, the transcripts and the privacy rules for twenty-six year
 - **Asked about someone else's area:** That does not belong to the registrar. I would only be repeating what I have heard in the corridor.
 - **If pitched a solution:** You propose that a machine advises, and that I answer for it afterwards. I would want to see where that is written down.
 - **Red herring R3:** The transfer guides are reviewed every August by the program leads. It is a written procedure. I wrote it. *Why it misleads:* The procedure exists, and he believes it is followed. The sign-off sheet in the corridor shows most of last August's reviews were never signed, which fits what the transfer desk sees (F1).
+- **Can also tell you** (what success would be to him): A year in which nobody stands at my counter holding a page that this district printed and cannot stand behind. I have not yet had such a year.
+- **Can also tell you** (who decides whether a course transfers): The receiving university decides. We may agree beforehand, in writing, and then they are bound by it. Where nothing is written, the student applies, and waits, and learns the answer there.
+- **Can also tell you** (where the agreements and equivalencies are kept): Not in my cabinets. I used to hold the signed copies, and I gave that up when a second list began to disagree with the first. What advisors work from now, you must ask Ines Calloway.
+- **Can also tell you** (catalog years): It changes once a year. A student follows the catalog of the year in which they entered. They may elect a newer one, on a form. If they leave us for long enough, the choice is made for them.
+- **Can also tell you** (credit that students bring in): It must arrive sealed, from the other college, not from the student. One of my four reads the course description and enters it by hand. Military credit is the same work with a longer form.
+- **Can also tell you** (how his office hears of a university's change): I am not told. The universities write to advising, if they write. When I learn of a change it is because a student is standing in front of me, and by then it is an old change.
+- **Can also tell you** (appeals after wrong advice): There is a form. I ask for a copy of the advice, the date, and the name of the person who gave it. Most students can supply one of the three. I read every petition, and there are more than I would like.
+- **Can also tell you** (whether the district is bound by what a program says): The catalog binds us. I have never been asked whether a computer does. I should prefer that the first answer not come from a student's attorney.
+- **Can also tell you** (what makes a course plan official): A name, a date, and the catalog year it was written against. Without those three it is a suggestion. I am shown a great many suggestions.
+- **Can also tell you** (errors in the records): Names. A student marries, or two students share one. After that, a course entered under a number we retired. We correct them one at a time, and I initial each correction.
+- **Can also tell you** (legal trouble over credits): Not in a courtroom, in my time. I have had letters on very good paper. I answered each with a copy of the catalog page, and I have kept the correspondence.
+- **Can also tell you** (course numbers across the four colleges): Within the district, yes. One catalog, one number, one description. It took nine years and one retirement to arrive there, and I would not go through it twice.
+- **Can also tell you** (substitutions and waivers): A department chair may substitute one course for another, on the form, with a signature. It exists when my office has entered it. Something said in a hallway is a conversation.
+- **Can also tell you** (how quickly his office works, and when it is busy): In an ordinary week, two or three days for a transcript. In the week after grades, bring a book. We are four, and I will not have anyone hurried into a mistake.
+- **Can also tell you** (how long records are kept): Transcripts, permanently. Everything else by a schedule, which is written down, and which I follow. There is a room. It is dry, and it is locked.
+- **Can also tell you** (whether he was asked about the request): I read of it on an agenda, between the parking report and the cafeteria. Dr. Whitfield means well. I would have asked three questions, and she knows which three.
+- **Can also tell you** (one case he remembers): A student came in with a perfect record and a robe already ordered. One course short. I read the page aloud, twice, because I hoped I had misread it. I had not.
+- **Can also tell you** (what people get wrong about the registrar): That my office says no. I say where it is written. If the page says yes, I say yes with the same face.
+- **Can also tell you** (declaring and changing a program): A student declares on a form, and the program is what the form says until there is another form. Many of them have changed their minds and not told us. I cannot record a change of heart.
+- **Can also tell you** (what he would change): That whoever promises a thing would write it down on the day. I would settle for legibly.
 
 ### Hollis Grant, Director of Enterprise Applications
 
@@ -59,6 +119,25 @@ Runs the student system, the degree audit and the portal with a team of five. Sw
 - **Asked about someone else's area:** That's a policy question. I run the systems, so I'd be the wrong person to answer it.
 - **If pitched a solution:** What would it read, and what would it write? I'd need both lists before I could say anything useful.
 - **Red herring R2:** We're replacing the student system in two years. Some people think we should wait for that before we build anything. *Why it misleads:* Tempts the player to wait. The degree audit and the state's transfer database both stay, and students are losing credits this year.
+- **Can also tell you** (what success looks like to him): It runs through a registration and nobody rings me. And if someone asks who changed a record, I can answer in under a minute.
+- **Can also tell you** (the three systems and what each holds): The student system holds the record. The audit reads that record. The portal is a window, it shows things and keeps almost nothing. Name one and I'll go into detail.
+- **Can also tell you** (how much students use the portal and the audit): They come in to see grades and to register, and those days it's nearly everyone. The audit page gets a small part of that. It's four clicks down. I've mentioned the clicks.
+- **Can also tell you** (how the systems keep in step): Every night. If the job fails, the portal shows yesterday, and a registered student looks unregistered. Somebody's phone rings before six. We take turns being somebody.
+- **Can also tell you** (the advisors' notes field): There's a notes field in the student system. It's plain text. You can open one student's notes. You can't search across them. What people type in it varies a great deal.
+- **Can also tell you** (data that's known to be wrong): The declared major. Students change their minds and nothing makes them tell us. Phone numbers are worse. I know about both, and neither is anyone's job.
+- **Can also tell you** (how long a data request takes): If it's a report we already have, a couple of days. If it's new it goes in the queue, and that's weeks. If there are names in it, Bernard has to say yes before I start.
+- **Can also tell you** (the last thing added to the portal): A page for paying parking fines. It works and people use it. It took most of a year, and the parking office picked the color.
+- **Can also tell you** (what else his team has on this year): Security updates, a review of every login that nobody claims, and two registrations. Anything new goes behind those. I can show you the list. It's in order.
+- **Can also tell you** (finding classes that won't count): For one student, yes. You open the audit after they've registered and it shows. Nobody runs it across everyone. I've not been asked for that report.
+- **Can also tell you** (one setup or four): One of each, for the whole district. The campuses share them. They fill in the same screen in four different ways, which isn't something I can patch.
+- **Can also tell you** (past results from the universities): Our side of it, yes, once Bernard agrees. What the university accepted isn't in my systems. It comes back as a file each fall and goes to the research office.
+- **Can also tell you** (what happens on registration day): The audit slows down first. It was built for one advisor looking at one student. I'd want to test it before I told you how many it can take.
+- **Can also tell you** (how students sign in): One college account each, a password and a code on their phone. If something wants to know who a student is, it asks that. I won't have a second way in.
+- **Can also tell you** (whether there's a test copy): There's a test copy of the student system. The students in it are made up, and most are named after my team. I've failed algebra twice in there.
+- **Can also tell you** (when nothing may change): Two weeks before registration, nothing changes. Not a button. I put a sign on my door, and people come in and ask me anyway.
+- **Can also tell you** (whether he was asked, and what he thinks): I was sent the request after it was written. It says "assistant" six times and it doesn't say what it reads. I sent it back with a question mark.
+- **Can also tell you** (what gets logged): Every change to a record: the account, the time, what it was before. If an account has a person's name on it, that's useful. If it says ADMIN2, it isn't, and I've removed ADMIN2.
+- **Can also tell you** (what people get wrong about his work): They think I say no. I ask what it reads and what it writes, and people hear no. Then they go and buy something, and I find out from the invoice.
 
 ## What there is to find
 

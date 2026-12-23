@@ -79,6 +79,146 @@ hidden:
       send:
       - '{name} knows. Go and ask.'
       - Ask {name}, and tell me what they say.
+    knows:
+    - id: K_celeste_success
+      about: "what success looks like"
+      say: "Conversion back up, and I scroll for five minutes without wincing. If a stranger on a train thinks one shop made all this, we've done it. The board only wants the first half."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What's the goal of this project?"
+      - "How will you know it worked?"
+      - "What result do you want by the end of the year?"
+    - id: K_celeste_deadline
+      about: "who's asking, and when she has to show something"
+      say: "The board, at the spring meeting. I showed them a slide last year with an arrow going up. So I need a before and an after that make somebody put their coffee down."
+      sample_questions:
+      - "When do you have to show results?"
+      - "Who is waiting for this?"
+      - "What have you promised the board?"
+      - "What's your deadline?"
+    - id: K_celeste_conversion
+      about: "how far conversion has slipped"
+      say: "Down all year, a bit at a time, like a slow puncture. Home's the one I stare at, because it used to be gorgeous. The exact figure's on the board chart and I'm not opening that before lunch."
+      sample_questions:
+      - "How far has conversion fallen?"
+      - "What do your conversion numbers look like?"
+      - "Which department is doing worst?"
+      - "When did sales start slipping?"
+    - id: K_celeste_first
+      about: "what she'd fix first"
+      say: "Lamps. No, garden hoses. No, lamps, they're the first thing on the home page and they look like a police lineup. Do lamps and let me show people."
+      sample_questions:
+      - "What would you fix first?"
+      - "Where should we start?"
+      - "If you had a magic wand, what would you change?"
+      - "Which products would you begin with?"
+    - id: K_celeste_search_box
+      about: "what happens in the search box"
+      say: "I type \"blue lamp\" every morning. This morning I got a bath mat. What everyone else types, no idea, Hugo's lot keep all that."
+      sample_questions:
+      - "What do people type into the search box?"
+      - "How good is the search on the site?"
+      - "Have you tried searching as a shopper?"
+    - id: K_celeste_money
+      about: "what lost sales are worth"
+      say: "Priscilla has it to the cent. She's our chief operating officer and she does it in her head, it's horrible. Enough that when I said it out loud in the meeting, people stopped eating their sandwiches."
+      sample_questions:
+      - "How much money are you losing over this?"
+      - "What is the drop in sales costing you?"
+      - "What would the business gain if this worked?"
+    - id: K_celeste_mistakes
+      about: "how many mistakes she could live with"
+      say: "Some, sure, have you seen it now? Wrong shade of beige, I'll live. A cot with a lawnmower in the photo, no. And for kids' things ask Joanna, and sit up straight when you do."
+      sample_questions:
+      - "How many mistakes could you live with?"
+      - "Does it have to be perfect?"
+      - "What error rate would you accept?"
+      - "How good is good enough?"
+    - id: K_celeste_suppliers
+      about: "suppliers, and changing their words"
+      say: "Aoife in seller relations takes those calls. They do complain. They'd complain about a compliment. But we need the big ones, so I'm nice. Nice-ish."
+      sample_questions:
+      - "How do suppliers feel about you editing their listings?"
+      - "Do suppliers complain when you change things?"
+      - "Can you make suppliers send better listings?"
+      - "What's your relationship with the suppliers like?"
+    - id: K_celeste_perfect
+      about: "a listing she loves"
+      say: "This one. Brass reading lamp. Felix shot it on the blue paper and somebody wrote one good sentence and then stopped. It took them most of an afternoon. I look at it when I'm sad."
+      sample_questions:
+      - "Can you show me a really good listing?"
+      - "What does a perfect listing look like?"
+      - "Which listing are you proud of?"
+    - id: K_celeste_tail
+      about: "how much of the catalog sells"
+      say: "A slice of it. The rest sits there like the back of my wardrobe. Ravi knows which shelves do the selling. I only know which ones make me sad."
+      sample_questions:
+      - "How much of the catalog actually sells?"
+      - "Do most of the products ever get bought?"
+      - "How many listings are dead weight?"
+    - id: K_celeste_returns
+      about: "things coming back"
+      say: "\"Smaller than it looked.\" That's the one. Somebody ordered a rug and got a rug for a mouse. Returns land with another team, and nobody's put their list next to mine."
+      sample_questions:
+      - "Do customers send things back a lot?"
+      - "What do shoppers complain about?"
+      - "Are returns a problem?"
+      - "What do reviews say about the listings?"
+    - id: K_celeste_format
+      about: "the house format"
+      say: "Me. It's in my head and pinned up behind you. Short title, good photo, no capitals shouting. Ravi wrote the long, sensible version, and he actually uses it."
+      sample_questions:
+      - "Who decides what a listing should look like?"
+      - "Is your format written down?"
+      - "What are the rules for a good title?"
+      - "What exactly is \"our format\"?"
+    - id: K_celeste_every
+      about: "why she wants all of it done"
+      say: "Because you scroll past one ugly one and the whole page goes down with it. At my last place nothing went up without being ironed. If you want to start with a few, fine, sell me on which."
+      sample_questions:
+      - "Why do you want every listing done?"
+      - "Could we do just some of the listings?"
+      - "Why not start with the bestsellers?"
+      - "Does it have to be all of them?"
+    - id: K_celeste_headline
+      about: "the story she'd hate to read"
+      say: "Something for a child. We had one letter like that and I never want to see that stationery again. Joanna will tell you, in order, with dates."
+      sample_questions:
+      - "What would be your worst headline?"
+      - "What kind of mistake would really hurt the company?"
+      - "What's the biggest risk for the brand?"
+    - id: K_celeste_decides
+      about: "who has a say"
+      say: "Me for how it looks, Priscilla for the money. Hugo if it goes near his pipes. And Joanna can stop anything dead. She's done it to me twice, she was right, I was furious."
+      sample_questions:
+      - "Who makes the final decision?"
+      - "Who else has to agree to this?"
+      - "Who could stop this project?"
+      - "Whose approval do you need?"
+    - id: K_celeste_why_ai
+      about: "why she asked for AI, and why now"
+      say: "Because people can't type that fast. I've watched people try. And it's been a bad year, so for once nobody argued with me about spending something."
+      sample_questions:
+      - "Why do you want AI for this?"
+      - "Why are you doing this now?"
+      - "Whose idea was the pipeline?"
+      - "What made you decide to act this year?"
+    - id: K_celeste_last_company
+      about: "her last company, and what's different here"
+      say: "Dresses. Every one steamed, pinned and written up by somebody with opinions. But we chose what we sold. Here people post me a wheelbarrow and I find out when you do."
+      sample_questions:
+      - "What was it like at your last company?"
+      - "How did you do this in your previous job?"
+      - "How is this different from the fashion site?"
+      - "How was the site when you joined?"
+    - id: K_celeste_customers
+      about: "who shops here"
+      say: "New flat, baby coming, on the phone at midnight, one thumb. They need a lamp and a cot sheet by the weekend. They're tired. They won't read a paragraph for you."
+      sample_questions:
+      - "Who are your customers?"
+      - "Who is the typical shopper?"
+      - "How do people shop on the site?"
+      - "Do they buy on a phone or a computer?"
     asides:
       tried: Interns. Four of them, a whole summer, rewriting titles by hand. It was beautiful. I went on holiday and when I got
         back it had all gone ugly again, and nobody could tell me why.
@@ -122,6 +262,160 @@ hidden:
       send:
       - '{name} would have that. I''d only be passing on what I heard.'
       - For that I'd go to {name}.
+    knows:
+    - id: K_ravi_success
+      about: "what success looks like"
+      say: "That we finish a listing and can leave it. I'd like my team to spend a week on things none of us has seen before. I'm told that isn't something you can put on a slide."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would you like to see at the end of this project?"
+      - "How would you measure whether this worked?"
+      - "What would a good result mean for your team?"
+    - id: K_ravi_request
+      about: "what he thinks of the request"
+      say: "Parts of it I'd be glad of. I'd want to go through the word \"format\" slowly, because Celeste and I each have our own idea of it. If you'd like to see why, I have two kettles."
+      sample_questions:
+      - "What do you think of the request?"
+      - "Do you agree with Celeste's idea?"
+      - "Were you asked about this project?"
+      - "Is this what you would have asked for?"
+    - id: K_ravi_per_person
+      about: "how long one listing takes"
+      say: "It depends on the product. A rug takes a few minutes. A lamp with no picture of its plug can take most of an hour. I try not to count per person, because then people start choosing rugs."
+      sample_questions:
+      - "How long does it take to fix one listing?"
+      - "How many listings can one person do in a day?"
+      - "What takes the most time when you fix a listing?"
+      - "How productive is each person?"
+    - id: K_ravi_choose
+      about: "how they pick what to work on"
+      say: "Roughly by what sells. Then by who has written to us about it. Each of my specialists has a shelf, so Imogen does lighting and Tomasz does kitchens. I'd like to say it was more orderly than that."
+      sample_questions:
+      - "How do you decide what to work on?"
+      - "How is the work divided in your team?"
+      - "What order do you fix things in?"
+      - "Who decides which listing gets fixed?"
+    - id: K_ravi_guide
+      about: "written guidance"
+      say: "We have one for ourselves, a page for each kind of product we've reached. Lamps are thorough. Garden is thin. The one for suppliers is much longer, and I'm afraid it shows."
+      sample_questions:
+      - "Do you have a style guide?"
+      - "Are your rules written down?"
+      - "What instructions do your people follow?"
+      - "Is there documentation for the catalog?"
+    - id: K_ravi_suppliers
+      about: "which suppliers make the work"
+      say: "It feels like the same names to us, yes. But I should be careful, we only see what we happen to open. Hugo sees every file, so he could tell you properly."
+      sample_questions:
+      - "Which suppliers cause the most trouble?"
+      - "Are some suppliers worse than others?"
+      - "Who sends the worst listings?"
+    - id: K_ravi_found
+      about: "how a bad listing gets noticed"
+      say: "Somebody notices. A shopper writes in, or Celeste sends a photograph of her screen, or one of us happens to pass it. There's no alarm. I should say, there's none that rings here."
+      sample_questions:
+      - "How do you find out a listing is wrong?"
+      - "Who tells you about a bad listing?"
+      - "Do customers report mistakes?"
+      - "How do you spot errors in the catalog?"
+    - id: K_ravi_missing
+      about: "when a supplier leaves a detail out"
+      say: "The supplier's own website first, then their PDF, and then we write and ask. They seldom answer. If nobody can tell us, it stays blank. I did guess once, years ago. It said bowl. It was a hat."
+      sample_questions:
+      - "What do you do when information is missing?"
+      - "Do you ever guess a missing detail?"
+      - "Where do you look up a size or a material?"
+      - "What if the supplier doesn't answer you?"
+    - id: K_ravi_new_category
+      about: "adding a category"
+      say: "I decide, after talking it over with whoever looks after that shelf. We add a few a year and we argue about each one. Hugo's team loads it. The last was for air fryer liners."
+      sample_questions:
+      - "Who can add a category?"
+      - "How do you create a new category?"
+      - "How often do the categories change?"
+      - "Who owns the taxonomy?"
+    - id: K_ravi_duplicates
+      about: "the same product from two suppliers"
+      say: "They stay as two listings. The same kettle can be steel on one page and chrome on the other, and I couldn't tell you which is right without holding it. We notice them. We don't merge them."
+      sample_questions:
+      - "What do you do about duplicate products?"
+      - "Do two suppliers ever sell the same thing?"
+      - "Do you merge duplicate listings?"
+    - id: K_ravi_backlog
+      about: "how far behind they are"
+      say: "There's always a list, and we don't reach the end of it. I used to announce how long it was on Mondays. I stopped, because it only made people quiet. It was shorter when there were fewer suppliers."
+      sample_questions:
+      - "How far behind is your team?"
+      - "How big is your backlog?"
+      - "Was it always like this?"
+      - "Can your team keep up?"
+    - id: K_ravi_training
+      about: "training somebody new"
+      say: "About three months. I start them on cushions. Children's things and anything with a plug come last, and somebody reads over their shoulder. You need to have been wrong a few times first."
+      sample_questions:
+      - "How long does it take to train someone new?"
+      - "What do new people start on?"
+      - "What do new hires get wrong?"
+      - "What makes someone good at this work?"
+    - id: K_ravi_jobs
+      about: "whether people fear for their jobs"
+      say: "One or two have asked me. I told them I don't know of any such plan, which is true. I'd rather be able to say something firmer than that, if you hear anything."
+      sample_questions:
+      - "Are people worried about losing their jobs?"
+      - "Will this replace your team?"
+      - "What have you told your team about this?"
+    - id: K_ravi_leave
+      about: "things they leave alone"
+      say: "A supplier's own name for something. If a maker calls a stool a \"perch\", that's their word, and we leave it. And listings that nobody has opened in a year. We let those sleep."
+      sample_questions:
+      - "What do you leave alone on purpose?"
+      - "Which listings do you never touch?"
+      - "Is there anything you wouldn't correct?"
+    - id: K_ravi_season
+      about: "the busy time"
+      say: "Autumn. The files get larger and our checking gets shorter. The first thing to go is writing back to suppliers. The second is lunch. Celeste can give you the dates that matter."
+      sample_questions:
+      - "When is your team busiest?"
+      - "What happens to your team before the holidays?"
+      - "What gets dropped when you're too busy?"
+    - id: K_ravi_tools
+      about: "what the team works in"
+      say: "The catalog editor, a spreadsheet each, and the supplier's website open beside it. And a ruler. I'm quite serious about the ruler, we have a rack of samples."
+      sample_questions:
+      - "What tools does your team use?"
+      - "What software do you work in?"
+      - "How many screens do you need to fix a listing?"
+      - "Do you use any automation today?"
+    - id: K_ravi_checks
+      about: "checking each other's work"
+      say: "Somebody else reads a few of each person's on a Friday. If two of us disagree, we put both products on the rack and look at them together. It's slow, but nobody has minded losing yet."
+      sample_questions:
+      - "How do you check your team's work?"
+      - "What happens when two people disagree about a product?"
+      - "Do you do quality checks?"
+      - "How do you know a correction is right?"
+    - id: K_ravi_story
+      about: "one listing, start to finish"
+      say: "A wooden spoon. The title said \"natural beauty tool\", so it was under hairbrushes. Someone bought it as one and wrote to us, very politely. It took Tomasz two emails and a photograph to put it with the spoons."
+      sample_questions:
+      - "Can you walk me through one listing you fixed?"
+      - "Give me an example of a bad listing."
+      - "Tell me about a listing that sticks in your mind."
+    - id: K_ravi_misunderstood
+      about: "what people get wrong about the work"
+      say: "That it's typing. Most of it is deciding what a thing is. A foot stool and a step stool look the same until somebody stands on one."
+      sample_questions:
+      - "What do people get wrong about your work?"
+      - "What does management not understand about the catalog?"
+      - "What's the hardest part of your job?"
+    - id: K_ravi_wish
+      about: "what he'd ask for"
+      say: "A supplier who measures things. If I may have two wishes, somebody for garden. Nobody on the team gardens, and it shows."
+      sample_questions:
+      - "What do you wish you had?"
+      - "If you could change one thing, what would it be?"
+      - "What would make your team's life easier?"
+      - "Do you need more people?"
     asides:
       tried: We wrote a guide for suppliers, forty pages with drawings. A few of them used it and their listings did improve.
         Most never opened it.
@@ -165,6 +459,154 @@ hidden:
       send:
       - '{name} is responsible for that.'
       - You'll need {name} for that one.
+    knows:
+    - id: K_joanna_success
+      about: "what success looks like"
+      say: "I would spend my time on the products that need it, and I could name the person who read each one. At present I can do the second part only for my own."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What do you want from this project?"
+      - "How would you judge if it worked?"
+    - id: K_joanna_request
+      about: "what she thinks of the request"
+      say: "I have no objection to tidy lamps. My interest starts where a child does. I was told about the project on a Friday afternoon, so I've asked to be told sooner next time."
+      sample_questions:
+      - "What do you think of the plan?"
+      - "Are you in favor of this project?"
+      - "When did you hear about this project?"
+      - "What's your role in this?"
+    - id: K_joanna_volume
+      about: "how much there is to read"
+      say: "More than two people can read properly. New products come first, then changes, if we reach them. I won't estimate the number for you, because I'd be quoted."
+      sample_questions:
+      - "How much do you have to review?"
+      - "How many products do you check in a week?"
+      - "Do you have a backlog?"
+      - "Can the two of you keep up?"
+    - id: K_joanna_route
+      about: "how a product comes to her"
+      say: "By its category, for the most part. Ravi's team keeps a short list of the odd ones and sends it across. Ask Ravi how something gets onto that list."
+      sample_questions:
+      - "How does a product end up on your desk?"
+      - "Who sends you things to review?"
+      - "How do you know which listings to look at?"
+    - id: K_joanna_verify
+      about: "checking a supplier's papers"
+      say: "I read them, and I check that the laboratory exists. If a page looks wrong, I telephone the laboratory. One certificate had been signed on a Sunday, by somebody who had retired."
+      sample_questions:
+      - "How do you verify a supplier's documents?"
+      - "Do you ever get fake certificates?"
+      - "How do you check that a certificate is real?"
+    - id: K_joanna_recalls
+      about: "what happens on a recall"
+      say: "The notice carries a deadline and I work to it. I search for the product by hand, take each one down and write down when. I don't go home until the list is finished."
+      sample_questions:
+      - "What happens when a product is recalled?"
+      - "How do you handle recalls?"
+      - "How do you find every listing of a recalled product?"
+      - "Who takes a recalled product down?"
+    - id: K_joanna_liable
+      about: "who is responsible for a wrong statement"
+      say: "The supplier made the statement and we offered the product. When something is wrong, the letter comes to us. For anything firmer than that you'd want our lawyers."
+      sample_questions:
+      - "Who is legally responsible when a listing is wrong?"
+      - "Is it our fault or the supplier's?"
+      - "Could the company be sued?"
+      - "Who gets the blame when a supplier lies?"
+    - id: K_joanna_warnings
+      about: "wording that can't be changed"
+      say: "Yes. The small parts warning, for one. The words are fixed, and nobody may improve them. Marketing did once. I asked for them back."
+      sample_questions:
+      - "Are there warnings that must be worded exactly?"
+      - "Which text can't be changed on a listing?"
+      - "Do product warnings have to be on the page?"
+    - id: K_joanna_after
+      about: "changes after she has read something"
+      say: "Catalog can edit it. I'd learn of it by looking, and I look on Thursdays. I've asked for something better than Thursdays."
+      sample_questions:
+      - "What happens if a listing changes after you approve it?"
+      - "Do you get told when someone edits a children's product?"
+      - "Do you check listings again later?"
+    - id: K_joanna_worst_product
+      about: "the products that concern her most"
+      say: "Anything a baby sleeps in. After that, anything that comes apart in small pieces. Toys with good reviews don't reassure me. People review them in the first week."
+      sample_questions:
+      - "Which products worry you the most?"
+      - "What's the most dangerous kind of product you sell?"
+      - "Which category do you watch most closely?"
+    - id: K_joanna_time
+      about: "how long her check takes"
+      say: "A day, if the papers are there. Longer when I have to ask for them, and I usually have to ask. The sellers telephone Aoife about me. Aoife passes on the polite ones."
+      sample_questions:
+      - "How long does a review take?"
+      - "What's the turnaround on a safety check?"
+      - "Do your checks slow things down?"
+      - "What's the slowest part of a review?"
+    - id: K_joanna_other
+      about: "rules outside children's goods"
+      say: "Pesticides, candles, anything with a plug or a gas bottle. Each has its own rules and its own paper. A garden is full of things you shouldn't drink."
+      sample_questions:
+      - "Do you review anything besides children's products?"
+      - "Are there rules for home and garden products?"
+      - "What about electrical items and chemicals?"
+    - id: K_joanna_cover
+      about: "who covers for her"
+      say: "My colleague reads while I'm away, and I read it again when I'm back. We don't take the same week. That was my rule, and I'd like it not to depend on two people being well."
+      sample_questions:
+      - "Who covers for you when you're away?"
+      - "How big is your team?"
+      - "What happens if you're sick?"
+    - id: K_joanna_decides
+      about: "her authority"
+      say: "I can have anything taken down, and I don't ask first. Putting something up is another matter, that's a commercial decision until it's for a child. Celeste and I have discussed this."
+      sample_questions:
+      - "Do you have the power to stop a listing?"
+      - "Who can overrule you?"
+      - "Who decides if a product can be sold?"
+    - id: K_joanna_tools
+      about: "what she works with"
+      say: "A spreadsheet, a folder of supplier documents, and a printer. People smile at the printer. I read more carefully on paper, and I can write on it."
+      sample_questions:
+      - "What tools do you use?"
+      - "Where do you keep the supplier documents?"
+      - "What system do you do your reviews in?"
+    - id: K_joanna_training
+      about: "teaching somebody to review"
+      say: "A year, reading beside me. The rules take a month. Learning to be suspicious of a nice photograph takes the rest of it."
+      sample_questions:
+      - "How long does it take to train a reviewer?"
+      - "Could someone else learn to do your checks?"
+      - "What does a new reviewer have to learn?"
+    - id: K_joanna_misunderstood
+      about: "what people get wrong about her job"
+      say: "They think I like saying no. I'd be very pleased to say yes in the first email. It would need to have the documents attached."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "Do people see you as a blocker?"
+      - "What do you wish your colleagues understood?"
+    - id: K_joanna_story
+      about: "one supplier reply"
+      say: "A bath seat. The seller wrote \"tested\", so I asked by whom. The reply was \"by my sister\". It's still on hold, and I've kept the email."
+      sample_questions:
+      - "Give me an example of a supplier you had to chase."
+      - "What's a typical answer when you ask for proof?"
+      - "Tell me about one product you had to hold."
+      - "How do suppliers respond to you?"
+    - id: K_joanna_tolerance
+      about: "how many mistakes are acceptable"
+      say: "For a cushion, a few. For a cot, none, and I won't give you a percentage for a cot. Tell me which product you mean and I'll tell you what I'd accept."
+      sample_questions:
+      - "How many mistakes are acceptable?"
+      - "How accurate does it need to be?"
+      - "What error rate can you accept?"
+    - id: K_joanna_rules_change
+      about: "keeping up with the rules"
+      say: "I used to work for the regulator, so I know who writes them and how slowly. I read the bulletin on Mondays. When something changes I tell Ravi and Aoife the same day, in writing."
+      sample_questions:
+      - "How do you keep up with new regulations?"
+      - "How often do the safety rules change?"
+      - "What did you do before this job?"
+      - "Who tells the team when a rule changes?"
     asides:
       tried: We had a list of banned words. I approved it, and I should have tested it harder than I did.
       stop: If it wrote anything about a child's product that a supplier hadn't told us and a person hadn't read.
@@ -217,6 +659,165 @@ hidden:
       send:
       - '{name} has that. I only move the files.'
       - Route that to {name}.
+    knows:
+    - id: K_hugo_success
+      about: "what success looks like"
+      say: "Nobody notices. The pager stays in the drawer, and catalog stops sending me screenshots with red circles on them. I'd call that a launch."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What does a good outcome look like for engineering?"
+      - "How would you know it's working?"
+      - "What do you want out of this project?"
+    - id: K_hugo_request
+      about: "what he thinks of the request"
+      say: "It arrived as a slide with a rocket on it. The work under the rocket is reasonable. I've got questions about the word \"automatically\", and I ask them every time."
+      sample_questions:
+      - "What do you think of this project?"
+      - "Do you think this will work?"
+      - "Were you consulted about the request?"
+      - "Are you skeptical about the AI part?"
+    - id: K_hugo_red
+      about: "why a feed goes red"
+      say: "Wrong number of columns, usually. Or a supplier has discovered commas. Red means it's stopped, and it sits there until one of us opens it. Outdoor Barn is red about once a week. We send them a card at Christmas."
+      sample_questions:
+      - "Why does a feed fail?"
+      - "What breaks a feed?"
+      - "How often do feeds break?"
+      - "What do you do when a feed stops?"
+    - id: K_hugo_overwrite
+      about: "what happens when two versions meet"
+      say: "Newest file wins. That's all the pipe knows. Ask Ravi what it's like on the receiving end of that."
+      sample_questions:
+      - "Does a new file replace what's already there?"
+      - "Can you protect a field from the next feed?"
+      - "What happens when a feed and a person disagree?"
+    - id: K_hugo_versions
+      about: "going back to an earlier version"
+      say: "I keep the files for a while. Going back means finding the right one and playing it again. It works. It's an evening, and somebody has to order food."
+      sample_questions:
+      - "Can you undo a bad change?"
+      - "Do you keep previous versions?"
+      - "How do you roll back?"
+      - "How long would it take to put things back?"
+    - id: K_hugo_formats
+      about: "the worst format"
+      say: "The fax. About once a month it's upside down. After that it's spreadsheets with merged cells. I've met the man who merges them. He's very nice."
+      sample_questions:
+      - "Which feed format is the worst?"
+      - "What formats do suppliers send?"
+      - "Why do you still accept nine formats?"
+      - "What does a supplier file look like?"
+    - id: K_hugo_who_changed
+      about: "tracing a change"
+      say: "If a feed did it, I've got the file name and the time. If a person did it, catalog keep their own list. The two have never been introduced."
+      sample_questions:
+      - "Can you tell who changed a listing?"
+      - "Is there an audit trail?"
+      - "How do you trace where a value came from?"
+    - id: K_hugo_search
+      about: "how site search works"
+      say: "It's a separate index. It eats titles, descriptions, fields, whatever's there, and picks up a change a few minutes later. I didn't build it. The person who did sails now."
+      sample_questions:
+      - "How does the site search work?"
+      - "Which fields does search use?"
+      - "Who maintains the search engine?"
+      - "How soon does search see a change?"
+    - id: K_hugo_tests
+      about: "experiments on the site"
+      say: "Not through my pipe. I sent Celeste a report once, with charts. You could ask her what was in it, and then what became of it."
+      sample_questions:
+      - "Have you ever run an A/B test?"
+      - "Do you have data on whether better listings sell more?"
+      - "Can you run experiments on the site?"
+    - id: K_hugo_mapping
+      about: "supplier categories to ours"
+      say: "There's a lookup table. Their word on the left, ours on the right. Ravi's people add to it when they get time. One supplier's whole range is called \"misc\". So that's a row."
+      sample_questions:
+      - "How do supplier categories turn into yours?"
+      - "Who maintains the category mapping?"
+      - "What if a supplier uses a category name you don't have?"
+    - id: K_hugo_kids_flag
+      about: "knowing a product is for children"
+      say: "There's an age field. Somebody typed it. How far you can lean on that is a Joanna question. I only store it, very reliably."
+      sample_questions:
+      - "Is there a field that says a product is for children?"
+      - "How does the system know something is a kids' product?"
+      - "Is the age range stored anywhere?"
+    - id: K_hugo_bill
+      about: "what the pipeline costs to run"
+      say: "Servers, and one database that costs more than my car. Finance sighs and pays it. There's no line in there for model calls, because nobody's asked me for one yet."
+      sample_questions:
+      - "What does it cost to run the pipeline?"
+      - "Do you have a budget for model calls?"
+      - "How expensive is your infrastructure?"
+    - id: K_hugo_oncall
+      about: "who's on call"
+      say: "Noor, the other engineer and me, one week each. It's quiet until it isn't. Whoever has the pager doesn't get asked to do anything clever the next morning."
+      sample_questions:
+      - "Who is on call?"
+      - "Who gets woken up when it breaks?"
+      - "How big is the engineering team?"
+      - "Is anyone watching the pipeline at night?"
+    - id: K_hugo_blank
+      about: "what an empty field looks like"
+      say: "Null, if they're polite about it. Some send \"N/A\". One sends \"ask Gary\", and that goes into the field exactly as it is. I don't know Gary."
+      sample_questions:
+      - "How do you store a missing value?"
+      - "What does an empty field look like in the database?"
+      - "Do you fill in defaults when something's blank?"
+    - id: K_hugo_release
+      about: "how changes get shipped"
+      say: "Small ones, Wednesday or Thursday morning, with somebody watching the graph. There's a test copy with old files in it, not joined to anything. You can break that one. Everybody does."
+      sample_questions:
+      - "How do you release a change?"
+      - "Do you have a test environment?"
+      - "What's your deployment process?"
+      - "When do you deploy?"
+    - id: K_hugo_stack
+      about: "what it's built from"
+      say: "A queue, some Python and a database. One scheduled job predates everybody here, and we walk round it quietly. I built most of the rest. I'd do it differently, but you always say that."
+      sample_questions:
+      - "What is the pipeline built with?"
+      - "What's your tech stack?"
+      - "Who built the pipeline?"
+      - "How old is the system?"
+    - id: K_hugo_nightly
+      about: "the busy hours"
+      say: "After midnight. The big files land then, the queue gets long, and it's usually empty by breakfast. Daytime's a drizzle. If you want a quiet hour, there's one around four in the afternoon."
+      sample_questions:
+      - "When is the pipeline busiest?"
+      - "What time do the feeds arrive?"
+      - "How long is the queue at night?"
+      - "Do you have spare capacity?"
+    - id: K_hugo_bad_night
+      about: "a bad night"
+      say: "A supplier's upload button was slow, so they pressed it until they felt better. We got the same file all night. Noor heard the fans before the alarm did. The supplier wrote to say it was fine now."
+      sample_questions:
+      - "What was your worst night on call?"
+      - "Tell me about a time the pipeline broke."
+      - "What's the worst outage you've had?"
+    - id: K_hugo_misunderstood
+      about: "what people get wrong about his job"
+      say: "That there's one button and I'm refusing to press it. There are nine, and one of them's a fax."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "What does the business not understand about the pipeline?"
+      - "What do you wish Celeste knew about engineering?"
+    - id: K_hugo_training
+      about: "getting a new engineer going"
+      say: "A month before they stop reading the log with one eye shut. Three before I'd hand them the pager. I give them a small supplier to look after first, like a hamster."
+      sample_questions:
+      - "How long does it take a new engineer to get up to speed?"
+      - "How do you train someone on the pipeline?"
+      - "Could another engineer take this over?"
+    - id: K_hugo_wish
+      about: "what he'd change"
+      say: "Fewer ways to send me a file. One would be nice. I put it in the plan every year, and every year somebody signs a supplier who only does attachments."
+      sample_questions:
+      - "If you could change one thing, what would it be?"
+      - "What would you fix first?"
+      - "What's on your wish list?"
+      - "What would make your life easier?"
     asides:
       tried: A plug-in that tidied capital letters. It ran inside the pipeline, it was slow, and for one afternoon every price on the
         site was from breakfast.

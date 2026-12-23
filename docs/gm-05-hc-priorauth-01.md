@@ -21,6 +21,23 @@ Knee surgeon for twenty years before he joined the plan. Used to hate prior auth
 - **Asked about someone else's area:** That's below the level I see. Somebody out there does it every day, ask them.
 - **If pitched a solution:** Good. When? I've got a board date and I'd like to be holding something.
 - **Red herring R2:** Another plan in the state put out a press release last month saying AI approves 40% of their requests now. My board chair has forwarded it to me twice. *Why it misleads:* Pulls the player toward copying a headline rate. Nobody knows that plan's rules or case mix, and at Summit the simple requests are only 15% of nurse time (F3).
+- **Can also tell you** (what a good result looks like to him): A shorter line, and the state rule met. And I'd like to walk into a hospital again without some old colleague grabbing my sleeve about a request.
+- **Can also tell you** (whether anyone measures if patients do better): We don't measure that. We measure days. I'd ask the surgeons if their patients turn up in better shape than last year. They'd know, and they'd tell me over a sandwich.
+- **Can also tell you** (a patient who waited too long): A man's knee locked on a ladder while his scan was waiting here. He was all right. I've read that file more than once, and I still can't tell you why it took so long.
+- **Can also tell you** (which kind of mistake is worse): Sitting on something. An extra scan costs money. A late one, you can't give back. Ellen in finance would like the other half of that answer written down, I expect.
+- **Can also tell you** (when a nurse and a medical director see it differently): The nurse sends it up, and the director decides. If they're still arguing they come and find me, and I ask to see the chart. The chart usually wins.
+- **Can also tell you** (what prior authorization saves the plan): Ellen has a figure. I've never fully believed it, because nobody subtracts what the waiting costs. It does stop some things that shouldn't be done. I've seen those too.
+- **Can also tell you** (denials that are appealed): More often than I'd like to read about. Gloria runs appeals, and it's its own system over there. Ben can tell you how the two sets of records fit together.
+- **Can also tell you** (where the clinical criteria come from): We buy a national set, and a committee of ours adjusts it. I chair that. It's a slow meeting with bad coffee, and it matters more than anything else on my calendar.
+- **Can also tell you** (when he needs something, and what he's told the board): Before the board meets. I've told them it gets faster, and I didn't say how much. I never promised a patient a date either. Something small that works is fine by me.
+- **Can also tell you** (an earlier system that was meant to help): There was a system, before I came. It was meant to sort things for the nurses. They worked around it until somebody switched it off. The older ones will tell you about it.
+- **Can also tell you** (telling the state about AI): Nobody's told me I have to, as of today. I'd tell them anyway. Compliance hears it first, then me, and then it can go near a real patient.
+- **Can also tell you** (what the medical directors do all day): They read what the nurses send up, then get on the phone with a doctor who's cross about it. Rashid has Thursdays. Nobody asks to swap for a Thursday.
+- **Can also tell you** (how many requests end in a yes): Most of them. I don't carry the exact share around with me. That's what galls me, all that waiting and then we say yes.
+- **Can also tell you** (things they could stop reviewing): The list gets looked at once a year. I'd take a few things off it tomorrow. Ask Carla which ones her nurses would drop, they'll have an opinion before you've finished asking.
+- **Can also tell you** (what it was like from the surgeon's side): I had a woman in the office who did nothing but fax plans like this one. She kept a tally on the wall. I'd come out of surgery and she'd shake her head at me through the glass.
+- **Can also tell you** (whether this is about having fewer nurses): I'm not here to cut nurses. Ellen asks me that politely about once a month. I say I want it faster, and Ellen writes something down.
+- **Can also tell you** (how often he sits with the nurses): Not often enough. I did a morning in the spring, and I asked so many questions that I slowed them down. Somebody gave me a chair by the window after that.
 
 ### Carla Diaz, Director of Utilization Management
 
@@ -33,6 +50,25 @@ Runs the nurses. Spent three weeks timing reviews with a stopwatch and trusts on
 - **Asked something broad:** We have a hundred and forty nurses, and the work comes in faster than it goes out. They read a request, compare it with the criteria, and then decide or send it up to a doctor.
 - **Asked about someone else's area:** That isn't nursing. Somebody else here would know, and I'd be guessing.
 - **If pitched a solution:** I'd want to time it on real cases before I believed a figure.
+- **Can also tell you** (what a good result looks like to her): Nurses spending their day on nursing. I'd measure it before and after, the same way both times, or I wouldn't believe it. And accuracy no worse than now.
+- **Can also tell you** (how long one request takes a nurse): An easy one with everything attached is a few minutes. A long cancer chart can take most of a morning. An average would mislead you, so I don't quote one.
+- **Can also tell you** (how much of the time a case is just sitting): Mostly it's sitting. A case gets handled for minutes and waits for days. I timed the handling. I never timed the sitting, and Ben would have the dates for that.
+- **Can also tell you** (what counts as urgent and who says so): The office marks it. A nurse looks at the mark and can take it off, but hardly ever does. Nobody wants to be the one who got that wrong.
+- **Can also tell you** (which cases go to a doctor): A small share. Anything that might end in a no has to go up, and anything where two criteria could both fit. I get the count each month. I'd rather look it up than guess.
+- **Can also tell you** (how the work is handed out): One queue, oldest first. Urgent gets pulled forward. Oncology goes to nurses who've worked on an oncology ward, when they're in. When they're on leave, it goes to whoever's next.
+- **Can also tell you** (how a nurse checks a case against the criteria): Two screens. The criteria on one and the chart on the other. Some of my experienced nurses know them by heart, and I ask them to open the page anyway.
+- **Can also tell you** (whether two nurses reach the same answer): Mostly. Each quarter a few of them get the same cases and we compare. Where they differ, it's nearly always the long charts. It's a small sample, so I won't give you a percentage.
+- **Can also tell you** (nurses leaving): Fewer than you'd expect, and always the ones with six or seven years here. The exit interviews say "paperwork". I asked HR to write down more than one word.
+- **Can also tell you** (what nurses type by hand): The member number, the codes, the dates off a scan. You can't copy out of a picture. Then the page number, for the letter. I've seen them write it on their hands.
+- **Can also tell you** (how nurses' work is checked): A senior nurse re-reads a sample from everybody each month. I look at accuracy first, then how many were closed. Mistakes turn up there, or when an office rings about one.
+- **Can also tell you** (the request nobody wants): A long chart with the pages out of order. Nobody complains out loud. It stays open on the screen while they go for coffee, and then they do it.
+- **Can also tell you** (the busiest days): Mondays are the heaviest. Faxes come in all weekend and nobody's here to open them. After a holiday it takes us most of the week to get level again.
+- **Can also tell you** (what warns a nurse about a deadline): A color in the queue. It goes amber, and then red. By the time it's red, somebody's lunch is cancelled. My supervisors walk round and look for red as well.
+- **Can also tell you** (the same request coming in twice): It happens. An office sends it on the portal, hears nothing, and faxes it as well. Then two nurses have the same patient open. I haven't counted how often.
+- **Can also tell you** (training a new nurse reviewer): About three months before I'd let one work alone, and longer for oncology. Kwame's in the second week and asks good questions. We pair them with somebody patient.
+- **Can also tell you** (who writes the letters): The nurse does, from a template, and fills in the reason. A denial letter goes to a medical director to sign. Those take longer, because somebody's going to read them out loud to a lawyer.
+- **Can also tell you** (what the nurses would do with more time): Ring the offices. A short call settles things that a fax doesn't. They'd do it now if there weren't a queue behind them.
+- **Can also tell you** (one case she remembers): An infusion last winter. The nurse read it three times, still didn't like it, and rang the office. The weight on the form was another patient's. One call. I wrote that one down.
 
 ### Ben Cho, IT Integration Lead
 
@@ -46,6 +82,24 @@ Keeps the fax server, the portal and the UM system talking to each other. Shy, e
 - **Asked about someone else's area:** Sorry, that isn't a systems question. I wouldn't know.
 - **If pitched a solution:** Okay. What would it write to? That's the part I'd have to look at first.
 - **Red herring R1:** Fax goes down a little every year. I'm hoping we can switch it off in a few years, but I've hoped that before. *Why it misleads:* Tempts a design that ignores fax. It's still 45% of requests today, and the clinical notes are free text whichever way they arrive (F4).
+- **Can also tell you** (what a good result looks like to him): Fewer calls that start with "is the fax down". And I'd like to be able to look at any record and say what made it. That's about all I'd ask for.
+- **Can also tell you** (how a fax becomes a record): The fax server saves a picture. The OCR reads it, and the intake service makes a record from that. If it can't read a page at all, it goes to Tomasz to be typed in.
+- **Can also tell you** (how long before a request reaches the queue): From the portal, about a minute. From fax it depends on the pile. If the server's behind it can be an hour or two, and on a Monday it can be longer.
+- **Can also tell you** (whether attachments stay with their request): They're tied by the request number. If an office faxes a page later without the number on it, it sits in a folder until somebody matches it. That folder's never empty.
+- **Can also tell you** (the last thing that broke): The fax server filled its disk on a Saturday. Nobody noticed until Monday, because a quiet queue looks like a quiet weekend. I get a text message about the disk now.
+- **Can also tell you** (links to the hospitals' chart systems): No, not yet. A couple of the big hospitals have asked for it. Each one would be its own project, and there are four of us.
+- **Can also tell you** (who makes the UM system and who can change it): It's bought in. We can change settings and add fields ourselves. Anything about how it works goes to the vendor as a request, and then we wait. I keep a list.
+- **Can also tell you** (how a request gets its urgent flag in the system): On the portal it's a checkbox. On a fax it's whatever they wrote, usually across the top in big letters. Tomasz sets the flag by hand on those.
+- **Can also tell you** (which times are recorded): Received, opened, sent back and decided. If a case has been sent back, be careful with "received". It isn't always the first time we saw it. People have made charts from that.
+- **Can also tell you** (wrong member numbers and codes): It still makes a record and puts it on an exceptions list, and an intake clerk works through that. A wrong code that happens to be a real code goes straight through. I can't catch those.
+- **Can also tell you** (the test system): Yes, there's one with made-up members in it. The faxes in there are all tidy, because I typed them. So things work in test that don't work on a Monday.
+- **Can also tell you** (how busy his team is): Busy. There's a network move this quarter, and the password tickets never stop. I could give you a morning or two each week. If something breaks I'd have to cancel, sorry.
+- **Can also tell you** (what form the criteria are kept in): Documents, mostly. The publisher sends them, and the nurses have a page to search them. I think you can buy a version a program could read. We haven't.
+- **Can also tell you** (what an office gets back when it sends a request): On the portal they see a line that says "received", with the date. On fax they get whatever their own machine prints. I don't send anything else.
+- **Can also tell you** (the part he's afraid to touch): The fax server. It was here before I was, and it lives on a machine I don't like restarting. I put a note on it so the cleaners don't.
+- **Can also tell you** (the list of codes that need approval): There's a table, by procedure code. Carla's side owns what's in it and I load it, about once a quarter. It's a plain table. I like that one.
+- **Can also tell you** (the provider portal and what it asks for): A form with the member, the codes and the dates, and a box to attach files. Carla's team chose the fields when we built it. I'd have to look up when that was.
+- **Can also tell you** (how long it takes to change or connect something): A field on the portal, a week or two. A new connection takes longer, and most of that is people signing things. I'd rather tell you a long number than a wrong one.
 
 ### Nina Patel, Provider Relations Manager
 
@@ -58,6 +112,25 @@ On the phone with doctors' offices from seven in the morning. Keeps a wall of th
 - **Asked something broad:** They're fed up with us, and most of them are lovely about it. A man in Fairmont faxed me a drawing of a snail last week. I put it up.
 - **Asked about someone else's area:** I only hear the phone side of that. Someone here will know it properly.
 - **If pitched a solution:** Oh, they'd cry. When could I tell them?
+- **Can also tell you** (what a good result looks like to her): One morning where the first call is somebody saying hello. And I'd love to ring an office with good news, just to hear what they sound like.
+- **Can also tell you** (calls asking where a request is): Loads. It's how my day starts. "Hi Nina, it's me, where is it?" I don't even get a name any more. I've never counted them properly, I just look it up.
+- **Can also tell you** (why offices still fax): Because the fax is by the door and the portal wants a password they've lost. One office told me the fax has never once logged them out.
+- **Can also tell you** (whether offices know what to send up front): Some do. The ones who send us ten a day have it taped to the wall. The rest go by whatever worked last time, and last time was a different procedure.
+- **Can also tell you** (tricks offices use to get a faster answer): Everything's urgent on a Friday. They send it twice, once by fax and once with a rude note. A few have my cell number. I gave it to them, so that's my own fault.
+- **Can also tell you** (which kinds of doctors complain most): Orthopedics are the loudest. They've got a theater booked and a patient who can't do stairs. The cancer offices are quieter. That's harder to listen to.
+- **Can also tell you** (practices leaving the network): One small practice told me they would. Then they didn't mention it again, and that bothered me more. If they do go, it comes to us as a form, not a phone call.
+- **Can also tell you** (big hospital groups against small offices): The big ones have a person who does nothing else, and a system to do it in. In a two-doctor office it's whoever's on the front desk, between a cough and a delivery.
+- **Can also tell you** (what offices say after a no): "Just tell me what would've made it a yes." I hear that one in my sleep. And they'd like to hear it before the patient does.
+- **Can also tell you** (how offices would feel about a computer): Half of them would say "fine, as long as it picks up". The other half would want to know who to shout at. I'd be that person, wouldn't I? I'd just like to be told.
+- **Can also tell you** (what offices like about other plans): One of them shows you where your request has got to, like a parcel. I hear about that parcel a lot. Nobody's ever said a kind word about their hold music, though.
+- **Can also tell you** (the work a request makes for an office): Longer than you'd think. If the notes are in another system it's a lunch break gone. They tell me what they were going to eat, as well.
+- **Can also tell you** (what offices have been promised): Only that we're looking at it. Well. I told Fairmont it'd be better by summer, and I wish I hadn't, because they've written it down.
+- **Can also tell you** (a case she carried through herself): A lady with a broken wrist. Three of us each thought somebody else had it. I walked it upstairs myself in the end. She sent a card, written with the other hand.
+- **Can also tell you** (getting a request moved inside the plan): I go to Carla. She says "what's the number" before I've sat down. It works. But it only works for the offices who think to ring me.
+- **Can also tell you** (how offices hear that rules changed): A newsletter, and a notice on the portal. I put a soup recipe in the newsletter once to see if anyone read it. Nobody's mentioned the soup.
+- **Can also tell you** (how complaints are recorded): There's the chalkboard, and a spreadsheet I'm always behind on. The rest is in my head, and on sticky notes. If I won the lottery you'd be in trouble.
+- **Can also tell you** (what one call takes her team): A couple of minutes if I can see it. Longer if I've got to go and find a nurse. I've done one with the phone under my chin and a sandwich in each hand.
+- **Can also tell you** (how a message to an office should sound): Like a person who's read it. Short. Start with what they've got to do, then say sorry. They read these standing up. If it says "pursuant to", I'm throwing it on the floor.
 
 ## What there is to find
 

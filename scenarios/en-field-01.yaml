@@ -88,6 +88,148 @@ hidden:
       send:
       - '{name} can answer that properly.'
       - I'd ask {name} about that.
+    knows:
+    - id: K_gail_success
+      about: "what success looks like"
+      say: "That I can sit down in front of the commission and answer every question without looking at my shoes. And that slide showing less than it did the month before."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this project worked?"
+      - "Which number do you want to see move?"
+      - "What does good look like at the end of this?"
+    - id: K_gail_why_now
+      about: "why this is happening now"
+      say: "I'd been showing that same slide for a year and people had stopped asking about it. Then the letter from the commission came, and they started asking again."
+      sample_questions:
+      - "Why now?"
+      - "What made you start on this now?"
+      - "Why is this urgent all of a sudden?"
+    - id: K_gail_idea
+      about: "where the idea of using a model came from"
+      say: "Another utility showed one at a conference. They sounded very sure of it. I wrote the request on the plane home, so if the wording's off, that's why."
+      sample_questions:
+      - "Where did the idea of using AI come from?"
+      - "Why did you ask for a model?"
+      - "Whose idea was this request?"
+    - id: K_gail_pile
+      about: "what is and isn't known about the waiting findings"
+      say: "I know how many there are and how old. I don't know what's in them. The ones we've read, I can put a date next to. The unread ones are what I think about at night."
+      sample_questions:
+      - "What's in the backlog?"
+      - "Do you know what's inside the pile nobody has read?"
+      - "How many of the waiting ones could be dangerous?"
+    - id: K_gail_since
+      about: "when the pile grew"
+      say: "After Cedar Flat. We told every inspector to write down anything they weren't sure of, and they did. It grew for most of that year, and then it stayed."
+      sample_questions:
+      - "When did the backlog begin?"
+      - "How long have you had this backlog?"
+      - "Has it always been this bad?"
+    - id: K_gail_show_auditor
+      about: "explaining a past decision to an auditor"
+      say: "I could show them a date and a work order. For the reasoning I'd be looking down the table at Priya, and I don't want her put on the spot twice."
+      sample_questions:
+      - "If an auditor asked you to justify a priority today, could you?"
+      - "How do you prove today why a repair was given its priority?"
+      - "Do you have a paper trail for past priorities?"
+    - id: K_gail_fire
+      about: "the hearing after the fire"
+      say: "Cedar Flat. The hearing ran a whole day and they read our own paperwork back to me. Priya can take you through what failed. I can tell you what the chair felt like."
+      sample_questions:
+      - "What happened at the hearing?"
+      - "Tell me about the fire hearing."
+      - "Has equipment ever failed after somebody reported it?"
+    - id: K_gail_deadlines
+      about: "time limits on repairs"
+      say: "Every priority has a time limit in the standard, and we report the ones we miss. Priya knows them by heart. I only know them once we're past one."
+      sample_questions:
+      - "What are the deadlines for repairs?"
+      - "Is there a time limit for fixing a finding?"
+      - "How fast does the law say you have to fix things?"
+    - id: K_gail_audit_bad
+      about: "what a bad audit would mean"
+      say: "A fine, and the fine isn't the worst of it. They can put somebody in our building to watch us work, and we'd be explaining it to every town we serve."
+      sample_questions:
+      - "What happens if you fail the audit?"
+      - "What's at stake in the audit?"
+      - "What could the commission do to you?"
+    - id: K_gail_hiring
+      about: "hiring more engineers"
+      say: "It's always been about three. I've had an opening approved since last winter. The people who can do this work have better offers, and I can't blame them for taking one."
+      sample_questions:
+      - "Can you hire more engineers?"
+      - "Have you tried to hire another reviewer?"
+      - "Did there use to be more engineers on this?"
+    - id: K_gail_liability
+      about: "who is answerable"
+      say: "The company pays and I'm the one who sits at the table. Nobody ever calls the inspector. It seems fair to me. It's what I'm paid for."
+      sample_questions:
+      - "Who's responsible if something goes wrong?"
+      - "Who gets blamed when a pole fails?"
+      - "Is it you personally who answers for this?"
+    - id: K_gail_last_audit
+      about: "the previous audit"
+      say: "Dates that didn't match and signatures nobody could read. We fixed the form. They were polite about it, and they told us they'd be back."
+      sample_questions:
+      - "How did the last audit go?"
+      - "What came out of the previous audit?"
+      - "Have you been audited before?"
+    - id: K_gail_money
+      about: "the repair budget"
+      say: "Repairs come out of the capital plan, and that's mine. It has never run out on a dangerous pole. By autumn it's tight, and then the small jobs wait for the new year."
+      sample_questions:
+      - "What's the repair budget?"
+      - "Is there enough money to fix what you find?"
+      - "Do repairs get held up by budget?"
+    - id: K_gail_fire_areas
+      about: "where the fire risk is"
+      say: "The foothills, the east side, everywhere the grass goes brown by June. The state draws the map and we live by it. How it enters into a priority is Priya's subject."
+      sample_questions:
+      - "Where is the wildfire risk highest?"
+      - "Which part of your territory worries you most?"
+      - "Is there a map of the fire risk?"
+    - id: K_gail_inspect_more
+      about: "inspecting more often than required"
+      say: "That was me, after the fire. I'd have a pole looked at too often before I'd explain why nobody had looked. I hadn't thought hard enough about who would read it all."
+      sample_questions:
+      - "Why do you inspect more than you have to?"
+      - "Who decided to do extra inspections?"
+      - "Could you inspect less often?"
+    - id: K_gail_decides
+      about: "who has to agree"
+      say: "I can approve the project. Priya has to agree with it, or it won't get used, and Legal will want to read anything the commission might read. Nobody else gets a vote."
+      sample_questions:
+      - "Who has to approve this?"
+      - "Who else needs to be on board?"
+      - "Who makes the final decision on this project?"
+    - id: K_gail_promised
+      about: "what has been promised upward"
+      say: "I told the board the pile would be going down before the auditors arrive. I didn't say by how much, and they noticed."
+      sample_questions:
+      - "What have you promised the board?"
+      - "What does the CEO expect from this?"
+      - "Have you committed to a date?"
+    - id: K_gail_engineers_after
+      about: "what would happen to the engineers"
+      say: "Nobody loses a job over this. I want them designing the hill rebuild, which is what I hired them for. Please say so if anybody asks you."
+      sample_questions:
+      - "What would the engineers do if they stopped reviewing?"
+      - "Are you planning to cut the engineering team?"
+      - "What happens to the engineers' jobs?"
+    - id: K_gail_misses
+      about: "how much error is acceptable"
+      say: "You want a number, and I can't give you one I'd repeat out loud. One we should have caught is one too many. A crew sent out for nothing, I can explain that."
+      sample_questions:
+      - "How many mistakes could you live with?"
+      - "What error rate would you accept?"
+      - "How accurate does it need to be?"
+    - id: K_gail_public
+      about: "what customers and towns say"
+      say: "They complain about outages and they complain about tree trimming. Since the fire, the hill towns send me photographs of their own poles. I look at every one."
+      sample_questions:
+      - "What do customers complain about?"
+      - "Do you hear from the towns about this?"
+      - "What does the public think?"
     asides:
       tried: We paid for overtime two winters running. The backlog came down for a month each time and then went
         back up.
@@ -146,6 +288,147 @@ hidden:
       send:
       - That'd be {name}, indoors.
       - '{name}, I''d think. I''d only be guessing from the truck.'
+    knows:
+    - id: K_tomas_headcount
+      about: "how many inspectors there are"
+      say: "Two outfits, a few dozen between them, more in summer. None of them work for us, strictly speaking. I know most of the trucks by the dents."
+      sample_questions:
+      - "How big is your inspection crew?"
+      - "How many people are out inspecting?"
+      - "Are the inspectors your own employees?"
+    - id: K_tomas_training
+      about: "how an inspector is trained"
+      say: "A week in a room with slides, then a couple of weeks riding with somebody who's done it. After that it's you, a pole and a dog. I'd have the room and the truck the other way round."
+      sample_questions:
+      - "How are inspectors trained?"
+      - "How long before a new inspector works alone?"
+      - "What qualifications do inspectors need?"
+    - id: K_tomas_repeats
+      about: "the same pole reported more than once"
+      say: "Happens a good bit. There's a leaner on Miller's Lane that's been written up by three different people and a retired schoolteacher. Ben could count them. I just keep meeting that pole."
+      sample_questions:
+      - "Do you get the same problem reported twice?"
+      - "How often does somebody file a pole that's already been filed?"
+      - "Do inspectors check whether it was already reported?"
+    - id: K_tomas_photos
+      about: "taking the pictures"
+      say: "Cold thumb, low sun, dog on your sleeve. You take four and hope. What they look like once they get indoors, ask Ben, who has to look at them all."
+      sample_questions:
+      - "How do inspectors take the photos?"
+      - "How many pictures do they take, and of what?"
+      - "Are there rules for taking photos?"
+    - id: K_tomas_trivial
+      about: "findings that never matter"
+      say: "Missing number plates. Bird nests with nobody home. Somebody nails a yard sale sign to a pole and that's a finding. I took that one down myself, and it was a good sale."
+      sample_questions:
+      - "What gets reported that doesn't matter?"
+      - "What are the most trivial findings you see?"
+      - "Do inspectors report things nobody needs to know?"
+    - id: K_tomas_more_findings
+      about: "why more findings come in than before"
+      say: "After the fire the word went round, if in doubt, write it up. Then they got tablets, and a tap's easier than a pencil in the rain. Same rules, faster thumbs."
+      sample_questions:
+      - "Why are inspectors filing more findings now?"
+      - "What changed that brought in more reports?"
+      - "Did the number of findings go up, and why?"
+    - id: K_tomas_feedback
+      about: "what comes back to the inspector"
+      say: "Not much. It goes indoors and that's the last we hear, unless it was wrong enough for somebody to ring me. They'd like to know, too. They ask me about their poles by name."
+      sample_questions:
+      - "Do inspectors hear what happened to their findings?"
+      - "Does anybody tell inspectors when they got it right or wrong?"
+      - "What happens to a report once it's filed?"
+    - id: K_tomas_hill_valley
+      about: "the hills and the valley"
+      say: "More from the hills. Wind, woodpeckers, sun on one side all day. In the valley it's cars. A valley pole gets hit, a hill pole gets tired."
+      sample_questions:
+      - "How is the foothill work different from the valley?"
+      - "Where do most of the findings come from?"
+      - "Which area has the worst poles?"
+    - id: K_tomas_recheck
+      about: "looking at a pole after the repair"
+      say: "Not as a rule. The crew sends a picture and the job's shut. The next inspector round might see it, and that can be years. I look when I'm passing, out of nosiness."
+      sample_questions:
+      - "Does anybody check the repair afterwards?"
+      - "Who looks at the pole once it's been fixed?"
+      - "How do you know a repair was done properly?"
+    - id: K_tomas_tablet
+      about: "the tablet and no signal"
+      say: "Each firm has its own tablet and its own app. No signal up the hill, so it holds everything till they're back near a road. It doesn't like gloves and it doesn't like rain. It's an indoor thing, really."
+      sample_questions:
+      - "What do inspectors use to file a report?"
+      - "What app do they use in the field?"
+      - "Does the tablet work without a signal?"
+    - id: K_tomas_bad_note
+      about: "a note too short to use"
+      say: "Me, usually. I ring whoever wrote it, and they say \"you know, bad\". So I get in the truck. It's a nice drive, most of them."
+      sample_questions:
+      - "What do you do when a note doesn't say enough?"
+      - "Who sorts out a report nobody can understand?"
+      - "Do you ever have to ask an inspector what they meant?"
+    - id: K_tomas_checks
+      about: "checking the inspectors' work"
+      say: "The tablet stamps a time and a place. And I drive out behind them, a few poles a week, and look for boot prints. You can tell when somebody's rated a pole from the road."
+      sample_questions:
+      - "How do you check the inspectors' work?"
+      - "How do you know they really looked at it?"
+      - "Who does the quality checks on inspections?"
+    - id: K_tomas_per_day
+      about: "how much one inspector covers"
+      say: "Flat street in the valley, you can walk past dozens. Up the hill, with a gate and a dog at each one, be happy with ten. Everybody's in a hurry in October."
+      sample_questions:
+      - "How many poles does an inspector do in a day?"
+      - "How long does one pole take?"
+      - "Are the inspectors rushed?"
+    - id: K_tomas_success
+      about: "what success looks like"
+      say: "Two people look at one pole and I get one answer. And I'm not sent back to look at it a third time. The dogs would be glad of it too."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would you like to come out of this project?"
+      - "How would you know it had helped?"
+    - id: K_tomas_misunderstood
+      about: "what the office gets wrong about the field"
+      say: "They think you look at a pole and it tells you. You've got to knock on it. A good one rings and a bad one thuds. There's no box on the form for a thud."
+      sample_questions:
+      - "What does the office not understand about your work?"
+      - "What do people get wrong about inspecting?"
+      - "What do you wish the engineers knew about the field?"
+    - id: K_tomas_schedule
+      about: "which poles are inspected when"
+      say: "There's a map with colors. Every pole comes round every five years, a grid at a time, hills before the dry season if we can. You can't get up there once it's snowed, and nobody should try."
+      sample_questions:
+      - "How do you decide which poles to inspect next?"
+      - "How is the inspection route planned?"
+      - "How often does a pole get inspected?"
+    - id: K_tomas_access
+      about: "dogs, gates and landowners"
+      say: "Nine bites. The little ones are the worst, they've got something to prove. If you can't get in, you leave a card and come back, and the dog remembers you."
+      sample_questions:
+      - "What gets in the way of an inspection?"
+      - "What happens if they can't get to the pole?"
+      - "Have you been bitten?"
+    - id: K_tomas_story
+      about: "one inspection from start to finish"
+      say: "Last week, back of a dairy. Pole looked lovely from the lane. Walked round and you could put your hand in it. Woodpeckers. The farmer had been meaning to mention it."
+      sample_questions:
+      - "Walk me through a recent inspection."
+      - "Tell me about one pole that sticks in your mind."
+      - "Can you give me an example of a finding from last week?"
+    - id: K_tomas_look_for
+      about: "what an inspector looks at"
+      say: "Bottom first. Rot starts where the wood meets the ground. Then up: the arm, the bolts, the glass, the guy wire. Then you go round the back and do it again."
+      sample_questions:
+      - "What do inspectors look for on a pole?"
+      - "How do you inspect a pole?"
+      - "What are the steps of an inspection?"
+    - id: K_tomas_wish
+      about: "what would make the inspectors' job easier"
+      say: "A form that fits in one hand. The other one's holding a hat or a gate. And let them talk to it. They'll tell you a whole story about a pole, they just won't type it."
+      sample_questions:
+      - "What would make the inspectors' job easier?"
+      - "What would you change about the form?"
+      - "If you could fix one thing in the field, what would it be?"
     asides:
       tried: We gave the inspectors a longer list of codes to choose from. They used the top five. Same as before.
       stop: If it starts telling my inspectors they're wrong from an air-conditioned room. I'd have two firms quit
@@ -192,6 +475,154 @@ hidden:
       send:
       - '{name} is the person responsible for that.'
       - Please check that with {name}.
+    knows:
+    - id: K_priya_time
+      about: "how long one review takes"
+      say: "A routine finding takes two or three minutes. If the note and the photographs disagree, it can take most of an hour, because then I have to find out which one is right."
+      sample_questions:
+      - "How long does a review take?"
+      - "How much time do you spend on each finding?"
+      - "What makes some reviews take longer?"
+    - id: K_priya_look_first
+      about: "what is read first"
+      say: "The photographs, before the note and well before the code. I look at anything holding weight. Then I read the note and ask whether it describes the same thing I just saw."
+      sample_questions:
+      - "What do you look at first when you open a finding?"
+      - "How do you review a finding, step by step?"
+      - "What tells you that one is serious?"
+    - id: K_priya_order
+      about: "which finding is opened next"
+      say: "I don't choose. There is a list and we open the next one on it. Gail asked for the log of how that works out, and she has it."
+      sample_questions:
+      - "How do you pick which finding to review next?"
+      - "Do you get to choose what you work on?"
+      - "Who decides what you review first?"
+    - id: K_priya_pace
+      about: "how many are reviewed"
+      say: "I keep a log, by month, of what comes in and what we clear. Gail has it. I would rather you read it than rely on my memory."
+      sample_questions:
+      - "How many findings do you review in a month?"
+      - "Is your team keeping up?"
+      - "How many can one engineer get through in a day?"
+    - id: K_priya_example
+      about: "what a serious finding looks like"
+      say: "Last month. A photograph of a bolt with the wood lifting around it, quite small. The note said \"see photo\". One of my reviewers rang the yard before finishing the page."
+      sample_questions:
+      - "Can you give me an example of a serious finding?"
+      - "What does a really bad finding look like?"
+      - "Tell me about a dangerous one you caught."
+    - id: K_priya_agree
+      about: "whether the reviewers agree with each other"
+      say: "On the routine ones I believe so. On the difficult ones we turn a chair round and talk until we do. Nobody has measured it. I would like somebody to."
+      sample_questions:
+      - "Do the three engineers agree with each other?"
+      - "How consistent are your reviewers?"
+      - "What do you do when you disagree about a priority?"
+    - id: K_priya_standard
+      about: "the written standard"
+      say: "There is a standard. It says what each priority means and gives a page of examples. It doesn't have an example for every condition, and that is where the judgment comes in."
+      sample_questions:
+      - "Is there a standard for setting priorities?"
+      - "What rules do you follow when you set a priority?"
+      - "How much of this is judgment?"
+    - id: K_priya_sendback
+      about: "when the photos aren't enough"
+      say: "It happens every day. I ask for new photographs through Tomas and somebody goes back. Until they arrive the finding stays open, and I don't like that part."
+      sample_questions:
+      - "What do you do when the photos aren't good enough?"
+      - "How often do you ask for new pictures?"
+      - "Do you ever have to send an inspector back?"
+    - id: K_priya_outside
+      about: "what is looked up beyond the report"
+      say: "The pole's record, the map, and what was done to it before. Those are three separate screens. If a hospital is on the line, I want to know that as well, and it's on none of them."
+      sample_questions:
+      - "What else do you look up when you review a finding?"
+      - "Which systems do you use for a review?"
+      - "What information isn't in the report but matters?"
+    - id: K_priya_no_repair
+      about: "findings that need no repair"
+      say: "More than people expect. A crack along the grain is often just the pole drying. I close it and write why, and the next inspector reports it again."
+      sample_questions:
+      - "How many findings turn out to need nothing?"
+      - "Do you close many findings without a repair?"
+      - "What gets closed with no action?"
+    - id: K_priya_other_work
+      about: "other duties"
+      say: "Design. There's a rebuild of the hill circuits that is waiting for drawings from us, and storm duty when the wind gets up. Reviewing was meant to be part of the job."
+      sample_questions:
+      - "What other work do you have?"
+      - "How much of your week goes on reviews?"
+      - "What work is waiting because of the queue?"
+    - id: K_priya_sign
+      about: "whose name is on a priority"
+      say: "One of the three of us sets it, and our name stays with it. I take that seriously, and so do they. What the commission wants to see about it, Gail has in writing."
+      sample_questions:
+      - "Who signs off on a priority?"
+      - "Does an engineer have to approve every priority?"
+      - "Who is allowed to set the priority?"
+    - id: K_priya_late_find
+      about: "an old one that should have been seen"
+      say: "Yes. You look at the date, and then you pick up the telephone. I remember each of them. They don't look different from the others until they are open."
+      sample_questions:
+      - "Have you ever opened one far too late?"
+      - "Have you found a serious one that had been sitting for a while?"
+      - "Do dangerous ones turn up in the old pile?"
+    - id: K_priya_crew
+      about: "from priority to repair crew"
+      say: "The priority sets a limit and the planners book a crew inside it. If it can't wait, we ring the yard ourselves and Otis sends somebody. The routine ones wait for a full day's work nearby."
+      sample_questions:
+      - "How long after your decision does the crew go out?"
+      - "What happens after you set the priority?"
+      - "How does a priority turn into a repair?"
+    - id: K_priya_record
+      about: "how the reason is written down"
+      say: "There's a comment box. We are supposed to write the reason in full. On a long afternoon it is three words, and I have been as bad as anybody."
+      sample_questions:
+      - "Do you write down why you chose a priority?"
+      - "How is the reason for a decision recorded?"
+      - "Could I read why a past priority was set?"
+    - id: K_priya_unseen
+      about: "what a photo can't show"
+      say: "Rot inside the wood. A loose bolt that hasn't moved yet. Anything on the side nobody photographed. When I'm concerned about one of those, a photograph can't settle it and somebody has to go."
+      sample_questions:
+      - "What can't you see in a photo?"
+      - "Which problems don't show up in pictures?"
+      - "What are the limits of judging from a picture?"
+    - id: K_priya_success
+      about: "what success looks like"
+      say: "That when something is dangerous, one of us has read it, and soon. And that the three of us are still the ones deciding. I need both."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What do you want out of this project?"
+      - "How would you judge whether this worked?"
+    - id: K_priya_training
+      about: "training a reviewer"
+      say: "An engineer who already knows the hardware needs about half a year beside one of us. The hardware is the easy part. Learning what not to be frightened of takes longer."
+      sample_questions:
+      - "How long does it take to train a reviewer?"
+      - "How would a new engineer learn to do this?"
+      - "Could somebody else be trained to review findings?"
+    - id: K_priya_notes_wish
+      about: "what the reports should say and don't"
+      say: "Which side of the pole, how long the crack is, and whether anything moved. Those three would save me a great many questions. \"Bad\" does not help me."
+      sample_questions:
+      - "What do you wish inspectors would write?"
+      - "What's missing from the reports you get?"
+      - "What would make a report easier to review?"
+    - id: K_priya_help_test
+      about: "helping to test a tool"
+      say: "Yes, if you tell me the hours in advance and I can take them out of something else. My reviewers would do it properly or not at all. Please don't ask on a Friday with wind."
+      sample_questions:
+      - "Would you have time to help test it?"
+      - "Could your engineers rate some past findings for us?"
+      - "How much of your time can we have?"
+    - id: K_priya_checked
+      about: "whether anyone checks the engineers"
+      say: "No. One of us reads it and that is the decision. I know that isn't ideal. There are three of us, and a second reading of everything would be a second job."
+      sample_questions:
+      - "Does anybody check your decisions?"
+      - "Is there a second review?"
+      - "How do you know your own priorities are right?"
     asides:
       tried: A consultant gave us a risk score for every pole. Nearly all of them came out the same, so it didn't
         help us choose.
@@ -248,6 +679,154 @@ hidden:
       send:
       - '{name} has that. I''ve only got the ID.'
       - That's {name}'s. I'd only get it nearly right.
+    knows:
+    - id: K_ben_joins
+      about: "records that don't line up"
+      say: "It all joins. Well. Give a pole a new number and its old findings stay behind with the old one. We've got a little orphanage of findings nobody's claimed. I visit when it rains."
+      sample_questions:
+      - "Which records don't match up?"
+      - "Are there findings that don't belong to any pole?"
+      - "How well do your systems join together?"
+    - id: K_ben_missing
+      about: "poles nobody has recorded"
+      say: "None. Well. We find a few every year, usually behind somebody's barn. An inspector rings up and says there's a pole here, and I say there isn't, and there's a photo of them leaning on it."
+      sample_questions:
+      - "Are there poles missing from the database?"
+      - "Do you have every pole on record?"
+      - "Do inspectors find poles you didn't know about?"
+    - id: K_ben_dates
+      about: "how long findings have waited"
+      say: "Sure, every finding has a date in and a date out. Sort by it and there's your oldest. Priya's team makes the log out of that, and the log goes to Gail. I'm just the dates."
+      sample_questions:
+      - "Can you see how long a finding has been open?"
+      - "Do you store when each finding came in and when it was reviewed?"
+      - "Can I get the age of everything in the queue?"
+    - id: K_ben_history
+      about: "past findings with the engineers' priority"
+      say: "Years of them. The inspector's rating and the engineer's are both kept. Well. Before the last upgrade the engineer's one wrote over the other. So, years, with a bit at the bottom you shouldn't lean on."
+      sample_questions:
+      - "Do you keep the priority the engineer decided on?"
+      - "How far back does the data go?"
+      - "Could we get old findings to test on?"
+    - id: K_ben_repair_link
+      about: "what the crew found"
+      say: "There's a link, sure. Well. There's a job number, and the crew writes \"done\". Sometimes \"done, windy\". What they actually found up there mostly stays in the truck."
+      sample_questions:
+      - "Do you know what the crew found when they got there?"
+      - "Does the repair outcome come back to the finding?"
+      - "Can you tell from the data whether the finding was right?"
+    - id: K_ben_pole_record
+      about: "what is held on each pole"
+      say: "Everything. Well. Height, wood or steel, where it is, last time somebody looked at it. Age is good for the new ones. For the old ones it mostly says the first of January, because somebody once had to type something."
+      sample_questions:
+      - "What do you know about each pole?"
+      - "What's in a pole record?"
+      - "Do you have the age and material of the poles?"
+    - id: K_ben_duplicates
+      about: "repeats in the data"
+      say: "Oh, plenty. Nothing stops two people filing the same crack, so they do. I started counting once and got a different answer each time. Same pole's easy to spot. Same crack, you'd have to look at the pictures."
+      sample_questions:
+      - "Are there duplicate findings?"
+      - "Does the system catch repeat reports?"
+      - "How do you handle two findings about the same thing?"
+    - id: K_ben_empty
+      about: "what is left blank"
+      say: "All the ones that aren't mandatory. Well. Nearly all. \"Wind exposure\" has been empty since the day we added it, apart from one that says \"breezy\"."
+      sample_questions:
+      - "Which fields are usually blank?"
+      - "What's missing from most of the records?"
+      - "Do inspectors skip fields?"
+    - id: K_ben_work_orders
+      about: "how a priority reaches the crews"
+      say: "The work management system. An engineer sets the priority, it goes across, and a planner builds the job. It's instant. Well. It's overnight."
+      sample_questions:
+      - "How does a finding become a work order?"
+      - "Which system do the crews use?"
+      - "How does the priority get to the planners?"
+    - id: K_ben_trail
+      about: "the record of who changed what"
+      say: "Who and when, yes, always. Why, no. There's a comment box, and what's in the comment box is whatever kind of day they were having."
+      sample_questions:
+      - "Do you log who changed a priority?"
+      - "Is there an audit trail?"
+      - "Can you show the history of changes to one finding?"
+    - id: K_ben_outages
+      about: "outage and fire records"
+      say: "Outages, yes, but by circuit, so you'd know which street went dark and not which pole did it. Fires are a folder. Well. Fires are a folder on Priya's side of the building."
+      sample_questions:
+      - "Can you link outages to poles?"
+      - "Do you have records of failures?"
+      - "Is there data on past fires?"
+    - id: K_ben_fire_map
+      about: "the fire risk map"
+      say: "It's a layer on the map, straight from the state. Turn it on and every pole knows if it's in or out. The ones on the line are in. Well. I put them in. It seemed polite."
+      sample_questions:
+      - "Do you have the fire zones in your system?"
+      - "Can you tell which poles are in the fire district?"
+      - "Is there a map layer for wildfire risk?"
+    - id: K_ben_feed
+      about: "how the reports arrive"
+      say: "One firm sends as they go, the other sends a lump at midnight. It all arrives. Well. If a tablet dies on a hill, I don't get an error, I get nothing, and nothing looks very tidy."
+      sample_questions:
+      - "How do the inspection reports get into your system?"
+      - "How often does new data arrive from the contractors?"
+      - "Do any reports get lost on the way in?"
+    - id: K_ben_security
+      about: "sending data to an outside service"
+      say: "Photos of poles, nobody minds. A map of which poles are weak, everybody minds. Security has a page on it. They'd want to read the vendor's contract before anything left the building, slowly."
+      sample_questions:
+      - "Can we send this data to an AI provider?"
+      - "Are there security rules about the data?"
+      - "What data isn't allowed to leave the company?"
+    - id: K_ben_reports
+      about: "reports people ask for"
+      say: "Gail wants the big number once a month, so I send the big number. Nobody's asked what's in it. Well. I put a second chart next to it once. It got taped to a wall."
+      sample_questions:
+      - "Who asks you for reports?"
+      - "What reports do you make on the backlog?"
+      - "What does the monthly report show?"
+    - id: K_ben_photo_store
+      about: "size and speed of the photo store"
+      say: "Huge. Opens in a blink. Well. In a blink if you're in this building. The engineers get a second or two each, and they've got a lot of seconds."
+      sample_questions:
+      - "How big is your photo archive?"
+      - "How quickly do photos open?"
+      - "Is the photo store slow?"
+    - id: K_ben_success
+      about: "what success looks like"
+      say: "One record per pole and I never have to say \"well\" again. Failing that, somebody asks me why a thing changed and I can show them, instead of guessing in a confident voice."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What do you want out of this project?"
+      - "How would you know this went well?"
+    - id: K_ben_breakdown
+      about: "when something goes down"
+      say: "My phone goes. Then I'm in the kitchen with a laptop at two in the morning, talking to a server. It's never down for long. Well. There was one Sunday, and we don't discuss Sunday."
+      sample_questions:
+      - "What happens when the system goes down?"
+      - "How often does your platform break?"
+      - "Who fixes it when something fails at night?"
+    - id: K_ben_fix_record
+      about: "correcting a wrong record"
+      say: "You email me and I fix it. Well. You email me, I ask who's sure, and then we all wait for somebody to drive past it. The sea pole's been waiting on that for a while."
+      sample_questions:
+      - "How does a wrong record get corrected?"
+      - "Who can fix a mistake in the database?"
+      - "What do you do when somebody reports bad data?"
+    - id: K_ben_test_copy
+      about: "somewhere safe to test"
+      say: "There's a test copy. It's identical. Well. It was identical in March. Good enough to break things in, and I'd much rather you broke that one."
+      sample_questions:
+      - "Is there a test environment?"
+      - "Do you have a copy we can experiment on?"
+      - "Can we try things without touching the live system?"
+    - id: K_ben_wish
+      about: "what they would change"
+      say: "One tablet app, the same for everybody. Then one box that says what's broken and one that says how sure you are. People laugh when I say that last one. Nobody's that sure up a hill."
+      sample_questions:
+      - "What would you change if you could?"
+      - "What's on your wish list?"
+      - "What would make your job easier?"
     asides:
       tried: Somebody hooked a photo tagger up once. It thought every insulator was a mushroom.
       stop: Anything that writes to work orders and can't tell me why. We'd never find all of it afterwards.

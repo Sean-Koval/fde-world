@@ -94,6 +94,207 @@ hidden:
       send:
       - '{name}. Down the hall. Tell them I said to be straight with you.'
       - That's what I've got {name} for.
+    knows:
+    - id: K_alan_win
+      about: "what success looks like"
+      say: "More money coming in, less going out, and I tell the board that without sweating. Don't ask me what number. That's what I'm paying you for."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "What result do you want from this project?"
+      - "What would you call a win?"
+    - id: K_alan_why_now
+      about: "why now"
+      say: "The board wants a plan and all I've got is last year's with a new date on it. So. Now."
+      sample_questions:
+      - "Why now?"
+      - "What made you start this project this year?"
+      - "What's the urgency?"
+      - "What pushed you to call us?"
+    - id: K_alan_why_agent
+      about: "why a coding machine, and why with nobody in the loop"
+      say: "A machine doesn't call in sick, and I hear they work. You've got a better idea, I'm listening. Bring the price."
+      sample_questions:
+      - "Why did you ask for an autonomous agent?"
+      - "Why AI for this?"
+      - "Why do you want it to work without people?"
+      - "Are you set on a coding agent, or open to something else?"
+    - id: K_alan_margin
+      about: "how thin the margin is"
+      say: "Thin. A couple of bad weeks and I'm having a hard conversation. The board would like it thicker. They'd also like me to say by how much, and so far I've changed the subject."
+      sample_questions:
+      - "What's your margin like?"
+      - "How thin are margins?"
+      - "How bad are the finances?"
+      - "What margin are you aiming for?"
+    - id: K_alan_denied_money
+      about: "the money in denied claims"
+      say: "Cash that was supposed to show up and didn't, that's how I see it. Some of it turns up late. Luis has it by the claim. I've got it by the headache."
+      sample_questions:
+      - "How much money is stuck in denied claims?"
+      - "What do denials cost you?"
+      - "How much revenue do you lose to denials?"
+      - "What's the dollar value of the claims that get turned down?"
+    - id: K_alan_denial_cause
+      about: "what they think causes denials"
+      say: "Somebody put something in wrong, or the insurer's being an insurer. I don't know. Ask Karen and ask Luis. That's why I have them."
+      sample_questions:
+      - "Why do you think claims get denied?"
+      - "What's causing the denials?"
+      - "What do you think is behind the 11%?"
+      - "Whose fault are the denials?"
+    - id: K_alan_payroll
+      about: "what the coders cost"
+      say: "Biggest line in billing, and it goes up every year, because every hospital around here is after the same people. HR has the figure. Ask them nicely."
+      sample_questions:
+      - "What do the coders cost you?"
+      - "How much do you spend on coding?"
+      - "What's the payroll for the coding team?"
+      - "How much does a coder earn?"
+    - id: K_alan_cuts
+      about: "how many jobs they have in mind"
+      say: "There's a number in my head and it's staying there till I see a plan. People retire. I don't have to fill every chair. That's the polite version."
+      sample_questions:
+      - "How many coders do you want to cut?"
+      - "How many jobs would go?"
+      - "Is there a headcount target?"
+      - "How big a reduction are you thinking of?"
+    - id: K_alan_board
+      about: "when the board meets"
+      say: "They meet every quarter and I'm on the agenda for the next one. I'd like to walk in with one page. They stop reading after one page."
+      sample_questions:
+      - "When is the board meeting?"
+      - "What's the deadline for the plan?"
+      - "When do you need something to show?"
+      - "How soon do you need results?"
+    - id: K_alan_priority
+      about: "what matters most, cash or costs"
+      say: "Cash. I can't pay nurses with a nice percentage. Costs after that. In front of the board I say everything's a priority."
+      sample_questions:
+      - "What matters more to you, more revenue or lower costs?"
+      - "If you could only fix one thing, what would it be?"
+      - "What's your top priority?"
+      - "Is it cash flow or cost you care about most?"
+    - id: K_alan_paid
+      about: "how long it takes to get paid"
+      say: "Too long. I watch the bank balance. What happens to a claim on the way there, Karen can walk you through it, and she will."
+      sample_questions:
+      - "How long does it take you to get paid?"
+      - "How many days until the money comes in?"
+      - "How slow are the insurers at paying?"
+      - "What's your days in accounts receivable?"
+    - id: K_alan_government
+      about: "what trouble with the government did to them"
+      say: "Lawyers, mostly. Lawyers and a year of my life. Mei has the dates and the rules. I've got the invoices."
+      sample_questions:
+      - "What would trouble with the government cost you?"
+      - "How worried are you about a billing audit?"
+      - "What did the last run-in with the government do to you?"
+      - "What would a compliance problem cost?"
+    - id: K_alan_others
+      about: "how Ridgeview compares on denials"
+      say: "Karen says we're about like everybody our size. I've heard worse at conferences. I've also met a lot of liars at conferences."
+      sample_questions:
+      - "How do your denials compare with other hospitals?"
+      - "Is 11% high?"
+      - "Are other health systems doing better on denials?"
+      - "Do you benchmark against other hospitals?"
+    - id: K_alan_underbill
+      about: "whether they bill too little"
+      say: "Every CFO thinks that. I've got no proof. And after last time, I'm careful who I say it in front of."
+      sample_questions:
+      - "Do you think you're under-billing?"
+      - "Are you leaving money on the table in coding?"
+      - "Do you believe the codes are too low?"
+      - "Is there revenue you should be billing and aren't?"
+    - id: K_alan_agree
+      about: "who has to say yes besides them"
+      say: "Mei. If she says no, it's no, and I've tried. Then Karen, because she has to live with it. I sign the check."
+      sample_questions:
+      - "Who else has to agree to this?"
+      - "Who could block this?"
+      - "Is this your decision alone?"
+      - "Who needs to be on board?"
+    - id: K_alan_contracts
+      about: "whether insurers simply pay too little"
+      say: "They pay too little and they pay late. I've got people who argue the contracts, and they come back with pennies. Billing I can do something about."
+      sample_questions:
+      - "Do insurers pay you enough?"
+      - "Are your payer contracts any good?"
+      - "Is the real problem what insurers pay?"
+      - "Could you negotiate better rates?"
+    - id: K_alan_hospitals
+      about: "how the four hospitals differ"
+      say: "Two carry the other two. No, I won't say which. People who work there read everything."
+      sample_questions:
+      - "Which of the four hospitals is doing worst?"
+      - "Are all the hospitals in the same shape?"
+      - "Which hospital makes money?"
+      - "Do the clinics make money?"
+    - id: K_alan_errors
+      about: "how many mistakes they'd put up with"
+      say: "One wrong claim, who cares. The same wrong claim all year long, that's a letter from Washington. Mei will tell you what counts as wrong."
+      sample_questions:
+      - "How many mistakes could you live with?"
+      - "What error rate would you accept?"
+      - "How accurate does it have to be?"
+      - "What if the machine gets a claim wrong?"
+    - id: K_alan_reports
+      about: "the figures they look at"
+      say: "Cash in the bank, days till we're paid, payroll. Before coffee. Everything else is a stack on my desk, and I read whichever one has a dollar sign on the front."
+      sample_questions:
+      - "What numbers do you look at every day?"
+      - "What reports do you get?"
+      - "How do you keep an eye on billing?"
+      - "Which figures matter to you?"
+    - id: K_alan_payback
+      about: "how quickly it has to pay for itself"
+      say: "Inside a year. I've bought things that would pay back in three. The people who promised me that don't work here any more."
+      sample_questions:
+      - "How quickly does this have to pay for itself?"
+      - "What return do you need?"
+      - "What's an acceptable payback period?"
+      - "How much would you spend if it worked?"
+    - id: K_alan_story
+      about: "one bill that sticks with them"
+      say: "A heart operation. Man walks out, sends us chocolates. Six months later I still hadn't been paid for it. I know what that operation cost me to the dollar."
+      sample_questions:
+      - "Can you give me an example of the problem?"
+      - "Tell me about one claim that annoyed you."
+      - "Is there one bill you remember?"
+      - "What's a story you tell about billing?"
+    - id: K_alan_pilot
+      about: "which hospital to start with"
+      say: "Wherever Karen says the people are patient. Not the one with a reporter living next door. And no speeches about it till it's worked."
+      sample_questions:
+      - "Which hospital should we start with?"
+      - "Where would you run a pilot?"
+      - "Which site would be best for a trial?"
+      - "Would you start small or everywhere at once?"
+    - id: K_alan_people
+      about: "how much they trust their own people's figures"
+      say: "Karen's straight with me. Luis is too, if you can hear him. Mei's so straight it hurts. The figures I trust are the ones the bank sends."
+      sample_questions:
+      - "Do you trust the numbers your people give you?"
+      - "How well does your team know what's going on?"
+      - "What do you think of Karen and Luis?"
+      - "Who do you believe when people disagree?"
+    - id: K_alan_hire
+      about: "paying for more people instead"
+      say: "More people is how I got here. But make the case in dollars and I'll read it. One page."
+      sample_questions:
+      - "Would you hire more people instead?"
+      - "Would you pay for extra staff in denials?"
+      - "Is adding staff out of the question?"
+      - "Would you consider more people if they paid for themselves?"
+    - id: K_alan_ai
+      about: "AI already used in the hospital"
+      say: "Radiology has something that looks at pictures. They love it. As far as I can find, it hasn't saved me a cent."
+      sample_questions:
+      - "Do you use AI anywhere already?"
+      - "Has AI worked anywhere else in the hospital?"
+      - "What AI projects have you paid for?"
+      - "What do you think of AI so far?"
     asides:
       tried: Two consulting firms in three years. Both told me to look at the front end, and then the contract ran
         out.
@@ -150,6 +351,223 @@ hidden:
       send:
       - '{name} would have that to hand.'
       - Try {name}, and say I sent you.
+    knows:
+    - id: K_karen_win
+      about: "what success looks like"
+      say: "Fewer denials, and the cash in sooner. And my coders still here, doing each claim once. If I had those I'd be very pleased."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you know this worked?"
+      - "What do you want out of this project?"
+      - "What would a good result be for your department?"
+    - id: K_karen_request
+      about: "where the request came from"
+      say: "Alan wrote it. I'd asked him for help with denials, and this is what came back. I said yes. We do need help."
+      sample_questions:
+      - "Did you ask for this project?"
+      - "Whose idea was the coding agent?"
+      - "What did you ask Alan for?"
+      - "Do you agree with the request?"
+    - id: K_karen_timeline
+      about: "how long from visit to claim to payment"
+      say: "The doctor finishes the note, it's coded, a biller looks it over and it goes out. About a week, if nothing's missing. Then the payer takes a few weeks to pay, and months if they question it."
+      sample_questions:
+      - "How long from the visit until the claim goes out?"
+      - "How long does it take to get a claim paid?"
+      - "What's the turnaround on a claim from start to finish?"
+      - "What happens between the visit and the payment?"
+    - id: K_karen_frontdesk
+      about: "the front desk and who runs it"
+      say: "Patient access reports to the hospitals and not to me. When they slip it's a name or a birth date that doesn't match the card. I haven't checked how often. They have a line of people in front of them."
+      sample_questions:
+      - "Who runs the front desk?"
+      - "What mistakes happen at registration?"
+      - "Do the scheduling people work for you?"
+      - "What goes wrong when a patient is registered?"
+    - id: K_karen_hiring
+      about: "open positions and hiring coders"
+      say: "We have a handful of chairs open. It takes months to fill one. They need the certificate, and the hospital down the road needs them too."
+      sample_questions:
+      - "How many coder jobs are open?"
+      - "How hard is it to hire coders?"
+      - "Do you have vacancies?"
+      - "How long does it take to replace a coder?"
+    - id: K_karen_training
+      about: "training a coder"
+      say: "They come with the certificate. Then they sit beside one of ours for about six months before they do a hospital stay alone. The simple visits come first."
+      sample_questions:
+      - "How long does it take to train a coder?"
+      - "How do new coders learn the job?"
+      - "When can a new coder work alone?"
+      - "What qualifications does a coder need?"
+    - id: K_karen_query
+      about: "when a note isn't clear"
+      say: "They send the doctor a question through the record, and the claim waits for the answer. Most answer in a day or two. A few need a phone call, and I make some of those myself."
+      sample_questions:
+      - "What does a coder do when a note is unclear?"
+      - "How do coders ask a doctor a question?"
+      - "What happens if something's missing from the note?"
+      - "How long do doctors take to answer coders?"
+    - id: K_karen_priorauth
+      about: "who handles prior authorization"
+      say: "The clinic that orders the treatment asks the payer. Patient access is meant to see that the approval's there before the day. Whether it always is, I haven't checked."
+      sample_questions:
+      - "Who is responsible for prior authorization?"
+      - "How do you get approval from the payer before a visit?"
+      - "Who makes sure the authorization is there?"
+      - "What happens if there's no authorization?"
+    - id: K_karen_clinics
+      about: "how clinics differ from hospitals"
+      say: "The steps are the same. In a clinic there's one person at the front doing all of it, and in a hospital there's a team. I'd expect that to matter. I've never compared them."
+      sample_questions:
+      - "Do the clinics work the same way as the hospitals?"
+      - "Is the process the same at every site?"
+      - "How different are the 30 clinics?"
+      - "Do all locations follow the same steps?"
+    - id: K_karen_clean
+      about: "claims that go out clean"
+      say: "Most do. I'd need to check the figure before I gave it to you. The billing system looks for blanks and won't let a claim out until they're filled."
+      sample_questions:
+      - "What's your clean claim rate?"
+      - "How many claims go through without a problem?"
+      - "Do you check claims before they go out?"
+      - "What share is accepted on the first try?"
+    - id: K_karen_simple
+      about: "easy visits and hard ones to code"
+      say: "A short office visit for one thing, anybody can do that. A long hospital stay with two operations in it, that goes to my most experienced people. I wouldn't rush those."
+      sample_questions:
+      - "Which visits are easy to code?"
+      - "What's the hardest thing to code?"
+      - "Is inpatient harder than outpatient?"
+      - "Which cases need an experienced coder?"
+    - id: K_karen_software
+      about: "the software they work in"
+      say: "The coder reads the chart in the record system and puts the codes in the coding software. The billing system checks it for blanks and sends it on. There's nothing clever in any of it."
+      sample_questions:
+      - "What software do your coders use?"
+      - "Which systems does a claim pass through?"
+      - "Is any of this automated already?"
+      - "What tools do you have for billing?"
+    - id: K_karen_latenotes
+      about: "doctors who finish notes late"
+      say: "Most finish the same day. Some do theirs on a Sunday night. The coder can't start until the note's signed, so yes, those wait."
+      sample_questions:
+      - "How quickly do doctors finish their notes?"
+      - "Do late notes hold up billing?"
+      - "Do you wait for doctors to sign?"
+      - "How long does a note stay unsigned?"
+    - id: K_karen_feedback
+      about: "how mistakes go back to people"
+      say: "My coding managers sit down with the coder the same week and go through it together. That part works well. I can't speak for how other departments do it."
+      sample_questions:
+      - "Do people hear about the mistakes they made?"
+      - "How do you give feedback to coders?"
+      - "What happens after somebody makes a mistake?"
+      - "How do you stop the same mistake happening again?"
+    - id: K_karen_payers
+      about: "payers changing their rules"
+      say: "All of them, and they put it on a web page. One of my managers reads those pages every Friday and sends round what's new. Something still gets past us. It would get past anybody."
+      sample_questions:
+      - "How do you keep up with payer rules?"
+      - "How often do payers change their rules?"
+      - "Which payer is the hardest to deal with?"
+      - "Who tells coders about a rule change?"
+    - id: K_karen_howcode
+      about: "how a coder works through one chart"
+      say: "They read the visit from top to bottom, pick the codes for what was wrong and what was done, and check them against the rules. Then it goes to the billers. A good one reads it twice."
+      sample_questions:
+      - "How does a coder code a visit?"
+      - "What does a coder do, step by step?"
+      - "What does a coder look at in the chart?"
+      - "How long does one chart take?"
+    - id: K_karen_cuts
+      about: "how they feel about cutting coders"
+      say: "I'd be sorry, and I've said so to Alan. Some of them trained me. I've told the team that nobody has asked me for names, and that's true today."
+      sample_questions:
+      - "How do you feel about cutting coders?"
+      - "Do you agree with reducing the coding team?"
+      - "What would happen if you had fewer coders?"
+      - "Have you talked to your coders about job cuts?"
+    - id: K_karen_story
+      about: "one claim that went wrong"
+      say: "A knee operation. One place said left and the other said right. The payer sent it back, my manager brought it in on a Monday, and we fixed it. We were paid in the spring for something we did in the fall."
+      sample_questions:
+      - "Can you give me an example of a denied claim?"
+      - "Tell me about one claim that went wrong."
+      - "What's a typical mistake, a real one?"
+      - "Walk me through a recent denial."
+    - id: K_karen_badday
+      about: "a bad day in the department"
+      say: "The last day of the month and the billing system went down at noon. Nothing could go out. Everybody stayed until it came back, and nobody had been asked to."
+      sample_questions:
+      - "What does a bad day look like?"
+      - "When is your busiest time?"
+      - "What happens when the system goes down?"
+      - "What's the hardest day you've had?"
+    - id: K_karen_patients
+      about: "what patients complain about"
+      say: "The bill they weren't expecting, after the insurer has said no. They ring us, and some of them are frightened. I've asked my people never to hurry those calls."
+      sample_questions:
+      - "What do patients complain about?"
+      - "How do denials affect patients?"
+      - "Do patients get billed when a claim is denied?"
+      - "What do patients say when they call?"
+    - id: K_karen_trust
+      about: "what would make coders trust a tool"
+      say: "Let my coding managers choose the charts and mark its work. If it gives its reasons the way a coder would, they'll listen. If it only gives an answer, they won't."
+      sample_questions:
+      - "What would make your coders trust an AI?"
+      - "How should we introduce this to your team?"
+      - "What would your managers need to see?"
+      - "How would you test a tool like this?"
+    - id: K_karen_wish
+      about: "what they'd fix first themselves"
+      say: "I'd like somebody whose only job is to ring up and find out where a claim is. My people do it between other things, and it breaks up the day."
+      sample_questions:
+      - "If it was up to you, what would you automate first?"
+      - "Where would you put an extra person?"
+      - "What would help your team the most?"
+      - "What's at the top of your wish list?"
+    - id: K_karen_luis
+      about: "working with the denials team"
+      say: "Luis's people are down on the billing floor. My managers collect from them, and the corrected claims go back the same way. He's very thorough. He never pushes himself forward."
+      sample_questions:
+      - "How do you work with the denials team?"
+      - "What's your relationship with Luis like?"
+      - "How do claims get passed between coding and denials?"
+      - "Do you and Luis talk often?"
+    - id: K_karen_gripes
+      about: "what coders complain about"
+      say: "Notes they can't follow. And being interrupted. We keep that room quiet, and people get cross if you bring a sandwich in."
+      sample_questions:
+      - "What do coders complain about?"
+      - "What frustrates your coders?"
+      - "What makes coding work harder than it should be?"
+      - "What do your people ask you to change?"
+    - id: K_karen_disagree
+      about: "when two coders disagree"
+      say: "On a long hospital stay, yes, sometimes. They take it to one of the managers, who decides and writes down why. We keep those. They're useful for new people."
+      sample_questions:
+      - "Do coders ever disagree about a code?"
+      - "Would two coders code the same visit the same way?"
+      - "What happens when coders don't agree?"
+      - "How consistent are the coders?"
+    - id: K_karen_career
+      about: "how they came to this job"
+      say: "I started here as a coder, a long time ago. Two of the people who taught me still work for me. I try to remember that on Mondays."
+      sample_questions:
+      - "How long have you worked here?"
+      - "How did you get into this job?"
+      - "Were you a coder yourself?"
+      - "What's your background?"
+    - id: K_karen_reports
+      about: "what they look at to run the department"
+      say: "The cash, every morning. Then the coding queue. And the Monday stack, which I go through properly, page by page."
+      sample_questions:
+      - "What reports do you look at?"
+      - "How do you keep track of your department?"
+      - "Which numbers do you follow?"
+      - "What do you check every day?"
     asides:
       tried: We brought in an outside coding team for a quarter. They did good work, and denials stayed where they
         were. I never found out why.
@@ -195,6 +613,183 @@ hidden:
       send:
       - '{name} would know. I only see what comes back from the payer.'
       - You could ask {name}.
+    knows:
+    - id: K_luis_win
+      about: "what success looks like"
+      say: "The queue getting shorter. I'd see it in my report on the first of the month. It would only take a few months in a row and I'd believe it."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you know this worked?"
+      - "What do you want from this project?"
+      - "What would a good result look like in your report?"
+    - id: K_luis_trend
+      about: "whether denials are going up"
+      say: "Up. A little every quarter. I have a chart of it. The chart doesn't say why."
+      sample_questions:
+      - "Is the denial rate going up or down?"
+      - "Were denials always this high?"
+      - "How has the denial rate changed over time?"
+      - "What was the denial rate last year?"
+    - id: K_luis_deadline
+      about: "the time limit to appeal"
+      say: "It depends on the payer. Some give us two months and some give six. The date's printed on the letter. When one runs out it goes in a separate report. I keep that one too."
+      sample_questions:
+      - "What's the time limit on a denial?"
+      - "What's the deadline for an appeal?"
+      - "Do appeals ever miss the deadline?"
+      - "What happens when time runs out on a denial?"
+    - id: K_luis_payer
+      about: "which payers deny the most"
+      say: "The biggest payer has the most, because it has the most claims. As a share, two of the small ones are worse. I can sort it for you either way."
+      sample_questions:
+      - "Which payer denies the most claims?"
+      - "Which insurer is the worst?"
+      - "Can you break denials down by payer?"
+      - "Do some insurers deny more than others?"
+    - id: K_luis_load
+      about: "how the work is shared out"
+      say: "I split the list by payer, so each of us knows two or three of them well. Everybody has more on their list than they can open in a week."
+      sample_questions:
+      - "How is the work divided in your team?"
+      - "How many denials does each person handle?"
+      - "How big is your team?"
+      - "What's one person's workload?"
+    - id: K_luis_where
+      about: "which clinics or departments they come from"
+      say: "I can sort it by clinic. Nobody's asked for that one, so it isn't in the monthly report. A few stand out. I'd want to run it again before I named them."
+      sample_questions:
+      - "Which departments do the denials come from?"
+      - "Do some clinics have more denials than others?"
+      - "Can you see denials by location?"
+      - "Is one hospital worse than the rest?"
+    - id: K_luis_codes
+      about: "what the payer's reason codes say"
+      say: "They come in electronically, with a standard code on each line. A few payers still send paper. The code tells you what they decided. For what really happened, somebody has to open the claim."
+      sample_questions:
+      - "How do denials arrive?"
+      - "How detailed are the denial codes?"
+      - "Does the payer tell you why they said no?"
+      - "What format do the denial reasons come in?"
+    - id: K_luis_doctors
+      about: "getting what an appeal needs from a doctor"
+      say: "The part of the record that shows why the treatment was needed. If I can't find it I write to the doctor. Some answer the same day and some don't answer. I send it once more after that."
+      sample_questions:
+      - "What do you need from doctors for an appeal?"
+      - "Do doctors help with appeals?"
+      - "How do you get information from a doctor?"
+      - "What if a doctor doesn't reply?"
+    - id: K_luis_report
+      about: "what's in the monthly report and who gets it"
+      say: "It's four pages. The count, the reasons, the payers, and what's still open. It goes to Karen, to Alan's office and to the four hospitals. I don't know which page they read."
+      sample_questions:
+      - "What's in your monthly report?"
+      - "Who gets your report?"
+      - "Who reads the denial report?"
+      - "What do people do with your reports?"
+    - id: K_luis_reliable
+      about: "how far to trust the figures"
+      say: "The counts I check against the payers' files every month, and they match. The dollars come over from Finance. I don't check those."
+      sample_questions:
+      - "How reliable are your figures?"
+      - "Can I trust the numbers in your report?"
+      - "Where does your data come from?"
+      - "Does anybody check your figures?"
+    - id: K_luis_hold
+      about: "time on the phone with payers"
+      say: "Some days it's most of a morning for one person. Sanjeev has a headset, and says it's the same song as at his dentist."
+      sample_questions:
+      - "How much time do you spend on the phone with payers?"
+      - "How long are you on hold?"
+      - "Do you have to call the insurers?"
+      - "What do you call the payers about?"
+    - id: K_luis_letters
+      about: "how an appeal letter is put together"
+      say: "There's a template for each payer, for the top and the bottom. The middle you write yourself from the chart. The middle is the part they read."
+      sample_questions:
+      - "How do you write an appeal letter?"
+      - "Do you use templates for appeals?"
+      - "What goes into an appeal letter?"
+      - "What does a good appeal letter look like?"
+    - id: K_luis_fix
+      about: "correcting a claim against appealing it"
+      say: "If something was missing we fix it and send the claim again. If they say the treatment wasn't needed, we have to argue. Those are two different lists."
+      sample_questions:
+      - "What's the difference between correcting a claim and appealing it?"
+      - "Do you just resubmit some denied claims?"
+      - "Can some denials simply be fixed?"
+      - "How do you decide between fixing and appealing?"
+    - id: K_luis_systems
+      about: "the systems they work in"
+      say: "The denials queue, the patient record, and the payers' websites. Every payer has its own website with its own password. We have a page of bookmarks. It's a long page."
+      sample_questions:
+      - "What systems do you use?"
+      - "How many screens do you need to work one denial?"
+      - "What software does your team work with?"
+      - "Do payers have their own portals?"
+    - id: K_luis_training
+      about: "training somebody new"
+      say: "About three months before I stop checking everything. The payers' rules take the longest. Tamika teaches the letters, because hers are the best."
+      sample_questions:
+      - "How long does it take to train someone on your team?"
+      - "How do new people learn appeals?"
+      - "What does a new appeals specialist need to know?"
+      - "How long before somebody can work alone?"
+    - id: K_luis_check
+      about: "who checks a letter before it goes"
+      say: "Somebody else on the team reads it before it goes. When we're busy it's read faster."
+      sample_questions:
+      - "Does anyone check a letter before it's sent?"
+      - "How do you check the quality of appeals?"
+      - "What mistakes happen in the letters?"
+      - "Who approves an appeal before it goes out?"
+    - id: K_luis_peak
+      about: "the busiest day"
+      say: "The first of the month. The new batch loads overnight and my report's due the same day. I come in early and bring breakfast."
+      sample_questions:
+      - "When is your busiest time?"
+      - "What's the worst day of the month?"
+      - "What does a bad day look like?"
+      - "When do things pile up?"
+    - id: K_luis_story
+      about: "one appeal that stands out"
+      say: "A heart surgery. It took a second appeal. I counted, and eleven different people had put their initials on it. We won that one. Somebody bought a cake."
+      sample_questions:
+      - "Is there one appeal that stands out?"
+      - "Give me an example of an appeal you won."
+      - "Which case do you remember most?"
+      - "Walk me through a real denial."
+    - id: K_luis_send
+      about: "how appeals are sent"
+      say: "By mail, by fax, or on the payer's website. It depends who it is. We keep the fax receipts, because they say they didn't get the fax."
+      sample_questions:
+      - "How do you send an appeal to the payer?"
+      - "Do you still use fax?"
+      - "How are appeals submitted?"
+      - "How do you know the payer received it?"
+    - id: K_luis_trust
+      about: "what they'd need before using drafted letters"
+      say: "I'd read ten of them mixed in with ten of Tamika's, without knowing which was which. If I couldn't tell, that would be a start. Then I'd check them."
+      sample_questions:
+      - "What would make you trust letters written by a machine?"
+      - "How would you test an AI that writes appeals?"
+      - "What would your team need before using it?"
+      - "How should we introduce this to your team?"
+    - id: K_luis_wish
+      about: "the part of the job they'd give away"
+      say: "Looking up where an appeal is. You log in to a website, find a date, and type it into our system. Then the next one."
+      sample_questions:
+      - "What part of your job would you give away?"
+      - "What would you automate first?"
+      - "What's the most repetitive part of the work?"
+      - "If you could change one thing, what would it be?"
+    - id: K_luis_second
+      about: "when the payer says no again"
+      say: "There's a second level. A doctor at the payer reads that one, or at least signs it. With some payers there's an outside reviewer after that. We don't often go that far."
+      sample_questions:
+      - "What happens if the payer says no again?"
+      - "How many times can you appeal?"
+      - "Who reads an appeal at the payer?"
+      - "What's a second level appeal?"
     asides:
       tried: A robot that resubmits claims. It sent the same ones again with nothing changed, so we got the same
         answer.
@@ -238,6 +833,183 @@ hidden:
       send:
       - '{name} would know. I''d only know whether it was allowed.'
       - I'd start with {name}, and ask where the number comes from.
+    knows:
+    - id: K_mei_win
+      about: "what success looks like"
+      say: "A year in which nobody outside this building learns my name. And a letter I could read aloud to a stranger without wincing."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you know this went well?"
+      - "What do you want from this project?"
+      - "What would a good result be for compliance?"
+    - id: K_mei_audit
+      about: "how coding is audited inside"
+      say: "Every quarter we pull a sample, some from each coder, and set the note beside the code. Karen hears the result when I do. For the count I'd have to look it up, and I'd want to show you where I found it."
+      sample_questions:
+      - "How do you audit coding internally?"
+      - "How often do you check the coding?"
+      - "What does an internal audit look like?"
+      - "Who does the coding audits?"
+    - id: K_mei_findings
+      about: "what audits tend to turn up"
+      say: "Both. We find a visit billed too low about as often as one billed too high. Only one of the two gets you a letter."
+      sample_questions:
+      - "What do your audits usually find?"
+      - "Do you find more overbilling or underbilling?"
+      - "What are the most common audit findings?"
+      - "Are you billing too much or too little?"
+    - id: K_mei_overpaid
+      about: "giving back an overpayment"
+      say: "There's a federal clock, counted in days, and it starts when we know. We don't wait for the last one. I've signed that form with one arm in my coat."
+      sample_questions:
+      - "What happens when you've been overpaid?"
+      - "How do you return an overpayment?"
+      - "Is there a deadline for giving money back?"
+      - "What do you do if you find you billed too much?"
+    - id: K_mei_responsible
+      about: "who answers for a wrong claim"
+      say: "Ridgeview does. The claim has our name on it. The coder's name isn't there, and neither is the software company's. I've read their contracts."
+      sample_questions:
+      - "Who is responsible if a claim is wrong?"
+      - "Who is liable for a coding mistake?"
+      - "If the AI makes an error, whose fault is it?"
+      - "Does the vendor carry any of the risk?"
+    - id: K_mei_certified
+      about: "whether a certified person has to code"
+      say: "The law wants the claim to be right. The certificate is our own policy. I'd not care to be the one who dropped it."
+      sample_questions:
+      - "Does a certified coder have to code every claim?"
+      - "Is it the law that a person does the coding?"
+      - "Could a claim go out without a human checking it?"
+      - "What does your policy say about who can code?"
+    - id: K_mei_test
+      about: "what they'd want to see from a tool in a trial"
+      say: "Its mistakes. Anybody will show you the ones it got right. I'd want old charts where we already know the answer, and I'd want to pick them."
+      sample_questions:
+      - "How would you test a tool before you allowed it?"
+      - "What evidence would you want that it works?"
+      - "What would you ask a vendor to prove?"
+      - "What would a fair trial look like to you?"
+    - id: K_mei_watched
+      about: "what outside auditors look at hardest"
+      say: "Long office visits, short hospital stays, and any code that exists to be added to another code. They publish a list every year. People are always surprised by what's on it."
+      sample_questions:
+      - "What do outside auditors look for?"
+      - "Which claims get the most scrutiny?"
+      - "What areas are high risk for billing?"
+      - "Which services does the government watch?"
+    - id: K_mei_vendor
+      about: "sending patient notes to an outside company"
+      say: "With a signed agreement about patient information, yes. Without one, no. A small test is not smaller than the law."
+      sample_questions:
+      - "Can we send patient notes to an AI vendor?"
+      - "What agreement do you need before notes leave the building?"
+      - "Do we need a business associate agreement?"
+      - "What are the privacy rules for using the notes?"
+    - id: K_mei_records
+      about: "what to keep so a code can be explained later"
+      say: "The note as it stood that day, the code, who chose it and why. If the answer to \"who\" is a machine, I'd need to know which one and what it had been told."
+      sample_questions:
+      - "What records do you need to defend a code?"
+      - "What should we log for auditors?"
+      - "How do you explain an old code to an auditor?"
+      - "What documentation do you have to keep?"
+    - id: K_mei_hotline
+      about: "staff raising a concern"
+      say: "There's a line people can ring without giving a name. If somebody had, I wouldn't tell you. You'd want it that way if it were you."
+      sample_questions:
+      - "Have staff complained to you about billing?"
+      - "How do staff report a concern?"
+      - "Is there a whistleblower line?"
+      - "Have there been internal complaints about coding?"
+    - id: K_mei_pattern
+      about: "catching the same error made many times"
+      say: "By looking at the totals as well as the charts. One wrong claim is a mistake. The same one all month is a habit, and nobody will believe you hadn't noticed."
+      sample_questions:
+      - "How would you catch an error that keeps repeating?"
+      - "What if the machine makes the same mistake over and over?"
+      - "How do you spot a pattern of bad claims?"
+      - "How would you monitor it after launch?"
+    - id: K_mei_relaxed
+      about: "claims they'd be relaxed about"
+      say: "The ones with nobody's opinion in them. A blood test was done or it wasn't. Once a sentence starts with \"I think\", I'd like a person near it."
+      sample_questions:
+      - "What would you be comfortable automating?"
+      - "Which claims are low risk?"
+      - "Is there anything you'd let a machine do alone?"
+      - "Where would you start if you wanted to be safe?"
+    - id: K_mei_story
+      about: "an odd case from the files"
+      say: "We once billed for a doctor on a day the doctor was at a wedding. Two people with nearly the same name. It was honest, and I still had to be shown the photographs. The cake looked very good."
+      sample_questions:
+      - "Can you give me an example of a billing mistake?"
+      - "What's the strangest case you've had?"
+      - "Tell me about a real claim that went wrong."
+      - "What's a case you remember?"
+    - id: K_mei_access
+      about: "who may look at a chart"
+      say: "People who need it for the claim in front of them, and only that far. The record keeps a list of everyone who opened it. I read the list."
+      sample_questions:
+      - "Who is allowed to see patient charts?"
+      - "How is access to the record controlled?"
+      - "What access would our tool need?"
+      - "Could the AI read the whole chart?"
+    - id: K_mei_ask
+      about: "when and how to bring them something"
+      say: "One page, before you've built it. What it reads, what it writes, and who looks at it afterwards. Those I answer the same week. The finished ones take me a good deal longer."
+      sample_questions:
+      - "What do you need from us early on?"
+      - "How should we work with compliance on this?"
+      - "When should we involve you?"
+      - "What should we show you before we build anything?"
+    - id: K_mei_letters
+      about: "whether compliance reads the appeals"
+      say: "Luis's people read each other's. My office reads a few after they've gone. I'd prefer it were before, and there are only so many of us."
+      sample_questions:
+      - "Does compliance check the appeal letters?"
+      - "Who reviews an appeal before it's sent?"
+      - "Do you read the letters that go to payers?"
+      - "How are appeals checked for accuracy?"
+    - id: K_mei_training
+      about: "teaching doctors and coders the rules"
+      say: "Everybody, once a year. For the doctors it's a video. I'm in it. I'm told people play it at double speed, and I'd do the same."
+      sample_questions:
+      - "Do doctors get training on billing rules?"
+      - "How do you teach staff about compliance?"
+      - "What training do coders get on the rules?"
+      - "Do people know what they're allowed to do?"
+    - id: K_mei_doctors
+      about: "how doctors see compliance"
+      say: "They think we want them to write for a lawyer. Some days they're right. I was worse than most of them."
+      sample_questions:
+      - "What do doctors think of compliance?"
+      - "How did you get from medicine into compliance?"
+      - "What do people get wrong about your job?"
+      - "Do you miss seeing patients?"
+    - id: K_mei_plan
+      about: "what they think of the CFO's plan"
+      say: "I understand why Alan wants it. I'd be happier if Alan asked for the money and left the method to somebody else."
+      sample_questions:
+      - "What do you think of Alan's plan?"
+      - "Do you support this project?"
+      - "What's your opinion of the coding agent idea?"
+      - "Did Alan ask you before he announced it?"
+    - id: K_mei_newrules
+      about: "how new rules reach them"
+      say: "By email, on a Friday afternoon, and as long as a novel. I read it at the weekend, and on Monday I tell people the two pages that matter."
+      sample_questions:
+      - "How do you find out about new rules?"
+      - "How often do the billing rules change?"
+      - "Who reads new regulations?"
+      - "How do you keep up with regulations?"
+    - id: K_mei_disclose
+      about: "saying that a machine helped write it"
+      say: "If anyone asked, I'd tell them. And it goes out under a person's name, because a person ought to have read it."
+      sample_questions:
+      - "Do we have to say a letter was written by AI?"
+      - "Should payers know we used AI?"
+      - "Whose name goes on a letter a machine wrote?"
+      - "Would you tell patients that AI was used?"
     asides:
       tried: There was a template for progress notes. The notes got longer and I learned less from them. I was still
         seeing patients then, and I used it too.

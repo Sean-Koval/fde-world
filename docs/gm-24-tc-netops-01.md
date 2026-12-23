@@ -20,6 +20,24 @@ Reports network availability to the CEO every month. Still smarting from last sp
 - **Asked something broad:** The network is good. We beat the availability target most months. A bad month usually comes down to one long outage, and that's what I get asked about.
 - **Asked about someone else's area:** That's two levels down from me. One of my people will know.
 - **If pitched a solution:** An agent that fixes it at three in the morning without calling anyone. Yes, that's what I want. What do you need from me?
+- **Can also tell you** (what success looks like, and the restore time she'd accept): Major outages under two hours, every time. The CEO would like one hour. I'd also like to go a full quarter without explaining a night I wasn't told about. Show me that and I'll defend the budget.
+- **Can also tell you** (why this is happening now): We had a poor spring and the board noticed. Then the budget round came, and I could ask for people or ask for this. I knew which one they'd say yes to.
+- **Can also tell you** (what the board asked for): More network, same headcount. That was the sentence. One of them asked why anybody still sits up all night. I said I'd come back with a plan, and this is part of it.
+- **Can also tell you** (the worst outage and how many there are): We get about one major a month. The worst was last spring, and it was a script of ours. I found out from the CEO. Nikhil was on call, so ask there about what happened.
+- **Can also tell you** (what an outage costs): Finance has a figure per hour. I don't quote it, because it leaves out the customers who go somewhere else afterwards. What the regulator does to us is separate, and I do know that one.
+- **Can also tell you** (who has the last word on commands): Lars, for anything that changes the network. I sign off on the rollout. If the two of us disagree we both go to the CEO, and we've never had to.
+- **Can also tell you** (whether jobs are at risk): No. I told each shift that in person. We add sites every quarter with the same people, and the nights are getting harder. Nobody is being let go over this.
+- **Can also tell you** (what counts as a major incident): Customers affected, and for how long. A region is a major. One site usually isn't. The shift manager makes the call on the night, and I read about it at six.
+- **Can also tell you** (when she needs to show something): The next quarterly update. It doesn't have to be finished. I need one page with one number on it that has moved, and I need it two days before the meeting.
+- **Can also tell you** (what business customers are owed): Service credits. The largest accounts negotiate their own terms, and they read our outage notices closely. Sales runs that. I join the call when an account asks for me by name.
+- **Can also tell you** (how the network is growing): More sites every quarter, and more 5G on the sites we already have. Every one of them sends alarms to the same room. That room has been the same size for four years.
+- **Can also tell you** (shorter outages or fewer alarms): Shorter outages. Nobody has ever asked me how many alarms we had. If I had to give up everything else in that request, I'd keep that.
+- **Can also tell you** (what customers say after an outage): That we told them nothing. They'll forgive an hour if somebody explains it. Our status page said "all systems normal" through one of the big ones, and I got letters about that.
+- **Can also tell you** (what happens after a big outage): A written review within two weeks. The shift does the timeline, Lars adds what was changed, and it comes to me with a summary page. I read the summary page.
+- **Can also tell you** (what she needs to hear during an outage): What's down, who's on it, when's the next update. Every half hour. I ring in if it's late. I know that doesn't help them, and I do it anyway.
+- **Can also tell you** (keeping people on nights): Hard to fill and easy to leave. People do two years and ask for days. I have good engineers in that room and I'd like to still have them next year.
+- **Can also tell you** (how they compare with other operators): Middle of the table on availability. Behind the best two on time to restore. We share figures once a year, and I don't enjoy the slide with all of our logos on it.
+- **Can also tell you** (other products on offer): Both of our radio vendors have offered me one. Each of them would only watch its own equipment, and each said the other one was the problem. I said no twice in a week.
 
 ### Imani Clarke, NOC Shift Manager
 
@@ -33,6 +51,26 @@ Runs the night shift. Has sat on more outage calls than anyone in the building. 
 - **Asked about someone else's area:** That isn't ours. Somebody on days looks after that.
 - **If pitched a solution:** Okay. And when it gets stuck at quarter past three, who does it call? At the moment that's me, so I'd like to know.
 - **Red herring R1:** There are 14 dashboards up there. Each new director asks for one screen that shows everything, and we end up with another one. *Why it misleads:* Pulls the talk toward a display project. The time is lost after the root alarm shows up, in finding the owning team, not in how many screens there are.
+- **Can also tell you** (what success looks like to her): A night when the right people were on the line before I'd finished writing the time down. And nobody on my shift driving home at seven too tired to be driving.
+- **Can also tell you** (the first hour of a big outage): One person opens the bridge line, one works the alarm list, one writes everything down. I keep the time. Then we start calling teams in. Every big one gets a written review, and Renata has those.
+- **Can also tell you** (how many are on shift): Nine of us tonight. Days have more, because of the planned work and the meetings. If somebody's off sick I take a desk myself, and then nobody's keeping an eye on the people.
+- **Can also tell you** (tickets that go to the wrong team): It happens most shifts. People are kind about it, but they send it back and it starts again. I don't have a count for an ordinary night. For the big ones it's in Renata's reviews.
+- **Can also tell you** (alarms everybody ignores): There's a battery alarm out by the reservoir that was red when I started here. Everybody knows it. New people ring somebody about it in their first week, and I let them. It's good practice.
+- **Can also tell you** (hearing about a fault from customers): Sometimes. If the call center gets a run of calls from one town, they ring us. It's usually a small site, and when we look, it was on the list all along.
+- **Can also tell you** (handing over between shifts): Ten minutes, standing up, with the log open. What gets lost is whatever somebody had a feeling about and didn't write down. So I ask each of them, before they get their coat.
+- **Can also tell you** (tools open during an incident): Five, usually. The alarm list, the tickets, the site inventory, the change calendar and the runbooks. Plus the phone. You copy the site name out of one and paste it into the next.
+- **Can also tell you** (a night something was missed): In the fall. A power alarm at a hub, a little before four, and it was on the second page. The site ran on batteries until they were flat. Now somebody reads the second page out loud every hour.
+- **Can also tell you** (waking people at night): Whoever's on call for the team we think it is. Most of them pick up within ten minutes. They always say they were awake, and they never were. If nobody answers, I try their manager.
+- **Can also tell you** (what most tickets are): Power at a site, links that drop and come back, and radios that want a restart. In a storm week it's nearly all power. The big outages are a handful in among those.
+- **Can also tell you** (telling planned work from a fault): We look at the change calendar. It's on another screen, so somebody has to think of it. If a crew starts early it isn't on there yet, and we find out by ringing them.
+- **Can also tell you** (silencing alarms): You can silence a row for a few hours, with your name on it. That's allowed. People forget to turn them back on, so I go through the silenced ones at five and ask about each.
+- **Can also tell you** (declaring a major incident): I do, or whoever is running the shift. Sometimes it's late. You don't want to wake eight people for something that will clear in five minutes, and then it doesn't clear.
+- **Can also tell you** (how long a new engineer takes): About six months before I'd leave them alone with it. The screens take a few weeks. After that it's nights, sitting next to Teo, and asking why.
+- **Can also tell you** (waiting for approval at night): Less than people think. The duty manager picks up the phone and asks sensible questions. If you want the rule and the times, Lars has both.
+- **Can also tell you** (keeping managers up to date): A line every half hour, to a list that gets longer every year. I write it so the engineers don't have to. On a bad night that's most of what I do.
+- **Can also tell you** (what would help her shift): Something to keep the log while we talk. We write the times down afterwards, and by morning three people remember three different times. I'd take that tomorrow.
+- **Can also tell you** (the hardest part of the night): About four. People read the same line twice. I move them to another desk, or send them outside for five minutes. You can hear it on the phone before you can see it.
+- **Can also tell you** (who runs a fix): An engineer does, from the runbook list. They read the site name out loud and somebody else checks it on their own screen. We started doing that after last spring.
 
 ### Lars Pettersen, Head of Change Management
 
@@ -46,6 +84,24 @@ Runs the change calendar and the change board. The person who says no, and who k
 - **Asked about someone else's area:** That is not in my policy. It may be in someone else's.
 - **If pitched a solution:** If it runs commands, it makes changes. If it makes changes, it fills in the form.
 - **Red herring R3:** The board sits on Tuesdays. A normal change takes about a week. *Why it misleads:* Tempts the player to fight the change process. Incident fixes don't wait for Tuesday; they go through the emergency path or a pre-approved change, which is where the design should fit.
+- **Can also tell you** (what success looks like to him): A month in which every line in the calendar has a record, and every record has a name. I have had two such months. I kept the printouts.
+- **Can also tell you** (changes approved in advance): There is a short list. Replacing a battery is on it. I sign the type once, after a long time in which nobody has regretted it. Each one still gets a record.
+- **Can also tell you** (changes nobody told him about): Twice this year that I know of. One of them had a good reason. It is on the list with the other one.
+- **Can also tell you** (seeing recent changes on a site): The calendar can be searched by site and by hour. It is a separate screen, and one must think to open it. I proposed a poster. The poster was not approved.
+- **Can also tell you** (whose name is on it): The person named on the record. There must be a person. I once received a request from "the system". I sent it back and asked for the system's telephone extension.
+- **Can also tell you** (when the network is frozen): The year-end holidays. Elections. One football weekend, at the request of the marketing department. I send a notice before each. People tell me they did not see it.
+- **Can also tell you** (plans for undoing a change): There is a section for it. Some people write "reverse the above". I return those. I also ask whether the plan was tried, and I write down how long they paused before answering.
+- **Can also tell you** (what should never be automated): The core sites, and anything that carries emergency calls. That is section four. I wrote section four myself, and I have been asked to make it shorter.
+- **Can also tell you** (what auditors look for): That the approval came before the work. They choose ten records at random. Last year they found one with the wrong date on it. It was mine.
+- **Can also tell you** (requests he turns down): Outright, few. Most go back with a question and return in better condition. A crew once asked to "tidy up" a ring on the Friday before a holiday. I asked them to define tidy.
+- **Can also tell you** (after a change goes wrong): A line is added to the form. The form was one page when I started. It is now four. I can tell you which outage each line came from.
+- **Can also tell you** (outside companies on the calendar): They are supposed to be on it. The equipment vendors are good. The tower companies send an email and consider that a record. It is not a record.
+- **Can also tell you** (how accurate the calendar is): For what was planned, it is accurate. For when the work ended, less so. People open a record promptly. They close it on Friday, all of them, at four o'clock.
+- **Can also tell you** (who sits on the change board): Radio, transport, core, power, the operations center and me. Most of them read the requests. One reads the titles. I have begun to write longer titles.
+- **Can also tell you** (what the form asks for): What will change, on which sites, at what hour, who does it, and how it is undone. Priit checks it against the calendar before I see it. Most errors are in the list of sites.
+- **Can also tell you** (what people think of his office): That we exist to say no. Mostly we write down who said yes. People are friendly to me in the corridor and then they take the other corridor.
+- **Can also tell you** (why the policy exists): Before my time, two crews each took down what they believed was the spare ring. A region was silent until lunch. The policy was written that week. The first page still has a coffee ring on it.
+- **Can also tell you** (how he heard about this project): It arrived as an agenda item. The word "automatic" appeared in it twice. I underlined both and asked for a meeting. You are the meeting.
 
 ### Nikhil Rao, OSS Automation Lead
 
@@ -59,6 +115,24 @@ Built the runbook automation platform. Proud of what it can do, nervous about wh
 - **Asked about someone else's area:** Not automation. I mean, we might run it, but we don't own it.
 - **If pitched a solution:** So it could. Like, technically, the endpoint's there, you'd be done by lunch. That's what I don't like about it.
 - **Red herring R2:** We've got two years of alarm history just sitting there. We could train something to see failures coming. I've got half a notebook on it. *Why it misleads:* Pulls toward a research project with no labels. The outages that hurt are spotted within minutes already; the time goes to ownership and routing.
+- **Can also tell you** (what success looks like to him): Boring on-call weeks. Like, I look at my phone on a Sunday and nothing's happened, and it's not because the phone's dead. And people using the platform without, you know, holding their breath.
+- **Can also tell you** (what the platform logs): You get the job, the sites and the time, every run, going back years. Who actually kicked it off, you can, like, usually work it out. Usually. It's on my list.
+- **Can also tell you** (checks before a runbook acts): The newer ones look before they poke. Is the box up, is somebody already on it, that kind of thing. The older ones trust you. I wrote most of the older ones, so, yeah.
+- **Can also tell you** (grouping alarms): That's in the fault manager, there's rules for it. I don't own those. I just get what comes out the other end. Imani's shift lives with it every night, so, like, ask there.
+- **Can also tell you** (the site inventory): I read from it, I don't write to it. The runbooks look site names up in there. How right it is, um, Imani's people find that out before I do.
+- **Can also tell you** (equipment from different vendors): Two big ones for radio, and then, like, everything transport bought since forever. Same fault, different name, different units. I keep a file that translates. It's a long file. It's got swearing in the comments.
+- **Can also tell you** (undoing a command): Depends on the command. You lock something, you can unlock it. You restart a box, there's nothing to undo, you just sit there and wait for it to come back. Longest three minutes of your life.
+- **Can also tell you** (runbooks and the change calendar): No. They're like neighbors who've never met. I think the calendar's got an API. Somebody has to go and ask Lars about it, and, yeah, it was my turn.
+- **Can also tell you** (faults that aren't automated): Power, mostly. You can't script a flat battery. Wait, no, you can script noticing it. But somebody's still got to drive out there with a new one.
+- **Can also tell you** (testing before going live): There's a lab. It's three sites and a core that's two versions behind, and it's cold. It'll catch a typo. It's not going to tell you what a real evening looks like.
+- **Can also tell you** (when an automatic fix doesn't work): Often enough. The job goes green when the command went through, which isn't the same as the site coming back. The night shift sees that part. Then they message me a picture of the wall.
+- **Can also tell you** (who else understands the platform): My two do. One's got the newer half down cold. The older half is me and a document I keep meaning to finish. I took a week off in June and it was, like, a project.
+- **Can also tell you** (whether engineers trust the automation): Some of them. Since last spring they read everything twice, and I'm glad they do. A couple of the older ones still log in to the box and type it themselves. They're fast, too.
+- **Can also tell you** (adding a new runbook): Somebody asks, one of us writes it, another one reads it, then it sits in the lab for a bit. Couple of weeks if it's simple. The reading's the slow part, and I've stopped trying to make it faster.
+- **Can also tell you** (the runbooks people use most): Radio unit restart, by a mile. Then clearing stuck alarms. After that there's a long tail, and some of those I don't think anybody's opened since I wrote them. One's for a box we don't own anymore.
+- **Can also tell you** (what he thinks of the request): The watching part, sure, I'd use that. The part where it runs stuff, I want to be in the room when that gets decided. I've been the person holding the phone.
+- **Can also tell you** (when the platform itself is down): Then everybody types. They remember how, it's kind of impressive. We had it down for an evening last year for an upgrade, and, like, nobody noticed for two hours. I had feelings about that.
+- **Can also tell you** (how the platform started): I got tired of typing the same six lines at two in the morning. So it was a folder of scripts, and then it had a web page, and then it had, like, a steering committee.
 
 ## What there is to find
 

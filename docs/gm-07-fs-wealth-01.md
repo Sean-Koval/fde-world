@@ -20,6 +20,29 @@ Was an advisor for fifteen years before she ran them. Warm and well prepared. Sp
 - **Asked about someone else's area:** I'd only be repeating what somebody told me. It's better to ask the person who does it.
 - **If pitched a solution:** Yes, that's what I asked for. I'd still like you to check that I'm right before you build it.
 - **Red herring R1:** They gave the CRM's email editor 2 out of 5 in our last survey. One of them wrote "I'd rather use a typewriter", and he owns a typewriter. *Why it misleads:* Pulls the player toward a nicer editor. The days go by before anybody opens the editor (F5).
+- **Can also tell you** (what success looks like): A client hears from us while the meeting's still warm. I haven't put a figure on that yet. If you suggest one, please show me where it comes from, because Arthur will ask.
+- **Can also tell you** (why this year, and the date behind it): I've told the advisors they'd have something by the end of the year. Nothing falls over in January if they don't, except my word. I'd like to keep it.
+- **Can also tell you** (clients who left): Two families said something close to it, very politely. Most people who leave don't give a reason. They send a form, and it's always correctly filled in.
+- **Can also tell you** (the money at stake): What we look after is in the annual report, and I'd rather you took it from there than from me. I've never managed to put a price on a late email. Arthur asked me to try once.
+- **Can also tell you** (whether some advisors are quicker): Some are. Pernilla does it in the car park before driving home. My best advisors aren't always my quickest. If you want it by person, Jess can do that properly.
+- **Can also tell you** (what the last consultants did): They gave us a workshop and a card with five values on it. I still have the card. Nobody watched an advisor work. I asked them if they'd like to, and they had a flight.
+- **Can also tell you** (how she hears from clients): We send a survey once a year, and Gloria at reception writes down what people ring about. Then there's what they tell me when I sit in. For what they say to an advisor, ask Omar.
+- **Can also tell you** (when a promise isn't kept): The client rings, I apologize, and somebody goes and finds the form. I hate those calls, because we meant it when we said it. How often it happens, an advisor would have to tell you.
+- **Can also tell you** (who has to agree): Arthur, because it's his name on the door. Victor, for anything that reaches a client. And Jess has to be able to live with it. I'd go to Jess earlier than people usually do.
+- **Can also tell you** (how advisors are paid): Mostly a share of the fees on what they look after. Nothing in it mentions follow-ups. I've wondered about changing that and I've never found a version I liked.
+- **Can also tell you** (a slow email against a wrong one): The wrong one, by a long way. I can apologize for slow. A mistake in writing stays in somebody's kitchen drawer for years, and they take it out when you visit.
+- **Can also tell you** (advisors who won't use it, and who goes first): A few won't touch it. One still writes with a fountain pen, and his clients love it. I wouldn't force him. I've a list of people who've asked to go first, and it's longer than I expected.
+- **Can also tell you** (time lost to work after meetings): An evening most weeks, if you ask them. Some say two. I never know how much of that is writing and how much is dreading it. Jess can tell you how long the writing takes.
+- **Can also tell you** (talking to Victor about it): Once, over coffee. We were both very polite and neither of us had anything to show the other. I'd like to do it again with something on the table.
+- **Can also tell you** (assistants): The senior ones have one, and the rest share. They keep the diary and chase the signatures. The email carries the advisor's name, so I've always wanted the advisor to write it.
+- **Can also tell you** (last year's writing tool): It arrived in a box, more or less. The advisors had an afternoon's training and the clients got the rest. I said yes to it, and I should have read more of it first. Victor can tell you what it wrote. He has it by heart.
+- **Can also tell you** (what a good follow-up looks like): Short, and it sounds like the person who wrote it, with one line that shows they were listening. I love the one an advisor wrote to my mother. She's a client. She has it on the fridge.
+- **Can also tell you** (what clients are told to expect): "You'll hear from me soon." That's what everybody says, and I said it for years. Nobody has ever written down what soon means here.
+- **Can also tell you** (one client's story): A widower, first meeting on his own. His wife had always taken the notes. He told me he'd sat by the computer after dinner, a few nights running, in case we'd written. I think about him.
+- **Can also tell you** (how it was when she was an advisor): Fewer clients and fewer meetings. I wrote mine on the train home, and I had a long train. People here have a parking space now, and I'm not sure it helped.
+- **Can also tell you** (telling clients about AI): I'd want to be able to say yes if a client asked me whether a computer helped. If we're embarrassed to say it, we shouldn't be doing it. How we record it is Victor's to answer.
+- **Can also tell you** (what people get wrong about advisors): That they're salesmen. A good one spends half the meeting hearing about somebody's knee. Then we send them a form about productivity.
+- **Can also tell you** (training new advisors): They sit in with a senior advisor for most of a year. We teach them the products, and how to listen. I looked last week, and there isn't a page on what to do after the client has left.
 
 ### Victor Lang, Chief Compliance Officer
 
@@ -32,6 +55,28 @@ Has run compliance for eleven years and ended last year's tool personally. Dry, 
 - **Asked something broad:** We've had clean exams since I got here. That is the whole of my ambition. If you have a particular rule in mind, I have it in mind too.
 - **Asked about someone else's area:** Not a compliance matter. I do have a view on it, which I'll spare you.
 - **If pitched a solution:** It writes to clients. I see. And who reads it before the client does? Take your time.
+- **Can also tell you** (what success looks like): I hear nothing about it. My reviewers go home on time, and an examiner looks at it on a Wednesday and turns the page.
+- **Can also tell you** (why he started reading everything): Last year there was software writing to our clients, and I decided I would sooner read the lot. I signed it on a Monday. I have not been asked to look at it again. People sigh instead.
+- **Can also tell you** (a sentence he remembers): "Sleep well, Harold, the market will look after you." It was a Tuesday. By the Friday the market had other plans, and Harold had kept the email. I have it framed.
+- **Can also tell you** (keeping recordings and transcripts): We keep them, because once a thing exists somebody will ask for it. I was not consulted on whether it should exist. For how long is written in the short binder.
+- **Can also tell you** (clients agreeing to be recorded): They sign for it in the client agreement. Some states want everybody in the room to agree, so we ask everybody everywhere. If you plan to lean on that clause, have Legal read it first.
+- **Can also tell you** (what counts as advice): If a client could act on it, I read it as advice. "Lovely to see you" is safe. "Lovely to see you, and I'd hold on to those" is not. People are surprised how short the distance is.
+- **Can also tell you** (sending an email back): It returns through the same system with a note against the sentence. Usually once. There is one gentleman who has managed three rounds on a birthday message.
+- **Can also tell you** (busy times in the review queue): Some days are heavier. I know them by the sandwiches. If you want counts, Jess Kim has counts.
+- **Can also tell you** (emails that look harmless): I'd want to know who had decided it was harmless. "It's only a thank-you note" is how one of my better exhibits begins.
+- **Can also tell you** (approved AI vendors): None. If somebody tells you one is approved, I'd be glad of the name. I'd want to know where the client's words go, who can read them, and whether they come back.
+- **Can also tell you** (advisors who go around review): A conversation with me, and then a letter on file. It has happened twice. One of them now sends me his Christmas cards to approve.
+- **Can also tell you** (how an exam goes): Two polite people with a list. They ask for a client, a year and everything we said to them. They're never rude, and I've learned to worry when they stop writing.
+- **Can also tell you** (what a reviewer does with an email): Reads it, on paper if I had my way. The email on one side, the client's record on the other. If a sentence makes them read it twice, that's the sentence.
+- **Can also tell you** (training a reviewer): About half a year. The rules take a week. The rest is learning to be suspicious of cheerful people. Anselm took to it at once, which I'm told is a little sad.
+- **Can also tell you** (reviewers who disagree): They do, on wording. It's brought to me and I decide, and I write down why. There's a drawer of those. It's the nearest thing we have to literature.
+- **Can also tell you** (what gets past review): Something does, now and then. I read a handful every Thursday that have already gone. I found one in June about a client's "guaranteed good company". He'd meant the dinner.
+- **Can also tell you** (texts and other channels): Not permitted for business. If a client texts, the advisor answers by email or picks up the telephone. I'm aware of how old that makes me sound.
+- **Can also tell you** (the written rules): There's a policy manual, and a short binder for people who won't read the manual. I update both in January. Advisors sign to say they've read it. I admire their confidence.
+- **Can also tell you** (getting on with the advisors): Cordially. Omar Haddad brings me stories, and I bring him his adjectives. They think I dislike them. I've read every word they've written for a year. It's closer to fondness.
+- **Can also tell you** (what people get wrong about compliance): That we enjoy it. Nobody on my team went to school hoping to delete the word "exciting". We would like the email to go. We'd like it to go once.
+- **Can also tell you** (a very bad day): The day a subject line reads "FYI" and it's from a client's lawyer. We had one last autumn, on a Wednesday. It came to nothing. I aged.
+- **Can also tell you** (an email to the wrong client): Then we tell both clients, and I write it up the same day. It's rare. Two families called Lindgren live on the same road, and I think about them more than I should.
 
 ### Omar Haddad, Lead Advisor
 
@@ -46,6 +91,29 @@ The firm's best advisor and its most charming. Remembers every client's dog. Cer
 - **Asked about someone else's area:** You're asking the wrong end of the building, my friend. I see clients.
 - **If pitched a solution:** If it sounds like me, lovely. The last one sounded like a brochure with my signature on it. And it won't matter how fast I write if it sits with Victor.
 - **Red herring R3:** It's compliance. I wrote a lovely note to a client in March and Victor's people sat on it into the next week over one word. "Comfortable." She'd moved house by the time it went. *Why it misleads:* A true story about one email that was sent back. Most aren't, and the timestamps put nearly all of the wait before compliance ever sees anything (F1, F5).
+- **Can also tell you** (what success looks like): I go home for dinner and Mrs. Oyelaran gets her note. Everybody's happy, including my wife. If there's a number for that, Michelle will find it.
+- **Can also tell you** (how he takes notes): A card, a pen, a few words. "Boat sold. Knee better." I don't write while they're talking, it's rude. It goes in the jacket and Bea fishes it out.
+- **Can also tell you** (when he writes the emails): When I get a clear run at it. I like to say it's the same day. If you want what really happens, Jess has it down to the minute, and I'd ask her when I'm not in the room.
+- **Can also tell you** (what is hard to remember later): The small thing. I've got the boat, the dog, the grandson's exam. Then there was something about a sister, and was it her sister or his? I sit there and look at the ceiling.
+- **Can also tell you** (a normal day): Four meetings, sometimes five, and lunch is usually one of them. There's about ten minutes between, and that's if nobody gets out the photographs.
+- **Can also tell you** (the personal part of an email): The dog. Always the dog. "How did Biscuit get on at the vet?" Anybody can send a man a statement. Nobody else is going to ask about Biscuit.
+- **Can also tell you** (ringing the client instead): All the time! I love the phone. Of course then I still owe them the email, and now I've got two conversations to remember.
+- **Can also tell you** (things other people have to do): Account opening, mostly. That's Sanna. I put my head round the door and say "the Averys, the trust thing", and I get a look, and I come back with a coffee.
+- **Can also tell you** (somebody else writing his emails): They'd know. I sign off "warmly" and I've got a thing about commas. A client once asked if I was ill because I'd written "kind regards".
+- **Can also tell you** (emails he reuses): There's one from years ago I open to get going. I change the names. Once I didn't change all of the names, and now I read it aloud first.
+- **Can also tell you** (recording his meetings): On the video ones, there's a little red light and everybody sits up straight. Some say no thank you, and I switch it off. In the office it's just us and the biscuits. Jess knows how many are which.
+- **Can also tell you** (using the CRM): We have an understanding, the CRM and I. I leave it alone and Bea apologizes to it for me. It wants eleven boxes filled in before it'll let me say a man's happy.
+- **Can also tell you** (meetings that need no email): The ones that are really just lunch. Though I always send a line. You'd be amazed who keeps them. A lady in Fairfield has mine in a biscuit tin.
+- **Can also tell you** (delicate things clients tell him): Then I write that one myself, by hand if I can. People tell me things in there they haven't told their children. You don't let a machine be sorry about somebody's husband.
+- **Can also tell you** (how quick he is at the keyboard): Oh, I'm quick! I can hear them talking and I just write it back. My spelling's terrible. Jess timed us all, I believe, so you can check up on me.
+- **Can also tell you** (what Bea does for him): She reads my writing, which my own mother can't. She lays out the cards, she reminds me who's who, and she sends me back for my glasses. If Bea took a cruise I'd have to go with her.
+- **Can also tell you** (getting ready for a meeting): Bea hands me last time's card and I read it on the walk down the corridor. That's how I know to ask about the knee. If there's no card, I ask about the weather and listen hard.
+- **Can also tell you** (a follow-up that mattered): A fisherman, sold his boat after a lifetime on it. I wrote him three lines about the boat and nothing about money. He's sent me four of his cousins. All fishermen. My office smells of it.
+- **Can also tell you** (a client he lost): One, two years ago. He went to a firm with an app. I still send a card on his birthday. I'd like to tell you it was the app, but I never asked him.
+- **Can also tell you** (the busiest time of year): January, when everybody wants to be a new person, and April, when they've met their accountant. In August I could teach the greyhounds to play cards.
+- **Can also tell you** (his phone, and speaking a note): I talk to it in the car, mostly to my brother. I've never tried it for work. Typing with my thumbs, no. I've got big thumbs, and it thinks I mean other words.
+- **Can also tell you** (what people get wrong about the job): They think I talk about money. I talked about a hip for most of an hour this morning. The money was two minutes, on the way out.
+- **Can also tell you** (helping the younger advisors): They come in with me and sit by the window. I tell them to listen for what the client says twice. Then they go and type for an hour, bless them, and I go to the next one.
 
 ### Jess Kim, Operations Engineering Lead
 
@@ -59,6 +127,31 @@ Runs twelve integrations with four people. Careful, observant and shy. Has had t
 - **Asked about someone else's area:** Sorry, I only see the data for that. Somebody who was in the meeting would know.
 - **If pitched a solution:** Okay. Which systems would it connect to? I'd want to know what happens when one of them is down.
 - **Red herring R2:** The video tool company is bringing out its own AI meeting summaries next quarter. They've sent me the brochure four times. *Why it misleads:* Tempts the player to wait for the vendor. It covers recorded meetings only, it makes a summary rather than a follow-up the client can act on, and the recording consent doesn't stretch to it either.
+- **Can also tell you** (what success looks like): It runs, and I don't find out about it from an error message. I'd also like to see the numbers before and after. I could make that chart.
+- **Can also tell you** (how good the transcripts are): Good on ordinary words. Bad on names, and when two people talk at once. It wrote "a new tea" for "annuity" all the way through one meeting. I haven't measured it, I just read some.
+- **Can also tell you** (problems in the CRM data): Old phone numbers, two records for one person, and dates typed in by hand. The meeting times are better, because they come from the calendar. I have a page of known problems, if you'd like it.
+- **Can also tell you** (tasks in the CRM): A task has a title, an owner, a date and a box for done. It's done when somebody ticks the box. Nothing checks whether the form really went out. I can't see that from here.
+- **Can also tell you** (matching records between systems): No. The archive goes by email address and the CRM has its own client number. I keep a table that joins them. It's right for nearly everybody, and I check the rest by hand on Mondays.
+- **Can also tell you** (how families are recorded): There's a household record, and people sit under it. Each person has their own email address, unless they share one, and quite a few couples do. After a divorce we have to do it by hand.
+- **Can also tell you** (the integration that fails most): The calendar sync. It drops a meeting, so the meeting never shows in the CRM, and the advisor thinks somebody deleted it. We get a few of those each month and put them back.
+- **Can also tell you** (how an email gets to compliance): There's a submit button in the CRM. It goes into the review queue, a number comes back, and if it's approved the CRM sends it. Nobody forwards anything, as far as I know.
+- **Can also tell you** (how many meetings have a note): I haven't counted that one. I could. I'd have to decide whether a note that just says "nice" counts, because there are some of those.
+- **Can also tell you** (where client data may go): Our own cloud account, and the three vendors we have contracts with. No AI company is on that list. Adding one starts with a form, and Victor reads the form.
+- **Can also tell you** (putting a draft in front of the advisor): The CRM has a drafts folder for each advisor, and a program can put something there without sending it. Which login it would use is a separate question, and I'd like you to ask it.
+- **Can also tell you** (getting into the email archive): Victor decides, and I open it. He'll ask what you want it for, and he writes down the answer. Last time somebody said "research" and it took a while.
+- **Can also tell you** (tools people brought in themselves): Two advisors were using a note app on their own phones. I noticed because the notes arrived in the CRM with a little advert at the bottom. I asked them to stop and they did, I think.
+- **Can also tell you** (tracing an email to the wrong client): The log has who sent it, which record it was sent from and the address. It doesn't know the address was wrong. We'd find out from the client, and then I could show you exactly how it happened.
+- **Can also tell you** (what her team is busy with): The office move, still, and a calendar upgrade. One of us goes on leave soon, so there'll be three. I can give you some mornings. I'd rather say that now than let you down.
+- **Can also tell you** (testing and releases): There's a test copy of the CRM with made-up clients in it. Somebody named them all after cheeses. We release on Wednesday mornings, and never the week before quarter end.
+- **Can also tell you** (how much history there is): Meetings and email times go back several years. Before we changed CRMs it's a spreadsheet, and I wouldn't use it. I can tell you which columns I believe.
+- **Can also tell you** (photos of handwritten notes): Some advisors send in a picture of a card, and Ludo types it up, very carefully. There's a pile called the thumbs, where that's all you can see.
+- **Can also tell you** (security checks on new tools): There's a review, and it isn't my team that does it. They want a drawing of what connects to what, and what it can see. If you make the drawing first, it goes quicker.
+- **Can also tell you** (a bad day): A calendar update moved every meeting by an hour, on a Monday. A lot of clients sat in reception together and got to know each other. Gloria brought out the good biscuits. It was my change.
+- **Can also tell you** (whether anyone has asked for the data): Not really. I sent it round once, as an attachment. I think the subject line was wrong. I'm not very good at subject lines.
+- **Can also tell you** (what people get wrong about the systems): They think the systems talk to each other. We carry things between them, at night mostly. It looks smooth because four people are careful.
+- **Can also tell you** (what she would fix first): I'd retire a few things nobody uses. There's a fax gateway, and it still works, and that's what bothers me. I've never had a quiet month to do it.
+- **Can also tell you** (reports people get): Michelle gets one page a month, with how many meetings and how long until the email goes. It's one number for the whole firm. It doesn't show anybody's name, and I was asked to keep it that way.
+- **Can also tell you** (connecting something new): The last one took about a month, and most of that was waiting for signatures. We'd need to know who to ring when your side is down, and somebody has to answer. The last people had a chatbot.
 
 ## What there is to find
 

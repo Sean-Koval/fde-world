@@ -85,6 +85,175 @@ hidden:
       send:
       - '{name} has that. I''d only be repeating it.'
       - Ask {name}, and then tell me what you think of the answer.
+    knows:
+    - id: K_diane_win
+      about: "what success looks like"
+      say: "Brokers moving us up their list, and more premium on the books with the claims no worse than they are now. If I only get the first of those, I'll call it a failure and I'll say so."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this project worked?"
+      - "What result would make you happy a year after launch?"
+      - "Which number do you want to see move?"
+    - id: K_diane_why_now
+      about: "why they are doing this now"
+      say: "Growth stopped last year and I ran out of other explanations. Then I lost three accounts I wanted, all of them for being late. That I could put in front of Hugh."
+      sample_questions:
+      - "Why now?"
+      - "What made you start this project this year?"
+      - "What finally pushed you to do something about response times?"
+      - "What happened that set this off?"
+    - id: K_diane_why_triage
+      about: "why they asked for sorting, and why AI"
+      say: "My underwriters' hours are what I'm short of. At the moment a hopeless file costs me the same hour as a good one. Reading a lot of email quickly sounded like something your people can do."
+      sample_questions:
+      - "Why did you ask for triage specifically?"
+      - "Why do you want AI for this?"
+      - "What made you pick sorting the submissions as the thing to fix?"
+      - "Why Claude and not a normal software project?"
+    - id: K_diane_stall
+      about: "why growth has stalled"
+      say: "Speed, as far as I can tell. Our price is fair and brokers say so. I've never seen it measured, so take that as my view and not as a finding."
+      sample_questions:
+      - "Why has growth stalled?"
+      - "Is it price or speed that is holding you back?"
+      - "What do you think is stopping Northfield from growing?"
+      - "Why aren't you winning more business?"
+    - id: K_diane_fix
+      about: "how the loss ratio was fixed"
+      say: "I put prices up where they were wrong and I turned down accounts people were fond of. It took years, and I wasn't invited to much. I'm not going through that again to win a popularity contest with brokers."
+      sample_questions:
+      - "How did you fix the loss ratio?"
+      - "What did you do to bring the loss ratio down?"
+      - "What was it like here before you fixed the losses?"
+      - "What did those six years involve?"
+    - id: K_diane_target
+      about: "the growth figure and what the board was told"
+      say: "There's a premium figure for the year and we're under it. I've told the board we'll be growing again. They asked how, and I said I'd come back to them."
+      sample_questions:
+      - "What growth target do you have this year?"
+      - "What have you promised the board?"
+      - "How far behind plan are you?"
+      - "What does the board expect from you?"
+    - id: K_diane_rest
+      about: "the ones that aren't at the top"
+      say: "I asked for the best first, and I meant first. Everybody should still get an answer. A slow answer to a small account has our name on it too."
+      sample_questions:
+      - "What happens to the submissions that rank low?"
+      - "Do you want every broker answered faster, or just the good ones?"
+      - "What should we do with the ones that aren't the best?"
+      - "Is it all right if the low ones wait longer?"
+    - id: K_diane_authority
+      about: "who is allowed to decline or quote"
+      say: "Any underwriter can. The authority is mine and I lend it to them in writing, with a limit that depends on how long they've been here. Saying no with nobody involved is something I haven't agreed to."
+      sample_questions:
+      - "Who is allowed to decline a submission?"
+      - "Who has authority to say yes or no to a risk?"
+      - "Would you let a decline go out with no person involved?"
+      - "How does underwriting authority work here?"
+    - id: K_diane_rules
+      about: "the rules on turning a business down"
+      say: "It has to be a reason we can defend, the same reason for everybody, and we keep it on file. Legal has the wording, state by state. I've never argued with them about it."
+      sample_questions:
+      - "What rules apply when you decline a business?"
+      - "What does the regulator expect when you say no to someone?"
+      - "Do you have to give a reason for a decline?"
+      - "What compliance requirements should we know about?"
+    - id: K_diane_fair
+      about: "whether an AI could treat people unfairly"
+      say: "Yes, I worry about it. We can't refuse a shop because of who owns it, and a machine could end up doing that without anybody noticing. Nobody checks for it now. It would have to be somebody in my office."
+      sample_questions:
+      - "Are you worried about bias?"
+      - "Could a model discriminate against some business owners?"
+      - "Who would check that the system is fair?"
+      - "How do you make sure people are treated equally?"
+    - id: K_diane_hire
+      about: "hiring more underwriters"
+      say: "Hugh would prefer it. Good ones are scarce, and a new one is most of a year from pricing anything alone. I'm not against it. I'd just be waiting."
+      sample_questions:
+      - "Why not just hire more underwriters?"
+      - "Have you thought about adding people?"
+      - "How long does it take before a new underwriter is useful?"
+      - "Is hiring an option?"
+    - id: K_diane_premium
+      about: "what an average policy is worth"
+      say: "A few thousand dollars a year, for most of them. One florist doesn't matter much to me. A lot of florists who renew for ten years do."
+      sample_questions:
+      - "How much is an average policy worth?"
+      - "What's the typical premium?"
+      - "How much money is one account to you?"
+      - "What does a small business pay you in a year?"
+    - id: K_diane_timing
+      about: "when they want to see something"
+      say: "Something this quarter, even if it's small. The January renewals are the big ones, and brokers start sending those in the fall. The board asks me about growth every time it meets."
+      sample_questions:
+      - "When do you need to see results?"
+      - "Is there a deadline for this?"
+      - "What's your timeline?"
+      - "What date matters most to you?"
+    - id: K_diane_rivals
+      about: "who wins the accounts instead"
+      say: "Two or three of the bigger carriers, mostly. They answer first. I've read their policies and I wouldn't say they're better than ours. For what it looks like from the broker's chair, ask Chris."
+      sample_questions:
+      - "Who are you losing accounts to?"
+      - "Which insurers beat you to the good ones?"
+      - "When you lose an account, where does it go?"
+      - "What do your rivals do better than you?"
+    - id: K_diane_reports
+      about: "what they see, and when"
+      say: "One sheet a month. What we wrote, what we turned down, what it cost in claims. It's a few weeks old by the time I read it, and nothing on it tells me about the inbox."
+      sample_questions:
+      - "What reports do you look at?"
+      - "What do you see each month?"
+      - "How do you keep track of how underwriting is doing?"
+      - "What figures come to your desk?"
+    - id: K_diane_lost
+      about: "one account they lost"
+      say: "A hardware store, three generations, hardly a claim in all that time. We were still thinking about it when the broker wrote to say they'd signed elsewhere. It was a polite note. I've kept it."
+      sample_questions:
+      - "What was the last good account that got away?"
+      - "Give me an example of a good account you missed."
+      - "Which lost account bothers you most?"
+      - "What happened with the three accounts you lost?"
+    - id: K_diane_errors
+      about: "a wrong yes against a wrong no"
+      say: "A bad yes costs me for years. A bad no costs me one account, and perhaps a broker's patience. I'd accept some of the second. I'd want both of them counted."
+      sample_questions:
+      - "Which mistake is worse, taking a bad account or turning away a good one?"
+      - "How many mistakes could you live with?"
+      - "What error rate would you accept?"
+      - "How accurate does it have to be?"
+    - id: K_diane_checks
+      about: "how underwriters' decisions are checked"
+      say: "Raj and I read a few files a month together, after they're written. If somebody priced one badly, we talk it through with them. We don't read the ones that were turned down."
+      sample_questions:
+      - "How do you check your underwriters' decisions?"
+      - "Does anybody review files after they're quoted?"
+      - "What quality control is there on underwriting?"
+      - "How do you catch a badly priced account?"
+    - id: K_diane_customers
+      about: "who they insure"
+      say: "Main street, mostly. Bakers, florists, garages, small offices. I'd take more of the offices. Somebody with a lease, a few staff and a sign they paid too much for."
+      sample_questions:
+      - "What kind of businesses do you insure?"
+      - "Who are your customers?"
+      - "What does a typical customer look like?"
+      - "What size of business do you cover?"
+    - id: K_diane_tradeoff
+      about: "growth or the loss ratio, if they had to pick"
+      say: "The loss ratio. I can explain a slow year to the board. I've explained a bad one too, and I'd rather not do it again."
+      sample_questions:
+      - "Would you give up some growth to protect the loss ratio?"
+      - "If you had to choose, growth or the loss ratio?"
+      - "Which matters more, growing or staying profitable?"
+      - "How much worse could the losses get before you'd stop growing?"
+    - id: K_diane_guide
+      about: "how the appetite guide changes"
+      say: "A few times a year I change something. I write it into the guide and Raj reads it out on the floor. Whether everybody was listening is another matter."
+      sample_questions:
+      - "How often does your appetite guide change?"
+      - "Who writes the underwriting rules?"
+      - "How do underwriters hear about a rule change?"
+      - "When did you last update the guide?"
     asides:
       tried: We paid a consultant to grade our brokers. The grades matched who was popular and not who sent us good
         accounts, so I stopped it.
@@ -130,6 +299,215 @@ hidden:
       send:
       - That's {name}. Walk over, don't email.
       - '{name} will know. I don''t.'
+    knows:
+    - id: K_raj_win
+      about: "what success looks like"
+      say: "My people go home at five and don't say sorry to a broker on the way out. And I scroll down and see the bottom of the inbox. I've heard there is one."
+      sample_questions:
+      - "What would success look like for you and your team?"
+      - "How would you know this worked?"
+      - "What would a good week look like on the floor?"
+      - "What do you want out of this project?"
+    - id: K_raj_routing
+      about: "how an email gets to an underwriter"
+      say: "Nobody hands them out. It's one shared inbox and people take a turn on it. Devi's on till lunch, then Tomek. You open it, it's yours."
+      sample_questions:
+      - "How does a submission get to a particular underwriter?"
+      - "Who assigns the emails?"
+      - "How is the work shared out?"
+      - "Who decides which underwriter gets which file?"
+    - id: K_raj_first_look
+      about: "how long a first look takes"
+      say: "Couple of minutes, if the broker says what the business is. If it's a forward of a forward with six attachments, get a coffee first."
+      sample_questions:
+      - "How long does it take to look at one submission and know what it is?"
+      - "How long is a first read?"
+      - "How quickly can you tell if something is for you?"
+      - "How many minutes does one email take to open and sort?"
+    - id: K_raj_missing
+      about: "what brokers leave out"
+      say: "The claims history. Or the year the roof was done. So we write back and ask, and then we wait. Some brokers send one tidy email with everything in it. You'd marry them."
+      sample_questions:
+      - "What's usually missing from a submission?"
+      - "What do brokers forget to send?"
+      - "What happens when the paperwork isn't complete?"
+      - "How do you get missing information from a broker?"
+    - id: K_raj_day
+      about: "how much one underwriter gets done"
+      say: "Properly, start to finish? A handful. It depends how much the phone leaves you alone. I don't put anybody's count on the wall."
+      sample_questions:
+      - "How many submissions can one underwriter do in a day?"
+      - "How many quotes does one person get out in a day?"
+      - "How much does each underwriter handle?"
+      - "What's a normal day's output for one person?"
+    - id: K_raj_quote_time
+      about: "how long pricing one account takes"
+      say: "A little shop with everything there, before your coffee's cold. A sawmill, that's a day, on and off. What takes the time is waiting for somebody to send you something."
+      sample_questions:
+      - "How long does it take to quote one account?"
+      - "How long does pricing a normal submission take?"
+      - "What's the actual work time on one quote?"
+      - "How long does a complicated one take?"
+    - id: K_raj_steps
+      about: "what an underwriter looks at"
+      say: "What the business is, what the building's like, what's gone wrong there before. Then you think of a price. The looking is what I pay them for."
+      sample_questions:
+      - "What does an underwriter do with a submission, step by step?"
+      - "What do you look at before you quote?"
+      - "Walk me through how you price an account."
+      - "What goes into an underwriting decision?"
+    - id: K_raj_special
+      about: "who does which kind of business"
+      say: "On paper everybody takes everything. Really, anything with a big roof ends up with Walt, and there are two of them who love a garage. We don't do regions."
+      sample_questions:
+      - "Does everybody handle every kind of business?"
+      - "Do underwriters have specialties?"
+      - "Do you split the work by state?"
+      - "Who gets the unusual ones?"
+    - id: K_raj_chase
+      about: "when a broker rings to chase"
+      say: "If they ring, a bit. Whoever picks up feels bad and goes and digs it out, and drops what they were doing. Please don't tell Chris's brokers that."
+      sample_questions:
+      - "What happens when a broker calls to chase?"
+      - "Does the broker who shouts loudest get served first?"
+      - "Do you ever move something up because somebody phoned?"
+      - "What do you do when a broker rings about their submission?"
+    - id: K_raj_dupes
+      about: "the same business coming in twice"
+      say: "Happens. You find out when somebody across the room says hang on, I've got that one. Then there's a chat about whose it is. Olga keeps track of how often, she's got a folder."
+      sample_questions:
+      - "Do you ever get the same business from two brokers?"
+      - "What do you do when two brokers send the same account?"
+      - "How do you notice a duplicate?"
+      - "Does the same customer come in twice?"
+    - id: K_raj_easy
+      about: "the ones that are quick to price"
+      say: "A florist. One little shop, clean record, every page there. You see it and you sit up. First somebody has to get to it."
+      sample_questions:
+      - "Which submissions are quickest to do?"
+      - "What does an easy one look like?"
+      - "Are there ones you could price in a few minutes?"
+      - "What's a dream submission?"
+    - id: K_raj_senior
+      about: "when a senior underwriter gets asked"
+      say: "If it scares you, you walk it over to Walt or one of the other seniors. Big building, odd trade, an old fire. Everybody's got a limit in writing, and past that you have to."
+      sample_questions:
+      - "When does a senior underwriter need to look at something?"
+      - "How do you escalate a difficult one?"
+      - "Who do people ask when they're not sure?"
+      - "What needs a second opinion?"
+    - id: K_raj_peaks
+      about: "the busy times"
+      say: "Mondays, always. And the fall, when everybody's January renewals turn up together. I don't take a vacation in October. I took one once."
+      sample_questions:
+      - "When is it busiest?"
+      - "What time of year does the pile get worst?"
+      - "Which day of the week is the worst?"
+      - "Do you have a busy season?"
+    - id: K_raj_measured
+      about: "what underwriters are measured on"
+      say: "Premium they've written, and how their files look when Diane and I read them. There's no score for being quick. I've never been asked for one."
+      sample_questions:
+      - "What are underwriters measured on?"
+      - "How is performance judged on your floor?"
+      - "Do people have targets?"
+      - "Is anyone rewarded for answering quickly?"
+    - id: K_raj_train
+      about: "training a new underwriter"
+      say: "Most of a year before I'd leave them alone with a price. You sit beside Walt or Devi and you ask about roofs. After that you ring them and ask about roofs."
+      sample_questions:
+      - "How long does it take to train a new underwriter?"
+      - "How do new people learn the job?"
+      - "How long until somebody can work alone?"
+      - "What does training look like?"
+    - id: K_raj_staff
+      about: "staffing and who has left"
+      say: "Every desk's taken, on paper. Somebody's always off, somebody's always on a course. Two of my best were halfway out the door in the spring. I'd take more people tomorrow."
+      sample_questions:
+      - "Do you have enough people?"
+      - "Has anyone left recently?"
+      - "Are you short staffed?"
+      - "How is morale on the floor?"
+    - id: K_raj_cover
+      about: "when somebody is away, or a file changes hands"
+      say: "It waits for them. Or somebody shouts, has anyone got the tile shop, and you hope. If you want to know what can be seen from outside, ask Olga. It's not much."
+      sample_questions:
+      - "What happens to somebody's files when they're on vacation?"
+      - "How do you hand a file over to someone else?"
+      - "What if the underwriter is off sick?"
+      - "Can a colleague pick up your file?"
+    - id: K_raj_no
+      about: "how they say no today"
+      say: "You write an email. Some have a nice paragraph saved for it. Some put it off, because the broker rings up and wants to argue, and that's your morning."
+      sample_questions:
+      - "How do you tell a broker no?"
+      - "What does a decline look like when you send one?"
+      - "Who writes the decline emails?"
+      - "Do you have a template for turning things down?"
+    - id: K_raj_screens
+      about: "the programs they have open"
+      say: "Five windows. Mail, the rating engine, the policy system, a map so you can see the building, and whatever the broker sent. Nobody's ever asked me for a sixth."
+      sample_questions:
+      - "What programs do underwriters use?"
+      - "How many systems do they have open?"
+      - "What tools does the team work with?"
+      - "Where would a new tool have to fit?"
+    - id: K_raj_mistakes
+      about: "mistakes that happen"
+      say: "Somebody types a zero too many and the price comes out crazy, so you catch it. It's the ones that come out looking normal I think about."
+      sample_questions:
+      - "What mistakes happen on your floor?"
+      - "How do errors get caught?"
+      - "What goes wrong most often?"
+      - "What happens when somebody gets a price wrong?"
+    - id: K_raj_story
+      about: "one file this week"
+      say: "Devi had a dental office. Did it beautifully, the photos, the roof, all of it. Broker writes back before lunch: thanks, we've placed it. She said a word, and opened the next one."
+      sample_questions:
+      - "Can you walk me through one submission from this week?"
+      - "What did somebody work on this morning?"
+      - "Give me a real example of a file."
+      - "Tell me about the last one that went wrong."
+    - id: K_raj_trust
+      about: "what it would take for people to use a tool"
+      say: "Tell them why. If it says skip this one, they'll want to know what it saw. And let them say it's wrong without filling in a form about it."
+      sample_questions:
+      - "What would make your people trust a tool like this?"
+      - "What would the underwriters need to see to believe it?"
+      - "How should it show its reasons?"
+      - "What would make them actually use it?"
+    - id: K_raj_guide
+      about: "the rules for what they write"
+      say: "There's a guide. It's long, and Diane's changed bits of it since anybody printed it. People mostly know. If they don't, they shout over to Walt."
+      sample_questions:
+      - "Is there a written guide to what you accept?"
+      - "How do underwriters know the rules?"
+      - "Where are the underwriting guidelines?"
+      - "Do people look things up or know them by heart?"
+    - id: K_raj_before
+      about: "how it used to be"
+      say: "Half as many, and a fax. You knew every broker by their handwriting. You could get to the end of the tray and go home."
+      sample_questions:
+      - "What was it like before the inbox got this full?"
+      - "How did this work ten years ago?"
+      - "Was it always like this?"
+      - "When did it start getting bad?"
+    - id: K_raj_wish
+      about: "the one thing they'd fix first"
+      say: "Sort it for them. No, type it for them. Ask me at four o'clock and you'll get the other answer. Anything that means one less window, I'd kiss you."
+      sample_questions:
+      - "If you could fix one thing tomorrow, what would it be?"
+      - "Would you rather have help sorting or help typing?"
+      - "What would you ask for if you had a magic wand?"
+      - "What would help your team the most?"
+    - id: K_raj_agree
+      about: "whether two underwriters would agree"
+      say: "On a plain one, always. On an odd one you'll get two answers and a story about some fire in the nineties. Then we ask Walt, and that's a third answer."
+      sample_questions:
+      - "Would two underwriters give the same answer on the same file?"
+      - "How often do underwriters disagree?"
+      - "What happens when two of you don't agree about a risk?"
+      - "How consistent are the decisions?"
     asides:
       tried: Colored flags. Red meant urgent. Inside a month everything was red.
       stop: If my people have to check everything it does and do the job as well, I'd sooner have nothing.
@@ -184,6 +562,183 @@ hidden:
       send:
       - '{name} would know. It never reaches one of my systems.'
       - That's {name}'s. I only see it once it's a file.
+    knows:
+    - id: K_olga_win
+      about: "what success looks like"
+      say: "Nobody telephones me about it at night. And on the day it goes live, my diagram is correct. That would be the first time."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you know this went well?"
+      - "What do you want from this project?"
+      - "What would a good result be for IT?"
+    - id: K_olga_diagram
+      about: "the box that is out of date"
+      say: "The one marked Broker Portal. We turned it off. It is still on the diagram because nobody will confirm to me in writing that it can go. In reality that arrow goes to email."
+      sample_questions:
+      - "Which box on the diagram is wrong?"
+      - "What's out of date on your diagram?"
+      - "Can you show me the systems diagram?"
+      - "What does the diagram get wrong?"
+    - id: K_olga_format
+      about: "what the files look like"
+      say: "Mostly PDF. Three or four files is ordinary. There are spreadsheets and photographs, and some brokers type everything into the email itself. Many of the PDFs are scans, and a few are scans of a fax."
+      sample_questions:
+      - "What format do submissions come in?"
+      - "Are the attachments PDFs or scans?"
+      - "How many files come with a submission?"
+      - "What do the attachments look like?"
+    - id: K_olga_cloud
+      about: "where the data may go"
+      say: "Today everything is in this building. A cloud service is not forbidden. It needs a written agreement about where the files are kept and who can read them, and it needs a review."
+      sample_questions:
+      - "Can the data leave the building?"
+      - "Are you allowed to use a cloud service?"
+      - "Does everything have to run on your own servers?"
+      - "Would you let us send files to an outside model?"
+    - id: K_olga_history
+      about: "how far back the records go"
+      say: "Quotes and policies go back to the first year of the policy system. Old attachments are on a shared drive, sorted by year and not by customer. Matching one to the other is done by hand."
+      sample_questions:
+      - "How far back do your records go?"
+      - "Do you keep old submissions?"
+      - "Can we see past submissions with their outcomes?"
+      - "What historical data do you have?"
+    - id: K_olga_mailbox
+      about: "the mailbox and who can open it"
+      say: "There is one shared mailbox, on our own mail server. Every underwriter can open it, and so can broker support. Some brokers write to a person directly. I can't see those, and I have said so."
+      sample_questions:
+      - "How many mailboxes are there?"
+      - "Who has access to the inbox?"
+      - "Is there one address for all brokers?"
+      - "Do brokers ever write to someone's personal inbox?"
+    - id: K_olga_vendor
+      about: "getting a new supplier approved"
+      say: "Security reads it, then Legal, then Diane signs. It takes some weeks. It takes longer if the form is incomplete, and the form is always incomplete."
+      sample_questions:
+      - "How do you approve a new vendor?"
+      - "How long does vendor approval take?"
+      - "What does the security review involve?"
+      - "Who has to approve us as a supplier?"
+    - id: K_olga_changes
+      about: "the last change that broke something"
+      say: "I made the zip code field longer. The overnight print job stopped, and nobody noticed for two days. I have the email I sent beforehand, warning about the print job."
+      sample_questions:
+      - "What broke the last time you changed something?"
+      - "How risky is it to change the policy system?"
+      - "Has a change ever gone wrong?"
+      - "What happens when you touch the old systems?"
+    - id: K_olga_clock
+      about: "how the 48 hours is measured"
+      say: "The mailbox records when an email arrives. The end is when a quote or a decline is sent. Somebody on the floor joins the two in a spreadsheet, once a month. It's approximate, and I've put that in writing."
+      sample_questions:
+      - "How is the 48 hours measured?"
+      - "Where does the 41% figure come from?"
+      - "How do you measure response time?"
+      - "What starts the clock and what stops it?"
+    - id: K_olga_private
+      about: "the private information in the files"
+      say: "Names, home addresses, payroll, claims, now and then a bank letter. Brokers send more than we asked for. I would treat every file as private."
+      sample_questions:
+      - "What personal information is in the submissions?"
+      - "How sensitive is the data?"
+      - "Is there private data in these files?"
+      - "What do we have to be careful with in the attachments?"
+    - id: K_olga_test
+      about: "a place to try things"
+      say: "There is a test copy of the policy system with invented customers. There is a bakery in it called Test Bakery. For submissions there is nothing realistic, and we would have to build it."
+      sample_questions:
+      - "Do you have a test environment?"
+      - "Where can we try things without breaking anything?"
+      - "Is there a staging system?"
+      - "Is there test data that looks real?"
+    - id: K_olga_claims
+      about: "linking claims to policies"
+      say: "Yes. By policy number. Finance runs a report from it for Diane. What the report says is a question for her."
+      sample_questions:
+      - "Are claims linked to policies?"
+      - "Can you see which accounts had losses?"
+      - "Where are the claims kept?"
+      - "Can we study which customers cost you money?"
+    - id: K_olga_list
+      about: "whether the guide can be read by a system"
+      say: "There's a document. It's written for people, so it has words like \"usually\" in it. No system reads it. The current version is whichever one Diane has."
+      sample_questions:
+      - "Are your acceptance rules in a form software can use?"
+      - "Is the appetite guide in a database or a document?"
+      - "Are the underwriting rules in any system?"
+      - "Where is the current version of the guidelines kept?"
+    - id: K_olga_outage
+      about: "what has to keep working"
+      say: "Email, the rating engine and the policy system. If those three are running, people can work the way they work today. Your part must be able to stop without stopping any of them."
+      sample_questions:
+      - "What must keep working if this goes down?"
+      - "What happens if our system fails?"
+      - "What's the plan if it crashes?"
+      - "How critical would this be?"
+    - id: K_olga_run
+      about: "whether IT has time to run it"
+      say: "There are three of us, and we work office hours. We can keep the plumbing running. How it sorts the underwriters' work is not an IT question. That belongs to Raj."
+      sample_questions:
+      - "Does IT have time to run this?"
+      - "Could your team support it?"
+      - "How big is the IT team?"
+      - "Do you have people to maintain something new?"
+    - id: K_olga_links
+      about: "how the systems are joined up"
+      say: "The rating engine passes a finished quote to the policy system overnight. Email is connected to nothing. A person carries it across."
+      sample_questions:
+      - "How are your systems connected?"
+      - "Does email feed into anything?"
+      - "How does data move from one system to the next?"
+      - "What integrations exist already?"
+    - id: K_olga_logs
+      about: "what gets logged"
+      say: "The policy system records who changed what, and when. The rating engine records that something happened. Email records nothing useful."
+      sample_questions:
+      - "What do your systems log?"
+      - "Is there an audit trail?"
+      - "Can you see who changed something?"
+      - "If something went wrong, could you trace it?"
+    - id: K_olga_ask
+      about: "what they need before connecting anything"
+      say: "One page. Which system, whether you read or write, under whose name, and until what date. If it's one page I answer in a day or two. If it's slides I don't."
+      sample_questions:
+      - "What do you need from us before we connect anything?"
+      - "How do we get an account on your systems?"
+      - "What should we send you to get approval?"
+      - "How do we ask for access to a system?"
+    - id: K_olga_supplier
+      about: "the rating engine's supplier"
+      say: "They're polite and slow. I write, and some weeks later a letter comes. I number mine. They don't number theirs."
+      sample_questions:
+      - "What's the rating engine vendor like to deal with?"
+      - "How good is their support?"
+      - "Do they answer when you ask for something?"
+      - "Who makes the rating engine?"
+    - id: K_olga_virus
+      about: "what the mail filter checks"
+      say: "The mail filter looks for viruses and holds back a few files a week. It checks nothing else. Where the files come from is a separate question. You can ask me that one too."
+      sample_questions:
+      - "Are attachments scanned for viruses?"
+      - "What does the mail filter do?"
+      - "Do you get phishing emails?"
+      - "Is there any protection on the mailbox?"
+    - id: K_olga_ai
+      about: "AI in use today"
+      say: "Not in anything I look after. One or two people have a chat program on their phones and believe I don't know."
+      sample_questions:
+      - "Do you use any AI today?"
+      - "Has anyone here worked with AI before?"
+      - "Is there a policy on using AI?"
+      - "Are people using chatbots at work?"
+    - id: K_olga_myth
+      about: "what people get wrong about the job"
+      say: "That I say no. I say \"write it down\". People hear no, and then they don't write it down, and then it's no."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "Do people think you block things?"
+      - "Why do people say IT is slow?"
+      - "What do you wish people understood about your work?"
     asides:
       tried: A broker portal, four years ago. Eleven brokers logged in, and then nobody did.
       stop: An account that has no owner. I turned off several of those this year.
@@ -237,6 +792,199 @@ hidden:
       send:
       - Oh, that's {name}. Say I sent you, it helps.
       - '{name}''s the one to ask.'
+    knows:
+    - id: K_chris_win
+      about: "what success looks like"
+      say: "The phone goes and it's somebody asking after my knees. That's it. And we're off the bottom of that survey, so I can hold my head up at the golf day."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you know brokers are happier?"
+      - "What do you want to come out of this?"
+      - "What would a good year look like for broker relations?"
+    - id: K_chris_survey
+      about: "how they know they're ranked last"
+      say: "The trade paper asks brokers every spring. They give you marks for price, for claims, for answering. We do nicely on claims. For answering we came last, and they printed it, with a little chart."
+      sample_questions:
+      - "How do you know brokers rank you last?"
+      - "Who does the ranking?"
+      - "What does the broker survey ask?"
+      - "How did you find out you were bottom of the list?"
+    - id: K_chris_lost
+      about: "a good account that went elsewhere"
+      say: "A vet's practice. Two sisters, lovely place, not a claim in years. The broker's a friend and sent it to us first, as a favor. By the time we rang back it had gone. I got lunch out of it, from pity."
+      sample_questions:
+      - "Can you tell me about a good account you lost?"
+      - "Tell me about one broker who gave up on us."
+      - "What's a story that shows the problem?"
+      - "Has a friend of yours ever sent the business somewhere else?"
+    - id: K_chris_receipt
+      about: "whether brokers get a reply that it arrived"
+      say: "Not from a machine, no. Gwen on broker support types one now and then, out of kindness. Ask me what they ring us about and you'll hear the rest."
+      sample_questions:
+      - "Does a broker get a confirmation when they send something?"
+      - "Is there an automatic reply?"
+      - "What does a broker see after they press send?"
+      - "Do you acknowledge submissions?"
+    - id: K_chris_promise
+      about: "what brokers are promised about timing"
+      say: "On paper, nothing. On the phone I say a couple of days and cross my fingers. Raj has asked me to stop doing that."
+      sample_questions:
+      - "What do we promise brokers about response times?"
+      - "Is there a service level brokers can hold us to?"
+      - "What do you tell a broker who asks how long it'll take?"
+      - "Have we committed to any turnaround?"
+    - id: K_chris_told
+      about: "what brokers have heard about this project"
+      say: "I may have said something was coming. I say that most years. They're kind enough to look hopeful."
+      sample_questions:
+      - "What have you told brokers about this project?"
+      - "Do brokers know you're working on this?"
+      - "Have you announced anything?"
+      - "What are brokers expecting from this?"
+    - id: K_chris_appetite
+      about: "whether brokers know what we cover"
+      say: "They know some of it. They ask me, and I ask Diane. And if you've got a customer sitting in front of you, you'll try anybody, won't you? I would."
+      sample_questions:
+      - "Do brokers know what we cover?"
+      - "Why do brokers send things we don't write?"
+      - "How does a broker find out if we'd take a business?"
+      - "Do brokers have a list of what we accept?"
+    - id: K_chris_machine
+      about: "how brokers would take a reply from a machine"
+      say: "Not if it's quick and it tells them something. They get letters from machines all day. If it's got a name at the bottom, though, it had better be somebody who picks up the phone."
+      sample_questions:
+      - "Would brokers mind if a computer answered them?"
+      - "How would brokers feel about AI writing to them?"
+      - "Should we tell brokers it's automated?"
+      - "Would a broker accept a no from a machine?"
+    - id: K_chris_special
+      about: "brokers who get looked after"
+      say: "I decided, I suppose. The big ones have my number. A couple of them have Raj's, God help him. There's no rule about it written down anywhere, it's whoever I've had lunch with."
+      sample_questions:
+      - "Do some brokers get special treatment?"
+      - "Who decides which brokers get looked after?"
+      - "Is there a VIP list?"
+      - "How do you treat your favorite brokers?"
+    - id: K_chris_chasers
+      about: "how many calls come in"
+      say: "Dozens. Gwen on support keeps a tally, go and look at the pad. By Thursday it looks like a fence. What they're ringing about, that's the sad part."
+      sample_questions:
+      - "How many chaser calls do you get?"
+      - "How often do brokers call for an update?"
+      - "How many calls does your team take in a week?"
+      - "Is anyone counting the calls?"
+    - id: K_chris_lowrank
+      about: "what to say to a broker who isn't first"
+      say: "The truth, nicely. It's not our sort of thing, or it'll be next week. Don't tell them they've been scored. Nobody wants to hear that about themselves."
+      sample_questions:
+      - "How do we explain the ranking to a broker who didn't do well?"
+      - "What do you say to a broker who isn't a priority?"
+      - "Should brokers know how they're scored?"
+      - "How would you explain to a broker that others go first?"
+    - id: K_chris_figures
+      about: "figures per broker"
+      say: "There's a sheet every quarter from Diane's people. What we wrote with each of them, that's on it. What they sent us in the first place, that isn't. I mostly read the top of it."
+      sample_questions:
+      - "Do you have figures per broker?"
+      - "Can you see how much each broker sends us?"
+      - "Do you know how many of a broker's submissions we win?"
+      - "Is there a report on brokers?"
+    - id: K_chris_deadline
+      about: "when a broker needs the answer"
+      say: "The renewal date. The old policy runs out, and nobody sits there with no cover just to be polite. Organized ones start looking a month or so ahead. The others ring me with a week to go."
+      sample_questions:
+      - "When does a broker need an answer by?"
+      - "Is there a date after which a quote is useless?"
+      - "How far ahead do brokers start looking?"
+      - "What drives the broker's deadline?"
+    - id: K_chris_notspeed
+      about: "complaints that aren't about speed"
+      say: "The forms. Same question on page two and page five. And somebody wrote me a whole letter about the hold music. Fair enough, I've heard it."
+      sample_questions:
+      - "What do brokers complain about besides speed?"
+      - "Is there a complaint that has nothing to do with response time?"
+      - "What else is wrong with dealing with Northfield?"
+      - "What would brokers fix that isn't speed?"
+    - id: K_chris_commission
+      about: "commission"
+      say: "About what everybody pays. Nobody's left us over commission, and nobody's stayed for it either. Diane sets it. I just hear about it."
+      sample_questions:
+      - "How does your commission compare?"
+      - "What do we pay brokers?"
+      - "Would a better commission bring brokers back?"
+      - "Who sets the commission?"
+    - id: K_chris_shop
+      about: "how a broker shops an account around"
+      say: "Three or four insurers at once, usually. First one back with something sensible tends to get it. They're not being unkind. They've got a customer tapping a foot on the other side of the desk."
+      sample_questions:
+      - "How many insurers does a broker send it to?"
+      - "How does a broker choose between quotes?"
+      - "What does a broker do with a new customer?"
+      - "Do brokers send the same thing to everybody?"
+    - id: K_chris_team
+      about: "what broker relations does all day"
+      say: "Phones, visits, the golf day, and saying sorry. I've got one who's very good at saying sorry. I'm training the others."
+      sample_questions:
+      - "What does your team do?"
+      - "What does a normal day look like for you?"
+      - "How do you spend your time?"
+      - "What's your job, in practice?"
+    - id: K_chris_ask_floor
+      about: "getting an answer out of the underwriters"
+      say: "I walk over to Raj and stand there till he looks up. It works. If I send an email it goes in with all the others, doesn't it?"
+      sample_questions:
+      - "How do you find out where a submission is?"
+      - "What do you do when a broker asks you about their quote?"
+      - "How do you talk to the underwriters?"
+      - "Can you see the inbox yourself?"
+    - id: K_chris_like
+      about: "what brokers like about Northfield"
+      say: "We pay claims, and we don't make a fuss about it. When somebody's shop burns down we're very good. It's a shame so few of them get to see it."
+      sample_questions:
+      - "What do brokers like about Northfield?"
+      - "What are we good at?"
+      - "Why do brokers still send us business?"
+      - "What do they say when they're being nice?"
+    - id: K_chris_form
+      about: "brokers and online forms"
+      say: "They'd say yes and then email you. They've got the customer's own form, and it goes to everybody. Olga built them somewhere to log in once. She'll tell you about it if you're gentle."
+      sample_questions:
+      - "Would brokers fill in an online form?"
+      - "Could we ask brokers to send things in a set format?"
+      - "Would brokers use a website instead of email?"
+      - "Can we get brokers to change how they send things?"
+    - id: K_chris_before
+      about: "how it was with brokers before"
+      say: "We picked up the phone. You'd say the name of the street and Walt would know the building. Some of them still talk about it, usually late in the evening."
+      sample_questions:
+      - "Were brokers happier in the past?"
+      - "What was the relationship with brokers like before?"
+      - "When did brokers start complaining?"
+      - "Were we always this slow?"
+    - id: K_chris_new
+      about: "winning a new broker"
+      say: "Lunch, mostly. Then they send you one little thing to see what you do with it. A florist, say. What happens to that florist, that's what they tell the others."
+      sample_questions:
+      - "How do you win a new broker?"
+      - "How do new brokers find us?"
+      - "What does a new broker do first?"
+      - "Are you signing up more brokers?"
+    - id: K_chris_no
+      about: "how brokers like to hear a no"
+      say: "One line about why, so they've got something to tell the customer. And a name to ring if they think we've got it wrong. They don't need a poem."
+      sample_questions:
+      - "How should we word a decline to a broker?"
+      - "Do brokers want a reason when we say no?"
+      - "What should a no look like from the broker's side?"
+      - "Would a two-line decline be enough?"
+    - id: K_chris_pilot
+      about: "a broker to try it with"
+      say: "Teresa would. She'd tell you every single thing that was wrong with it, before lunch. Start with somebody like that, and not with six of them at once."
+      sample_questions:
+      - "Which broker could we try this with first?"
+      - "Would a broker be willing to test it?"
+      - "Is there a friendly broker for a pilot?"
+      - "Could we start with just a few brokers?"
     asides:
       tried: I gave the big ones my cell number. That was two years ago. I've taken broker calls at my daughter's
         recital.

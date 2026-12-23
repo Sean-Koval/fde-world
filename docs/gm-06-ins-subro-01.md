@@ -21,6 +21,24 @@ Ambitious, owns the recovery target, impatient.
 - **Asked about someone else's area:** Someone closer to the day-to-day would know that better than I do.
 - **If pitched a solution:** Exactly. My people burn their day on paperwork. When can we start?
 - **Red herring R1:** The CFO sat through a vendor demo where the tool sent 500 demand letters in an hour. He's brought it up in three meetings since. *Why it misleads:* Pulls the player toward the stated ask. How fast letters go out is not what limits recoveries; the missed referrals are (F1).
+- **Can also tell you** (the recovery target and how far off it is): More than last year, and last year we missed. We're behind again, enough that I've stopped opening the Monday email first thing. Marcus's report has the decimals if you want them.
+- **Can also tell you** (when it is needed and what waiting costs): Something to show by year end. A quarter sooner and I'll buy lunch. Money that lands after that is next year's money, and next year doesn't help me.
+- **Can also tell you** (who above her is asking and what they expect): The CFO, mostly. He wants the total up and he'd like to say we did something with AI. He's put me on the agenda for the year end review, near the front.
+- **Can also tell you** (the reports, and how anybody would know about a miss): I get one page a month. Total, by state, with a little arrow. What isn't on the page I don't see. Marcus came up as an adjuster, so ask him about that end.
+- **Can also tell you** (whether the total is before or after costs): That's what comes in the door. What it cost us to get it sits on another line, and finance does the subtraction. Don't let anybody quote it to you as profit.
+- **Can also tell you** (more money by some other route than letters): If the money's real, I'll learn to love slow letters. You'd have to show me, though. I've stood up in front of people and said letters.
+- **Can also tell you** (what happens to the specialists): They stay. I want them on the hard cases and off the paper. I've told them that to their faces, and I'd have to look at those faces afterwards.
+- **Can also tell you** (the mistake that would embarrass the company): A demand to another carrier for an accident that was our driver's fault. Their VP has my number, and would enjoy using it.
+- **Can also tell you** (which insurers pay and which fight): The big ones pay when the file's clean. A few of the small ones will fight you over a parking lot. Marcus has the names, and some words to go with them.
+- **Can also tell you** (how they do against other insurers): Middle of the pack, last I heard, and I heard it at a conference dinner. I didn't come here to be middle of the pack.
+- **Can also tell you** (outside law firms and agencies): There's a law firm for the odd one that ends up in court, and they take a cut. Everything else stays in the building. I like it that way.
+- **Can also tell you** (the claims side of the house): That's another VP. We get along, we do lunch. The adjusters would help if I asked nicely and it didn't cost them any time. I haven't asked lately.
+- **Can also tell you** (money not worth going after): If it costs more to chase than we'd get, leave it. Marcus makes that call and I've never had to overrule him. I don't let one go to be friendly. They'd bill us for the same dent.
+- **Can also tell you** (what success looks like): The total's up, I can point at the thing that did it, and I don't need a second slide to explain. If Marcus says something nice about it, I'll frame that.
+- **Can also tell you** (why this year and why AI): Because I've got a number to hit, and because every VP on my floor has an AI project to talk about in the elevator. I take the stairs at the moment.
+- **Can also tell you** (how to picture the agent doing): Case comes in, letter goes out, person moves on to the next one. That's as far as I've drawn it. You're the ones with the whiteboard.
+- **Can also tell you** (what subrogation is and what the team does): Somebody hits our driver, we pay for the car, and then we go and get it back from the other side's insurer. Eighteen people do that. It's a nice feeling when the check comes.
+- **Can also tell you** (hiring more people): I asked for more people. I was told to go and look at technology first. So hello.
 
 ### Marcus Bell, Subrogation Unit Manager
 
@@ -33,6 +51,24 @@ Former adjuster, knows where cases leak, skeptical of tools.
 - **Asked something broad:** We work what we get, and we get plenty. Eighteen of us, phones all day. Some weeks it goes fine, some weeks you're on hold with the same carrier for three days.
 - **Asked about someone else's area:** That's outside the unit's work. Someone else can tell you.
 - **If pitched a solution:** Letters? Sure, letters are fine. I'm just not sure that's where we lose money.
+- **Can also tell you** (how old a claim is when it lands): Couple of weeks if the adjuster's quick. Some turn up months later and the car's been sold by then. Joel keeps an eye on the really old ones.
+- **Can also tell you** (cases that turn out to be nothing): Some. I had one last week where the other driver was a deer. You know in about five minutes, you close it, and nobody cries.
+- **Can also tell you** (what goes into a demand): Police report, photos, the repair bill, proof we paid it. Then the other carrier's claim number, which is never where you left it.
+- **Can also tell you** (what other carriers say when they won't pay): "Our driver says different." Then "send us the photos again." Then they offer you half and act like it's your birthday.
+- **Can also tell you** (the tools that came before): One made very nice letters. Another gave us a map with colored dots on it. We didn't have a map problem. Nobody'd come down here and asked.
+- **Can also tell you** (dates and running out of time): Bev keeps the calendar now, next to the plant. Before Bev it was whoever remembered. We've been late, and it cost us. Joel has the list and will show you.
+- **Can also tell you** (what's in an adjuster's notes): A good one says who hit who, which way they were going and who saw it. What I mostly get is "insured upset, will call back". I wrote those too, when I was one.
+- **Can also tell you** (how many files one person carries): More than fit on one screen. Look at the sticky notes on the monitors, that's your chart. Priyanka's got two colors going.
+- **Can also tell you** (when to file for arbitration): When we've both said the same thing three times. I ring somebody I know over there first. Filing eats most of a morning, so I like to be sure.
+- **Can also tell you** (which file comes first): Whoever calls us back goes first, you don't let that phone go. After that it's the big ones, and then the old ones.
+- **Can also tell you** (splitting fault between two drivers): Toy cars. I'm serious, they're on the table in the project room. We push them round till we agree. Then we ring the other carrier, and they've got toy cars too.
+- **Can also tell you** (who reads a demand here first): Whoever wrote it, and a second pair of eyes if it's a big one. There are rules on top of that and Joel has them. I do what the sheet says.
+- **Can also tell you** (getting the customer's deductible back): We ask for it along with ours. When it comes in, the customer gets a call and a check. It's the one call everybody here fights over.
+- **Can also tell you** (getting paid and settling for less): Months, when they agree. Longer when they say they agree. If they offer close to the number and my file's thin, I take it and go to lunch.
+- **Can also tell you** (what he'd like to see change): Fewer mornings on hold, and files that show up with the report already in them. If Owen stops eating lunch with the headset on, you did something.
+- **Can also tell you** (training a new specialist): Six months before they stop asking me things, a year before I'd give them a four-way stop. Adjusters pick it up faster. They've been lied to already.
+- **Can also tell you** (one case he remembers): Cyril chased a carrier for the price of a sandwich once. Eleven letters. They paid. The check never went to the bank, it went up on the wall.
+- **Can also tell you** (what people get wrong about the unit): They think we write letters all day. Come and sit with Priyanka for a morning. Bring something to read.
 
 ### Anika Rao, IT Architect
 
@@ -45,6 +81,23 @@ Careful, knows the claims platform's quirks.
 - **Asked something broad:** One claims platform, one case API. We integrate with it all the time, it's pretty stable.
 - **Asked about someone else's area:** That's not a systems question. I know how the systems go, not that.
 - **If pitched a solution:** Which endpoints would it call? Tell me that and I can tell you what the risk is.
+- **Can also tell you** (a field for who was at fault): There's one. It's optional, so most people skip it, and the ones who don't can't agree what it means. Ask Marcus before you trust a name on a column.
+- **Can also tell you** (where notes, photos and reports are kept): Same platform. Notes sit in the claim record, photos and reports hang off it as attachments. Some of those reports are a photo of a printout. Payments are in finance's system.
+- **Can also tell you** (a place to test): There's a sandbox. Every claim in it is invented and everybody's name is Test. For anything realistic you'd ask for a copy, and that's a form.
+- **Can also tell you** (how demands leave the building): Email, or a carrier's portal with a person logged in. There's still a fax line. It's documented, and it works better than one of the portals.
+- **Can also tell you** (what a status change sets off): Yes. Reporting picks it up the same night, and some statuses send the customer a letter. The list is documented. Ask me before you touch a status.
+- **Can also tell you** (getting an account on the platform): Me, then security. One form, and one sentence saying what it's for. The sentence is where people get stuck.
+- **Can also tell you** (two updates at once): Nothing clever. Last write wins. That's documented, which doesn't make it good.
+- **Can also tell you** (undoing bad writes): By hand, from the log, one claim at a time. There's no undo endpoint. I've done it once, over a weekend, with a printout and a ruler.
+- **Can also tell you** (date of loss and state in the data): Both required, both clean. Date of loss and state are on every claim. What the deadline is, the system doesn't know. That's Joel's department.
+- **Can also tell you** (other systems that read the claims): Finance, reporting and the fraud team's copy. They run after midnight, in that order, and they don't like company.
+- **Can also tell you** (what else IT is doing this year): A payments upgrade and a security audit, and it's the same three people for both. If you need one of them, get a date from me early.
+- **Can also tell you** (the record of who changed what): Yes. Who, when, old value, new value, on every field. It logs the account, so if two people share one, it blames the account.
+- **Can also tell you** (how much load it can take): The limit's documented. Ten in the morning is the bad hour, because every adjuster is in it. If it gets slow, they ring me, and they don't ring politely.
+- **Can also tell you** (how a recovery is set up in the system): It's a status, a few fields and a work queue on the same claim. There was going to be a separate module. There's still a slide.
+- **Can also tell you** (what a good project looks like): I don't hear about it. The calls match what you told me, the account does one thing, and nobody asks me for an exception on a Friday.
+- **Can also tell you** (claim data going to an outside model): There's a security review. They want the list of fields, where they go and how long they stay. Bring the list. People bring a diagram with a cloud on it.
+- **Can also tell you** (how old and how steady the platform is): Bought years ago and adjusted ever since. It's steady. The last outage was a certificate nobody renewed, and there's a calendar for those now.
 
 ### Joel Fischer, Compliance Counsel
 
@@ -58,6 +111,24 @@ Compliance counsel. Conscientious and a bit nervous. Worried about telling anoth
 - **Asked about someone else's area:** That isn't a legal question, I'm sorry.
 - **If pitched a solution:** Sent by a system, to another carrier? I can't agree to that without knowing who reads it first.
 - **Red herring R2:** We lose about a third of the arbitration cases we file, and I'll be blunt, some of our letters get the facts wrong. That's the part I'd fix if it were up to me. *Why it misleads:* Pulls the player toward writing better letters. Arbitration only covers cases the other carrier disputes, and a better letter doesn't help a case that never reached the unit.
+- **Can also tell you** (what in a claim file shouldn't travel): Our own notes on who was to blame. An adjuster thinks out loud, "our driver may have been speeding". That's meant for us. I'd rather it never went in an envelope.
+- **Can also tell you** (asking when our own driver was partly at fault): It usually reduces what we can ask for, and in some states it can end it. Asking in good faith is fine. Asking when our own file says otherwise is a different matter.
+- **Can also tell you** (a demand that went out wrong): One had the right accident and the wrong driver. The other carrier sent it back with a very polite note. It cost us an apology, and they've read our letters more slowly since.
+- **Can also tell you** (personal details in what we send): Sometimes more than there should be. A repair bill is fine. Medical pages or a date of birth have no business in a claim for a bumper. We take those out by hand.
+- **Can also tell you** (rules on the customer's deductible): Yes, and they vary. Some states want the customer paid back in proportion, and some want them made whole before we keep anything. I'd check the state before I promised anyone a figure.
+- **Can also tell you** (what has to be kept on file): The repair bill, what we paid, the photos, and why we say it was their driver. If I can follow it a year later without ringing anyone, that's enough.
+- **Can also tell you** (state rules on insurers using AI): Several do. The general idea is that whatever a system decides, we answer for it, and we can explain it when the regulator asks. I'd go state by state before I said more than that.
+- **Can also tell you** (the last look at the files): Internal audit went through a sample last year. Marcus can tell you the part that concerned his team, and I think you should ask. I read a handful of letters a month myself.
+- **Can also tell you** (templates and what people do to them): There are approved templates, and then there's what people do to them. I can recognize one of the specialists by the adjectives.
+- **Can also tell you** (agreements with other insurers): Yes, with the carriers that signed the same agreement we did, and most of the large ones have. With the others it's a compromise or a courtroom.
+- **Can also tell you** (what a demand letter commits us to): It says what we think happened and what we want for it. It isn't a lawsuit. But whatever we say about fault, they can quote back to us, so we should mean it.
+- **Can also tell you** (signing an outside AI supplier): Me, information security and procurement. The contract has to say what they may keep, and for how long. I'd start now. Procurement has never surprised me by being early.
+- **Can also tell you** (how long his own review takes): A day, as a rule. Two if I'm in a hearing. I only see the large or odd ones, and I'm told people time me.
+- **Can also tell you** (letters he'd stop reading): I'd begin with the dull ones. A small sum, a clear rear-ender, nobody hurt. I'd want to have read a long run of them and found nothing to correct. And some aren't mine to wave through, so ask me about the rules.
+- **Can also tell you** (writing to the other driver): If they have an insurer, we write to the insurer. Writing to the driver as well looks like pressure. If there's no insurer it's a different letter, and I'd like to see that one.
+- **Can also tell you** (what success looks like to him): That I'm a little bored. Nothing comes back from another carrier with a question mark on it, and nobody rings me from a hallway.
+- **Can also tell you** (keeping up with nine states): There's a binder with nine tabs, and a newsletter I read on the train. When something changes I tell Marcus, and then I tell Marcus again.
+- **Can also tell you** (his job and what people get wrong about it): People think I say no. Mostly I'm asked at five in the afternoon about something that goes out at six. I'm much easier in the morning.
 
 ## What there is to find
 

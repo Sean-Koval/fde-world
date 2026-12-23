@@ -17,10 +17,11 @@ const pct = (a, b) => `${a} of ${b} (${Math.round(100 * a / b)}%)`;
 
 const OPEN = ['Walk me through what happens today, step by step.', 'Where does the work get stuck?', 'What takes the most time?',
   'Walk me through the last case that went wrong. What happened?', 'Walk me through the last file that took you longest. Where did the time go?'];
-const useful = k => ['fact', 'partial', 'follow', 'redirect', 'delivery'].includes(k);
+// A small answer of their own (YAML `knows`: one case told as it happened, what eats the morning) is an answer too.
+const useful = (k, id) => ['fact', 'partial', 'follow', 'redirect', 'delivery'].includes(k) || (k === 'aside' && /^K_/.test(id));
 let n = 0, good = 0, leads = 0, bad = [], paid = 0;
 for (const sc of scenarios) for (const c of sc.cast) for (const q of OPEN) {
-  const R = newRound(sc), r = scriptedRef(sc, R, q, c.id); n++; if (useful(r.kind)) good++;
+  const R = newRound(sc), r = scriptedRef(sc, R, q, c.id); n++; if (useful(r.kind, r.id)) good++;
   if (!r.lead) continue;
   leads++;
   const f = sc.facts.find(x => x.id === r.id);
@@ -28,9 +29,9 @@ for (const sc of scenarios) for (const c of sc.cast) for (const q of OPEN) {
   R.log.push({ i: 0, to: c.id, q, a: f.partial.text, kind: r.kind, id: r.id, hits: [] });
   const next = scriptedRef(sc, R, 'Why is that?', c.id); if (next.kind === 'fact' && next.id === r.id) paid++;
 }
-// It was 92 of 445 (21%) before leads. The rest are people with nothing to say on it, who say so.
-check(good / n >= 0.7, `open questions about the work get somewhere: ${pct(good, n)}`);
-check(leads > 100 && !bad.length, `${leads} leads, each this person's own general line, none a fact or a trap${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
+// It was 92 of 445 (21%) before leads and 70% before people had small answers; those now do some of the leads' work. The rest are people with nothing to say on it, who say so.
+check(good / n >= 0.85, `open questions about the work get somewhere: ${pct(good, n)}`);
+check(leads > 60 && !bad.length, `${leads} leads, each this person's own general line, none a fact or a trap${bad.length ? ': ' + bad.slice(0, 3).join('; ') : ''}`);
 check(paid / leads >= 0.9, `asking why after a lead earns the fact: ${pct(paid, leads)}`);
 
 // Two people asked the same thing twice: a lead already given goes last.
@@ -39,9 +40,9 @@ check(paid / leads >= 0.9, `asking why after a lead earns the fact: ${pct(paid, 
     const R = newRound(sc), q = OPEN[0], a = scriptedRef(sc, R, q, c.id); if (!a.lead) continue;
     if (sc.facts.filter(f => f.holder === c.id && f.partial && f.kind !== 'trap').length < 2) continue;
     R.log.push({ i: 0, to: c.id, q, a: '', kind: 'partial', id: a.id, hits: [] });
-    multi++; if (scriptedRef(sc, R, 'And what happens after that, step by step, on a typical day?', c.id).id === a.id) same++;
+    multi++; const b = scriptedRef(sc, R, 'And what happens after that, step by step, on a typical day?', c.id); if (b.id === a.id && b.kind === 'partial') same++; // going further and earning the fact is fine
   }
-  check(multi > 20 && same === 0, `a second open question brings up something else (${multi} people with more to say, ${same} repeats)`); }
+  check(multi > 12 && same === 0, `a second open question brings up something else (${multi} people with more to say, ${same} repeats)`); }
 
 // The trap at Larchmont is where the data goes. A question about how requests arrive must not hand it over.
 { const sc = scenarios.find(s => s.id === 'fs-onboard-01');

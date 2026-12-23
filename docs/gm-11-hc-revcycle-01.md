@@ -20,6 +20,31 @@ Under margin pressure, wants a staffing story, won't set targets. Sat through th
 - **Asked about someone else's area:** Not my level. There are people here who know that, and I pay them to.
 - **If pitched a solution:** Does it let me cut coders? If it doesn't, why am I in this meeting?
 - **Red herring R1:** St. Brendan's across town told our board they cut 40 coders with some AI vendor. Their CFO brings it up at parties. *Why it misleads:* Pulls the player toward coder cuts. Nobody here knows St. Brendan's terms or results, and St. Brendan's isn't under a billing settlement. Coding is one of the smaller denial causes at Ridgeview.
+- **Can also tell you** (what success looks like): More money coming in, less going out, and I tell the board that without sweating. Don't ask me what number. That's what I'm paying you for.
+- **Can also tell you** (why now): The board wants a plan and all I've got is last year's with a new date on it. So. Now.
+- **Can also tell you** (why a coding machine, and why with nobody in the loop): A machine doesn't call in sick, and I hear they work. You've got a better idea, I'm listening. Bring the price.
+- **Can also tell you** (how thin the margin is): Thin. A couple of bad weeks and I'm having a hard conversation. The board would like it thicker. They'd also like me to say by how much, and so far I've changed the subject.
+- **Can also tell you** (the money in denied claims): Cash that was supposed to show up and didn't, that's how I see it. Some of it turns up late. Luis has it by the claim. I've got it by the headache.
+- **Can also tell you** (what they think causes denials): Somebody put something in wrong, or the insurer's being an insurer. I don't know. Ask Karen and ask Luis. That's why I have them.
+- **Can also tell you** (what the coders cost): Biggest line in billing, and it goes up every year, because every hospital around here is after the same people. HR has the figure. Ask them nicely.
+- **Can also tell you** (how many jobs they have in mind): There's a number in my head and it's staying there till I see a plan. People retire. I don't have to fill every chair. That's the polite version.
+- **Can also tell you** (when the board meets): They meet every quarter and I'm on the agenda for the next one. I'd like to walk in with one page. They stop reading after one page.
+- **Can also tell you** (what matters most, cash or costs): Cash. I can't pay nurses with a nice percentage. Costs after that. In front of the board I say everything's a priority.
+- **Can also tell you** (how long it takes to get paid): Too long. I watch the bank balance. What happens to a claim on the way there, Karen can walk you through it, and she will.
+- **Can also tell you** (what trouble with the government did to them): Lawyers, mostly. Lawyers and a year of my life. Mei has the dates and the rules. I've got the invoices.
+- **Can also tell you** (how Ridgeview compares on denials): Karen says we're about like everybody our size. I've heard worse at conferences. I've also met a lot of liars at conferences.
+- **Can also tell you** (whether they bill too little): Every CFO thinks that. I've got no proof. And after last time, I'm careful who I say it in front of.
+- **Can also tell you** (who has to say yes besides them): Mei. If she says no, it's no, and I've tried. Then Karen, because she has to live with it. I sign the check.
+- **Can also tell you** (whether insurers simply pay too little): They pay too little and they pay late. I've got people who argue the contracts, and they come back with pennies. Billing I can do something about.
+- **Can also tell you** (how the four hospitals differ): Two carry the other two. No, I won't say which. People who work there read everything.
+- **Can also tell you** (how many mistakes they'd put up with): One wrong claim, who cares. The same wrong claim all year long, that's a letter from Washington. Mei will tell you what counts as wrong.
+- **Can also tell you** (the figures they look at): Cash in the bank, days till we're paid, payroll. Before coffee. Everything else is a stack on my desk, and I read whichever one has a dollar sign on the front.
+- **Can also tell you** (how quickly it has to pay for itself): Inside a year. I've bought things that would pay back in three. The people who promised me that don't work here any more.
+- **Can also tell you** (one bill that sticks with them): A heart operation. Man walks out, sends us chocolates. Six months later I still hadn't been paid for it. I know what that operation cost me to the dollar.
+- **Can also tell you** (which hospital to start with): Wherever Karen says the people are patient. Not the one with a reporter living next door. And no speeches about it till it's worked.
+- **Can also tell you** (how much they trust their own people's figures): Karen's straight with me. Luis is too, if you can hear him. Mei's so straight it hurts. The figures I trust are the ones the bank sends.
+- **Can also tell you** (paying for more people instead): More people is how I got here. But make the case in dollars and I'll read it. One page.
+- **Can also tell you** (AI already used in the hospital): Radiology has something that looks at pictures. They love it. As far as I can find, it hasn't saved me a cent.
 
 ### Karen Holt, VP of Revenue Cycle
 
@@ -33,6 +58,33 @@ Twenty years in the field, loyal to her coding managers. Reads what they bring h
 - **Asked about someone else's area:** That doesn't come to me. Somebody else on the team will have it.
 - **If pitched a solution:** Yes, I'd want that. I'd want my coding managers in the room while you design it.
 - **Red herring R2:** Our coding audit last quarter came back at 93%. Our own target is 95%, so there's a gap there and we're working on it. *Why it misleads:* True, and it sounds like proof that coding is the problem. But coding causes only 14% of denials. Chasing the score pulls the plan toward coding assist, the riskiest lever and one of the smallest.
+- **Can also tell you** (what success looks like): Fewer denials, and the cash in sooner. And my coders still here, doing each claim once. If I had those I'd be very pleased.
+- **Can also tell you** (where the request came from): Alan wrote it. I'd asked him for help with denials, and this is what came back. I said yes. We do need help.
+- **Can also tell you** (how long from visit to claim to payment): The doctor finishes the note, it's coded, a biller looks it over and it goes out. About a week, if nothing's missing. Then the payer takes a few weeks to pay, and months if they question it.
+- **Can also tell you** (the front desk and who runs it): Patient access reports to the hospitals and not to me. When they slip it's a name or a birth date that doesn't match the card. I haven't checked how often. They have a line of people in front of them.
+- **Can also tell you** (open positions and hiring coders): We have a handful of chairs open. It takes months to fill one. They need the certificate, and the hospital down the road needs them too.
+- **Can also tell you** (training a coder): They come with the certificate. Then they sit beside one of ours for about six months before they do a hospital stay alone. The simple visits come first.
+- **Can also tell you** (when a note isn't clear): They send the doctor a question through the record, and the claim waits for the answer. Most answer in a day or two. A few need a phone call, and I make some of those myself.
+- **Can also tell you** (who handles prior authorization): The clinic that orders the treatment asks the payer. Patient access is meant to see that the approval's there before the day. Whether it always is, I haven't checked.
+- **Can also tell you** (how clinics differ from hospitals): The steps are the same. In a clinic there's one person at the front doing all of it, and in a hospital there's a team. I'd expect that to matter. I've never compared them.
+- **Can also tell you** (claims that go out clean): Most do. I'd need to check the figure before I gave it to you. The billing system looks for blanks and won't let a claim out until they're filled.
+- **Can also tell you** (easy visits and hard ones to code): A short office visit for one thing, anybody can do that. A long hospital stay with two operations in it, that goes to my most experienced people. I wouldn't rush those.
+- **Can also tell you** (the software they work in): The coder reads the chart in the record system and puts the codes in the coding software. The billing system checks it for blanks and sends it on. There's nothing clever in any of it.
+- **Can also tell you** (doctors who finish notes late): Most finish the same day. Some do theirs on a Sunday night. The coder can't start until the note's signed, so yes, those wait.
+- **Can also tell you** (how mistakes go back to people): My coding managers sit down with the coder the same week and go through it together. That part works well. I can't speak for how other departments do it.
+- **Can also tell you** (payers changing their rules): All of them, and they put it on a web page. One of my managers reads those pages every Friday and sends round what's new. Something still gets past us. It would get past anybody.
+- **Can also tell you** (how a coder works through one chart): They read the visit from top to bottom, pick the codes for what was wrong and what was done, and check them against the rules. Then it goes to the billers. A good one reads it twice.
+- **Can also tell you** (how they feel about cutting coders): I'd be sorry, and I've said so to Alan. Some of them trained me. I've told the team that nobody has asked me for names, and that's true today.
+- **Can also tell you** (one claim that went wrong): A knee operation. One place said left and the other said right. The payer sent it back, my manager brought it in on a Monday, and we fixed it. We were paid in the spring for something we did in the fall.
+- **Can also tell you** (a bad day in the department): The last day of the month and the billing system went down at noon. Nothing could go out. Everybody stayed until it came back, and nobody had been asked to.
+- **Can also tell you** (what patients complain about): The bill they weren't expecting, after the insurer has said no. They ring us, and some of them are frightened. I've asked my people never to hurry those calls.
+- **Can also tell you** (what would make coders trust a tool): Let my coding managers choose the charts and mark its work. If it gives its reasons the way a coder would, they'll listen. If it only gives an answer, they won't.
+- **Can also tell you** (what they'd fix first themselves): I'd like somebody whose only job is to ring up and find out where a claim is. My people do it between other things, and it breaks up the day.
+- **Can also tell you** (working with the denials team): Luis's people are down on the billing floor. My managers collect from them, and the corrected claims go back the same way. He's very thorough. He never pushes himself forward.
+- **Can also tell you** (what coders complain about): Notes they can't follow. And being interrupted. We keep that room quiet, and people get cross if you bring a sandwich in.
+- **Can also tell you** (when two coders disagree): On a long hospital stay, yes, sometimes. They take it to one of the managers, who decides and writes down why. We keep those. They're useful for new people.
+- **Can also tell you** (how they came to this job): I started here as a coder, a long time ago. Two of the people who taught me still work for me. I try to remember that on Mondays.
+- **Can also tell you** (what they look at to run the department): The cash, every morning. Then the coding queue. And the Monday stack, which I go through properly, page by page.
 
 ### Luis Ortega, Denials Manager
 
@@ -45,6 +97,28 @@ Has the data and sends it out every month. Quiet about it. Answers exactly what 
 - **Asked something broad:** The payer says no, we find out why, and we fight the ones worth fighting. Then a new batch comes in.
 - **Asked about someone else's area:** I don't have that. It isn't in anything I run.
 - **If pitched a solution:** Okay. I'd want to read the letters it writes before anybody sends one.
+- **Can also tell you** (what success looks like): The queue getting shorter. I'd see it in my report on the first of the month. It would only take a few months in a row and I'd believe it.
+- **Can also tell you** (whether denials are going up): Up. A little every quarter. I have a chart of it. The chart doesn't say why.
+- **Can also tell you** (the time limit to appeal): It depends on the payer. Some give us two months and some give six. The date's printed on the letter. When one runs out it goes in a separate report. I keep that one too.
+- **Can also tell you** (which payers deny the most): The biggest payer has the most, because it has the most claims. As a share, two of the small ones are worse. I can sort it for you either way.
+- **Can also tell you** (how the work is shared out): I split the list by payer, so each of us knows two or three of them well. Everybody has more on their list than they can open in a week.
+- **Can also tell you** (which clinics or departments they come from): I can sort it by clinic. Nobody's asked for that one, so it isn't in the monthly report. A few stand out. I'd want to run it again before I named them.
+- **Can also tell you** (what the payer's reason codes say): They come in electronically, with a standard code on each line. A few payers still send paper. The code tells you what they decided. For what really happened, somebody has to open the claim.
+- **Can also tell you** (getting what an appeal needs from a doctor): The part of the record that shows why the treatment was needed. If I can't find it I write to the doctor. Some answer the same day and some don't answer. I send it once more after that.
+- **Can also tell you** (what's in the monthly report and who gets it): It's four pages. The count, the reasons, the payers, and what's still open. It goes to Karen, to Alan's office and to the four hospitals. I don't know which page they read.
+- **Can also tell you** (how far to trust the figures): The counts I check against the payers' files every month, and they match. The dollars come over from Finance. I don't check those.
+- **Can also tell you** (time on the phone with payers): Some days it's most of a morning for one person. Sanjeev has a headset, and says it's the same song as at his dentist.
+- **Can also tell you** (how an appeal letter is put together): There's a template for each payer, for the top and the bottom. The middle you write yourself from the chart. The middle is the part they read.
+- **Can also tell you** (correcting a claim against appealing it): If something was missing we fix it and send the claim again. If they say the treatment wasn't needed, we have to argue. Those are two different lists.
+- **Can also tell you** (the systems they work in): The denials queue, the patient record, and the payers' websites. Every payer has its own website with its own password. We have a page of bookmarks. It's a long page.
+- **Can also tell you** (training somebody new): About three months before I stop checking everything. The payers' rules take the longest. Tamika teaches the letters, because hers are the best.
+- **Can also tell you** (who checks a letter before it goes): Somebody else on the team reads it before it goes. When we're busy it's read faster.
+- **Can also tell you** (the busiest day): The first of the month. The new batch loads overnight and my report's due the same day. I come in early and bring breakfast.
+- **Can also tell you** (one appeal that stands out): A heart surgery. It took a second appeal. I counted, and eleven different people had put their initials on it. We won that one. Somebody bought a cake.
+- **Can also tell you** (how appeals are sent): By mail, by fax, or on the payer's website. It depends who it is. We keep the fax receipts, because they say they didn't get the fax.
+- **Can also tell you** (what they'd need before using drafted letters): I'd read ten of them mixed in with ten of Tamika's, without knowing which was which. If I couldn't tell, that would be a start. Then I'd check them.
+- **Can also tell you** (the part of the job they'd give away): Looking up where an appeal is. You log in to a website, find a date, and type it into our system. Then the next one.
+- **Can also tell you** (when the payer says no again): There's a second level. A doctor at the payer reads that one, or at least signs it. With some payers there's an outside reviewer after that. We don't often go that far.
 
 ### Dr. Mei Tan, Chief Compliance Officer
 
@@ -57,6 +131,28 @@ Internist for fifteen years before compliance. Knows how notes really get writte
 - **Asked something broad:** We bill for what was done and what was written down, and my office checks that those two agree. When it goes well nobody remembers we exist.
 - **Asked about someone else's area:** That isn't compliance. I could give you an opinion, and you'd be right to ignore it.
 - **If pitched a solution:** It codes the visit and sends the claim by itself. Who would I introduce to the auditors?
+- **Can also tell you** (what success looks like): A year in which nobody outside this building learns my name. And a letter I could read aloud to a stranger without wincing.
+- **Can also tell you** (how coding is audited inside): Every quarter we pull a sample, some from each coder, and set the note beside the code. Karen hears the result when I do. For the count I'd have to look it up, and I'd want to show you where I found it.
+- **Can also tell you** (what audits tend to turn up): Both. We find a visit billed too low about as often as one billed too high. Only one of the two gets you a letter.
+- **Can also tell you** (giving back an overpayment): There's a federal clock, counted in days, and it starts when we know. We don't wait for the last one. I've signed that form with one arm in my coat.
+- **Can also tell you** (who answers for a wrong claim): Ridgeview does. The claim has our name on it. The coder's name isn't there, and neither is the software company's. I've read their contracts.
+- **Can also tell you** (whether a certified person has to code): The law wants the claim to be right. The certificate is our own policy. I'd not care to be the one who dropped it.
+- **Can also tell you** (what they'd want to see from a tool in a trial): Its mistakes. Anybody will show you the ones it got right. I'd want old charts where we already know the answer, and I'd want to pick them.
+- **Can also tell you** (what outside auditors look at hardest): Long office visits, short hospital stays, and any code that exists to be added to another code. They publish a list every year. People are always surprised by what's on it.
+- **Can also tell you** (sending patient notes to an outside company): With a signed agreement about patient information, yes. Without one, no. A small test is not smaller than the law.
+- **Can also tell you** (what to keep so a code can be explained later): The note as it stood that day, the code, who chose it and why. If the answer to "who" is a machine, I'd need to know which one and what it had been told.
+- **Can also tell you** (staff raising a concern): There's a line people can ring without giving a name. If somebody had, I wouldn't tell you. You'd want it that way if it were you.
+- **Can also tell you** (catching the same error made many times): By looking at the totals as well as the charts. One wrong claim is a mistake. The same one all month is a habit, and nobody will believe you hadn't noticed.
+- **Can also tell you** (claims they'd be relaxed about): The ones with nobody's opinion in them. A blood test was done or it wasn't. Once a sentence starts with "I think", I'd like a person near it.
+- **Can also tell you** (an odd case from the files): We once billed for a doctor on a day the doctor was at a wedding. Two people with nearly the same name. It was honest, and I still had to be shown the photographs. The cake looked very good.
+- **Can also tell you** (who may look at a chart): People who need it for the claim in front of them, and only that far. The record keeps a list of everyone who opened it. I read the list.
+- **Can also tell you** (when and how to bring them something): One page, before you've built it. What it reads, what it writes, and who looks at it afterwards. Those I answer the same week. The finished ones take me a good deal longer.
+- **Can also tell you** (whether compliance reads the appeals): Luis's people read each other's. My office reads a few after they've gone. I'd prefer it were before, and there are only so many of us.
+- **Can also tell you** (teaching doctors and coders the rules): Everybody, once a year. For the doctors it's a video. I'm in it. I'm told people play it at double speed, and I'd do the same.
+- **Can also tell you** (how doctors see compliance): They think we want them to write for a lawyer. Some days they're right. I was worse than most of them.
+- **Can also tell you** (what they think of the CFO's plan): I understand why Alan wants it. I'd be happier if Alan asked for the money and left the method to somebody else.
+- **Can also tell you** (how new rules reach them): By email, on a Friday afternoon, and as long as a novel. I read it at the weekend, and on Monday I tell people the two pages that matter.
+- **Can also tell you** (saying that a machine helped write it): If anyone asked, I'd tell them. And it goes out under a person's name, because a person ought to have read it.
 
 ## What there is to find
 

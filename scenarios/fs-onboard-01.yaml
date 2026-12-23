@@ -88,6 +88,217 @@ hidden:
       send:
       - That's {name}. Tell them I sent you, they'll be nicer.
       - I'd only be guessing. {name} won't be.
+    knows:
+    - id: K_renee_docs
+      about: "which documents a member has to send, and why"
+      say: "Three things, usually. A photo ID, a recent pay stub, and something with your address on it. Then the selfie. The pay stub shows who you work for, because that's how a lot of people qualify to join. The list itself is Tom's."
+      sample_questions:
+      - "What paperwork does someone need to join online?"
+      - "What do I have to upload to open an account?"
+      - "What is the pay stub for?"
+    - id: K_renee_complaints
+      about: "what members say when they complain about the wait"
+      say: "\"Did you get it?\" That's the whole message, most of the time. Then they write again, shorter. I had a lady tell me she'd got married quicker. She sent a photo!"
+      sample_questions:
+      - "What do members say when they complain about waiting?"
+      - "What are the complaints about the wait?"
+      - "What do unhappy members write to you?"
+    - id: K_renee_notice
+      about: "how a member finds out something was wrong with an upload"
+      say: "One of my five writes them an email, once somebody's opened the file. It goes to whatever address they typed, and some people never look in there. Joel wrote to one man for a week. Wrong inbox!"
+      sample_questions:
+      - "How does a member find out their document was rejected?"
+      - "Who contacts the member when something is wrong?"
+      - "Do you email people or call them when there's a problem?"
+    - id: K_renee_pile
+      about: "how big the pile is this morning"
+      say: "There's always a pile! It's up on the big screen over the applications team, oldest at the top. Go and look, I try not to before coffee."
+      sample_questions:
+      - "How big is your backlog right now?"
+      - "How many applications are waiting today?"
+      - "Is there a queue at the moment?"
+    - id: K_renee_week
+      about: "busy days and quiet days"
+      say: "Monday's a wall. Priya named it. By Thursday they look up and say good morning to me. Then the month end comes and it's Monday all week."
+      sample_questions:
+      - "Which day of the week is busiest?"
+      - "Are there busy and quiet times of the year?"
+      - "What does a bad day look like for the team?"
+    - id: K_renee_otherjobs
+      about: "whether reviewers have other duties"
+      say: "This is all they do, and it's plenty. I lent Joel to a branch for one lunchtime and the others didn't speak to me till Friday."
+      sample_questions:
+      - "Is reviewing applications their full-time job?"
+      - "Do the reviewers have other duties?"
+      - "Does the review team also help in the branches?"
+    - id: K_renee_training
+      about: "training a new reviewer"
+      say: "About a month before I'd let anyone sign on their own. They sit beside Maya, and Tom does a half day with slides. I still remember my first one. I held it upside down."
+      sample_questions:
+      - "How long does it take to train a new reviewer?"
+      - "How do new reviewers learn the job?"
+      - "When can a new person work alone?"
+    - id: K_renee_growth
+      about: "what the CEO wants, how much and by when"
+      say: "Martin says \"growth\" and then he says it again. The board's had a number from him, I think, and I haven't. What I've got is a season. He'd like something to show by the spring campaign."
+      sample_questions:
+      - "What growth does the CEO want?"
+      - "Is there a deadline for this?"
+      - "What did Martin promise the board?"
+    - id: K_renee_success
+      about: "what success looks like to Renee"
+      say: "More people who start and end up with a card in their hand. And my phone being boring! Nobody's written a target down. If you've got one in mind, I'd like to see it before Martin does."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How will you know this worked?"
+      - "How do you want to measure success?"
+    - id: K_renee_value
+      about: "what a member is worth"
+      say: "Finance has a figure for that, on a slide I can never find. I think of it as a first car, then a house, then their kids come in. We had a man bring us four generations!"
+      sample_questions:
+      - "What is a new member worth to you?"
+      - "How much money do you lose when somebody doesn't join?"
+      - "What's the business value of each new account?"
+    - id: K_renee_wherego
+      about: "where people go when they give up on joining"
+      say: "Some come into a branch, bless them, and I get to say sorry. The others I'm guessing. There's a big bank with a very nice app and I've seen it on my nephew's phone."
+      sample_questions:
+      - "Where do members go instead if they don't finish with you?"
+      - "Who are you losing people to?"
+      - "Do people who quit online come into a branch?"
+    - id: K_renee_states
+      about: "the two states"
+      say: "Same form, same steps, same five people. The other state's branches think we forget about them. We had a cake sent over. It arrived in two halves."
+      sample_questions:
+      - "Is the process the same in both states?"
+      - "Do the branches in each state work differently?"
+      - "Are there differences between your two states?"
+    - id: K_renee_screens
+      about: "the screens a reviewer uses, and retyping"
+      say: "Three, usually. The application, the member system and their email. And yes, they copy names and dates across by hand. Joel hums the whole time. If you hear humming, that's what that is."
+      sample_questions:
+      - "What systems do your reviewers use?"
+      - "How many screens does a reviewer work in?"
+      - "Do they have to type the same thing twice?"
+    - id: K_renee_hard
+      about: "which applicants struggle most"
+      say: "People doing it on a borrowed phone. And older members, if there's no grandchild in the room. I sat with a gentleman in the lobby once and we did the whole form together. He brought me tomatoes after."
+      sample_questions:
+      - "Who has the most trouble applying online?"
+      - "Which members struggle with the online form?"
+      - "Is it harder for older people?"
+    - id: K_renee_unsure
+      about: "what a reviewer does when unsure about somebody"
+      say: "They ask across the desks first. \"Does this look right to you?\" Then it goes down the hall to Tom, and whoever carries it down takes him a biscuit."
+      sample_questions:
+      - "What does a reviewer do when they aren't sure?"
+      - "Who helps when an application looks odd?"
+      - "When does a reviewer pass something to Tom?"
+    - id: K_renee_guide
+      about: "the written guide, and whether reviewers agree"
+      say: "There's Tom's guide, and there's what the person at the next desk tells you. On yes or no they nearly always match. Tom keeps a binder about the rest, and he'll show you if you ask nicely."
+      sample_questions:
+      - "Are there written rules for checking a document?"
+      - "Do all your reviewers decide the same way?"
+      - "How consistent are the reviewers with each other?"
+    - id: K_renee_waitpage
+      about: "what an applicant sees while they wait"
+      say: "A thank you page. It says \"We'll be in touch.\" I wrote that! I thought it was friendly. A member asked me if it was a threat."
+      sample_questions:
+      - "What does the member see after they submit?"
+      - "Can applicants check the status of their application?"
+      - "What do you tell people about how long it will take?"
+    - id: K_renee_calls
+      about: "calls and visits from people asking about their application"
+      say: "Every single day. They ring, or they come in and stand in line for Luis with their phone held out. The team keeps a tally by the coffee machine of what it's about. Do go and look, it surprised me."
+      sample_questions:
+      - "How many people call to ask about their application?"
+      - "Do applicants come into the branch to ask what's happening?"
+      - "What do people call about?"
+    - id: K_renee_hiring
+      about: "whether the team grew with the volume"
+      say: "It was five and it's still five. I asked for two more and I got a very kind conversation. I'm sorry, I sound cross. I'm not cross with anyone!"
+      sample_questions:
+      - "Did your team grow when applications went up?"
+      - "Can you hire more reviewers?"
+      - "Has headcount changed this year?"
+    - id: K_renee_idea
+      about: "whose idea automatic approval was"
+      say: "It was Martin's idea. He came back from a conference with it, and I'd said yes before he sat down. We both just wanted the waiting to stop. I'd have said yes to pigeons."
+      sample_questions:
+      - "Whose idea was automatic approval?"
+      - "Why do you want accounts approved automatically?"
+      - "Where did this request come from?"
+    - id: K_renee_case
+      about: "one applicant it went wrong for"
+      say: "A young man with his first job. He wanted a car loan so he could get to it, and we took so long he borrowed from somebody much worse. He wrote to say no hard feelings. That was the bit that got me."
+      sample_questions:
+      - "Tell me about one person this went badly for."
+      - "Can you give me an example of a member who had a bad experience?"
+      - "Which applicant do you still think about?"
+    - id: K_renee_funded
+      about: "what new members do after the account is open"
+      say: "Not all of them put money in, I do know that. Nobody sends me the count, and now you've asked I'm a bit embarrassed. In a branch you'd see it. They'd hand you a bill and you'd both smile."
+      sample_questions:
+      - "Do new online members actually use their accounts?"
+      - "How many opened accounts get funded?"
+      - "What happens after the account is opened?"
+    - id: K_renee_human
+      about: "what must stay with a person"
+      say: "Saying no to somebody. If we're turning a person away, I want one of us to do it, and be sorry, and mean it. I did it in a branch for years. You offer them a chair first."
+      sample_questions:
+      - "Which part should always be done by a person?"
+      - "What would you never hand to a machine?"
+      - "Where do you want a human involved?"
+    - id: K_renee_whynow
+      about: "why now, and why applications grew"
+      say: "We put it on the posters and everybody told a cousin. It went up and it kept going up, and so did my phone bill. Then Martin wrote his growth plan, so here you are. I'm so glad!"
+      sample_questions:
+      - "Why are you doing this now?"
+      - "Why did online applications grow so much?"
+      - "What changed this year?"
+    - id: K_renee_before
+      about: "how it was before online applications"
+      say: "You came in and sat down, and if your license was out of date I told you to your face, and you laughed. It took a cup of tea. I knew everyone's dog."
+      sample_questions:
+      - "How did it work before you went online?"
+      - "What was it like when people joined at a branch?"
+      - "How is opening an account in a branch different?"
+    - id: K_renee_form
+      about: "who can change the form or the website"
+      say: "Marketing owns how it looks, IT owns whether it works, and I own the apologies. A change goes on a list. I got a comma moved once and I felt like the queen."
+      sample_questions:
+      - "Who can change the online form?"
+      - "Who runs the website and the app?"
+      - "How long does it take to change something on the site?"
+    - id: K_renee_mistakes
+      about: "mistakes the team makes and who checks"
+      say: "We had two sisters' files swapped once! Same street, same first initial. Maya caught it. Mostly it's a wrong digit and the member spots it. Checking the checks is Tom's department."
+      sample_questions:
+      - "What mistakes does the team make?"
+      - "How often does somebody get an application wrong?"
+      - "Who checks the reviewers' work?"
+    - id: K_renee_order
+      about: "which file is worked next, and handing files over"
+      say: "Oldest first, and whoever's free takes it. If you were out yesterday, somebody else has your file today, and they read your notes and hope. A birthday card went round the same way."
+      sample_questions:
+      - "What order do they work the applications in?"
+      - "How are applications divided between the five?"
+      - "What happens to a file when the reviewer goes home?"
+    - id: K_renee_ai
+      about: "how members would feel about hearing from an AI"
+      say: "Say what it is. Members forgive a computer. They don't forgive a computer called Brenda. And it has to sound like us, a bit warm, no \"dear applicant\". Dev will read it and wince if it's wrong."
+      sample_questions:
+      - "How would members feel about AI?"
+      - "Should we tell members a computer wrote the message?"
+      - "What tone should the messages have?"
+    - id: K_renee_fixfirst
+      about: "what Renee would fix first"
+      say: "The waiting. How it gets shorter, I leave to you. I'd start by pulling up a chair next to Maya for a couple of files, she likes company."
+      sample_questions:
+      - "What would you fix first?"
+      - "If you could change one thing, what would it be?"
+      - "Where should we start?"
     asides:
       tried: We put a red banner on the form that says check your documents. It's a very good red. Nobody reads it.
       stop: If a member got a cold message at midnight with our name on it. I'd rather they waited for one of us.
@@ -144,6 +355,217 @@ hidden:
       send:
       - '{name} would know. I''d only know if it went wrong.'
       - That isn't in my files. Try {name}.
+    knows:
+    - id: K_tom_nextexam
+      about: "when the next exam is, and how one goes"
+      say: "They choose the date and I'm told it a few weeks ahead. I plan as if it's next month. They sit in the small room, ask for files, and thank me for the coffee. I don't read anything into the thanks."
+      sample_questions:
+      - "When are the examiners coming back?"
+      - "How often do you get examined?"
+      - "What happens during an exam?"
+    - id: K_tom_badaccount
+      about: "how a bad account comes to light"
+      say: "Money arrives and leaves the same afternoon, or the mail comes back. A report lands on my desk and I read it. It takes weeks, sometimes. Never as long as I fear, never as short as I'd like."
+      sample_questions:
+      - "How do you find out an account shouldn't have been opened?"
+      - "How long does it take to spot a bad account?"
+      - "What happens when you discover a bad account?"
+    - id: K_tom_retention
+      about: "how long records are kept"
+      say: "Five years after the account closes for who the member is. Five years from the day we wrote it for how we checked. Two clocks. People remember one of them."
+      sample_questions:
+      - "How long do you keep records?"
+      - "What's the retention period for member documents?"
+      - "When can you delete an old application?"
+    - id: K_tom_flagged
+      about: "who clears a flag"
+      say: "It comes to me. A flagged file leaves the reviewer's desk, and I write down what I looked at and what I decided. I've never once cleared one over the phone."
+      sample_questions:
+      - "What happens when an application is flagged?"
+      - "Who clears a flag?"
+      - "Which applications come to you?"
+    - id: K_tom_sanctions
+      about: "the sanctions list"
+      say: "The system checks every name against the list before anything opens. A possible match comes to me and to nobody else. Nearly all of them are a different person with a common name. I check each one as though it isn't."
+      sample_questions:
+      - "How do you screen names against the sanctions list?"
+      - "What happens when a name matches a watch list?"
+      - "How many sanctions matches are false alarms?"
+    - id: K_tom_cip
+      about: "what must be collected about a new member"
+      say: "Name, date of birth, address, and an identification number. Those four, before anything opens. Then we have to have good reason to believe them. The second part is where the paper comes from."
+      sample_questions:
+      - "What information do you have to collect from a new member?"
+      - "What does the identification program require?"
+      - "What must be verified before an account opens?"
+    - id: K_tom_doclist
+      about: "who decides which documents are accepted"
+      say: "The list is mine. It changes when a rule changes, or when a state redesigns its license. I've been asked to shorten it. I asked which one they'd like to explain, and that was the end of the meeting."
+      sample_questions:
+      - "Who decides which documents you accept?"
+      - "Can the required document list be shortened?"
+      - "Why do you need all of those documents?"
+    - id: K_tom_decline
+      about: "when an applicant is turned down"
+      say: "If we used a report on them to decide, they get a notice. It says so, it says whose report, and it says they can dispute it. It goes out promptly. I check the wording, because \"sorry\" isn't a reason."
+      sample_questions:
+      - "What do you have to tell someone you turn down?"
+      - "Is there a letter when an application is refused?"
+      - "How quickly must a refused applicant hear from you?"
+    - id: K_tom_losses
+      about: "money lost to bad new accounts"
+      say: "Finance keeps the figure, and it's a small line. I could tell you each of them by name. There's one I still think about when I buy stamps."
+      sample_questions:
+      - "How much have you lost to bad accounts?"
+      - "What do bad accounts cost you in dollars?"
+      - "What are your annual losses on new accounts?"
+    - id: K_tom_patterns
+      about: "patterns across applications"
+      say: "The vendor looks for repeats, and so do I, on Friday afternoons. One address, several names. It's usually a family. Once it was six people with one birthday, which I'd like to have met."
+      sample_questions:
+      - "Do you see patterns across applications?"
+      - "Do you check for repeated addresses or phone numbers?"
+      - "How would you spot a ring of linked applicants?"
+    - id: K_tom_program
+      about: "changing the written program"
+      say: "The program is a document the board approves. If who does a step changes, or what does it, I write that in first and they vote. They meet monthly. They read the page with the signatures on it."
+      sample_questions:
+      - "Does the board have to approve a change to the program?"
+      - "What paperwork is needed before you change a control?"
+      - "How do you change your written policy?"
+    - id: K_tom_highrisk
+      about: "which applicants get a closer look"
+      say: "Businesses that run on cash. Applicants with foreign documents I don't see often. Somebody opening an account a long way from where they live. None of those is wrong. They get a second read, and I write down that they did."
+      sample_questions:
+      - "Which applicants do you consider high risk?"
+      - "Who gets extra checks?"
+      - "What makes somebody higher risk?"
+    - id: K_tom_worst
+      about: "what one bad account can do"
+      say: "Somebody moves stolen money through us, and it has our name on it for a day. A person somewhere loses their savings. Then there's a letter, a fine if we were careless, and a long afternoon for me."
+      sample_questions:
+      - "What's the worst that can happen if a bad account gets opened?"
+      - "Why does one bad account matter so much?"
+      - "What are the penalties if you get it wrong?"
+    - id: K_tom_personal
+      about: "who answers personally for a wrong decision"
+      say: "The initials on the file are the reviewer's. The answer for it is mine. Nobody here has had to find out how far that goes, and I'd like to retire without knowing."
+      sample_questions:
+      - "Who is accountable if an account was opened wrongly?"
+      - "Are you personally liable?"
+      - "Can a reviewer get in trouble for a wrong approval?"
+    - id: K_tom_sampling
+      about: "how reviewers' work is checked"
+      say: "I pull a handful of opened accounts every month and read them front to back. Then I walk over and talk about one. I keep what I find in the blue binder. You're welcome to look at it."
+      sample_questions:
+      - "How do you check the reviewers' work?"
+      - "Do you audit accounts after they're opened?"
+      - "What quality control do you do?"
+    - id: K_tom_fair
+      about: "fairness and discrimination"
+      say: "My worry is that it says no more often to a certain kind of name, or a certain kind of license, and nobody notices because nobody counted. I'd want it counted. In a table, by month."
+      sample_questions:
+      - "Are you worried about bias in an AI?"
+      - "Could a machine treat some applicants unfairly?"
+      - "How do you make sure people are treated equally?"
+    - id: K_tom_falsereject
+      about: "honest people the identity check stops"
+      say: "It happens. A haircut, a new surname, a bad light. The vendor sends those back and one of us looks. The member isn't pleased. Renee would know how not pleased."
+      sample_questions:
+      - "How often does the identity check reject a real person?"
+      - "Does the vendor ever stop honest people?"
+      - "What happens if the identity check fails for a genuine member?"
+    - id: K_tom_pressure
+      about: "pressure to move faster"
+      say: "Martin asks kindly, and often. Renee brings me dates. Nobody has asked me to skip anything in so many words. I notice when they start a sentence with \"just\"."
+      sample_questions:
+      - "Do people push you to loosen the rules?"
+      - "Does the CEO pressure you to go faster?"
+      - "How do you and Renee get along on this?"
+    - id: K_tom_asked
+      about: "whether Tom was consulted on the request"
+      say: "I heard after. I read it in the notes of a meeting I wasn't in. Renee came by with a muffin the same day, and I took that as an apology. It was a good muffin."
+      sample_questions:
+      - "Were you consulted about this project?"
+      - "When did you first hear about this request?"
+      - "Did anyone ask you before they called us?"
+    - id: K_tom_states
+      about: "whether the rules differ by state"
+      say: "The identity rule is federal, so it's the same on both sides of the line. The states differ in small print. One of them has views about font size."
+      sample_questions:
+      - "Do the rules differ between your two states?"
+      - "Is identity verification a state or a federal rule?"
+      - "Are there state laws we need to know about?"
+    - id: K_tom_refusals
+      about: "how many sent to compliance are refused"
+      say: "Not many. Most are an odd thing with a dull reason, and a phone call settles it. The ones I refuse, I remember. I couldn't tell you a rate, and that bothers me slightly."
+      sample_questions:
+      - "How many applications do you end up refusing?"
+      - "What share of escalated applications get rejected?"
+      - "Do you turn many people down?"
+    - id: K_tom_catch
+      about: "who catches a misread date or name"
+      say: "The reviewer, who has the picture and the typed line side by side. If they miss it, the vendor's record won't match and it comes back. If that misses it, the member tells us on their birthday. That was a real one."
+      sample_questions:
+      - "Who catches a wrong date of birth?"
+      - "What happens if a detail is typed in wrong?"
+      - "Would you notice if a name was misread?"
+    - id: K_tom_paperwork
+      about: "a step that is only paperwork"
+      say: "Officially, none. There is a cover sheet we print, sign, scan and then shred. I've asked twice what it's for. I was told it's for the file."
+      sample_questions:
+      - "Which step is pointless?"
+      - "What part of the process could you drop?"
+      - "Is there any paperwork that doesn't help?"
+    - id: K_tom_success
+      about: "what success looks like to Tom"
+      say: "An exam with nothing in it. Ten pages, no paragraph with my name near the top. If members get in faster as well, good. I'd like to read about it in the annual report and not in a letter."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What do you want out of this project?"
+      - "What would a good result be for compliance?"
+    - id: K_tom_day
+      about: "Tom's own day and who helps him"
+      say: "There's me and half of Agnes, who is also accounts. Mornings are flags. Afternoons are reading. I eat lunch at my desk and people take that as an invitation."
+      sample_questions:
+      - "What does your day look like?"
+      - "How big is the compliance team?"
+      - "How busy are you?"
+    - id: K_tom_tools
+      about: "the systems Tom works in"
+      say: "The application system, which I can read and not change. I asked for it that way. The vendor's page. And paper, because paper doesn't get sorted by one column."
+      sample_questions:
+      - "What systems do you use?"
+      - "What tools does compliance work with?"
+      - "Can you see every application in the system?"
+    - id: K_tom_misread
+      about: "what people get wrong about compliance"
+      say: "People think I enjoy saying no. I say yes most days and nobody writes it down. I say no about once a month and it gets its own meeting."
+      sample_questions:
+      - "What do people misunderstand about your job?"
+      - "Do people think compliance is there to block things?"
+      - "What do others get wrong about compliance?"
+    - id: K_tom_training
+      about: "training staff on the rules"
+      say: "Everyone who opens accounts does it once a year, with me, in the small room. There's a quiz. Renee got full marks and has mentioned it since. New people get a half day before they touch a file."
+      sample_questions:
+      - "What compliance training do the reviewers get?"
+      - "How do staff learn the rules?"
+      - "How often is staff trained?"
+    - id: K_tom_case
+      about: "an error from the past Tom still remembers"
+      say: "A gentleman's file was accepted with his brother's license. Both honest, both called Robert, one wallet. It took me a morning and two phone calls. I think about it whenever somebody says a file is simple."
+      sample_questions:
+      - "Tell me about one case you remember."
+      - "Can you give me an example of a file that went wrong?"
+      - "What's the strangest application you've had to sort out?"
+    - id: K_tom_ai
+      about: "how Tom feels about using AI"
+      say: "I've no quarrel with it. I use the one that finishes my sentences, and I correct it. I'd want to know what it was given, what it said, and that I can read both again in a year."
+      sample_questions:
+      - "How do you feel about AI?"
+      - "What would you need to know about how the AI works?"
+      - "Would you be able to audit an AI?"
     asides:
       tried: A shared spreadsheet of acceptance reasons. It lasted until somebody sorted one column and not the others.
       stop: Anything that opens an account when I can't say who decided. I would switch it off myself, and I know

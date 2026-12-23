@@ -91,6 +91,151 @@ hidden:
       send:
       - Ask {name}. If it's bad, tell me today.
       - '{name} runs that. I''d go there.'
+    knows:
+    - id: K_renata_success
+      about: "what success looks like, and the restore time she'd accept"
+      say: "Major outages under two hours, every time. The CEO would like one hour. I'd also like to go a full quarter without explaining a night I wasn't told about. Show me that and I'll defend the budget."
+      sample_questions:
+      - "What does success look like for you?"
+      - "What restore time are you aiming for?"
+      - "How will you measure whether this worked?"
+      - "What number do you want to move, and to what?"
+    - id: K_renata_why_now
+      about: "why this is happening now"
+      say: "We had a poor spring and the board noticed. Then the budget round came, and I could ask for people or ask for this. I knew which one they'd say yes to."
+      sample_questions:
+      - "Why now?"
+      - "What made you start this project this year?"
+      - "What triggered this request?"
+      - "Is there a reason this can't wait?"
+    - id: K_renata_board
+      about: "what the board asked for"
+      say: "More network, same headcount. That was the sentence. One of them asked why anybody still sits up all night. I said I'd come back with a plan, and this is part of it."
+      sample_questions:
+      - "What did the board ask you for?"
+      - "What does the CEO expect from this?"
+      - "Why does the board care about night shifts?"
+      - "What have you told the board you'll deliver?"
+    - id: K_renata_worst
+      about: "the worst outage and how many there are"
+      say: "We get about one major a month. The worst was last spring, and it was a script of ours. I found out from the CEO. Nikhil was on call, so ask there about what happened."
+      sample_questions:
+      - "Which outage was the worst one?"
+      - "How often do you have a major outage?"
+      - "Has one of your own scripts ever taken the network down?"
+      - "Tell me about an outage you still think about."
+    - id: K_renata_cost
+      about: "what an outage costs"
+      say: "Finance has a figure per hour. I don't quote it, because it leaves out the customers who go somewhere else afterwards. What the regulator does to us is separate, and I do know that one."
+      sample_questions:
+      - "How much does a big outage cost the company?"
+      - "What's an hour of downtime worth?"
+      - "How much money do you lose when the network is down?"
+      - "What's the financial case for fixing this?"
+    - id: K_renata_final_say
+      about: "who has the last word on commands"
+      say: "Lars, for anything that changes the network. I sign off on the rollout. If the two of us disagree we both go to the CEO, and we've never had to."
+      sample_questions:
+      - "Who decides whether software can run commands on the network?"
+      - "Is it your decision or somebody else's?"
+      - "Can you overrule Lars?"
+      - "Who has to agree before an agent touches anything?"
+    - id: K_renata_jobs
+      about: "whether jobs are at risk"
+      say: "No. I told each shift that in person. We add sites every quarter with the same people, and the nights are getting harder. Nobody is being let go over this."
+      sample_questions:
+      - "Is this about cutting staff?"
+      - "Will people lose their jobs?"
+      - "What have you told the engineers about their jobs?"
+      - "Are the shifts worried about being replaced?"
+    - id: K_renata_major
+      about: "what counts as a major incident"
+      say: "Customers affected, and for how long. A region is a major. One site usually isn't. The shift manager makes the call on the night, and I read about it at six."
+      sample_questions:
+      - "What counts as a major incident?"
+      - "How do you decide that an outage is a big one?"
+      - "What's the threshold for calling something major?"
+      - "Is one site down a major incident?"
+    - id: K_renata_deadline
+      about: "when she needs to show something"
+      say: "The next quarterly update. It doesn't have to be finished. I need one page with one number on it that has moved, and I need it two days before the meeting."
+      sample_questions:
+      - "What's your deadline?"
+      - "When do you want to see results?"
+      - "How soon do you need something you can show?"
+      - "What date are we working towards?"
+    - id: K_renata_contracts
+      about: "what business customers are owed"
+      say: "Service credits. The largest accounts negotiate their own terms, and they read our outage notices closely. Sales runs that. I join the call when an account asks for me by name."
+      sample_questions:
+      - "What do you owe business customers after an outage?"
+      - "Are there service level agreements with big accounts?"
+      - "Do you pay credits when the network goes down?"
+      - "Which customers complain the loudest about downtime?"
+    - id: K_renata_growth
+      about: "how the network is growing"
+      say: "More sites every quarter, and more 5G on the sites we already have. Every one of them sends alarms to the same room. That room has been the same size for four years."
+      sample_questions:
+      - "How fast is the network growing?"
+      - "Are you adding new sites?"
+      - "Will the team have more to watch next year?"
+      - "What does the rollout of 5G mean for operations?"
+    - id: K_renata_priority
+      about: "shorter outages or fewer alarms"
+      say: "Shorter outages. Nobody has ever asked me how many alarms we had. If I had to give up everything else in that request, I'd keep that."
+      sample_questions:
+      - "What matters most to you, the alarms or the outages?"
+      - "If you could only have one part of this, which would it be?"
+      - "What's the first thing you'd want us to fix?"
+      - "Which piece of the request matters least?"
+    - id: K_renata_customers
+      about: "what customers say after an outage"
+      say: "That we told them nothing. They'll forgive an hour if somebody explains it. Our status page said \"all systems normal\" through one of the big ones, and I got letters about that."
+      sample_questions:
+      - "What do customers complain about after an outage?"
+      - "Do you lose subscribers when the network goes down?"
+      - "How do customers find out there's an outage?"
+      - "What do subscribers say about reliability?"
+    - id: K_renata_reviews
+      about: "what happens after a big outage"
+      say: "A written review within two weeks. The shift does the timeline, Lars adds what was changed, and it comes to me with a summary page. I read the summary page."
+      sample_questions:
+      - "What happens after a major outage?"
+      - "Do you write up every big incident?"
+      - "Who writes the incident reviews?"
+      - "Do you read the reviews yourself?"
+    - id: K_renata_updates
+      about: "what she needs to hear during an outage"
+      say: "What's down, who's on it, when's the next update. Every half hour. I ring in if it's late. I know that doesn't help them, and I do it anyway."
+      sample_questions:
+      - "What do you want to hear while an outage is going on?"
+      - "How are you kept informed during a big incident?"
+      - "Do you join the bridge call?"
+      - "How often do you ask for updates?"
+    - id: K_renata_nights
+      about: "keeping people on nights"
+      say: "Hard to fill and easy to leave. People do two years and ask for days. I have good engineers in that room and I'd like to still have them next year."
+      sample_questions:
+      - "Is it hard to staff the night shift?"
+      - "How many people leave the NOC?"
+      - "Why not just hire more people for nights?"
+      - "How do you keep engineers on the night shift?"
+    - id: K_renata_peers
+      about: "how they compare with other operators"
+      say: "Middle of the table on availability. Behind the best two on time to restore. We share figures once a year, and I don't enjoy the slide with all of our logos on it."
+      sample_questions:
+      - "How do you compare with other operators?"
+      - "Are your competitors better at this?"
+      - "Is three hours normal in the industry?"
+      - "What do other networks do that you don't?"
+    - id: K_renata_vendors
+      about: "other products on offer"
+      say: "Both of our radio vendors have offered me one. Each of them would only watch its own equipment, and each said the other one was the problem. I said no twice in a week."
+      sample_questions:
+      - "Have you looked at other vendors for this?"
+      - "Did your equipment suppliers offer you something similar?"
+      - "Why not buy a product off the shelf?"
+      - "Who else has pitched you an AI agent?"
     asides:
       tried: We bought a correlation product three years ago. It grouped the alarms well enough. The outages didn't get
         any shorter.
@@ -148,6 +293,167 @@ hidden:
       send:
       - '{name} has that. They work days, so try before five.'
       - I'd ask {name}. We only see the end of it here.
+    knows:
+    - id: K_imani_success
+      about: "what success looks like to her"
+      say: "A night when the right people were on the line before I'd finished writing the time down. And nobody on my shift driving home at seven too tired to be driving."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you know this had helped?"
+      - "What would a good night look like a year from now?"
+      - "What do you hope changes for your shift?"
+    - id: K_imani_first_hour
+      about: "the first hour of a big outage"
+      say: "One person opens the bridge line, one works the alarm list, one writes everything down. I keep the time. Then we start calling teams in. Every big one gets a written review, and Renata has those."
+      sample_questions:
+      - "Take me through the start of a major outage."
+      - "Who does what when something big goes down?"
+      - "What are the roles on a bridge call?"
+      - "What's the first thing you do when it all goes red?"
+    - id: K_imani_staffing
+      about: "how many are on shift"
+      say: "Nine of us tonight. Days have more, because of the planned work and the meetings. If somebody's off sick I take a desk myself, and then nobody's keeping an eye on the people."
+      sample_questions:
+      - "How big is the night crew?"
+      - "How is the team split across shifts?"
+      - "Are you short of staff at night?"
+      - "Do days have more people than nights?"
+    - id: K_imani_wrong_team
+      about: "tickets that go to the wrong team"
+      say: "It happens most shifts. People are kind about it, but they send it back and it starts again. I don't have a count for an ordinary night. For the big ones it's in Renata's reviews."
+      sample_questions:
+      - "How many tickets land with the wrong team?"
+      - "What happens when you send a ticket to the wrong people?"
+      - "Do teams bounce tickets back to you?"
+      - "How often do you guess the owner wrong?"
+    - id: K_imani_always_red
+      about: "alarms everybody ignores"
+      say: "There's a battery alarm out by the reservoir that was red when I started here. Everybody knows it. New people ring somebody about it in their first week, and I let them. It's good practice."
+      sample_questions:
+      - "Are there alarms nobody pays attention to?"
+      - "What's been red for years?"
+      - "Do you have false alarms you've learned to live with?"
+      - "Which alarms do you skip past?"
+    - id: K_imani_customers_first
+      about: "hearing about a fault from customers"
+      say: "Sometimes. If the call center gets a run of calls from one town, they ring us. It's usually a small site, and when we look, it was on the list all along."
+      sample_questions:
+      - "Do customers notice a fault before you do?"
+      - "How does the call center tell you about problems?"
+      - "Do you ever hear about an outage from outside?"
+      - "Do you watch customer complaints for signs of trouble?"
+    - id: K_imani_handover
+      about: "handing over between shifts"
+      say: "Ten minutes, standing up, with the log open. What gets lost is whatever somebody had a feeling about and didn't write down. So I ask each of them, before they get their coat."
+      sample_questions:
+      - "How do you hand over to the next shift?"
+      - "What gets lost when shifts change?"
+      - "What's in the handover log?"
+      - "How does the morning team know what happened overnight?"
+    - id: K_imani_tools
+      about: "tools open during an incident"
+      say: "Five, usually. The alarm list, the tickets, the site inventory, the change calendar and the runbooks. Plus the phone. You copy the site name out of one and paste it into the next."
+      sample_questions:
+      - "What tools do your engineers use?"
+      - "How many systems do you need open to work a fault?"
+      - "Do the systems talk to each other?"
+      - "Which software do you work in all night?"
+    - id: K_imani_missed
+      about: "a night something was missed"
+      say: "In the fall. A power alarm at a hub, a little before four, and it was on the second page. The site ran on batteries until they were flat. Now somebody reads the second page out loud every hour."
+      sample_questions:
+      - "Have you ever missed an important alarm?"
+      - "Tell me about a night that went badly."
+      - "When did something slip past you?"
+      - "What's an example of an alarm nobody saw in time?"
+    - id: K_imani_waking
+      about: "waking people at night"
+      say: "Whoever's on call for the team we think it is. Most of them pick up within ten minutes. They always say they were awake, and they never were. If nobody answers, I try their manager."
+      sample_questions:
+      - "Who do you call in the middle of the night?"
+      - "How fast do on-call people answer?"
+      - "What happens if the on-call engineer doesn't pick up?"
+      - "How do you feel about waking people up?"
+    - id: K_imani_ticket_kinds
+      about: "what most tickets are"
+      say: "Power at a site, links that drop and come back, and radios that want a restart. In a storm week it's nearly all power. The big outages are a handful in among those."
+      sample_questions:
+      - "What are most tickets about?"
+      - "What are the most common faults?"
+      - "What does an ordinary ticket look like?"
+      - "What kinds of problems do you see every night?"
+    - id: K_imani_planned_work
+      about: "telling planned work from a fault"
+      say: "We look at the change calendar. It's on another screen, so somebody has to think of it. If a crew starts early it isn't on there yet, and we find out by ringing them."
+      sample_questions:
+      - "How can you tell planned work from a real fault?"
+      - "Do maintenance crews set off alarms?"
+      - "Do you check what was changed before you start on a fault?"
+      - "Are you told when engineers are working on a site?"
+    - id: K_imani_mute
+      about: "silencing alarms"
+      say: "You can silence a row for a few hours, with your name on it. That's allowed. People forget to turn them back on, so I go through the silenced ones at five and ask about each."
+      sample_questions:
+      - "Can people silence an alarm?"
+      - "Do your engineers switch alarms off?"
+      - "Is there a rule about muting alarms?"
+      - "Do people get numb to all the noise?"
+    - id: K_imani_declare
+      about: "declaring a major incident"
+      say: "I do, or whoever is running the shift. Sometimes it's late. You don't want to wake eight people for something that will clear in five minutes, and then it doesn't clear."
+      sample_questions:
+      - "Who declares a major incident?"
+      - "Do you ever call a major too late?"
+      - "When do you decide that it's serious?"
+      - "What makes you hesitate to declare one?"
+    - id: K_imani_training
+      about: "how long a new engineer takes"
+      say: "About six months before I'd leave them alone with it. The screens take a few weeks. After that it's nights, sitting next to Teo, and asking why."
+      sample_questions:
+      - "How long does it take to train a new engineer?"
+      - "When can somebody work a shift on their own?"
+      - "How do new people learn the job?"
+      - "What's hardest for a new starter to learn?"
+    - id: K_imani_approval
+      about: "waiting for approval at night"
+      say: "Less than people think. The duty manager picks up the phone and asks sensible questions. If you want the rule and the times, Lars has both."
+      sample_questions:
+      - "Do approvals slow you down at night?"
+      - "Is a fix ever stuck waiting for a yes?"
+      - "How does your shift get permission to do something?"
+      - "Does the change process hold up repairs?"
+    - id: K_imani_bosses
+      about: "keeping managers up to date"
+      say: "A line every half hour, to a list that gets longer every year. I write it so the engineers don't have to. On a bad night that's most of what I do."
+      sample_questions:
+      - "How much time do you spend updating management?"
+      - "Who tells the bosses what's going on?"
+      - "Do managers call you during an outage?"
+      - "Who writes the status updates?"
+    - id: K_imani_wish
+      about: "what would help her shift"
+      say: "Something to keep the log while we talk. We write the times down afterwards, and by morning three people remember three different times. I'd take that tomorrow."
+      sample_questions:
+      - "What would make your nights easier?"
+      - "What do you wish you had?"
+      - "If you could have one new tool, what would it do?"
+      - "What takes up time that shouldn't?"
+    - id: K_imani_tired
+      about: "the hardest part of the night"
+      say: "About four. People read the same line twice. I move them to another desk, or send them outside for five minutes. You can hear it on the phone before you can see it."
+      sample_questions:
+      - "What's the hardest part of the night shift?"
+      - "How do you deal with tired engineers?"
+      - "Do people make more mistakes late in the shift?"
+      - "When is everyone at their worst?"
+    - id: K_imani_run_fix
+      about: "who runs a fix"
+      say: "An engineer does, from the runbook list. They read the site name out loud and somebody else checks it on their own screen. We started doing that after last spring."
+      sample_questions:
+      - "Who runs the fix commands today?"
+      - "How does an engineer use a runbook?"
+      - "Does anyone double-check a command before it runs?"
+      - "Do you trust the automated fixes?"
     asides:
       tried: Somebody made us a flowchart for who to call. It helped for about a week. Then people changed jobs and nobody
         kept it up to date.
@@ -201,6 +507,151 @@ hidden:
       send:
       - '{name} holds that. I would copy me in.'
       - Refer that to {name}, please.
+    knows:
+    - id: K_lars_success
+      about: "what success looks like to him"
+      say: "A month in which every line in the calendar has a record, and every record has a name. I have had two such months. I kept the printouts."
+      sample_questions:
+      - "What would success look like for you?"
+      - "How would you judge this project?"
+      - "What would you like to be true in a year?"
+      - "What is a good month for your office?"
+    - id: K_lars_standard
+      about: "changes approved in advance"
+      say: "There is a short list. Replacing a battery is on it. I sign the type once, after a long time in which nobody has regretted it. Each one still gets a record."
+      sample_questions:
+      - "Are some changes approved in advance?"
+      - "Do you have standard changes that skip the board?"
+      - "What is on the pre-approved list?"
+      - "How does a change get onto the standard list?"
+    - id: K_lars_after_fact
+      about: "changes nobody told him about"
+      say: "Twice this year that I know of. One of them had a good reason. It is on the list with the other one."
+      sample_questions:
+      - "Do people make changes without telling you?"
+      - "How many unrecorded changes do you find?"
+      - "What happens to someone who skips the form?"
+      - "Do engineers go around the process?"
+    - id: K_lars_lookup
+      about: "seeing recent changes on a site"
+      say: "The calendar can be searched by site and by hour. It is a separate screen, and one must think to open it. I proposed a poster. The poster was not approved."
+      sample_questions:
+      - "How can someone see recent changes to a site?"
+      - "Is the change calendar easy to search?"
+      - "Can the night shift look at your calendar?"
+      - "Where would I look up what was done to a site today?"
+    - id: K_lars_accountable
+      about: "whose name is on it"
+      say: "The person named on the record. There must be a person. I once received a request from \"the system\". I sent it back and asked for the system's telephone extension."
+      sample_questions:
+      - "Who is responsible when a change goes wrong?"
+      - "Who takes the blame if software breaks something?"
+      - "Whose name goes on the record?"
+      - "Can a machine be the owner of a change?"
+    - id: K_lars_freeze_dates
+      about: "when the network is frozen"
+      say: "The year-end holidays. Elections. One football weekend, at the request of the marketing department. I send a notice before each. People tell me they did not see it."
+      sample_questions:
+      - "When do you have a change freeze?"
+      - "Which dates are off limits for work on the network?"
+      - "Do you stop changes for holidays?"
+      - "How do people find out about a freeze?"
+    - id: K_lars_rollback
+      about: "plans for undoing a change"
+      say: "There is a section for it. Some people write \"reverse the above\". I return those. I also ask whether the plan was tried, and I write down how long they paused before answering."
+      sample_questions:
+      - "Does each change need a way back?"
+      - "Do people test how to undo a change?"
+      - "What should a rollback plan contain?"
+      - "What if a change has to be reversed?"
+    - id: K_lars_never
+      about: "what should never be automated"
+      say: "The core sites, and anything that carries emergency calls. That is section four. I wrote section four myself, and I have been asked to make it shorter."
+      sample_questions:
+      - "What should software never be allowed to touch?"
+      - "Is any part of the network off limits to automation?"
+      - "Which systems need a human no matter what?"
+      - "Would you ever let a script near the core?"
+    - id: K_lars_auditors
+      about: "what auditors look for"
+      say: "That the approval came before the work. They choose ten records at random. Last year they found one with the wrong date on it. It was mine."
+      sample_questions:
+      - "What do auditors check?"
+      - "How did your last audit go?"
+      - "Does the regulator look at your change records?"
+      - "What would an auditor want to see from an AI?"
+    - id: K_lars_refused
+      about: "requests he turns down"
+      say: "Outright, few. Most go back with a question and return in better condition. A crew once asked to \"tidy up\" a ring on the Friday before a holiday. I asked them to define tidy."
+      sample_questions:
+      - "How many requests do you turn down?"
+      - "What gets a change rejected?"
+      - "Give me an example of a change you refused."
+      - "Do you say no often?"
+    - id: K_lars_lessons
+      about: "after a change goes wrong"
+      say: "A line is added to the form. The form was one page when I started. It is now four. I can tell you which outage each line came from."
+      sample_questions:
+      - "What do you do after a change causes an outage?"
+      - "How do you stop the same mistake happening again?"
+      - "Has the process changed after past incidents?"
+      - "What do you learn from a bad change?"
+    - id: K_lars_vendors
+      about: "outside companies on the calendar"
+      say: "They are supposed to be on it. The equipment vendors are good. The tower companies send an email and consider that a record. It is not a record."
+      sample_questions:
+      - "Do outside companies work on your network?"
+      - "Are tower companies on the change calendar?"
+      - "How do you keep track of vendors' work?"
+      - "Do contractors have to fill in the form too?"
+    - id: K_lars_calendar_quality
+      about: "how accurate the calendar is"
+      say: "For what was planned, it is accurate. For when the work ended, less so. People open a record promptly. They close it on Friday, all of them, at four o'clock."
+      sample_questions:
+      - "How accurate is the change calendar?"
+      - "Can we trust the times in the calendar?"
+      - "Does the calendar match what really happened?"
+      - "Do people close their records on time?"
+    - id: K_lars_board
+      about: "who sits on the change board"
+      say: "Radio, transport, core, power, the operations center and me. Most of them read the requests. One reads the titles. I have begun to write longer titles."
+      sample_questions:
+      - "Who is on the change board?"
+      - "Do the board members read the requests?"
+      - "How does a board meeting go?"
+      - "Which teams have a seat on the board?"
+    - id: K_lars_form
+      about: "what the form asks for"
+      say: "What will change, on which sites, at what hour, who does it, and how it is undone. Priit checks it against the calendar before I see it. Most errors are in the list of sites."
+      sample_questions:
+      - "What goes in a change request?"
+      - "What information does the form ask for?"
+      - "Who checks a request before you see it?"
+      - "What mistakes do people make on the form?"
+    - id: K_lars_reputation
+      about: "what people think of his office"
+      say: "That we exist to say no. Mostly we write down who said yes. People are friendly to me in the corridor and then they take the other corridor."
+      sample_questions:
+      - "What do people get wrong about your job?"
+      - "How do the engineers see change management?"
+      - "Do people try to avoid you?"
+      - "Is your team seen as a bottleneck?"
+    - id: K_lars_origin
+      about: "why the policy exists"
+      say: "Before my time, two crews each took down what they believed was the spare ring. A region was silent until lunch. The policy was written that week. The first page still has a coffee ring on it."
+      sample_questions:
+      - "Why is the change policy so strict?"
+      - "Where did the rules come from?"
+      - "What happened before you had a change process?"
+      - "Who wrote the policy?"
+    - id: K_lars_project
+      about: "how he heard about this project"
+      say: "It arrived as an agenda item. The word \"automatic\" appeared in it twice. I underlined both and asked for a meeting. You are the meeting."
+      sample_questions:
+      - "What do you think of this project?"
+      - "When did you first hear about the AI agent?"
+      - "Did anyone consult you about this request?"
+      - "Are you for or against the idea?"
     asides:
       tried: There was a fast lane for small changes once. Within a month, everything was small.
       stop: The sentence "we will do the paperwork after". I keep a list of who has said it.
@@ -256,6 +707,151 @@ hidden:
       send:
       - '{name}, I think? Yeah. {name}.'
       - That's {name}'s world. I just get the webhook.
+    knows:
+    - id: K_nikhil_success
+      about: "what success looks like to him"
+      say: "Boring on-call weeks. Like, I look at my phone on a Sunday and nothing's happened, and it's not because the phone's dead. And people using the platform without, you know, holding their breath."
+      sample_questions:
+      - "What would success look like for you?"
+      - "What would make you happy with this project?"
+      - "How would you know it went well?"
+      - "What do you want out of this?"
+    - id: K_nikhil_logs
+      about: "what the platform logs"
+      say: "You get the job, the sites and the time, every run, going back years. Who actually kicked it off, you can, like, usually work it out. Usually. It's on my list."
+      sample_questions:
+      - "Does the platform keep a log?"
+      - "Can you see who started a runbook?"
+      - "What gets recorded when a job runs?"
+      - "Is there an audit trail for commands?"
+    - id: K_nikhil_prechecks
+      about: "checks before a runbook acts"
+      say: "The newer ones look before they poke. Is the box up, is somebody already on it, that kind of thing. The older ones trust you. I wrote most of the older ones, so, yeah."
+      sample_questions:
+      - "Do runbooks check anything before they run?"
+      - "What does a runbook do if the site is already being worked on?"
+      - "Are there safety checks built in?"
+      - "Do the old runbooks have the same checks as the new ones?"
+    - id: K_nikhil_correlation
+      about: "grouping alarms"
+      say: "That's in the fault manager, there's rules for it. I don't own those. I just get what comes out the other end. Imani's shift lives with it every night, so, like, ask there."
+      sample_questions:
+      - "What correlates the alarms today?"
+      - "Do you own the alarm grouping rules?"
+      - "Who wrote the correlation rules?"
+      - "Is alarm grouping part of your platform?"
+    - id: K_nikhil_inventory
+      about: "the site inventory"
+      say: "I read from it, I don't write to it. The runbooks look site names up in there. How right it is, um, Imani's people find that out before I do."
+      sample_questions:
+      - "Where do the runbooks get site data from?"
+      - "Do you trust the site inventory?"
+      - "Who keeps the inventory current?"
+      - "Is the network map part of your system?"
+    - id: K_nikhil_equipment
+      about: "equipment from different vendors"
+      say: "Two big ones for radio, and then, like, everything transport bought since forever. Same fault, different name, different units. I keep a file that translates. It's a long file. It's got swearing in the comments."
+      sample_questions:
+      - "How many equipment vendors do you deal with?"
+      - "Do all the vendors' alarms look the same?"
+      - "Is the equipment all from one supplier?"
+      - "How do you handle different alarm formats?"
+    - id: K_nikhil_undo
+      about: "undoing a command"
+      say: "Depends on the command. You lock something, you can unlock it. You restart a box, there's nothing to undo, you just sit there and wait for it to come back. Longest three minutes of your life."
+      sample_questions:
+      - "Can you reverse a runbook after it runs?"
+      - "Is there an undo button?"
+      - "What do you do when a command was a mistake?"
+      - "How do you roll back a bad job?"
+    - id: K_nikhil_calendar
+      about: "runbooks and the change calendar"
+      say: "No. They're like neighbors who've never met. I think the calendar's got an API. Somebody has to go and ask Lars about it, and, yeah, it was my turn."
+      sample_questions:
+      - "Is the platform connected to the change calendar?"
+      - "Do your runbooks look at planned changes?"
+      - "Does the automation know when there's a freeze?"
+      - "Have you integrated with Lars's system?"
+    - id: K_nikhil_not_automated
+      about: "faults that aren't automated"
+      say: "Power, mostly. You can't script a flat battery. Wait, no, you can script noticing it. But somebody's still got to drive out there with a new one."
+      sample_questions:
+      - "Which faults can't you automate?"
+      - "What do people still fix by hand?"
+      - "What would you automate next?"
+      - "What's missing from your runbooks?"
+    - id: K_nikhil_lab
+      about: "testing before going live"
+      say: "There's a lab. It's three sites and a core that's two versions behind, and it's cold. It'll catch a typo. It's not going to tell you what a real evening looks like."
+      sample_questions:
+      - "Do you have a test environment?"
+      - "How do you test a new runbook?"
+      - "Is there a lab network?"
+      - "Can we try things without touching the live network?"
+    - id: K_nikhil_failures
+      about: "when an automatic fix doesn't work"
+      say: "Often enough. The job goes green when the command went through, which isn't the same as the site coming back. The night shift sees that part. Then they message me a picture of the wall."
+      sample_questions:
+      - "What happens when a runbook doesn't fix the problem?"
+      - "How reliable are the automated fixes?"
+      - "How do you know a fix really worked?"
+      - "Who notices if an automated job fails?"
+    - id: K_nikhil_who_knows
+      about: "who else understands the platform"
+      say: "My two do. One's got the newer half down cold. The older half is me and a document I keep meaning to finish. I took a week off in June and it was, like, a project."
+      sample_questions:
+      - "Who else can run the automation platform?"
+      - "What happens when you're on vacation?"
+      - "Is the platform documented?"
+      - "Are you the only one who knows how this works?"
+    - id: K_nikhil_trust
+      about: "whether engineers trust the automation"
+      say: "Some of them. Since last spring they read everything twice, and I'm glad they do. A couple of the older ones still log in to the box and type it themselves. They're fast, too."
+      sample_questions:
+      - "Do the engineers trust your runbooks?"
+      - "Do people still type commands by hand?"
+      - "Has confidence in the automation changed?"
+      - "Why would someone not use a runbook?"
+    - id: K_nikhil_new_runbook
+      about: "adding a new runbook"
+      say: "Somebody asks, one of us writes it, another one reads it, then it sits in the lab for a bit. Couple of weeks if it's simple. The reading's the slow part, and I've stopped trying to make it faster."
+      sample_questions:
+      - "How do you add a new runbook?"
+      - "Who reviews a runbook before it's used?"
+      - "How long does it take to write a runbook?"
+      - "Who's allowed to change a runbook?"
+    - id: K_nikhil_most_used
+      about: "the runbooks people use most"
+      say: "Radio unit restart, by a mile. Then clearing stuck alarms. After that there's a long tail, and some of those I don't think anybody's opened since I wrote them. One's for a box we don't own anymore."
+      sample_questions:
+      - "Which runbook gets used the most?"
+      - "What are your most popular automations?"
+      - "Are there runbooks nobody uses?"
+      - "What do engineers run every night?"
+    - id: K_nikhil_opinion
+      about: "what he thinks of the request"
+      say: "The watching part, sure, I'd use that. The part where it runs stuff, I want to be in the room when that gets decided. I've been the person holding the phone."
+      sample_questions:
+      - "What do you think of what Renata asked for?"
+      - "Would you let an AI run your runbooks?"
+      - "Is an agent like this a good idea?"
+      - "How do you feel about giving a model access to your platform?"
+    - id: K_nikhil_platform_down
+      about: "when the platform itself is down"
+      say: "Then everybody types. They remember how, it's kind of impressive. We had it down for an evening last year for an upgrade, and, like, nobody noticed for two hours. I had feelings about that."
+      sample_questions:
+      - "What if your platform goes down?"
+      - "Has the automation platform ever been out?"
+      - "Is there a backup for the platform?"
+      - "How would people work without your tools?"
+    - id: K_nikhil_origin
+      about: "how the platform started"
+      say: "I got tired of typing the same six lines at two in the morning. So it was a folder of scripts, and then it had a web page, and then it had, like, a steering committee."
+      sample_questions:
+      - "Why did you build the platform?"
+      - "How did the automation platform start?"
+      - "What did people do before there were runbooks?"
+      - "How long have you been working on this?"
     asides:
       tried: A bot in the ops channel. It was fine until somebody taught it to say "works on my machine", and then
         that's all it said.

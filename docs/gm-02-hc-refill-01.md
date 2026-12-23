@@ -20,6 +20,36 @@ Clinical, protective of patients, tired of the inbox. Counts things by hand beca
 - **Asked about someone else's area:** I wouldn't know that. I'm mostly on the floor. Somebody else here will.
 - **If pitched a solution:** It would talk to patients by itself? I'd be worried about that. I'd want a nurse watching it for a long time first.
 - **Red herring R2:** A lot of them write at night, once the kids are in bed. Then in the morning they write again to ask if we got the first one. *Why it misleads:* Pulls the player toward a round-the-clock chatbot. Refills wait days because of the daytime queue and the evening signature (F3), not because nobody answers overnight.
+- **Can also tell you** (what success looks like): That I can go home on a Friday and not wonder who's in there. And that my nurses get lunch. I know you need a number. Kevin will give you a number.
+- **Can also tell you** (why this came up now): The survey came back and messaging was at the bottom again. The same week I found a nurse crying in the supply room over an inbox. One of those two got us a meeting.
+- **Can also tell you** (where the chatbot idea came from): That was settled in a meeting I wasn't in. I'd asked for help with the inbox, and what came back was a chatbot. I'm not against it. I'd like to know what it would say to people.
+- **Can also tell you** (how it was before the portal): Phones. They rang all day and it was awful. But when one rang, somebody picked it up, and you could hear how the person sounded.
+- **Can also tell you** (how long a reply takes, and the target): Days, for a lot of them. I can't give you an average for everything, I've only ever counted one kind. The portal page says we'll reply soon. Nobody has told me what soon is.
+- **Can also tell you** (what one message takes a nurse): If it's a quick question, a minute or two. If it needs the chart, longer, and by then somebody's called you into a room. Kevin had a refill timed, step by step. Ask him for that one.
+- **Can also tell you** (when nurses get to the inbox): Between patients. You read half of one on your way back from a room. Some do it through lunch and some do it after their shift, and I haven't had the heart to tell them to stop.
+- **Can also tell you** (what needs a nurse and what doesn't): How somebody's feeling, or what to do with their medicine. That's a nurse or a doctor. Whether the flu shot's free doesn't take a license. Nobody has ever written down where the line is.
+- **Can also tell you** (who looks at the messages): Here it's Tova, and Yusra in between patients. At the small clinics it's whoever sits down first. Nobody's only on messages. Kevin has the headcount, if you want it by clinic.
+- **Can also tell you** (messages that aren't medical): It all comes to us, whatever it's about. Billing we forward. For appointments, somebody walks over to the front desk. None of it's hard, but you've still had to open it and read it.
+- **Can also tell you** (nurses who have left): A few, this past year. I took each of them for coffee. One said it was the inbox. The others said it was the commute, and I didn't push.
+- **Can also tell you** (what patients do when nobody answers): They call and ask if we got it. Or they send it again, a bit shorter. A few come and stand at the desk. I've never counted the doubles, but I do recognize them.
+- **Can also tell you** (what patients say about messaging): Somebody wrote, 'It's like mailing a letter to a drain.' I kept that one. Most of them could live with a no. They can't stand not hearing.
+- **Can also tell you** (why every message goes to a nurse): Nobody decided it, that I know of. The portal opened and the messages had to go somewhere. A nurse will always pick a thing up, so they came to us.
+- **Can also tell you** (how the clinics compare): The small ones, I think. They know everybody by name, and there's one nurse out there who can't go home with anything unread. Whether they're quicker on paper, Kevin would know.
+- **Can also tell you** (who answers for a wrong answer): The nurse whose clinic it was, then me, then Hannah, our chief medical officer. I don't know how you'd call a family and tell them it was the computer.
+- **Can also tell you** (patients who don't write in English): Some do. Spanish we can manage at most clinics. For anything else we have an interpreter line, and that's made for phone calls. So those tend to wait for somebody brave.
+- **Can also tell you** (what nurses would do with more time): They'd call people. The ones just home from the hospital, and the ones who've gone quiet. And they'd finish a sandwich.
+- **Can also tell you** (what the doctors think): They're kind about it. They hear it from the patient first, in the exam room. 'I wrote to you last week.' Then they come and find me. I wish they'd ask what sort of day the nurses were having.
+- **Can also tell you** (passing a message to a doctor): The nurse writes a line on top and sends it over. The answer comes back to the inbox, to whoever opens it next, and they have to read it all again. How long it sits in between, ask Kevin.
+- **Can also tell you** (the worst day of the week): Monday. It has the whole weekend in it. The Monday after Thanksgiving, Tova didn't get out of a coat until ten.
+- **Can also tell you** (ready-made replies): We have a few. 'Thank you, we have received your message.' Patients can smell them. Most of the nurses keep their own lines on a sticky note and change the name.
+- **Can also tell you** (the order nurses work in): However they each like to. Tova starts with the oldest and Yusra starts with the newest. I've asked them who does the middle.
+- **Can also tell you** (training a nurse on messages): A couple of weeks next to somebody before they do messages alone. The system takes a day. Knowing what a patient means by 'a bit off' takes years.
+- **Can also tell you** (checking replies, and mistakes): I pull a few each month and read them through, when there's time. We once sent the right answer to the wrong Mrs. Alvarez. We called them both, and now we read the name out loud.
+- **Can also tell you** (one patient's message): Mr. Oyelaran asked if his cold medicine was all right with his other pills. By the time we answered, the cold was gone. He wrote back to say thank you. I felt terrible.
+- **Can also tell you** (the screens a nurse uses): The inbox is one screen and the chart's another. If you stop to help somebody, the chart logs you out. Kevin can tell you what talks to what.
+- **Can also tell you** (what people get wrong about the work): People think we sit and type. Mostly we read something from a person we can't see, and try to work out if they're all right.
+- **Can also tell you** (how patients would take a bot): Some wouldn't mind. My older patients would write 'Dear nurse' to it and wait. I'd want it to say what it is, in the first line.
+- **Can also tell you** (what she'd fix first): I'd like nobody to have to choose between the person in the room and the person on the screen. If you took one pile away I think I'd cry. Ask me which pile's the tallest.
 
 ### Kevin Murphy, Practice Operations Manager
 
@@ -33,6 +63,36 @@ Process person who knows the EHR and the staffing numbers. Wants to be liked. Wo
 - **Asked about someone else's area:** That one's not on any dashboard of mine.
 - **If pitched a solution:** I'm in. When could it be running? I'd need a slide by Thursday.
 - **Red herring R1:** Billing. Those are the angry ones. I get two or three of those a week sent up to me personally, and one of them copies the mayor. *Why it misleads:* Billing is loud but small, about 5% of messages, and nurses just forward it to the billing office. Chasing it leads to a billing bot and away from refills and red flags.
+- **Can also tell you** (what the reports show about messages): How many came in, how many are open, by clinic, by month. Nothing about what's in them. Nobody tags them. Grace's people sorted a batch by hand, with stickers, so ask her.
+- **Can also tell you** (messages at each clinic): Divide by fourteen, then by the days we're open, and you're close for most of them. The one by the hospital gets about double. It also has about double the patients, so nobody's in trouble.
+- **Can also tell you** (the reply time tile, and trusting it): There's a tile for it. The clock starts when a message lands and stops when somebody closes it. Some people close it when it's read, some when it's done. So I show that tile quickly.
+- **Can also tell you** (requests that come from pharmacies): Different pile. The pharmacies send theirs to the chart side, or they fax. We still have a fax. The portal count is only what patients type.
+- **Can also tell you** (where a message goes, and who can change it): One bucket for each clinic. The patient picks a subject and it goes in the same bucket anyway. I can change a few settings. For the rest I open a ticket with the vendor and get older.
+- **Can also tell you** (how message volume has grown): Up every year. Up most the year we printed the web address on the appointment cards. That was my idea. I got a certificate.
+- **Can also tell you** (phone calls next to the portal): They dipped for a month and then they came back. So now we've got both. Plenty of people send a message and then phone to see if we got it.
+- **Can also tell you** (messages sent twice): I can't see that. The system counts them as two messages, so I do too. My chart's probably a bit taller than it should be.
+- **Can also tell you** (overtime, and how much is the inbox): It's up, and it's the line I get asked about upstairs. How much of it is messages, I can't show you. There's no code on the timesheet for the inbox.
+- **Can also tell you** (nurse numbers and openings): There's a handful of openings. There's always a handful. A new nurse takes months to find, and the agency ones cost enough that I read the invoice sitting down.
+- **Can also tell you** (whose money it is): Nursing's money, so that's Grace. I make the slide that asks for it. My slides have a mixed record.
+- **Can also tell you** (where the chatbot idea came from): That was me, more or less. Grace asked for help with the inbox, I'd just seen a chatbot at a conference, and the form had one line to fill in.
+- **Can also tell you** (whether clinics work the same way): Same steps everywhere, on paper. Who does them, and at what time of day, I've got fourteen answers. One clinic does everything before nine and is very smug about it.
+- **Can also tell you** (staff who aren't nurses): Front desks and medical assistants. A few of each at most clinics. None of them is in the message inbox today. What they'd be allowed to answer is Grace's call, and I've learned not to guess.
+- **Can also tell you** (being paid for messages): Next to nothing. A doctor can bill for a few, if it takes real time, and hardly anybody does. A nurse answering one earns us zero. Divided by fourteen, still zero.
+- **Can also tell you** (the last big change at every clinic): The check-in kiosks. All fourteen on one Monday, with an hour's training each. By Tuesday I knew why nobody does it that way. One of them's still frozen.
+- **Can also tell you** (what time messages come in): Two bumps. One first thing in the morning and one after dinner. The chart looks like a camel. What people are writing at that hour, ask Grace.
+- **Can also tell you** (clinic hours and the roster): Weekdays, eight to six. A couple open on Saturday mornings for shots. What happens to messages outside that is Grace's side, so ask her who's on call.
+- **Can also tell you** (what success looks like): Messaging off the bottom of the survey. That's the one the CEO looks at. I'd also like overtime to go down, so I can stop bringing cookies to that meeting.
+- **Can also tell you** (which clinic to start with): The one downstairs. I can walk there when it breaks. And Tova's there. If Tova says it's good, the other clinics hear about it by lunch.
+- **Can also tell you** (patients leaving over slow replies): I can't see it. People who leave don't fill in a form. The front desks say they hear it, usually from somebody asking for a copy of their records.
+- **Can also tell you** (messages passed between people): No count. The system keeps the last name on it and forgets the others. I've seen one with four sets of initials in the notes, and it was about parking.
+- **Can also tell you** (why this came up now): The survey. Messaging came last again, and this time somebody put it on a slide that wasn't mine.
+- **Can also tell you** (what's been promised, and by when): I said there'd be something to look at this quarter. I may also have told the front desks, and they've told everybody. So, no pressure.
+- **Can also tell you** (a very bad day): The first Monday of flu season. Nurses out sick, the waiting room full, and the messages didn't stop to be polite. I answered phones. I'm not good at phones.
+- **Can also tell you** (what it would have to save): If I can show one less agency shift a week, people upstairs start smiling. Give me your price and I'll divide it by fourteen.
+- **Can also tell you** (working with the portal vendor): Nice people. They answer tickets. A small change is a week or two. A big one turns into a talk about next year's contract.
+- **Can also tell you** (what people get wrong about the job): That I'm the one who cuts nurses. I've never had a spare nurse to cut. I spend most of my week trying to find one for Tuesday.
+- **Can also tell you** (the one thing he'd change): One screen that shows me what's stuck and where. Right now I find out when somebody phones me about it.
+- **Can also tell you** (what other clinic groups do): The hospital up the road has a bot. It says good morning and gives you the phone number. Their manager told me it's going great, and then asked how ours was going.
 
 ## What there is to find
 
