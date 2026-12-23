@@ -54,7 +54,7 @@ export default {
     ['rug', 31.2, 18.6, { w: 7.6, h: 4, m: 'cream', m2: 'plum', kind: 'plain' }], ['table_long', 31.8, 19.4, { m: 'white', kind: 'island', on: 'charts', m2: 'plum' }], ['whiteboard', 31.1, 15.3, { id: 'desk', seed: 2 }], ['shelf_low', 36.6, 15.2, { m: 'white', on: 'plant' }], ['plant_tall', 39, 22.8, { m: 'white', seed: 2 }], ['bin', 31, 22.8],
     ['counter', 41, 15, { m: 'sky', top: 'white' }], ['cooler', 44, 16.8], ['table_round', 42.6, 20.4, { on: 'coffee', m: 'white' }], ['stool', 43.2, 22.6, { m: 'plum' }], ['stool', 41.6, 21.8, { m: 'plum' }],
   ],
-  people: { diane: { x: 22.8, y: 20.8, face: 'down', sit: 1 }, nadia: { x: 28.7, y: 4.8, face: 'down', sit: 1 }, okafor: { x: 42.3, y: 5.2, face: 'down', sit: 1 }, marco: { x: 35.1, y: 6.9, face: 'up', sit: 1 } },
+  people: { diane: { x: 22.8, y: 20.8, face: 'down', sit: 1 }, nadia: { x: 28.7, y: 4.8, face: 'down', sit: 1 }, okafor: { x: 42.3, y: 5.2, face: 'down', sit: 1 }, marco: { x: 33.3, y: 7.2, face: 'down' } },
   exec: { x: 38.6, y: 21.6, face: 'left' }, teammate: { x: 32.2, y: 22.8, face: 'up' }, desk: { x: 33.8, y: 17.6, face: 'up' },
   meet: [[33, 19.1, 'down'], [35, 19.1, 'down'], [37, 19.1, 'down'], [35, 22.2, 'up']],
   staff: [
