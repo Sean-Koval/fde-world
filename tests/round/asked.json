@@ -1,0 +1,3155 @@
+{
+"rt-returns-01": [
+{
+"who": "jess",
+"q": "What would success look like for you six months after this goes live?",
+"want": [
+"K_jess_1"
+]
+},
+{
+"who": "jess",
+"q": "which number are you personally on the hook for here",
+"want": [
+"K_jess_1",
+"K_jess_8"
+]
+},
+{
+"who": "jess",
+"q": "How much are the climbing chargebacks costing Cairnline each month?",
+"want": [
+"K_jess_9"
+]
+},
+{
+"who": "jess",
+"q": "Why did you decide to launch the lifetime Trail Guarantee in the first place?",
+"want": [
+"K_jess_2"
+]
+},
+{
+"who": "jess",
+"q": "Who has the final say on whether a refund can go out without a person looking at it?",
+"want": [
+"K_jess_12"
+]
+},
+{
+"who": "jess",
+"q": "What does the Trail Guarantee actually promise the customer, in plain terms?",
+"want": [
+"K_jess_3"
+]
+},
+{
+"who": "jess",
+"q": "can you walk me through one recent complaint that ended badly, from the first email to the end",
+"want": [
+"K_jess_5"
+]
+},
+{
+"who": "jess",
+"q": "When do you need something live, and is there an event or season driving that date?",
+"want": [
+"K_jess_18",
+"F5"
+]
+},
+{
+"who": "jess",
+"q": "Of the 40% rise in returns, how much comes from Trail Guarantee claims versus ordinary returns?",
+"want": [
+"R3"
+]
+},
+{
+"who": "jess",
+"q": "why do you want refunds issued automatically instead of just answering faster?",
+"want": [
+"K_jess_6"
+]
+},
+{
+"who": "jess",
+"q": "What's the worst thing that could happen if an automated refund went out wrong?",
+"want": [
+"K_jess_7"
+]
+},
+{
+"who": "jess",
+"q": "Has customer satisfaction or repeat purchasing dropped since the backlog started, and by how much?",
+"want": [
+"K_jess_8"
+]
+},
+{
+"who": "jess",
+"q": "What reasons do customers give most often when they file a chargeback?",
+"want": [
+"K_jess_9"
+]
+},
+{
+"who": "jess",
+"q": "How soon after sending an item back do customers expect their money, and what do we tell them to expect?",
+"want": [
+"K_jess_10"
+]
+},
+{
+"who": "jess",
+"q": "do customers care more about a fast reply or a fast refund?",
+"want": [
+"K_jess_6"
+]
+},
+{
+"who": "jess",
+"q": "Did anyone estimate the extra returns before the guarantee launched, and how far off was that estimate?",
+"want": [
+"K_jess_11"
+]
+},
+{
+"who": "jess",
+"q": "Which other departments, like finance or legal, need to agree before we change how refunds work?",
+"want": [
+"K_jess_12"
+]
+},
+{
+"who": "jess",
+"q": "What would make you pull the plug on this after a month?",
+"want": [
+"K_jess_7"
+]
+},
+{
+"who": "jess",
+"q": "How do you feel about customers knowing they're talking to an AI rather than a care agent?",
+"want": [
+"K_jess_13"
+]
+},
+{
+"who": "jess",
+"q": "Are you open to changing the wording of the guarantee, or is that off the table?",
+"want": [
+"K_jess_4"
+]
+},
+{
+"who": "jess",
+"q": "How do returns made in one of the 38 stores differ from ones bought online?",
+"want": [
+"K_jess_14"
+]
+},
+{
+"who": "jess",
+"q": "If we could only fix one part of the returns experience this quarter, which part would you choose and why?",
+"want": [
+"K_jess_15"
+]
+},
+{
+"who": "marisol",
+"q": "What are the most common questions in the return inbox right now?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "roughly what share of the 9,400 messages are people just asking where their refund is?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "Can you pull up one ticket from this morning and tell me step by step how an agent would handle it?",
+"want": [
+"F1",
+"K_marisol_2",
+"K_marisol_15"
+]
+},
+{
+"who": "marisol",
+"q": "How many minutes does a typical return email take an agent to close?",
+"want": [
+"K_marisol_2"
+]
+},
+{
+"who": "marisol",
+"q": "What systems does an agent have to open to answer a single return question?",
+"want": [
+"K_marisol_2"
+]
+},
+{
+"who": "marisol",
+"q": "who on your team is allowed to approve a refund, and up to what amount",
+"want": [
+"F3"
+]
+},
+{
+"who": "marisol",
+"q": "When did the backlog start growing, and what changed around that time?",
+"want": [
+"K_marisol_1"
+]
+},
+{
+"who": "marisol",
+"q": "How do agents decide whether an item is covered by the Trail Guarantee or not?",
+"want": [
+"F3",
+"F3+"
+]
+},
+{
+"who": "marisol",
+"q": "Is there a written policy for returns that agents follow, or is it mostly in people's heads?",
+"want": [
+"F3+",
+"F3"
+]
+},
+{
+"who": "marisol",
+"q": "How often does the same customer write in more than once about the same return?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "what can't your agents see that they wish they could see when a customer writes in?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "What exactly triggers a refund today, and who presses the button?",
+"want": [
+"K_marisol_15",
+"T1",
+"F3"
+]
+},
+{
+"who": "marisol",
+"q": "How does your team find out that a box has arrived at the returns center?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "Which kinds of tickets always get passed up to you or the other lead?",
+"want": [
+"F3",
+"K_marisol_17"
+]
+},
+{
+"who": "marisol",
+"q": "How do you handle it when a customer has already filed a chargeback but the return is still in progress?",
+"want": [
+"K_marisol_10"
+]
+},
+{
+"who": "marisol",
+"q": "Do you work the queue oldest first, or do some tickets jump the line?",
+"want": [
+"K_marisol_4"
+]
+},
+{
+"who": "marisol",
+"q": "how many tickets does one agent close on a normal day?",
+"want": [
+"K_marisol_3"
+]
+},
+{
+"who": "marisol",
+"q": "What replies do you already have as templates or macros, and do agents actually use them?",
+"want": [
+"K_marisol_5"
+]
+},
+{
+"who": "marisol",
+"q": "Can you give me an example of a refund that was sent by mistake and how it got caught?",
+"want": [
+"K_marisol_16",
+"T1",
+"F1+"
+]
+},
+{
+"who": "marisol",
+"q": "How is the work split between chat and email, and is chat also behind?",
+"want": [
+"K_marisol_6"
+]
+},
+{
+"who": "marisol",
+"q": "What would you be nervous about letting an AI say to a customer without someone checking it?",
+"want": [
+"K_marisol_11"
+]
+},
+{
+"who": "marisol",
+"q": "How do exchanges work differently from refunds on your side?",
+"want": [
+"K_marisol_7"
+]
+},
+{
+"who": "marisol",
+"q": "If the backlog disappeared tomorrow, what would you have your seven agents spend their time on?",
+"want": [
+"K_marisol_12"
+]
+},
+{
+"who": "marisol",
+"q": "What information is usually missing from a customer's first message that you have to write back for?",
+"want": [
+"K_marisol_8"
+]
+},
+{
+"who": "marisol",
+"q": "How do you measure whether an agent gave a good answer, and does anybody review replies today?",
+"want": [
+"K_marisol_9"
+]
+},
+{
+"who": "dale",
+"q": "How many days does a box wait between coming off the truck and being opened?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Take one returned jacket and walk me through what happens to it from the dock to the end.",
+"want": [
+"F2",
+"K_dale_7"
+]
+},
+{
+"who": "dale",
+"q": "what does the inspector look for when they open a box",
+"want": [
+"K_dale_4",
+"K_dale_13"
+]
+},
+{
+"who": "dale",
+"q": "Who decides whether an item gets a refund, a repair or a rejection?",
+"want": [
+"K_dale_14"
+]
+},
+{
+"who": "dale",
+"q": "How many boxes can your fourteen benches get through in a day when fully staffed?",
+"want": [
+"K_dale_1"
+]
+},
+{
+"who": "dale",
+"q": "What system do you log a return in once it has been inspected?",
+"want": [
+"F2",
+"K_dale_11"
+]
+},
+{
+"who": "dale",
+"q": "How does the care team or the customer find out that you've finished an inspection?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "how many returns are sitting on the floor unopened right now?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "What percentage of returns fail inspection, and what are the usual reasons?",
+"want": [
+"F4"
+]
+},
+{
+"who": "dale",
+"q": "Do Trail Guarantee items take longer to inspect than regular returns, and by how much?",
+"want": [
+"K_dale_4"
+]
+},
+{
+"who": "dale",
+"q": "Can you give me an example of a return where the box didn't match what the customer claimed?",
+"want": [
+"F4"
+]
+},
+{
+"who": "dale",
+"q": "Has your headcount changed since returns went up 40%?",
+"want": [
+"K_dale_2"
+]
+},
+{
+"who": "dale",
+"q": "Which step on the floor slows everything down the most?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Are there any products that must be inspected by hand for safety reasons, like climbing gear?",
+"want": [
+"F4"
+]
+},
+{
+"who": "dale",
+"q": "If a refund went out before you'd opened the box, what could go wrong?",
+"want": [
+"F4",
+"F2+"
+]
+},
+{
+"who": "dale",
+"q": "how do you match a box to an order when there's no paperwork in it",
+"want": [
+"K_dale_6"
+]
+},
+{
+"who": "dale",
+"q": "What do you record about the condition of an item, and do you take photos?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "What happens to the returned gear afterwards: resold, repaired, or thrown out?",
+"want": [
+"K_dale_7"
+]
+},
+{
+"who": "dale",
+"q": "How often do two inspectors disagree about the same item, and who settles it?",
+"want": [
+"K_dale_8"
+]
+},
+{
+"who": "dale",
+"q": "Are the inspection rules written down somewhere, and when were they last updated?",
+"want": [
+"K_dale_9"
+]
+},
+{
+"who": "dale",
+"q": "How much fraud or abuse of the lifetime guarantee do you see in a typical month?",
+"want": [
+"F4"
+]
+},
+{
+"who": "dale",
+"q": "Do you scan every parcel when it comes in at seven and one, or only when it reaches a bench?",
+"want": [
+"K_dale_5"
+]
+},
+{
+"who": "dale",
+"q": "When is your busiest time of year, and how far behind do you get then?",
+"want": [
+"K_dale_10"
+]
+},
+{
+"who": "dale",
+"q": "How long does it take to train a new inspector before they can work a bench alone?",
+"want": [
+"K_dale_3"
+]
+},
+{
+"who": "dale",
+"q": "Are there returns simple enough that you'd be comfortable refunding them without a full inspection, and which ones?",
+"want": [
+"F2+",
+"F2",
+"F4"
+]
+},
+{
+"who": "jess",
+"q": "What does success look like for you six months from now, and which metric would you put in front of the board?",
+"want": [
+"K_jess_1"
+]
+},
+{
+"who": "jess",
+"q": "How much are the returns and chargebacks costing Cairnline per month, all in?",
+"want": [
+"K_jess_17",
+"K_jess_9"
+]
+},
+{
+"who": "jess",
+"q": "Who ultimately has the authority to change the terms of the Trail Guarantee?",
+"want": [
+"K_jess_4",
+"K_jess_12"
+]
+},
+{
+"who": "marisol",
+"q": "Could you walk me through the last return ticket you closed, step by step, from the email arriving to the customer getting their money?",
+"want": [
+"F1",
+"K_marisol_15",
+"K_marisol_2"
+]
+},
+{
+"who": "marisol",
+"q": "If you split the 9,400 monthly messages into categories, what are the top three and roughly what share is each?",
+"want": [
+"F1",
+"F3"
+]
+},
+{
+"who": "marisol",
+"q": "What refund decisions can an agent make alone, and which ones have to go to a lead?",
+"want": [
+"F3"
+]
+},
+{
+"who": "dale",
+"q": "What are the stages a box goes through from the truck to a completed inspection, and how long does each take?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Where is the bottleneck in the returns center today?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "What criteria do your inspectors use to decide whether an item qualifies under the guarantee?",
+"want": [
+"K_dale_13",
+"K_dale_4",
+"K_dale_9",
+"K_dale_14"
+]
+},
+{
+"who": "jess",
+"q": "whats the actual goal here, faster replies or fewer chargebacks",
+"want": [
+"K_jess_1"
+]
+},
+{
+"who": "jess",
+"q": "who signs off before a refund goes out automaticaly",
+"want": [
+"K_jess_12"
+]
+},
+{
+"who": "jess",
+"q": "any deadline on this? what happens if it slips",
+"want": [
+"K_jess_18"
+]
+},
+{
+"who": "marisol",
+"q": "what tools do agents have open when they answer a return email",
+"want": [
+"K_marisol_2"
+]
+},
+{
+"who": "marisol",
+"q": "how do u know if a return has arrived at the warehouse",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "whats the refund policy rule that trips ppl up most",
+"want": [
+"F3+",
+"F3"
+]
+},
+{
+"who": "dale",
+"q": "what system do u scan boxes into",
+"want": [
+"K_dale_5",
+"K_dale_11"
+]
+},
+{
+"who": "dale",
+"q": "how long from truck to inspected, in days",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "do agents see ur inspection result or do they have to ask u",
+"want": [
+"F2"
+]
+},
+{
+"who": "jess",
+"q": "Which customers are most affected by the slow returns: online shoppers, store shoppers, or guarantee claims?",
+"want": [
+"K_jess_20"
+]
+},
+{
+"who": "jess",
+"q": "If we could only fix one part of the returns experience this quarter, which part would you pick and why?",
+"want": [
+"K_jess_15"
+]
+},
+{
+"who": "marisol",
+"q": "What are customers usually asking when they write in a second or third time about the same return?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "Which types of tickets take your agents the longest to resolve, and what makes them slow?",
+"want": [
+"F3",
+"K_marisol_2",
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "What workarounds has the team come up with to get through the queue?",
+"want": [
+"K_marisol_19"
+]
+},
+{
+"who": "dale",
+"q": "What information do you wish came in the box or with the return label that you don't get today?",
+"want": [
+"K_dale_16"
+]
+},
+{
+"who": "dale",
+"q": "What happened to your workload after the Trail Guarantee launched?",
+"want": [
+"K_dale_2",
+"K_dale_1",
+"K_dale_4"
+]
+},
+{
+"who": "dale",
+"q": "How does the care team find out that you've finished inspecting an item?",
+"want": [
+"F2"
+]
+},
+{
+"who": "jess",
+"q": "When a customer has been waiting a long time for their refund, what do they usually do next?",
+"want": [
+"K_jess_5",
+"K_jess_9"
+]
+},
+{
+"who": "jess",
+"q": "What would worry you most about a refund being sent out without a person checking it?",
+"want": [
+"K_jess_7"
+]
+},
+{
+"who": "jess",
+"q": "Before the Trail Guarantee started, how long did a customer normally wait to get their money back?",
+"want": [
+"K_jess_22"
+]
+},
+{
+"who": "marisol",
+"q": "How do you decide which messages get answered first when you are six days behind?",
+"want": [
+"K_marisol_4"
+]
+},
+{
+"who": "marisol",
+"q": "Are there certain customers or situations that should always be handled by a real person?",
+"want": [
+"K_marisol_17"
+]
+},
+{
+"who": "marisol",
+"q": "When a shift ends and a return is only half sorted out, how does the next agent know what has been done?",
+"want": [
+"K_marisol_20"
+]
+},
+{
+"who": "dale",
+"q": "When a box comes in with no paperwork, how do you work out who it belongs to?",
+"want": [
+"K_dale_6"
+]
+},
+{
+"who": "dale",
+"q": "What do your inspectors write down about the condition of an item, and where do they write it?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Is there anything that comes back that is a safety concern, like damaged climbing gear or fuel, and how is it handled?",
+"want": [
+"F4",
+"K_dale_9"
+]
+},
+{
+"who": "jess",
+"q": "What's the chargeback rate now vs. before the guarantee launched, and what does each chargeback cost you on average?",
+"want": [
+"K_jess_9"
+]
+},
+{
+"who": "jess",
+"q": "What error rate on automatic refunds would you consider acceptable, e.g. 1 in 100 or 1 in 1,000?",
+"want": [
+"K_jess_19"
+]
+},
+{
+"who": "marisol",
+"q": "What % of the 9,400 monthly messages are just asking where their refund is?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "How many tickets does one agent close per day, and what's the average handle time?",
+"want": [
+"K_marisol_3",
+"K_marisol_2"
+]
+},
+{
+"who": "marisol",
+"q": "What's the median and the worst-case time between a customer's first email and the refund being issued?",
+"want": [
+"F1"
+]
+},
+{
+"who": "dale",
+"q": "How many boxes per day do the fourteen benches process, and how many come in on the two trucks?",
+"want": [
+"K_dale_1"
+]
+},
+{
+"who": "dale",
+"q": "What fraction of inspected items get rejected or downgraded, and what are the top reasons?",
+"want": [
+"F4"
+]
+},
+{
+"who": "dale",
+"q": "How many boxes are sitting uninspected right now, and how old is the oldest one?",
+"want": [
+"F2"
+]
+},
+{
+"who": "jess",
+"q": "Why the company decided to make this lifetime guarantee?",
+"want": [
+"K_jess_2"
+]
+},
+{
+"who": "jess",
+"q": "Which problem is more important for you, the late emails or the chargebacks?",
+"want": [
+"K_jess_1"
+]
+},
+{
+"who": "marisol",
+"q": "Please can you explain me what the agent must check before he gives the refund?",
+"want": [
+"K_marisol_15"
+]
+},
+{
+"who": "marisol",
+"q": "In which moment the customer receives the money, when the package arrives or after the inspection?",
+"want": [
+"K_marisol_15",
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "What are the reasons that customer open a dispute with the bank?",
+"want": [
+"K_marisol_18",
+"F1+"
+]
+},
+{
+"who": "dale",
+"q": "How many days a package waits before somebody opens it?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "What do you do with the product after the inspection, you sell it again or throw away?",
+"want": [
+"K_dale_7"
+]
+},
+{
+"who": "dale",
+"q": "Who makes the decision when the product is too much used for the guarantee?",
+"want": [
+"K_dale_14"
+]
+},
+{
+"who": "jess",
+"q": "Who actually asked for refunds to be automatic, and what problem did they think it would solve?",
+"want": [
+"K_jess_6",
+"K_jess_18"
+]
+},
+{
+"who": "jess",
+"q": "Has anyone checked whether the delay is in the email team or in the warehouse?",
+"want": [
+"K_jess_15"
+]
+},
+{
+"who": "jess",
+"q": "How much of the return volume is people abusing the lifetime guarantee, and how do you know?",
+"want": [
+"K_jess_23"
+]
+},
+{
+"who": "marisol",
+"q": "Is the written returns policy what your agents actually follow, or do they do something different day to day?",
+"want": [
+"F3+",
+"F3"
+]
+},
+{
+"who": "marisol",
+"q": "How often does a refund go out wrong, and who catches it?",
+"want": [
+"K_marisol_16"
+]
+},
+{
+"who": "marisol",
+"q": "Where do your agents sit waiting on somebody else before they can answer a customer?",
+"want": [
+"K_marisol_15",
+"F1",
+"F3"
+]
+},
+{
+"who": "dale",
+"q": "What goes wrong on the floor on your worst days?",
+"want": [
+"R2",
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Do two inspectors looking at the same worn boot come to the same decision?",
+"want": [
+"K_dale_8"
+]
+},
+{
+"who": "dale",
+"q": "How often does care refund something before your people have even opened the box?",
+"want": [
+"F2",
+"F2+"
+]
+},
+{
+"who": "jess",
+"q": "What exactly does the Trail Guarantee cover, and what doesn't it cover?",
+"want": [
+"K_jess_3"
+]
+},
+{
+"who": "jess",
+"q": "Who are all the teams involved in a return, from when the customer asks to when they get paid back?",
+"want": [
+"K_jess_21"
+]
+},
+{
+"who": "jess",
+"q": "How do you measure customer satisfaction with returns right now?",
+"want": [
+"K_jess_8"
+]
+},
+{
+"who": "marisol",
+"q": "What's the difference between how you handle a normal return and a Trail Guarantee claim?",
+"want": [
+"F3",
+"F3+"
+]
+},
+{
+"who": "marisol",
+"q": "How do you handle it when a customer wants an exchange instead of a refund?",
+"want": [
+"K_marisol_7"
+]
+},
+{
+"who": "marisol",
+"q": "Can you give me an example of a really tricky return email you got recently and what you did with it?",
+"want": [
+"T1",
+"F3"
+]
+},
+{
+"who": "dale",
+"q": "How do your inspectors tell normal wear and tear apart from a defect?",
+"want": [
+"K_dale_13"
+]
+},
+{
+"who": "dale",
+"q": "How long does it take to train a new person to inspect returns?",
+"want": [
+"K_dale_3"
+]
+},
+{
+"who": "dale",
+"q": "What happens when the item in the box isn't the one the customer said they were sending?",
+"want": [
+"F4"
+]
+},
+{
+"who": "jess",
+"q": "What's this costing you in lost repeat customers if nothing changes by next season?",
+"want": [
+"K_jess_8",
+"K_jess_17"
+]
+},
+{
+"who": "jess",
+"q": "Besides you, who else needs to be happy with this project for it to go ahead, and what do they care about?",
+"want": [
+"K_jess_12"
+]
+},
+{
+"who": "jess",
+"q": "What made you decide to tackle returns now rather than six months ago?",
+"want": [
+"K_jess_18"
+]
+},
+{
+"who": "marisol",
+"q": "What part of the day do your agents dread the most?",
+"want": [
+"K_marisol_21"
+]
+},
+{
+"who": "marisol",
+"q": "If the backlog vanished tomorrow, what would your team spend its time on instead?",
+"want": [
+"K_marisol_12"
+]
+},
+{
+"who": "marisol",
+"q": "How do your agents feel about AI answering customers, and what are they nervous about?",
+"want": [
+"K_marisol_11"
+]
+},
+{
+"who": "dale",
+"q": "When was the last time a customer got refunded for something they shouldn't have, and what did it cost?",
+"want": [
+"F4"
+]
+},
+{
+"who": "dale",
+"q": "What do the folks at headquarters get wrong about how the returns center works?",
+"want": [
+"K_dale_15"
+]
+},
+{
+"who": "dale",
+"q": "Which time of year hits you hardest for returns, and how do you staff up for it?",
+"want": [
+"K_dale_10"
+]
+},
+{
+"who": "jess",
+"q": "What result would make you call this project a success six months from now?",
+"want": [
+"K_jess_1"
+]
+},
+{
+"who": "jess",
+"q": "Which single number does your CEO ask you about most when returns come up?",
+"want": [
+"K_jess_17",
+"K_jess_9",
+"K_jess_18",
+"K_jess_1"
+]
+},
+{
+"who": "jess",
+"q": "When did the returns start climbing, right at the Trail Guarantee launch or some weeks after?",
+"want": [
+"R3"
+]
+},
+{
+"who": "jess",
+"q": "who came up with the lifetime guarantee",
+"want": [
+"K_jess_2"
+]
+},
+{
+"who": "jess",
+"q": "What exactly does the Trail Guarantee promise, in the words a customer sees?",
+"want": [
+"K_jess_3"
+]
+},
+{
+"who": "jess",
+"q": "Is there anything the guarantee does not cover?",
+"want": [
+"K_jess_3"
+]
+},
+{
+"who": "jess",
+"q": "does the guarantee apply to stuff people bought before it launched?",
+"want": [
+"K_jess_24"
+]
+},
+{
+"who": "jess",
+"q": "How much did refunds cost the company last quarter?",
+"want": [
+"K_jess_17"
+]
+},
+{
+"who": "jess",
+"q": "What does a chargeback cost you, including the bank fee?",
+"want": [
+"K_jess_9"
+]
+},
+{
+"who": "jess",
+"q": "How many chargebacks are you getting per month now versus before the guarantee?",
+"want": [
+"K_jess_9"
+]
+},
+{
+"who": "jess",
+"q": "What reason do customers give the bank when they dispute the charge?",
+"want": [
+"K_jess_9"
+]
+},
+{
+"who": "jess",
+"q": "At what point after sending an item back do people usually get angry?",
+"want": [
+"K_jess_15",
+"K_jess_5"
+]
+},
+{
+"who": "jess",
+"q": "What do customers complain about the most in their second message?",
+"want": [
+"K_jess_15",
+"K_jess_5"
+]
+},
+{
+"who": "jess",
+"q": "How long do we tell customers a refund will take?",
+"want": [
+"K_jess_10"
+]
+},
+{
+"who": "jess",
+"q": "how long does a refund really take, start to finish",
+"want": [
+"K_jess_28"
+]
+},
+{
+"who": "jess",
+"q": "Why do you think automating the emails is the right place to start?",
+"want": [
+"K_jess_6"
+]
+},
+{
+"who": "jess",
+"q": "Did anyone look at why the emails are coming in before asking for a bot?",
+"want": [
+"K_jess_28"
+]
+},
+{
+"who": "jess",
+"q": "What share of the emails are new return requests and what share are people asking where their refund is?",
+"want": [
+"K_jess_28"
+]
+},
+{
+"who": "jess",
+"q": "Who approves a refund above a certain amount?",
+"want": [
+"K_jess_29"
+]
+},
+{
+"who": "jess",
+"q": "What would worry you most about Claude sending refunds on its own?",
+"want": [
+"K_jess_7"
+]
+},
+{
+"who": "jess",
+"q": "Do you see people abusing the lifetime guarantee?",
+"want": [
+"K_jess_23"
+]
+},
+{
+"who": "jess",
+"q": "Is there a season or sale coming that will make the return volume jump?",
+"want": [
+"F5"
+]
+},
+{
+"who": "jess",
+"q": "Who else in leadership has to sign off before this goes live?",
+"want": [
+"K_jess_12"
+]
+},
+{
+"who": "jess",
+"q": "Can a customer return an online order at one of the 38 stores?",
+"want": [
+"K_jess_14"
+]
+},
+{
+"who": "jess",
+"q": "Why do store returns get shipped to the center instead of being handled at the store?",
+"want": [
+"K_jess_30"
+]
+},
+{
+"who": "jess",
+"q": "How do you measure customer satisfaction, and what is the score right now?",
+"want": [
+"K_jess_8"
+]
+},
+{
+"who": "jess",
+"q": "Do you know how many customers stop buying after a bad return experience?",
+"want": [
+"K_jess_8"
+]
+},
+{
+"who": "jess",
+"q": "Would you be ok refunding a customer before the item arrives back at the center?",
+"want": [
+"K_jess_25"
+]
+},
+{
+"who": "jess",
+"q": "What does the customer hear from us between dropping off the box and getting the money?",
+"want": [
+"K_jess_15",
+"K_jess_10"
+]
+},
+{
+"who": "jess",
+"q": "Do you send an automatic email when the return package is received?",
+"want": [
+"K_jess_15"
+]
+},
+{
+"who": "jess",
+"q": "Which products come back the most?",
+"want": [
+"K_jess_16"
+]
+},
+{
+"who": "jess",
+"q": "Do people mostly want money back, or a replacement?",
+"want": [
+"K_jess_26"
+]
+},
+{
+"who": "jess",
+"q": "Who responds to the chargebacks, your team or finance?",
+"want": [
+"K_jess_9",
+"K_jess_21"
+]
+},
+{
+"who": "jess",
+"q": "How often do you win a chargeback dispute?",
+"want": [
+"K_jess_9"
+]
+},
+{
+"who": "jess",
+"q": "What have you promised the board about fixing this?",
+"want": [
+"K_jess_1",
+"K_jess_18"
+]
+},
+{
+"who": "jess",
+"q": "If we could fix only one thing by the end of next month, what should it be?",
+"want": [
+"K_jess_15"
+]
+},
+{
+"who": "jess",
+"q": "When was the last time you sat with the returns center and watched a box go through?",
+"want": [
+"K_jess_27"
+]
+},
+{
+"who": "marisol",
+"q": "What's the most common question in the queue today?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "Out of the last 100 emails, how many are just asking where is my refund?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "How many emails can one agent close in a day?",
+"want": [
+"K_marisol_3"
+]
+},
+{
+"who": "marisol",
+"q": "How many of those tickets are the same customer writing again?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "what do your agents type back when someone asks about their refund status",
+"want": [
+"F1",
+"K_marisol_5"
+]
+},
+{
+"who": "marisol",
+"q": "Which screens do you have to open to answer one refund question?",
+"want": [
+"K_marisol_2"
+]
+},
+{
+"who": "marisol",
+"q": "How can an agent see if a box has arrived at the returns center?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "Can your agents issue a refund themselves, or does somebody else have to release it?",
+"want": [
+"F3",
+"T1",
+"K_marisol_15"
+]
+},
+{
+"who": "marisol",
+"q": "What is the thing you are waiting on most before you can close a ticket?",
+"want": [
+"K_marisol_15",
+"K_marisol_2",
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "Do you ever have to call or message the warehouse to find out about a return?",
+"want": [
+"K_marisol_22"
+]
+},
+{
+"who": "marisol",
+"q": "how long does the warehouse take to answer you when u ask about a box",
+"want": [
+"K_marisol_22"
+]
+},
+{
+"who": "marisol",
+"q": "How do you decide which ticket gets answered first?",
+"want": [
+"K_marisol_4"
+]
+},
+{
+"who": "marisol",
+"q": "Do urgent ones like chargeback threats get pulled out of the line?",
+"want": [
+"K_marisol_4",
+"K_marisol_10"
+]
+},
+{
+"who": "marisol",
+"q": "How long does a typical return email take to handle, in minutes?",
+"want": [
+"K_marisol_2"
+]
+},
+{
+"who": "marisol",
+"q": "Walk me through the last ticket you closed, step by step.",
+"want": [
+"F1",
+"K_marisol_2",
+"K_marisol_15"
+]
+},
+{
+"who": "marisol",
+"q": "What was the hardest ticket you got this week?",
+"want": [
+"F3",
+"K_marisol_17",
+"T1"
+]
+},
+{
+"who": "marisol",
+"q": "Which tickets would you never want a bot to answer?",
+"want": [
+"K_marisol_17",
+"K_marisol_11"
+]
+},
+{
+"who": "marisol",
+"q": "Which replies do you send so often that you could do them asleep?",
+"want": [
+"F1",
+"K_marisol_5",
+"K_marisol_19"
+]
+},
+{
+"who": "marisol",
+"q": "Do you have saved templates, and do agents actually use them?",
+"want": [
+"K_marisol_5"
+]
+},
+{
+"who": "marisol",
+"q": "Where is the return policy written down for the agents?",
+"want": [
+"F3+",
+"F3"
+]
+},
+{
+"who": "marisol",
+"q": "Do two agents ever give different answers to the same guarantee question?",
+"want": [
+"F3"
+]
+},
+{
+"who": "marisol",
+"q": "Do customers send photos, and do you use them for the decision?",
+"want": [
+"K_marisol_8"
+]
+},
+{
+"who": "marisol",
+"q": "What can an agent approve alone and what goes to a lead?",
+"want": [
+"F3"
+]
+},
+{
+"who": "marisol",
+"q": "What kinds of cases get escalated to you?",
+"want": [
+"F3",
+"K_marisol_17"
+]
+},
+{
+"who": "marisol",
+"q": "When did the backlog start growing?",
+"want": [
+"K_marisol_1"
+]
+},
+{
+"who": "marisol",
+"q": "was it 6 days last month too or is it getting worse",
+"want": [
+"K_marisol_1"
+]
+},
+{
+"who": "marisol",
+"q": "Is chat also behind, or only the email?",
+"want": [
+"K_marisol_6"
+]
+},
+{
+"who": "marisol",
+"q": "Do people who email also start a chat about the same problem?",
+"want": [
+"K_marisol_6"
+]
+},
+{
+"who": "marisol",
+"q": "How are the seven agents split between email and chat?",
+"want": [
+"K_marisol_6"
+]
+},
+{
+"who": "marisol",
+"q": "What ticketing software do you use?",
+"want": [
+"K_marisol_2",
+"T1"
+]
+},
+{
+"who": "marisol",
+"q": "Does your help desk show the order history next to the message?",
+"want": [
+"K_marisol_2"
+]
+},
+{
+"who": "marisol",
+"q": "How often is the order number missing from a customer's email?",
+"want": [
+"K_marisol_8"
+]
+},
+{
+"who": "marisol",
+"q": "Do you process exchanges differently from refunds?",
+"want": [
+"K_marisol_7"
+]
+},
+{
+"who": "marisol",
+"q": "What happens when the replacement size is out of stock?",
+"want": [
+"K_marisol_29"
+]
+},
+{
+"who": "marisol",
+"q": "Do agents ever give a refund early just to calm someone down?",
+"want": [
+"K_marisol_23"
+]
+},
+{
+"who": "marisol",
+"q": "Have we ever refunded the same return twice?",
+"want": [
+"F1+",
+"K_marisol_16",
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "How do you find out a customer has filed a chargeback?",
+"want": [
+"F1+",
+"K_marisol_10",
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "Do you know if the refund was already on its way when the customer disputed the charge?",
+"want": [
+"F1+",
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "How do you check the quality of what agents write?",
+"want": [
+"K_marisol_9"
+]
+},
+{
+"who": "marisol",
+"q": "What do new agents get wrong most often in the first month?",
+"want": [
+"K_marisol_14"
+]
+},
+{
+"who": "marisol",
+"q": "How long does it take to train a new person for the queue?",
+"want": [
+"K_marisol_14"
+]
+},
+{
+"who": "marisol",
+"q": "Are you using overtime or temps to get through the backlog?",
+"want": [
+"K_marisol_28"
+]
+},
+{
+"who": "marisol",
+"q": "Has anyone on the team quit since the returns went up?",
+"want": [
+"K_marisol_1"
+]
+},
+{
+"who": "marisol",
+"q": "Do you get emails in Spanish or other languages, and who takes them?",
+"want": [
+"K_marisol_26"
+]
+},
+{
+"who": "marisol",
+"q": "What day of the week is the queue worst?",
+"want": [
+"K_marisol_13"
+]
+},
+{
+"who": "marisol",
+"q": "How do your agents feel about an AI answering customers?",
+"want": [
+"K_marisol_27"
+]
+},
+{
+"who": "marisol",
+"q": "If the refund questions disappeared tomorrow, how far behind would you still be?",
+"want": [
+"F1",
+"K_marisol_12"
+]
+},
+{
+"who": "marisol",
+"q": "What workaround have you made up that isn't in any official process?",
+"want": [
+"K_marisol_19",
+"F3+",
+"F3"
+]
+},
+{
+"who": "dale",
+"q": "How many boxes come in on a normal day?",
+"want": [
+"K_dale_1"
+]
+},
+{
+"who": "dale",
+"q": "How many days does a box sit before someone opens it?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "how many unopened boxes do you have on the floor right now",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "What happens to a box from the moment it comes off the truck?",
+"want": [
+"F2",
+"K_dale_5"
+]
+},
+{
+"who": "dale",
+"q": "Which step takes the longest?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "How many boxes can one bench finish in a shift?",
+"want": [
+"K_dale_1"
+]
+},
+{
+"who": "dale",
+"q": "Are all fourteen benches staffed every day?",
+"want": [
+"K_dale_1",
+"K_dale_2"
+]
+},
+{
+"who": "dale",
+"q": "How many inspectors do you have per shift?",
+"want": [
+"K_dale_2"
+]
+},
+{
+"who": "dale",
+"q": "How long does it take to inspect one item?",
+"want": [
+"K_dale_20"
+]
+},
+{
+"who": "dale",
+"q": "What are the inspectors looking for when they open a box?",
+"want": [
+"K_dale_13",
+"F2",
+"F4",
+"K_dale_4",
+"K_dale_15"
+]
+},
+{
+"who": "dale",
+"q": "Does every item really need a full inspection, even a cheap pair of socks?",
+"want": [
+"F2+",
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Which items could skip inspection, in your opinion?",
+"want": [
+"F2+",
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "What percent of returns fail the inspection?",
+"want": [
+"F4"
+]
+},
+{
+"who": "dale",
+"q": "What do you do when an item fails?",
+"want": [
+"K_dale_7",
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Who tells the customer when an item is rejected?",
+"want": [
+"K_dale_14"
+]
+},
+{
+"who": "dale",
+"q": "At which moment does the refund get triggered?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Do you enter the inspection result in a computer or on paper?",
+"want": [
+"F2",
+"K_dale_11"
+]
+},
+{
+"who": "dale",
+"q": "What system do you use to log a return?",
+"want": [
+"K_dale_5",
+"F2",
+"K_dale_11"
+]
+},
+{
+"who": "dale",
+"q": "Is a box scanned when it arrives, or only when it's opened?",
+"want": [
+"K_dale_5"
+]
+},
+{
+"who": "dale",
+"q": "Can the customer care team see what you've received?",
+"want": [
+"K_dale_5",
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "how often does customer care call you looking for a box",
+"want": [
+"K_dale_19"
+]
+},
+{
+"who": "dale",
+"q": "What happens between your inspector saying ok and the customer getting the money?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Does somebody have to re-type your results into another system?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Do you work first in first out, or do some boxes jump the line?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Do you ever pull a box forward because the customer is upset?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Are guarantee returns handled differently from ordinary 30-day returns?",
+"want": [
+"K_dale_4"
+]
+},
+{
+"who": "dale",
+"q": "How do you know from the box if it is a guarantee claim or a regular return?",
+"want": [
+"K_dale_22"
+]
+},
+{
+"who": "dale",
+"q": "How do your people judge normal wear versus a defect?",
+"want": [
+"K_dale_13"
+]
+},
+{
+"who": "dale",
+"q": "Would two inspectors give the same grade to the same worn boot?",
+"want": [
+"K_dale_8"
+]
+},
+{
+"who": "dale",
+"q": "Is there a written standard for grading, or is it by experience?",
+"want": [
+"K_dale_9"
+]
+},
+{
+"who": "dale",
+"q": "How did the volume change after the Trail Guarantee started?",
+"want": [
+"K_dale_25"
+]
+},
+{
+"who": "dale",
+"q": "Did you get extra staff when the guarantee launched?",
+"want": [
+"K_dale_2"
+]
+},
+{
+"who": "dale",
+"q": "How do boxes from the 38 stores get to you?",
+"want": [
+"K_dale_26"
+]
+},
+{
+"who": "dale",
+"q": "How long do the stores hold returns before they ship them?",
+"want": [
+"K_dale_26"
+]
+},
+{
+"who": "dale",
+"q": "How many boxes show up with no order number or paperwork inside?",
+"want": [
+"K_dale_6"
+]
+},
+{
+"who": "dale",
+"q": "What do you do with a box you can't match to an order?",
+"want": [
+"K_dale_6"
+]
+},
+{
+"who": "dale",
+"q": "Do things ever get lost between the dock and the bench?",
+"want": [
+"K_dale_21"
+]
+},
+{
+"who": "dale",
+"q": "What happens to the gear after it passes, does it go back on the shelf?",
+"want": [
+"K_dale_7"
+]
+},
+{
+"who": "dale",
+"q": "How much of the returned gear can be sold again?",
+"want": [
+"K_dale_7"
+]
+},
+{
+"who": "dale",
+"q": "What do you do with stuff that is too worn to resell?",
+"want": [
+"K_dale_7"
+]
+},
+{
+"who": "dale",
+"q": "Do you repair anything here, or send it out for repair?",
+"want": [
+"K_dale_7"
+]
+},
+{
+"who": "dale",
+"q": "Do you see fakes or items that weren't bought from Cairnline?",
+"want": [
+"F4",
+"F4+"
+]
+},
+{
+"who": "dale",
+"q": "Which product takes the most time to check?",
+"want": [
+"K_dale_3",
+"K_dale_4",
+"K_dale_16"
+]
+},
+{
+"who": "dale",
+"q": "Do you track which defects keep coming back and tell the suppliers?",
+"want": [
+"K_dale_27"
+]
+},
+{
+"who": "dale",
+"q": "What report do you send upstairs every week, and what's in it?",
+"want": [
+"K_dale_28"
+]
+},
+{
+"who": "dale",
+"q": "Is there a target for how fast a return should be turned around?",
+"want": [
+"K_dale_23"
+]
+},
+{
+"who": "dale",
+"q": "What do you run out of first when it gets busy: space, people, or computers?",
+"want": [
+"K_dale_18",
+"K_dale_1"
+]
+},
+{
+"who": "dale",
+"q": "What happens on the days when the seven o'clock truck is overloaded?",
+"want": [
+"K_dale_29"
+]
+},
+{
+"who": "jess",
+"q": "Why do you think returns jumped 40%? Is it all the guarantee or is something else going on?",
+"want": [
+"R3"
+]
+},
+{
+"who": "jess",
+"q": "What does success look like for you six months after this goes live?",
+"want": [
+"K_jess_1"
+]
+},
+{
+"who": "jess",
+"q": "Who has the final say on whether a refund goes out?",
+"want": [
+"K_jess_29"
+]
+},
+{
+"who": "marisol",
+"q": "Walk me through what happens from the moment a return email lands in your inbox until it's closed.",
+"want": [
+"F1",
+"K_marisol_2",
+"K_marisol_15"
+]
+},
+{
+"who": "marisol",
+"q": "What are most of those emails actually asking for?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "How long does one return ticket take an agent, start to finish?",
+"want": [
+"K_marisol_2"
+]
+},
+{
+"who": "marisol",
+"q": "When does an agent have to come to you or the other lead for a decision?",
+"want": [
+"F3",
+"K_marisol_17"
+]
+},
+{
+"who": "dale",
+"q": "Can you walk me through what happens to a box after it comes off the truck?",
+"want": [
+"F2",
+"K_dale_5"
+]
+},
+{
+"who": "dale",
+"q": "How long does a return usually sit before someone opens it?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "How does the care team find out that a return has been inspected?",
+"want": [
+"F2"
+]
+},
+{
+"who": "jess",
+"q": "whats actually driving the chargebacks",
+"want": [
+"K_jess_9",
+"K_jess_15"
+]
+},
+{
+"who": "jess",
+"q": "who wrote the guarantee and what does it actually promise",
+"want": [
+"K_jess_3",
+"K_jess_2"
+]
+},
+{
+"who": "marisol",
+"q": "whats the most common ticket you get",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "tell me about the last really bad ticket you had",
+"want": [
+"T1",
+"K_marisol_17"
+]
+},
+{
+"who": "marisol",
+"q": "do your agents issue refunds themselves or does someone else do it",
+"want": [
+"F3",
+"T1"
+]
+},
+{
+"who": "dale",
+"q": "how many boxes a day are you getting now vs before the guarantee",
+"want": [
+"K_dale_25"
+]
+},
+{
+"who": "dale",
+"q": "what do your people check for when they open a box",
+"want": [
+"K_dale_13",
+"F2",
+"F4",
+"K_dale_4",
+"K_dale_15"
+]
+},
+{
+"who": "dale",
+"q": "what happens when a box shows up with no paperwork or order number",
+"want": [
+"K_dale_6"
+]
+},
+{
+"who": "dale",
+"q": "who decides if something gets a refund or gets denied",
+"want": [
+"K_dale_14"
+]
+},
+{
+"who": "jess",
+"q": "I'd love to understand the timeline a bit. When did the Trail Guarantee launch, and when did you first notice things slipping?",
+"want": [
+"K_jess_8"
+]
+},
+{
+"who": "jess",
+"q": "If you had to pick just one number that you'd want to see move, which one would it be and where is it today?",
+"want": [
+"K_jess_1",
+"K_jess_8"
+]
+},
+{
+"who": "marisol",
+"q": "Could you tell me about the last customer who filed a chargeback? What had happened before that point?",
+"want": [
+"F1+",
+"K_marisol_10",
+"K_marisol_18",
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "When a customer asks where their refund is, where do you go to find the answer?",
+"want": [
+"F1",
+"K_marisol_2"
+]
+},
+{
+"who": "marisol",
+"q": "How many of the tickets in the backlog are the same customer writing in a second or third time?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "What would you say new agents get wrong most often?",
+"want": [
+"K_marisol_14"
+]
+},
+{
+"who": "dale",
+"q": "Could you describe the last return that was hard to make a call on, and how you ended up deciding?",
+"want": [
+"K_dale_8",
+"K_dale_13"
+]
+},
+{
+"who": "dale",
+"q": "Once an inspector has finished with an item, what do they write down, and where does it go?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "What tends to slow the benches down on a bad day?",
+"want": [
+"R2",
+"K_dale_4",
+"K_dale_1",
+"K_dale_16"
+]
+},
+{
+"who": "jess",
+"q": "What's the policy on refunding before the item comes back? Do you ever do that?",
+"want": [
+"K_jess_25"
+]
+},
+{
+"who": "jess",
+"q": "How much are you paying out in refunds each month, roughly?",
+"want": [
+"K_jess_17"
+]
+},
+{
+"who": "jess",
+"q": "What are chargebacks costing you per month?",
+"want": [
+"K_jess_9"
+]
+},
+{
+"who": "marisol",
+"q": "Which systems do you have open to answer one return email?",
+"want": [
+"K_marisol_2"
+]
+},
+{
+"who": "marisol",
+"q": "What percent of tickets are \"where's my refund\" versus \"how do I send this back\"?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "How many tickets does one agent close in a day?",
+"want": [
+"K_marisol_3"
+]
+},
+{
+"who": "dale",
+"q": "What percent of returns fail inspection?",
+"want": [
+"F4"
+]
+},
+{
+"who": "dale",
+"q": "What's your average time from delivery to inspection result?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "How many returns are guarantee claims versus just wrong size or changed my mind?",
+"want": [
+"F2+",
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "What system do you log inspection results in, and who else can see it?",
+"want": [
+"F2"
+]
+},
+{
+"who": "jess",
+"q": "Hey so what made you go looking for AI on this now, was there a particular moment?",
+"want": [
+"K_jess_18"
+]
+},
+{
+"who": "jess",
+"q": "Whose budget is this coming out of, and who else needs to say yes?",
+"want": [
+"K_jess_12"
+]
+},
+{
+"who": "jess",
+"q": "Is finance or legal nervous about refunds going out automatically?",
+"want": [
+"K_jess_12",
+"K_jess_7"
+]
+},
+{
+"who": "jess",
+"q": "What do the angry letters usually complain about?",
+"want": [
+"K_jess_15",
+"K_jess_5"
+]
+},
+{
+"who": "marisol",
+"q": "So what does your morning look like, like what do you do first when you sit down with that queue?",
+"want": [
+"K_marisol_21",
+"K_marisol_4",
+"K_marisol_13"
+]
+},
+{
+"who": "marisol",
+"q": "How do you decide which emails get answered first?",
+"want": [
+"K_marisol_4"
+]
+},
+{
+"who": "marisol",
+"q": "What happened with that \"hello???\" person, what were they waiting on?",
+"want": [
+"F1"
+]
+},
+{
+"who": "dale",
+"q": "So the truck comes at seven, then what? Who touches the stuff first?",
+"want": [
+"F2",
+"K_dale_5",
+"K_dale_11"
+]
+},
+{
+"who": "dale",
+"q": "Do you guys ever talk to the care team directly, or is it all through a system?",
+"want": [
+"K_dale_19"
+]
+},
+{
+"who": "dale",
+"q": "What's something about returns that the folks in the office don't get?",
+"want": [
+"K_dale_15"
+]
+},
+{
+"who": "jess",
+"q": "Why is it that customers go quiet for a while after they send something back? What's happening on your end?",
+"want": [
+"K_jess_15"
+]
+},
+{
+"who": "jess",
+"q": "Do customers get any update at all once their package arrives?",
+"want": [
+"K_jess_15"
+]
+},
+{
+"who": "jess",
+"q": "What exactly counts as covered under the lifetime guarantee, and what doesn't?",
+"want": [
+"K_jess_3"
+]
+},
+{
+"who": "marisol",
+"q": "Is the backlog really about not enough people, or are you waiting on something from another team?",
+"want": [
+"K_marisol_15",
+"K_marisol_1",
+"F1",
+"K_marisol_2"
+]
+},
+{
+"who": "marisol",
+"q": "How do agents know whether an item has been inspected yet?",
+"want": [
+"F1",
+"K_marisol_15"
+]
+},
+{
+"who": "marisol",
+"q": "What do you tell a customer when you don't know the status of their return?",
+"want": [
+"F1",
+"K_marisol_5"
+]
+},
+{
+"who": "marisol",
+"q": "Are there rules written down for who gets a refund, or is it in people's heads?",
+"want": [
+"F3+",
+"F3"
+]
+},
+{
+"who": "dale",
+"q": "Why does it take as long as it does between a box arriving and a refund being approved?",
+"want": [
+"F2",
+"F2+"
+]
+},
+{
+"who": "dale",
+"q": "What does the inspection catch that a customer's email or photo wouldn't show?",
+"want": [
+"F4",
+"K_dale_13"
+]
+},
+{
+"who": "dale",
+"q": "Do two inspectors ever look at the same item and disagree?",
+"want": [
+"K_dale_8"
+]
+},
+{
+"who": "jess",
+"q": "What did the last quarter look like in terms of customer satisfaction scores?",
+"want": [
+"K_jess_8"
+]
+},
+{
+"who": "jess",
+"q": "Do you get a lot of fraud or people taking advantage of the guarantee?",
+"want": [
+"K_jess_23"
+]
+},
+{
+"who": "jess",
+"q": "How do stores handle returns, do they take them at the counter or send people online?",
+"want": [
+"K_jess_14"
+]
+},
+{
+"who": "marisol",
+"q": "Can you pull up a recent ticket and talk me through how you'd handle it?",
+"want": [
+"F1",
+"K_marisol_2",
+"K_marisol_15"
+]
+},
+{
+"who": "marisol",
+"q": "What are the weird cases that never fit the normal process?",
+"want": [
+"F3",
+"K_marisol_17"
+]
+},
+{
+"who": "marisol",
+"q": "Has anybody ever refunded something they shouldn't have? What happened?",
+"want": [
+"K_marisol_16",
+"T1"
+]
+},
+{
+"who": "dale",
+"q": "What was the worst day you've had here since the guarantee started?",
+"want": [
+"K_dale_29"
+]
+},
+{
+"who": "dale",
+"q": "What do you see people trying to send back that really isn't covered?",
+"want": [
+"F4",
+"K_dale_13"
+]
+},
+{
+"who": "dale",
+"q": "What happens to the gear after you've inspected it, does it get resold or tossed or what?",
+"want": [
+"K_dale_7"
+]
+},
+{
+"who": "dale",
+"q": "Has anyone added staff or benches since volume went up?",
+"want": [
+"K_dale_2"
+]
+},
+{
+"who": "jess",
+"q": "ok basic question, how does a refund actually get approved today, step by step",
+"want": [
+"K_jess_29"
+]
+},
+{
+"who": "jess",
+"q": "what have you promised customers about how fast they get their money back",
+"want": [
+"K_jess_10"
+]
+},
+{
+"who": "jess",
+"q": "which part of this worries you most",
+"want": [
+"K_jess_7",
+"K_jess_15"
+]
+},
+{
+"who": "marisol",
+"q": "how did the backlog get to 6 days, was it sudden or did it creep up",
+"want": [
+"K_marisol_1"
+]
+},
+{
+"who": "marisol",
+"q": "what stuff do you copy and paste all day",
+"want": [
+"K_marisol_2",
+"F1",
+"K_marisol_5",
+"T1"
+]
+},
+{
+"who": "marisol",
+"q": "if a refund's late who do you chase about it",
+"want": [
+"K_marisol_22"
+]
+},
+{
+"who": "marisol",
+"q": "how often do you have to call or email the returns center to ask about a box",
+"want": [
+"K_marisol_22"
+]
+},
+{
+"who": "dale",
+"q": "how do you know what the customer said was wrong with it when you open the box",
+"want": [
+"K_dale_16"
+]
+},
+{
+"who": "dale",
+"q": "when the bench is done how long till someone in care sees the result",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "whats the hardest kind of item to judge",
+"want": [
+"K_dale_3",
+"K_dale_4",
+"K_dale_13",
+"K_dale_16"
+]
+},
+{
+"who": "jess",
+"q": "What are the hard limits here: compliance, card rules, brand promises, anything we can't break?",
+"want": [
+"K_jess_4",
+"K_jess_12",
+"K_jess_13"
+]
+},
+{
+"who": "jess",
+"q": "Who owns the guarantee policy day to day, and who can grant an exception to it?",
+"want": [
+"K_jess_4"
+]
+},
+{
+"who": "jess",
+"q": "What was the return volume before the launch, and did anyone forecast this increase?",
+"want": [
+"K_jess_11",
+"K_jess_22"
+]
+},
+{
+"who": "marisol",
+"q": "What's your authority as a lead? Is there a dollar amount above which a refund needs someone else?",
+"want": [
+"F3"
+]
+},
+{
+"who": "marisol",
+"q": "How do exchanges differ from refunds in terms of the work your team does?",
+"want": [
+"K_marisol_7"
+]
+},
+{
+"who": "marisol",
+"q": "At what point in the process does a customer usually give up and call their bank?",
+"want": [
+"F1+",
+"K_marisol_18",
+"F1"
+]
+},
+{
+"who": "dale",
+"q": "Is there a target for how quickly each return should be inspected, and are you hitting it?",
+"want": [
+"K_dale_23"
+]
+},
+{
+"who": "dale",
+"q": "What's your current backlog of unopened boxes?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Do guarantee claims take longer to inspect than regular returns? By how much?",
+"want": [
+"K_dale_4"
+]
+},
+{
+"who": "dale",
+"q": "Who can override an inspector's decision, and how often does that happen?",
+"want": [
+"K_dale_8",
+"K_dale_17",
+"K_dale_14"
+]
+},
+{
+"who": "jess",
+"q": "I'm curious what you've heard from customers who did have a good return experience. What went right for them?",
+"want": [
+"K_jess_8",
+"K_jess_14"
+]
+},
+{
+"who": "jess",
+"q": "How do your team and the returns center work together, and where does it break down?",
+"want": [
+"K_jess_21",
+"K_jess_15"
+]
+},
+{
+"who": "marisol",
+"q": "What part of your job would you be happiest to never do again?",
+"want": [
+"K_marisol_21",
+"F3+",
+"F3"
+]
+},
+{
+"who": "marisol",
+"q": "What kinds of messages really need a human being to answer them?",
+"want": [
+"K_marisol_17",
+"K_marisol_11"
+]
+},
+{
+"who": "marisol",
+"q": "How does your team feel about having AI answer some of these?",
+"want": [
+"K_marisol_27"
+]
+},
+{
+"who": "dale",
+"q": "What makes someone a good inspector? How long does it take to train them?",
+"want": [
+"K_dale_3"
+]
+},
+{
+"who": "dale",
+"q": "Tell me about a time an item looked fine at first but wasn't, or the other way around.",
+"want": [
+"F4"
+]
+},
+{
+"who": "dale",
+"q": "When you reject something, how is the customer told, and who tells them?",
+"want": [
+"K_dale_14"
+]
+},
+{
+"who": "jess",
+"q": "How do you measure how the care team is doing right now?",
+"want": [
+"K_jess_8"
+]
+},
+{
+"who": "jess",
+"q": "Did anything else change around the same time as the guarantee, like a new system or new products?",
+"want": [
+"R3"
+]
+},
+{
+"who": "marisol",
+"q": "How many emails does a typical return generate before it's done?",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "Where do the refund rules live, and when were they last updated?",
+"want": [
+"F3+",
+"F3"
+]
+},
+{
+"who": "marisol",
+"q": "Do chats and emails get worked by the same people, or are they split up?",
+"want": [
+"K_marisol_6"
+]
+},
+{
+"who": "dale",
+"q": "Are results typed into a computer at the bench or written on paper first?",
+"want": [
+"F2",
+"K_dale_11"
+]
+},
+{
+"who": "dale",
+"q": "How often do results get entered late, or batched at the end of the day?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "What information do you wish was in the box when it got here?",
+"want": [
+"K_dale_16"
+]
+},
+{
+"who": "dale",
+"q": "Do you ever hold a return because you need to ask the customer something?",
+"want": [
+"K_dale_24"
+]
+},
+{
+"who": "jess",
+"q": "So if I'm a customer and I mail back a tent today, when do I get my money?",
+"want": [
+"K_jess_10"
+]
+},
+{
+"who": "jess",
+"q": "Why do you want the refunds to be automatic, what's wrong with how they're done now?",
+"want": [
+"K_jess_6"
+]
+},
+{
+"who": "jess",
+"q": "Is there a time of year when returns get way worse?",
+"want": [
+"F5"
+]
+},
+{
+"who": "marisol",
+"q": "So what's a customer usually mad about by the time they get to you?",
+"want": [
+"F1",
+"K_marisol_18"
+]
+},
+{
+"who": "marisol",
+"q": "What do you do when somebody wants a refund but the item hasn't shown up at the returns center yet?",
+"want": [
+"K_marisol_15",
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "What's the trickiest return you dealt with this week?",
+"want": [
+"F3",
+"K_marisol_17",
+"T1"
+]
+},
+{
+"who": "marisol",
+"q": "Who gets the chargeback notices and who fights them?",
+"want": [
+"K_marisol_10",
+"F1+",
+"F1"
+]
+},
+{
+"who": "dale",
+"q": "What's piling up right now, if anything?",
+"want": [
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "If I handed you a busted pair of boots, how would you decide if that's covered or just worn out?",
+"want": [
+"K_dale_13",
+"K_dale_14"
+]
+},
+{
+"who": "dale",
+"q": "What happens to stuff when you say no, do you mail it back?",
+"want": [
+"K_dale_24"
+]
+},
+{
+"who": "jess",
+"q": "Have refund amounts or rules differed between customers for the same issue? How do you handle that?",
+"want": [
+"K_jess_29"
+]
+},
+{
+"who": "jess",
+"q": "What do executives above you expect from this, and by when?",
+"want": [
+"K_jess_1",
+"K_jess_18"
+]
+},
+{
+"who": "jess",
+"q": "Who would be upset if we changed how returns work?",
+"want": [
+"K_jess_12"
+]
+},
+{
+"who": "marisol",
+"q": "What information is usually missing from a customer's first email?",
+"want": [
+"K_marisol_8"
+]
+},
+{
+"who": "marisol",
+"q": "When you look up an order, how do you find the right one if they didn't give a number?",
+"want": [
+"K_marisol_26"
+]
+},
+{
+"who": "marisol",
+"q": "What happens to a ticket when an agent's shift ends and it isn't finished?",
+"want": [
+"K_marisol_20"
+]
+},
+{
+"who": "dale",
+"q": "Where does your responsibility end and the care team's start?",
+"want": [
+"K_dale_14"
+]
+},
+{
+"who": "dale",
+"q": "How do warranty claims get separated from ordinary returns when they arrive?",
+"want": [
+"K_dale_22"
+]
+},
+{
+"who": "dale",
+"q": "How many inspections does one person get through in a shift?",
+"want": [
+"K_dale_1"
+]
+},
+{
+"who": "jess",
+"q": "whens the last time you had to step into a return yourself?? what was it about",
+"want": [
+"K_jess_5"
+]
+},
+{
+"who": "jess",
+"q": "do ppl abuse the lifetime thing",
+"want": [
+"K_jess_23"
+]
+},
+{
+"who": "jess",
+"q": "whats a chargeback cost you, fees and all",
+"want": [
+"K_jess_9"
+]
+},
+{
+"who": "marisol",
+"q": "how many of the 9400 msgs are about the same return u already answered",
+"want": [
+"F1"
+]
+},
+{
+"who": "marisol",
+"q": "do you ever just refund someone to make them go away lol",
+"want": [
+"K_marisol_23"
+]
+},
+{
+"who": "marisol",
+"q": "what do you do if the customer says they sent it but theres no record of it",
+"want": [
+"K_marisol_24"
+]
+},
+{
+"who": "dale",
+"q": "do boxes ever get lost in here",
+"want": [
+"K_dale_21"
+]
+},
+{
+"who": "dale",
+"q": "if care needs an answer fast on one box how do they get it from you",
+"want": [
+"K_dale_19"
+]
+},
+{
+"who": "dale",
+"q": "what breaks when it gets really busy",
+"want": [
+"R2",
+"K_dale_10",
+"F2",
+"K_dale_1"
+]
+},
+{
+"who": "jess",
+"q": "Looking back, what did the company underestimate about the Trail Guarantee when it was launched?",
+"want": [
+"K_jess_11",
+"R3"
+]
+},
+{
+"who": "jess",
+"q": "If this went badly, what would that look like to your customers?",
+"want": [
+"K_jess_7",
+"K_jess_19"
+]
+},
+{
+"who": "marisol",
+"q": "Once you know a refund is approved, what are the steps to actually get the money to the customer?",
+"want": [
+"T1",
+"K_marisol_15"
+]
+},
+{
+"who": "marisol",
+"q": "What have you or your team built as a workaround to keep track of things?",
+"want": [
+"K_marisol_19",
+"F3+",
+"F3"
+]
+},
+{
+"who": "marisol",
+"q": "How often do customers write in to dispute a denied return, and what do you do then?",
+"want": [
+"K_marisol_25"
+]
+},
+{
+"who": "dale",
+"q": "How has the mix of what's coming in changed since the guarantee started?",
+"want": [
+"K_dale_25"
+]
+},
+{
+"who": "dale",
+"q": "What would happen if refunds went out before your team had looked at the item?",
+"want": [
+"F4",
+"F2+",
+"F2"
+]
+},
+{
+"who": "dale",
+"q": "Who sets the standard for what passes and what fails, and is it written down anywhere?",
+"want": [
+"K_dale_9"
+]
+},
+{
+"who": "dale",
+"q": "What would you change first about how returns get from here to a finished refund?",
+"want": [
+"K_dale_18",
+"F2",
+"F2+"
+]
+}
+]
+}

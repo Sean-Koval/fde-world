@@ -171,9 +171,9 @@ The prototype's MCP server has a tool called issue_provisional_credit beside the
 
 **Bad news.** So, bad news on timing, sorry. The data governance group wants the PCI people to check how we mask card numbers before any dispute history leaves production. That puts the sandbox copy two weeks late, week 5 instead of week 3. Andre says his team could log new cases by hand from Monday, about 150 a week, if that helps.
 
-- A 4 writes: Samuel, the test of the evidence check slips two weeks, from week 3 to week 5. The data governance review added a PCI check on how card numbers are masked, and no dispute history leaves production until that passes. Two options. First, we wait and test on past cases, where we already know which ones came back; the cost is two weeks with nothing to show you. Second, Andre's team logs about 150 new cases a week from Monday, but nobody will know which of those come back for another three weeks or so, and it takes his people's time in the busy season. I suggest the first. Can you decide by Thursday? I'll get a firm review date from Lukas today.
+- A 4 writes: Elliot, the test of the evidence check slips two weeks, from week 3 to week 5. The data governance review added a PCI check on how card numbers are masked, and no dispute history leaves production until that passes. Two options. First, we wait and test on past cases, where we already know which ones came back; the cost is two weeks with nothing to show you. Second, Andre's team logs about 150 new cases a week from Monday, but nobody will know which of those come back for another three weeks or so, and it takes his people's time in the busy season. I suggest the first. Can you decide by Thursday? I'll get a firm review date from Lukas today.
 
-**The executive: Samuel Reyes, COO.** Likes things simple and saw the demo. Asks "Why not let it decide the easy ones?"
+**The executive: Elliot Navarro, COO.** Likes things simple and saw the demo. Asks "Why not let it decide the easy ones?"
 
 ## Answer key
 

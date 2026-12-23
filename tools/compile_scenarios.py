@@ -470,6 +470,18 @@ def build_asides(v, who, sid):
         raise SystemExit(f'{sid}: {who} asides needs exactly {ASIDE_KINDS}')
     return {k: str(v[k]).strip() for k in ASIDE_KINDS}
 
+def build_knows(v, who, sid):
+    """hidden.stakeholders[].knows: small true answers to good questions that hold no fact (core/referee.js knowsRef)."""
+    out = []
+    for i, x in enumerate(v or []):
+        if set(x) != {'id', 'about', 'say', 'sample_questions'} or not str(x['say']).strip() or not x['sample_questions']:
+            raise SystemExit(f'{sid}: {who} knows #{i + 1} needs id, about, say and sample_questions')
+        if not str(x['id']).startswith(f'K_{who}_') or x['id'] in [o['id'] for o in out]:
+            raise SystemExit(f'{sid}: {who} knows id {x["id"]} must be unique and start with K_{who}_')
+        out.append({'id': x['id'], 'about': str(x['about']).strip(), 'say': str(x['say']).strip(),
+                    'sample_questions': [str(q).strip() for q in x['sample_questions']]})
+    return out
+
 SHAPE_KEYS = ('fixed', 'step', 'single', 'agent', 'assist')
 def check_shape_fit(dz, sid):
     """answer_key.design.shape_fit: how well each of the five shapes fits, 1 to 4 (game/src/core/shape.js)."""
@@ -648,6 +660,19 @@ def build_delivery(d, cast, sid):
         raise SystemExit(f'{sid}: unknown delivery topics {sorted(extra)}')
     return out
 
+def build_asked(sid, cast, facts):
+    """scenarios/asked/<id>.yaml: how players really word it, per topic id (core/asked.js). Optional."""
+    p = os.path.join(SCN_DIR, 'asked', sid + '.yaml')
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding='utf8') as fh:
+        d = yaml.safe_load(fh)
+    known = {f['id'] for f in facts} | {f['id'] + '+' for f in facts if f.get('follow_up')}
+    known |= {r['id'] for c in cast for r in c['red_herrings']} | {k['id'] for c in cast for k in c.get('knows') or []}
+    if set(d) != known:
+        raise SystemExit(f'{sid}: asked topics differ from the scenario: {sorted(set(d) ^ known)}')
+    return {k: [str(q).strip() for q in v] for k, v in d.items()}
+
 def build_base(Y, idx):
     pub, hid, ak = Y['public'], Y['hidden'], Y['answer_key']
     sid = Y['id']
@@ -657,8 +682,9 @@ def build_base(Y, idx):
         s = stake[c['id']]
         ln = build_lines(s.get('lines'), s['id'], sid)
         asd = build_asides(s.get('asides'), s['id'], sid)
+        kn = build_knows(s.get('knows'), s['id'], sid)
         cast.append({
-            **({'lines': ln} if ln else {}), **({'asides': asd} if asd else {}),
+            **({'lines': ln} if ln else {}), **({'asides': asd} if asd else {}), **({'knows': kn} if kn else {}),
             'id': s['id'], 'name': s['name'], 'role': s['role'], 'place': PLACES[i % len(PLACES)],
             'persona': s.get('persona', ''), 'goals': s.get('goals') or [], 'speaking_style': s.get('speaking_style', ''),
             'if_pitched': s.get('if_pitched', ''), 'greet': s.get('opening_line', ''), 'vague': ln['vague'] if ln else list(VAGUE),
@@ -719,12 +745,14 @@ def build_base(Y, idx):
     q = re.findall(r'"([^"]+)"', ex.get('stance', ''))
     opener = q[-1] if q else 'So, what are we doing, and what does it get us?'
     ixe = next((x for x in idx['scenarios'] if x['id'] == sid), {})
+    asked = build_asked(sid, cast, facts)
     sc = {
         'id': sid, 'title': Y.get('title', sid), 'company': ixe.get('company') or pub['company'].split(',')[0],
         'ask_matches_problem': bool(Y.get('ask_matches_problem')), 'vertical': Y.get('vertical', ''), 'tier': Y['tier'], 'flavor': Y.get('flavor', 'anthropic'),
         'sample': bool(ixe.get('sample')), 'quality': 'auto', 'weak_areas': Y.get('weak_areas') or [],
         'brief': {k: pub.get(k) for k in ('company', 'situation', 'stated_ask', 'public_numbers', 'question_budget',
                                           'time_box_minutes')},
+        **({'asked': asked} if asked else {}),
         'cast': cast, 'facts': facts, 'delivery': build_delivery(hid.get('delivery'), cast, sid), 'hint': hid.get('hint'),
         'shifts': shifts, 'speed': build_speed((Y.get('answer_key') or {}).get('design', {}).get('speed'), sid),
         'curveball': {'from': frm, 'phase': cb.get('phase'), 'text': cb['text'], 'tests': cb.get('tests') or [],
