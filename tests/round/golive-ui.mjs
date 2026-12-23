@@ -145,7 +145,57 @@ async function play(page, view, kind) {
   }
   check(!errs.length, `${L}: no errors ${errs.slice(0, 2).join(' | ')}`);
 }
+// A company's own weeks on a laptop and a desktop: a board that lets everything through, a different answer each time. The chart
+// has to say which work came back, every label has to be readable, the weeks have to open without a mouse, and the list of what
+// happened has to tie each decision to its result, also after leaving and coming back.
+async function pilot(name, size) {
+  const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] }), L = 'weeks ' + name, errs = [];
+  try {
+    const page = await browser.newPage(); await page.setViewport(size); page.on('pageerror', e => errs.push(String(e)));
+    const unseed = await seedFirstLoad(page, set => { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify(set)); }, { mode: 'scripted', fast: true });
+    await page.goto(SITE.url, { waitUntil: 'load' }); await unseed();
+    await page.waitForFunction(() => window.__round && window.__bus, { timeout: 30000 });
+    await page.evaluate(() => window.__round.startRound('hc-refill-01', true));
+    await page.waitForFunction(() => window.__round.R && window.__round.R.scr === 'brief', { timeout: 10000 });
+    await page.evaluate(() => { const C = window.__round; C.R.work.board = { nodes: [{ id: 'i', k: 'in', t: 'Inbox' }, { id: 'm', k: 'step', who: 'model', t: 'Handle everything' }, { id: 'o', k: 'out', t: 'Done' }], edges: [{ a: 'i', b: 'm' }, { a: 'm', b: 'o' }], never: [] }; C.go('golive'); });
+    const box = () => page.evaluate(() => { const r = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }, q = c => document.querySelector('#round .gl-chart ' + c); const a = q('.now'), g = q('.lab.goal'); if (!a || !g) return null; const x = r(a), y = r(g); return { hit: x[0] < y[2] && y[0] < x[2] && x[1] < y[3] && y[1] < x[3], t: a.textContent }; });
+    let n = 0, met = 0, weeks = 0;
+    for (let i = 0; i < 60; i++) {
+      const b = await box(); if (b) { weeks++; if (b.hit) check(false, `${L}: "${b.t}" is printed over "goal"`); }
+      if (await page.$('#round .gl-end')) break;
+      const open = await page.$$('#round [data-c]:enabled');
+      if (open.length) { const k = [2, 0, 1, 0][n++ % 4] % open.length; await page.$eval(`#round [data-c="${k}"]`, e => e.click()); met++; }
+      await page.click('#round .rd-dock .btn'); await sleep(40);
+    }
+    check(met >= 8 && weeks >= 8, `${L}: ${met} decisions, the newest figure and "goal" never overlap`);
+    const nums = await page.evaluate(() => { const run = document.querySelector('#round .gl-board'), rows = [...run.querySelectorAll('table.sr tr')].slice(1).map(r => [...r.children].map(c => c.textContent)); const sum = i => rows.reduce((a, r) => a + +r[i], 0); return { head: [...run.querySelectorAll('.gl-nums small')].map(e => e.textContent), cost: [...run.querySelectorAll('.gl-cost b')].map(e => +e.textContent), want: [sum(4), sum(5), rows.filter(r => r[6] === 'yes').length], rows: rows.length, back: run.querySelectorAll('.gl-chart .back').length }; });
+    check(/week 8/.test(nums.head[0]) && /all weeks/.test(nums.head[1]) && nums.rows === 8 && String(nums.cost) === String(nums.want) && nums.cost[1] > 0 && nums.back > 0, `${L}: this week and all weeks are named apart (${nums.head.join(' / ')}), with ${nums.cost.join(', ')} for checked, returned and stopped`);
+    // The weeks by mouse and by keyboard.
+    const read = () => page.$eval('#glRead', e => e.textContent), newest = await read();
+    const at = w => page.$eval(`#round .hit[data-w="${w}"]`, e => { const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
+    await page.mouse.move(...await at(1)); const one = await read(); await page.mouse.move(size.width - 5, size.height / 2);
+    check(/^Week 1 /.test(one) && await read() === newest, `${L}: pointing at a week shows it, and leaving goes back to the newest`);
+    await page.mouse.click(...await at(3)); await page.mouse.move(size.width - 5, size.height / 2); const three = await read(); await page.mouse.click(...await at(3)); await page.mouse.move(size.width - 5, size.height / 2); await page.evaluate(() => document.activeElement.blur());
+    check(/^Week 3 /.test(three) && await read() === newest, `${L}: a press keeps a week, a second press lets it go`);
+    const stops = await page.$$eval('#round .hit', l => l.filter(e => e.getAttribute('tabindex') === '0').length); await page.$eval('#round .hit[tabindex="0"]', e => e.focus());
+    await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); const six = await read(); await page.keyboard.press('Home'); const first = await read(); await page.keyboard.press('Enter'); await page.evaluate(() => document.activeElement.blur()); const held = await read();
+    check(stops === 1 && /^Week 6 /.test(six) && first === one && held === one, `${L}: arrows, Home and Enter do the same without a mouse`);
+    // What happened, kept with what came of it.
+    await page.$eval('#round .gl-past summary', e => e.click()); await sleep(80);
+    const log = () => page.evaluate(() => ({ weeks: [...document.querySelectorAll('#round .gl-log h3')].map(e => e.textContent).join(), rows: [...document.querySelectorAll('#round .gl-log li')].map(e => e.textContent), picks: document.querySelectorAll('#round .gl-pick').length, then: [...document.querySelectorAll('#round .gl-then')].every(e => e.textContent.length > 20), names: document.querySelectorAll('#round .gl-pn').length }));
+    const a = await log(); check(a.weeks === [1, 2, 3, 4, 5, 6, 7, 8].map(w => 'Week ' + w).join() && a.picks === met && a.then && a.names >= 9, `${L}: the eight weeks list ${a.names} named events and ${a.picks} decisions with their results`);
+    // Scrolled down in that list, the weeks on the left stay clear of the top bar, and the list has a surface of its own.
+    let clear = true; for (const y of [120, 290, 600]) { await page.evaluate(y => { window.__round.root.scrollTop = y; }, y); await sleep(60); clear = clear && await page.evaluate(() => { const top = document.querySelector('#round .rd-top').getBoundingClientRect().bottom, w = document.querySelector('#round .gl-weeks').getBoundingClientRect(); return w.top >= top - .5; }); if (y === 290) await page.screenshot({ path: path.join(OUT, `golive-weeks-${name}-list.png`) }); }
+    check(clear && await page.$eval('#round .gl-past', e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'), `${L}: the weeks stay below the top bar while the list scrolls`);
+    await page.evaluate(() => { window.__round.root.scrollTop = 0; }); await page.screenshot({ path: path.join(OUT, `golive-weeks-${name}-end.png`) });
+    const title = await page.$eval('.gl-end h1', e => e.textContent);
+    await page.evaluate(() => { const C = window.__round; C.save(true); C.exitOffice(); C.resume(); }); await page.waitForFunction(() => document.querySelector('#round .gl-end'), { timeout: 12000 });
+    const b = await log(); check(b.rows.join('|') === a.rows.join('|') && title === await page.$eval('.gl-end h1', e => e.textContent), `${L}: the same list and ending after coming back`);
+    check(!errs.length, `${L}: no errors ${errs.slice(0, 2).join(' | ')}`);
+  } finally { await browser.close(); }
+}
 const ONLY = (process.argv.find(a => a.startsWith('--view=')) || '').slice(7); // --view=phone plays one screen size
 for (const v of Object.keys(VIEW).filter(v => ONLY ? v === ONLY : PHONES || v !== 'phone')) await Promise.all(['strong', 'weak'].map(k => run(v, k).catch(e => check(false, `${v} ${k}: ${e.message}`))));
+if (!ONLY || ONLY === 'weeks') for (const [n, z] of [['laptop', { width: 1366, height: 768 }], ['1440', { width: 1440, height: 900 }], ['desktop', { width: 1920, height: 1080 }]]) await pilot(n, z).catch(e => check(false, `weeks ${n}: ${e.message}`));
 await SITE.close();
 console.log(bad ? `golive-ui: ${bad} failed` : 'golive-ui: ok'); process.exit(bad ? 1 : 0);

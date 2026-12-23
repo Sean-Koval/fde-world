@@ -16,7 +16,16 @@
 .rd .gl-chart .ref.goal { stroke: var(--ok-d); stroke-width: 2; stroke-dasharray: 6 4; }
 .rd .gl-chart .ln { fill: none; stroke: var(--info-d); stroke-width: 2.5; }
 .rd .gl-chart .pt { fill: var(--info-d); stroke: var(--doc); stroke-width: 2; }
-.rd .gl-chart .hit { fill: transparent; }
+.rd .gl-chart .seen { fill: var(--info-d); }
+.rd .gl-chart .held { fill: none; stroke: var(--info-d); stroke-width: 2; stroke-dasharray: 3 2; }
+.rd .gl-chart .back { fill: var(--no-d); }
+.rd .gl-chart .hit { fill: transparent; cursor: pointer; outline: none; }
+.rd .gl-chart .hit:focus-visible { stroke: var(--info-d); stroke-width: 3; }
+.rd .gl-chart .hit.kept { stroke: var(--doc-ink); stroke-width: 2; }
+.rd .gl-cost { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; line-height: 1.4; }
+.rd .gl-cost li { display: flex; align-items: center; gap: 5px; }
+.rd .gl-cost li::before { content: ''; width: 10px; height: 10px; flex: none; }
+.rd .gl-cost .seen::before { background: var(--info-d); } .rd .gl-cost .back::before { background: var(--no-d); } .rd .gl-cost .held::before { border: 2px dashed var(--info-d); box-sizing: border-box; }
 .rd .gl-chart .hit.on { fill: color-mix(in srgb, var(--info-d) 10%, transparent); }
 .rd .gl-read { margin: 2px 0 10px; min-height: 1.5em; }
 .rd .gl .sm { font-size: 13px; }
@@ -43,14 +52,21 @@
 .rd .gl-paper b { font: 700 21px/1.25 Georgia, serif; text-wrap: balance; }
 .rd .gl-list { margin: 0; padding-left: 20px; }
 .rd .gl-list small { color: var(--doc-dim); font-size: 13px; }
-.rd .gl-past { padding: 0 4px; color: var(--ui-ink); }
+.rd .gl-past { padding: 4px 25px; }
+.rd .gl-past summary::before { content: '+'; width: 1em; font: 400 var(--t-md)/1 var(--pixel); }
+.rd .gl-past[open] summary::before { content: '-'; }
 .rd .gl-past summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 14px; }
-.rd .gl-past ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rd .gl-past ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.rd .gl-log { display: grid; gap: 16px; padding-bottom: 14px; }
+.rd .gl-log h3 { margin: 0 0 8px; font: 400 var(--t-md)/1.2 var(--pixel); padding-bottom: 5px; border-bottom: 2px solid var(--doc-line); }
+.rd .gl-past p { margin: 2px 0 0; max-width: 66ch; }
+.rd .gl-past .gl-pick { padding-left: 10px; border-left: 3px solid var(--gold-d, var(--gold)); margin-top: 6px; }
+.rd .gl-past .gl-then { padding-left: 13px; color: var(--doc-dim); }
 .rd .gl-past li { display: flex; font-size: 14px; line-height: 1.45; }
 .rd .gl-beat.in, .rd .gl-end.in { animation: rd-rise .13s ease-out both; }
 .rd.calm-motion .gl-beat.in, .rd.calm-motion .gl-end.in { animation: none; }
 @media (prefers-reduced-motion: reduce) { .rd .gl-beat.in, .rd .gl-end.in { animation: none; } }
-@media (min-width: 860px) { .rd .gl { grid-template-columns: minmax(340px, 400px) 1fr; } .rd .gl-board { position: sticky; top: 8px; } }
+@media (min-width: 860px) { .rd .gl { grid-template-columns: minmax(340px, 400px) 1fr; } .rd .gl-board { position: sticky; top: calc(var(--top-h, 54px) + 8px); } }
 @media (max-width: 859px) { .rd .gl-board > .mute:last-child { display: none; } }
 
 .rd .gl-case { margin: var(--s3) 0; padding: var(--s3); border-left: 3px solid var(--doc-line-2); background: var(--doc-2); }
