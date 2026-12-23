@@ -173,3 +173,15 @@ for (const [a, b] of [[2, 0], [0, 2]]) {
   assert.equal(stopped.weeks[2].returned, 0);
 }
 console.log('Returns survive a reserve, a pause and a reload without double counting');
+
+// "Have an associate hand it to an associate": nobody is asked to do a thing and named again as the one who does it
+const ROLE = /\b(adjuster|associate|lawyer|licensed|underwrit|dispatcher)/g; let by = 0;
+for (const sc of companies) {
+  const run = finish(sc, round(sc, weak), 'last').run;
+  for (const c of run.beats.flatMap(b => b.choices || [])) {
+    assert.ok(!/^Have /.test(c.text) || (c.text.match(ROLE) || []).length < 2, sc.id + ': ' + c.text);
+    by += /^Do it by hand/.test(c.text);
+  }
+}
+assert.ok(by >= 5, 'the plain wording is used');
+console.log('Nobody is asked to hand work to themselves (' + by + ' answers say it is done by hand)');
