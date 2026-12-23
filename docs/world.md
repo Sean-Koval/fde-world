@@ -96,10 +96,10 @@ once they step off, stands still (see-through) with the player inside it, and le
 Sound starts only after the first key or tap. Mute and music choice persist in localStorage
 (`fdeg2.world.mute`, `fdeg2.world.music`, `fdeg2.world.minimap`), all wrapped in try/catch.
 
-## Map legend (72 x 55 tiles of 16 px)
+## Map legend (72 x 58 tiles of 16 px)
 
-- The city is for walking: no roads and no cars. Where the roads were (rows 13, 32, 49 and columns 22, 47) run
-  paved promenades. Across each one, from the buildings on one side to the other: a two-tile walking lane, a
+- The city is for walking: no roads and no cars. Where the roads were (rows 13, 32, 51 and columns 22, 47) run
+  paved promenades. Most of them curve between the squares (`BENDS` in `citymap.js`, see docs/CITY_DESIGN.md). Across each one, from the buildings on one side to the other: a two-tile walking lane, a
   furniture zone, a planting strip down the middle (grass with trees), a second furniture zone and a second
   walking lane. The bottom promenade has one lane on its south side. The walking lanes hold nothing at all; trees
   stand only in the strip; lamps, benches, bins, bike racks, café tables (in front of a few buildings) and two small

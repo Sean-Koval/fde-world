@@ -27,7 +27,10 @@ try {
   await page.evaluate(()=>window.__world.city.walkToLot('fs-dispute-01'));
   await page.waitForFunction(()=>window.__world.city.active?.id==='fs-dispute-01',{timeout:25000});
   await page.waitForFunction(()=>!window.__world.city.path);
-  await page.keyboard.down('w');await wait(900);await page.keyboard.up('w');
+  // up the steps until the player stops: how long that takes depends on how fast this computer draws
+  await page.keyboard.down('w');
+  for(let last=1e9,t0=Date.now();Date.now()-t0<12000;){await wait(900);const now=(await pos()).y;if(Math.abs(now-last)<.5)break;last=now;}
+  await page.keyboard.up('w');
   const at=await pos();
   assert.ok(at.x>=x-7 && at.x<=sill.x+7 && at.y<y-3 && at.y>=sill.y-4,JSON.stringify(at));
   assert.equal(at.id,'fs-dispute-01','the interaction stays available at the top of the steps');
