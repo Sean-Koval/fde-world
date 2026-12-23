@@ -58,7 +58,7 @@ export default {
     // samples and soft seats
     ['rug', 1.6, 18.6, { w: 7, h: 3, m: 'pink', m2: 'cream' }], ['goods_beanbag', 1.8, 19, { m: 'coral' }], ['goods_beanbag', 4.3, 20.2, { m: 'gold' }], ['goods_beanbag', 6.8, 19, { m: 'teal' }], ['goods_rack', 10, 20.7, { load: 'home', seed: 3, m: 'pink', m2: 'gold', tags: 1, id: 'samples' }], ['goods_rack', 14.2, 20.7, { load: 'home', seed: 8, m: 'pink', m2: 'teal', mix: 0.25 }], ['goods_jungle', 18.8, 20.8, { seed: 3 }], ['goods_toys', 22.4, 20.4], ['table', 25.4, 20.6, { id: 'inbox', on: 'print', m: 'honey' }], ['plant_tall', 1, 16.6, { m: 'coral' }], ['bin', 12.6, 15], ['goods_barrow', 12, 12.2, { m: 'coral' }], ['kiosk', 23.9, 12.5, { id: 'report' }],
     // project room
-    ['whiteboard', 31.3, 12.2, { seed: 2, id: 'desk' }], ['rug', 33, 13.6, { w: 8, h: 3, m: 'mint', m2: 'cream' }], ['table_long', 34, 13.9, { m: 'honey' }], ['plant_tall', 42, 15.7, { m: 'pink' }], ['goods_beanbag', 31.1, 16, { m: 'mint' }],
+    ['whiteboard', 31.3, 12.2, { seed: 2, id: 'desk' }], ['rug', 33, 13.6, { w: 8, h: 3, m: 'mint', m2: 'cream', kind: 'round' }], ['table_long', 34, 13.9, { m: 'honey', kind: 'pair', on: 'samples', m2: 'pink' }], ['plant_tall', 42, 15.7, { m: 'pink' }], ['goods_beanbag', 31.1, 16, { m: 'mint' }],
     // snack bar
     ['counter', 33, 19, { m: 'mint', top: 'honey' }], ['fridge', 37.1, 19], ['counter_high', 33.4, 21, { m: 'coral', top: 'white', on: 'pastry' }], ['table_round', 39.6, 21, { on: 'plant', m: 'white' }], ['stool', 38.6, 21.9, { m: 'gold' }], ['stool', 41.8, 21.9, { m: 'coral' }], ['mat', 35, 23, { m: 'coral' }], ['plant', 31.2, 22.8, { seed: 9 }], ['bench', 39.4, 22.9, { m: 'teal' }],
     // the court outside
