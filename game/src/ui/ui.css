@@ -141,3 +141,6 @@ body.ui-still .ui-back, body.ui-still .ui-back > *, body.ui-still .ui-meter i { 
 @media (max-width: 560px) { .ui-body { padding: 14px 12px; } .ui-doc { padding: 18px 16px; } .ui-bar { padding-left: 12px; } }
 @media (pointer: coarse) { .ui-seg button { min-height: 38px; } }
 @media (max-width: 400px) { .ui-bar h2, .ui-bar .ttl { font-size: 18px; } }
+/* reduced motion, from the game's switch or the computer's setting: everything in the menus lands at once */
+body.ui-still #hud :is(*, *::before, *::after), body.ui-still #round :is(*, *::before, *::after) { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) { #hud :is(*, *::before, *::after), #round :is(*, *::before, *::after) { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0s !important; } }
