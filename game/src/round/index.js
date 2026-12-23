@@ -89,6 +89,7 @@ export async function initRound({ root } = {}) {
   bus.on('hud:sound', p => { if (p && typeof p.on === 'boolean' && p.on !== SET.sound) { SET.sound = p.on; saveSettings(); } });
   onSettings(() => { bus.emit('settings', { ...SET }); C.applyLook(); });
   onAI(() => { C.updateTop(); if (C.R && C.R.scr === 'brief') C.render(); if (C.sheet === 'menu') C.menu(); });
+  C.applyLook();
   document.addEventListener('keydown', e => C.onKey(e));
   // Typing tracker: letters that interrupt wait for a pause, and on touch screens the dock steps aside while you type.
   root.addEventListener('input', () => { C.lastInput = Date.now(); }, true);
@@ -192,6 +193,7 @@ function makeController(root) {
     },
     applyLook() {
       document.body.classList.toggle('look-calm', SET.look === 'calm');
+      document.body.classList.toggle('ui-still', calmMotion());
       if (C.shell) { C.shell.classList.toggle('calm-motion', calmMotion() || SET.look === 'calm'); C.shell.classList.toggle('calm', SET.look === 'calm'); }
     },
 

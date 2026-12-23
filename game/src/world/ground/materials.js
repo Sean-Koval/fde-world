@@ -16,6 +16,7 @@ export function ramp(dark, base, light, step = 0.13) {
 const memo = new Map();
 const once = (k, f) => { if (!memo.has(k)) memo.set(k, f()); return memo.get(k); };
 const PAT = {
+  panels: () => ashlar([64], 64, 64, 71, { round: 0, wear: 0.05 }),
   slab: () => ashlar([16, 16], 26, 46, 11), slabBig: () => ashlar([24, 24, 16], 34, 58, 23), ashlarS: () => ashlar([12, 12, 8], 16, 30, 37),
   herring: () => herringbone(8, 5), basket: () => basket(8, 9), brick: () => ashlar([8], 16, 16, 51, { round: 0, wear: 0.12 }),
   setts: () => setts(10, 8, 7), settsS: () => setts(8, 7 + 1, 91, 1), checker: () => checker(16, 13), checkerBig: () => checker(32, 29), hexes: () => hexes(3),
@@ -38,11 +39,19 @@ const DISTRICT = {
   square: { lane: m('slabBig', '#d8ccb6', '#ad9c86', {}), deck: m('ashlarS', '#cdbd9f', '#9e8b74', {}), band: '#8d7a66' },
   plaza: { lane: m('slab', '#dfcfb2', '#b7a185', {}), deck: m('ashlarS', '#d9c7a4', '#ab9677', {}), band: '#7a6a72' },
   park: { lane: m('slab', '#ddd0b4', '#b3a286', {}), deck: m('settsS', '#bfae93', '#8f7e69', { step: 0.14 }), band: '#8f7f68' },
+  // Harbor Park's streets, one look to a neighbourhood
+  campus: { lane: m('herring', '#c98d76', '#94594d', { dark: '#5a2834', light: '#ffd3ac', step: 0.13 }), deck: m('settsS', '#bfae93', '#8f7e69', { step: 0.14 }), band: '#e3d3b4' },
+  telecom: { lane: m('hexes', '#c3cddb', '#8fa0ba', { dark: '#46587f', light: '#ffffff' }), deck: m('settsS', '#a9b4c8', '#74819c', COOL), band: '#4f7fb5' },
+  power: { lane: m('slabBig', '#b9bdb6', '#878d86', { dark: '#3f4a4a', light: '#f7ffee' }), deck: m('setts', '#8b9390', '#5e6864', COOL), band: '#7fa24b' },
+  retail: { lane: m('basket', '#d8a585', '#a87058', { dark: '#6b3038', light: '#ffe6c9', step: 0.12 }), deck: m('herring', '#c98d76', '#94594d', {}), band: '#a4506a' },
+  freight: { lane: m('setts', '#b3a89c', '#7d736c', { step: 0.13 }), deck: m('settsS', '#a59a8e', '#766b64', { step: 0.14 }), band: '#c08a3a' },
   works: { lane: m('slabBig', '#d8cbae', '#a99a7d', {}), deck: m('ashlarS', '#d3c39f', '#a08e6c', { step: 0.13 }), band: '#8d7f63' },
   yard: { lane: m('slabBig', '#c3bfba', '#8f8b8c', {}), deck: m('brick', '#a89a92', '#756a68', {}), band: '#6d6668' },
   docks: { lane: m('slabBig', '#c9c4b8', '#96908a', {}), deck: m('slabBig', '#bfbab0', '#89847f', { step: 0.13 }), band: '#6f6c6e' },
   spire: { lane: m('slab', '#cfc8cf', '#9a92a4', { dark: '#4b3f6a' }), deck: m('checkerBig', '#cbc3d0', '#968ca6', { dark: '#4b3f7a', light: '#fff7ff' }), band: '#6b5aa8' },
 };
+// Paving a place can lay on single tiles (`paving2` in its spec).
+const EXTRA = { concrete: m('panels', '#bcbcb8', '#8b8a8a', { dark: '#4d4c58', light: '#ffffff', step: 0.09 }), quaysetts: m('setts', '#9c958f', '#6a6466', { step: 0.14 }) };
 DISTRICT.square.deck = DISTRICT.square.lane;                                                // the medallion fills it
 const TRIM = m('settsS', '#8f93a6', '#5f637a', { ...COOL, step: 0.15 });
 const BED = m('setts', '#a79c93', '#766b68', { step: 0.14 });                       // the tram's bed
@@ -62,12 +71,12 @@ export const CURB = { summer: ramp('#4a4a63', '#c3c2c6', '#ffffff', 0.17), winte
 export const COPING = ramp('#4c4650', '#c9bfae', '#fffaf0', 0.17);
 export function materials(season) {
   const wood = m('planksV', WOOD[season][0], WOOD[season][1], { dark: '#4c2f2c', light: '#ffe3b4', step: 0.13 });
-  if (season === 'winter') return { DISTRICT: frosted(), TRIM, BED, SOFT: SOFT.winter, wood, woodH: { ...wood, pat: 'planksH' } };
-  return { DISTRICT, TRIM, BED, SOFT: SOFT[season], wood, woodH: { ...wood, pat: 'planksH' } };
+  if (season === 'winter') return { DISTRICT: frosted(), EXTRA: frostedExtra(), TRIM, BED, SOFT: SOFT.winter, wood, woodH: { ...wood, pat: 'planksH' } };
+  return { DISTRICT, EXTRA, TRIM, BED, SOFT: SOFT[season], wood, woodH: { ...wood, pat: 'planksH' } };
 }
 export function frost(ramp, k = 0.34) { const R = new Uint32Array(11); for (let i = 0; i < 11; i++) { const c = ramp[i], t = [206 - (5 - i) * 13, 211 - (5 - i) * 12, 226 - (5 - i) * 9]; R[i] = pack(...[0, 8, 16].map((b, n) => Math.max(0, Math.min(255, Math.round(((c >> b) & 255) * (1 - k) + t[n] * k))))); } return R; }
 // winter light: every stone a little cooler and paler, so the streets sit in the snow instead of glowing against it
-const frosted = () => once('frosted', () => {
-  const cool = (M) => { const R = frost(M.ramp); const j = M.joint; return { ...M, ramp: R, joint: pack(...[0, 8, 16].map((b, n) => Math.round(((j >> b) & 255) * 0.7 + [150, 156, 178][n] * 0.3))) }; };
-  return Object.fromEntries(Object.entries(DISTRICT).map(([k, D]) => { const lane = cool(D.lane); return [k, { lane, deck: D.deck === D.lane ? lane : cool(D.deck), band: D.band }]; }));
-});
+const cool = (M) => { const R = frost(M.ramp); const j = M.joint; return { ...M, ramp: R, joint: pack(...[0, 8, 16].map((b, n) => Math.round(((j >> b) & 255) * 0.7 + [150, 156, 178][n] * 0.3))) }; };
+const frosted = () => once('frosted', () => Object.fromEntries(Object.entries(DISTRICT).map(([k, D]) => { const lane = cool(D.lane); return [k, { lane, deck: D.deck === D.lane ? lane : cool(D.deck), band: D.band }]; })));
+
+const frostedExtra = () => once('frostedX', () => Object.fromEntries(Object.entries(EXTRA).map(([k, M]) => [k, cool(M)])));
