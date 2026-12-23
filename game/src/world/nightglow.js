@@ -13,7 +13,7 @@ const waiting = new WeakMap(); // scene -> lights stood up before the scene had 
 export function behindPeople(scene, image, line) {
   image.removeFromDisplayList(); image.setBlendMode(Phaser.BlendModes.NORMAL);
   const l = { o: image, line };
-  if (scene.nightGlow) scene.nightGlow.lights.push(l);
+  if (scene.behindGlow) scene.behindGlow.lights.push(l);
   else { if (!waiting.has(scene)) waiting.set(scene, []); waiting.get(scene).push(l); }
   return image;
 }
@@ -67,9 +67,9 @@ export function nightGlow(scene, nightDepth, cam = scene.cameras.main) {
   const pre = cam.preRender;
   cam.preRender = function (...a) { pre.apply(this, a); draw(); };
   scene.events.once('shutdown', () => {
-    cam.preRender = pre; for (const l of lights) l.o.destroy(); lights.length = 0; scene.nightGlow = null;
+    cam.preRender = pre; for (const l of lights) l.o.destroy(); lights.length = 0; scene.behindGlow = null;
     img.destroy(); if (scene.textures.exists(key)) scene.textures.remove(key);
   });
-  scene.nightGlow = me;
+  scene.behindGlow = me;
   return me;
 }

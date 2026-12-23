@@ -27,7 +27,7 @@ for (const place of ['city', 'park']) {
     const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     for (const lot of c.lots.filter(l => l.vol && l.kind !== 'decor' && l.kind !== 'home')) {
       c.cancelPath(); p.body.reset(lot.sill.x, lot.sill.y + 2); cam.stopFollow(); cam.centerOn(lot.sill.x, lot.sill.y - 30); await frame(); await frame();
-      const d = c.nightGlow.drawn, me = d.findIndex(q => q.o === p), own = lot.litParts.filter(o => o.x < p.x + 6 && o.x + o.displayWidth > p.x - 6), line = Math.max(-1, ...own.map(o => d.findIndex(q => q.o === o)));
+      const d = c.behindGlow.drawn, me = d.findIndex(q => q.o === p), own = lot.litParts.filter(o => o.x < p.x + 6 && o.x + o.displayWidth > p.x - 6), line = Math.max(-1, ...own.map(o => d.findIndex(q => q.o === o)));
       // drawn over every strip of the front, planters and all, unless it is a canopy: at the door, and on the way up to it
       let hidden = 0; for (let y = lot.sill.y + 1; y <= lot.bottom + 8; y += 2) { const k = Math.max(0, Math.min(1, (lot.door.y - y) / Math.max(1, lot.rise))), x = lot.door.x + (lot.sill.x - lot.door.x) * k; p.body.reset(x, y); await frame();
         if (c.solids.hits(p.x - 4.5, p.y - 6.5, 9, 5)) continue; const strips = c.fronts.find(f => f.x0 === lot.left && f.y0 === lot.top).strips; if (strips.some(s => p.x - 6 < s.x1 && p.x + 6 > s.x0 && s.depth >= p.depth)) hidden++; }
@@ -47,7 +47,7 @@ const px = await page.evaluate(async () => {
   const wait = (n) => new Promise(r => { const f = () => (n-- ? requestAnimationFrame(f) : r()); f(); });
   const at = (x, y) => new Promise(r => R.snapshotPixel(Math.round((x - cam.worldView.x) * cam.zoom), Math.round((y - cam.worldView.y) * cam.zoom), q => r([q.red, q.green, q.blue])));
   await wait(6); const o = lot.opening, body = [p.x + 0.25, p.y - 12.25], glass = [lot.left + 12.25, lot.sill.y - 20.25];
-  const on = [await at(...body), await at(...glass)]; c.nightGlow.img.setAlpha(0); await wait(3); const off = [await at(...body), await at(...glass)]; c.nightGlow.img.setAlpha(1);
+  const on = [await at(...body), await at(...glass)]; c.behindGlow.img.setAlpha(0); await wait(3); const off = [await at(...body), await at(...glass)]; c.behindGlow.img.setAlpha(1);
   const d = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))); return { me: d(on[0], off[0]), glass: d(on[1], off[1]) };
 });
 check(px.me < 12, `the lit door adds nothing to your own colours (${px.me})`); check(px.glass > 40, `the window beside it is lit (${px.glass})`);

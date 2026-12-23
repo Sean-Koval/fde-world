@@ -25,6 +25,7 @@ try {
       const w = window.__world, c = w.city, g = c.grid, T = 16, game = w.game;
       game.loop.stop();
       c.peds.list?.forEach?.(p => p.s?.body && (p.s.body.enable = false)); // people in the way are another test
+      c.tram.hits = () => false; // and so is walking round the tram (infront.mjs)
       let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const bad = []; let n = 0, time = performance.now();
       while (n < spots) {
