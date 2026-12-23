@@ -19,6 +19,7 @@ import { buildCity } from '../../game/src/world/citymap.js';
 import { buildPark } from '../../game/src/world/parkmap.js';
 import { TRAM_NETWORK, PLACES, tramRoute, tramNetworkText } from '../../game/src/world/places.js';
 import { zoneByDir } from '../../game/src/world/zones.js';
+import { DOCKS_TERRAIN, docksTile } from '../../game/src/world/docksmap.js';
 import { docksRails, docksLinePath } from '../../game/src/world/docksline.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -83,10 +84,10 @@ for (const [label, m, edge] of [['city', buildCity(companies), 'south'], ['park'
   const nb = ([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => set.has(`${x + dx},${y + dy}`)).length;
   check(rails.some(([, y]) => y === 0) && rails.some(([x]) => x === ZW - 1), `docks: the line runs from the north edge to the east edge (${rails.length} rail tiles)`);
   check(rails.filter(r => nb(r) === 1).length === 2 && rails.every(r => nb(r) >= 1 && nb(r) <= 2), 'docks: one unbroken line with two ends');
-  const pathM = src.match(/PATH = \{ x0: (\d+), x1: (\d+), y1: (\d+) \}/), quay = src.match(/QUAY = \{ x0: (\d+), x1: (\d+), y0: (\d+), y1: (\d+) \}/);
+  const wallTop = x => { let y = 0; while (y < 27 && DOCKS_TERRAIN.style[y][x] !== 'seawall') y++; return y; };
   // (where they meet the maps on either side is tests/world/edges.test.mjs's job)
-  check(!!quay && rails.every(([, y]) => y < +quay[3]), 'docks: it runs on the grass above the quay');
-  check(/isDocksRail\(x, y, ZW\)\) return 'plaza'/.test(src), 'docks: the rails lie on paving');
+  check(rails.every(([x, y]) => y < wallTop(Math.min(37, x)) && DOCKS_TERRAIN.level[y][x] === 2), 'docks: it runs on the green above the quay, behind the sea wall');
+  check(rails.every(([x, y]) => docksTile(x, y) === 'plaza'), 'docks: the rails lie on paving');
   const line = docksLinePath(ZW, T);
   check(line[0][1] < 0 && line[line.length - 1][0] > ZW * T, 'docks: the passing tram comes in and goes out past the edges');
 }

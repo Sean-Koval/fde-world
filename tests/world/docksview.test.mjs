@@ -6,13 +6,9 @@
 import { docksLean, docksViewTop, MAP_H, MAP_W, SCENE_TOP, SCENE_H, T } from '../../game/src/world/docksview.js';
 import { SKIRT, skirtZoom } from '../../game/src/world/skirt.js';
 import { chooseZoom } from '../../game/src/world/state.js';
-import { readFileSync } from 'node:fs';
+import { QUAY, SHIP } from '../../game/src/world/docksmap.js';
 
-// zone-docks.js draws with Phaser, so read its quay and ship rows from the source rather than importing it
-const SRC = readFileSync(new URL('../../game/src/scenes/zone-docks.js', import.meta.url), 'utf8');
-const q = SRC.match(/export const QUAY = \{ x0: (\d+), x1: (\d+), y0: (\d+), y1: (\d+) \}/);
-const QUAY = { y0: +q[3], y1: +q[4] };
-const KEEL = +SRC.match(/const SHIP = \{[^}]*bottom: (\d+) \* T/)[1] * 16;
+const KEEL = SHIP.bottom + 2;
 
 let fails = 0;
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };

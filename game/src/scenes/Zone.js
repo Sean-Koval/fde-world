@@ -1,5 +1,5 @@
 // A side zone off the edge of the city. One scene serves every zone; a layout per zone says its ground, props,
-// landmark, guide and way out. The Spire (north): a question tower, its keeper, a small park and a path back south.
+// landmark, guide and way out. The Spire (north, layout in zone-spire-out.js): the hill you climb to the question tower.
 // The Integration Yard (east, layout in zone-yard.js): a rail yard, the Switch House and Dex; the way out is west.
 // Decomposition Docks (south, layout in zone-docks.js): a harbour, the Harbour Master's office, a ship and Marlo; the way out is north.
 // Blueprint Works (west, layout in zone-works.js): the Drafting Hall, the Test Rig and Wren; the way out is east.
@@ -30,68 +30,26 @@ import { zoneGround } from '../world/ground/layer.js';
 import { signpost } from '../world/signpost.js';
 import { movingWater } from '../world/water.js';
 import { nightLight } from '../world/light.js';
-import { Occluders, groundBase } from '../world/occlude.js';
+import { Occluders } from '../world/occlude.js';
 import { YARD_LAYOUT } from './zone-yard.js';
 import { DOCKS_LAYOUT } from './zone-docks.js';
 import { WALKS } from '../world/edges.js';
 import { WORKS_LAYOUT } from './zone-works.js';
 import { SPIRE_FLOOR_LAYOUT } from './zone-spire.js';
+import * as spireOut from './zone-spire-out.js';
 import { zoneMiniBase, zoneMiniExits, zoneMiniTitle, ZS } from '../world/zonemini.js';
 import { currentSeason } from '../world/seasons.js';
 import { zoneGrid, zoneRects, wayTo } from '../world/zoneway.js';
-import { standInZone, updateFlourishes, SolidIndex, cornerSlip, wallsAhead } from '../world/bld3d.js';
+import { updateFlourishes, SolidIndex, cornerSlip, wallsAhead } from '../world/bld3d.js';
 import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 import { legTo } from '../world/follow.js';
 
 export const ZW = 40, ZH = 28, T = 16;
 const WALK = 74, RUN = 128;
 const NIGHT_DEPTH = 9000;
-const PATH_X0 = 19, PATH_X1 = 21;        // the path from the south edge up to the plaza
-const PLAZA = { x0: 13, x1: 27, y0: 12, y1: 16 };
-const POND = { x0: 4, x1: 8, y0: 14, y1: 18 };
-const TOWER_BASE = { x: 20 * T + 8, y: 12 * T }; // centre x, bottom y
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
-const KEEPER_LINES = [
-  'I keep the Spire. Sixty floors now. Each floor has a master with questions; get enough right and the stairs open.',
-  'Floors 1 to 12 are the old tower: four questions, three to pass. Basics, evals and stats, safety and judgment.',
-  'Above that come the wings: scoping from 13, system design from 25, the cloud wing from 37 and the summit from 49.',
-  'It gets harder as you climb: more questions a floor, a higher bar, and from 37 up every floor mixes kinds.',
-  'Every fourth floor is a landing with a boss who asks about everything below.',
-  'There is a lift just inside. It goes to any floor you have reached, so you never climb twice.',
-  'Missed a floor? Talk to its master again. The questions change each time.',
-];
-
-// Ground for one tile of the zone.
-// The Spire's forecourt and lawns: its star let into the paving, flower borders up the path and round the forecourt, and
-// lawns mown in stripes on the way in.
-const BORDERS = new Set([...[18, 19, 20, 21, 22, 23, 24, 25].flatMap((y) => [[PATH_X0 - 1, y], [PATH_X1 + 1, y]]), ...[12, 13, 14, 15, 16].flatMap((y) => [[PLAZA.x0 - 1, y], [PLAZA.x1 + 1, y]]), ...[14, 15, 16, 23, 24, 25, 26].map((x) => [x, PLAZA.y0 - 1])].map(([x, y]) => `${x},${y}`));
-const SPIRE_GROUND = { borders: BORDERS, mown: (x, y) => (y >= PLAZA.y0 - 3 && x > 9 && x < 32 ? 2 : 0), marks: [{ type: 'star', x: 20.5, y: 14.1, r: 1.75, points: 12, colors: ['#4b3f7a', '#e0b85c', '#efe6f2', '#8c6ab0'] }] };
-export function zoneTile(x, y) {
-  if (x >= PATH_X0 && x <= PATH_X1 && y > PLAZA.y1) return 'path';
-  if (x >= PLAZA.x0 && x <= PLAZA.x1 && y >= PLAZA.y0 && y <= PLAZA.y1) return (x === PLAZA.x0 || x === PLAZA.x1 || y === PLAZA.y1) ? 'plaza_trim' : 'plaza';
-  if (x >= POND.x0 && x <= POND.x1 && y >= POND.y0 && y <= POND.y1 && !((x === POND.x0 || x === POND.x1) && (y === POND.y0 || y === POND.y1))) return 'water';
-  if (x < 2 || x > ZW - 3 || y < 2) return 'grass_dark';
-  return hash2(x, y) % 9 === 0 ? 'grass_flowers' : 'grass';
-}
-
-// Props, one per tile, never two on the same tile or touching (the test checks this too).
-export function zoneProps() {
-  const out = [];
-  const add = (name, tx, ty) => out.push({ name, tx, ty, x: tx * T + 8, y: ty * T + 15 });
-  // a tree line round the edge, leaving the path open at the bottom
-  for (let x = 1; x < ZW - 1; x += 2) { add(x % 4 === 1 ? 'tree_pine' : 'tree_round', x, 1); }
-  for (let y = 4; y < ZH - 1; y += 3) { add('tree_round', 1, y); add('tree_pine', ZW - 2, y); }
-  for (let x = 4; x < ZW - 3; x += 3) if (x < PATH_X0 - 3 || x > PATH_X1 + 5) add(x % 2 ? 'tree_round' : 'tree_pine', x, ZH - 1);
-  // a few trees in the park
-  [[6, 7], [10, 4], [30, 5], [34, 9], [29, 21], [11, 23], [33, 24], [6, 22], [25, 3], [15, 6]].forEach(([x, y]) => add(x % 2 ? 'tree_round' : 'tree_pine', x, y));
-  // lamps along the path, on the grass either side
-  [[PATH_X0 - 1, 19], [PATH_X1 + 1, 19], [PATH_X0 - 1, 24], [PATH_X1 + 1, 24]].forEach(([x, y]) => add('lamp', x, y));
-  // plaza: benches at the corners looking up at the Spire's door, flower beds either side of the door
-  add('bench_n', 15, 15); add('bench_n', 25, 15); add('flower_bed', 16, 12); add('flower_bed', 24, 12); add('bin', 27, 17);
-  add('bush', 9, 13); add('bush', 10, 19);
-  add('signpost', PATH_X1 + 3, ZH - 2); // drawn by the scene, not from the props atlas
-  return out;
-}
+// the Spire's outdoor map, for the World Map (the layout is scenes/zone-spire-out.js)
+export { spireTile as zoneTile, spireProps as zoneProps } from '../world/spiremap.js';
 
 // Guides whose speech bubble hides the prompt while they talk.
 const GUIDE_KEYS = { keeper: 'spire-keeper', dex: 'yard-dex', hand: 'docks-hand', master: 'spire-master', resident: 'spire-resident', note: 'spire-note', piece: 'spire-note', wren: 'works-wren', ...ROOM_GUIDE_KEYS };
@@ -132,7 +90,7 @@ export class ZoneScene extends Phaser.Scene {
     this.night = nightLight(this, NIGHT_DEPTH, shade);
     const lights = this.lamps.flatMap(l => l.sconce ? [{ x: l.glow.x, y: l.glow.y + 14, rx: 44, ry: 40, a: 0.6 }] : [{ x: l.obj.x, y: l.obj.y - 1, rx: 62, ry: 40, a: 0.86 }, { x: l.obj.x, y: l.obj.y - 30, rx: 30, ry: 26, a: 0.34 }]);
     this.night.paint([...lights, ...(this.L.lights?.(this) || [])], [...this.spills, ...(this.L.spills?.(this) || [])]);
-    this.sea = this.groundArt ? movingWater(this, this.groundArt, { season: currentSeason(), night: this.night, flow: this.L.flow }) : null;
+    this.sea = this.groundArt && !this.L.ownWater ? movingWater(this, this.groundArt, { season: currentSeason(), night: this.night, flow: this.L.flow }) : null;
     this.updateDarkness();
     this.arriveT = 0.7; this.leaving = false; this.active = null;
     const off = [];
@@ -207,39 +165,11 @@ export class ZoneScene extends Phaser.Scene {
     this.colliders.push(z);
     return z;
   }
-  // The Spire (tools/art/vol/m_side.py): its door at TOWER_BASE.x, its progress shown in the pairs of windows of the upper stage.
-  buildTower() {
-    this.tower = standInZone(this, 'spire', { doorX: TOWER_BASE.x, bottom: TOWER_BASE.y, id: 'spire' });
-    this.towerImg = this.tower.img;
-    this.winLayer = this.add.graphics().setDepth(this.tower.base.y + this.tower.base.h - 0.5);
-    this.tower.parts.push(this.winLayer);
-    this.winGlow = this.add.graphics().setDepth(NIGHT_DEPTH + 2).setBlendMode(Phaser.BlendModes.ADD);
-    this.drawWindows();
-  }
-  // Twelve pairs of windows, three to a row, bottom left to top right. Each stands for an equal share of the floors (5 of 60):
-  // lit once you have cleared all of its floors, blue while you are climbing them.
-  windowRects() {
-    const out = [], per = Math.max(1, Math.ceil(TOP / 12));
-for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 1) % 3; out.push({ n: Math.min(TOP, k * per), lo: (k - 1) * per + 1, x: [37, 47, 56.5][col], x2: [41, 50.5, 60.5][col], y: [86, 81.5, 77, 72.5][row], w: 2, h: 2.5 }); }
-    return out;
-  }
-  drawWindows() {
-    loadTower();
-    const g = this.winLayer, glow = this.winGlow, { left, top } = this.tower;
-    g.clear(); glow.clear();
-    const next = Math.min(TOP, TOWER.top + 1);
-    for (const r of this.windowRects()) {
-      const lit = r.n <= TOWER.top, isNext = next >= r.lo && next <= r.n && TOWER.top < TOP;
-      if (!lit && !isNext) continue;
-      for (const x of [r.x, r.x2]) {
-        g.fillStyle(lit ? 0xf5c85a : 0x8fd0ff, 1).fillRect(left + x, top + r.y, r.w, r.h).fillRect(left + x + 0.5, top + r.y - 0.5, r.w - 1, 0.5);
-        g.fillStyle(lit ? 0xfff1b8 : 0xe4f5ff, 1).fillRect(left + x + 0.5, top + r.y + 0.5, 0.5, 1);
-        glow.fillStyle(lit ? 0xffc870 : 0x88c8ff, 0.35).fillRect(left + x - 1, top + r.y - 1, r.w + 2, r.h + 2);
-        glow.fillStyle(lit ? 0xffc870 : 0x88c8ff, 0.12).fillCircle(left + x + 1, top + r.y + 1, 5);
-      }
-    }
-    this.litCount = TOWER.top;
-  }
+  // The Spire outside: drawn and placed by scenes/zone-spire-out.js (kept as methods so tests can reach them).
+  buildTower() { spireOut.buildTower(this); }
+  windowRects() { return spireOut.windowRects(); }
+  drawWindows() { spireOut.drawWindows(this); }
+  buildKeeper() { spireOut.buildKeeper(this); }
   buildProps() {
     this.props = this.L.props(this);
     for (const p of this.props) {
@@ -273,14 +203,6 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     const sp = this.props.find(p => p.name === 'signpost'); const x = sp.x, y = sp.y;
     this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y);
     this.addStatic(x - 2, y - 4, 4, 4);
-  }
-  buildKeeper() {
-    let spec; try { spec = A.people.lookFor('spire-keeper', 'Tower keeper', { seed: 12 }); } catch (e) { spec = null; }
-    const key = ensurePerson(this, 'ppl_spire_keeper', spec || A.people.lookFor('keeper', ''));
-    const x = TOWER_BASE.x + 40, y = TOWER_BASE.y + 10;
-    this.keeper = { s: this.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setDepth(y), key, line: 0, door: { x, y: y - 12 }, stand: { x, y: y + 12 } };
-    this.keeper.s.play(`${key}_idle_left`);
-    this.addStatic(x - 5, y - 5, 10, 5);
   }
   buildPlayer() {
     const key = ensurePlayer(this);
@@ -317,8 +239,9 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
     cam.setZoom(zoom);
     // A room smaller than the view sits in the middle of it (Phaser pins small bounds to the top left).
     const vw = width / zoom, vh = height / zoom;
-    const bx = ww < vw ? (ww - vw) / 2 : 0, by = wh < vh ? (wh - vh) / 2 : 0;
-    cam.setBounds(bx, by, Math.max(ww, vw), Math.max(wh, vh));
+    const up = this.L.headroom || 0, hh = wh + up;   // a layout may let the view look above its map (the Spire's tower)
+    const bx = ww < vw ? (ww - vw) / 2 : 0, by = (hh < vh ? (hh - vh) / 2 : 0) - up;
+    cam.setBounds(bx, by, Math.max(ww, vw), Math.max(hh, vh));
   }
   buildInput() {
     const KC = Phaser.Input.Keyboard.KeyCodes;
@@ -448,7 +371,7 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
   }
   spireInteract(spot) {
     if (spot.kind === 'tower') { this.goFloor(1, 'outside'); return; }
-    this.talk(this.keeper, KEEPER_LINES, 'spire-keeper', 'Keeper of the Spire');
+    this.talk(this.keeper, spireOut.KEEPER_LINES, 'spire-keeper', 'Keeper of the Spire');
   }
   stopMoving() { this.player.body.setVelocity(0, 0); this.target = null; }
   // Into the tower, between its floors, and back out (floor 0 is the park outside). The director does the iris.
@@ -509,21 +432,4 @@ for (let k = 1; k <= 12; k++) { const row = Math.floor((k - 1) / 3), col = (k - 
   }
 }
 
-// The Spire's layout. The methods that draw it live on the scene (buildTower, buildKeeper) so tests can reach them.
-const SPIRE_LAYOUT = {
-  exit: 'south',
-  spawn: (z, from) => from === 'inside' ? { x: TOWER_BASE.x, y: TOWER_BASE.y + 14, facing: 'down' } : { x: 20 * T + 8, y: ZH * T - 18, facing: 'up' },
-  setup: () => loadTower(),
-  tile: zoneTile,
-  groundSpec: () => SPIRE_GROUND,
-  // firelight from the braziers on the steps, and the star holding a little of the tower's own violet
-  lights: () => [[-20, 4], [20, 4]].map(([x, y]) => ({ x: TOWER_BASE.x + x, y: TOWER_BASE.y + y, rx: 58, ry: 40, a: 0.62, color: [255, 176, 96] })).concat({ x: TOWER_BASE.x, y: 14.1 * T, rx: 70, ry: 44, a: 0.42, color: [190, 160, 255] }),
-  props: zoneProps,
-  landmark: z => z.buildTower(),
-  guide: z => z.buildKeeper(),
-  hint: touch => touch ? 'The Spire. Walk up to the door and tap to go in. Walk off the bottom to go back.' : 'The Spire. Walk to the door and press E to go in. Walk off the bottom edge to go back.',
-  spots: z => [{ kind: 'tower', door: z.tower.door, top: z.tower.top + 140 }, { kind: 'keeper', door: z.keeper.door }],
-  info: (z, spot) => z.spireInfo(spot),
-  interact: (z, spot) => z.spireInteract(spot),
-};
-const LAYOUTS = { spire: SPIRE_LAYOUT, yard: YARD_LAYOUT, docks: DOCKS_LAYOUT, works: WORKS_LAYOUT };
+const LAYOUTS = { spire: spireOut.SPIRE_LAYOUT, yard: YARD_LAYOUT, docks: DOCKS_LAYOUT, works: WORKS_LAYOUT };

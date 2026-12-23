@@ -398,7 +398,7 @@ try {
     // The pill shows once the people and UI art have loaded, which can take longer than the sleep above.
     // Other offers (a drill, the guided round) use the same pill look, so find the resume offer by its words.
     const resumePill = () => [...document.querySelectorAll('#round .rd-pill')].find(p => /Round in progress/.test(p.textContent));
-    const offered = !!(await page.waitForFunction(resumePill, { timeout: 6000 }).catch(() => null));
+    const offered = !!(await page.waitForFunction(resumePill, { timeout: 25000 }).catch(() => null));
     check(offered, `reload offers to resume the saved round${offered ? '' : ` (pills: ${await page.evaluate(() => [...document.querySelectorAll('.rd-pill')].map(p => p.textContent.slice(0, 40)).join(' | ') || 'none')}; sheet: ${await page.evaluate(() => window.__round.sheet)})`}`);
     await shot(page, 'desktop-resume-offer');
     await page.evaluate(() => { const p = [...document.querySelectorAll('#round .rd-pill')].find(p => /Round in progress/.test(p.textContent)); if (p) p.querySelector('[data-a="go"]').click(); });
