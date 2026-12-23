@@ -252,7 +252,7 @@ function askedRef(sc, R, q, who, r) {
   // "Tell me about returns in general" is an opener: the general line stands and asks for a real question.
   if ((r.kind === 'partial' || r.kind === 'herring') && OPENER.test(lc(t))) return null;
   if (r.kind === 'broad' && r.aside) return null; // "What worries you?" already gets their own answer
-  const own = ownQuestion(sc, q, who) || ownQuestion(sc, t, who); if (own && r.id === own) return null;
+  const own = ownQuestion(sc, q, who) || ownQuestion(sc, t, who); if (own && (r.id === own || (r.kind === 'follow' && r.id + '+' === own))) return null;
   const { known, list } = rankAsked(sc, t, who), top = own && list.some(x => x.id === own) ? { id: own, who, p: 1 } : list[0], base = id => id.replace(/\+$/, ''); 
   // A keyword caught in a line about nothing ("how many giraffes per invoice") finds nothing.
   if (top && top.id === 'NONE' && r.kind === 'fact' && top.p >= SURE_OF.none && !list.some(x => base(x.id) === r.id && x.p >= 0.05)) return { kind: 'vague', hits: [], specific: true };

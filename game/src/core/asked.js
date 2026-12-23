@@ -24,6 +24,7 @@ export function ownQuestion(sc, q, who) {
   if (!OWN.has(sc)) {
     const m = new Map(), add = (w, id, qs) => (qs || []).forEach(x => { const k = w + '|' + plain(x); if (!m.has(k)) m.set(k, id); });
     for (const f of sc.facts) add(f.holder, f.id, [...(f.sample_questions || []), ...(f.triggers || [])]);
+    for (const f of sc.facts) if (f.follow_up) add(f.holder, f.id + '+', [...(f.follow_up.sample_questions || []), ...(f.follow_up.triggers || [])]);
     for (const c of sc.cast) for (const k of c.knows || []) add(c.id, k.id, k.sample_questions);
     OWN.set(sc, m);
   }
