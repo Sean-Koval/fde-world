@@ -50,7 +50,7 @@ export default {
     // camp kitchen
     ['goods_urn', 1.1, 13, { m: 'honey' }], ['fridge', 3, 13], ['goods_fire', 3.5, 15.4], ['goods_stump', 1.7, 15.4], ['goods_stump', 6.4, 15.4], ['goods_log', 3, 18, { blanket: 'blue' }], ['goods_stump', 1.6, 17.3], ['plant', 8, 18.8, { seed: 2 }], ['cooler', 1, 18.9],
     // project room
-    ['whiteboard', 10.7, 13.2, { seed: 1, id: 'desk' }], ['rug', 11.6, 15.4, { w: 7.4, h: 3.2, m: 'green', m2: 'cream' }], ['table_long', 12.3, 15.8, { m: 'honey' }], ['plant_tall', 19, 18.6, { m: 'coral' }], ['lamp_floor', 10.2, 18.6],
+    ['whiteboard', 10.7, 13.2, { seed: 1, id: 'desk' }], ['rug', 11.6, 15.4, { w: 7.4, h: 3.2, m: 'green', m2: 'cream', kind: 'check' }], ['table_long', 12.3, 15.8, { m: 'honey', kind: 'trestle', on: 'samples' }], ['plant_tall', 19, 18.6, { m: 'coral' }], ['lamp_floor', 10.2, 18.6],
     // the shop
     ['goods_boots', 21.3, 13.1, { seed: 3 }], ['goods_crashmat', 30.7, 13.05, { w: 6 }], ['goods_jackets', 24.4, 15.4, { seed: 1 }], ['goods_tent', 21.8, 18.4, { m: 'coral', m2: 'gold' }], ['goods_jackets', 26.2, 18.2, { seed: 4 }], ['goods_boots', 21.6, 22.6, { seed: 5, m: 'oak' }], ['bench', 25, 22.7, { m: 'coral' }],
     ['reception', 33.6, 17.4, { m: 'green', top: 'honey', sign: 'PAY AND RETURNS', id: 'till' }], ['goods_bin', 39, 17.2, { text: 'DROP', m: 'coral', id: 'drop' }], ['rug', 33.4, 18.8, { w: 5.2, h: 2, m: 'green', m2: 'cream' }], ['rug', 29.4, 17.6, { w: 3.4, h: 3.2, m: 'teal', m2: 'cream' }], ['goods_kayaks', 38.8, 21.8], ['goods_tent', 33.4, 21.7, { m: 'teal', m2: 'gold' }], ['goods_stump', 37.6, 22.6], ['mat', 29.5, 23, { m: 'green' }], ['goods_jackets', 39.8, 14.4, { seed: 6 }], ['plant_tall', 42, 18.6, { m: 'coral' }],

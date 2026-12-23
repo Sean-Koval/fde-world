@@ -54,7 +54,7 @@ export default {
     // the harbour office
     ['rug', 32.4, 3.9, { w: 7, h: 4, m: 'navy', m2: 'gold' }], ['goods_shipmodel', 28.4, 2.2], ['goods_telescope', 39.7, 3], ['desk', 34.4, 5.3, { m: 'walnut', lamp: 1, seed: 2 }], ['chair', 35.4, 4.3, { dir: 'down', m: 'navy' }], ['armchair', 30, 4.9, { m: 'gold' }], ['armchair', 34.4, 7.7, { m: 'gold' }], ['plant_tall', 40, 7.8, { m: 'gold' }], ['plant', 28.3, 7.9, { m: 'gold', seed: 2 }], ['shelf_low', 30.4, 7.9, { on: 'trophy', m: 'walnut', id: 'menus' }],
     // project room
-    ['rug', 30.6, 13.2, { w: 7, h: 3.2, m: 'red', m2: 'cream' }], ['whiteboard', 28.8, 11.2, { seed: 3, id: 'desk' }], ['table_long', 31.2, 13.7, { m: 'walnut' }], ['shelf_low', 32.8, 11, { on: 'plant', m: 'oak' }], ['plant', 28.2, 16, { seed: 5, m: 'gold' }], ['coat_rack', 36, 11.1, { seed: 2 }], ['lamp_floor', 40, 11.4],
+    ['rug', 30.6, 13.2, { w: 7, h: 3.2, m: 'red', m2: 'cream', kind: 'medallion' }], ['whiteboard', 28.8, 11.2, { seed: 3, id: 'desk' }], ['table_long', 31.2, 13.7, { m: 'walnut', kind: 'island', on: 'parcels', m2: 'navy' }], ['shelf_low', 32.8, 11, { on: 'plant', m: 'oak' }], ['plant', 28.2, 16, { seed: 5, m: 'gold' }], ['coat_rack', 36, 11.1, { seed: 2 }], ['lamp_floor', 40, 11.4],
     // systems room
     ['server', 28, 19, { seed: 2 }], ['server', 29.1, 19, { seed: 5 }], ['desk', 30.5, 21, { m: 'white', dual: 1, seed: 3 }], ['chair', 31.5, 20, { dir: 'down', m: 'teal' }], ['files', 33, 19, { on: 'box' }], ['plant', 28, 22, { seed: 6, m: 'teal' }],
     // galley
