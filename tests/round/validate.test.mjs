@@ -16,7 +16,10 @@ const rows = [];
 for (const sc of data.scenarios) {
   const cs = cases[sc.id] || [];
   let pass = 0, full = 0, lost = 0;
-  const ok = (r, c) => r.kind === c.want[0] && ((r.kind === 'redirect' ? r.redirect : (r.id ?? null)) === c.want[1] || c.want[0] === 'broad');
+  const ok = (r, c) => r.kind === c.want[0] && ((r.kind === 'redirect' ? r.redirect : (r.id ?? null)) === c.want[1] || c.want[0] === 'broad') || small(r, c);
+  // "What does success look like?" may get a small answer of the person's own (YAML `knows`) instead of the general line.
+  // Like the general line it earns nothing.
+  const small = (r, c) => c.src === 'generic' && r.kind === 'aside' && /^K_/.test(r.id || '') && !r.hits.length;
   for (const c of cs) {
     const R = newRound(sc); R.found = [...c.found];
     const k = ok(keywordOnlyRef(sc, R, c.q, c.who), c); if (k) pass++;
@@ -34,7 +37,7 @@ for (const sc of data.scenarios) {
   const strongFlags = (sc.checks.red_flags || []).filter(f => f.re && ((f.scope !== 'design' && rtest(f.re, ptxt)) || rtest(f.re, designText(R.design))));
   if (strongFlags.length) bad++;
   const generic = cs.filter(c => c.src === 'generic');
-  const genOk = generic.every(c => { const R2 = newRound(sc); return scriptedRef(sc, R2, c.q, c.who).kind === 'broad'; });
+  const genOk = generic.every(c => { const R2 = newRound(sc); const r = scriptedRef(sc, R2, c.q, c.who); return r.kind === 'broad' || small(r, c); });
   if (!genOk) bad++;
   rows.push(`${sc.id.padEnd(16)} ${sc.quality.padEnd(5)} full ${full}/${cs.length}  js ${pass}/${cs.length} (${Math.round(100 * pass / Math.max(1, cs.length))}%)  py ${py ? py.pass : '?'}  ${same ? 'same' : 'DIFFERENT'}  strong-flags ${strongFlags.length}  generic ${genOk ? 'ok' : 'FAIL'}${py && py.heldout ? `  heldout ${py.heldout[0]}/${py.heldout[1]}` : ''}`);
 }

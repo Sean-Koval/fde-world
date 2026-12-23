@@ -5,6 +5,7 @@ import { factOf } from './round-state.js';
 import { withTimeout } from './ai.js';
 import { overlapMatch, isFollow, bareFollow, expand, numberContext, briefWord, stems, leadFor } from './understand.js';
 import { rankFacts } from './nearest.js';
+import { rankAsked } from './asked.js';
 import { senseOf, offTopic, steerQ, ASKING } from './sense.js';
 
 // A question that says nothing (random keys, placeholder text, words in no order, a run of keywords with no question
@@ -238,7 +239,34 @@ function pointsBack(sc, R, t, who, k) {
   return top && top.score >= NEAR.miss ? null : followRef(f);
 }
 
-export function scriptedRef(sc, R, q, who) {
+// Where a scenario carries `asked` (core/asked.js), what the question is after is read from how people really word it,
+// and the keyword reading only stands in when nothing there comes close. Small answers (YAML `knows`: how long training
+// takes, why a policy was launched) hold no fact: free like an aside, no finding.
+const ASKED = { any: 0.12, over: 0.04, fact: 0.15, firm: 0.25, delivery: 0.35, sure: 0.2, theirs: 0.03 };
+const knowOf = (c, id) => (c.knows || []).find(k => k.id === id);
+function askedRef(sc, R, t, who, r, not) {
+  // "Tell me about returns in general" is an opener: the general line stands and asks for a real question.
+  if ((r.kind === 'partial' || r.kind === 'herring') && OPENER.test(lc(t))) return null;
+  const all = rankAsked(sc, t, not), base = id => id.replace(/\+$/, '');
+  const mine = all.find(x => x.who === who), rival = all.find(x => x.who !== who && factOf(sc, base(x.id))); if (!mine) return null;
+  const got = r.kind === 'fact' || r.kind === 'follow', near = mine.score >= ASKED.sure ? 1 : 0.5;
+  if (rival && rival.score >= ASKED.fact && rival.score > mine.score + ASKED.theirs && !got && !knowOf(sc.cast.find(c => c.id === who), mine.id)) return { kind: 'redirect', redirect: rival.who, hits: [] };
+  if (mine.score < (got ? ASKED.fact : r.kind === 'delivery' ? ASKED.delivery : ['aside', 'broad', 'pitch'].includes(r.kind) ? ASKED.firm : ASKED.any)) return null;
+  if (got) { const id = r.kind === 'follow' ? r.id + '+' : r.id, had = all.find(x => x.id === id); if (base(mine.id) === r.id || mine.score < (had ? had.score : 0) + ASKED.over) return null; }
+  const f = factOf(sc, base(mine.id));
+  if (f) {
+    if (R.found.includes(f.id) && hasNewFollow(f, R)) { const plus = all.find(x => x.id === f.id + '+'), plain = all.find(x => x.id === f.id); if (plus && plus.score >= plain.score) return { ...followRef(f), near }; }
+    const m = meaningRef(sc, R, f, who); return m && { ...m, near };
+  }
+  return { kind: knowOf(sc.cast.find(c => c.id === who), mine.id) ? 'aside' : 'herring', id: mine.id, hits: [], near };
+}
+
+export function scriptedRef(sc, R, q, who, not = false) {
+  const r = factRef(sc, R, q, who);
+  if (!sc.asked || ['nonsense', 'list', 'elab'].includes(r.kind) || bareFollow(lc(firstQ(q)))) return r;
+  return askedRef(sc, R, firstQ(q), who, r, not) || r;
+}
+function factRef(sc, R, q, who) {
   const ns = nonsenseQ(sc, q); if (ns) return ns;
   q = firstQ(q); const t = lc(q);
   if (isPitch(q)) return { kind: 'pitch', hits: [] };
@@ -336,7 +364,10 @@ export function refText(sc, R, ref, who) {
       const fn = firstName(o.name), where = /^(in|by|at|on|near)\b/.test(o.place || '') ? o.place : 'in ' + (o.place || 'the office');
       return `That's more ${fn}'s area. ${fn} sits ${where}.`;
     }
-    case 'aside': return c.asides[ref.aside];
+    case 'aside': {
+      const k = knowOf(c, ref.id); if (!k) return c.asides[ref.aside];
+      return (R.log.some(l => l.to === who && l.id === k.id) ? own(c, 'again', askedOf(R, who), 'Like I said.') + ' ' : '') + k.say;
+    }
     case 'broad': return (ref.aside && (c.asides || {})[ref.aside]) || c.broad || c.vague[0];
     case 'elab': return elabText(sc, R, ref, c);
     default: { if (ref.specific) return nudge(sc, R, c, who); const k = R.log.filter(l => l.to === who).length; return c.vague[k % c.vague.length]; }
@@ -354,6 +385,7 @@ export function refereePrompt(sc, R, q, who) {
   });
   (c.red_herrings || []).forEach(r => lines.push(`- ${r.id}: about ${r.triggers.join('; ')}`));
   (sc.delivery || []).filter(d => d.holder === who).forEach(d => lines.push(`- ${d.id}: about ${d.label} (${d.triggers.join('; ')})`));
+  (c.knows || []).forEach(k => lines.push(`- ${k.id}: small answer, about ${k.about} (only when no other id fits)`));
   const others = sc.cast.filter(x => x.id !== who).map(x => `- ${x.id} (${x.name}, ${x.role}): ${sc.facts.filter(f => f.holder === x.id).map(f => f.triggers.join(', ')).join('; ')}`).join('\n');
   return `You are the hidden referee in a training game. The player is a forward deployed engineer interviewing people at a made-up customer. They just asked ${c.name} (${c.role}) a question. Decide what the question earns.
 
@@ -404,6 +436,7 @@ export async function aiRef(sample, sc, R, q, who) {
   const pa = mineF.find(f => (f.id + '~partial' === e || f.id === e) && f.partial); if (pa) return { kind: 'partial', id: pa.id, hits: [] };
   const rh = (c.red_herrings || []).find(r => r.id === e); if (rh) return { kind: 'herring', id: rh.id, hits: [] };
   const dl = (sc.delivery || []).find(d => d.id === e && d.holder === who); if (dl) return { kind: 'delivery', id: dl.id, hits: [] };
+  if (knowOf(c, e)) return { kind: 'aside', id: e, hits: [] };
   if (v.redirect && sc.cast.some(x => x.id === v.redirect && x.id !== who)) return { kind: 'redirect', redirect: v.redirect, hits: [] };
   return { kind: v.broad ? 'broad' : 'vague', hits: [] };
 }

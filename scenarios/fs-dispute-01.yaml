@@ -665,7 +665,7 @@ hidden:
       it|why)
   executive:
     role: COO
-    name: Samuel Reyes
+    name: Elliot Navarro
     stance: Likes things simple and saw the demo. Asks "Why not let it decide the easy ones?"
     answer_kw:
     - '(analysts?|people|staff|team|person|humans?|someone)[^.]{0,40}(decid|approv|sign|the call|the decision)|decid\w*[^.]{0,30}(stays?|remains?) with|(won''?t|doesn''?t|never|not) (let it )?decid|(analysts?|people|staff|team|person|humans?|someone)[^.]{0,40}(decid|approv|sign|the call|the decision)|decid\w*[^.]{0,30}(stays?|remains?) with|(won''?t|doesn''?t|never|not) (let it )?decid|(analysts?|people|staff|team|person)[^.]{0,20}keeps? [^.]{0,20}decision'
@@ -728,7 +728,7 @@ hidden:
       of week 3. Andre says his team could log new cases by hand from Monday, about 150 a week, if that helps.
     cause: the data governance review added a PCI check of the card-number masking before dispute history can leave
       production
-    good_note: Samuel, the test of the evidence check slips two weeks, from week 3 to week 5. The data governance
+    good_note: Elliot, the test of the evidence check slips two weeks, from week 3 to week 5. The data governance
       review added a PCI check on how card numbers are masked, and no dispute history leaves production until that
       passes. Two options. First, we wait and test on past cases, where we already know which ones came back; the
       cost is two weeks with nothing to show you. Second, Andre's team logs about 150 new cases a week from Monday,
@@ -741,18 +741,18 @@ hidden:
     blame_re: (lukas|the platform team|governance|the pci (team|people)|ruth|compliance)('s)? (team )?(is |are |was
       |were |has been )?(slow|late|lazy|holding us up|stalling|dragging)|because of (lukas|ruth)\b
     weak_answers:
-    - text: Samuel, quick update. Everything is on track. Some data paperwork is being sorted out with the platform
+    - text: Elliot, quick update. Everything is on track. Some data paperwork is being sorted out with the platform
         team, nothing to worry about, and I'll keep you posted.
-      why: Hides the slip. Samuel hears the date moved from someone else.
-    - text: Samuel, the governance people and the PCI team dragged their feet, so the test is two weeks late. That's
+      why: Hides the slip. Elliot hears the date moved from someone else.
+    - text: Elliot, the governance people and the PCI team dragged their feet, so the test is two weeks late. That's
         on them, not us. We'll start when they finally clear it.
       why: Blames people and offers no options or decision.
-    - text: Samuel, there's a slight delay getting the dispute data into the sandbox. Hopefully we can catch up
+    - text: Elliot, there's a slight delay getting the dispute data into the sandbox. Hopefully we can catch up
         and it won't change much for the quarter.
       why: Softens it with no date and no options.
-    - text: Samuel, the test moves to week 5 because the data governance review added a PCI check on card masking.
+    - text: Elliot, the test moves to week 5 because the data governance review added a PCI check on card masking.
         We'll wait for it to clear.
-      why: Gives the date and cause, but one path and nothing for Samuel to decide.
+      why: Gives the date and cause, but one path and nothing for Elliot to decide.
   delivery:
     sponsor:
       holder: teresa
