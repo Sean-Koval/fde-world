@@ -13,6 +13,7 @@ import { setDensity, artImage, DENSITY } from './density.js';
 import { makeCanvas } from './util.js';
 import { spillTexture } from './bldlights.js';
 import { currentSeason } from './seasons.js';
+import { behindPeople } from './nightglow.js';
 export { SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from './solid.js';
 
 const PNG = import.meta.glob('../assets/bld_*.png', { eager: true, query: '?url', import: 'default' });
@@ -59,7 +60,17 @@ export function standBuilding(scene, name, left, top, { nightDepth = 9000 } = {}
   for (const [k, f] of Object.entries(m.frames)) {
     const [kind, layer] = k.split(':');
     if (kind === 'day' && layer !== 'main') parts.push(put(`${name}|${k}`, f[4] / ART, f[5] / ART, top + m.layers[layer]));
-    if (kind === 'lit') sets.lit.push(put(`${name}|${k}`, f[4] / ART, f[5] / ART, nightDepth + 1).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0));
+    if (kind === 'lit' && layer !== 'main') sets.lit.push(behindPeople(scene, put(`${name}|${k}`, f[4] / ART, f[5] / ART, nightDepth + 1).setAlpha(0), top + m.layers[layer] + 0.15));
+  }
+  // the lit windows and doors, in the same strips: each shines from its own piece of wall, behind whoever stands before it
+  const lf = m.frames['lit:main'];
+  if (lf) {
+    const tex = scene.textures.get(key), n = m.slices.length;
+    m.slices.forEach(([x0, x1, y], i) => {
+      const a = i ? Math.max(lf[4], x0 * ART) : lf[4], b = i < n - 1 ? Math.min(lf[4] + lf[2], x1 * ART) : lf[4] + lf[2]; if (b <= a) return;
+      const id = `${name}|l${i}`; if (!tex.has(id)) tex.add(id, 0, (lf[0] + a - lf[4]) / ART, lf[1] / ART, (b - a) / ART, lf[3] / ART);
+      lit.push(behindPeople(scene, put(id, a / ART, lf[5] / ART, nightDepth + 1).setAlpha(0), top + y - 0.85));
+    });
   }
   // snow lies on the roofs and ledges: cut into the same strips, so it sorts with the wall under it
   const sf = m.frames['snow:main'];
@@ -76,8 +87,12 @@ export function standBuilding(scene, name, left, top, { nightDepth = 9000 } = {}
   const pool = spillTexture(scene, name, m);
   const spill = pool ? { key: pool.key, x: left + pool.x, y: top + pool.y } : null; // painted into the night's lamplight picture (world/light.js)
   const rects = m.solid.map(([x, y, w, h]) => ({ x: left + x, y: top + y, w, h }));
+  (scene.fronts = scene.fronts || []).push({ x0: left, x1: left + m.w, y0: top, y1: top + m.h, rects,
+    strips: m.strips.map((s, i) => ({ x0: i ? left + s.x : left - 99, x1: m.strips[i + 1] ? left + m.strips[i + 1].x : left + m.w + 99, depth: top + s.line - 1 })),
+    lids: Object.entries(m.layers).filter(([, y]) => y != null).map(([, y]) => top + y) });
   return { parts, lit, snow, spill, rects, depth: back, meta: m };
 }
+export { frontDepth } from './solid.js';
 
 // Is a point (world units from the picture's top left) on the building as drawn, not on the empty corners of its frame?
 // Read from a small outline of each building, made once: clicks and "am I behind this?" both ask.

@@ -6,6 +6,7 @@ import { worn } from '../core/cosmetics.js';
 import { canAct, facePerson } from './people.js';
 import { world } from './state.js';
 import { visitLine, gossipLine } from '../core/town.js';
+import { frontDepth } from './solid.js';
 import { mulberry32 } from './util.js';
 
 const NEAR = 380;       // px from the player: only businesses you could see get visitors
@@ -75,7 +76,7 @@ export class Visits {
     const v = p.visit, lot = v.lot, s = p.s;
     this.peds.dropVisit(p); this.active.delete(p);
     p.away = false;
-    s.setPosition(...inAt(lot)).setVisible(true).setAlpha(1).setDepth(s.y);
+    s.setPosition(...inAt(lot)).setVisible(true).setAlpha(1); s.setDepth(frontDepth(this.scene.fronts, s.x, s.y));
     p.path = [[lot.door.x, lot.door.y + 3], [lot.stand.x, lot.stand.y], [lot.stand.x + (this.rnd() < 0.5 ? -14 : 14), lot.stand.y + 2]];
     p.goal = null; p.stall = 0; p.held = 0; p.cx = s.x; p.cy = s.y;
     p.wait = 900;

@@ -158,7 +158,7 @@ function drawSmall(z) {
     if (p.name === 'semaphore') { const k = art.semaphoreTex(z, false), img = put(z, k, p.x, p.y); z.addStatic(p.x - 3, p.y - 5, 6, 5); const [lx, ly] = metaOf(k).lamp, l = pool(z, p.x - 15 + lx / 2, p.y - 59 + ly / 2, 0.3, 0.3, { col: 0xff6a5a, a: 1 }); (z.semaphores = z.semaphores || []).push({ img, l }); continue; }
     if (!art.hasSmall(p.name)) continue; const key = art.smallTex(z, p.name), img = put(z, key, p.x, p.y), b = YARD_BODIES[p.name]; z.addStatic(p.x - b[0] / 2, p.y - b[1], b[0], b[1]);
     blob(z, p.x + 4, p.y - 1, img.displayWidth * 0.95, 6, 0.2);
-    if (p.name === 'hut') { z.occ?.add({ id: 'yard-hut', rect: { x: p.x - 21, y: p.y - 46, w: 42, h: 46 }, front: p.y, parts: [img] }); litWindows(z, 'hut', p.x - 21, p.y - 46, metaOf(key).glass); }
+    if (p.name === 'hut') { z.occ?.add({ id: 'yard-hut', rect: { x: p.x - 21, y: p.y - 46, w: 42, h: 46 }, front: p.y, parts: [img] }); litWindows(z, 'hut', p.x - 21, p.y - 46, metaOf(key).glass, { line: p.y + 0.15 }); }
   }
 }
 function drawWagons(z) {
