@@ -64,3 +64,8 @@
 @media (max-width: 360px) {
   .rd-main:has(.gl-opts) + .rd-dock .btn { padding-inline: var(--s2); }
 }
+
+/* What the person says now, and what the player's own board does about it: the two things to weigh before choosing. */
+.rd .gl-now { margin: 10px 0 6px; }
+.rd .gl-guard { margin: 0 0 12px; padding-left: 10px; border-left: 3px solid var(--no-d); font-size: 15px; line-height: 1.45; max-width: 62ch; }
+.rd .gl-guard.ok { border-left-color: var(--ok-d); }

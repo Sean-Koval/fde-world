@@ -8,14 +8,17 @@ import { store } from './storage.js';
 
 export const LESSONS = [
   {
-    id: 'engagement', title: 'How an engagement runs', short: 'The six steps of a round and what the committee looks for in each.',
+    id: 'engagement', title: 'How an engagement runs', short: 'What you do at each step of a round, and what the committee scores.',
     tips: [
       'Brief: read what they asked for, and notice when the ask is already a solution ("build us an agent").',
-      'Discovery: you get a fixed number of questions. Spend them finding the real problem, not pitching.',
-      'Problem card: say what the customer needs in their terms, with one number that says it worked.',
-      'Plan: break the work into parts, mark what can start now, and pick the smallest slice that proves value.',
-      'Design: the shape of the system, its tools, what keeps it safe, how you will test it and what it costs.',
-      'Debrief: a hiring committee scores six phases from 1 to 4. A 4 is what a strong hire would do.',
+      'Discovery: walk the floor, talk to people and look at what is on the desks. You have a fixed number of questions, so spend them on the real problem, not on a pitch.',
+      'Problem card: build it from what you found, in the customer\'s terms, with one number that says it worked.',
+      'Plan: break the work into parts, mark what can start now, and pick the smallest slice that proves value. News will arrive halfway, and so may a request for more.',
+      'Design: draw the system on the board. Give each step to a rule, a model or a person, and watch real cases run through it.',
+      'Evals: choose the cases you would test on, and the score it must reach before anyone relies on it.',
+      'Review and explain-back: Sam asks about weak spots on your board, then you explain it to an executive in plain words.',
+      'Go-live: eight weeks with your system at work. It doesn\'t change your score, but it shows what your choices cost.',
+      'Debrief: a hiring committee scores six things from 1 to 4: discovery, framing, plan, design, evals and explaining. A 4 is what a strong hire would do.',
     ],
     example: {
       setup: 'Pinecrest Utilities asks: "Build a chatbot that answers billing questions."',

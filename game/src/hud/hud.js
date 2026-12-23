@@ -171,7 +171,7 @@ export class Hud {
     this.prompt.classList.toggle('below', below);
     if (below) y = Math.min((this.root.clientHeight || window.innerHeight) - 8, yBelow);
     else y = Math.max(ph + 88, y);
-    for (const x0 = x, n = below ? 0 : ph; !clear(x, y - n) && x > pw / 2 + 6 && x0 - x < 220;) x = Math.max(pw / 2 + 6, x - 6); // still under one: aside, towards the open middle
+    for (const x0 = x, n = below ? 0 : ph; !clear(x, y - n) && x > pw / 2 + 6 && x0 - x < 260;) x = Math.max(pw / 2 + 6, x - 6); // still under one: aside, towards the open middle
     this.prompt.style.left = Math.round(x) + 'px'; this.prompt.style.top = Math.round(y) + 'px';
     this.prompt.classList.remove('hidden');
     this.hintEl.classList.remove('show'); // the bubble says what to do; don't stack the two
