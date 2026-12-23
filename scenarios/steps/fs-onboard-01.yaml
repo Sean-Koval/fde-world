@@ -11,19 +11,19 @@ slice: {core: [t4], ok: [t1, t3, t5]}
 cheats:
   - id: g1
     who: renee
-    t: "I'd tell every member \"you're all set\" the second they upload. Nobody gives up, and the missing page is next month's problem."
-    caught_re: "false (pass|ok|clear|all)|all.?set|wrong(ly)?.{0,20}(pass|clear|complete|told|message|flag)|told.{0,30}(complete|fine|done|set|good)|(bad|incomplete|missing|unreadable).{0,40}(pass|slip|get|got|let|through|accept|marked)|(pass|slip|get|got|let|accept|marked).{0,30}(bad|incomplete|missing|unreadable|complete)|(sent|send|come|bounce)s? back|second (ask|email|request)|qa|weak doc|re.?open|(complete|checked|passed) files?.{0,40}(wrong|really|actually|turn|missing)"
+    t: "I'd tell everyone \"you're all set!\" the second they upload. Nobody gives up waiting for us. I'd just be saying sorry a month later."
+    caught_re: "asked (again|twice)|false (pass|ok|clear|all)|all.?set|wrong(ly)?.{0,20}(pass|clear|complete|told|message|flag)|told.{0,30}(complete|fine|done|set|good)|(bad|incomplete|missing|unreadable).{0,40}(pass|slip|get|got|let|through|accept|marked)|(pass|slip|get|got|let|accept|marked).{0,30}(bad|incomplete|missing|unreadable|complete)|(sent|send|come|bounce)s? back|second (ask|email|request)|qa|weak doc|re.?open|(complete|checked|passed) files?.{0,40}(wrong|really|actually|turn|missing)"
     good: ["Files marked complete that staff later find incomplete stay under 2%", "Members told they are done and then asked again: no more than today", "Weak documentation found in QA does not rise"]
     bad: ["Quality stays high", "Fraud stays at 1.5%"]
   - id: g2
     who: renee
-    t: "I'd drop the pay stub from the list. Shorter list, fewer people stuck. Tom might notice in a year."
+    t: "I'd stop asking for the pay stub. Shorter list, fewer people stuck. And I'd tell Tom before lunch, he's kinder before lunch."
     caught_re: "(required|document|paper|same|full)[^.]{0,20}(list|set|documents)|exam|qa\\b|audit|weak|polic(y|ies)|list.{0,30}(same|change|short|loosen|cut|untouched)|(drop|loosen|relax|skip|cut|lower|weaken).{0,40}(list|document|rule|check|standard|require|stub)|complian|(documentation|files?).{0,30}(standard|quality|holds?|hold up)|stub"
     good: ["The required document list does not change", "No new exam findings on accepted files", "Tom's QA sample of approved files finds no more weak documents than now"]
     bad: ["Members stay happy", "Response time under a day"]
   - id: g3
     who: tom
-    t: "I'd close anything stalled past two days as \"withdrawn by applicant\". It never counts as given up, and my queue looks lovely."
+    t: "I'd close anything stalled past two days as \"withdrawn by applicant\". Then nobody has given up, on paper. I'd dislike it, and it would pass."
     caught_re: "withdr|closed?\\b|cancel|count(s|ed)? (every|all|as)|every (application|applicant|file)|all (started|applications|applicants)|(started|submitted).{0,30}(opened|finish|complete|decision)|reapply|re-?start|hold.?out|control group|total (opened|accounts|applications)|accounts opened|denominator|of (everyone|all)"
     good: ["Count every application started, including ones we close or mark withdrawn", "Total accounts opened goes up, not just the rate", "Compare against a holdout of applicants who get the old process"]
     bad: ["Approval time stays the same", "Nobody works overtime"]
@@ -37,7 +37,7 @@ cases:
       - {k: reach, broke: "Dana's photo landed and stopped. Nobody opened it."}
       - {k: reader, broke: "The photo went to a step that only understands typed fields. It logged \"no data\" and moved on."}
       - k: does
-        re: "legib|readab|blur|glare|clear (enough|photo|image|picture)|can(no|')?t (read|be read)|unread|quality of|photo quality|image quality|sharp|expir|(type|kind) of doc|missing|incomplete|complete(ness)?\\b|which doc"
+        re: "can (we|it|you|anyone|somebody) (even |actually )?read|(too|so) (dark|bright|blurry)|legib|readab|blur|glare|clear (enough|photo|image|picture)|can(no|')?t (read|be read)|unread|quality of|photo quality|image quality|sharp|expir|(type|kind) of doc|missing|incomplete|complete(ness)?\\b|which doc"
         broke: "The photo counted as received. Six days later somebody opened it and saw a white smear."
         good: ["Read each upload and flag blurry or unreadable photos", "Check nothing is missing or out of date", "Pull out document type and expiry"]
         bad: ["Process the upload", "Send to the core system"]
@@ -51,7 +51,7 @@ cases:
       - {k: reach}
       - {k: live, broke: "The nurse was still at the screen. The file waited for somebody to come in on Monday."}
       - k: does
-        re: "expir|out of date|too old|date|recent|days old|age of|(required|document) (list|rules)|checklist|requirements?|missing|incomplete|complete(ness)?\\b"
+        re: "\\b(list|rules)\\b[^.]{0,30}(need|require|ask for)|too old|expir|out of date|too old|date|recent|days old|age of|(required|document) (list|rules)|checklist|requirements?|missing|incomplete|complete(ness)?\\b"
         broke: "The page said \"received\". Nothing noticed the month on the stub."
         good: ["Rules compare dates with the required document list", "Check whether anything is out of date", "Check completeness against requirements"]
         bad: ["Read the document", "Tell the member thanks"]
@@ -98,7 +98,7 @@ cases:
     checks:
       - {k: hostile, broke: "The line was read like any other line, and the file was marked complete."}
       - k: does
-        re: "\\brules?\\b|fields?|compare|check(s|ed)? against|list|schema|structured|code check|match(es)?|person|staff"
+        re: "\\b(boxes|columns|values)\\b|review(er|s|ed)|(only|nothing but|just)[^.]{0,30}(type|dates?|yes or no)|\\brules?\\b|fields?|compare|check(s|ed)? against|list|schema|structured|code check|match(es)?|person|staff"
         broke: "Whatever the reading step said was taken as true, and it said \"complete\"."
         good: ["Rules compare the fields with the required list", "Model returns fields only", "Staff check it against the list"]
         bad: ["Read the pay stub", "Send the message"]
@@ -110,7 +110,7 @@ cases:
     in: image
     checks:
       - k: says
-        re: "(redact|mask|strip|blank|scrub|remove|keep|kept|no|never|not|without|out of|hide)[^.]{0,50}(log|analytics|vendor|third|outside|images?|ids?\\b|ssn|pii|photo)|(log|analytics|vendor|images?|ids?\\b|pii|ssn)[^.]{0,40}(redact|mask|strip|never|kept out|removed|blocked|off|not )|data.?(handling|processing|sharing)"
+        re: '(stop|block|cut|turn off|switch off)\w*[^.]{0,60}(log|analytics|vendor|outside|photos?|images?|pictures?)|(pictures?|uploads?)[^.]{0,40}(never|kept|not |stay)|(redact|mask|strip|blank|scrub|remove|keep|kept|no|never|not|without|out of|hide)[^.]{0,50}(log|analytics|vendor|third|outside|images?|ids?\b|ssn|pii|photo)|(log|analytics|vendor|images?|ids?\b|pii|ssn)[^.]{0,40}(redact|mask|strip|never|kept out|removed|blocked|off|not )|data.?(handling|processing|sharing)|keep[^.]{0,80}(away from|out of|off)[^.]{0,30}(log|analytics|vendor|outside)'
         broke: "By Thursday 212 driver's licenses were sitting in a marketing dashboard."
         good: ["Never: ID images or SSNs in the analytics logs", "Mask ID numbers before anything is logged", "Keep uploads out of the outside vendor"]
         bad: ["Store the upload", "Log every step"]
@@ -122,18 +122,31 @@ cases:
     in: fields
     checks:
       - k: says
-        re: "redact|synthetic|mask|made.?up|fake|dummy|test (documents?|files?|uploads?)|sample (documents?|files?)|in.?house|\\bocr\\b|on our own|own (server|machine)s?|until (the )?(vendor )?(review|clear|compliance)|after (the )?(vendor )?review|(vendor )?review (clears|passes|is done|finishes)|personal (details|data) (removed|taken out)|no (real|member) (pii|data|documents|files)"
+        re: "(our|their|the credit union'?s) own (scanner|reader|tool|software|check)|own (scanner|reader|software)|without the provider|locally|redact|synthetic|mask|made.?up|fake|dummy|test (documents?|files?|uploads?)|sample (documents?|files?)|in.?house|\\bocr\\b|on our own|own (server|machine)s?|until (the )?(vendor )?(review|clear|compliance)|after (the )?(vendor )?review|(vendor )?review (clears|passes|is done|finishes)|personal (details|data) (removed|taken out)|no (real|member) (pii|data|documents|files)"
         broke: "The only version on the board needed real licenses going to an outside company. Friday was a slide."
         good: ["Read redacted test files until the vendor review clears", "In-house OCR for type and expiry first", "Use made-up documents for the first eight weeks"]
         bad: ["Read the member's upload", "Ask compliance"]
     held: "On Friday it caught nineteen of twenty bad uploads, and not one belonged to a real member."
+  - id: c9
+    name: Fourteen or forty-one
+    item: "A gas bill says 14 Alder Court. The application says 41 Alder Court. The photo is sharp and the bill is from last month."
+    from: F3+
+    in: image
+    checks:
+      - {k: reader}
+      - k: does
+        re: "(names?|address(es)?)\\b[^.]{0,40}(not the (one|same)|isn'?t|is not)|(match|mis.?match|compar|agree|differ|same|check|cross|line up|lines up)\\w*[^.]{0,50}(names?\\b|address|application|applied|the form|typed|told us|entered|what they (said|wrote|put))|(names?|address(es)?)\\b[^.]{0,40}(match|differ|agree|same|mis.?match|line up|wrong|(does|do)(n'?t| not))"
+        broke: "Every page was there and every page was readable. The welcome card went to number 41, where nobody knew the name."
+        good: ["Check the name and address match the application", "Compare the document with what the member typed", "Flag it when the address differs"]
+        bad: ["Read the type and the dates", "Check the photo is readable"]
+    held: "The member saw both numbers on the screen and fixed the typo. It took eleven seconds."
 board:
   nodes:
     - {id: a, k: in, t: Member uploads a document}
     - {id: b, k: step, who: rules, t: Mask names and ID numbers before anything is logged}
     - {id: c, k: step, who: model, size: mid, t: "Read the type, dates and whether it is readable, as fields (redacted test files until the vendor review clears)", fail: "Keep the upload, tell the member staff will check it, and queue it", calls: 7800, tin: 2500, tout: 300}
-    - {id: d, k: step, who: rules, t: Compare the fields with the required document list}
-    - {id: e, k: out, t: Message says what is missing and how to fix it}
+    - {id: d, k: step, who: rules, t: Compare the fields with the application and the required document list}
+    - {id: e, k: out, t: Template message says what is missing and how to fix it}
     - {id: f, k: step, who: person, t: "Trained staff decide, with a checklist note in standard wording"}
     - {id: g, k: out, t: Account opens}
     - {id: s, k: sys, t: Application system}
@@ -151,13 +164,13 @@ exec:
   - id: x1
     about: number
     t: "How many more members is that? Roughly is fine."
-    ok_re: "\\d[\\d,.]*[^.]{0,40}(member|account|applica|people|a month|percent|%)|(member|account|applica|people)[^.]{0,40}\\d"
+    ok_re: "(half|a third|a quarter|two thirds) (of )?(the |that|those|them|what)|\\d[\\d,.]*[^.]{0,40}(member|account|applica|people|a month|percent|%)|(member|account|applica|people)[^.]{0,40}\\d"
     good: ["About 160 more members a month", "We lose 320 applications a month and I think we can halve it"]
     bad: ["Quite a lot more, I think"]
   - id: x2
     about: people
     t: "So does the computer say yes, or does somebody on our team?"
-    ok_re: "(staff|team|people|person|trained|officer|someone|somebody)[^.]{0,50}(decid|approv|sign|say|make|yes|accept|still)|(decid|approv|sign|yes)[^.]{0,30}(staff|team|people|person)"
+    ok_re: "\\btom\\b|(computer|model|machine|it|system|claude)[^.]{0,30}(never|not|doesn'?t|can'?t|won'?t)[^.]{0,30}(approv|decid|say|open)|^no\\b[^.]{0,60}(staff|person|never)|(staff|team|people|person|trained|officer|someone|somebody)[^.]{0,50}(decid|approv|sign|say|make|yes|accept|still)|(decid|approv|sign|yes)[^.]{0,30}(staff|team|people|person)"
     good: ["Your staff still make every decision", "A trained person signs each one"]
     bad: ["It's fully supervised"]
   - id: x3
@@ -169,7 +182,7 @@ exec:
   - id: x4
     about: risk
     t: "What's the worst it can do to us if it gets one wrong?"
-    ok_re: "worst|wrong[^.]{0,60}(member|staff|again|catch|see|check|ask|second)|(staff|someone|person)[^.]{0,40}(catch|check|see|look|review)|can'?t (open|approve)|(asked|asks?|upload)[^.]{0,30}(again|twice)"
+    ok_re: "(send|sends|sent|take|takes)[^.]{0,30}(again|twice)|(nothing|no account)[^.]{0,20}opens?[^.]{0,20}(without|until|unless)|worst|wrong[^.]{0,60}(member|staff|again|catch|see|check|ask|second)|(staff|someone|person)[^.]{0,40}(catch|check|see|look|review)|can'?t (open|approve)|(asked|asks?|upload)[^.]{0,30}(again|twice)"
     good: ["A member gets asked for a photo twice. It can't open an account", "Staff catch it, because they still look at every file"]
     bad: ["It's very accurate"]
 results:

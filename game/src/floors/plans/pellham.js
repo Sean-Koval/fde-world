@@ -37,7 +37,7 @@ export default {
     ['money_lattice', 21.4, 0], ['money_lattice', 24.4, 0, { seed: 4 }], ['money_lattice', 27.6, 0, { seed: 7 }],
     ['window_wide', 32, 0, { blind: 1, seed: 8 }], ['board', 35.2, 0, { id: 'board', seed: 1 }], ['window', 41, 0, { blind: 1, seed: 9 }], ['pipes', 42.4, 0],
     ['money_oil', 1.8, 10], ['money_oil', 4.4, 10, { seed: 2 }], ['tv', 8.8, 10, { title: 'CLIENT CALL', art: 'doc', art2: 'table' }], ['sconce', 7.6, 10], ['sconce', 11.6, 10],
-    ['fireplace', 20.6, 10], ['money_gardenview', 26.4, 10, { m: 'white' }], ['notice', 30.2, 10, { m: 'blue' }], ['corkboard', 32, 10, { id: 'notices' }], ['hooks', 34.4, 10], ['picture', 43, 10, { seed: 2 }], ['clock', 38.6, 10], ['extinguisher', 39.8, 10], ['calendar', 41, 10],
+    ['fireplace', 20.6, 10], ['money_gardenview', 26.4, 10, { m: 'white' }], ['notice', 30.2, 10, { m: 'blue' }], ['corkboard', 32, 10, { id: 'notices' }], ['hooks', 34.4, 10, { id: 'coats' }], ['picture', 43, 10, { seed: 2 }], ['clock', 38.6, 10], ['extinguisher', 39.8, 10], ['calendar', 41, 10],
     ['picture', 28.5, 14, { seed: 1 }], ['cert', 38.7, 14, { m: 'walnut' }],
     ['money_oil', 7.6, 18, { seed: 1 }], ['money_oil', 9.6, 18, { seed: 3 }],
   ],
@@ -59,7 +59,7 @@ export default {
     // project room
     ['whiteboard', 33.4, 16, { id: 'desk', seed: 2 }], ['rug', 28.4, 17.8, { w: 7.8, h: 3.7, m: 'green' }], ['table_long', 29.3, 18.4, { m: 'oak' }], ['shelf_low', 28.1, 16, { m: 'walnut', on: 'plant' }],
     // compliance
-    ['files3', 42, 16, { m: 'walnut' }], ['files', 38, 16, { m: 'walnut', on: 'plant' }], ['rug', 38.4, 18.2, { w: 6.2, h: 3, m: 'navy' }], ['desk', 39.4, 18.8, { m: 'walnut', lamp: 1, seed: 2 }], ['chair', 40.4, 17.8, { dir: 'down', m: 'navy' }], ['table', 42.9, 19.6, { id: 'queue', on: 'print', m: 'walnut' }],
+    ['files3', 42, 16, { id: 'cabinet', m: 'walnut' }], ['files', 38, 16, { m: 'walnut', on: 'plant' }], ['rug', 38.4, 18.2, { w: 6.2, h: 3, m: 'navy' }], ['desk', 39.4, 18.8, { m: 'walnut', lamp: 1, seed: 2 }], ['chair', 40.4, 17.8, { dir: 'down', m: 'navy' }], ['table', 42.9, 19.6, { id: 'queue', on: 'print', m: 'walnut' }],
     // the front garden
     ['money_pier', 27, 22, { m: 'brick' }], ['money_hedge', 28.6, 23.6, { w: 7, flowers: 1, seed: 6 }], ['money_topiary', 36.4, 23.6], ['money_hedge', 38, 23.6, { w: 7, flowers: 1, seed: 8 }],
   ],

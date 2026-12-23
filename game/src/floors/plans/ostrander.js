@@ -38,7 +38,7 @@ export default {
     ['goods_swatches', 33.2, 9, {}], ['picture', 35.4, 9, { seed: 1 }], ['clock', 39.4, 9],
     ['sign_big', 1.2, 12, { text: 'OSTRANDER', m: 'navy' }], ['cert', 4.7, 12], ['cert', 5.5, 12], ['cert', 6.3, 12, { m: 'walnut' }], ['goods_lifering', 7.1, 12],
     ['sign', 15.4, 12, { text: 'SAMPLES', m: 'navy' }], ['goods_pennants', 22, 12],
-    ['board', 30.6, 17, { seed: 3 }], ['calendar', 35.2, 17, { id: 'calendar' }], ['picture', 37, 17, { seed: 5 }],
+    ['board', 30.6, 17, { seed: 3, id: 'jobs' }], ['calendar', 35.2, 17, { id: 'calendar' }], ['picture', 37, 17, { seed: 5 }],
   ],
   items: [
     // front hall
@@ -52,7 +52,7 @@ export default {
     ['goods_rack', 11.2, 14, { load: 'goods', tags: 1, seed: 2, m: 'navy', m2: 'gold' }], ['goods_scope', 20.4, 14, { m: 'oak' }], ['goods_scope', 22.7, 14, { m: 'oak' }],
     ['goods_samples', 11.9, 16.8, { id: 'samples', seed: 1 }], ['goods_samples', 19.9, 16.8, { seed: 2 }], ['goods_crate', 11.2, 20.2, { seed: 1 }], ['goods_crate', 11.4, 21.8, { seed: 2 }], ['goods_scale', 13.8, 21.7], ['goods_cage', 15.4, 20.7, { id: 'held' }], ['goods_pallet', 20.9, 21.7, { load: 'crate', stamp: '52' }], ['goods_pallet', 23, 21.8, { load: 'sacks' }],
     // the harbour office
-    ['rug', 32.4, 3.9, { w: 7, h: 4, m: 'navy', m2: 'gold' }], ['goods_shipmodel', 28.4, 2.2], ['goods_telescope', 39.7, 3], ['desk', 34.4, 5.3, { m: 'walnut', lamp: 1, seed: 2 }], ['chair', 35.4, 4.3, { dir: 'down', m: 'navy' }], ['armchair', 30, 4.9, { m: 'gold' }], ['armchair', 34.4, 7.7, { m: 'gold' }], ['plant_tall', 40, 7.8, { m: 'gold' }], ['plant', 28.3, 7.9, { m: 'gold', seed: 2 }], ['shelf_low', 30.4, 7.9, { on: 'trophy', m: 'walnut' }],
+    ['rug', 32.4, 3.9, { w: 7, h: 4, m: 'navy', m2: 'gold' }], ['goods_shipmodel', 28.4, 2.2], ['goods_telescope', 39.7, 3], ['desk', 34.4, 5.3, { m: 'walnut', lamp: 1, seed: 2 }], ['chair', 35.4, 4.3, { dir: 'down', m: 'navy' }], ['armchair', 30, 4.9, { m: 'gold' }], ['armchair', 34.4, 7.7, { m: 'gold' }], ['plant_tall', 40, 7.8, { m: 'gold' }], ['plant', 28.3, 7.9, { m: 'gold', seed: 2 }], ['shelf_low', 30.4, 7.9, { on: 'trophy', m: 'walnut', id: 'menus' }],
     // project room
     ['rug', 30.6, 13.2, { w: 7, h: 3.2, m: 'red', m2: 'cream' }], ['whiteboard', 28.8, 11.2, { seed: 3, id: 'desk' }], ['table_long', 31.2, 13.7, { m: 'walnut' }], ['shelf_low', 32.8, 11, { on: 'plant', m: 'oak' }], ['plant', 28.2, 16, { seed: 5, m: 'gold' }], ['coat_rack', 36, 11.1, { seed: 2 }], ['lamp_floor', 40, 11.4],
     // systems room

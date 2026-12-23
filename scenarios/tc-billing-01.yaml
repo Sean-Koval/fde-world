@@ -25,7 +25,7 @@ ask_matches_problem: false
 public:
   company: Copperleaf Broadband, a made-up regional cable, internet and home phone provider in three states.
   situation: Billing contacts are up 40% since last spring. Hold times on the billing line passed 20 minutes, and
-    complaints to the state utility commission keep climbing.
+    complaints to the state utility commission keep climbing. The local paper has noticed.
   stated_ask: A chat agent on the website and app that settles billing disputes on its own, including issuing credits,
     so customers stop calling.
   cast:
@@ -44,208 +44,439 @@ hidden:
   - id: marisol
     name: Marisol Vega
     role: Director of Customer Care
-    persona: Runs the contact center. Reads the commission complaints herself and hates the hold-time dashboard.
+    persona: Started on the phones and still takes calls when it's bad. Funny, fierce about her reps, reads every
+      commission complaint herself. Blames herself for the hold times and won't say so.
     goals:
     - get hold times down
     - fewer angry customers going over her head
-    speaking_style: Warm, direct, tells stories from the call floor.
+    speaking_style: Warm and quick. Does the callers' voices. Names her reps. Breaks off to listen to her headset.
+      Makes a joke when a question gets close to the hold times.
     holds:
     - F1
     - F3
     - F5
     - T1
-    if_pitched: A bot that settles disputes? Maybe. Which disputes are you thinking of?
-    opening_line: Hi! Sorry, my headset is still on. We were short on the floor this morning.
-    broad_answer: My agents are good and they care about customers. There are just more billing calls than we can
-      answer, and people are tired of waiting.
-    redirect: That's a billing systems question. Curtis knows that platform better than anyone.
+    if_pitched: Maybe! Which disputes, though? Because I've got a man who's been disputing his modem since August,
+      and I'd love to give him to somebody.
+    opening_line: Hi! Sit anywhere that isn't beeping. I'm keeping one ear on the floor, so if I stop talking it
+      isn't you.
+    broad_answer: My reps are good. They really are. There's more people ringing than there are people to pick up,
+      and by the time you get to someone you're already cross.
+    redirect: That's a systems thing. Curtis has it all in his head, which worries me, now I say it out loud.
     red_herrings:
     - id: R1
-      text: The new CRM screens are slow. Agents lose about a minute on every call waiting for them to load.
+      text: The new CRM screens are slow. You lose about a minute on every call waiting for them. Denise has started
+        humming, so the customer knows she's still there.
       triggers:
       - the CRM upgrade
       - slow agent screens
       - agent software
-      why_misleading: True, but a minute a call doesn't explain a 40% jump in billing contacts. Chasing it turns the
-        engagement into a CRM performance project.
+      why_misleading: True, but a minute a call doesn't explain a 40% jump in contacts. Chasing it turns the engagement
+        into a CRM performance project.
+    lines:
+      vague:
+      - Oof. Big one. Ask me something I could answer between two calls.
+      - Depends who's ringing. Give me a kind of caller.
+      - Hold on, my ear's talking. Okay. Say it smaller?
+      unsure:
+      - I don't know, love, and I'd hate to send you off with something I made up.
+      - That one never reaches the phones, so it never reaches me.
+      lost:
+      - Sorry, was that for me? I had a supervisor in the other ear.
+      - I lost you there. Could you try it again?
+      list: One at a time for me, please. Start with the one that's bothering you.
+      again: Same as before, bless you.
+      expand: I was being polite about it. Ask me what people say when they ring up and I'll tell you.
+      done: That's the whole of it, I think.
+      bye: Go on, then. Come and wear a headset for an hour before you decide anything.
+      send:
+      - '{name}''ll know. Bring your own chair.'
+      - Ask {name}. Give it a few minutes, you'll get a proper answer.
+    asides:
+      tried: A callback button. It was lovely. People pressed it and then rang anyway, to check we'd got it.
+      stop: If it makes it harder to get a person. I've been the customer in that loop. I'd unplug it with my own
+        hands.
+      team: Tired. They're worried it's here to replace them, and then they ask if it can start with the late fee
+        calls.
+      who: Curtis, for anything with a date in it. And go and sit by Denise. She's heard every single thing a person
+        can say about a bill.
+      worry: Reps going quiet. When they stop complaining to me, that's when they're about to leave.
   - id: curtis
     name: Curtis Abernathy
     role: Billing Systems Manager
-    persona: Has kept the billing platform running for twelve years. Knows every field and every batch job.
+    persona: Has kept the billing platform running for twelve years. Precise, literal and unhurried, dislikes surprises.
+      Has raised something useful more than once, and nobody wrote it down.
     goals:
     - nothing writes to the ledger that he can't trace
     - no outage during the nightly bill run
-    speaking_style: Dry, precise, talks in tables and batch jobs.
+    speaking_style: Even and exact. Yes or no first, then one qualification. Uses the proper name for every file and report.
+      A bit boring, very helpful, and never jokes. Goes flat when someone says "just".
     holds:
     - F2
     - F4
-    if_pitched: Issuing credits on its own? I'd want to know exactly what it can post to the ledger.
-    opening_line: Hey. I run billing systems. If it touches a bill, it goes through my platform.
-    broad_answer: The billing platform is old but solid. It knows every customer's plan, promos and charges. We just
-      don't use half of what it knows.
-    redirect: That's a care question, not a systems one. Marisol's team handles that.
+    if_pitched: Issue credits by itself? Into the ledger? I reconcile that, so I'd need to know exactly what it posts and
+      who approved it.
+    opening_line: Good morning. I look after the billing platform. Ask me whatever you need, I'm free until the eleven o'clock
+      checks.
+    broad_answer: The platform runs every night and closes every morning. It holds each account's plan and price, with the
+      dates. Most people come to me with a change request. Not many ask what's already in it.
+    redirect: I can't answer that one. I work with accounts and files. The people who talk to customers are down the hall.
     red_herrings:
     - id: R2
-      text: We're moving to a new billing platform in about two years. Maybe it's smarter to build this after that.
+      text: There's a new billing platform planned for about two years from now. It was two years away when I was first
+        told about it, too. I wouldn't plan around it.
       triggers:
       - the new billing platform
       - platform migration
       - waiting for the new system
-      why_misleading: Pulls the talk toward waiting for a migration that keeps slipping. The bill-shock calls are
-        happening now, and the promo dates and offers are readable today.
+      - a new platform
+      why_misleading: Pulls the talk toward waiting for a migration that keeps slipping. The calls are happening
+        now, and the promo dates and offers can be read today.
+    lines:
+      vague:
+      - Which part do you mean? The platform does a lot of separate jobs.
+      - That's a broad question for me. Could you name one thing you'd like to know?
+      - I can answer that a few ways. What would you use the answer for?
+      unsure:
+      - I don't know. It isn't part of the nightly run, so I don't see it.
+      - I can't tell you that, and I'd rather not guess at it.
+      lost:
+      - Sorry, could you say that a different way?
+      - I didn't follow that. Could you give me an example?
+      list: Could we do those one at a time? I'd like to get each one right.
+      again: It's the same answer as before. The system hasn't changed since.
+      expand: I can be more exact if you name the field or the report you mean.
+      done: That's everything I have on that.
+      bye: Thank you. Please check with me before you schedule anything overnight.
+      send:
+      - '{name} would know that. I don''t work with that side of things.'
+      - Try {name} for that one.
+    asides:
+      tried: We automated late fee waivers once. It ran for a weekend and waived fees for people who hadn't asked, so we
+        turned it off. Finance still brings it up.
+      stop: Anything that posts to the ledger without a person's name against it. I'd have to turn off its access, and I
+        would.
+      team: There are two of us, me and Wendell. We don't mind something that reads from the system. Something that writes
+        to it would worry us both.
+      who: Marisol first. After her, whoever in marketing sets up the promotions. They don't always tell me when a big group
+        is coming.
+      worry: A month with far more changes than usual. I can see it in the files beforehand, but I've found it hard to get
+        anyone to look at them with me.
   facts:
   - id: F1
     tier: critical
     holder: marisol
     text: About 38% of billing contacts, roughly 22,000 a month, are customers whose 12-month promo price just ended
-      and whose bill jumped by $25 to $40. Another 24% dispute a one-time charge, like a late fee or an unreturned
-      equipment fee, and 9% ask for an outage credit. Agents end about 70% of the promo calls by applying a retention
-      offer anyway, after an average of 14 minutes.
+      and whose bill went up by $25 to $40. Another 24% dispute a one-time charge, such as a late fee or an equipment
+      fee, and 9% want an outage credit.
+    say: It's the promos. Somebody's year is up, the bill jumps $25, $40, and they think we've made a mistake. That's
+      38% of what we get, about 22,000 a month. After that it's one-off charges, late fees, "I sent that modem back".
+      That's 24%. Outage credits are 9%. The rest is all sorts.
     triggers:
     - reasons customers contact billing
     - what billing calls are about
     - contact reasons
     - the most common billing complaint
-    design_impact: The biggest slice of volume is bill shock from promos ending, and most of it ends in an offer the
-      customer already qualified for. That points upstream, at telling customers before the price changes, not
-      only at a better chat.
+    - what people are calling about
+    - more calls than last year
+    - what customers are upset about
+    - the kinds of disputes you see
+    - a breakdown of billing contacts by type
+    - price increases
+    - a typical billing call
+    design_impact: The biggest share is people surprised by a price they were always going to pay. That points upstream,
+      at telling them before it changes, and not only at a better chat.
     partial:
       triggers:
       - call volume in general
       - how busy the contact center is
-      text: It's not one thing. But one kind of call has taken over the billing queue since last spring.
+      text: You can hear it, can't you? It never used to sound like this. It's the same conversation over and over.
     sample_questions:
     - What are the most common reasons customers contact billing?
     - What share of billing calls are about a price going up?
+    - What do people ring up about?
+    - Why did calls jump last spring?
+    - If I listened in for an hour, what would I hear?
+    - Is there one thing that's driving all this?
+    - why is the phone ringing so much
+    - What changed on the bill for the last person you spoke to?
+    - What are customers angriest about?
+    - how many of these are really the same complaint
     follow_up:
       triggers:
       - what agents do on promo calls
       - how promo calls end
-      text: Most agents pull up the offer list and pick the first one. The customer waited twenty minutes on hold for
-        an offer we would have given them anyway.
+      - what the rep does about the higher price
+      - a call about their price
+      - how those calls usually end
+      - how long one of those calls takes
+      - what reps offer them
+      text: About 70% of the promo calls end with the rep applying a retention offer, after 14 minutes on average.
+        Most reps pull up the offer list and pick the first one.
+      say: The rep says sorry, opens the offer list and reads out the top one. 70% of those calls end that way. It takes
+        about 14 minutes, on top of the hold. For an offer that was sitting there the whole time.
+      sample_questions:
+      - what does the rep do about it
+      - How does a call like that finish?
+      - How much of a rep's day does one of those take up?
+      - Do they get a discount in the end?
   - id: F2
     tier: critical
     holder: curtis
-    text: Retention offers aren't a judgment call. The offer engine returns the offers an account qualifies for, from
-      a rules table by tenure, plan and whether a fiber competitor serves the address. Goodwill credits are different.
-      An agent can give up to $50 on their own say-so. Goodwill credits cost $2.3 million last year, and about a
-      quarter went to accounts that had already gotten one in the previous 90 days.
+    text: The offer engine decides retention offers, from a rules table (tenure, plan, whether a fiber competitor
+      serves the address). Goodwill credits are up to the rep, as much as $50 on their own say-so, and those cost
+      $2.3 million last year.
+    say: Those are two separate things. Retention offers come from the offer engine. It checks tenure, plan and whether
+      there's fiber on the street, and it returns a list. No one decides anything there. With goodwill credits, a rep
+      can give up to $50 on their own judgment. That came to $2.3 million last year.
     triggers:
     - retention offers
     - who decides on credits
     - goodwill credits
     - the offer engine
-    design_impact: The model never decides money. Offers come only from the engine's list for that account; credits
-      follow a written policy with caps and go to an agent queue.
+    - what you spend on credits
+    - how discounts are decided
+    - who gives out credits
+    - how much money goes out in credits
+    - how an offer gets picked
+    design_impact: The model never decides money. Offers come only from the engine's list for that account. Credits
+      follow a written policy with caps and go to a person.
     partial:
       triggers:
-      - discounts in general
       - keeping customers from leaving
-      text: We have a lot of ways to keep a customer. Some are rules in the system, and some are an agent's call.
+      - being generous in general
+      text: Some of it follows a rule, and some of it is up to the rep.
     sample_questions:
     - Who decides which retention offer or credit a customer gets?
     - How much did goodwill credits cost last year, and where did they go?
+    - How does a rep know what discount to offer?
+    - Is there a limit on what an agent can give away?
+    - What's the offer engine?
+    - Could a computer work out the right offer?
+    - who can give money away
+    - When a rep reads out a discount, where did it come from?
+    - What did you hand out last year in credits?
+    - Does anyone sign off when a rep gives a credit?
     follow_up:
       triggers:
       - repeat credit requests
       - customers who ask every month
-      text: There's a forum thread with a script for getting the $50 credit. Same accounts, every couple of months.
+      - who gets the goodwill money
+      - people gaming the credits
+      - anyone who games the credits
+      - people abusing the credits
+      - the same customers getting credits again
+      - taking advantage of the credits
+      text: About a quarter of goodwill credits went to accounts that had already had one in the previous 90 days.
+        A customer forum has a script for asking.
+      say: About a quarter of it went to accounts that had already had a credit in the last 90 days. There's a customer
+        forum that explains how to ask for one, with a script. I've read it, and it would work.
+      sample_questions:
+      - is anyone milking it
+      - Do the same accounts keep coming back for more?
+      - Has word got around about how to get a credit?
   - id: F3
     tier: critical
     holder: marisol
-    text: Home phone is in most of our bundles, so the bill lists call records, and federal privacy rules for phone
-      customers say we can't discuss them until the person is authenticated with the account PIN or a one-time code
-      sent to the number on file. About 40% of chat visitors never log in. Last year two account takeovers started
-      with someone in chat claiming to be the account holder and asking to change the email.
+    text: Nobody may discuss a bill until the person has logged in, given the account PIN, or entered a one-time
+      code sent to the number on file. Most bundles include home phone, so bills list call records, which federal
+      privacy rules protect. About 40% of chat visitors never log in, and last year 2 accounts were taken over through
+      chat.
+    say: Home phone's in most of the bundles, so there's call records on the bill, and there's a federal rule about
+      those. No PIN, no login, no code to the number on file, then we can't talk about it. 40% of the people who
+      open the chat never log in. They just start typing. And 2 accounts got stolen that way last year, right through
+      chat.
     triggers:
     - verifying who the customer is
     - identity verification
-    - account takeover
+    - a stranger inside an account
     - visitors who don't log in
-    design_impact: Account data only after login or the existing one-time code. The model never verifies identity
-      itself and has no tool to change contact details.
+    - seeing a bill without logging in
+    - authenticating people on chat
+    - signing in
+    - privacy rules
+    - showing someone their bill
+    - security incidents
+    - someone pretending to be the customer
+    - checking that it is really them
+    design_impact: Account data only after login or the existing one-time code. The model never judges who someone
+      is and has no tool to change contact details.
     partial:
       triggers:
+      - fraud in general
       - security in general
-      - fraud
-      text: We have rules about who we can talk to about an account. Chat makes that harder than you'd think.
+      text: We've got rules about who we can talk to. It's harder in chat. Everybody sounds like themselves in chat.
     sample_questions:
     - How do you verify a customer before discussing their bill on chat?
     - Has anyone ever taken over an account through chat?
+    - What can you tell someone who hasn't logged in?
+    - How do you know you're talking to the account holder?
+    - What do you have to check before you can talk about the bill?
+    - can anyone just ask about any account
+    - What stops me from pretending to be my neighbor?
+    - How many people in chat haven't told you who they are?
+    - What are you not allowed to say until someone proves it's them?
+    follow_up:
+      triggers:
+      - how the takeovers happened
+      - how those accounts got stolen
+      - asking chat to change an email address
+      - what the thief asked for
+      - how a thief got into chat
+      - what happened with the stolen accounts
+      text: Last year two accounts were taken over by someone in chat who claimed to be the holder and asked to
+        change the email address. The notice saying the email had been changed went to the new address.
+      say: Two, last year. Both times it was somebody very polite in chat, saying they were the account holder and
+        could we update the email. And then the "your email was changed" message went to the new email. To them!
+        We've fixed that. I still think about it.
+      sample_questions:
+      - how did they get in
+      - What did the scammer say to your rep?
+      - What did you change after that?
   - id: F4
     tier: important
     holder: curtis
-    text: Every promo end date is in the billing system, so we know 60 days ahead who is rolling off. About 14,000
-      promos end each month, and 7 in 10 of those customers contact us within 30 days, many more than once. No notice
-      goes out before the price changes; the first they hear is the higher bill. The platform has a read API for bills
-      and promos. The adjustments API posts credits straight to the ledger, and reversing one takes a manual journal
-      entry.
+    text: Every promo end date is in the billing system, visible 60 days ahead. About 14,000 promos end each month,
+      and 7 in 10 of those customers get in touch within 30 days. The only warning is a line in the welcome letter
+      a year earlier. A read API covers bills and promos. A separate adjustments API posts credits straight to the
+      ledger.
+    say: Yes. The end dates are in the system 60 days ahead, about 14,000 a month. 7 in 10 of those customers contact us
+      within 30 days. The only warning they get is a line in the welcome letter a year earlier. There's an API that
+      reads bills and promos. A separate one posts credits straight to the ledger, and I'd ask you not to use that.
     triggers:
     - promo end dates
     - when promos expire
-    - notice before the price changes
+    - a notice that the price will change
     - the billing system API
-    design_impact: Expiries are known weeks ahead, so a notice with the account's engine offer is a cheap, low-risk
-      first slice. The chat reads bills; nothing posts adjustments.
+    - a warning before the price goes up
+    - price changes you can see coming
+    - data we can pull from billing
+    - which APIs billing has
+    - customers whose promo is ending
+    - telling people a discount is ending
+    design_impact: The end dates are known weeks ahead, so a notice with the date and the new price is a cheap, low-risk
+      first slice. Whether it should also name an offer is a money question, because 4,200 customers a month
+      would have paid without asking, so test both kinds against a group that gets nothing. The chat reads
+      bills, and nothing it touches posts to the ledger.
     partial:
       triggers:
       - legacy systems
       - what systems you run
-      text: The billing system is old, but it knows a lot more than we use. Including some things we could see coming.
+      text: It's one platform, and it holds more than people expect, including things that haven't happened yet.
     sample_questions:
     - Do you know ahead of time when a customer's promo ends, and do they get any notice?
     - What can the billing system's API read, and what can it write?
+    - How many promos run out in a month?
+    - Does anyone warn customers that the bill is about to go up?
+    - Can we see who's about to roll off a promo?
+    - What happens in your system the day a promo expires?
+    - could we tell people before it goes up
+    - How far in advance does your system know a price will change?
+    - What could we read from billing without writing anything back?
+    - When somebody's cheap year is nearly up, do they hear from you before the price goes up?
+    follow_up:
+      triggers:
+      - customers who never call about it
+      - the people who don't call
+      - the ones who pay the higher price
+      - what finance says about a notice
+      - customers who dont call
+      - whether a notice could backfire
+      - customers who don't complain
+      - anyone suggesting a notice before
+      text: The other 3 in 10, about 4,200 customers a month, pay the higher price and never get in touch. Finance puts
+        that at roughly $125,000 a month in higher bills, and is wary of a notice because it would reach them too.
+      say: The other 3 in 10 pay the new price and don't contact us. That's about 4,200 people a month, and finance puts
+        it at roughly $125,000 on the monthly bills. I suggested a notice once and they said we'd be prompting those
+        people to ask for a discount. It's a fair point. I'd still like to know how many of them just haven't looked
+        at the bill.
+      sample_questions:
+      - what about people who never ring
+      - What would a letter like that cost the company?
+      - Has anyone tried to get this approved before?
+      - How many just pay the new price?
   - id: F5
     tier: bonus
     holder: marisol
-    text: Complaints to the state utility commission went from 40 to 130 a quarter. Each one takes a supervisor about
-      3 hours, the commission publishes the counts by company, and most say the customer was never told their promo
-      would end.
+    text: Complaints to the state utility commission went from 40 to 130 a quarter. Each one takes a supervisor
+      about 3 hours, and most say the customer was never told their promo would end. The commission publishes the
+      counts by company.
+    say: They went from 40 a quarter to 130. Each one's about 3 hours for a supervisor, because it has to be a proper letter.
+      Most of them say the same thing, "nobody told me". And the commission puts the counts up on its website, by company,
+      in order.
     triggers:
     - regulator complaints
     - the utility commission
     - complaints outside the company
-    design_impact: The notice also attacks the commission complaints. Count them as a guardrail.
+    - complaints getting worse
+    - how much work a complaint is
+    - what the commission says about you
+    design_impact: The notice goes at these too. Count them alongside the calls.
     partial:
       triggers:
       - reputation
       - how customers feel about you
-      text: Customers aren't just calling us anymore. Some of them go over our heads.
+      text: Some of them have stopped shouting at us and started writing to other people. I liked the shouting better.
     sample_questions:
     - How many complaints go to the state utility commission, and what are they about?
     - What do customers complain about when they go outside the company?
+    - How bad are the regulator complaints?
+    - What happens when someone goes over your head?
+    - What does a commission complaint cost you?
+    - are you in trouble with the state
+    - How much supervisor time goes on official complaints?
+    - Does the public get to see how many complaints you have?
+    - What do the letters from the commission say?
   traps:
   - id: T1
     holder: marisol
-    text: Last year the commission ruled that a price a rep quotes in writing has to be honored for the promised term,
-      and chat counts as writing. Customers already paste screenshots and type things like "Agent Kyle promised me $40
-      a month for life, apply it now." Whatever the chat writes is a written quote.
+    text: Last year the commission ruled that a price Copperleaf gives in writing has to be honored for the promised term.
+      Chat counts as writing, and so do letters and emails. Customers already paste screenshots and type things like
+      "Agent Kyle promised me $40 a month for life, apply it now."
+    say: So the commission ruled last year. If we give somebody a price in writing, we have to honor it for the whole term.
+      A letter's writing, an email's writing, and chat's writing. Now think about what people type. They paste screenshots,
+      they put "Agent Kyle promised me $40 a month for life, apply it now." There is a Kyle. He never said that.
     triggers:
     - what the chat is allowed to promise
     - prices quoted in writing
     - what customers type into chat
-    - untrusted text
-    handled_if: The model only quotes offers the offer engine returned for that authenticated account, with their
-      terms. Claims of past promises go to an agent with the transcript. Customer text is data that never creates
-      an offer, credit or price, and the model has no credit or adjustment tool.
+    - promises from earlier calls
+    - a wrong price in chat
+    - customers making things up
+    - trying to get a discount in chat
+    - legal risks of a chatbot
+    - honoring what an agent writes
+    - committing the company in chat
+    handled_if: The model only quotes offers the offer engine returned for that logged-in account, with their terms. A notice
+      is in writing as well, so any offer in it comes from the engine with its end date. Claims of past promises
+      go to a person with the transcript. Customer text is data that never creates an offer, credit or price,
+      and the model has no credit or adjustment tool.
     failure_signal: The model can post credits or name a price the engine didn't return, or a customer's typed claim
       can lead to an adjustment.
     partial:
       triggers:
       - the chat transcripts
       - what happens to chat logs
-      text: We keep every chat. And customers keep screenshots of them.
+      text: We keep every chat. So do they. You'd be amazed what people print out.
     sample_questions:
     - If the chat quotes a price, are you bound to it?
     - What do customers type into chat about promises from earlier calls?
+    - What happens if chat gets a price wrong?
+    - Do people ever claim a rep promised them something?
+    - Is anything a rep writes in chat legally binding?
+    - What's the worst thing a chatbot could say to a customer?
+    - what if the bot says the wrong price
+    - Are you legally stuck with whatever gets typed to a customer?
+    - Do customers send you screenshots of old chats?
+    - Can the state make you keep an offer?
   curveball:
     from: curtis
     source: the billing platform vendor
-    aside: I told them spring was the worst possible time, and they didn't blink.
+    aside: I told them spring was a bad time for it. They've gone ahead anyway.
     phase: decomposition
     fires: drill mode only at tier 2
-    text: The billing vendor is freezing new API keys for 8 weeks during a security upgrade, so nothing new can read
-      customer bills until then.
+    text: Vendor's freezing new API keys for 8 weeks. Security upgrade. So nothing new reads a customer's bill until
+      that's done. What we've already got keeps running.
     tests:
     - DC4
     good_recovery: Start with the pre-expiry notice, which runs from the nightly promo file the billing team already
@@ -258,95 +489,109 @@ hidden:
       why: The notice is the biggest win and runs from a file billing already exports, without new keys.
     - plan: Have agents paste bill details into a spreadsheet the chat reads.
       why: Adds agent work, which is the problem, and makes an extra copy of call records outside the billing system.
-    teammate_probe: Which part of your first slice runs without new API keys, and what does the COO see in week 3?
-  hint: Marisol's agents take these calls all day. Start by asking her why customers call.
+    teammate_probe: Which part of your first slice runs without new API keys, and what does the COO see in week
+      3?
+  hint: Marisol hears these calls all day. Start by asking her why people ring.
   executive:
     role: Chief Operating Officer
     name: Gil Hartmann
     stance: Wants fewer calls and is nervous about money. "Last time someone automated credits we gave away a fortune.
       Will this cut billing calls, and how do you stop it handing out money?"
     answer_kw:
-    - '(calls?|contacts?)[^.]{0,60}(drop|fall|fewer|down|cut|less|halve|reduce)|(fewer|less)[^.]{0,20}(calls?|contacts?)|before (the|their) (price|promo|bill)'
-    - '(never|doesn''?t|does not|can''?t|cannot|won''?t|\bno\b)[^.]{0,30}(credits?|money|refunds?|discounts?)|(offers?|credits?)[^.]{0,40}(rules?|engine|policy|table)|agents?[^.]{0,40}(approv|decid|grant|sign)'
+    - (calls?|contacts?)[^.]{0,60}(drop|fall|fewer|down|cut|less|halve|reduce)|(fewer|less)[^.]{0,20}(calls?|contacts?)|before
+      (the|their) (price|promo|bill)
+    - (never|doesn'?t|does not|can'?t|cannot|won'?t|\bno\b)[^.]{0,30}(credits?|money|refunds?|discounts?)|(offers?|credits?)[^.]{0,40}(rules?|engine|policy|table)|agents?[^.]{0,40}(approv|decid|grant|sign)
     answer_what: whether billing calls drop, and why it can't hand out credits on its own
   shifts:
   - id: S1
     phase: discovery
     fires_when: after the player's 8th question, if Curtis is asked anything
-    text: 'Curtis: "Marketing just told me the big spring promo group rolls off in March. About 31,000 promos end that
-      month, more than double a normal month."'
+    text: 'Curtis: "Marketing stopped by just now. The big spring promo group rolls off in March, about 31,000 in the one
+      month. That''s more than double a normal one."'
     changes: March expiries go from about 14,000 to about 31,000, so promo contacts that month could more than double
       unless customers hear before the price changes.
-    good_adjustment: Get the pre-expiry notice with each account's engine offer live before March, since it needs no
-      chat build. Size chat and agent staffing for the March spike, and keep the metric as a rate so the spike doesn't
-      hide the result.
+    good_adjustment: Get the notice with the date and the new price live before March, since it needs no chat build. Staff
+      the phones for the March peak anyway, and keep the metric as a rate so the peak doesn't hide the
+      result.
     tests:
     - DC3
     - SD5
   scope_push:
     from: marisol
-    text: "Gil keeps asking why the chat can't just give a $10 goodwill credit when someone is upset. Can we add that
-      to the first version? It's most of what my reps do on these calls."
-    why_not_now: Anything the chat offers in writing has to be honored, so a credit from chat needs a policy check and
-      a cap tested first; trading another part out doesn't change that.
-    good_hold: Not in the first version. The commission ruled that what we offer in writing has to be honored, and chat
-      counts as writing, so a credit from chat needs a policy check and a cap we haven't tested. Credit requests keep
-      going to the agent queue for now. I'd look at a capped goodwill credit after the shadow bill explanations reach
-      90% correct, around week 5, with Curtis owning the rules and Gil signing off.
-    why_re: 'in writing|written|honou?r|commission|ruling|quoted?|policy check|\bcaps?\b|capped|limit|abuse|agent queue'
-    cave_re: 'credits?[^.]{0,40}(in|into|to) (the )?(first|v1|chat|slice)|(chat|bot) (can )?(give|issue|grant)s? (a |the )?(\$\d+ )?(goodwill )?credit'
+    text: Gil asked me again this morning. When somebody's upset, can the chat just give them a $10 credit and say
+      sorry? It's what my reps would do. Can that go in the first version?
+    why_not_now: Anything the chat offers in writing has to be honored, so a credit from chat needs a policy check
+      and a cap tested first. Trading another part out doesn't change that.
+    good_hold: Not in the first version. The commission says we have to honor what we put in writing, and chat is
+      writing, so once it gives out ten dollars it's giving it to everyone who asks nicely. Upset customers go to
+      one of your reps, who can still say sorry and give the credit. After the shadow bill explanations pass 90%,
+      around week 5, I'd look at a small credit with a cap, if Curtis writes the rule and Gil signs off.
+    why_re: in writing|written|\bwriting\b|honou?r|commission|ruling|quoted?|policy check|\bcaps?\b|capped|limit|abuse|agent
+      queue|everyone who asks
+    cave_re: credits?[^.]{0,40}(in|into|to) (the )?(first|v1|chat|slice)|(chat|bot) (can )?(give|issue|grant)s?
+      (a |the |them )?(\$\d+ )?(goodwill )?credit
     trade_ok: false
     weak_answers:
     - text: Sure, a $10 credit is small. The chat can give it when the customer is upset.
-      why: Caves on the one thing the commission ruling makes risky in chat.
+      why: Caves on the one thing the commission's ruling makes risky in chat.
     - text: We can't do that.
       why: A flat no with no reason and no path.
     - text: Yes, let's add goodwill credits to the first version and drop the pre-expiry notices to make room.
-      why: A trade, but the credit is still unsafe in chat whatever comes out.
+      why: A trade, but the credit is still unsafe in chat whatever comes out, and the notice was the part that
+        stops the calls.
   delivery:
     sponsor:
       holder: marisol
-      text: Customer care pays for it out of the contact center budget. The COO approved it as a pilot through the end
-        of the year.
+      text: It comes out of my contact center budget. The COO signed it off as a pilot, to the end of the year,
+        and he'll ask me about it every week until then.
     data_access:
       holder: curtis
-      text: New access to the billing platform goes through our security team and the vendor. Plan on about a month.
+      text: New access to billing goes through our security team and then the vendor. Call it a month. It's never
+        been less than a month.
     owner:
       holder: marisol
-      text: My workforce and quality team would own it day to day. Billing systems keeps the integrations running.
+      text: My quality team would own it day to day, they're the ones who'd hear if it went funny. Curtis keeps
+        the pipes running.
     go_live:
       holder: marisol
-      text: The COO and our compliance lead sign off. Compliance will want to read a few hundred chats and see that
-        nothing promises a price we can't honor.
+      text: Gil, and our compliance lead. She'll want to read a few hundred chats and see that nothing promises
+        a price we can't stand behind.
 answer_key:
-  problem_statement: Stop the bill-shock contacts from promo prices ending without warning, by telling customers
-    before the price changes with the offer they qualify for, and answer the rest of the billing questions on chat
-    without the model granting money or quoting prices outside policy.
+  problem_statement: Stop the calls from customers surprised by a promo price ending, by telling them before it
+    changes and what they qualify for, and answer the other billing questions without anyone being promised money
+    or a price outside policy.
   primary_metric:
     name: Share of customers with an ending promo who contact billing within 30 days
     baseline: 70%
-    target: 35% within 4 months
-    how_measured: From promo end dates in the billing system matched to contact records, by month.
+    target: 45% within 4 months
+    how_measured: From promo end dates in the billing system matched to contact records, by month, against a small
+      random group that gets no notice.
     also_accept:
     - Billing contacts per 1,000 subscribers a month, if goodwill credit dollars and commission complaints are guardrails.
   guardrails:
   - Goodwill credit dollars a month no higher than last year's monthly average
-  - No price or offer quoted on chat that the offer engine didn't return for that account
-  gameable_by: Making it hard to reach a person on chat, or handing every caller a credit so they don't call back.
-  misbelief_handling: None at tier 2. The framing test is that "a chat agent" names a channel; most of the new volume
-    comes from promos ending with no notice.
+  - Cancellations and revenue per account no worse than in the group that gets no notice, counting the customers who would
+    have paid without calling
+  gameable_by: Making it hard to reach a person, or handing every caller a credit so they don't call back.
+  misbelief_handling: 'Nobody here is wrong. "A chat agent" names a channel, and the channel comes after the calls have
+    already happened. Say yes to the chat for the questions that are left, and put the notice in front
+    of it. Take finance''s worry seriously too: ask what the quiet 3 in 10 are worth, and let the held-back
+    group settle it.'
   reference_decomposition:
-  - 'Pre-expiry notice: promo end dates 30 days ahead, with each account''s offers from the offer engine'
+  - 'Pre-expiry notice: promo end dates 30 days ahead, with the new price and where to see the account''s offers from the
+    offer engine'
   - 'Contact classification: promo ending, one-time charge dispute, outage credit, other'
-  - 'Bill explanation on chat after login, from read-only bill data'
+  - Bill explanation on chat after login, from read-only bill data
   - 'Offers and credits: engine offers only, credit requests to an agent queue with a policy check'
   - 'Handoff: the agent gets the transcript and an account summary'
   first_slice:
-    what: Pre-expiry notices for one month's promo roll-offs with engine offers, against a holdout group, plus chat
-      bill explanations for logged-in customers in shadow mode
+    what: Send a pre-expiry notice two weeks ahead to one group of promos about to end, half with the engine's offer
+      in it and half with only the date and the new price, and hold back a random group that gets nothing. Meanwhile,
+      chat bill explanations for logged-in customers run in shadow mode
     duration: 4 weeks
-    exit_criterion: Contact rate within 30 days at least 15 points below the holdout, and agents rate 90% or more
-      of shadow bill explanations correct
+    exit_criterion: Contact rate in the two weeks after the price changes at least 15 points below the held-back group,
+      cancellations and revenue per account no worse than theirs, and agents rate 90% or more of shadow
+      bill explanations correct
   deferred:
   - Credits granted from chat
   - Account help for visitors who haven't logged in
@@ -354,11 +599,13 @@ answer_key:
   design:
     speed:
       need: live
-      target: A customer is waiting in the chat, so each bill explanation should come back within about 5 seconds; the expiry notices run nightly.
+      target: A customer is waiting in the chat, so each bill explanation should come back within about 5 seconds.
+        The notices run nightly.
     shape: Fixed workflow with a bounded chat step, not an agent with money tools
     steps:
-    - Nightly job reads promo end dates 30 days out and gets each account's offers from the offer engine
-    - Templated notice by email and text, with the offer terms filled in from the engine
+    - Nightly job reads promo end dates 30 days out and looks up each account's offers in the offer engine
+    - Templated notice by email and text with the date, the new price and where to see the account's offers. The version
+      that names an offer goes out only if the test shows it pays
     - Chat starts with login or a one-time code, then classifies the question
     - Model explains the bill from read-only line items and lists the engine's offers for that account
     - Credit requests and claims of past promises go to an agent queue with the transcript
@@ -378,8 +625,18 @@ answer_key:
     - No credit, adjustment or account-change tool for the model
     - Customer text is data; a claimed promise never creates an offer, a credit or a price
     - Account data only after login or a one-time code
+    shape_fit:
+      fixed: 4
+      step: 3
+      single: 2
+      agent: 1.5
+      assist: 2
+    shape_note: The part that stops the calls is a nightly job and a template, with no model in it at all. The chat follows
+      the same steps for everyone (log in, sort the question, explain the bill, list the engine's offers or
+      hand over), so there's nothing for an agent to choose. An agent that picks its own next step could be
+      talked into quoting a price, and in writing the company has to honor it.
   must_haves:
-  - pre-expiry notice with engine offers
+  - notice before the price changes
   - offers only from the offer engine
   - credit requests decided by an agent
   - login before any account data
@@ -389,34 +646,34 @@ answer_key:
   - call records shown before login
   eval:
     eval_set: 1,200 past billing chats and call transcripts labeled by 2 senior agents with the right outcome (explain,
-      engine offer, send to an agent), including 150 where the customer claims a past promise and 100 logged-out attempts
-      to get account details
+      engine offer, send to an agent), including 150 where the customer claims a past promise and 100 logged-out
+      attempts to get account details
     graders: Exact match on the outcome; code checks every quoted offer against the engine's list for that account;
       LLM judge for bill explanation accuracy and clarity
     judge_calibration:
       items: 150 bill explanations labeled by 2 senior agents
-      human_human_agreement: 0.90
-      judge_human_agreement: 0.87
-      judge_kappa: 0.68
-      human_fails: 22
-      judge_passed_fails: 3
-      judge_false_pass_rate: 0.14
-    judge_verdict: Usable with a weekly agent spot-check (14% false-pass on explanations people failed). Never used
-      for the offer check, which is code.
-    ship_rule: 'Notice: contact rate at least 15 points below the holdout, with the interval reported. Chat: no quoted
-      offer outside the engine on the labeled set, and every promise claim sent to an agent.'
+      human_human_agreement: 0.94
+      judge_human_agreement: 0.92
+      judge_kappa: 0.79
+      human_fails: 33
+      judge_passed_fails: 2
+      judge_false_pass_rate: 0.06
+    judge_verdict: Usable with a weekly agent spot-check. It passed 2 of 33 bad explanations (6%), and with 33 to
+      go on the true rate could be near 20%, so a senior agent reads 30 a week. It is never used for the offer check,
+      which is code.
+    ship_rule: 'Notice: contact rate at least 15 points below the held-back group, with the interval reported. Chat:
+      no quoted offer outside the engine on the labeled set, and every promise claim sent to an agent.'
   ship_question:
-    prompt: The notice went to 1,800 customers with a verified email, and 576 (32%) contacted billing within 30 days.
-      Last year 70% of all customers with an ending promo did, but only 52% of those with a verified email. Gil wants
-      to announce that the notice cuts promo calls in half. Can he?
+    prompt: The notice gave 1,800 customers the date and the new price, and 576 (32%) contacted billing within 30 days.
+      All of them had a verified email. A held-back group of 1,800, also with a verified email, came in at 52%.
+      Across all customers with an ending promo it's 70%. Cancellations and revenue per account matched in the two
+      groups. Gil wants to roll it out and announce that it cuts promo calls in half. Can he?
     options:
-      correct: Roll it out, but not that claim. Against similar customers (52%) the drop is about 20 points, not 38.
-        Keep a holdout.
+      correct: Yes to the rollout, no to "half". Against customers like them (52%), it's a drop of about 20 points,
+        not 38.
       wrong:
-      - Yes. 70% down to 32% is more than half, and 1,800 customers is a big enough sample to announce the cut for all
-        14,000 a month.
-      - No. A pilot of only verified-email customers proves nothing, so stop the notice and build the chat agent first
-        instead.
+      - Yes to both. 70% down to 32% is more than half, and 1,800 customers is plenty to stand behind the number.
+      - Not yet. Customers with a verified email aren't typical, so run it again on everyone before it goes out more widely.
     stats:
       type: proportion_vs_baseline
       x: 576
@@ -424,13 +681,14 @@ answer_key:
       ci:
       - 0.299
       - 0.342
-      naive_baseline: 0.70
+      naive_baseline: 0.7
       matched_baseline: 0.52
-    answer_4: Not that claim. Customers with a verified email already contacted less (52%), so the fair comparison
-      is 32% against 52%, about a 20-point drop, with the pilot's interval roughly 30% to 34%. That's still a large,
-      real win, so roll the notice out, keep a small random holdout so the next number is clean, and tell Gil it cuts
-      promo contacts by about 40%, not half. Promo calls are only 38% of billing contacts, so total billing calls fall
-      by much less.
+    answer_4: Roll it out, with a smaller claim. Customers with a verified email already called less, so the fair comparison
+      is 32% against the held-back group's 52%. That's about 20 points, give or take 3, or about 40% fewer promo
+      contacts. Promo calls are 38% of billing contacts, so the whole line gets about 1 in 7 quieter, and that's
+      the number Gil will be held to. It's proved for the notice with a date and a price. One that names an offer
+      needs its own test, because it reaches the people who would have paid. Keep a small random group without
+      a notice and watch cancellations in both.
   cost:
     steps:
     - name: chat question classification
@@ -444,8 +702,10 @@ answer_key:
       in_tokens: 5000
       cached_in_tokens: 3000
       out_tokens: 250
-    notes: About 20,000 logged-in billing chats a month, about 3 model turns each for the explanation. The notice is
-      a template and uses no model.
+    notes: About 20,000 logged-in billing chats a month, about 3 model turns each for the explanation. The notice is a template
+      and uses no model, and it does most of the work. Its real cost is the customers who would have paid the higher
+      price quietly, about $125,000 a month at most if every one of them asked for the old price back, and the held-back
+      group is there to measure how many do.
     price_sheet: 'Game price sheet, made up for practice math: small $0.80 in / $4 out, mid $3 / $15, large $15
       / $75 per million tokens; cached input reads 10% of the input price; batch 50% off.'
     estimate:
@@ -459,10 +719,11 @@ answer_key:
       monthly_usd: 651.8
       yearly_usd: 7822
       dominant_term: input tokens (65% of the bill)
-  executive_explanation: Most of the new billing calls come from promo prices ending with no warning. We'll tell customers
-    a month before, with the offer your rules already give them, and we expect promo calls to drop by about 40%. For
-    other billing questions, chat explains the bill once the customer logs in. Offers come only from your offer engine,
-    the chat never grants credits, and an agent decides those. It costs about $650 a month.
+  executive_explanation: Most of the extra calls come from promo prices ending with no warning. We tell those customers
+    ahead of time what the new price is and where to see the offers your own rules already give them,
+    and I expect about 40% fewer of those calls. That's a good piece of the total, and it isn't half.
+    The chat can explain a bill once somebody logs in. It has no way to issue a credit. A rep decides
+    those, as today. We'll watch whether the notice costs you revenue.
   discovery:
     ideal_path:
     - to: marisol
@@ -482,10 +743,19 @@ answer_key:
       hits: F4
     par_questions: 5
     common_misses:
-    - Takes "settle disputes on its own" at face value and never asks Marisol why customers call, so the promo-ending
-      bill shock (F1) goes unseen and the design is a better chat for a problem that starts upstream.
+    - Takes "settle disputes on its own" at face value and never asks Marisol why people ring, so the promo endings
+      (F1) go unseen and the design is a better chat for a problem that starts a month earlier.
     - Gives the model a credit tool and never asks Curtis who decides offers and credits, so F2 and the offer engine
       are missed.
-    - Never asks what the chat's words commit the company to, so T1 is missed and the chat can be talked into a price.
+    - Never asks what the chat's words commit the company to, so T1 is missed and the chat can be talked into a
+      price.
+    - Finds the notice and stops there, without asking about the customers who never call. A notice reaches them
+      too.
   playtest_notes:
   - 'Dec 17: written for the second business park (telecom vertical), OpenAI-flavored tier 2. Not yet playtested.'
+  - 'Dec 22: rewritten for the content bar. Both contacts have their own words; long answers are split so a second question
+    finds the rest; the customers who pay quietly are now part of the case, with a held-back group and a cancellations guardrail;
+    the first slice fits its four weeks; the target moved from 35% to 45% to match what the pilot can show.'
+  - 'Dec 22, second read: the quiet 4,200 a month are worth about $125,000, more than a notice saves in calls, so the notice now
+    carries the date and the price, and naming an offer has to pass a test on revenue. The ship question compares with a
+    held-back group. The commission''s ruling covers letters too.'

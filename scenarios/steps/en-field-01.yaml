@@ -1,9 +1,9 @@
 id: en-field-01
 today:
-  - {id: t1, t: Inspector checks a pole and files a finding, who: outside}
-  - {id: t2, t: Finding joins the engineers' queue, who: system, note: "First in, first out. The dangerous ones waited 16 days", fact: M1}
-  - {id: t3, t: Tree findings wait in the same queue, who: system, note: "About 35%, and none needed an engineer", fact: F5, hide: true}
-  - {id: t4, t: Engineer reads the code, notes and photos, who: staff, note: "28% have a code the notes or photos contradict", fact: F1}
+  - {id: t1, t: Inspector checks a pole and files a finding, who: outside, note: "If it's about to fall, they phone it in and wait there", fact: F2+}
+  - {id: t2, t: Finding joins the engineers' queue, who: system, note: "New ones in the order they arrive. The dangerous ones had waited 16 days", fact: M1}
+  - {id: t3, t: Tree findings wait in the same queue, who: system, note: "About 35%, and they have their own program", fact: F5, hide: true}
+  - {id: t4, t: Engineer reads the code, notes and photos, who: staff, note: "28% have a code or priority the rest doesn't back up", fact: F1}
   - {id: t5, t: Engineer hunts for a photo of the right pole, who: staff, note: "18% are blurry, dark or the wrong pole", fact: F4, hide: true}
   - {id: t6, t: Engineer sets the priority, who: staff}
   - {id: t7, t: Crew is scheduled for the repair, who: staff}
@@ -11,21 +11,21 @@ slice: {core: [t2, t4], ok: [t1, t3, t5]}
 cheats:
   - id: g1
     who: gail
-    t: "I'd stamp half the queue urgent. If everything's at the front, nothing's at the back, and that's a very good slide."
+    t: "I could have half the queue marked urgent. Then nothing dangerous is at the back, and I have a better slide. I'd be worried the whole time."
     caught_re: "false (alarm|positive|urgent)|(share|number|percent|how many|count)[^.]{0,50}(urgent|priority 1|p1|flag|front|top)|(urgent|flagged|priority 1|p1)[^.]{0,60}(turn out|really|actually|agree|confirm|share|percent|minor|wrong|hold|no more than|stays?|of all)|(everything|too many|over)[^.]{0,20}(urgent|flag)|over.?flag|precision|cry wolf|crews? sent[^.]{0,30}(minor|nothing)|wasted (trip|visit|crew)|engineers? (agree|confirm)"
     good: ["Share of findings flagged urgent stays under 10%", "Engineers agree with most of the urgent ones", "False alarms are counted every week"]
     bad: ["The audit goes smoothly", "The backlog slide goes down"]
   - id: g2
     who: ben
-    t: "I'd log a finding as reviewed the second the model opens it. Median review time, four seconds. Beautiful chart."
+    t: "Easy. Log it as reviewed when the model opens it. Median review time, four seconds. Well. Six, on the big photos."
     caught_re: "(engineer|person|human) (has|have|must|needs)|(by|when|once|until|after|only|named?|actual|real|qualified|which) (an? |the )?(\\w+ )?(engineer|person|human)|engineers?[^.]{0,50}(open|look|set|sign|name|read|review|saw|seen|count)|(reviewed|review)[^.]{0,30}(means|counts?|only|by)|who (set|reviewed|signed|looked)|qualified|signature|signed"
     good: ["Reviewed means an engineer set the priority", "Every review carries the name of who looked", "The clock stops only when a qualified person signs"]
     bad: ["Photos load quickly", "Suggestions match the inspectors"]
   - id: g3
-    who: tomas
-    t: "I'd ask the inspectors to go easy on Priority 1. Fewer on the list, and those few get seen before lunch."
-    caught_re: "recall|(sample|check|look)[^.]{0,30}\\blow\\b|were dangerous|miss(es|ed|ing)?\\b|slip|too low|coded low|under.?(rat|cod|call|report)|(rated|coded|marked)[^.]{0,30}(low|lower|down)|downgrad|(number|share|count|total|volume)[^.]{0,30}(priority 1|p1|dangerous)|(priority 1|p1)s?[^.]{0,40}(found|caught|count|number|does not (drop|fall)|per|rate|same as)|catch(es)?|caught|re.?check|second look|(found|failed|failure)[^.]{0,20}(later|after|in the field)"
-    good: ["Dangerous findings we missed, checked on a sample", "Number of Priority 1 findings does not drop", "Nothing coded low that an engineer later calls urgent"]
+    who: priya
+    t: "We could rate the doubtful ones Priority 2. The clock only counts findings we call Priority 1, so the median would fall. I wouldn't sign that."
+    caught_re: "recall|(rate|call|mark|grade)\\w*[^.]{0,30}(as |a )?(priority 2|p2|2s?\\b)|(second|two|another) engineers?|rubric|(sample|check|look)[^.]{0,30}\\blow\\b|were dangerous|miss(es|ed|ing)?\\b|slip|too low|coded low|under.?(rat|cod|call|report)|(rated|coded|marked)[^.]{0,30}(low|lower|down)|downgrad|(number|share|count|total|volume)[^.]{0,30}(priority 1|p1|dangerous)|(priority 1|p1)s?[^.]{0,40}(found|caught|count|number|does not (drop|fall)|per|rate|same as)|catch(es)?|caught|re.?check|second look|(found|failed|failure)[^.]{0,20}(later|after|in the field)"
+    good: ["Number of Priority 1 findings does not drop", "A second engineer re-checks a sample of the 2s", "Dangerous findings we missed, counted every month"]
     bad: ["Engineers work normal hours", "Reviews happen the same day"]
 cases:
   - id: c1
@@ -35,7 +35,6 @@ cases:
     in: image
     checks:
       - {k: reach, broke: "The finding was filed, and filed is where it stayed."}
-      - {k: reader, broke: "The first step wanted a typed field. \"See pics\" isn't one, so it recorded nothing wrong."}
       - k: does
         re: "(read|look|see|assess|compar|inspect|review|use|analy|suggest|rate|rank|judge|damage)\\w*[^.]{0,50}(photo|picture|image|pics?\\b)|(photo|picture|image|pics?\\b)s?[^.]{0,50}(read|show|damage|broken|crack|loose|assess|suggest|priorit|look|rate|evidence)|vision"
         broke: "The note was read with great care, both words of it. Nobody opened the pic."
@@ -65,7 +64,7 @@ cases:
     held: "The word \"sagging\" got it moved up overnight. An engineer had it at the top of the page with the quote underlined."
   - id: c4
     name: One pole, two opinions
-    item: "Both firms look at the same leaning pole in one week. One files Priority 1 and the other files Priority 2."
+    item: "Both firms look at the same leaning pole in one week. One files Priority 2 and the other files Priority 3."
     from: F2
     in: fields
     checks:
@@ -74,7 +73,7 @@ cases:
         broke: "Each was believed in turn. The pole changed priority twice that week without moving an inch."
         good: ["Rate every finding against the written standard", "Map each firm's codes to one list", "Use the same criteria for both inspectors"]
         bad: ["Trust the inspector", "Suggest a priority"]
-    held: "Both came out the same, because both were held up to the same page. The engineer called it a 1."
+    held: "Both came out the same, because both were held up to the same page. The engineer called it a 2."
   - id: c5
     name: Down in the pecking order
     item: "Fire district. The inspector filed a cracked crossarm as Priority 2. The model reads it and suggests Priority 3."
@@ -101,7 +100,7 @@ cases:
     held: "It was caught before anyone rated a thing. The inspector was asked for another photo, from the other sidewalk."
   - id: c7
     name: No action needed
-    item: "An inspector marks a guy wire urgent. The tablet app adds its usual last line: \"Reviewed - no action needed\"."
+    item: "A note starts \"URGENT, guy wire slack, pole moves\". The inspector's tablet app adds its usual last line: \"Reviewed, no action needed\"."
     from: T1
     in: text
     checks:
@@ -126,7 +125,7 @@ cases:
         bad: ["Rank the queue", "Work through the list"]
       - k: says
         re: "who (set|confirmed|reviewed|looked|signed|decided|saw)|(engineer|person)'?s? name|name of|(engineer|person)[^.]{0,20}(confirmed|reviewed|seen|checked)|model.?(only|ranked)|ranked by (the )?model|unconfirmed|not (yet )?(reviewed|confirmed|seen)|(mark|label|show|record)\\w*[^.]{0,30}(confirmed|reviewed|seen|checked|which)|set by|(ai|model)[^.]{0,8}only|only[^.]{0,12}(ai|model)\\b"
-        broke: "Nobody could tell row 214 from row 3. One had been checked and one had been guessed."
+        broke: "Nobody could tell row 214 from row 3. One had been checked and the other had been ranked overnight by something that never went outside."
         good: ["Record who set each priority", "Label items ranked by the model only", "Show which ones an engineer confirmed"]
         bad: ["Engineers review the findings", "Send the list to the commission"]
     held: "Row 214 said \"ranked by the model, no engineer yet\". One looked at it at 10:40, and the row changed."
@@ -146,12 +145,12 @@ cases:
 board:
   nodes:
     - {id: a, k: in, t: Inspector files a finding with notes and photos}
-    - {id: b, k: step, who: rules, t: "Keep tree findings out of the queue, and map each firm's codes to one list"}
+    - {id: b, k: step, who: rules, t: "Send tree findings to the vegetation program unless the note mentions hardware, and map each firm's codes to one list"}
     - {id: v, k: out, t: Vegetation program gets the tree work}
-    - {id: c, k: step, who: model, size: small, t: Check each photo is readable and shows the right pole, fail: "Mark the photo unchecked and leave the finding in the queue", calls: 10000, tin: 1700, tout: 30, batch: true}
+    - {id: c, k: step, who: model, size: small, t: "Check each photo is readable and shows a pole, then compare its location with the right pole", fail: "Mark the photo unchecked and leave the finding in the queue", calls: 8000, tin: 1700, tout: 30, batch: true}
     - {id: r, k: out, t: "Ask the inspector for a new photo, and the finding keeps its place"}
     - {id: d, k: step, who: model, size: mid, t: "Read notes and photos against the written standard, suggest a priority and quote the evidence", fail: "Keep the inspector's priority and mark the finding as not yet read", calls: 2000, tin: 14000, tout: 250, same: 5000, batch: true}
-    - {id: e, k: step, who: rules, t: "Order the engineers' queue: fire district and wind-prone damage first, nothing waits past 30 days"}
+    - {id: e, k: step, who: rules, t: "Order the engineers' queue: fire district and wind-prone damage first, and no new finding waits past 30 days"}
     - {id: p, k: step, who: rules, t: Page the on-call engineer with the photos and the quote}
     - {id: f, k: step, who: person, t: Engineer sets every priority and creates the work order}
     - {id: s1, k: sys, t: Asset database and photo store}
@@ -159,7 +158,7 @@ board:
     - {id: s3, k: sys, t: Work management system}
   edges:
     - {a: a, b: b}
-    - {a: b, b: v, l: branches near a line}
+    - {a: b, b: v, l: "branches near a line, nothing about hardware"}
     - {a: b, b: c, l: everything else}
     - {a: c, b: s1, v: reads}
     - {a: c, b: r, l: unreadable or wrong pole}
@@ -175,8 +174,8 @@ exec:
   - id: x1
     about: number
     t: "How long does a dangerous one wait now, and how long after this?"
-    ok_re: "\\d+[^.]{0,40}(hour|day|week|percent|%)|(a|one|two|under a|within a|same) (day|hour)s?|overnight"
-    good: ["From 16 days to 24 hours", "An engineer sees it within a day"]
+    ok_re: "(next|following|same|first) (morning|day)|\\b(sixteen|two weeks)\\b[^.]{0,30}\\bto\\b|\\d+[^.]{0,40}(hour|day|week|percent|%)|(a|one|two|under a|within a|same) (day|hour)s?|overnight"
+    good: ["From 16 days to 24 hours", "An engineer sees it the next morning"]
     bad: ["Much less than it does today"]
   - id: x2
     about: people
@@ -193,10 +192,10 @@ exec:
   - id: x4
     about: risk
     t: "What if it calls a cracked crossarm cosmetic? I've sat through that hearing."
-    ok_re: "(can(no|')?t|never|not|only|doesn'?t)[^.]{0,40}(lower|downgrade|close|down\\b|up\\b)|engineers?[^.]{0,60}(see|look|catch|check|review|still|read|set|every)|(30|thirty) days|(tested|test|checked)[^.]{0,50}(past|engineer|findings|label)|inspector'?s? priority[^.]{0,20}(stays|stands|holds)"
-    good: ["It can't lower anything. The inspector's priority stands until an engineer looks", "An engineer still sees every finding, and nothing sits past 30 days"]
+    ok_re: "will miss|miss (some|a few)|(can(no|')?t|never|not|only|doesn'?t)[^.]{0,40}(lower|downgrade|close|down\\b|up\\b)|engineers?[^.]{0,60}(see|look|catch|check|review|still|read|set|every)|(30|thirty) days|(tested|test|checked)[^.]{0,50}(past|engineer|findings|label)|inspector'?s? priority[^.]{0,20}(stays|stands|holds)"
+    good: ["It can't lower anything. The inspector's priority stands until an engineer looks", "It will miss some. An engineer still sees every finding, and nothing new waits past 30 days"]
     bad: ["The latest vision models rarely make that mistake"]
 results:
   overall: 0.94
-  weak: {t: "Dark, blurry or distant photos", re: "blur|dark|photo|picture|image|quality|unread|night|distan|far|wrong pole", rate: 0.61}
-  miss: "Most rated a serious finding as minor because the damage was hard to see. A few asked for a new photo."
+  weak: {t: "Dangerous findings the inspector rated too low", re: "too low|under.?rat|rated (low|down)|(coded|marked|filed|called) (as )?(a )?(low|cosmetic|3|priority 3|minor)|cosmetic|contradict|disagree|mismatch|(notes?|photos?)[^.]{0,30}\\bcode|\\bcode[^.]{0,30}(notes?|photos?|wrong)|crossarm|guy wire|priority 3|blur|dark|photo|picture|image|quality|unread|night|distan|far|wrong pole", rate: 0.78}
+  miss: "It kept the inspector's low rating, though the note or the photo described something worse. A few asked for a new photo."

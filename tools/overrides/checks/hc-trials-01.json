@@ -1,0 +1,5 @@
+{
+ "must": {
+  "opted-out patients removed before contact": "opt(s|ed|ing)?.?outs?|do.?not.?(contact|call)|registry|(asked|said|told|don'?t want|didn'?t want|refus\\w*|declin\\w*)[^.;]{0,30}(contact|called|research)|research preferences?"
+ }
+}

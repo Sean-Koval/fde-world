@@ -1,18 +1,18 @@
-# Player brief for legal-nda-01. Safe to show the player.
+# Player brief for legal-nda-01. Safe to show the player. Written by tools/make_docs.py.
 id: legal-nda-01
 title: Corran & Vale LLP, NDA redlines
 vertical: legal
 tier: 2
 flavor: anthropic
 company: Corran & Vale LLP, a made-up 240-lawyer firm with a large corporate practice.
-situation: The firm handles NDAs for corporate clients at a fixed fee and wants associates to start from a marked-up
-  draft.
+situation: The firm handles NDAs for corporate clients at a fixed fee. Associates mark each one up by hand, and
+  the firm wants them to start from a marked-up draft.
 stated_ask: Claude that redlines inbound NDAs against our negotiation playbook so associates start from a marked-up
   draft.
 cast:
 - id: elena
   role: Knowledge Management Partner
-- id: sam
+- id: theo
   role: Senior Associate
 public_numbers:
 - About 1,100 NDAs a year

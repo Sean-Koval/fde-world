@@ -174,7 +174,7 @@ export async function ask(C, qText) {
   const i = R.log.length; const newF = ref.hits.filter(h => !R.found.includes(h));
   // Asking again about something you already have, with nothing new behind it, costs no question.
   // Delivery questions (who pays, data access, owner after launch, go-live sign-off) cost no question either.
-  const free = sv ? !!sv.free : isRecap(sc, R, ref) || ref.kind === 'delivery' || (ref.kind === 'nonsense' && !ref.steer); if (!free) R.budget--;
+  const free = sv ? !!sv.free : isRecap(sc, R, ref) || ref.kind === 'delivery' || ref.kind === 'aside' || (ref.kind === 'nonsense' && !ref.steer); if (!free) R.budget--;
   // You looked before you asked: the question that lands it is on the house at tier 1 and 2, and never counts against you.
   const led = free ? null : ledBy(sc, R, newF), house = !!led && sc.tier <= 2 && !sv; if (house) R.budget++;
   R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', ...(ref.steer ? { steer: true } : {}), src, at: R.max - R.budget, fresh: newF.length > 0, ...(free || house ? { free: true } : {}), ...(led ? { led } : {}) });

@@ -42,7 +42,7 @@ export default {
     // compliance: quiet, files to the ceiling
     ['money_stack', 1.1, 2, { id: 'files' }], ['shelf_low', 6.2, 2, { m: 'walnut', id: 'binder', on: 'none' }], ['rug', 1.8, 4.6, { w: 5.4, h: 2.9, m: 'plum' }], ['desk', 2.9, 5.6, { m: 'walnut', lamp: 1, seed: 2 }], ['chair', 3.9, 4.6, { dir: 'down', m: 'red' }], ['lamp_floor', 9, 3.4], ['plant', 1, 6.8, { m: 'gold' }], ['armchair', 7.4, 4.4, { m: 'red' }],
     // the cage
-    ...[11.1, 12.1, 13.1, 14.1].map((x, i) => ['server', x, 2, { seed: i * 3 + 2 }]), ['money_mesh', 11, 3.4, { w: 4.8, lock: 1 }], ['money_meshv', 15.3, 1.5], ['desk', 11.3, 6, { m: 'steel', dual: 1, seed: 3 }], ['chair', 12.3, 5, { dir: 'down', m: 'gold' }], ['files', 17, 4.4, { m: 'char', on: 'box' }], ['bin', 17, 6.6],
+    ...[11.1, 12.1, 13.1, 14.1].map((x, i) => ['server', x, 2, { seed: i * 3 + 2 }]), ['money_mesh', 11, 3.4, { w: 4.8, lock: 1 }], ['money_meshv', 15.3, 1.5], ['desk', 11.3, 6, { m: 'steel', dual: 1, seed: 3 }], ['chair', 12.3, 5, { dir: 'down', m: 'gold' }], ['files', 17, 4.4, { id: 'demo_box', m: 'char', on: 'box' }], ['bin', 17, 6.6],
     // project room
     ['whiteboard', 22, 2, { id: 'desk', seed: 2 }], ['rug', 19.1, 3.8, { w: 7.8, h: 3.7, m: 'blue' }], ['table_long', 20, 4.4, { m: 'walnut' }], ['plant_tall', 26, 2, { seed: 3 }], ['shelf_low', 19, 1.9, { m: 'walnut', on: 'trophy' }],
     // card operations: a glass office at the end of the floor

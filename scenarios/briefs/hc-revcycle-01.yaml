@@ -1,4 +1,4 @@
-# Player brief for hc-revcycle-01. Safe to show the player.
+# Player brief for hc-revcycle-01. Safe to show the player. Written by tools/make_docs.py.
 id: hc-revcycle-01
 title: Ridgeview Health System, claim denials
 vertical: healthcare

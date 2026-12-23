@@ -1,0 +1,28 @@
+# Player brief for lg-customs-01. Safe to show the player. Written by tools/make_docs.py.
+id: lg-customs-01
+title: Ostrander Customs Brokerage, tariff classification
+vertical: logistics
+tier: 4
+flavor: anthropic
+company: Ostrander Customs Brokerage, a made-up licensed customs broker that files import entries at two big seaports
+  for about 900 importers.
+situation: Entry volume is up 35% since new tariffs took effect, classifiers are working weekends, and two large
+  importers complain that their containers sit at the port waiting on paperwork.
+stated_ask: Use Claude to read commercial invoices and packing lists, assign the tariff codes and file the entries
+  automatically.
+cast:
+- id: gwen
+  role: Chief Operating Officer
+- id: rafael
+  role: Licensed Customs Broker and Compliance Manager
+- id: meilin
+  role: Classification Team Lead
+- id: desmond
+  role: Director of IT
+public_numbers:
+- About 14,000 entries a month
+- About 160,000 invoice lines a month
+- 11 classification specialists and 3 licensed brokers
+- Importers pay port storage for every day a container waits
+question_budget: 10
+time_box_minutes: 55
