@@ -48,4 +48,11 @@ The other end of the tram line is painted ahead, a few milliseconds a frame (`gr
 
 - A 3D building's own light (`world/bldlights.js`) is painted into the night's lamplight picture, not laid on top, so it colours the paving and shows on the water. Zones collect it in `z.spills`.
 - A boat's lamp hangs where `LAMP` in `world/harbour.js` says, and trembles on the water below it.
-- The Docks' ship, crane, cargo and bollards come from `tools/art/docks.py`; their lit windows are pictures of their own (`dock_ship_lit`).
+- In the Docks, the Yard and the Spire, a pool of light that lies on the ground goes into `z.groundPools` (the `pool` helper in `scenes/side-art.js` does it), and is painted into the same picture.
+
+## Places that bend their own ground
+
+The Docks and the Yard paint their paving, walls and sand with curved edges (`scenes/side-ground.js`). They leave grass, paths and open water clear, so the shared ground and the moving water show through and nothing changes at the map's edge.
+
+- `under(x, y, name)` in the layout says what the shared ground paints below that paving: water beside the sea, grass elsewhere.
+- `hdGround` returns `sea`, where open water really is. The layout keeps it in `z.openSea`, and `trueShore` in `world/ground/layer.js` gives the water its curved bank, so foam follows the quay, the beach and the piers' legs.
