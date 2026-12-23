@@ -7,6 +7,7 @@
 //   const glow = nightGlow(scene, nightDepth)      once per scene, after the camera and cullOffscreen
 //   glow.add(image, line)                          line: the depth its wall sorts at, or a function returning it
 import Phaser from 'phaser';
+import { world } from './state.js';
 
 const waiting = new WeakMap(); // scene -> lights stood up before the scene had its camera
 // Hand a light to its scene's glow. It leaves the display list: only the glow draws it. Alpha and visible still work.
@@ -40,22 +41,42 @@ export function glowOrder(lights, things, ceiling) {
   return out;
 }
 
+// The parts of the view the lights cover, w x h pixels of it, as boxes that don't meet: only those are added over the night,
+// because laying a whole screen over the screen is what costs a computer without a graphics card.
+export function patches(boxes, w, h) {
+  let l = boxes.map((b) => { const x = Math.max(0, Math.floor(b.x) - 1), y = Math.max(0, Math.floor(b.y) - 1); return { x, y, w: Math.min(w, Math.ceil(b.x + b.w) + 1) - x, h: Math.min(h, Math.ceil(b.y + b.h) + 1) - y }; }).filter((b) => b.w > 0 && b.h > 0);
+  for (let again = true; again;) {
+    again = false; const out = [];
+    for (const b of l) {
+      const o = out.find((q) => meet(q, b)); if (!o) { out.push(b); continue; }
+      const x = Math.min(o.x, b.x), y = Math.min(o.y, b.y); o.w = Math.max(o.x + o.w, b.x + b.w) - x; o.h = Math.max(o.y + o.h, b.y + b.h) - y; o.x = x; o.y = y; again = true;
+    }
+    l = out;
+  }
+  return l;
+}
+
 let serial = 0;
 export function nightGlow(scene, nightDepth, cam = scene.cameras.main) {
   const key = 'nightglow_' + (serial++), R = scene.game.renderer, lights = waiting.get(scene) || []; waiting.delete(scene);
   const tex = scene.textures.addDynamicTexture(key, Math.ceil(cam.width), Math.ceil(cam.height));
-  const img = scene.add.image(0, 0, key).setScrollFactor(0).setDepth(nightDepth + 1).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
-  const me = { lights, img, drawn: [] };
+  const layer = () => scene.add.image(0, 0, key).setScrollFactor(0).setDepth(nightDepth + 1).setBlendMode(Phaser.BlendModes.ADD).setVisible(false);
+  const imgs = [layer()], me = { lights, img: imgs[0], imgs, drawn: [] }; let was = '', rest = 0;
   const draw = () => {
     const v = cam.worldView, view = { x: v.x - 8, y: v.y - 8, w: v.width + 16, h: v.height + 16 }, on = [];
     for (const l of lights) {
       if (!l.o.active || !l.o.visible || l.o.alpha <= 0) continue;
       const box = boxOf(l.o); if (meet(box, view)) on.push({ o: l.o, line: typeof l.line === 'function' ? l.line() : l.line, box });
     }
-    img.setVisible(on.length > 0); me.drawn = []; if (!on.length) return;
-    const w = Math.ceil(cam.width), h = Math.ceil(cam.height);
-    if (tex.width !== w || tex.height !== h) { tex.setSize(w, h); img.setTexture(key).setSizeToFrame(); }
-    img.setOrigin(0.5).setPosition(w / 2, h / 2).setScale(1 / cam.zoom);
+    if (!on.length) { for (const i of imgs) i.setVisible(false); me.drawn = []; was = ''; return; }
+    const w = Math.ceil(cam.width), h = Math.ceil(cam.height), z = cam.zoom;
+    // without a graphics card, a view that stands still is drawn again every third frame: people walk on, the lights don't
+    const now = [cam.scrollX, cam.scrollY, z, w, h, ...on.map((l) => l.o.alpha.toFixed(2))].join(); if (world.lite && now === was && ++rest % 3) return; was = now;
+    me.drawn = [];
+    if (tex.width !== w || tex.height !== h) { tex.setSize(w, h); for (const i of imgs) i.setTexture(key).setSizeToFrame(); }
+    const ps = patches(on.map(({ box: b }) => ({ x: (b.x - v.x) * z, y: (b.y - v.y) * z, w: b.w * z, h: b.h * z })), w, h);
+    while (imgs.length < ps.length) imgs.push(layer());
+    imgs.forEach((i, k) => { const q = ps[k]; i.setVisible(!!q); if (q) i.setOrigin(0.5).setPosition(w / 2, h / 2).setScale(1 / z).setCrop(q.x, q.y, q.w, q.h); });
     me.drawn = glowOrder(on, scene.children.list.filter(o => !(o.cameraFilter & cam.id)), nightDepth - 2);
     tex.camera.setZoom(cam.zoom).setScroll(cam.scrollX, cam.scrollY).setRoundPixels(cam.roundPixels);
     tex.clear(); tex.beginDraw();
@@ -68,7 +89,7 @@ export function nightGlow(scene, nightDepth, cam = scene.cameras.main) {
   cam.preRender = function (...a) { pre.apply(this, a); draw(); };
   scene.events.once('shutdown', () => {
     cam.preRender = pre; for (const l of lights) l.o.destroy(); lights.length = 0; scene.behindGlow = null;
-    img.destroy(); if (scene.textures.exists(key)) scene.textures.remove(key);
+    for (const i of imgs) i.destroy(); if (scene.textures.exists(key)) scene.textures.remove(key);
   });
   scene.behindGlow = me;
   return me;

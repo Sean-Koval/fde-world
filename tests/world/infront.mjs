@@ -47,7 +47,7 @@ const px = await page.evaluate(async () => {
   const wait = (n) => new Promise(r => { const f = () => (n-- ? requestAnimationFrame(f) : r()); f(); });
   const at = (x, y) => new Promise(r => R.snapshotPixel(Math.round((x - cam.worldView.x) * cam.zoom), Math.round((y - cam.worldView.y) * cam.zoom), q => r([q.red, q.green, q.blue])));
   await wait(6); const o = lot.opening, body = [p.x + 0.25, p.y - 12.25], glass = [lot.left + 12.25, lot.sill.y - 20.25];
-  const on = [await at(...body), await at(...glass)]; c.behindGlow.img.setAlpha(0); await wait(3); const off = [await at(...body), await at(...glass)]; c.behindGlow.img.setAlpha(1);
+  const on = [await at(...body), await at(...glass)]; c.behindGlow.imgs.forEach(i => i.setAlpha(0)); await wait(3); const off = [await at(...body), await at(...glass)]; c.behindGlow.imgs.forEach(i => i.setAlpha(1));
   const d = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))); return { me: d(on[0], off[0]), glass: d(on[1], off[1]) };
 });
 check(px.me < 12, `the lit door adds nothing to your own colours (${px.me})`); check(px.glass > 40, `the window beside it is lit (${px.glass})`);
