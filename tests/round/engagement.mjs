@@ -37,8 +37,8 @@ async function desk() {
   await put(p, '#q', await p.evaluate(() => window.__round.sc.facts.find(f => f.holder === 'renee').sample_questions[0])); await press(p, '#ask');
   await p.waitForFunction(() => window.__round.R.log.length > 1 && !window.__round.busy); assert.equal((await state(p)).budget, 14, 'a finding costs a question');
   await dockOn(p); await dockOn(p); await until(p, 'framing');
-  // Every card is sorted from the keyboard, and one is pinned.
-  await p.focus('#round #deckTop'); for (let i = 0; i < 40 && await p.$('#round #deckTop'); i++) { await p.keyboard.press('123'[i % 3]); await sleep(15); }
+  // Every card is sorted from the keyboard, with nothing focused yet, and one is pinned.
+  await p.waitForSelector('#round #deckTop'); for (let i = 0; i < 40 && await p.$('#round #deckTop'); i++) { await p.keyboard.press('123'[i % 3]); await sleep(15); }
   const e = (await state(p)).work.evidence; assert.ok(Object.keys(e.bins).length >= 3 && new Set(Object.values(e.bins)).size === 3, 'cards went to all three piles');
   await press(p, '[data-pin]'); assert.equal((await state(p)).work.evidence.pins.length, 1);
   assert.equal(await p.evaluate(() => document.querySelectorAll('#round .fr-part.shut').length), 3, 'the problem card starts with only the statement open');
