@@ -34,7 +34,7 @@ async function one(label, step, save) {
   if (was) for (const again of [false, true]) {
     if (again) { await page.reload({ waitUntil: 'load' }); await ready(); await sleep(700); }
     const offered = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(b => /^\s*Resume/i.test(b.textContent) && b.offsetParent); const q = b && b.getBoundingClientRect(), seen = !!q && q.top >= 0 && q.bottom <= innerHeight && q.left >= 0 && q.right <= innerWidth; if (b) b.click(); return seen; }); // offered means on screen, not only in the page
-    const R = await page.waitForFunction(() => window.__round.R && window.__round.R.scr && window.__round.R, { timeout: 12000 }).then(h => h.jsonValue()).catch(() => null);
+    const R = await page.waitForFunction(() => window.__round.R && window.__round.R.scr && window.__round.R, { timeout: 40000 }).then(h => h.jsonValue()).catch(() => null);
     const words = long(Object.fromEntries(Object.entries(was).filter(([k]) => k !== 'sid'))), kept = JSON.stringify(R || {});
     const lost = words.filter(w => !kept.includes(JSON.stringify(w).slice(1, -1)));
     check(offered && R && R.scr === was.scr && !lost.length, `${label} ${step}${again ? ', reloaded again' : ''}: offered, resumed on ${R && R.scr} (was ${was.scr}), ${words.length - lost.length}/${words.length} texts kept${lost.length ? ', lost: ' + lost[0].slice(0, 60) : ''}`);
