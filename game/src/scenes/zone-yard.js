@@ -12,7 +12,7 @@ import { standInZone } from '../world/bld3d.js';
 import { drawText, textWidth } from '../world/pixelfont.js';
 import { SYSTEMS, LEVEL_NAMES, levelOf, loadYard, yardLine, rankOf, RANKS } from '../core/yard.js';
 import { YARD_TERRAIN, ZW, TRACKS, HOUSE, DEX, WAGON_X, MAST, SIDING, PARKED, TOWER, SLEEPERS, BRIDGE, yardTile, yardProps } from '../world/yardmap.js';
-import { drawTerrain, terrainWalk, puddlesOf, EXTRA } from '../world/terrain-draw.js';
+import { drawTerrain, puddlesOf, EXTRA } from '../world/terrain-draw.js';
 import { waterFx } from '../world/water-fx.js';
 import { currentSeason } from '../world/seasons.js';
 export { yardTile, yardProps, TRACKS };
@@ -245,7 +245,7 @@ export const YARD_LAYOUT = {
   exit: 'west',
   signLabel: 'TO THE CITY',
   spawn: (z, from) => from === 'inside' ? { x: HOUSE.cx, y: HOUSE.bottom + 14, facing: 'down' } : { x: 3 * T, y: 14 * T + 10, facing: 'right' },
-  setup(z) { loadYard(); z.gantry = null; z.water = null; z.wagons = []; z.wagonBodies = false; z.terrain = null; z.walkRoute = null; z.walkLeg = null; z.walkBlock = null; },
+  setup(z) { loadYard(); z.gantry = null; z.water = null; z.wagons = []; z.wagonBodies = false; z.terrain = null; },
   tile: yardTile,
   props: yardProps,
   landmark(z) { drawTerrain(z, YARD_TERRAIN, { id: 'yard' }); drawTracks(z); drawTerrace(z); z.water = drawDrain(z); drawHouse(z); drawWagons(z); drawMast(z); },
@@ -258,7 +258,7 @@ export const YARD_LAYOUT = {
     z.addStatic(DEX.x - 5, DEX.y - 5, 10, 5);
   },
   refresh(z) { drawWagons(z); drawMast(z); },
-  update(z, dt) { z.water?.update(dt); terrainWalk(z); },
+  update(z, dt) { z.water?.update(dt); },
   hint: touch => touch ? 'The Integration Yard. Take the ramp down to the Switch House and tap its door to go in. Walk off the left edge to go back.' : 'The Integration Yard. Take the ramp down to the Switch House door and press E to go in. Walk off the left edge to go back.',
   spots: z => [{ kind: 'house', door: z.house.door, top: z.house.top + 30 }, { kind: 'dex', door: z.dex.door }, ...(z.gantry ? [{ kind: 'gantry', door: z.gantry.door, top: z.gantry.top }] : []), ...z.wagons.map(w => ({ kind: 'wagon', id: w.id, door: w.door, top: w.top }))],
   info(z, spot) {

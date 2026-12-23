@@ -37,8 +37,8 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     await page.waitForFunction((id) => window.__world.mode === 'zone' && window.__world.zone?.zoneId === id && !window.__world.hud?.irisClosed && window.__world.zone.terrain, { timeout: 30000 }, id).catch(() => {});
     await sleep(800);
   };
-  const place = (tx, ty) => page.evaluate((x, y) => { const z = window.__world.zone; z.target = null; z.walkRoute = null; z.player.body.reset(x, y); }, tx * T + 8, ty * T + 12);
-  const tile = () => page.evaluate(() => { const z = window.__world.zone, p = z.player; return { x: Math.floor(p.x / 16), y: Math.floor((p.y - 2) / 16), px: p.x, py: p.y, level: z.terrain.level[Math.floor((p.y - 2) / 16)]?.[Math.floor(p.x / 16)] }; });
+  const place = (tx, ty) => page.evaluate((x, y) => { const z = window.__world.zone; z.target = null; z.player.body.reset(x, y); }, tx * T + 8, ty * T + 12);
+  const tile = () => page.evaluate(() => { const z = window.__world.zone, p = z.player; return { x: Math.floor(p.x / 16), y: Math.floor((p.y - 2) / 16), px: p.x, py: p.y, f: window.__world.game.loop.frame, level: z.terrain.level[Math.floor((p.y - 2) / 16)]?.[Math.floor(p.x / 16)] }; });
   // hold a key until the player stops moving or the time runs out (a software renderer runs few frames a second)
   // With a place to reach, wait up to four times as long: on a slow software renderer the game takes shorter steps than
   // the clock (see edges.mjs), and standing still ends it anyway.
@@ -50,8 +50,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       await sleep(200);
       const s = await tile();
       if (until && until(s)) break;
-      if (last && Math.hypot(s.px - last.px, s.py - last.py) < 0.5) { if (++still >= 3) break; } else still = 0;
-      last = s;
+      if (last && Math.hypot(s.px - last.px, s.py - last.py) < 0.5) { if (++still >= 3 && s.f - last.f >= 6) break; } else { still = 0; last = s; } // still for six frames, not only for a while
     }
     await page.keyboard.up(key); await sleep(150);
     return tile();

@@ -14,7 +14,7 @@ import { groundBase } from '../world/occlude.js';
 import { standInZone } from '../world/bld3d.js';
 import { LEVELS, BRIEFS, loadWorks, worksLine, levelOpen, starsOf, WORKS, BREAK_N } from '../core/works.js';
 import { WORKS_TERRAIN, PATH, HALL, RIG, WREN, TABLE_X, TABLE_ROW, WEIR, FALLS, STREAM, POND, NAPKIN, COMPASS, PLANTING, worksTile, worksProps } from '../world/worksmap.js';
-import { drawTerrain, terrainWalk, puddlesOf } from '../world/terrain-draw.js';
+import { drawTerrain, puddlesOf } from '../world/terrain-draw.js';
 import { waterFx } from '../world/water-fx.js';
 import { SKIRT } from '../world/skirt.js';
 export { worksTile, worksProps };
@@ -195,7 +195,7 @@ export const WORKS_LAYOUT = {
     loadWorks();
     // One scene serves every zone, so clear what a visit before this one left on it.
     z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.inlay = null; z.nightGlow = null; z.lanternGlow = null; z.water = null; z.napkin = null;
-    z.terrain = null; z.walkRoute = null; z.walkLeg = null; z.walkBlock = null;
+    z.terrain = null;
     const off = bus.on('works:progress', () => { if (z.sys.isActive()) { drawTables(z); drawBunting(z); } });
     z.events.once('shutdown', () => { off && off(); world.hud?.hush('works-wren'); });
   },
@@ -210,7 +210,7 @@ export const WORKS_LAYOUT = {
     z.wren.s.play(`${key}_idle_down`);
     z.addStatic(WREN.x - 5, WREN.y - 5, 10, 5);
   },
-  update: (z, dt) => { z.water?.update(dt); updateRig(z, dt); updateInlay(z, dt); updateGlow(z); terrainWalk(z); },
+  update: (z, dt) => { z.water?.update(dt); updateRig(z, dt); updateInlay(z, dt); updateGlow(z); },
   refresh(z) { drawTables(z); drawBunting(z); },
   hint: touch => touch ? 'Blueprint Works. Follow the paving to the Drafting Hall door and tap it to go in. The Test Rig is up the stairs. Walk off the right edge to go back.' : 'Blueprint Works. Follow the paving to the Drafting Hall door and press E to go in. The Test Rig is up the stairs. Walk off the right edge to go back.',
   spots: z => [{ kind: 'hall', door: z.hall.door, top: z.hall.top + 40 }, { kind: 'rig', door: z.rig.door, top: z.rig.top + 4 }, ...(z.napkin ? [{ kind: 'napkin', door: z.napkin.door, top: z.napkin.top }] : []), { kind: 'wren', door: z.wren.door },
