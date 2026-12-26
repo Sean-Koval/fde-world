@@ -180,3 +180,4 @@ body.in-round[class] #round { overflow-x: hidden; }
 .rd .stp-tabs button { appearance: none; border: 1px solid var(--doc-line-2); border-bottom: 0; border-top: 5px solid #b4322c; background: var(--doc-2); color: var(--doc-ink); padding: 4px 9px 5px; min-height: 32px; font: 600 13px/1.25 var(--body); cursor: pointer; } .rd .stp-tabs button.ok { border-top-color: #3f8f50; } .rd .stp-tabs button.on { background: #f7d7ce; } .rd .stp-tabs button.ok.on { background: #dcefd9; }
 .stp-res .stp-now { font-size: 14.5px; padding: 8px 12px; } .stp-res .stp-now span { font-weight: 600; } .stp-res .stp-now .btn { margin-left: 6px; vertical-align: middle; }
 .ev-two .stp-h { margin: 12px 0 4px; } .ev-two > section > .stp-h:first-child { margin-top: 8px; }
+.rd .pl-ask .stp-seg button b { font-weight: 650; } .rd .pl-ask .stp-seg button small { font-weight: 400; font-size: 12px; }
