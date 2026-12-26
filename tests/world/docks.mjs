@@ -92,8 +92,8 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   check(lay.east && lay.blocked === 0 && lay.sign, 'the east edge stays open toward Harbor Park, with its sign');
   check(lay.pennants === 0, 'no pennants lit before you have cleared a job');
 
-  // 2b. the Docks use the city's zoom (a closer zoom of their own looked zoomed in on a big window), the camera leans
-  // south on the quay, and no window shape shows black bands round the map (the skirt carries land and water on)
+  // 2b. the Docks use the city's zoom (a closer zoom of their own looked zoomed in on a big window), you stand near
+  // the middle of the window on the quay, and no window shape shows black bands round the map (the skirt carries land and water on)
   if (!vp.isMobile) {
     const frame = async (w, h) => {
       await page.setViewport({ ...vp, width: w, height: h });
@@ -120,7 +120,8 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
     };
     const short = await frame(1280, 650);
     check(Math.abs(short.zoom / short.px - 3) < 0.01, `1280x650: the Docks use the city's zoom (${short.zoom})`);
-    check(short.py - short.top >= 40 && short.bottom > short.py + 40, `1280x650: on the quay the camera leans south and keeps the player clear of the top (${short.py - short.top} px)`);
+    const at = (short.py - short.top) / (short.bottom - short.top);
+    check(at > 0.38 && at < 0.62, `1280x650: on the quay you stand near the middle of the window (${Math.round(at * 100)}% down)`);
     if (SHOTS) await page.screenshot({ path: `/tmp/docks-1280x650-quay.png` });
     for (const [w, h] of [[1280, 650], [1366, 700], [1920, 900], [1920, 1080], [900, 950], [768, 1024], [2560, 1440], [3440, 1440], [1080, 1600]]) {
       const f = w === 1280 && h === 650 ? short : await frame(w, h);
