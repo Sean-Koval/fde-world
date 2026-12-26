@@ -4,7 +4,7 @@ import { baitDims as baitOf } from './sense.js';
 import { lc, test, rx, words, covers, money, clamp, jargonIn, firstName, NUM, hasNumber } from './text.js';
 import { designText, person, shiftHandled } from './round-state.js';
 import { withTimeout } from './ai.js';
-import { scoreEvals, judgeQuestion, barLine } from './evals.js';
+import { scoreEvals, judgeQuestion, barLine, lowBarLine } from './evals.js';
 import { hintCost, factCredit, hintedFinds } from './hints.js';
 import { groundCheck, groundGap, grounding, GROUND_DIMS, GROUND_ROUND } from './grounding.js';
 import { RUBRIC, anchors, anchorText } from './rubric.js';
@@ -278,7 +278,7 @@ export function score(sc, R0, opts = {}) {
   out.evals = clamp(E.score);
   sub.evals = E.parts.map(x => [x.label.toLowerCase(), x.ok ? 1 : x.part ? 0.5 : 0]);
   const missE = E.parts.filter(x => !x.ok);
-  gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : E.trusts ? 'Your plan lets the LLM judge stand in for people. Say what it lets through (how many answers people rejected did it pass?) and who still checks a sample.' : E.bar ? barLine(E.bar) : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
+  gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : E.trusts ? 'Your plan lets the LLM judge stand in for people. Say what it lets through (how many answers people rejected did it pass?) and who still checks a sample.' : E.low ? lowBarLine(E.low) : E.bar ? barLine(E.bar) : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
   const missMh = mh.filter(m => !mhHit.includes(m));
   gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? newsGap(sc, fired.find(x => !handled.includes(x))) : !safeOK && plain ? 'Your rules send or save things here before anyone looks. Say what they may never do on their own, and who catches a wrong one.' : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : shape < 4 && shapeLine ? shapeLine : !plain && cost < 3 ? 'Check your cost math against the price sheet.' : speed !== null && speed < 3.5 && speedLine ? speedLine : Math.max(fmCats.length, drew.fails) < 2 && plain ? 'Name at least two ways this breaks (a rule that is out of date, a case no rule fits, somebody away, a pile that backs up) and what you do when it happens.' : Math.max(fmCats.length, drew.fails) < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
   /* exec */
@@ -341,6 +341,8 @@ export function score(sc, R0, opts = {}) {
     // What the round says about a skill comes off its card: an empty card shows none of it.
     if (k === 'problem') weak.framing = 1; if (k === 'design') weak.injection = 1; if (k === 'evals') { weak.judge = 1; weak.stats = 1; }
     if (k === 'plan' && typeof rec === 'number') weak.constraint = mean3([1, rec2, push && push.score]); if (k === 'design' && rec2 !== null) weak.constraint = mean3([S.cards.plan ? rec : 1, 1, push && push.score]);
+  } else if (k === 'evals' && S.thin && S.share[k].all > 0.5) {
+    if (out[k] > 2) { out[k] = 2; gap[k] = 'You pressed the right buttons, but the words on your eval set could be anyone\'s. Name the kinds of case this customer gets wrong, who marks them, and what has to be right.'; } weak.stats = Math.min(weak.stats, 2);
   } else if (S.share[k].all <= 0.5) {
     // Half or more of what they wrote here says nothing: the rest can't earn more than its share of the card.
     const top = Math.round((1 + 3 * S.share[k].all) * 100) / 100, f = (top - 1) / 3; for (const a of { problem: ['framing'], plan: ['constraint'], design: ['injection'], evals: ['judge', 'stats'] }[k] || []) weak[a] = Math.min(weak[a], top);

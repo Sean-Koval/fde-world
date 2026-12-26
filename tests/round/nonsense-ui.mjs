@@ -65,6 +65,8 @@ for (const sid of ids) {
   const { r } = o; console.log(sid.padEnd(16), JSON.stringify(r.fin), r.avg, r.verdict, 'draft', o.d2 && `${o.d2.k} ${o.d2.before} to ${o.d2.after}`, o.live ? `live ${o.live.title || (o.live.end && o.live.end.title) || ''}` : '');
   if (V) { console.log('  hands', Object.entries(r.hands || {}).map(([k, h]) => h && `${k} ${h.score} [${h.parts.map(x => x.join(':')).join(', ')}]`).join('\n        ')); console.log('  evals', (r.evalParts || []).map(x => `${x.ok ? 'Covered' : x.part ? 'Partly' : 'Missing'} ${x.label}`).join('; ')); console.log('  weak', JSON.stringify(r.weak)); }
   for (const [k, v] of Object.entries(r.fin)) if (v > 1) { bad++; console.log(`FAIL ${sid}: ${k} scored ${v}`); }
+  for (const [k, v] of Object.entries(r.weak || {})) if (v > 1) { bad++; console.log(`FAIL ${sid}: the skill map gets ${v} for ${k}`); }
+  for (const x of r.evalParts || []) if (x.ok || x.part) { bad++; console.log(`FAIL ${sid}: the eval checklist ticks "${x.label}"`); }
   if (o.d2 && o.d2.after > 1) { bad++; console.log(`FAIL ${sid}: a second draft of nonsense scored ${o.d2.after}`); }
 }
 await browser.close(); await site.close(); try { assert.deepEqual(errors, []); } catch (e) { bad++; console.log(e.message); }

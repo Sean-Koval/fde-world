@@ -61,6 +61,14 @@ const RE = {
 export const namesBackstop = t => RE.callBack.test(t || '');
 // Does the text read the false-pass side (how many real failures get through)?
 export const readsFalsePass = t => w(FAIL_SRC).test(t || '');
+// The bar set by hand (steps/evalset.js writes "Ships when ... reaches N%"): at 75% or less, one answer in four or more can be
+// wrong and it still ships. Where the company's own rule lives with a number like that, it is a fair bar.
+export const LOW_BAR = 75;
+export function lowBar(sc, pct) {
+  if (!pct || pct > LOW_BAR) return false; const rule = (((sc && sc.answer_key) || {}).eval || {}).ship_rule || '';
+  return !(rule.match(/(?<![\d.])\d+(?:\.\d+)?(?=% or more)/g) || []).some(n => +n <= LOW_BAR + 5 && +n <= pct + 5);
+}
+export const lowBarLine = pct => `Your bar was ${pct}%, so it could get ${100 - pct} in every 100 wrong and still ship. Set it by what one wrong answer does to the person who gets it.`;
 const sentences = t => (t || '').split(/(?<!\d)[.!?](?!\d)|\n/);
 // Was any judge in this text compared with people? Strong words count anywhere; weak ones only beside the judge.
 // The judge only gets used after a check of what it lets by, or people grade that part until it does.
@@ -213,16 +221,17 @@ export function scoreEvals(sc, R) {
   got.ship = has(RE.ship, t) ? 1 : 0;
   // A bar the set is too small to show is a number, not a ship bar: half credit, and statistics can't score above 2.5.
   const bar = got.ship ? barCheck(ev) : null;
-  if (bar) got.ship = 0.5;
+  const set = (ev.match(/\bShips when [^\n]*? reaches (\d+)%/) || [])[1], low = lowBar(sc, +set) ? +set : 0;
+  if (bar || low) got.ship = 0.5;
   got.monitor = has(RE.monitor, t) ? 1 : 0;
   const hasCard = !!judgeCard(sc);
   got.call = hasCard ? scoreCall(R.judgeCall, sc) : null;
   let all = 0, sum = 0;
-  const parts = EVAL_PARTS.filter(([k]) => got[k] !== null).map(([k, label, w, tip]) => { all += w; sum += w * Math.min(1, got[k]); return { k, label, ok: got[k] >= 0.75, part: got[k] > 0 && got[k] < 0.75, tip: k === 'ship' && bar ? barLine(bar) : tip }; });
+  const parts = EVAL_PARTS.filter(([k]) => got[k] !== null).map(([k, label, w, tip]) => { all += w; sum += w * Math.min(1, got[k]); return { k, label, ok: got[k] >= 0.75, part: got[k] > 0 && got[k] < 0.75, tip: k === 'ship' && low ? lowBarLine(low) : k === 'ship' && bar ? barLine(bar) : tip }; });
   let score = ev.trim() ? 1 + 3 * sum / all : 1;
   const trusts = judgeMention && judgeGate(sc) !== 'yes' && !PEOPLE_GRADE.test(ev) && trustsJudge(ev);
   if (trusts) { got.judge = 0; score = Math.min(score, 2); }
   if (judgeMention && !judgeChecked) score = Math.min(score, 1.75);
   const judgeT = 1 + 3 * ((got.judge + (hasCard ? got.call : got.judge)) / 2);
-  return { score: Math.max(1, Math.min(4, score)), parts, judgeMention, judgeChecked, trusts, judge: judgeT, noise: bar ? Math.min(2.5, 1 + 3 * got.noise) : 1 + 3 * got.noise, bar, empty: !ev.trim() };
+  return { score: Math.max(1, Math.min(4, score)), parts, judgeMention, judgeChecked, trusts, judge: judgeT, noise: bar ? Math.min(2.5, 1 + 3 * got.noise) : 1 + 3 * got.noise, bar, low, empty: !ev.trim() };
 }

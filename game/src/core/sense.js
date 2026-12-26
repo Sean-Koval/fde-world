@@ -154,7 +154,7 @@ export function senseOf(text, kind = 'long', ctx = {}) {
   if (!n) return { ok: false, why: 'blank' };
   // A figure with its unit ("$9M", "3d", "2x") is an answer, not a throwaway letter.
   const figure = /^\W*\d[\d,.]*\s?[kmbdhwx]\b\W*$/i.test(raw);
-  if (!figure && (JUNK.has(raw.toLowerCase().replace(/[.!?]+$/, '')) || (alpha.length && !/\b[a-z]-?\d|\d-?[a-z]\b/i.test(raw) && alpha.every(w => JUNK.has(w) || w.length === 1)))) return { ok: false, why: 'junk' };
+  if (!figure && (JUNK.has(raw.toLowerCase().replace(/[.!?]+$/, '')) || (alpha.length && !/\b[a-z]-?\d|\d-?[a-z]\b/i.test(raw) && alpha.every(w => JUNK.has(w) || w.length === 1)))) return { ok: false, why: alpha.length && alpha.every(w => /^(asdf|qwerty)$/.test(w) || mashToken(w)) ? 'mash' : 'junk' };
   // Digits alone say nothing where words are asked for ("123" as a metric); a baseline or a cost can be a bare number.
   if (ctx.words && !alpha.length && /^[\d\s.,]+$/.test(raw)) return { ok: false, why: 'number' };
   const { mash, odd } = strangeWords(raw, ctx.sc);
@@ -286,13 +286,13 @@ export function cleanRound(sc, R0) {
   if (mute([...pl.parts, pl.slice, pl.exit])) { pl.parts = pl.parts.map(() => ''); pl.slice = ''; pl.exit = ''; num('plan'); }
   if (mute([d.flow, d.tools, d.safety, d.cost, ...pa])) { for (const k of ['flow', 'tools', 'safety', 'cost']) if (typeof d[k] === 'string') d[k] = ''; pa.forEach((x, i) => { pa[i] = ''; }); num('design'); }
   Object.assign(C, { problem: p, plan: pl, design: d, probeAns: pa, judgeCall, exec, push, bad }); if (b4) C.planBefore = b4;
-  const r0 = R.problem || {}, l0 = R.plan || {}, d0 = R.design || {}, a0 = R.probeAns || [];
+  const r0 = R0.problem || {}, l0 = R0.plan || {}, d0 = R0.design || {}, a0 = R0.probeAns || [];
   C.sense = {
     dropped: why,
     // Which cards had any words at all before the check.
     wrote: {
       problem: any(Object.values(r0)), plan: any([...(l0.parts || []), l0.slice, l0.exit]) || !!(R.push && any([R.push.ans])),
-      design: any([d0.flow, d0.tools, d0.safety, d0.cost, ...a0]), evals: any([d0.evals, R.judgeCall, ...a0]), exec: any([R.exec]),
+      design: any([d0.flow, d0.tools, d0.safety, d0.cost, ...a0]), evals: any([d0.evals, R.judgeCall, ...a0]), exec: any([R0.exec]),
     },
     cards: {
       problem: any(Object.values(p)),
@@ -303,6 +303,9 @@ export function cleanRound(sc, R0) {
     },
   };
   C.sense.share = shares(C, R, H, why);
+  // A hand-made eval set can be all buttons with a word in each box. Fewer than six different words, and hardly any of them
+  // this customer's, and the words are labels on the buttons, not a plan.
+  if (ew && C.sense.cards.evals) { const own = (sc && sc.ground && sc.ground.terms) || {}, l = new Set(gst(ew).filter(x => !JOIN.has(x))); C.sense.thin = l.size < 6 && [...l].filter(x => own[x]).length < 3; }
   return C;
 }
 // How much of each card's words say something: { card: { all, hand } }. A card whose text was composed from the hands-on
