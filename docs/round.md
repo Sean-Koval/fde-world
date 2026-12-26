@@ -44,8 +44,10 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
    (shifts) arrive after the Nth question to a person. A hint costs a little (tier 1 and 2).
 3. **Problem card**: problem, metric, baseline, target, guardrails, assumptions, scope. A problem statement that names
    technology is refused with a shake. Locking stamps the card; framing news may arrive.
-4. **Plan card**: up to five parts on a Now / Blocked / Later board, first slice, exit criteria. The curveball envelope
-   lands once two parts are written (tier 3+, or tier 2 with the setting on) or after five minutes; a two-minute
+4. **Plan card**, in three numbered parts: where the first slice sits in their work, the slice and its test in words, then
+   up to five cards on a Now / Blocked / Later board. The curveball envelope lands once there is a first draft (two cards,
+   the slice and its test; tier 3+, or tier 2 with the setting on), on Lock, or after five minutes. It closes onto one
+   panel at the top: the news, what it stops, and which stopped cards still read as they did. A two-minute
    re-plan clock runs. Locking fires decomposition news.
 5. **Design card**: shape (five choices: fixed workflow, workflow with one agent step, single call, agent, human with a draft assist; scored by fit to the scenario, see core/shape.js), flow, tools, safety, evals, cost, with a price sheet. Design news arrives.
    At tier 3+ a second requirement (`curveball_2` in the scenario YAML) lands mid-build: once two design fields have
@@ -63,8 +65,8 @@ no chime and shows no +FINDING emote, so the room doesn't give away what the rou
 Reactions (feedback only, never scored): locking the problem card draws a line from the sponsor (first in the cast),
 the plan from whoever owns delivery, the design from Sam, as a speech bubble with a mood portrait over the office band
 for about 2.5 s (tap to dismiss; no animation in fast mode or reduced motion; plain text at the top of the next card in
-the calm look). In review, the first press of "Bring in the executive" has Sam reply under each answer and the judge
-check (answers then lock); the button reads "Bring them in" and a second press brings the executive in. After Send the
+the calm look). In review, the first press ("Hear Sam's reply") has Sam reply under each answer and the judge
+check (answers then lock); the button then names the executive and a second press brings the executive in. After Send the
 executive answers with a mood portrait for about 2 s (skipped in fast mode, reduced motion and the calm look, where the
 line shows on the next screen). Each reaction is `{speakerId, mood, tone, line}`, saved in `R.reacts`, and emits
 `round:speaker` with `mood` (`happy` as `lean_in`, `think`, `worried` as `vague`). Lines are fixed templates that never

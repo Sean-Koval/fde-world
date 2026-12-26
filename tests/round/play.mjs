@@ -255,12 +255,12 @@ async function playUI(page, sid, kind, { shots = '', claude = false, onDebrief =
   check(leak === 0, `${sid} ${kind}: no answer key on screen during review`);
   if (await page.$('#round #jca')) { await click(page, `[data-jfill="${kind}"]`); await sleep(50); check(!!(await page.evaluate(() => window.__round.R.judgeCall)), `${sid} ${kind}: judge check answered`); }
   if (shots) await shot(page, `${shots}-7-review`);
-  // First press: Sam replies to each answer; the button then reads "Bring them in" and a second press brings them in.
+  // First press: Sam replies to each answer; the button then names the executive and a second press brings them in.
   const lbl = await dock(page, 0); await page.waitForSelector('#round .react.reply', { timeout: 5000 });
   const sam = await page.evaluate(() => ({ n: document.querySelectorAll('#round .react.reply').length, want: window.__round.R.probes.length + (document.querySelector('#round #jca') ? 1 : 0),
     tones: [...document.querySelectorAll('#round .react.reply')].map(e => ['good', 'mixed', 'weak'].find(t => e.classList.contains(t))), label: document.querySelector('#round .rd-dock .btn').textContent,
     ro: [...document.querySelectorAll('#round [data-a], #round #jca')].every(t => t.readOnly), scr: window.__round.R.scr, mood: window.__events.filter(e => e[0] === 'round:speaker' && e[1].personId === 'teammate' && e[1].mood).length }));
-  check(lbl === 'Bring in the executive' && sam.scr === 'review' && sam.label === 'Bring them in' && sam.n === sam.want && sam.ro && sam.mood > 0, `${sid} ${kind}: Sam replies to each answer (${sam.n}/${sam.want}), then "Bring them in"`);
+  check(lbl === "Hear Sam's reply" && sam.scr === 'review' && /^Meet \S+$/.test(sam.label) && sc.executive.name.includes(sam.label.slice(5)) && sam.n === sam.want && sam.ro && sam.mood > 0, `${sid} ${kind}: Sam replies to each answer (${sam.n}/${sam.want}), then "${sam.label}"`);
   check(kind === 'strong' ? !sam.tones.includes('weak') : sam.tones[0] === 'weak' && !sam.tones.includes('good'), `${sid} ${kind}: Sam's replies fit the answers (${sam.tones.join(',')})`);
   if (shots) { await sleep(900); await shot(page, `${shots}-7b-sam-replies`); }
   await dock(page, 0); await waitScr(page, 'exec');
