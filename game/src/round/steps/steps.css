@@ -157,7 +157,7 @@ body.in-round[class] #round { overflow-x: hidden; }
 #evTime.over b { color: #a12b25; } #evTime.over .ev-clock i { background: #b4322c; }
 /* Each step's own first line, its numbered parts, an earlier card kept in view, and what's left beside Lock. */
 .rd .stp-why { margin: 0 0 6px; font-size: 15px; line-height: 1.45; max-width: 135ch; }
-.stp-carry { margin: 0 0 6px; padding: 5px 10px; background: var(--doc-2); font-size: 13.5px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .stp-carry b { font-weight: 650; margin-right: 8px; }
+.stp-carry { margin: 0 0 6px; padding: 5px 10px 0; border-bottom: 5px solid var(--doc-2); /* not padding: a third line would show in it */ background: var(--doc-2); font-size: 13.5px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .stp-carry b { font-weight: 650; margin-right: 8px; }
 .card.stp { counter-reset: part; } .stp-part { margin-top: 14px; outline: 0; scroll-margin: 90px; } .stp-h { counter-increment: part; display: flex; gap: 2px 14px; align-items: baseline; flex-wrap: wrap; } .rd .card.stp .stp-h h2 { margin: 0; color: var(--doc-ink); }
 .stp-h h2::before { content: counter(part); display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; background: #2b2433; color: #f6eedb; font: 650 13px/1 var(--body); } .stp-h span { font-size: 14px; color: var(--doc-dim); }
 .stp-look { animation: stp-look .7s ease-out; } @keyframes stp-look { from { box-shadow: 0 0 0 6px #e9973b88; } to { box-shadow: 0 0 0 6px #e9973b00; } } @media (prefers-reduced-motion: reduce) { .stp-look { animation: none; } }
