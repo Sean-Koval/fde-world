@@ -15,7 +15,7 @@ import { cleanRound } from './sense.js';
 import { launchWeek } from './steps/replay.js';
 import { cleanBoard, drawn, reach, touches } from './steps/board.js';
 import { FACTS } from './golive-facts.js';
-import { playFirst } from './golive-first.js';
+import { playFirst, allWeeks } from './golive-first.js';
 import { rng } from './drills.js';
 import { hashStr } from './shuffle.js';
 import { flagHits, ownWork, saysMust } from './scoring.js';
@@ -660,7 +660,9 @@ const FIRST_UNTIL = Date.UTC(2026, 11, 23, 4, 16); // when the second rules reac
 export function rulesOf(sc, R, board = drawn(R.work?.board) ? cleanBoard(R.work.board) : null) {
   const L = R.live, picks = L?.picks || {}, keys = Object.keys(picks); if (!L || L.engine !== 'cases') return RULES;
   if ([1, 2, 3, 4].includes(L.rules)) return L.rules;
-  if (!keys.length) return L.end ? 2 : RULES;
+  // Weeks that have begun keep their rules, also when nothing is decided yet: the decision on the screen has its buttons already.
+  // With nothing to tell the first two apart, the day the round began does. Not begun yet: today's.
+  if (!keys.length) return L.end ? 2 : !(L.at > 0) ? RULES : (R.started || 0) < FIRST_UNTIL ? 1 : 2;
   if (keys.some(k => picks[k] === 3 || (k.startsWith('size.') && picks[k] === 2))) return 2; // buttons the first rules never had
   // The rules that reach every decision in the save, and its ending if it had one, are the ones it was played by.
   const fits = r => { const run = playPilot(sc, R, picks, board, r); return keys.every(k => run.beats.some(e => e.key === k && e.pick !== null)) && (L.end ? !!run.ending && L.at === run.beats.length : (L.at || 0) <= run.beats.length); };
@@ -823,6 +825,15 @@ function noteOutcome(move, fit, why, x) {
     { take: 'The sponsor expected you to say yes to all of it.', part: 'The sponsor asks why it has to be all or nothing.', hold: 'The sponsor asks what happens if it goes wrong with nobody from your team there.' }[fit];
   return `${line} It’s advice for after the eight weeks, so nothing here was tried. ${why}`;
 }
+// The second rules could still make an offer in week eight. It counts there as it always did, and what is said stops at that week.
+function lastWeekOutcome(move, fit, why, x) {
+  const line = {
+    take: { take: 'It went in for the last week without a stumble.', part: 'Half of it went well and half of it came back, with no week left to put that right.', hold: 'Some of it came back the same week, with no week left to put it right.' },
+    part: { hold: 'Even a part was too much for the last week, and some of it came back.', else: 'You agreed on a part of it, and the eight weeks ended before it could start.' },
+    hold: { else: `The eight weeks ended without ${x.offer}, so it stays a question for after the handover.` },
+  }[move];
+  return `${line[fit] || line.else} ${why}`;
+}
 function sizeOutcome(move, fit, why, x, last) {
   const line = {
     take: { take: 'It went in without a stumble.', part: 'Half of it went well and half of it didn’t. Next week was spent putting that right.', hold: 'It came back within days, and next week everything had to stop.' },
@@ -853,8 +864,8 @@ function playPilot(sc, R, picks, board, rules = RULES) {
     run.ending = { tone: 'bad', title: 'Nothing to launch', text: `The steps on your board don’t say what happens to ${unit}, so there was nothing for ${team} to run, and they kept the old process. Next time, name each step by what it does.` };
     return run;
   }
-  const staff = new Set(), open = new Set(), fixAt = new Map(), stopped = new Set(), growAt = [], offers = [2, 5];
-  let copies = 1, reserve = 0, misses = 0, reviews = 0, next = 0, halves = 0, gone = 0, backed = false;
+  const staff = new Set(), open = new Set(), fixAt = new Map(), stopped = new Set(), growAt = [], grown = [], offers = [2, 5];
+  let copies = 1, reserve = 0, misses = 0, reviews = 0, stoodAll = 0, next = 0, halves = 0, gone = 0, backed = false;
   const moodChange = (id, by) => { mood[id] = Math.max(-2, Math.min(2, (mood[id] || 0) + by)); };
   // e.fit is the position of the move the situation asks for. The page never shows it before the choice.
   const respond = (e, kinds, texts, results, fit, act) => {
@@ -866,7 +877,7 @@ function playPilot(sc, R, picks, board, rules = RULES) {
   };
   for (let week = 1; week <= WEEKS; week++) {
     let pause = stopped.has(week), half = false, slips = 0;
-    copies += growAt.filter(w => w === week).length;
+    for (const g of growAt) if (g.week === week) { copies++; grown.push(g.offer); }
     for (const [id, w] of fixAt) if (w <= week) { held[id] = true; staff.delete(id); open.delete(id); }
     // Stagger the first seven weeks. Revisit an actual choice on quiet
     // weeks and at handover, giving fixes time to work before the ending.
@@ -920,20 +931,22 @@ function playPilot(sc, R, picks, board, rules = RULES) {
       const e = { key: 'size.' + due, week, beat: { from: 'exec', tone: 'ask' }, choices: [], pick: null, mood: { ...mood },
         text: `${handover ? `The eight weeks are up, and ${offer} never got its turn. ${say}` : `We can add ${offer}. ${say}`}${loose ? ` And ${team} ${/s$/.test(team) ? 'are' : 'is'} still getting work back.` : ''}${handover ? ' What goes in your handover note?' : ''}` };
       beats.push(e);
-      if (!respond(e, SIZES, buttons(SIZES, x, `${sc.id}:size.${due}`, handover ? NOTE : SAY), m => handover ? noteOutcome(m, fit, why, x) : sizeOutcome(m, fit, why, x, now && week + 2 > WEEKS), fit, m => {
+      if (!respond(e, SIZES, buttons(SIZES, x, `${sc.id}:size.${due}`, handover ? NOTE : SAY), m => handover ? noteOutcome(m, fit, why, x) : week === WEEKS ? lastWeekOutcome(m, fit, why, x) : sizeOutcome(m, fit, why, x, week + 2 > WEEKS), fit, m => {
         calls.push({ name: cap(offer), good: m === fit, why }); moodChange('exec', m === fit ? 1 : -1);
         if (handover) { if (m === fit && m !== 'hold') backed = true; return; }
-        if (m === 'hold') { reserve++; for (const id of open) staff.add(id); open.clear(); if (fit === 'hold') growAt.push(week + 2); return; }
-        if (fit === 'hold' || (fit === 'part' && m === 'take')) { extra = 1; stopped.add(week + 1); if (fit === 'part') growAt.push(week + 2); return; }
-        if (m === 'take') copies++; else growAt.push(week + 1);
+        if (m === 'hold') { reserve++; for (const id of open) staff.add(id); open.clear(); if (fit === 'hold') growAt.push({ week: week + 2, offer }); return; }
+        if (fit === 'hold' || (fit === 'part' && m === 'take')) { extra = 1; stopped.add(week + 1); if (fit === 'part') growAt.push({ week: week + 2, offer }); return; }
+        if (m === 'take') { copies++; grown.push(offer); } else growAt.push({ week: week + 1, offer });
       })) return run;
       if (!handover) break;
     }
     const apps = copies * seen.length + extra;
     const clear = copies * seen.filter(c => held[c.id]).length, kept = pause ? 0 : half ? Math.floor(clear / 2) : clear;
     const returned = Math.min(apps - kept, copies * released + extra);
-    reviews += apps - kept - returned; misses += returned; run.kept += kept;
-    weeks.push({ week, apps, kept, returned, pause, drop: round1(100 * (apps - kept) / apps) }); if (half) halves++;
+    // Work that stood still while the team made repairs is not work that a person checked: the two are counted apart.
+    const stood = pause ? apps - returned : half ? Math.min(clear - kept, apps - kept - returned) : 0;
+    reviews += apps - kept - returned - stood; stoodAll += stood; misses += returned; run.kept += kept;
+    weeks.push({ week, apps, kept, returned, stood, pause, drop: round1(100 * (apps - kept) / apps) }); if (half) halves++;
   }
   for (const [id, w] of fixAt) if (w <= WEEKS + 1) { held[id] = true; staff.delete(id); }
   run.handled = Object.fromEntries([...staff].map(id => [id, 'checked by staff']));
@@ -946,7 +959,7 @@ function playPilot(sc, R, picks, board, rules = RULES) {
     copies === 1 ? ['ask', 'A small pilot', `The final batch held. The sponsor wants a larger trial before adding ${pilot.expansion}.`] :
     ['good', 'Cleared for expansion', pilot.win];
   run.ending = { tone: ending[0], title: ending[1], text: ending[2] + ` ${good} of your ${calls.length} calls fitted what was going on.` + ' In week eight, ' + last.kept + ' of ' + last.apps +
-    ' cleared on the first pass. Across the eight weeks, ' + reviews + ' needed extra review and ' + misses + ' came back after release.' };
+    ' cleared on the first pass.' + allWeeks(reviews, stoodAll, misses) };
   return run;
 
   // The sponsor reads what happened to the team, not only how many calls fitted: a pilot kept small on purpose, one that still
@@ -957,15 +970,19 @@ function playPilot(sc, R, picks, board, rules = RULES) {
     const s = n => n === 1 ? '' : 's', lost = `The batch stood still in ${N(stops)} of the eight weeks`;
     const steady = clean ? `it has now run clean for ${N(clean)} week${s(clean)}` : 'week eight still needed second passes';
     const trouble = stops > 1 ? `${lost}.` : misses ? `${cap(unit)} kept coming back after release.` : `${cap(team)} spent the pilot on second passes.`;
+    // What was added on the way, and what could still be. Every ending but the best says what the sponsor would have to see next.
+    const left = [pilot.expansion, pilot.extra].filter(o => !grown.includes(o)), grow = left.length ? `adding ${left[0]}` : 'taking on anything else';
     const [tone, title, text] = unresolved ? ['bad', 'Back to the old process', `The sponsor stopped the rollout after another return on “${unresolved.name}”. ` +
-        (pilot.cases[unresolved.id]?.[1] || `The plan still left ${team} without instructions.`)] :
-      share < 0.4 && calls.length > 3 ? ['bad', 'Back to the old process', `The sponsor stopped the rollout. ${trouble}`] :
-      share < 0.7 && staff.size ? ['ask', 'Still on a second shift', `The pilot stays live with a second check on ${unit}. ${pilot.cost}`] :
-      (share < 0.7 || (copies === 1 && !backed)) && (stops || clean < 2) ? ['ask', 'Only just steady', `${stops ? lost + ', and ' + steady : cap(steady)}. Before adding ${pilot.expansion}, the sponsor wants four clean weeks in a row.`] :
-      share < 0.7 || (copies === 1 && !backed) ? ['ask', 'A small pilot', `It ran clean for ${clean === WEEKS ? 'all eight weeks' : `the last ${N(clean)} weeks`}, on a small batch. The sponsor has not seen it with more work, and wants that before adding ${pilot.expansion}.`] :
+        (pilot.cases[unresolved.id]?.[1] || `The plan still left ${team} without instructions.`) + ` Before another try, the sponsor wants to see a check that catches this one, and four weeks with nothing coming back.`] :
+      share < 0.4 && calls.length > 3 ? ['bad', 'Back to the old process', `The sponsor stopped the rollout. ${trouble} Before another try, the sponsor wants to see four weeks in a row on a small batch with ${stops > 1 ? 'no stop' : misses ? 'nothing coming back' : 'no second pass'}.`] :
+      share < 0.7 && staff.size ? ['ask', 'Still on a second shift', `The pilot stays live with a second check on ${unit}. ${pilot.cost} Before that check can go, the sponsor wants to see four weeks in which it finds nothing.`] :
+      (share < 0.7 || (copies === 1 && !backed)) && (stops || clean < 2) ? ['ask', 'Only just steady', `${stops ? lost + ', and ' + steady : cap(steady)}. Before ${grow}, the sponsor wants ${clean < 4 ? 'four clean weeks in a row' : 'four more clean weeks, with no stop'}.`] :
+      share < 0.7 || (copies === 1 && !backed) ? ['ask', 'A small pilot', `It ran clean for ${clean === WEEKS ? 'all eight weeks' : `the last ${N(clean)} weeks`}, ` + (grown.length ?
+        `with ${grown.join(' and ')} added. The sponsor still calls it a pilot, and before ${grow} wants to hear how you decide what is ready to join.` :
+        `on the work it began with. The sponsor has not seen it take on anything else, and wants that before ${grow}.`)] :
       ['good', 'Cleared for expansion', pilot.win];
-    run.tally = { stops, halves, clean, reviews, misses, gone };
+    run.tally = { stops, halves, clean, reviews, stood: stoodAll, misses, gone, grown: grown.length };
     return { tone, title, text: `${text}${calls.length ? ` ${good} of your ${calls.length} calls fitted what was going on.` : ''} In week eight, ${last.kept} of ${last.apps} cleared on the first pass.` +
-      ` Across the eight weeks, ${reviews} needed extra review and ${misses} came back after release.${gone ? ` ${cap(N(gone) || String(gone))} thing${s(gone)} had already gone wrong by the time you heard, and ${gone === 1 ? 'that one' : 'those'} can’t be taken back.` : ''}` };
+      `${allWeeks(reviews, stoodAll, misses)}${gone ? ` ${cap(N(gone) || String(gone))} thing${s(gone)} had already gone wrong by the time you heard, and ${gone === 1 ? 'that one' : 'those'} can’t be taken back.` : ''}` };
   }
 }
