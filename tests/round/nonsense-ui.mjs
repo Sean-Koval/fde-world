@@ -55,6 +55,8 @@ async function play(sid) {
   await p.waitForSelector('#round #pa0'); await fillAll(p, 'textarea'); await dockOn(p); await p.waitForSelector('#round .react.reply'); const sam = await text(p); await dockOn(p); await until(p, 'exec');
   for (let i = 0; i < 4 && await has(p, '#badAns'); i++) { await put(p, '#badAns', X3()); await press(p, '#badSend'); await sleep(400); }
   for (let i = 0; i < 6 && (await state(p)).scr === 'exec'; i++) { if (await has(p, '#xa')) await put(p, '#xa', X3()); await sleep(50); await dockOn(p); await sleep(400); }
+  await p.waitForFunction(() => window.__round.R.scr !== 'exec', { timeout: 15000 });
+  if ((await state(p)).scr === 'golive' && !MIX) { assert.match(await text(p), /Nothing to launch/, 'go-live has nothing to run'); await p.screenshot({ path: `tests/out/nonsense-${sid}-golive.png` }); }
   await goLive(p); const live = (await state(p)).live || null; for (let i = 0; i < 40 && (await state(p)).scr !== 'debrief'; i++) { if ((await state(p)).scr === 'selfgrade') await dockOn(p, 1); await sleep(250); } await until(p, 'debrief');
   await sleep(800); await p.screenshot({ path: `tests/out/nonsense-${sid}.png` }); const R = await state(p), pages = [];
   if (await p.evaluate(() => /Show phase scores/.test(document.querySelector('#round .rd-dock').textContent))) await dockOn(p); await sleep(200); await p.screenshot({ path: `tests/out/nonsense-${sid}-phases.png`, fullPage: true });

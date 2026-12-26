@@ -1,10 +1,13 @@
 // The Go-live screen in the built page: a strong and a weak Larchmont design each run their eight weeks, on a desktop
-// and a phone. Every beat has to be readable, every choice pressable, and nothing may reach the score.
+// and a phone. Every beat has to be readable, every choice pressable, and nothing may reach the score. The weeks stop only for a
+// decision: one press to start, one for each decision and one to leave, with what came of the last one shown beside the next.
 //   node tests/round/golive-ui.mjs [--no-build]     screenshots: tests/out/golive-*.png
 import puppeteer from 'puppeteer';
 import { PHONES } from '../sizes.mjs';
 import { meet, put } from './steps-ui.mjs';
 import { seedFirstLoad } from '../seed.mjs';
+import { playLive } from '../../game/src/core/golive.js';
+import { cleanBoard } from '../../game/src/core/steps/board.js';
 import { serveFile } from '../serve.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -31,6 +34,11 @@ const CARDS = {
 // action. On a phone the entire list can start below the sticky footer.
 async function showChoices(page, label, touch) {
   const dock = '#round .rd-dock .btn';
+  // With every choice in sight there is nothing to scroll to, and only Skip is offered.
+  if (await page.$eval(dock, b => b.style.display === 'none')) {
+    check(await page.evaluate(() => { const top = document.querySelector('#round .rd-top').getBoundingClientRect().bottom, bottom = document.querySelector('#round .rd-dock').getBoundingClientRect().top; return [...document.querySelectorAll('#round .gl-opts button')].every(b => { const r = b.getBoundingClientRect(); return r.top >= top && r.bottom <= bottom && r.height >= 44; }); }), label + ': every choice is in sight without scrolling');
+    return;
+  }
   const before = await page.evaluate(() => JSON.stringify(window.__round.R.live));
   const ready = await page.$$eval(dock, ([guide, skip]) => !guide.disabled && !guide.classList.contains('ghost') &&
     !skip.disabled && skip.classList.contains('ghost') && /Skip/.test(skip.textContent));
@@ -72,15 +80,23 @@ async function play(page, view, kind) {
   await page.waitForFunction(() => window.__round.R.scr === 'golive', { timeout: 8000 });
   check((await page.$eval('#round .rd-steps', e => e.textContent)).includes('Go-live'), `${L}: the phase bar shows Go-live`);
   const shot = n => page.screenshot({ path: path.join(OUT, `golive-${view}-${kind}-${n}.png`) });
-  const state = () => page.evaluate(() => { const C = window.__round, b = document.querySelector('#round .rd-dock .btn');
+  const state = () => page.evaluate(() => { const C = window.__round, b = [...document.querySelectorAll('#round .rd-dock .btn')].find(x => x.style.display !== 'none');
     // Check what the player can press before scrolling the page.
     const hit = el => { const r = el.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && (at === el || el.contains(at)) && r.height >= 40; };
     const opts = [...document.querySelectorAll('#round [data-c]:not(:disabled)')];
-    return { scr: C.R.scr, at: C.R.live && C.R.live.at, opts: opts.length, dock: b && b.textContent, dockOk: b ? hit(b) : null, wide: document.documentElement.scrollWidth > innerWidth + 1, week: (document.querySelector('#glBeat .tag') || {}).textContent, why: !!document.querySelector('#round .gl-why') }; });
-  await sleep(500); await shot('0'); let s = await state(), n = 0, asked = 0, resumed = false; const weeks = [];
+    return { scr: C.R.scr, at: C.R.live && C.R.live.at, opts: opts.length, dock: b && b.textContent, dockOk: b ? hit(b) : null, wide: document.documentElement.scrollWidth > innerWidth + 1, week: (document.querySelector('#glBeat .tag') || {}).textContent, seen: [...document.querySelectorAll('#round .gl-since .gl-news .gl-pn, #glBeat .tag')].map(e => +(e.textContent.match(/^Week (\d)/) || [])[1]).filter(Boolean) }; });
+  await sleep(500); await shot('0'); let s = await state(), n = 0, asked = 0, presses = 0, resumed = false; const weeks = [];
   while (s.scr === 'golive' && n++ < 40) {
     if (s.wide) check(false, `${L}: scrolls sideways at "${s.week}"`);
     if (!s.dockOk) check(false, `${L}: the dock button can't be pressed at "${s.week}"`);
+    weeks.push(...s.seen);
+    if (s.at && !resumed && (asked === 2 || kind === 'strong')) { // leaving and coming back lands on the same beat
+      resumed = true; const seen = () => page.evaluate(() => JSON.stringify([window.__round.R.live, document.querySelector('#round .gl-story').textContent])), before = await seen();
+      await page.evaluate(() => { const C = window.__round; C.save(true); C.exitOffice(); C.resume(); }); await sleep(200);
+      // the closing and opening circles play once each; nobody can press through them, and they always end
+      await page.waitForFunction(() => window.__world.mode === 'office' && !document.querySelector('.iris.on') && !window.__world.hud.irisClosed, { timeout: 12000, polling: 100 }); await sleep(150);
+      check(before === await seen(), `${L}: a resumed round is on the same beat`);
+    }
     if (s.opts) {
       asked++;
       await showChoices(page, L + ' ' + s.week, view === 'phone');
@@ -95,31 +111,27 @@ async function play(page, view, kind) {
       // the intended one can now sit behind the sticky header on a phone.
       const target = `#round [data-c="${kind === 'strong' ? 0 : 2}"]`;
       await page.$eval(target, b => b.scrollIntoView({ block: 'center', behavior: 'instant' }));
-      if (view === 'phone') await page.tap(target); else await page.click(target);
+      const said = await page.$eval(target, b => b.textContent), key = await page.evaluate(() => window.__round.main.querySelector('#glBeat').textContent);
+      if (view === 'phone') await page.tap(target); else await page.click(target); presses++;
       await sleep(60);
-      if (!(await page.$('#round .gl-result'))) check(false, `${L}: no result shown at "${s.week}"`);
-      await sleep(80); await shot(`b${s.at}-picked`);
-    } else if (s.at) { await sleep(380); await shot(`b${s.at}`); }
-    if (/^After/.test(s.week || '')) { await sleep(380); await shot('end'); break; }
-    if (s.week) weeks.push(+(s.week.match(/Week (\d)/) || [])[1] || 0);
-    if (s.at === 4 && !resumed) { // leaving and coming back lands on the same beat
-      resumed = true; const before = await page.evaluate(() => { const C = window.__round; C.save(true); return JSON.stringify([C.R.live, document.querySelector('#glBeat .gl-say').textContent]); });
-      await page.evaluate(() => { const C = window.__round; C.exitOffice(); C.resume(); }); await sleep(200);
-      // the closing and opening circles play once each; nobody can press through them, and they always end
-      await page.waitForFunction(() => window.__world.mode === 'office' && !document.querySelector('.iris.on') && !window.__world.hud.irisClosed, { timeout: 12000, polling: 100 }); await sleep(150);
-      check(before === await page.evaluate(() => JSON.stringify([window.__round.R.live, document.querySelector('#glBeat .gl-say').textContent])), `${L}: a resumed round is on the same beat`);
+      const came = await page.evaluate(() => ({ pick: document.querySelector('#round .gl-since .gl-pick')?.textContent || '', result: document.querySelector('#round .gl-since .gl-result')?.textContent || '', top: window.__round.root.scrollTop, focus: document.activeElement?.id, next: document.querySelector('#glBeat')?.textContent }));
+      check(came.pick.endsWith(said) && came.result.length > 20 && came.next !== key && came.top === 0 && came.focus === 'glSince', `${L}: a choice at "${s.week}" shows what came of it, on top of what comes next`);
+      s = await state(); continue;
     }
+    if (/^After/.test(s.week || '')) { await sleep(380); await shot('end'); break; }
+    presses++;
     await page.click('#round .rd-dock .btn'); await sleep(60); s = await state();
   }
   check([1, 2, 3, 4, 5, 6, 7, 8].every(w => weeks.includes(w) || (kind === 'weak' && [3, 4, 8].includes(w))), `${L}: the weeks play in order (${weeks.join(' ')})`);
   check(kind === 'strong' ? asked <= 3 : asked >= 4, `${L}: ${asked} choices`);
   const end = await page.evaluate(() => (document.querySelector('.gl-end h1') || {}).textContent);
   check(end === (kind === 'strong' ? 'Rolled out to both states' : 'Shut down'), `${L}: ends "${end}"`);
-  await page.click('#round .rd-dock .btn');
+  await page.click('#round .rd-dock .btn'); presses++; check(presses === asked + 2, `${L}: ${presses} presses for ${asked} decisions`); check(resumed, `${L}: left and came back on the way`);
   await page.waitForFunction(() => ['selfgrade', 'debrief'].includes(window.__round.R.scr), { timeout: 15000 });
   await page.evaluate(() => { const C = window.__round; if (C.R.scr === 'selfgrade') { C.R.self = null; C.go('judging'); } });
   await page.waitForFunction(() => window.__round.R.scr === 'debrief', { timeout: 15000 });
   check(await page.evaluate(t => (document.querySelector('#liveLine') || {}).textContent.includes(t), end), `${L}: the debrief names the ending`);
+  await page.evaluate(() => { const r = window.__round.root; r.scrollTop = 40; window.dispatchEvent(new Event('resize')); r.scrollTop = 0; }); await sleep(80); // scrolling after go-live is nothing to it
   // A board-driven launch with a longer case on a small screen, both
   // motion settings. The runs above use Larchmont's numbered legacy beats.
   if (view === 'phone' && kind === 'weak') {
@@ -165,7 +177,7 @@ async function pilot(name, size) {
       if (await page.$('#round .gl-end')) break;
       const open = await page.$$('#round [data-c]:enabled');
       if (open.length) { const k = [2, 0, 1, 0][n++ % 4] % open.length; await page.$eval(`#round [data-c="${k}"]`, e => e.click()); met++; }
-      await page.click('#round .rd-dock .btn'); await sleep(40);
+      else await page.click('#round .rd-dock .btn'); await sleep(40);
     }
     check(met >= 8 && weeks >= 8, `${L}: ${met} decisions, the newest figure and "goal" never overlap`);
     const nums = await page.evaluate(() => { const run = document.querySelector('#round .gl-board'), rows = [...run.querySelectorAll('table.sr tr')].slice(1).map(r => [...r.children].map(c => c.textContent)); const sum = i => rows.reduce((a, r) => a + +r[i], 0); return { head: [...run.querySelectorAll('.gl-nums small')].map(e => e.textContent), cost: [...run.querySelectorAll('.gl-cost b')].map(e => +e.textContent), want: [sum(4), sum(5), rows.filter(r => r[6] === 'yes').length], rows: rows.length, back: run.querySelectorAll('.gl-chart .back').length }; });
@@ -182,7 +194,7 @@ async function pilot(name, size) {
     check(stops === 1 && /^Week 6 /.test(six) && first === one && held === one, `${L}: arrows, Home and Enter do the same without a mouse`);
     // What happened, kept with what came of it.
     await page.$eval('#round .gl-past summary', e => e.click()); await sleep(80);
-    const log = () => page.evaluate(() => ({ weeks: [...document.querySelectorAll('#round .gl-log h3')].map(e => e.textContent).join(), rows: [...document.querySelectorAll('#round .gl-log li')].map(e => e.textContent), picks: document.querySelectorAll('#round .gl-pick').length, then: [...document.querySelectorAll('#round .gl-then')].every(e => e.textContent.length > 20), names: document.querySelectorAll('#round .gl-pn').length }));
+    const log = () => page.evaluate(() => ({ weeks: [...document.querySelectorAll('#round .gl-log h3')].map(e => e.textContent).join(), rows: [...document.querySelectorAll('#round .gl-log li')].map(e => e.textContent), picks: document.querySelectorAll('#round .gl-log .gl-pick').length, then: [...document.querySelectorAll('#round .gl-then')].every(e => e.textContent.length > 20), names: document.querySelectorAll('#round .gl-pn').length }));
     const a = await log(); check(a.weeks === [1, 2, 3, 4, 5, 6, 7, 8].map(w => 'Week ' + w).join() && a.picks === met && a.then && a.names >= 9, `${L}: the eight weeks list ${a.names} named events and ${a.picks} decisions with their results`);
     // Scrolled down in that list, the weeks on the left stay clear of the top bar, and the list has a surface of its own.
     let clear = true; for (const y of [120, 290, 600]) { await page.evaluate(y => { window.__round.root.scrollTop = y; }, y); await sleep(60); clear = clear && await page.evaluate(() => { const top = document.querySelector('#round .rd-top').getBoundingClientRect().bottom, w = document.querySelector('#round .gl-weeks').getBoundingClientRect(); return w.top >= top - .5; }); if (y === 290) await page.screenshot({ path: path.join(OUT, `golive-weeks-${name}-list.png`) }); }
@@ -194,8 +206,34 @@ async function pilot(name, size) {
     check(!errs.length, `${L}: no errors ${errs.slice(0, 2).join(' | ')}`);
   } finally { await browser.close(); }
 }
+// Rounds saved partway under the older screen, which stopped at every event and again after every answer. Opened now, each one stands
+// at the decision that was waiting (or at the ending), keeps what was decided, and ends the way it would have ended.
+async function older() {
+  const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] }), errs = []; let tried = 0, wrong = [];
+  const all = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/scenarios.json'), 'utf8')).scenarios;
+  try {
+    const page = await browser.newPage(); await page.setViewport(VIEW.desk); page.on('pageerror', e => errs.push(String(e)));
+    const unseed = await seedFirstLoad(page, set => { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify(set)); }, { mode: 'scripted', fast: true });
+    await page.goto(SITE.url, { waitUntil: 'load' }); await unseed(); await page.waitForFunction(() => window.__round && window.__bus, { timeout: 30000 });
+    for (const id of ['hc-refill-01', 'gov-records-01', 'tc-billing-01']) {
+      const sc = all.find(x => x.id === id), board = cleanBoard(sc.steps.board); board.nodes.forEach(x => { x.fail = ''; }); board.edges = board.edges.filter(e => !e.f); board.never = [];
+      await page.evaluate(id => window.__round.startRound(id, true), id); await page.waitForFunction(() => window.__round.R?.scr === 'brief', { timeout: 10000 });
+      const R = await page.evaluate(b => { const C = window.__round; C.R.work.board = b; C.R.curve = C.R.curve2 = 1; return JSON.parse(JSON.stringify(C.R)); }, board);
+      const live = (at, picks, end = false) => ({ at, picks, end, done: false, engine: 'cases', rules: 3 }), picks = {}, states = []; let run = playLive(sc, { ...R, live: live(0, {}) }), at = 0;
+      for (;;) { while (at < run.beats.length) states.push(live(++at, { ...picks })); if (!run.waiting) break; picks[run.waiting] = 1; run = playLive(sc, { ...R, live: live(at, picks) }, picks); states.push(live(at, { ...picks })); }
+      states.push(live(at, { ...picks }, true));
+      for (const L of states) {
+        const want = playLive(sc, { ...R, live: L }, L.picks), got = await page.evaluate(L => { const C = window.__round; C.R.live = L; C.go('golive'); const q = s => document.querySelector('#round ' + s); return { story: !!q('#glBeat'), choices: document.querySelectorAll('#round [data-c]:enabled').length, end: q('.gl-end h1')?.textContent || null, picks: JSON.stringify(C.R.live.picks), rules: C.R.live.rules, decided: document.querySelectorAll('#round .gl-log .gl-pick').length }; }, L);
+        tried++; if (!got.story || !!got.choices !== !!want.waiting || got.end !== (want.ending?.title || null) || got.picks !== JSON.stringify(L.picks) || got.rules !== 3 || got.decided !== Object.keys(L.picks).length) wrong.push(`${id} at ${L.at}: ${JSON.stringify(got)}`);
+      }
+      await page.evaluate(() => window.__round.exitOffice());
+    }
+    check(tried >= 40 && !wrong.length && !errs.length, `older saves: ${tried} rounds left partway open where they stood, with their decisions and ending ${[...wrong, ...errs].slice(0, 2).join(' | ')}`);
+  } finally { await browser.close(); }
+}
 const ONLY = (process.argv.find(a => a.startsWith('--view=')) || '').slice(7); // --view=phone plays one screen size
 for (const v of Object.keys(VIEW).filter(v => ONLY ? v === ONLY : PHONES || v !== 'phone')) await Promise.all(['strong', 'weak'].map(k => run(v, k).catch(e => check(false, `${v} ${k}: ${e.message}`))));
 if (!ONLY || ONLY === 'weeks') for (const [n, z] of [['laptop', { width: 1366, height: 768 }], ['1440', { width: 1440, height: 900 }], ['desktop', { width: 1920, height: 1080 }]]) await pilot(n, z).catch(e => check(false, `weeks ${n}: ${e.message}`));
+if (!ONLY || ONLY === 'saves') await older().catch(e => check(false, `older saves: ${e.message}`));
 await SITE.close();
 console.log(bad ? `golive-ui: ${bad} failed` : 'golive-ui: ok'); process.exit(bad ? 1 : 0);

@@ -1,4 +1,6 @@
-// The Go-live screen: the player's design runs for eight weeks, one beat at a time (rules and numbers: core/golive.js).
+// The Go-live screen: the player's design runs for eight weeks (rules and numbers: core/golive.js). It stops only where the player
+// has something to decide. A choice goes straight on to the next one, or to the ending, and that screen opens with what came of the
+// choice and what went on since, so no press is there only to move time along.
 // State is R.live = { at: beats shown, picks: { [beat key]: choice }, end: bool, done: bool, rules: which rules it plays by }, so a
 // resumed round is where it was, and a later change to the rules never reopens a finished one. Nothing here changes a score.
 import { rectOf } from '../ui/scale.js';
@@ -67,22 +69,31 @@ function board(C, run, weeks, now, mood) {
 }
 
 // Why it happened, in the player's own words, or what was missing, and whether someone had told them.
+const guardLine = g => !g ? '' : `<p class="gl-guard ${g.ok ? 'ok' : 'no'}">${g.ok ? `After this step, your board still has a person: “${esc(g.t)}”.` : g.t ? `On your board nobody looks between this step and “${esc(g.t)}”.` : 'On your board nobody looks at these before they go on.'}</p>`;
 function because(C, e) {
-  const c = e.cause, h = e.heard, n = h && firstName(who(C, h.who).name); if (!c) return '';
+  const c = e.cause, h = e.heard, n = h && firstName(who(C, h.who).name); if (!c) return guardLine(e.guard);
   const label = c.card === 'design board' ? (c.at ? 'On your board' : 'Last step on this route') : 'From your ' + c.card;
-  const line = c.quote ? `<small>${esc(label)}</small><q>${esc(c.quote)}</q>` : `<small>What was missing</small>${esc(c.missing)}`;
-  return `<div class="gl-why ${e.beat.tone}">${line}${h ? `<div class="mute sm">${h.told ? `${esc(n)} told you about this in discovery.` : `${esc(n)} knew about this. It never came up in discovery.`}</div>` : ''}</div>`;
+  const line = c.quote ? `<small>${esc(label)}:</small> <q>${esc(c.quote)}</q>` : `<small>What was missing:</small> ${esc(c.missing)}`;
+  return `<div class="gl-why ${e.beat.tone}">${line}${h ? `<div class="mute sm">${h.told ? `${esc(n)} told you about this in discovery.` : `${esc(n)} knew about this. It never came up in discovery.`}</div>` : ''}${guardLine(e.guard)}</div>`;
 }
-function beatCard(C, e, fresh) {
-  const p = who(C, e.beat.from), [sym, lab] = MARK[e.beat.tone], picked = e.pick !== null;
+function beatCard(C, e) {
+  const p = who(C, e.beat.from), [sym] = MARK[e.beat.tone], lab = e.beat.tone === 'bad' ? 'Went wrong, your call' : 'Your call';
   const order = seededOrder(e.choices.length, `${C.sc.id}:${C.R.started}:${e.key}`);
-  return `<article class="frame gl-beat ${e.beat.tone}${fresh ? ' in' : ''}" id="glBeat" tabindex="-1" aria-label="Week ${e.week}, ${esc(p.name)}">
-    <div class="tag"><span class="gl-mark" aria-hidden="true">${sym}</span>Week ${e.week} · ${lab}</div>
-    <div class="from">${C.portraitImg(e.beat.from, FACE[e.beat.tone])}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
+  return `<article class="frame gl-beat ${e.beat.tone} in" id="glBeat" tabindex="-1" aria-label="Week ${e.week}, ${esc(p.name)}">
+    <div class="from">${C.portraitImg(e.beat.from, FACE[e.beat.tone])}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span><span class="tag"><span class="gl-mark" aria-hidden="true">${sym}</span>Week ${e.week} · ${lab}</span></div>
     ${e.name ? `<div class="gl-case"><b>${esc(e.name)}</b>${e.item ? `<p>${esc(e.item)}</p>` : ''}</div>` : ''}
-    <p class="gl-say">${esc(e.text)}</p>${because(C, e)}${e.say ? `<p class="gl-say gl-now">“${esc(e.say)}”</p>` : ''}${e.guard ? `<p class="gl-guard ${e.guard.ok ? 'ok' : 'no'}">${e.guard.ok ? `After this step, your board still has a person: “${esc(e.guard.t)}”.` : e.guard.t ? `On your board nobody looks between this step and “${esc(e.guard.t)}”.` : 'On your board nobody looks at these before they go on.'}</p>` : ''}
-    ${e.choices.length ? `<h2>${picked ? 'What you did' : 'What do you do?'}</h2><div class="opts2 gl-opts">${order.map(k => !picked || k === e.pick ? `<button data-c="${k}"${picked ? ' disabled class="chosen"' : ''}>${esc(e.choices[k].text)}</button>` : '').join('')}</div>` : ''}
-    <div aria-live="polite">${picked ? `<p class="gl-result">${esc(e.choices[e.pick].result)}</p>` : ''}</div></article>`;
+    <p class="gl-say">${esc(e.text)}</p>${because(C, e)}${e.say ? `<p class="gl-say gl-now">“${esc(e.say)}”</p>` : ''}
+    <h2>What do you do?</h2><div class="opts2 gl-opts">${order.map(k => `<button data-c="${k}">${esc(e.choices[k].text)}</button>`).join('')}</div></article>`;
+}
+// What came of the last choice, and the weeks that needed nothing from the player since. Read off the run itself, so a round that
+// is opened again shows the same.
+function since(C, beats) {
+  let from = beats.length - 1; while (from >= 0 && beats[from].pick === null) from--;
+  const last = beats[from], news = beats.slice(from + 1); if (!last && !news.length) return '';
+  const item = e => `<li class="${e.beat.tone}"><span class="gl-mark" aria-hidden="true">${MARK[e.beat.tone][0]}</span><div><b class="gl-pn">Week ${e.week}${e.name ? ` · ${esc(e.name)}` : ''}</b><p>${esc(e.text)}</p>${e.cause?.quote ? `<p class="mute sm gl-from">${e.cause.card === 'design board' ? 'On your board' : esc('From your ' + e.cause.card)}: <q>${esc(e.cause.quote)}</q></p>` : ''}</div></li>`;
+  return `<section class="frame gl-since in" id="glSince" tabindex="-1" aria-label="${last ? 'What came of your choice' : 'The weeks so far'}">
+    ${last ? `<div class="gl-came"><div class="tag">Week ${last.week} · What came of it</div><p class="gl-pick">${last.name ? `<b>${esc(last.name)}.</b> ` : ''}${esc(last.choices[last.pick].text)}</p><p class="gl-result">${esc(last.choices[last.pick].result)}</p></div>` : ''}
+    ${news.length ? `${last ? '<h2>Since then</h2>' : '<div class="tag">So far</div>'}<ul class="gl-news${news.length > 1 ? ' two' : ''}">${news.map(item).join('')}</ul>` : ''}</section>`;
 }
 function endCard(C, run) {
   const G = run.measure ? run : C.sc.go_live, E = run.ending, seen = [];
@@ -118,28 +129,35 @@ function showChoices(C) {
   const space = Math.max(0, bottom - top - box.height);
   C.root.scrollBy({ top: box.top - top - space / 2, behavior: calmMotion() ? 'instant' : 'smooth' });
 }
+// The way to the choices is offered only while some of them are out of sight.
+function offerChoices(C) {
+  if (C.R?.scr !== 'golive' || !C.main) return; // the scroll listener outlives this screen
+  const b = C.dockBtns?.[0], list = b?.dataset.gl && $('.gl-opts', C.main); if (!list) return;
+  const box = rectOf(list); b.style.display = box.top >= rectOf($('.rd-top', C.shell)).bottom && box.bottom <= rectOf($('.rd-dock', C.shell)).top && document.activeElement !== b ? 'none' : '';
+}
 
-export function scrGoLive(C, fresh = true) {
+export function scrGoLive(C) {
   const R = C.R, sc = C.sc;
   if (!goLiveOn(sc)) { C.go(R.res ? 'debrief' : 'judging'); return; }
   const L = R.live = R.live || { at: 0, picks: {}, end: false, done: false, engine: 'cases', rules: RULES };
   if (!L.picks || typeof L.picks !== 'object' || Array.isArray(L.picks)) L.picks = {};
   if (L.engine === 'cases' && !L.rules) L.rules = rulesOf(sc, R);
   const run = playLive(sc, R, L.picks), G = run.measure ? run : sc.go_live;
-  L.at = Math.max(0, Math.min(Number.isInteger(L.at) ? L.at : 0, run.beats.length)); if (L.end && !run.ending) L.end = false;
+  // Once it has started, a round stands at the choice that is waiting, or at the ending. Older saves can stand in between.
+  L.at = Number.isInteger(L.at) && L.at > 0 || L.end ? run.beats.length : 0; L.end = L.at > 0 && !!run.ending;
   const next = { label: 'See what the committee says', fn: () => { sfx('paper'); leave(C); } };
   if (run.none) {
     C.main.innerHTML = `<div class="wrap">${execSaid(C)}<div class="frame gl-end bad"><div class="tag">Go-live · ${esc(sc.company)}</div><h1>${esc(run.ending.title)}</h1><div class="from">${C.portraitImg('exec', 'worried')}<span><b>${esc(sc.executive.name)}</b><br>${esc(sc.executive.role)}</span></div><p class="gl-say">${esc(run.ending.text)}</p></div></div>`;
     C.dock([next]); return;
   }
-  const cur = L.at ? run.beats[L.at - 1] : null, now = L.end ? WEEKS + 1 : cur ? cur.week : 0;
+  const cur = L.at ? run.beats.at(-1) : null, now = L.end ? WEEKS + 1 : cur ? cur.week : 0;
   const weeks = run.weeks.filter(w => w.week < now), mood = cur ? cur.mood : {};
-  const story = L.end ? endCard(C, run) : cur ? beatCard(C, cur, fresh)
+  const story = L.end ? endCard(C, run) : cur ? beatCard(C, cur)
     : `<article class="frame gl-beat ask" id="glBeat" tabindex="-1"><div class="tag">Go-live · ${esc(sc.company)}</div><h1>${esc(firstName(sc.executive.name))} signs off</h1>
       <div class="from">${C.portraitImg('exec', 'talk')}<span><b>${esc(sc.executive.name)}</b><br>${esc(sc.executive.role)}</span></div><p class="gl-say">${esc(G.signoff)}</p>
       <p class="mute">Your design runs for eight weeks. How you handle each incident changes what comes next. This simulation won’t change your score.</p></article>`;
-  const past = run.beats.slice(0, L.end ? L.at : Math.max(0, L.at - 1)); if (!L.end) past.reverse();
-  C.main.innerHTML = `<div class="wrap">${L.at || L.end ? '' : execSaid(C)}<div class="gl">${board(C, run, weeks, now, mood)}<div class="gl-story">${story}
+  const past = run.beats.slice(0, L.end ? L.at : Math.max(0, L.at - 1)), came = L.at ? since(C, past) : ''; if (!L.end) past.reverse();
+  C.main.innerHTML = `<div class="wrap">${L.at ? '' : execSaid(C)}<div class="gl">${board(C, run, weeks, now, mood)}<div class="gl-story">${came}${story}
     ${past.length ? history(C, past, L.end) : ''}</div></div></div>`;
   const M = G.measure, read = $('#glRead', C.main);
   // Pointing at a week, or moving to it with the arrow keys, previews it. A press keeps it, and a second press lets it go.
@@ -154,19 +172,18 @@ export function scrGoLive(C, fresh = true) {
       e.preventDefault(); e.stopPropagation();
     };
   });
-  const waiting = cur && !L.end && run.waiting === cur.key;
-  $$('[data-c]', C.main).forEach(b => b.onclick = () => {
-    L.picks[cur.key] = +b.dataset.c; sfx('stamp'); C.save(true); scrGoLive(C, false);
-    const d = C.dockBtns && C.dockBtns[0]; if (d) d.focus({ preventScroll: true });
-    const r = $('.gl-result', C.main); if (r) r.scrollIntoView({ block: 'nearest', behavior: calmMotion() ? 'auto' : 'smooth' });
-  });
-  const go = fn => () => { fn(); C.go('golive'); const b = $('#glBeat', C.main); if (b) b.focus({ preventScroll: true }); };
-  const after = run.beats[L.at], skip = { label: 'Skip to the verdict', ghost: true, fn: () => leave(C) };
+  // On to the next stop: what came of it is at the top, and focus goes there so it is read first.
+  const on = say => { L.at = 1; const r = playLive(sc, R, L.picks); sfx(!r.ending ? say : r.ending.tone === 'good' ? 'success' : r.ending.tone === 'bad' ? 'fail' : 'stamp'); C.go('golive'); $('#glSince, #glBeat', C.main)?.focus({ preventScroll: true }); };
+  // The second press of a double click would land on the next week's buttons, so it counts for nothing.
+  $$('[data-c]', C.main).forEach(b => b.onclick = ev => { if (ev.detail > 1) return; L.picks[cur.key] = +b.dataset.c; on('stamp'); });
+  const skip = { label: 'Skip to the verdict', ghost: true, fn: () => leave(C) };
   if (L.end) C.dock([next]);
-  else if (waiting) C.dock([{ label: 'Show choices', fn: () => showChoices(C) }, skip]);
-  else if (after) C.dock([{ label: after.week !== (cur ? cur.week : 0) ? `Start week ${after.week}` : 'Later that week', fn: go(() => { L.at++; sfx(after.beat.tone === 'bad' ? 'alert' : after.beat.tone === 'good' ? 'success' : 'paper'); }) }, skip]);
-  else C.dock([{ label: 'See how it ended', fn: go(() => { L.end = true; sfx(run.ending.tone === 'good' ? 'success' : run.ending.tone === 'bad' ? 'fail' : 'stamp'); }) }]);
-  if (cur && !L.end && fresh) C.speaker(cur.beat.from, STATE[cur.beat.tone]);
+  else if (!cur) C.dock([{ label: 'Start the eight weeks', fn: () => on('paper') }, skip]);
+  else {
+    C.dock([{ label: 'Show choices', fn: () => showChoices(C) }, skip]); C.dockBtns[0].dataset.gl = '1'; offerChoices(C);
+    if (!C.root.dataset.gl) { C.root.dataset.gl = '1'; C.root.addEventListener('scroll', () => offerChoices(C), { passive: true }); window.addEventListener('resize', () => offerChoices(C)); }
+  }
+  if (cur && !L.end) C.speaker(cur.beat.from, STATE[cur.beat.tone]);
 }
 
 // One line for the debrief's first card.
