@@ -42,7 +42,14 @@ function play(sc, board, choose) {
   return { run, picks, R };
 }
 assert.equal(rulesOf(companies[0], round(companies[0], 'weak')), RULES);
-assert.equal(rulesOf(companies[0], round(companies[0], 'weak', { live: { at: 2, picks: {}, engine: 'cases' } })), RULES, 'nothing decided yet: today\'s rules');
+// Weeks that have begun keep their rules before anything is decided (KAN-805): the first incident is on the screen, with its buttons.
+// A go-live that hasn't begun, or a round that has none yet, plays by today's.
+const DAY = Date.UTC(2026, 11, 23, 4, 16);
+for (const sc of companies) for (const [started, rules, buttons] of [[DAY - 1, 1, 3], [DAY, 2, 4]]) {
+  const R = round(sc, 'weak', { started, live: { at: 1, picks: {}, end: false, done: false, engine: 'cases' } });
+  assert.equal(rulesOf(sc, R), rules, sc.id + ' keeps the rules it began with'); assert.equal(playLive(sc, R).beats.at(-1).choices.length, buttons, sc.id);
+  R.live.at = 0; assert.equal(rulesOf(sc, R), RULES, sc.id + ' has not begun yet');
+}
 const size = e => e.key.startsWith('size.'), fits = { stop: new Set(), offer: 0 };
 for (const sc of companies) {
   // Two offers always get an answer, and week eight never reports work after itself.
@@ -55,10 +62,10 @@ for (const sc of companies) {
     }
     for (const e of run.beats.filter(e => size(e) && e.week === WEEKS - 1)) assert.doesNotMatch(e.choices[1].result, /two weeks later/, sc.id);
     const sum = k => run.weeks.reduce((a, w) => a + k(w), 0);
-    assert.deepEqual([run.tally.stops, run.tally.misses, run.tally.reviews], [sum(w => +w.pause), sum(w => w.returned), sum(w => w.apps - w.kept - w.returned)], sc.id + ' tally');
+    assert.deepEqual([run.tally.stops, run.tally.misses, run.tally.stood, run.tally.reviews], [sum(w => +w.pause), sum(w => w.returned), sum(w => w.stood), sum(w => w.apps - w.kept - w.returned - w.stood)], sc.id + ' tally');
   }
   // Kept small on purpose, and never a second look: no second shift. Seven stopped weeks: never the same answer as that one.
-  assert.equal(small.run.ending.title, 'A small pilot', sc.id); assert.equal(small.run.tally.reviews + small.run.tally.misses + small.run.tally.stops, 0, sc.id);
+  assert.equal(small.run.ending.title, 'A small pilot', sc.id); assert.equal(small.run.tally.reviews + small.run.tally.stood + small.run.tally.misses + small.run.tally.stops, 0, sc.id);
   assert.match(small.run.ending.text, /clean for all eight weeks/); assert.doesNotMatch(small.run.ending.text, /second check|already gone wrong/);
   assert.notEqual(paused.run.ending.title, small.run.ending.title, sc.id); assert.match(paused.run.ending.text, /stood still in \w+ of the eight weeks/, sc.id);
   // An incident that got out stays out: the ending says so, and staff only ever catch the next ones.
@@ -79,4 +86,17 @@ for (const sc of companies) {
 }
 console.log('A board of nonsense has nothing to launch, and rounds already under way keep their weeks');
 assert.ok(fits.offer >= 25, 'offers that waited until the handover: ' + fits.offer);
+// Every ending but the best says what the sponsor would have to see next, and none says the pilot stayed small when it grew (KAN-801).
+// A pilot from the second rules that was offered more work in week eight says nothing about the week after (KAN-804).
+const endings = {}, lateOld = new Set(); let turn = 1; const roll = n => (turn = (turn * 48271) % 2147483647) % n;
+for (const sc of companies) for (const rules of [2, 4]) for (let i = 0; i < 40; i++) {
+  const R = round(sc, i % 4 ? 'weak' : 'own', { live: { at: 1, picks: {}, engine: 'cases', rules } }), picks = {}; let run = playLive(sc, R);
+  while (run.waiting) { const e = run.beats.at(-1); picks[run.waiting] = roll(5) < i % 6 ? e.fit : roll(e.choices.length); run = playLive(sc, R, picks); }
+  if (rules === 2) { for (const e of run.beats.filter(e => size(e) && e.week === WEEKS)) for (const c of e.choices) { lateOld.add(sc.id); assert.doesNotMatch(c.result, /next week|two weeks later|can follow|glad of the time|everybody asked/i, sc.id); } continue; }
+  const t = run.ending.text, grew = run.tally.grown, names = run.beats.filter(size).length; endings[run.ending.title] = (endings[run.ending.title] || 0) + 1; assert.equal(names, 2);
+  if (run.ending.tone !== 'good') assert.match(t, /[Bb]efore (another try|that check can go|adding|taking on)[^.]* (the sponsor )?wants to|[Bb]efore [^.]*, the sponsor wants|wants that before/, `${sc.id}: ${t}`);
+  if (run.ending.title === 'A small pilot') assert.equal(/not seen it take on anything else/.test(t), !grew, `${sc.id}: ${t}`);
+}
+for (const k of ['Back to the old process', 'Still on a second shift', 'Only just steady', 'A small pilot', 'Cleared for expansion']) assert.ok(endings[k] >= 5, `${k}: ${endings[k]}`);
+assert.ok(lateOld.size >= 10, 'old pilots with an offer in week eight: ' + lateOld.size);
 console.log(`Endings tell a small pilot from a shaky one at all ${companies.length} companies, and ${fits.offer} late offers became advice`);

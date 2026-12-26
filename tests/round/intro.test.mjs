@@ -21,6 +21,13 @@ for (const q of ['What is your role in reviewing refills?', 'What do you do when
 { const sc = S.find(s => s.id === 'hc-refill-01'), r = await gatedRef({ json: async () => { throw new Error('asked the model'); } }, sc, newRound(sc), 'What is your role on the nursing team?', sc.cast[0].id); assert.equal(r.id, 'A_role'); assert.equal(r.by, 'script'); }
 console.log(`${n} introductions at ${S.length} companies are free and find nothing`);
 
+// However it is put (KAN-807), and never when the question is about the work or about somebody else's role.
+const INTROS = ['What role do you play on the team?', 'How would you describe your role on the team?', 'What role do you have here?', 'Can you describe your role for me?', 'What would you say your role is?', 'In a sentence, what is your job?', 'What are your responsibilities?', 'What is your role and what are your responsibilities?', 'Please introduce yourself.', 'Who are you?', 'What position do you hold at the company?', 'What does your role entail?', "I'd like to understand your role on the team.", 'whats ur role', 'What part do you play in the team?', 'Where do you fit in?', 'How do you see your role?', 'Would you mind telling me about your role?', 'What is it that you do in your role?', 'How would you sum up your job?', 'Give me an overview of your role.', "First, what's your role in all of this?"];
+let ways = 0;
+for (const sc of S) for (const c of sc.cast) for (const q of [...INTROS, `${c.name.split(' ')[0]}, what is your role at ${sc.company}?`]) { const r = ask(sc, newRound(sc), c.id, q); ways++; assert.ok(r.free && !r.got.length, `${sc.id} ${c.id}: "${q}" (${r.kind} ${r.id || ''})`); }
+for (const q of ['What role do you play in approvals?', 'How does your role change after hours?', 'What is the hardest part of your job?', 'What would make your job easier?', 'What role does the pharmacy play?', "What is your team's role after hours?", 'Who else can do your job?', 'Do you like your job?', 'What role do you want the AI to play on the team?', 'What role do you play when a claim is denied?', 'How would you describe your role in signing off a payment?', 'Who are you waiting on?', 'What title do you put on a listing?', 'What position do you take on refunds?', 'How long have you been in your role?', 'What is your role in approving tools for the company?']) assert.equal(isIntro(q), false, q);
+console.log(`${ways} more, put in ${INTROS.length + 1} ways, are free too`);
+
 let again = 0, later = 0;
 for (const sc of S) for (const f of sc.facts) for (const q of f.sample_questions || []) {
   const R = newRound(sc); R.found = [...(f.requires || [])];
@@ -35,6 +42,19 @@ for (const before of [[], [q], ['Can you walk me through how an application gets
   const R = newRound(bank); for (const x of before) ask(bank, R, 'renee', x); const had = R.found.length, r = ask(bank, R, 'renee', q); later++;
   assert.equal(r.kind + r.id, 'factF1'); if (had) assert.ok(r.free && !r.got.length, `after ${before.length}: free`);
 }
+// The same question in other words is the same question (KAN-792), and one about what lies behind the answer is not. The wordings are
+// the odd lines of tests/round/asked, which the matcher never learned from, and the ones a playtest was charged for.
+for (const x of ['What share of applications stall due to missing or unreadable documents?', 'How many applications stall because documents are missing or unreadable, as a percentage?', 'Out of all applications, what fraction gets stuck on missing or illegible documents?', 'How often do applications stall because of unreadable or missing documents?']) {
+  const R = newRound(bank); ask(bank, R, 'renee', q); const r = ask(bank, R, 'renee', x); assert.ok(r.free && r.id === 'F1' && !r.got.length, `"${x}" (${r.kind})`);
+}
+let same = 0, charged = 0, more = 0, dug = 0;
+for (const sc of S) for (const x of JSON.parse(readFileSync(new URL(`./asked/${sc.id}.json`, import.meta.url), 'utf8')).filter((x, i) => i % 2)) {
+  const id = x.want[0] || '', f = sc.facts.find(f => f.id === id.replace(/\+$/, '')); if (!f?.follow_up || (x.want.length > 1 && !id.endsWith('+'))) continue;
+  const R = newRound(sc); R.found = [...(f.requires || [])]; if (ask(sc, R, f.holder, f.sample_questions[0]).id !== f.id) continue;
+  const r = ask(sc, R, f.holder, x.q); if (id.endsWith('+')) { more++; if (r.kind === 'follow') dug++; } else { same++; if (r.kind === 'follow') charged++; }
+}
+assert.ok(same >= 100 && charged / same <= .08, `repeats in other words charged as follow-ups: ${charged} of ${same}`); assert.ok(dug / more >= .7, `follow-ups that dig: ${dug} of ${more}`);
+console.log(`${same - charged} of ${same} repeats in other words are free, and ${dug} of ${more} follow-ups still dig`);
 // Asking for what lies behind it still digs.
 { const R = newRound(bank); ask(bank, R, 'renee', q); const r = ask(bank, R, 'renee', 'What happens to the ones that stall?'); assert.equal(r.kind, 'follow'); }
 console.log(`${again} questions asked again word for word, and ${later} orders at Larchmont, cost nothing twice`);

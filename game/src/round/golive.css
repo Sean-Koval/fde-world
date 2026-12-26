@@ -22,7 +22,8 @@
 .rd .gl-chart .hit { fill: transparent; cursor: pointer; outline: none; }
 .rd .gl-chart .hit:focus-visible { stroke: var(--info-d); stroke-width: 3; }
 .rd .gl-chart .hit.kept { stroke: var(--doc-ink); stroke-width: 2; }
-.rd .gl-cost { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; line-height: 1.4; }
+.rd .gl-sum { margin: 4px 0 8px; } .rd .gl-sum small { display: block; font-size: 13px; line-height: 1.3; color: var(--doc-dim); }
+.rd .gl-cost { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; line-height: 1.4; }
 .rd .gl-cost li { display: flex; align-items: center; gap: 5px; }
 .rd .gl-cost li::before { content: ''; width: 10px; height: 10px; flex: none; }
 .rd .gl-cost .seen::before { background: var(--info-d); } .rd .gl-cost .back::before { background: var(--no-d); } .rd .gl-cost .held::before { border: 2px dashed var(--info-d); box-sizing: border-box; }

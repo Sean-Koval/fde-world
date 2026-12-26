@@ -248,7 +248,7 @@ function pointsBack(sc, R, t, who, k) {
 // the keyword reading only stands in when that isn't sure. Small answers (YAML `knows`: how long training takes, why a
 // policy was launched) hold no fact: free like an aside, no finding. A fact needs a surer reading than a small answer, a
 // starter ("Tell me about your work") never earns one, and neither does a list or a pitch.
-const SURE_OF = { small: 0.45, fact: 0.5, over: 0.6, under: 0.25, theirs: 0.5, starter: 0.8, delivery: 0.9, line: 0.75, near: 0.8, known: 0.6, none: 0.85, odd: 0.05, colleague: 0.5, mine: 0.05, strong: 0.9, kept: 0.3, doubt: 0.4 };
+const SURE_OF = { small: 0.45, fact: 0.5, over: 0.6, under: 0.25, theirs: 0.5, starter: 0.8, delivery: 0.9, line: 0.75, near: 0.8, known: 0.6, none: 0.85, odd: 0.05, colleague: 0.5, mine: 0.05, strong: 0.9, kept: 0.3, doubt: 0.4, same: 0.25, more: 0.6 };
 const knowOf = (c, id) => (c.knows || []).find(k => k.id === id);
 // About the person in front of you (their day, their job, what they like or wish for): nobody else can answer that, however
 // well a colleague's small answer fits the words.
@@ -297,11 +297,42 @@ function askedRef(sc, R, q, who, r) {
 const bare = q => (lc(firstQ(q)).match(/[a-z0-9]+/g) || []).join(' ');
 const sameAgain = (R, q, who) => { const t = bare(q), l = bareFollow(lc(firstQ(q))) ? null : (R.log || []).find(l => l.to === who && l.kind === 'fact' && l.id && l.q && bare(l.q) === t); return l && R.found.includes(l.id) ? { kind: 'fact', id: l.id, hits: [l.id] } : null; };
 
+// The question that found it, put another way: nothing in it that wasn't in the first one, and it asks for the same kind of thing
+// (a number again, a reason again).
+const MEASURE = /\b(?:what|which) (?:percent(?:age)?|share|proportion|fraction|portion|part|number|amount|rate)\b|\bhow (?:many|much|often|big|large|high|frequent\w*)\b|\bpercent(?:age)?\b/, WHYS = /\b(?:why|how come|because of what|what (?:causes?|makes?|drives?))\b/;
+const LINKS = /\b(?:because|due|owing|thanks|since|being|gets?|got|goes|really|usually|typically|about|roughly|percent|percentage|share|proportion|fraction|portion|part|number|amount|rate|many|much|often|total|overall|all|any|some|kind|just|exactly|again|right|now|today|currently)\b/g;
+const asksFor = t => MEASURE.test(t) ? 'number' : WHYS.test(t) ? 'why' : (t.match(/\b(?:who|when|where|how|what|which)\b/) || [''])[0];
+const gist = t => stems(t.replace(LINKS, ' '));
+function sameAsked(sc, R, q, who, id) {
+  const t = lc(firstQ(q)), g = gist(t); if (g.size < 2) return false;
+  return (R.log || []).some(l => { if (l.to !== who || l.kind !== 'fact' || l.id !== id || !l.q) return false; const u = lc(firstQ(l.q)), h = gist(u), both = [...g].filter(x => h.has(x)).length; return asksFor(t) === asksFor(u) && both === g.size && both >= h.size * 0.6; });
+}
+
 // "What's your role on the nursing team?" is an introduction, whatever else its words resemble: they say who they are, it costs
 // nothing and finds nothing. Only when that is the whole question: "your role in reviewing refills" is about the work.
 // "What do you do here?" stays the opener it always was: their general line, and a push towards a real question.
-const INTRO = /^(?:(?:so|and|hi|hello|hey|ok|okay|sorry|first|well|thanks|great)\b[ ,.!]*)*(?:(?:(?:can|could|would|will) you (?:please )?)?(?:tell me|describe|explain|introduce)(?: a (?:bit|little)(?: more)?)?(?: about)? )?(?:(?:what(?:'s|s| is| are)?|who are you and what(?:'s| is)) )?your (?:own |current |official |exact )?(?:role|job|job title|title|position)(?: is)?(?: (?:here|as (?:an? |the )?[\w' ,&()-]{2,60}|(?:on|in|at|with|within) (?:the |your |this )?(?:[\w'&-]+ ){0,4}(?:team|department|group|company|organi[sz]ation|desk|office|side)))*[ ?.!]*$|^(?:(?:so|and|hi|hello|ok|okay)\b[ ,.!]*)*what does your (?:job|role) involve(?: here)?[ ?.!]*$/;
-export const isIntro = q => INTRO.test(lc(firstQ(q)).trim());
+// Read in two steps, so that it doesn't hang on one wording: take away what never changes the question (a greeting, "exactly",
+// where they work), then see whether what is left asks for the role and nothing else.
+const PLACE = /\b(?:on|in|at|with|within|inside|for|across) (?!\w+ing )(?:(?:the|your|this|our) )?(?:(?!(?:for|of|to|when|and|if|on|in)\b)[\w'&-]+ ){0,4}(?:teams?|department|group|company|organi[sz]ation|desk|office|side|firm|unit|branch|business|crew)\b/g;
+const PADDING = /\b(?:hi|hello|hey|ok|okay|sorry|thanks|thank you|great|well|so|and then|first|firstly|to start|please|kindly|just|quickly|briefly|exactly|really|actually|currently|right now|now|today|personally|formally|officially|own|current|exact|official|formal|main|overall|specific|day to day|here|there|a (?:little )?(?:bit|little|quick)(?: more)?|more|in (?:all )?(?:of )?this(?: project)?|on this project|in (?:a|one|your own|your|few|a few) (?:word|words|sentence|sentences))\b/g;
+const YOURS = "your (?:job title|job description|(?:role|job|title|position|responsibilities)(?: (?:and|or) (?:your )?(?:role|job|title|position|responsibilities))?)";
+const TELL = "(?:(?:(?:can|could|would|will) (?:you|i|we) (?:mind )?|i would (?:like|love) to |i want to |i am curious |let us |mind )?(?:ask |know |hear |understand |start with |tell(?:ing)? (?:me|us) |give (?:me|us) (?:an? )?(?:idea|sense|overview|summary) of |describ(?:e|ing) |explain(?:ing)? |outline |define |introduce |share |say |walk (?:me|us) through |talk (?:me|us) through |sum up |summari[sz]e )?(?:to (?:me|us) |for (?:me|us) )?(?:about |of |with )?)";
+const INTRO = [
+  `${TELL}(?:what (?:is |are )?)?(?:it is )?${YOURS}(?: is| are| called| like| involves?| entails?| includes?| covers?)?(?: to me| to us| for me| for us)?(?: (?:and|or) (?:what (?:is |are )?)?${YOURS})?`,
+  `${TELL}what (?:is it (?:that )?|do )?you do in ${YOURS}`,
+  `${TELL}what (?:does|do|would) ${YOURS} (?:involve|entail|include|cover|consist of|look like|mean)`,
+  `${TELL}(?:what|which) (?:(?:kind|sort|type) of )?(?:role|roles|job|job title|title|position|part|function|responsibilities) (?:(?:do|would|did) you|you|is it you|are you) ?(?:play|have|hold|do|fill|serve|perform|carry|go by|in)?`,
+  `how (?:would|do|should|could|can|might) (?:you|i|we) (?:describe|explain|define|outline|sum up|summari[sz]e|characteri[sz]e|introduce|put|see|think of|understand) ${YOURS}(?: to (?:me|us|a \\w+|some\\w+))?`,
+  `what (?:would|do) you (?:say|call) (?:is )?${YOURS}(?: is)?`,
+  `(?:${TELL}(?:who (?:are you|you are)|yourself))(?: and (?:what (?:is )?)?(?:${YOURS})(?: is)?)?`,
+  `(?:${TELL})?(?:where|how) (?:do )?you fit(?: in)?`,
+].map(x => new RegExp(`^(?:${x})$`));
+export function isIntro(q, sc = null) {
+  let t = ' ' + lc(firstQ(q)).replace(/[\u2018\u2019]/g, "'").replace(/\bi'd\b/g, 'i would').replace(/\bi'm\b/g, 'i am').replace(/\blet's\b/g, 'let us').replace(/\b(what|who|where)(?:'s|s| s)\b/g, '$1 is').replace(/\bu\b/g, 'you').replace(/\bur\b/g, 'your').replace(/[^a-z0-9'&-]+/g, ' ').trim() + ' ';
+  if (sc) for (const w of [sc.company, ...sc.cast.flatMap(c => c.name.split(/\s+/))]) t = t.replace(new RegExp(`\\b(?:(?:at|for|with|in) (?:the )?)?${lc(w || '-').replace(/[^a-z0-9'& -]+/g, ' ').trim().replace(/ +/g, ' ')}(?= )`, 'g'), ' ');
+  t = t.replace(/\b(role|job|title|position) as (?:an? |the )?[\w' &-]{2,60}/, '$1').replace(PLACE, ' ').replace(PADDING, ' ').replace(PADDING, ' ').replace(/ +/g, ' ').trim();
+  return INTRO.some(r => r.test(t));
+}
 const INTRO_LINES = [
   r => `${r}. That's what the door says, at least. Ask me about one part of the work and I'll tell you how it really goes.`,
   r => `My title is ${r}. What that comes to depends on the day, so ask me about one part of it.`,
@@ -313,12 +344,18 @@ const introText = (sc, c) => INTRO_LINES[sc.cast.findIndex(x => x.id === c.id) %
 export function scriptedRef(sc, R, q, who) {
   const r = readRef(sc, R, q, who);
   // Their own way of answering it (a small answer, an aside) is better than the introduction; anything that costs or finds is not.
-  if (isIntro(q) && !['aside', 'nonsense', 'delivery'].includes(r.kind) && !ownQuestion(sc, q, who)) return { kind: 'aside', id: 'A_role', aside: 'role', hits: [] };
-  // They have told you this, and the question is about that and not about what lies behind it: the same answer again, free. Without
-  // this a repeat in other words, or right after the answer, was charged for a detail nobody asked about.
-  if (r.kind === 'follow' && !r.elab && sc.asked && R.found.includes(r.id) && !DIG.test(lc(firstQ(q)).trim()) && !isFollow(lc(firstQ(q)))) {
-    const { list } = rankAsked(sc, firstQ(q), who), p = id => (list.find(x => x.id === id) || { p: 0 }).p;
-    if (p(r.id) >= SURE_OF.over && p(r.id + '+') < SURE_OF.under) return { kind: 'fact', id: r.id, hits: [r.id] };
+  if (isIntro(q, sc) && !['aside', 'nonsense', 'delivery'].includes(r.kind) && !ownQuestion(sc, q, who)) return { kind: 'aside', id: 'A_role', aside: 'role', hits: [] };
+  // They have told you this already. Whether the question is about that or about what lies behind it is read from the whole
+  // question, against both: the same answer again is free, and the detail behind it is a new question. Going by a first word
+  // ("how many") or a word the two share charged for one in six repeats put another way, and gave the old answer to one in ten
+  // that did ask for more.
+  if ((r.kind === 'follow' || r.kind === 'fact') && !r.elab && sc.asked && R.found.includes(r.id) && !bareFollow(lc(firstQ(q))) && hasNewFollow(factOf(sc, r.id), R)) {
+    const { known, list } = rankAsked(sc, firstQ(q), who), p = id => (list.find(x => x.id === id) || { p: 0 }).p, it = p(r.id), more = p(r.id + '+');
+    const mine = ownQuestion(sc, q, who), points = isFollow(lc(firstQ(q)));
+    // "Why?" about an answer that wasn't a reason asks for the reason behind it, in whatever words the two share.
+    const why = /^(?:(?:so|and|but|ok|okay),? )?(?:why|how come)\b/.test(lc(firstQ(q)).trim()) && !R.log.some(l => l.to === who && l.id === r.id && l.kind === 'fact' && WHYS.test(lc(l.q)));
+    if (r.kind === 'follow' && mine !== r.id + '+' && (sameAsked(sc, R, q, who, r.id) || (!why && known >= SURE_OF.known && it >= SURE_OF.same && it >= more * (points ? 3 : 1)))) return { kind: 'fact', id: r.id, hits: [r.id] };
+    if (r.kind === 'fact' && mine !== r.id && known >= SURE_OF.known && more >= SURE_OF.more && more >= it * 3 && !sameAsked(sc, R, q, who, r.id)) return followRef(factOf(sc, r.id));
   }
   return r;
 }

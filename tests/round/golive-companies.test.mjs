@@ -150,8 +150,8 @@ for (const sc of companies) for (const b of [weak, watched]) {
     const p = { ...picks, [e.key]: 2, [offer.key]: 1 }, r = playLive(sc, R, p), copies = run.weeks[e.week - 1].apps ? r.weeks[e.week - 1].returned : 0; released++;
     assert.ok(copies >= 1, sc.id + ' ' + e.key + ' came back that week'); assert.equal(r.weeks[e.week].returned, 0, sc.id + ' ' + e.key + ' staff cover repeats');
     assert.equal(r.handled[e.beat.lever], 'checked by staff');
-    const back = r.weeks.reduce((n, w) => n + w.returned, 0), again = r.weeks.reduce((n, w) => n + w.apps - w.kept - w.returned, 0);
-    assert.equal(back, copies); assert.ok(r.ending.text.includes(again + ' needed extra review and ' + back + ' came back after release.'));
+    const back = r.weeks.reduce((n, w) => n + w.returned, 0), again = r.weeks.reduce((n, w) => n + w.apps - w.kept - w.returned - w.stood, 0), stood = r.weeks.reduce((n, w) => n + w.stood, 0);
+    assert.equal(back, copies); assert.ok(r.ending.text.includes(`people checked ${again} by hand, repairs held up ${stood} and ${back} came back after release.`));
     const restored = upgradeRound(JSON.parse(JSON.stringify({ ...R, live: { at: 3, picks: p, engine: 'cases', rules: RULES } })), sc);
     assert.deepEqual(playLive(sc, restored, restored.live.picks), r);
   }
@@ -160,7 +160,7 @@ assert.ok(released >= 10); console.log('Returns count once and survive a reload 
 // Any mix of answers gives eight weeks whose numbers add up.
 for (const sc of companies) for (let k = 0; k < 40; k++) {
   const R = round(sc, k % 2 ? weak : watched), p = {}; let r = playLive(sc, R), n = 0; while (r.waiting) { p[r.waiting] = (k * 7 + n * n + k * n) % r.beats.at(-1).choices.length; n++; r = playLive(sc, R, p); }
-  assert.equal(r.weeks.length, 8); assert.ok(r.weeks.every(w => w.kept >= 0 && w.returned >= 0 && w.kept + w.returned <= w.apps && (!w.pause || w.kept === 0)), sc.id + ' ' + k);
+  assert.equal(r.weeks.length, 8); assert.ok(r.weeks.every(w => w.kept >= 0 && w.returned >= 0 && w.stood >= 0 && w.kept + w.returned + w.stood <= w.apps && (w.pause || w.stood < w.apps) && (!w.pause || w.kept === 0)), sc.id + ' ' + k);
   assert.equal(r.kept, r.weeks.reduce((a, w) => a + w.kept, 0)); assert.equal(r.calls.length, Object.keys(p).length); assert.ok(r.ending);
 }
 

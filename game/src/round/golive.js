@@ -27,7 +27,7 @@ function chart(M, weeks) {
   if (!last) return '';
   const path = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.week).toFixed(1)} ${y(p.drop).toFixed(1)}`).join('');
   const step = (W - L - Rt) / WEEKS, bw = Math.round(step * .6), bar = (w, from, to, c) => to > from ? `<rect class="${c}" x="${(x(w) - bw / 2).toFixed(1)}" y="${y(to).toFixed(1)}" width="${bw}" height="${(y(from) - y(to)).toFixed(1)}"/>` : '';
-  const bars = weeks.map(p => { const back = 100 * p.returned / p.apps; return bar(p.week, 0, back, 'back') + bar(p.week, back, p.drop, p.pause ? 'held' : 'seen'); }).join('');
+  const bars = weeks.map(p => { const back = 100 * p.returned / p.apps; return bar(p.week, 0, back, 'back') + bar(p.week, back, back + 100 * (p.apps - p.kept - p.returned - p.stood) / p.apps, 'seen') + bar(p.week, p.drop - 100 * p.stood / p.apps, p.drop, 'held'); }).join('');
   // The newest figure never sits on the word "goal": level with it or close, it moves up a line.
   const goalY = y(M.goal) + (M.unit ? -5 : 16), over = y(last.drop) - 9, nowY = Math.abs(over - goalY) < 17 ? goalY - 17 : over;
   return `<svg class="gl-chart" viewBox="0 0 ${W} ${H}" role="${M.unit ? 'group' : 'img'}" aria-label="${esc(M.label)}, by week. Now ${last.drop.toFixed(1)}%${M.unit ? '' : `, from ${M.base}%`}. The goal is ${M.goal}%.">
@@ -42,17 +42,18 @@ function chart(M, weeks) {
 function weekLine(M, w, kept) {
   if (M.unit) {
     if (!w) return 'Each week we repeat the cases seen so far. Watch how many need a second pass.';
-    if (w.pause && w.returned) return `Week ${w.week} · ${w.returned} came back after release. The team held the other ${w.apps - w.returned} for review during repairs.`;
-    if (w.pause) return `Week ${w.week} · All ${w.apps} went back for review while the team made repairs.`;
-    return `Week ${w.week} · ${w.kept} of ${w.apps} cleared first time, ${w.apps - w.kept - w.returned} needed review and ${w.returned} came back.`;
+    if (w.pause && w.returned) return `Week ${w.week} · ${w.returned} came back after release. The other ${w.stood} stood still while the team made repairs.`;
+    if (w.pause) return `Week ${w.week} · All ${w.apps} stood still while the team made repairs.`;
+    return `Week ${w.week} · ${w.kept} of ${w.apps} cleared first time, ${w.apps - w.kept - w.returned - w.stood} needed review${w.stood ? `, ${w.stood} stood still during repairs` : ''} and ${w.returned} came back.`;
   }
   return w ? `Week ${w.week}: ${w.apps.toLocaleString('en-US')} applications, ${w.drop.toFixed(1)}% lost, ${w.kept} ${esc(kept)}` : 'Members see nothing until the first week is over.';
 }
 
-// What the work that didn't clear cost so far, apart from this week's figure: the two are never the same kind of trouble.
+// What the work that didn't clear cost over all the weeks, named as that, since the figure above it is one week's. Work that stood
+// still during repairs is not work that a person checked.
 function totals(weeks) {
-  const back = weeks.reduce((a, w) => a + w.returned, 0), seen = weeks.reduce((a, w) => a + w.apps - w.kept - w.returned, 0), stops = weeks.filter(w => w.pause).length;
-  return `<ul class="gl-cost" aria-label="All weeks so far"><li class="seen"><b>${seen}</b> checked by people</li><li class="back"><b>${back}</b> back after release</li><li class="held"><b>${stops}</b> ${stops === 1 ? 'week' : 'weeks'} stopped</li></ul>`;
+  const sum = f => weeks.reduce((a, w) => a + f(w), 0), back = sum(w => w.returned), stood = sum(w => w.stood), seen = sum(w => w.apps - w.kept - w.returned - w.stood), stops = sum(w => +w.pause);
+  return `<div class="gl-sum"><small id="glSum">All weeks so far</small><ul class="gl-cost" aria-labelledby="glSum"><li class="seen"><b>${seen}</b> checked by people</li><li class="held"><b>${stood}</b> held during repairs${stops ? ` <span class="mute">(${stops} ${stops === 1 ? 'week' : 'weeks'} stopped)</span>` : ''}</li><li class="back"><b>${back}</b> back after release</li></ul></div>`;
 }
 
 function board(C, run, weeks, now, mood) {
@@ -63,7 +64,7 @@ function board(C, run, weeks, now, mood) {
     <div class="gl-nums"><div><small>${esc(M.label)}${M.unit && last ? `, week ${last.week}` : ''}</small><b>${M.unit && !last ? 'Pending' : (last ? last.drop : M.base).toFixed(1) + '%'}</b></div>
       <div><small>${esc(run.ending && now > WEEKS ? run.keptLabel : M.kept)}${M.unit && last ? ', all weeks' : ''}</small><b>${kept}</b></div></div>
     ${chart(M, weeks)}${M.unit && last ? totals(weeks) : ''}<p class="mute sm gl-read" id="glRead" aria-live="polite">${weekLine(M, last, M.kept)}</p>
-    <table class="sr"><caption>${esc(M.label)}, simulated</caption><tr><th>Week</th><th>${M.unit ? 'Cases' : 'Applications'}</th><th>${esc(M.label)}</th>${M.unit ? '<th>Cleared first time</th><th>Checked by people</th><th>Came back after release</th><th>Stopped</th>' : ''}</tr>${weeks.map(w => `<tr><td>${w.week}</td><td>${w.apps}</td><td>${w.drop}%</td>${M.unit ? `<td>${w.kept}</td><td>${w.apps - w.kept - w.returned}</td><td>${w.returned}</td><td>${w.pause ? 'yes' : 'no'}</td>` : ''}</tr>`).join('')}</table>
+    <table class="sr"><caption>${esc(M.label)}, simulated</caption><tr><th>Week</th><th>${M.unit ? 'Cases' : 'Applications'}</th><th>${esc(M.label)}</th>${M.unit ? '<th>Cleared first time</th><th>Checked by people</th><th>Held during repairs</th><th>Came back after release</th><th>Stopped</th>' : ''}</tr>${weeks.map(w => `<tr><td>${w.week}</td><td>${w.apps}</td><td>${w.drop}%</td>${M.unit ? `<td>${w.kept}</td><td>${w.apps - w.kept - w.returned - w.stood}</td><td>${w.stood}</td><td>${w.returned}</td><td>${w.pause ? 'yes' : 'no'}</td>` : ''}</tr>`).join('')}</table>
     <div class="gl-faces">${people.map(id => { const m = moodOf(mood[id] || 0); return `<div><img class="por" src="${C.portrait(id, m.face)}" alt=""><span><b>${esc(firstName(who(C, id).name))}</b>${m.label}</span></div>`; }).join('')}</div>
     <p class="mute sm">These simulated results don’t affect your score.</p></section>`;
 }

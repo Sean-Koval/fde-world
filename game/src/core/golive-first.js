@@ -1,6 +1,8 @@
 // The first rules for the eight weeks, kept only for rounds that were already in go-live when they changed (Dec 23, 2026).
 // Frozen: a decision made under these rules keeps its week, its result and its ending. New rounds never come here.
 const WEEKS = 8, round1 = v => Math.round(v * 10) / 10;
+// The totals at the end of every pilot, whichever rules it ran by. Work held during repairs is counted apart from work a person read.
+export const allWeeks = (reviews, stood, misses) => ` Across all eight weeks, people checked ${reviews} by hand, repairs held up ${stood} and ${misses} came back after release.`;
 
 // "Have an associate hand it to an associate" is a tangle: where the fix already names who does it, say only that it is done by hand.
 const NAMES_WHO = /\b(adjuster|associate|lawyer|licensed|underwriting|dispatcher)/;
@@ -43,7 +45,7 @@ export function playFirst(sc, picks, pilot, cases) {
     return run;
   }
   const staff = new Set(), ignored = new Set(), repaired = new Set();
-  let copies = 1, reserve = 0, misses = 0, reviews = 0, next = 0;
+  let copies = 1, reserve = 0, misses = 0, reviews = 0, stoodAll = 0, next = 0;
   const moodChange = (id, by) => { mood[id] = Math.max(-2, Math.min(2, (mood[id] || 0) + by)); };
   const respond = (e, choices, actions) => {
     e.choices = choices.map(([text, result]) => ({ text, result }));
@@ -101,8 +103,9 @@ export function playFirst(sc, picks, pilot, cases) {
     const apps = copies * seen.length;
     const kept = pause ? 0 : copies * seen.filter(c => held[c.id]).length;
     const returned = copies * released;
-    reviews += apps - kept - returned; misses += returned; run.kept += kept;
-    weeks.push({ week, apps, kept, returned, pause, drop: round1(100 * (apps - kept) / apps) });
+    const stood = pause ? apps - kept - returned : 0;
+    reviews += apps - kept - returned - stood; stoodAll += stood; misses += returned; run.kept += kept;
+    weeks.push({ week, apps, kept, returned, stood, pause, drop: round1(100 * (apps - kept) / apps) });
     for (const id of repaired) held[id] = true;
   }
   run.handled = Object.fromEntries([...staff].map(id => [id, 'checked by staff']));
@@ -114,6 +117,6 @@ export function playFirst(sc, picks, pilot, cases) {
     copies === 1 ? ['ask', 'A small pilot', `The final batch held. The sponsor wants a larger trial before adding ${pilot.expansion}.`] :
     ['good', 'Cleared for expansion', pilot.win];
   run.ending = { tone: ending[0], title: ending[1], text: ending[2] + ' In week eight, ' + last.kept + ' of ' + last.apps +
-    ' cleared on the first pass. Across the eight weeks, ' + reviews + ' needed extra review and ' + misses + ' came back after release.' };
+    ' cleared on the first pass.' + allWeeks(reviews, stoodAll, misses) };
   return run;
 }
