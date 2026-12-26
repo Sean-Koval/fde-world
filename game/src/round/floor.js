@@ -44,7 +44,7 @@ export function walkHUD(C, { por, hint = '', budget = '' }) {
   const sc = C.sc, R = C.R, disc = R.scr === 'discovery', s = seenCount(sc, R);
   const chips = sc.cast.map((c, k) => { const n = R.log.filter(l => l.to === c.id && l.q).length, room = placeOf(sc, c);
     return `<button class="chip" data-id="${c.id}" aria-label="Go and talk to ${esc(c.name)}, ${esc(c.role)}, ${esc(room)}">${por(C, c.id, 'neutral')}<span><span class="nm">${esc(firstName(c.name))}</span><span class="rl">${esc(c.role)}</span><span class="rm">${esc(room)}${n ? ` · asked ${n}` : ''}</span></span>${k < 9 ? `<span class="key" aria-hidden="true">${k + 1}</span>` : ''}${R.log.some(l => l.to === c.id && l.fresh) ? '<span class="dot" title="New"></span>' : ''}</button>`; }).join('');
-  return `<div class="wrap fl-hud">${budget}
+  return `<div class="wrap fl-hud">${disc && !R.log.some(l => l.q) ? '<p class="fl-goal">Find out what is really going wrong here before you write anything down.</p>' : ''}${budget}
     <div class="chips" role="group" aria-label="Stakeholders">${chips}</div>
     ${s.of ? `<div class="fl-seen" aria-label="Looked at ${s.n} of ${s.of} things here"><span>Looked at ${s.n} of ${s.of}</span><span class="pips">${looksOf(sc).map((l, i) => `<i class="${i < s.n ? 'on' : ''}"></i>`).join('')}</span></div>` : ''}
     ${hint}<div class="fl-how">${disc ? (world.touch ? 'Walk with the stick, or tap where to go.' : 'Arrows or WASD to walk. E to talk or look. Numbers go straight to someone.') : `You put down ${DOCS[R.scr]}. It's saved.`}</div></div>

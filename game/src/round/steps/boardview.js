@@ -120,15 +120,23 @@ export function mountBoard(el, o) {
   // The empty board says how to begin; after that one line along the bottom says what can be done.
   function tip() {
     const t = $('.bd-tip', el); if (!t) return; t.classList.toggle('start', !b.nodes.length);
-    t.innerHTML = join ? '<b>Click where it goes next.</b> <button type="button" class="btn ghost sm" data-a="stop">Never mind</button>' : !b.nodes.length ? '<b>An empty board</b><span>Add what comes in first, then what happens to it. Say each step the way you would say it out loud.</span>' : b.edges.length < 2 ? `<span>${touch() ? 'Tap a piece, then Arrow from here.' : 'Drag from the dot on a piece to where it goes next.'}</span>` : touch() ? '' : '<span>Keys: arrows move a piece, Enter writes, C starts an arrow, Delete removes, Ctrl Z undoes.</span>';
+    t.innerHTML = join ? '<b>Click where it goes next.</b> <button type="button" class="btn ghost sm" data-a="stop">Never mind</button>' : !b.nodes.length ? '<b>An empty board</b><span>Add what comes in first, then what happens to it. Say each step the way you would say it out loud.</span>' : b.edges.length < 2 || (o.chain && b.nodes.length < 5) ? `<span>${o.chain ? 'Each new piece joins the one before it. ' : ''}${touch() ? 'Tap a piece, then Arrow from here.' : `Drag from the dot on a piece ${o.chain ? 'for another arrow' : 'to where it goes next'}.`}</span>` : touch() ? '' : '<span>Keys: arrows move a piece, Enter writes, C starts an arrow, Delete removes, Ctrl Z undoes.</span>';
     const x = $('[data-a]', t); if (x) x.onclick = () => { join = null; el.classList.remove('joining'); inspect(); };
   }
   function startJoin(id) { const n = nodeOf(b, id); if (!n || n.k === 'out') return; join = id; el.classList.add('joining'); if (insp) insp.innerHTML = ''; tip(); say('Choose where the arrow goes, then press Enter.'); }
   function remove() { if (!sel) return; snap(); const id = sel, i = b.nodes.findIndex(n => n.id === id); removePiece(b, id); sel = null; sfx('paper'); change('drop'); draw(); inspect(); const next = b.nodes[Math.max(0, i - 1)]; if (next && !touch()) { const x = $(`[data-id="${next.id}"]`, nodesEl); if (x) x.focus({ preventScroll: true }); } }
   function undoOne() { const s = undo.pop(); lastEdit = ''; if (!s) { say('Nothing to undo'); return; } Object.assign(b, JSON.parse(s)); sel = null; sfx('paper'); change('undo'); draw(); inspect(); }
+  // With o.chain, a piece from the bar joins the one you have open, or the end of the line. A piece dropped by hand joins
+  // nothing. One undo takes back both the piece and its arrow.
+  function chain(n) {
+    if (n.k === 'in') return; const goes = q => b.edges.some(e => e.a === q.id && nodeOf(b, e.b).k !== 'sys'); let f = sel && nodeOf(b, sel);
+    if (f && f.k === 'sys') { const e = b.edges.find(q => q.b === f.id); f = e && nodeOf(b, e.a); } if (!f) f = b.nodes.filter(q => q !== n && !['sys', 'out'].includes(q.k) && !goes(q)).pop();
+    if (f && f !== n && f.k !== 'out') addEdge(b, f.id, n.id);
+  }
   function add(k, w, at) {
     if (b.nodes.length >= MAX_NODES) { sfx('fail'); say('The board is full.'); if (o.onFull) o.onFull(); return; } snap();
     const from = last && nodeOf(b, last) ? last : (b.nodes.filter(n => n.k !== 'sys').slice(-1)[0] || {}).id, spot = at ? { [X]: at[0], [Y]: at[1] } : tall ? tallSpot(b, from) : {}, n = addNode(b, k, { after: from, ...(w ? { who: w } : {}), ...spot });
+    if (o.chain && !at) chain(n);
     sfx('pop'); change('add'); say(`${label(n)} added`); pick(n.id, true); const x = $(`[data-id="${n.id}"]`, nodesEl); if (x) { if (!calmMotion()) x.classList.add('pop'); if (!tall) try { x.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* jsdom */ } }
   }
 

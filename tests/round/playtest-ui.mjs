@@ -95,7 +95,7 @@ const T = {
       await put(p, '#f_base', a); await put(p, '#f_target', b); await sleep(30); const t = await note(); ok(/Today is in/.test(t) === !!bad, `779 "${a}" to "${b}" ${bad ? 'is' : 'is not'} a mismatch`); }
   },
   async 780() {
-    for (const [v, n] of sizes([[DESK, 'desktop'], [PHONE, 'phone']])) { const p = await open(v); await at(p, 'hc-refill-01', 'plan'); await put(p, '#pp0', 'Sort the inbox'); await p.focus('#round #pp1'); await p.keyboard.type('Launch it to two clinics', { delay: 15 });
+    for (const [v, n] of sizes([[DESK, 'desktop'], [PHONE, 'phone']])) { const p = await open(v); await at(p, 'hc-refill-01', 'plan'); await put(p, '#pp0', 'Sort the inbox'); await put(p, '#f_slice', 'Two clinics see refills sorted.'); await put(p, '#f_exit', 'Half as many wait a day.'); await p.focus('#round #pp1'); await p.keyboard.type('Launch it to two clinics', { delay: 15 });
       ok(await val(p, '#pp1') === 'Launch it to two clinics', `780 ${n}: the letter doesn't cut you off mid-word`);
       await p.evaluate(() => document.activeElement.blur()); await p.waitForSelector('#round #gotit', { timeout: 15000 }); await p.waitForFunction(() => { const b = document.querySelector('#round #gotit'); return b && !b.disabled; }, { timeout: 15000 }); await sleep(100); await press(p, '#gotit'); await p.waitForSelector('#round [data-hit]', { timeout: 8000 });
       const l = await p.evaluate(() => [...document.querySelectorAll('#round [data-hit]')].map(x => x.textContent)); ok(l.some(x => x.includes('Launch it to two clinics')), `780 ${n}: the list to stamp shows the whole card (${l.join(' | ')})`); }

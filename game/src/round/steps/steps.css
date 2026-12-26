@@ -155,3 +155,29 @@ body.in-round[class] #round { overflow-x: hidden; }
 @media (pointer: coarse), (max-width: 760px) { .rd .fr-mv { min-height: 36px; min-width: 48px; text-align: left; } .rd .pl-m .stp-seg button { min-height: 40px; min-width: 40px; } .rd .pl-mv button { min-height: 40px; } .rd .pl-w select { min-height: 40px; } }
 .rd .stp-meters small { font-size: 12px; }
 #evTime.over b { color: #a12b25; } #evTime.over .ev-clock i { background: #b4322c; }
+/* Each step's own first line, its numbered parts, an earlier card kept in view, and what's left beside Lock. */
+.rd .stp-why { margin: 0 0 6px; font-size: 15px; line-height: 1.45; max-width: 135ch; }
+.stp-carry { margin: 0 0 6px; padding: 5px 10px; background: var(--doc-2); font-size: 13.5px; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .stp-carry b { font-weight: 650; margin-right: 8px; }
+.card.stp { counter-reset: part; } .stp-part { margin-top: 14px; outline: 0; scroll-margin: 90px; } .stp-h { counter-increment: part; display: flex; gap: 2px 14px; align-items: baseline; flex-wrap: wrap; } .rd .card.stp .stp-h h2 { margin: 0; color: var(--doc-ink); }
+.stp-h h2::before { content: counter(part); display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; background: #2b2433; color: #f6eedb; font: 650 13px/1 var(--body); } .stp-h span { font-size: 14px; color: var(--doc-dim); }
+.stp-look { animation: stp-look .7s ease-out; } @keyframes stp-look { from { box-shadow: 0 0 0 6px #e9973b88; } to { box-shadow: 0 0 0 6px #e9973b00; } } @media (prefers-reduced-motion: reduce) { .stp-look { animation: none; } }
+.rd-next { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0; max-width: 380px; color: var(--ui-dim); font: 600 14px/1.25 var(--body); } .rd-next .pips { display: flex; gap: 3px; flex: none; } .rd-next .pips i { width: 8px; height: 12px; background: var(--ui-well); box-shadow: 0 0 0 1px var(--ui-line); } .rd-next .pips i.on { background: var(--ok); }
+.rd .rd-next button { appearance: none; border: 0; background: none; padding: 8px 0; color: var(--ink); font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 4px; cursor: pointer; } .rd .rd-next button:hover { color: var(--gold); }
+.rd-dock .row .btn:first-of-type { flex: 1 1 auto; max-width: 340px; }
+@media (max-width: 760px) { .rd-next { display: none; } .pl-two { grid-template-columns: 1fr !important; } }
+/* plan, after the parts got their own headings */
+.pl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } .rd .pl-two label.l { margin-top: 8px; }
+.pl-re { margin: 10px 0 4px; padding: 10px 14px 12px; border: 1px solid var(--doc-line-2); border-left: 10px solid #b4322c; background: #fff4f0; scroll-margin-top: 100px; } .pl-re .memo { margin: 0; } .pl-re h2:focus { outline: 0; } .pl-re .row { gap: 8px; margin-top: 10px; } .rd .pl-re .btn.ghost { color: var(--doc-ink); }
+.rd .pl-todo { margin: 0; font-size: 14.5px; font-weight: 600; } .pl-sz, .pl-mv { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--doc-dim); } .rd .pl-m .pl-sz .stp-seg button { padding: 2px 9px; } .rd .pl-mv button { margin-left: 0; border: 1px solid var(--doc-line-2); }
+.rd .pl-nd { appearance: none; display: block; margin: 2px auto 0 0; border: 0; background: none; padding: 4px 0 0; font: 13px/1.3 var(--body); color: var(--doc-dim); text-decoration: underline; cursor: pointer; min-height: 24px; } .pl-st small u { float: right; text-decoration: none; background: #2b2433; color: #f6eedb; padding: 0 5px; font-weight: 650; }
+.pl-ask p { margin: 0 0 6px; font-size: 14.5px; font-weight: 600; } .rd:has(> .rd-over) .rd-react { visibility: hidden; }
+.pl-re .pl-stop { margin-top: 10px; border: 0; background: none; padding: 0; } .pl-stop > .row { display: flex; margin: 10px 0 0; } .pl-re .stp-line { margin: 10px 0 8px; }
+.pl-st small, .pl-st b, .pl-st em { align-self: stretch; }
+/* problem, with its two halves in order */
+.fr-gauge:empty { padding: 0; } .fr-top.stp-h { justify-content: flex-start; } .rd .card.stp .fr-top.stp-h h2 { color: #2b1b0e; margin-bottom: 8px; } .fr-top.stp-h span { margin-left: auto; color: #f6eedb; font-size: 13px; } .fr-card > .stp-h { margin-bottom: 8px; }
+/* design: the last run over the board */
+#c2memo { scroll-margin-top: 100px; outline: 0; } .stp-res { margin: 0 0 8px; } .stp-tabs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .stp-tabs > b { font-weight: 650; font-size: 14px; margin-right: 6px; }
+.rd .stp-tabs button { appearance: none; border: 1px solid var(--doc-line-2); border-bottom: 0; border-top: 5px solid #b4322c; background: var(--doc-2); color: var(--doc-ink); padding: 4px 9px 5px; min-height: 32px; font: 600 13px/1.25 var(--body); cursor: pointer; } .rd .stp-tabs button.ok { border-top-color: #3f8f50; } .rd .stp-tabs button.on { background: #f7d7ce; } .rd .stp-tabs button.ok.on { background: #dcefd9; }
+.stp-res .stp-now { font-size: 14.5px; padding: 8px 12px; } .stp-res .stp-now span { font-weight: 600; } .stp-res .stp-now .btn { margin-left: 6px; vertical-align: middle; }
+.ev-two .stp-h { margin: 12px 0 4px; } .ev-two > section > .stp-h:first-child { margin-top: 8px; }
+.rd .pl-ask .stp-seg button b { font-weight: 650; } .rd .pl-ask .stp-seg button small { font-weight: 400; font-size: 12px; }
