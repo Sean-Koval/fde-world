@@ -7,17 +7,19 @@ export const press = (p, s) => p.evaluate(s => { const b = document.querySelecto
 export const put = (p, s, v) => p.evaluate((s, v) => { const e = document.querySelector('#round ' + s); if (!e) throw new Error('missing ' + s); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, s, v);
 export const dockOn = (p, i = 0) => p.evaluate(i => { const b = document.querySelectorAll('#round .rd-dock .btn')[i]; if (!b) throw new Error('no dock button ' + i); if (b.disabled) throw new Error('dock button disabled: ' + b.textContent); b.click(); return b.textContent; }, i);
 export const until = (p, s, t = 20000) => p.waitForFunction(s => window.__round.R && window.__round.R.scr === s, { timeout: t }, s);
-// Problem: the first press lets three people try to cheat the number; the second locks it.
+// Lock, and once more when the step names parts that are still empty (the second press goes on without them).
+export async function lockStep(p) { const from = await scr(p); await dockOn(p); await sleep(60); if (await scr(p) === from && await p.evaluate(() => !!window.__round.R.lockAsk && !window.__round.overlayEl && !document.querySelector('#round .rd-dock .btn').disabled)) await dockOn(p); }
+// Problem: a press with parts empty names them, the next lets three people try to cheat the number, and one more locks it.
 export async function lockProblem(p) {
-  await dockOn(p); if (await scr(p) !== 'framing') return; await p.waitForFunction(() => window.__round.R.scr !== 'framing' || (window.__round.R.work.metric.tries > 0 && (document.querySelector('#round #tryNote') || window.__round.R.work.metric.tries > 1) || document.querySelector('#round .fr-all')), { timeout: 20000 });
+  await lockStep(p); if (await scr(p) !== 'framing') return; await p.waitForFunction(() => window.__round.R.scr !== 'framing' || (window.__round.R.work.metric.tries > 0 && (document.querySelector('#round #tryNote') || window.__round.R.work.metric.tries > 1) || document.querySelector('#round .fr-all')), { timeout: 20000 });
   for (let i = 0; i < 2 && await scr(p) === 'framing' && !(await p.evaluate(() => document.querySelector('#round .rd-dock .btn').disabled)); i++) { await dockOn(p); await sleep(80); } await until(p, 'plan'); // once more when cards are left unsorted
 }
 // The surprise: stamp the cards it stops (or none of them).
-export async function stampCards(p, hits = []) { if (!(await has(p, '#hitOk'))) return; for (const k of hits) await press(p, `[data-hit="${k}"]`); await press(p, '#hitOk'); await sleep(40); }
+export async function stampCards(p, hits = []) { if (!(await has(p, '#hitOk'))) return; for (const k of hits) await press(p, `[data-hit="${k}"]`); await press(p, hits.length ? '#hitOk' : '#hitNone'); await sleep(40); }
 // Evals: run version one on the set, call it, say why.
 export async function passEvals(p, { call = 'hold', why = 'One kind of case is well under the bar we agreed.', fill = 'strong' } = {}) {
   await until(p, 'evals'); if (fill) { await press(p, `[data-fill="${fill}"]`); await sleep(40); } if (await has(p, '#evGo')) await press(p, '#evGo');
-  await p.waitForSelector('#round #evCall', { timeout: 20000 }); await sleep(60); await press(p, `#evCall [data-v="${call}"]`); await put(p, '#ev_why', why); await dockOn(p); await until(p, 'review');
+  await p.waitForSelector('#round #evCall', { timeout: 20000 }); await sleep(60); await press(p, `#evCall [data-v="${call}"]`); await put(p, '#ev_why', why); await lockStep(p); await until(p, 'review');
 }
 // The note about a slip, already written, and the answer to what comes back.
 export async function sendNote(p, more = 'You have the date and the cause. I need your call by Friday, and I own the plan either way.') {

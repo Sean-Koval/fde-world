@@ -44,8 +44,10 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
    (shifts) arrive after the Nth question to a person. A hint costs a little (tier 1 and 2).
 3. **Problem card**: problem, metric, baseline, target, guardrails, assumptions, scope. A problem statement that names
    technology is refused with a shake. Locking stamps the card; framing news may arrive.
-4. **Plan card**: up to five parts on a Now / Blocked / Later board, first slice, exit criteria. The curveball envelope
-   lands once two parts are written (tier 3+, or tier 2 with the setting on) or after five minutes; a two-minute
+4. **Plan card**, in three numbered parts: where the first slice sits in their work, the slice and its test in words, then
+   up to five cards on a Now / Blocked / Later board. The curveball envelope lands once there is a first draft (two cards,
+   the slice and its test; tier 3+, or tier 2 with the setting on), on Lock, or after five minutes. It closes onto one
+   panel at the top: the news, what it stops, and which stopped cards still read as they did. A two-minute
    re-plan clock runs. Locking fires decomposition news.
 5. **Design card**: shape (five choices: fixed workflow, workflow with one agent step, single call, agent, human with a draft assist; scored by fit to the scenario, see core/shape.js), flow, tools, safety, evals, cost, with a price sheet. Design news arrives.
    At tier 3+ a second requirement (`curveball_2` in the scenario YAML) lands mid-build: once two design fields have
@@ -63,8 +65,8 @@ no chime and shows no +FINDING emote, so the room doesn't give away what the rou
 Reactions (feedback only, never scored): locking the problem card draws a line from the sponsor (first in the cast),
 the plan from whoever owns delivery, the design from Sam, as a speech bubble with a mood portrait over the office band
 for about 2.5 s (tap to dismiss; no animation in fast mode or reduced motion; plain text at the top of the next card in
-the calm look). In review, the first press of "Bring in the executive" has Sam reply under each answer and the judge
-check (answers then lock); the button reads "Bring them in" and a second press brings the executive in. After Send the
+the calm look). In review, the first press ("Hear Sam's reply") has Sam reply under each answer and the judge
+check (answers then lock); the button then names the executive and a second press brings the executive in. After Send the
 executive answers with a mood portrait for about 2 s (skipped in fast mode, reduced motion and the calm look, where the
 line shows on the next screen). Each reaction is `{speakerId, mood, tone, line}`, saved in `R.reacts`, and emits
 `round:speaker` with `mood` (`happy` as `lean_in`, `think`, `worried` as `vague`). Lines are fixed templates that never
@@ -139,6 +141,25 @@ answer).
   I didn't follow that" (four lines in turn), earns nothing and costs no question; the model is never asked. Real
   answers are untouched: no field of any sample, middling, weak or playtester answer and none of 2,941 real questions
   is thrown out (`tests/round/adversarial.test.mjs`).
+  Made-up words are told by their letters (`core/letters.js`, built by `tools/letters.mjs`): words typed on the home row
+  that aren't words, and three-letter runs English doesn't have. Names with a capital, short codes in capitals and the
+  customer's own words are left alone. The words on the hands-on pieces (a pile's name, a drawn step, a turn in the
+  meeting) go through the same check (`core/steps/sensework.js`), and what the game composes from them is written again
+  without the noise. `sense.share` says how much of each card says something: the hands-on score counts for that share,
+  a card that is half noise or more can't score above its share, and one box in five or fewer is an empty card. An empty
+  card also puts 1 on the skill-map areas it feeds, and the debrief's replay doesn't call it good
+  (`tests/round/nonsense.test.mjs`, and `nonsense-ui.mjs` in the real page).
+- **Scraps** (`core/scraps.js`): real words that still say nothing (a work word in each box, a few at random, bits of the
+  case pasted in). Every box passes on its own, so this looks at the whole card: does any box say a whole thing, do small
+  words hold it together (about four in ten in real writing, terse or not), is it copied from the case. A very short eval
+  set is read by what each box is for. Such a card, and the skills read off it, stay under 2 and Claude can't lift them.
+  Discovery with nothing asked, only words dropped on people, stays under 2 too. `tests/round/scraps.test.mjs` holds the
+  other side: no strong, middling, casual, terse or plain-worded answer may be called scraps
+  (`tests/round/answers/evalsteps.json`: the evals step by 100 players who saw only the case facts).
+- **Discovery** adds asking well (few questions, no early pitch, the hidden risks) to what was found, but only in full
+  from about three key facts. One lucky question scores under 2.
+- **A low ship bar** (75% or less, set by hand on the evals step) earns half for the bar and little for a "ship" call,
+  and the debrief says how many in 100 it would get wrong. A company whose own rule lives with such a number is left out.
 - **Grounding check** (`core/grounding.js`, works with or without Claude). Reviewers found that one template pasted
   into every card scored Hire on 13 of 15 scenarios: the checks reward vocabulary. So each card (problem, plan,
   design with the answers to Sam, evals with the judge call, explanation) must use enough of *this* engagement:

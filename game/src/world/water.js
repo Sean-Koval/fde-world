@@ -75,7 +75,7 @@ export function waterBodies(dep, T = 16) {
   return out;
 }
 // ground: what cityGround or zoneGround returned. night: the place's nightLight, for the streaks. flow: units per second.
-export function movingWater(scene, ground, { season, night, depth = -9.6, flow = [2, 0.6] } = {}) {
+export function movingWater(scene, ground, { season, night, depth = -9.6, flow = [2, 0.6], freeze = true } = {}) {
   const dep = ground.depth, none = { update() {}, destroy() {}, quads: [] };
   if (!dep || !scene.game.renderer?.gl) return none;
   const key = 'water_' + ground.key;
@@ -102,7 +102,7 @@ export function movingWater(scene, ground, { season, night, depth = -9.6, flow =
     update(view, { rain = 0 } = {}) {
       const seen = boxes.filter((b) => b.x < view.right && b.y < view.bottom && b.x + b.w > view.x && b.y + b.h > view.y);
       q.img.setVisible(seen.length > 0); if (!seen.length) return;
-      const ice = season === 'winter' && seen.find((b) => b.still);                       // still ponds freeze; a stream or the harbour runs off the map and stays open
+      const ice = freeze && season === 'winter' && seen.find((b) => b.still);                       // still ponds freeze; a stream or the harbour runs off the map and stays open
       Object.assign(q.values, { uT: world.reducedMotion ? 12 : (scene.time.now / 1000 * slow) % 3600, uRain: world.reducedMotion ? 0 : rain, uLit: night?.lit || 0, uDark: Math.min(1, (world.darkness || 0) / 0.78), uIce: ice ? { x: ice.x, y: ice.y, z: ice.x + ice.w, w: ice.y + ice.h } : { x: 0, y: 0, z: 0, w: 0 } });
       q.update(view);
     },

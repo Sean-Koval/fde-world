@@ -79,7 +79,7 @@ export function letter(C, html, onAck) {
     b.disabled = true; setTimeout(() => { if (b.isConnected) b.disabled = false; }, wake);
     b.onclick = () => {
       if (b.disabled || Date.now() - t0 < wake) return;
-      C.closeOverlay(); onAck();
+      C.closeOverlay(); if (onAck() === 'moved') return; // the letter's own answer took the player somewhere else
       let touch = false; try { touch = matchMedia('(pointer: coarse)').matches; } catch (e) { /* ignore */ }
       const f = backId && !touch && document.getElementById(backId); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     };
@@ -155,7 +155,9 @@ export function bubble(C, r) {
     if (calmMotion()) el.remove(); else { el.classList.add('out'); setTimeout(() => el.remove(), 90); }
   };
   el.onclick = close;
-  bubbleT = setTimeout(close, readMs(r.line));
+  // A letter over the page holds the reaction back: it shows, for its full time, once the letter is closed.
+  const wait = held => { bubbleT = setTimeout(() => (C.overlayEl ? wait(true) : held ? wait(false) : close()), C.overlayEl ? 400 : readMs(r.line)); };
+  wait(!!C.overlayEl);
 }
 
 /* ======================= brief ======================= */
@@ -181,13 +183,13 @@ export async function lockProblem(C) {
   if (C.R !== R || R.scr !== 'framing') return;
   const r = storeReact(C, 'problem', r0);
   const news = fireShifts(C.sc, C.R, 'framing');
-  if (news.length) { C.newNotes += news.length; sfx('alert'); C.toast(`${firstName(person(C.sc, news[0].holder).name)} has a correction`); }
+  if (news.length) { C.newNotes += news.length; sfx('alert'); } // the plan opens with its letter, and it stays pinned there
   C.go('plan'); bubble(C, r);
 }
 
 /* ======================= plan + curveball ======================= */
 export { scrPlan, showPush } from './steps/plan.js';
-import { showPush } from './steps/plan.js';
+import { showPush, showStop } from './steps/plan.js';
 // News that lands after the problem card locks (a corrected figure) can be answered on the card: the plan screen reopens it.
 // The card is a copy until Save, the technology-in-the-problem rule still holds, and no refusal is counted here.
 export function editCard(C) {
@@ -209,7 +211,10 @@ export function editCard(C) {
   }, true);
 }
 export const memo = (C, x) => { const p = person(C.sc, x.holder); return `<div class="memo">${por(C, x.holder, 'worried')}<div class="from">News from ${esc(p.name)}, ${esc(p.role)}</div>${esc(x.text)}</div>`.replace('<img class="por ', '<img style="float:left;margin:0 8px 4px 0;width:40px;height:40px" class="por '); };
-export function maybeCurve(C) { if (C.R && !C.R.curve && curveOn(C.sc, SET) && planParts(C.R) >= 2) fireCurve(C); }
+// The surprise waits for a first draft (two cards, the slice and its test), so there is a plan to change. Locking, or five
+// minutes on the step, brings it anyway.
+export const planDrafted = R => planParts(R) >= 2 && !!String(R.plan.slice || '').trim() && !!String(R.plan.exit || '').trim();
+export function maybeCurve(C) { if (C.R && !C.R.curve && curveOn(C.sc, SET) && planDrafted(C.R)) fireCurve(C); }
 export function fireCurve(C) {
   const R = C.R; if (!R || R.curve || R.scr !== 'plan') return;
   R.curve = 1; R.curveAt = R.act; R.planBefore = JSON.parse(JSON.stringify(R.plan)); C.save();
@@ -227,7 +232,7 @@ export function showCurve(C) {
   letter(C, `<div class="rd-env" role="dialog" aria-modal="true" aria-label="New constraint">${env}<div class="frame letter">
     <div class="tag">A new constraint just landed</div><div class="from">${C.portraitImg(cb.from.id || 'curve', 'worried')}<span><b>${esc(cb.from.name)}</b><br>${esc(cb.from.role)}${cb.from.source ? `<br><span class="mute">Passing on: ${esc(cb.from.source)}</span>` : ''}</span></div>
     <p style="font-size:16px;margin:6px 0 ${cb.from.aside ? 6 : 12}px">${esc(cb.text)}</p>${cb.from.aside ? `<p class="mute" style="font-size:14px;font-style:italic;margin:0 0 12px">“${esc(cb.from.aside)}”</p>` : ''}<p class="mute" style="font-size:13px">Re-plan around it. The re-plan clock is running: two minutes is good.</p>
-    <button class="btn" id="gotit" data-ack>Got it, re-plan</button></div></div>`, () => { C.R.replanStart = C.R.act; C.R.curve = 2; sfx('paper'); C.save(); C.render(); });
+    <button class="btn" id="gotit" data-ack>Got it, re-plan</button></div></div>`, () => { C.R.replanStart = C.R.act; C.R.curve = 2; sfx('paper'); C.save(); C.render(); return showStop(C); });
 }
 export async function lockPlan(C) {
   const R = C.R, pl = R.plan, n = planParts(R);
@@ -272,7 +277,7 @@ export function showCurve2(C) {
   letter(C, `<div class="rd-env" role="dialog" aria-modal="true" aria-label="New requirement">${env}<div class="frame letter">
     <div class="tag">A new requirement, mid-build</div><div class="from">${C.portraitImg(p.id, 'worried')}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span></div>
     <p style="font-size:16px;margin:6px 0 12px">${esc(c2.text)}</p><p class="mute" style="font-size:13px">Change the design to meet it, and check what else it breaks. The re-design clock is running: three minutes is good.</p>
-    <button class="btn" id="gotit" data-ack>Got it, re-design</button></div></div>`, () => { C.R.redesignStart = C.R.act; C.R.curve2 = 2; sfx('paper'); C.save(); C.render(); });
+    <button class="btn" id="gotit" data-ack>Got it, re-design</button></div></div>`, () => { C.R.redesignStart = C.R.act; C.R.curve2 = 2; sfx('paper'); C.save(); C.render(); const m = $('#c2memo', C.main); if (!m) return ''; try { m.focus({ preventScroll: true }); m.scrollIntoView({ block: 'start', behavior: 'auto' }); } catch (e) { /* jsdom */ } return 'moved'; });
 }
 export async function lockDesign(C) {
   const R = C.R;

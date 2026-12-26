@@ -27,8 +27,9 @@ export function scrBrief(C) {
     <h2>What they asked for</h2><blockquote class="br-t">${li('ask')}</blockquote>
     <h2>What you know</h2><div class="nums br-nums">${li('number')}</div>
     <div class="br-h"><label class="l" for="hunch">Your first guess at the real problem</label><textarea id="hunch" rows="2" maxlength="300" placeholder="You'll see how it held up at the end">${esc(w.hunch)}</textarea></div>
-    <h2>Who you can talk to</h2><div class="who-list">${sc.cast.map(c => `<div class="p">${S.por(C, c.id)}<span><b>${esc(c.name)}</b>, ${esc(c.role)}<br><span class="mute" style="font-size:13px">${esc(placeOf(sc, c))}</span></span></div>`).join('')}</div>
+    <h2>What you'll do</h2><p>Ask around first. Then write down the real problem, plan what ships first, draw how it works, and say how you'd test it.</p>
     <p class="br-ex">${S.por(C, 'exec')}<span>At the end you explain it to <b>${esc(sc.executive.name)}</b>, ${esc(sc.executive.role)}. ${esc(firstName(sc.executive.name))} decides.</span></p>
+    <h2>Who you can talk to</h2><div class="who-list">${sc.cast.map(c => `<div class="p">${S.por(C, c.id)}<span><b>${esc(c.name)}</b>, ${esc(c.role)}<br><span class="mute" style="font-size:13px">${esc(placeOf(sc, c))}</span></span></div>`).join('')}</div>
     <p class="mute" style="margin-top:12px">${b.question_budget} questions. About ${b.time_box_minutes} minutes in all. The clock runs only while you play.</p>
     <div class="modeline">${icon('icon_star')}<span><b>Stakeholders: ${claude ? 'played by Claude' : 'scripted'}</b><br>${claude
       ? 'People answer in their own words; a hidden referee decides what each question earns.'

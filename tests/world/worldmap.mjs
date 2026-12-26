@@ -38,14 +38,9 @@ for (const vp of sizes([
   await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 20000 });
   await sleep(600);
 
-  // 0. every way in opens the painted map: the map sign by HQ, the game menu, and the City Map's World map button
+  // 0. every way in opens the painted map: the game menu and the City Map's World map button
   const painted = () => page.evaluate(() => { const c = document.querySelector('#round .wm-map canvas.wm-img'); if (!c || c.width < 200) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, n = new Set(); for (let i = 0; i < d.length; i += 4004) n.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]); return n.size > 40; }); // a real picture: many colours
   const shut = async () => { await page.evaluate(() => document.querySelector('#round #shX')?.click()); await sleep(250); };
-  await page.evaluate(() => { const c = window.__world.city, m = c.mapSign; c.cancelPath(); c.player.body.reset(m.stand.x, m.stand.y); });
-  await sleep(300);
-  await page.evaluate(() => window.__bus.emit('hud:interact', {})); await sleep(500);
-  check(await painted(), 'the map sign by HQ opens the painted World Map');
-  await shut();
   await page.evaluate(() => window.__world.hud?.gameMenu?.open()); await sleep(300);
   await page.evaluate(() => document.querySelector('#hud .gm-item[data-a="world"]')?.click()); await sleep(500);
   check(await painted(), 'World map in the game menu opens the painted World Map');

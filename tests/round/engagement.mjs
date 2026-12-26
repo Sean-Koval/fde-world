@@ -6,7 +6,7 @@ import { PHONES } from '../sizes.mjs';
 import { mkdirSync } from 'node:fs';
 import { serveFile } from '../serve.mjs';
 import { seedFirstLoad } from '../seed.mjs';
-import { lockProblem, stampCards, sendNote, meet, press, put, dockOn, until } from './steps-ui.mjs';
+import { lockProblem, lockStep, stampCards, sendNote, meet, press, put, dockOn, until } from './steps-ui.mjs';
 
 mkdirSync('tests/out', { recursive: true });
 const site = await serveFile('game/dist/index.html');
@@ -46,23 +46,23 @@ async function desk() {
   await put(p, '#f_base', '50%'); await put(p, '#f_target', '3 days'); assert.match(await p.$eval('#numNote', x => x.textContent), /target is in days/); await put(p, '#f_target', '60%');
   await lockProblem(p);
   await press(p, '[data-t]'); await put(p, '#pp0', 'Check the uploaded documents'); await put(p, '#pp1', 'Ask the member for missing items'); await put(p, '#f_slice', 'Show members which uploads are missing.');
-  await dockOn(p); if (await p.$('#pushAns')) { await put(p, '#pushAns', 'Not in this one. We look at it after the pilot, once we have a month of numbers.'); await press(p, '.stp-seg [data-v="later"]'); await press(p, '#pushSend'); }
+  await lockStep(p); await sleep(60); if (await p.$('#pushAns')) { await put(p, '#pushAns', 'Not in this one. We look at it after the pilot, once we have a month of numbers.'); await press(p, '.stp-seg [data-v="later"]'); await press(p, '#pushSend'); }
   await until(p, 'design');
   // The board, from the keyboard only: add, name, join, undo.
   for (const [k, t] of [['in', 'Member uploads an ID'], ['model', 'Read the document type and dates'], ['person', 'Staff check it and decide'], ['out', 'Message to the member']]) { await p.focus(`#round .bd-add.k-${k}`); await p.keyboard.press('Enter'); await p.waitForSelector('#round #bdT'); await p.keyboard.type(t); await p.keyboard.press('Enter'); }
   const N = await nodes(p); assert.deepEqual(N.map(n => n.t), ['Member uploads an ID', 'Read the document type and dates', 'Staff check it and decide', 'Message to the member']);
-  for (let i = 0; i < 3; i++) { await p.focus(`#round [data-id="${N[i].id}"]`); await p.keyboard.press('c'); await p.focus(`#round [data-id="${N[i + 1].id}"]`); await p.keyboard.press('Enter'); }
-  assert.equal((await state(p)).work.board.edges.length, 3, 'three arrows'); await p.keyboard.down('Control'); await p.keyboard.press('z'); await p.keyboard.up('Control'); assert.equal((await state(p)).work.board.edges.length, 2, 'undo takes one back');
-  await p.focus(`#round [data-id="${N[2].id}"]`); await p.keyboard.press('c'); await p.focus(`#round [data-id="${N[3].id}"]`); await p.keyboard.press('Enter');
+  assert.deepEqual((await state(p)).work.board.edges.map(e => [e.a, e.b]), [0, 1, 2].map(i => [N[i].id, N[i + 1].id]), 'each new piece joins the one before it');
+  await p.focus(`#round [data-id="${N[1].id}"]`); await p.keyboard.press('c'); await p.focus(`#round [data-id="${N[3].id}"]`); await p.keyboard.press('Enter');
+  assert.equal((await state(p)).work.board.edges.length, 4, 'one more arrow, drawn by hand'); await p.keyboard.down('Control'); await p.keyboard.press('z'); await p.keyboard.up('Control'); assert.equal((await state(p)).work.board.edges.length, 3, 'undo takes one back');
   await press(p, '#runTop'); await p.waitForFunction(() => (window.__round.R.work.runs || []).length > 0, { timeout: 30000 }); await sleep(300);
   assert.match((await state(p)).design.flow, /Read the document type/, 'the drawing is what gets graded'); await p.screenshot({ path: 'tests/out/engagement-board.png' });
   // Reload in the middle: the same board, the same runs.
   await p.waitForFunction(() => JSON.parse(localStorage.getItem('fdeg2.round') || '{}')?.work?.board?.edges?.length === 3); await p.reload(); await p.waitForFunction(() => window.__round?.savedRound()); await p.evaluate(() => window.__round.resume()); await until(p, 'design');
   assert.equal((await nodes(p)).length, 4); assert.ok((await state(p)).work.runs.length >= 1);
   for (let i = 0; i < 3 && await p.$('#round #newsok'); i++) { await p.waitForSelector('#round #newsok:not([disabled])'); await press(p, '#newsok'); await sleep(60); }
-  await dockOn(p); await until(p, 'evals');
+  await lockStep(p); await until(p, 'evals');
   await put(p, '#es0', 'Everyday uploads'); await put(p, '[data-en="0"]', '200'); assert.match(await p.$eval('.ev-go', x => x.textContent), /Still to decide/); await put(p, '#ev_from', 'Two people on the team'); await put(p, '#ev_bar', 'documents read right'); await put(p, '#ev_pct', '92'); await press(p, '[data-g]'); await press(p, '#evGo');
-  await p.waitForSelector('#round #evCall', { timeout: 20000 }); await sleep(60); await press(p, '#evCall [data-v="hold"]'); await put(p, '#ev_why', 'One kind of upload is well under the bar.'); await dockOn(p); await until(p, 'review');
+  await p.waitForSelector('#round #evCall', { timeout: 20000 }); await sleep(60); await press(p, '#evCall [data-v="hold"]'); await put(p, '#ev_why', 'One kind of upload is well under the bar.'); await lockStep(p); await until(p, 'review');
   await p.waitForSelector('#round #pa0'); await put(p, '#pa0', 'Staff stop incomplete applications before anything is sent.'); await put(p, '#pa1', 'We count mistakes every week before we widen it.'); if (await p.$('#jca')) await put(p, '#jca', 'Not yet. Two people have to agree on more examples first.');
   await dockOn(p); await p.waitForSelector('#round .react.reply'); await dockOn(p); await until(p, 'exec');
   if (await p.$('#badAns')) { await put(p, '#badAns', 'The review ran two weeks long, so the date moves. I need your call by Friday.'); await sendNote(p); }

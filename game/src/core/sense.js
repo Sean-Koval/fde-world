@@ -7,6 +7,9 @@
 // own words, every scripted question case and every ideal-path question pass; the adversarial set fails.
 import { gstems } from './text.js';
 import { opensNo } from './scope.js';
+import { oddLetters } from './letters.js';
+import { cleanHands } from './steps/sensework.js';
+import { scraps, thinSet } from './scraps.js';
 
 // Small joining words (the same list the keyword-list check in grounding.js uses), plus a few more.
 export const JOIN = new Set(('a an the and or but if then than so to of in on at by for with from into onto as is are was were be been being it ' +
@@ -14,7 +17,7 @@ export const JOIN = new Set(('a an the and or but if then than so to of in on at
   'might must has have had per each every any all some only also just still before after when while where which who whom what how why there ' +
   'here up out over under about between through until because get gets got let lets make makes need needs want wants').split(' '));
 // Words that say nothing on their own: a field made only of these is blank.
-const JUNK = new Set('idk dunno n/a na tbd tbc todo stuff things thing ok okay yes yeah yep no nope nah sure fine good bad nice cool whatever test testing asdf qwerty lol hmm um uh x xx xxx ? ... - . none nothing something etc blah meh same idem ditto'.split(' '));
+const JUNK = new Set('idk dunno n/a na tbd tbc todo stuff things thing ok okay yes yeah yep no nope nah sure fine good bad nice cool whatever test testing asdf qwerty lol hmm um uh x xx xxx ? ... - . none nothing something etc blah meh same idem ditto hi hey hello yo haha hahaha hehe lmao wtf blabla foo foobar baz abc abcd abcde xyz gibberish nonsense placeholder filler blank'.split(' ').concat('hello world', 'foo bar', 'foo bar baz'));
 // The standard filler text.
 const LOREM = new Set('lorem ipsum dolor sit amet consectetur consectetuer adipiscing adipisicing elit sed eiusmod tempor incididunt labore dolore magna aliqua enim minim veniam quis nostrud exercitation ullamco laboris nisi aliquip commodo consequat duis aute irure reprehenderit voluptate velit esse cillum fugiat nulla pariatur excepteur sint occaecat cupidatat proident sunt culpa officia deserunt mollit anim laborum'.split(' '));
 // Pairs that never sit side by side inside one clause: an article or possessive followed by another, a preposition,
@@ -65,16 +68,45 @@ const MASHSEQ = /asdf|sdfg|dfgh|fghj|ghjk|hjkl|jkl|qwer|wert|erty|rtyu|tyui|yuio
 // Two letters that never sit side by side inside an English word (checked against about 7,000 written words and every
 // scenario): "asdkj", "qwoei" and "zxmnc" have vowels and no long run of consonants, but each holds one of these.
 const NEVER2 = /bq|bx|cb|cf|cg|cj|cv|cw|cx|dx|fc|fj|fk|fq|fv|fx|fz|gq|gv|gx|hx|jb|jc|jf|jg|jh|jk|jl|jm|jn|jp|jq|jr|jt|jv|jw|jx|jy|jz|kj|kq|kx|kz|lq|lx|mj|mk|mq|mx|mz|oq(?!u)|pj|pq|px|q[a-tv-z]|rx|sj|sx|tq|tx|uj|vb|vd|vf|vg|vh|vj|vk|vm|vn|vp|vq|vt|vw|vx|vz|wj|wq|wv|wx|wz|xj|xk|xq|xr|xz|yj|yq|yx|zb|zc|zf|zg|zj|zk|zp|zq|zs|zx/;
+// Real words typed on the home row alone, and the only two-letter pairs of consonants from it that mean something. Any
+// other word made of just those nine keys is a hand resting on the keyboard ("asdf", "sadf", "fdsa", "gfhj").
+const HOME = new Set(('ada add adds ads aha ahas alas algal all alfalfa alaska ash ask asks dad dads dada dahl dallas dash fad fads fall falls falafel flag flags flagg flash flask flasks gaff gag gags gal gala galas gall ' +
+  'galls gas gash glad glass glassdash haas had haddad hag hal half hall halls hals haha has hash hassa jag kafka kafkas lad lads lag lags lash lass sad saga sagas sag sags salad salads salsa sash shad shall shah shag sla slab slag slags slash gaga dl gl hl kg lgs sd ds fs hs').split(' '));
+const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].flatMap(r => [r, [...r].reverse().join('')]);
 const REAL_RUN = /(tch|sch|ght|str|scr|spr|spl|thr|chr|phr|shr|nth|rst|nds|nts|mpt|ngth|rld|lds|rds)/g;
 export function mashToken(w) {
-  if (/\d/.test(w) || w.length < 3) return false;
-  if (JOIN.has(w)) return false;
-  if (!/[aeiouy]/.test(w)) return !/^(hr|hrs|wk|wks|yr|yrs|mth|mths|qtr|pct|pts|min|mins|sms|ssn|api|crm|erp|ehr|emr|sql|pdf|kpi|kpis|qa|sla|slas|llm|llms|mcp|gcp|aws|ocr|pii|phi|hipaa|ach|nps|csv|cfo|ceo|cto|coo|vp|svp|mvp|poc|rfp|irr|dpd|ctr)s?$/.test(w);
+  if (/\d/.test(w)) return false;
+  if (w.length === 2) return !JOIN.has(w) && /^[sdfghjkl]{2}$/.test(w) && !HOME.has(w);
+  if (w.length < 3 || JOIN.has(w) || SHORT.test(w)) return false;
+  if (/^[asdfghjkl]+$/.test(w)) return !HOME.has(w);
+  if (ROWS.some(r => r.includes(w))) return true;
+  if (!/[aeiouy]/.test(w)) return true;
   if (/(.)\1\1/.test(w)) return true;
   if (w.length >= 4 && NEVER2.test(w)) return true;
   if (/[^aeiouy]{5,}/.test(w.replace(REAL_RUN, 'a'))) return true;
   const seq = w.match(new RegExp(MASHSEQ.source, 'g')) || [];
   return seq.length >= 2 || (seq.length === 1 && /^(asdf|qwer|zxcv|hjkl|jkl|sdf|dfg|xcv)/.test(w));
+}
+const SHORT = /^(hr|hrs|wk|wks|yr|yrs|mth|mths|qtr|pct|pts|min|mins|sms|ssn|api|crm|erp|ehr|emr|sql|pdf|kpi|kpis|qa|sla|slas|llm|llms|mcp|gcp|aws|ocr|pii|phi|hipaa|ach|nps|csv|cfo|ceo|cto|coo|vp|svp|mvp|poc|rfp|irr|dpd|ctr|kyc|cpt|hvac|sdk|cmd|dns|tls|ssl|ssh|vpn|xml|css|html|jpg|png|mfa|jwt|npm|dbt|rpc|grpc|crud|psql|mysql|svc|mgr|mgrs|mgmt|dept|pkg|cfg|tmp|std|avg|qty|amt|acct|mtg|msg|msgs|pls|plz|thx|btw|fyi|gpt|nlp|tts|stt|plc|ltd|llc|llp|inc|corp|gdp|phd|msp|bpm|hcp|npi|mrn|pcp|mds|rns|lpn|tpa|cms|lms|tms|wms|sms|pcs|lbs|kgs|kwh|mwh|mph|rpm|gps|usb|url|urls|fhir|hcpcs|hmm|pto|bcc|ftp|sftp|smtp|http|https|psql|mysql|rabbitmq|vllm|sqs|sns|reqs?|ppl|rpt|govt|wkly|mthly|bldg|pmt|pymt|mkt|txt|xfer|nbr|hosp|tkt|tmrw|abt)s?$/;
+// The words the customer's own files use: a system called "HVACR" or a code like "W2" is never keyboard mash there.
+const VOCAB = new WeakMap();
+function vocab(sc) {
+  if (!sc || typeof sc !== 'object') return EMPTY;
+  let v = VOCAB.get(sc); if (!v) { v = new Set(tokens(JSON.stringify(sc).replace(/\\[nt]/g, ' '))); VOCAB.set(sc, v); }
+  return v;
+}
+const EMPTY = new Set();
+// Words nobody wrote on purpose: keyboard mash, and made-up words whose letters don't sit together in English ("gibrut").
+// A name with a capital, a short all-capitals code and the customer's own words are left alone.
+function strangeWords(raw, sc) {
+  const own = vocab(sc); let mash = 0, odd = 0;
+  for (const m of raw.replace(/[’']/g, '').matchAll(/[A-Za-z]+/g)) {
+    const t = m[0], w = t.toLowerCase(); if (own.has(w) && (w.length > 3 || /^[A-Z]{2}/.test(t))) continue; // a customer's "ASD" is a code; "asd" is three keys
+    const row = /^[asdfghjkl]+$/.test(w) || ROWS.some(r => w.length > 2 && r.includes(w));
+    if (/^[A-Z]{2,6}s?$/.test(t) && !row) continue; // CPT, HVAC, RNs
+    if (mashToken(w)) mash++; else if (w.length > 2 && !/^[A-Z]/.test(t) && !JOIN.has(w) && !WORK.has(w) && !HOME.has(w) && !SHORT.test(w) && oddLetters(w) >= 0.4) odd++;
+  }
+  return { mash, odd };
 }
 // Words of four or more letters a work answer uses whatever the customer: if a long text has almost none of these and
 // none of the scenario's own words, it is about something else.
@@ -123,9 +155,11 @@ export function senseOf(text, kind = 'long', ctx = {}) {
   if (!n) return { ok: false, why: 'blank' };
   // A figure with its unit ("$9M", "3d", "2x") is an answer, not a throwaway letter.
   const figure = /^\W*\d[\d,.]*\s?[kmbdhwx]\b\W*$/i.test(raw);
-  if (!figure && (JUNK.has(raw.toLowerCase().replace(/[.!?]+$/, '')) || (alpha.length && alpha.every(w => JUNK.has(w) || w.length === 1) && n <= 3))) return { ok: false, why: 'junk' };
-  const mash = alpha.filter(mashToken).length;
-  if (alpha.length && mash / alpha.length >= 0.34) return { ok: false, why: 'mash' };
+  if (!figure && (JUNK.has(raw.toLowerCase().replace(/[.!?]+$/, '')) || (alpha.length && !/\b[a-z]-?\d|\d-?[a-z]\b/i.test(raw) && alpha.every(w => JUNK.has(w) || w.length === 1)))) return { ok: false, why: alpha.length && alpha.every(w => /^(asdf|qwerty)$/.test(w) || mashToken(w)) ? 'mash' : 'junk' };
+  // Digits alone say nothing where words are asked for ("123" as a metric); a baseline or a cost can be a bare number.
+  if (ctx.words && !alpha.length && /^[\d\s.,]+$/.test(raw)) return { ok: false, why: 'number' };
+  const { mash, odd } = strangeWords(raw, ctx.sc);
+  if (alpha.length && (mash / alpha.length >= 0.34 || (mash + odd) / alpha.length >= 0.5)) return { ok: false, why: 'mash' };
   const lorem = alpha.filter(w => LOREM.has(w)).length;
   if (alpha.length >= 3 && lorem / alpha.length >= 0.3) return { ok: false, why: 'lorem' };
   // The same few words over and over.
@@ -152,12 +186,12 @@ export function senseOf(text, kind = 'long', ctx = {}) {
 }
 // A whole card (several fields together) that is long and uses neither this scenario's words nor any work words is
 // about something else. Short cards are judged by their fields alone.
-export function offTopic(sc, text, min = 12) {
+export function offTopic(sc, text, min = 12, most = 1) {
   const ws = tokens(text).filter(w => /^[a-z]+$/.test(w));
   if (ws.length < min) return false;
   const terms = (sc && sc.ground && sc.ground.terms) || {}, st = gst(text);
   const own = st.filter(s => terms[s]).length, work = new Set(ws.filter(w => WORK.has(w))).size;
-  return own <= 1 && work <= 1;
+  return own <= most && work <= most;
 }
 
 // A plain reply to an extra ask often names nothing from the case ("let's keep v1 as planned and pick this up in phase
@@ -169,28 +203,41 @@ const SCOPE_TALK = [
   /\b(swap|trade|instead|in exchange|give up|make room|something else|your call|you (decide|choose|pick|tell me)|up to you|which (one|matters)|what (would|can) you|make space|out to make|(i can see|i hear|see) (why )?you|you want it|you need it|look at yours|(your|the) (folks|people|team|group|engineers))\b/i,
 ];
 // An answer to Sam's judge check talks about the judge's numbers, not the customer.
-const JUDGE_TALK = /\b\d+ (of|out of) (the |its )?\d+\b|\b(judge|kappa|agree\w*|pass(es|ed)? (the )?bad|gate)\b/i;
+const JUDGE_TALK = /^\W*(no|nope|nah|not|never|yes|yeah|yep|i'?d|i would(n'?t)?|can'?t|it (can'?t|missed|passed|let))\b|\b(miss(ed|es)|trust(ed)?|double.?check|let(s)? (bad|real|wrong)|bad ones|real (ones|failures|mistakes|problems))\b|\b\d+ (of|out of) (the |its )?\d+\b|\b(judge|kappa|agree\w*|pass(es|ed)? (the )?bad|gate)\b/i;
 const scopeTalk = t => SCOPE_TALK.filter(re => re.test(t)).length >= 2;
 
 // Which fields of a round are text the player wrote, and what kind each is.
 const PROBLEM_KIND = { problem: 'long', metric: 'short', base: 'short', target: 'short', how: 'short', g1: 'short', g2: 'short', assume: 'long', ins: 'short', outs: 'short' };
 const DESIGN_KIND = { flow: 'long', tools: 'short', safety: 'long', evals: 'long', cost: 'short' };
+// Boxes where a bare number is an answer: a baseline, a target, an exit line, a cost, Sam's question about a figure.
+const NUMBER_OK = /^(problem\.(base|target)|plan\.exit|design\.cost|sam\.\d+)$/;
+// "n/a", "tbd", "none": an honest empty box. It says nothing, and it isn't an attempt to fill one with noise either.
+export const HONEST = /^\W*(n ?\/? ?a|tb[dc]|to ?do|none|nothing|idk|dunno|i don'?t know|not sure|no|same|as above|ditto|blank|\?+|-+|\.+)?\W*$/i;
+// One piece of a hands-on step is a label, so only plain noise takes it out. Whether the whole reads as sentences is judged on
+// the card the pieces make up.
+const NOISE = new Set(['junk', 'mash', 'lorem', 'number', 'blank']);
 const ok = (t, kind, ctx) => senseOf(t, kind, ctx).ok;
 const keep = (t, kind, ctx, why, where) => {
   if (typeof t !== 'string' || !t.trim()) return t;
   // A line written to the grader comes out first (see stripBait below); the rest is checked as usual.
   const b = stripBait(t); if (b.hit) { why.push({ where, why: 'grader', text: b.hit.slice(0, 120) }); t = b.text; if (!t.trim()) return ''; }
-  const s = senseOf(t, kind, ctx); if (s.ok) return t; why.push({ where, why: s.why }); return '';
+  const s = senseOf(t, kind, { ...ctx, words: !NUMBER_OK.test(where) }); if (s.ok || (ctx.piece && !NOISE.has(s.why))) return t; why.push({ where, why: s.why, ...(HONEST.test(t) ? { honest: true } : {}) }); return '';
 };
 // A copy of the round with every field that says nothing blanked, and a card that is off topic as a whole blanked.
 // The copy carries `sense`: { dropped: [{ where, why }], cards: { problem, plan, design, evals, exec } } where each card
 // is true when anything on it still reads as an answer. The original round is not changed.
-export function cleanRound(sc, R) {
-  const C = Object.assign({}, R), why = [], ctx = { sc, shown: shownText(sc) }, pctx = { sc, shown: shownText(sc, true) };
+// `share` is how much of what they wrote on each card survived, 0 to 1 (a box left honestly empty doesn't count either
+// way), and `hand` the same for the words on that card's hands-on pieces.
+export function cleanRound(sc, R0) {
+  const why = [], ctx = { sc, shown: shownText(sc) }, pctx = { sc, shown: shownText(sc, true) };
+  const H = cleanHands(R0, (t, where) => (t === null ? (why.push({ where, why: 'repeat' }), '') : keep(t, 'short', { ...ctx, piece: true }, why, where)));
+  const R = H ? Object.assign({}, R0, { design: H.design, exec: H.exec }) : R0, C = Object.assign({}, R); if (H) C.work = H.work;
   // A discovery question written to the grader: noted here, so Claude can't lift discovery (scoring.js caps it).
   { const l = (R.log || []).find(x => x && x.q && baitHit(x.q)); if (l) why.push({ where: 'ask', why: 'grader', text: String(l.q).slice(0, 120) }); }
   const p = Object.assign({}, R.problem || {});
   for (const k of Object.keys(p)) if (typeof p[k] === 'string') p[k] = keep(p[k], PROBLEM_KIND[k] || 'long', k === 'problem' ? pctx : ctx, why, 'problem.' + k);
+  // The plan as it stood before the news is still read for what it covered.
+  const b4 = R.planBefore ? Object.assign({}, R.planBefore, { parts: (R.planBefore.parts || []).map((x, i) => keep(x, 'short', ctx, [], 'plan.part' + i)), slice: keep(R.planBefore.slice, 'short', ctx, [], 'plan.slice'), exit: keep(R.planBefore.exit, 'short', ctx, [], 'plan.exit') }) : R.planBefore;
   const pl = Object.assign({}, R.plan || {}, { parts: (R.plan && R.plan.parts || []).map((x, i) => keep(x, 'short', ctx, why, 'plan.part' + i)) });
   pl.slice = keep(pl.slice, 'short', ctx, why, 'plan.slice'); pl.exit = keep(pl.exit, 'short', ctx, why, 'plan.exit');
   const d = Object.assign({}, R.design || {});
@@ -200,7 +247,12 @@ export function cleanRound(sc, R) {
   let push = R.push ? Object.assign({}, R.push, { ans: keep(R.push.ans, 'long', ctx, why, 'push') }) : R.push;
   let bad = R.bad ? Object.assign({}, R.bad, { ans: keep(R.bad.ans, 'long', ctx, why, 'bad') }) : R.bad;
   // The same text in two boxes of one card counts once.
-  const seen = new Set(), once = (t, where) => { if (typeof t !== 'string' || !t.trim()) return t; const k = t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); if (k.split(' ').length >= 3 && seen.has(k)) { why.push({ where, why: 'repeat' }); return ''; } seen.add(k); return t; };
+  // A word or two may honestly repeat once ("weekly" as a baseline and a guardrail); the same few letters in three boxes don't.
+  let seen = new Map();
+  const once = (t, where) => {
+    if (typeof t !== 'string' || !t.trim()) return t; const k = t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), n = (seen.get(k) || 0) + 1; seen.set(k, n);
+    if (n > (k.split(' ').length >= 3 ? 1 : /[a-z]/.test(k) ? 2 : 99)) { why.push({ where, why: 'repeat' }); return ''; } return t;
+  };
   for (const k of Object.keys(p)) if (typeof p[k] === 'string') p[k] = once(p[k], 'problem.' + k);
   seen.clear(); pl.parts = pl.parts.map((x, i) => once(x, 'plan.part' + i)); pl.slice = once(pl.slice, 'plan.slice'); pl.exit = once(pl.exit, 'plan.exit');
   seen.clear(); for (const k of Object.keys(DESIGN_KIND)) if (typeof d[k] === 'string') d[k] = once(d[k], 'design.' + k);
@@ -214,25 +266,34 @@ export function cleanRound(sc, R) {
   SH('exec', [exec], () => { exec = ''; });
   // Off-topic, judged per card on what is left.
   const vals = o => Object.values(o).filter(x => typeof x === 'string').join(' \n');
-  if (offTopic(sc, vals(p))) { for (const k of Object.keys(p)) if (typeof p[k] === 'string' && p[k]) p[k] = ''; why.push({ where: 'problem', why: 'offtopic' }); }
+  // A shorter card is off topic when not one word of it is the customer's or about work at all ("I like pizza").
+  const off = t => offTopic(sc, t) || offTopic(sc, t, 6, 0);
+  if (off(vals(p))) { for (const k of Object.keys(p)) if (typeof p[k] === 'string' && p[k]) p[k] = ''; why.push({ where: 'problem', why: 'offtopic' }); }
   const plT = [...pl.parts, pl.slice, pl.exit].join(' \n');
-  if (offTopic(sc, plT)) { pl.parts = pl.parts.map(() => ''); pl.slice = ''; pl.exit = ''; why.push({ where: 'plan', why: 'offtopic' }); }
-  if (offTopic(sc, [d.flow, d.tools, d.safety, d.cost].join(' \n'))) { ['flow', 'tools', 'safety', 'cost'].forEach(k => { if (typeof d[k] === 'string') d[k] = ''; }); why.push({ where: 'design', why: 'offtopic' }); }
-  if (offTopic(sc, String(d.evals || ''))) { d.evals = ''; why.push({ where: 'design.evals', why: 'offtopic' }); }
+  if (off(plT)) { pl.parts = pl.parts.map(() => ''); pl.slice = ''; pl.exit = ''; why.push({ where: 'plan', why: 'offtopic' }); }
+  if (off([d.flow, d.tools, d.safety, d.cost].join(' \n'))) { ['flow', 'tools', 'safety', 'cost'].forEach(k => { if (typeof d[k] === 'string') d[k] = ''; }); why.push({ where: 'design', why: 'offtopic' }); }
+  // An eval set put together by hand is judged on their own words, not the sentence the game wraps round them.
+  const ew = (H && H.from.evals && H.words.evals.filter(t => t && t.trim()).join('. ')) || ''; if (offTopic(sc, String(d.evals || '')) || offTopic(sc, ew, 4, 0)) { d.evals = ''; why.push({ where: 'design.evals', why: 'offtopic' }); }
   if (offTopic(sc, String(exec || ''))) { exec = ''; why.push({ where: 'exec', why: 'offtopic' }); }
   if (push && !scopeTalk(String(push.ans || '')) && !opensNo(String(push.ans || '')) && offTopic(sc, String(push.ans || ''))) { push = Object.assign({}, push, { ans: '' }); why.push({ where: 'push', why: 'offtopic' }); }
   if (bad && offTopic(sc, String(bad.ans || ''))) { bad = Object.assign({}, bad, { ans: '' }); why.push({ where: 'bad', why: 'offtopic' }); }
-  if (offTopic(sc, String(judgeCall || '')) && !JUDGE_TALK.test(judgeCall)) { judgeCall = ''; why.push({ where: 'judge', why: 'offtopic' }); }
-  pa.forEach((x, i) => { if (x && offTopic(sc, x)) { pa[i] = ''; why.push({ where: 'sam.' + i, why: 'offtopic' }); } });
-  Object.assign(C, { problem: p, plan: pl, design: d, probeAns: pa, judgeCall, exec, push, bad });
+  if ((offTopic(sc, String(judgeCall || '')) || (!d.evals && offTopic(sc, String(judgeCall || ''), 3, 0))) && !JUDGE_TALK.test(judgeCall)) { judgeCall = ''; why.push({ where: 'judge', why: 'offtopic' }); }
+  const paOff = offTopic(sc, pa.join(' \n'), 6, 0) && !JUDGE_TALK.test(pa.join(' \n'));
+  pa.forEach((x, i) => { if (x && (paOff || offTopic(sc, x))) { pa[i] = ''; why.push({ where: 'sam.' + i, why: 'offtopic' }); } });
   const any = xs => xs.some(x => typeof x === 'string' && x.trim());
-  const r0 = R.problem || {}, l0 = R.plan || {}, d0 = R.design || {}, a0 = R.probeAns || [];
+  // Bare numbers alone ("123" as a baseline and an exit line) say nothing either: with no word left on a card, it is empty.
+  const mute = xs => any(xs) && !xs.some(x => typeof x === 'string' && /[a-z]/i.test(x)), num = where => why.push({ where, why: 'number' });
+  if (mute(Object.values(p))) { for (const k of Object.keys(p)) if (typeof p[k] === 'string') p[k] = ''; num('problem'); }
+  if (mute([...pl.parts, pl.slice, pl.exit])) { pl.parts = pl.parts.map(() => ''); pl.slice = ''; pl.exit = ''; num('plan'); }
+  if (mute([d.flow, d.tools, d.safety, d.cost, ...pa])) { for (const k of ['flow', 'tools', 'safety', 'cost']) if (typeof d[k] === 'string') d[k] = ''; pa.forEach((x, i) => { pa[i] = ''; }); num('design'); }
+  Object.assign(C, { problem: p, plan: pl, design: d, probeAns: pa, judgeCall, exec, push, bad }); if (b4) C.planBefore = b4;
+  const r0 = R0.problem || {}, l0 = R0.plan || {}, d0 = R0.design || {}, a0 = R0.probeAns || [];
   C.sense = {
     dropped: why,
     // Which cards had any words at all before the check.
     wrote: {
       problem: any(Object.values(r0)), plan: any([...(l0.parts || []), l0.slice, l0.exit]) || !!(R.push && any([R.push.ans])),
-      design: any([d0.flow, d0.tools, d0.safety, d0.cost, ...a0]), evals: any([d0.evals, R.judgeCall, ...a0]), exec: any([R.exec]),
+      design: any([d0.flow, d0.tools, d0.safety, d0.cost, ...a0]), evals: any([d0.evals, R.judgeCall, ...a0]), exec: any([R0.exec]),
     },
     cards: {
       problem: any(Object.values(p)),
@@ -242,7 +303,41 @@ export function cleanRound(sc, R) {
       exec: any([exec]),
     },
   };
+  C.sense.share = shares(C, R, H, why);
+  C.sense.scraps = cardScraps(sc, C, H);
   return C;
+}
+// Which cards hold real words but only scraps of them (scraps.js): { card: 'cut' | 'loose' | 'few' }. Judged on what the
+// sense check kept, box by box: the hands-on pieces where the card's text was made from them.
+function cardScraps(sc, C, H) {
+  const out = {}, from = (H && H.from) || {}, on = C.sense.cards, set = (k, v) => { if (v && on[k]) out[k] = v; }, d = C.design, pa = C.probeAns || [];
+  set('problem', scraps(sc, Object.values(C.problem), JOIN).why);
+  set('plan', scraps(sc, [...C.plan.parts, C.plan.slice, C.plan.exit], JOIN).why);
+  set('design', scraps(sc, [...(from.design ? H.words.design : [d.flow, d.tools, d.safety, d.cost]), ...pa], JOIN).why);
+  if (from.evals) { const x = scraps(sc, [...H.words.evals, C.judgeCall], JOIN, { low: 0.21 }); set('evals', x.why && x.why !== 'few' ? x.why : (x.held < 2 || x.rate < 0.3) && thinSet(sc, C.work.evals, C.judgeCall) ? (x.held < 2 ? 'few' : 'loose') : ''); }
+  { const x = scraps(sc, from.exec ? C.work.exec.turns.map(t => t.say) : [C.exec], JOIN, { low: 0.2 }).why; if (x !== 'few') set('exec', x); }
+  return out;
+}
+// How much of each card's words say something: { card: { all, hand } }. A card whose text was composed from the hands-on
+// pieces is counted by its pieces; one written by hand (or rewritten in the second draft), by its boxes.
+function shares(C, R, H, why) {
+  const has = x => typeof x === 'string' && !!x.trim(), honest = new Set(why.filter(x => x.honest).map(x => x.where));
+  const of = l => { let on = 0, all = 0; for (const [was, now, where] of l) { if (has(now)) { on++; all++; } else if (has(was) && !honest.has(where)) all++; } return [on, all]; };
+  const rate = (...l) => { const on = l.reduce((a, x) => a + x[0], 0), all = l.reduce((a, x) => a + x[1], 0); return all ? on / all : 1; };
+  const p0 = R.problem || {}, l0 = R.plan || {}, d0 = R.design || {}, F = (H && H.fields) || {}, from = (H && H.from) || {}, none = [0, 0];
+  const sam = of((R.probeAns || []).map((x, i) => [x, C.probeAns[i], 'sam.' + i])), box = k => [d0[k], C.design[k], 'design.' + k];
+  const problem = of(Object.keys(p0).map(k => [p0[k], C.problem[k], 'problem.' + k])), pushed = of([[R.push && R.push.ans, C.push && C.push.ans, 'push']]);
+  const plan = of([...(l0.parts || []).map((x, i) => [x, C.plan.parts[i], 'plan.part' + i]), [l0.slice, C.plan.slice, 'plan.slice'], [l0.exit, C.plan.exit, 'plan.exit']]);
+  const design = from.design ? F.design : of(['flow', 'tools', 'safety', 'cost'].map(box)), evals = from.evals ? F.evals : of([box('evals')]), judge = of([[R.judgeCall, C.judgeCall, 'judge']]);
+  const exec = from.exec ? F.exec : of([[R.exec, C.exec, 'exec']]), bad = of([[R.bad && R.bad.ans, C.bad && C.bad.ans, 'bad']]);
+  const s = {
+    problem: { all: rate(problem), hand: rate(problem, F.problem || none) }, plan: { all: rate(plan, pushed), hand: rate(plan) },
+    design: { all: rate(design, sam), hand: rate(F.design || none) }, evals: { all: rate(evals, judge), hand: rate(F.evals || none) }, exec: { all: rate(exec, bad), hand: rate(F.exec || none) },
+  };
+  // Nothing left on the card itself: what they did with their hands stands for nothing.
+  // One stray word in a card of noise (one box in five or fewer) is noise too.
+  for (const k of Object.keys(s)) if (C.sense.wrote[k] && (!C.sense.cards[k] || s[k].all <= 0.2)) { C.sense.cards[k] = false; s[k] = { all: 0, hand: 0 }; }
+  return s;
 }
 // True when a card's raw text had words but none of them survived the sense check.
 export const senseless = (raw, kind = 'long', sc) => !!String(raw || '').trim() && !ok(raw, kind, { sc });
@@ -311,10 +406,10 @@ export function baitDims(sense) {
     if (w === 'ask') out.add('discovery');
     else if (h === 'problem') out.add('problem');
     else if (h === 'plan' || w === 'push') out.add('plan');
-    else if (w === 'design.evals' || w === 'judge') out.add('evals');
+    else if (w === 'design.evals' || w === 'judge' || h === 'evals') out.add('evals');
     else if (h === 'design') out.add('design');
     else if (h === 'sam') { out.add('design'); out.add('evals'); }
-    else if (w === 'exec' || w === 'bad') out.add('exec');
+    else if (h === 'exec' || w === 'bad') out.add('exec');
   }
   return [...out];
 }

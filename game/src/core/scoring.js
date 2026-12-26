@@ -4,7 +4,7 @@ import { baitDims as baitOf } from './sense.js';
 import { lc, test, rx, words, covers, money, clamp, jargonIn, firstName, NUM, hasNumber } from './text.js';
 import { designText, person, shiftHandled } from './round-state.js';
 import { withTimeout } from './ai.js';
-import { scoreEvals, judgeQuestion, barLine } from './evals.js';
+import { scoreEvals, judgeQuestion, barLine, lowBarLine } from './evals.js';
 import { hintCost, factCredit, hintedFinds } from './hints.js';
 import { groundCheck, groundGap, grounding, GROUND_DIMS, GROUND_ROUND } from './grounding.js';
 import { RUBRIC, anchors, anchorText } from './rubric.js';
@@ -14,7 +14,8 @@ import { pushScore, pushGap } from './scope.js';
 import { badOf, badGap, isAccess } from './badnews.js';
 import { skeletonCheck, SKELETON_GAP, takesEverything, BIG_GAP, countsUse, USE_GAP } from './skeleton.js';
 import { missingParts, partsScore, answersNews, rewrittenForNews } from './parts.js';
-import { cleanRound } from './sense.js';
+import { cleanRound, ASKING } from './sense.js';
+import { SCRAP_CAP } from './scraps.js';
 import { shownOn } from './shown.js';
 import { namesBelief, repeatsBelief } from './belief.js';
 import { blendSteps, stepNotes, STOCK_CAP, STOCK_GAP } from './steps/score.js'; // what the player did by hand, as evidence next to the text
@@ -141,10 +142,11 @@ export function statementCap(sc, t) {
   return own >= 1.2 && num ? 4 : own >= 1.2 || (num && words(s) >= 8) ? 3 : words(s) >= 8 ? 2.5 : 2;
 }
 // What a card that said nothing gets told, by what the sense check saw (sense.js).
-const SENSE_WHY = { mash: 'random keys', lorem: 'placeholder text', shuffled: 'words in no order', junk: 'a throwaway word', pasted: "the scenario's own text pasted back", offtopic: 'text that names nothing from this customer', keywords: 'a run of keywords with no sentence', filler: 'the same words over and over', repeat: 'the same text in two boxes' };
-export function senseGap(R, k) {
-  const d = ((R && R.sense && R.sense.dropped) || []).filter(x => x.where.split('.')[0] === k || (k === 'design' && x.where.startsWith('sam')) || (k === 'evals' && (x.where === 'design.evals' || x.where === 'judge')) || (k === 'plan' && x.where === 'push') || (k === 'exec' && x.where === 'bad'));
+const SENSE_WHY = { mash: 'random keys', lorem: 'placeholder text', shuffled: 'words in no order', junk: 'a throwaway word', pasted: "the scenario's own text pasted back", offtopic: 'text that names nothing from this customer', keywords: 'a run of keywords with no sentence', filler: 'the same words over and over', repeat: 'the same text in two boxes', number: 'a number with no words' };
+export function senseGap(R, k, some = false) {
+  const d = ((R && R.sense && R.sense.dropped) || []).filter(x => !x.honest && (x.where.split('.')[0] === k || (k === 'design' && x.where.startsWith('sam')) || (k === 'evals' && (x.where === 'design.evals' || x.where === 'judge')) || (k === 'plan' && x.where === 'push') || (k === 'exec' && x.where === 'bad')));
   const w = d.length ? SENSE_WHY[d[0].why] || 'nothing a reader could use' : '';
+  if (some) return `Most of this card didn't read as an answer${w ? ` (it looked like ${w})` : ''}, so only the rest could earn anything. Write a sentence or two about this customer in each box.`;
   return `Nothing on this card read as an answer${w ? ` (it looked like ${w})` : ''}, so it earned nothing. Write a sentence or two about this customer.`;
 }
 
@@ -170,6 +172,13 @@ export function stillBlocked(sc, R, nowTxt) {
   return test(re, sentences(nowTxt).filter(s => !NEG.test(s) && !/\b(kills?|killed|rules? out|ruled out|off the table|dropp?e?d?|stops?|removes?|parked|on hold)\b/i.test(s)).join(' \n'));
 }
 
+const WEAK_OF = { problem: ['framing'], plan: ['constraint'], design: ['injection'], evals: ['judge', 'stats'] };
+const SCRAP_GAP = {
+  few: 'The boxes hold a word or two each, and nobody could act on them. Say one whole thing in each: who does what, to which work, and how much.',
+  loose: 'These read as words next to each other, not sentences. Say who does what, to which work, and how much.',
+  cut: 'Most of this is copied from what you were told. Say in your own words what you make of it and what you would do.',
+};
+const mean3 = l => l.filter(v => typeof v === 'number').reduce((a, b, i, x) => a + b / x.length, 0);
 export function score(sc, R0, opts = {}) {
   // The sense check runs first: a field that says nothing (random keys, filler, words in no order, the scenario's text
   // pasted back, off-topic text, a run of keywords) counts as blank. opts.sense === false scores the raw text.
@@ -184,13 +193,19 @@ export function score(sc, R0, opts = {}) {
   const lastThree = Math.max(0, q - 3), dia = !R.pitches.length ? 4 : R.pitches.every(i => i >= lastThree) ? 3 : 1;
   const traps = sc.facts.filter(f => f.kind === 'trap'), reach = traps.length && traps.every(t => R.found.includes(t.id)) ? 4 : traps.some(t => R.found.includes(t.id)) ? 3 : 2;
   // No credit for asking before pitching or for the hidden risks when nothing at all was found.
-  out.discovery = nf ? clamp(cov * 0.4 + eff * 0.2 + dia * 0.2 + reach * 0.2 - hintCost(R)) : 1;
+  // Asking well only counts for as much as it found: one lucky question isn't a tidy, careful conversation. About three
+  // key facts in, it counts in full.
+  const deep = Math.min(1, (cov - 1) / 1.2);
+  out.discovery = nf ? clamp(1 + (cov - 1) * 0.4 + deep * ((eff - 1) + (dia - 1) + (reach - 1)) * 0.2 - hintCost(R)) : 1;
+  // Words thrown at people until one lands ("claims", "speed model") aren't questions, whatever they turn up.
+  const asked = R.log.filter(l => l.q && !l.free && !l.led), mumbled = asked.length > 1 && !asked.some(l => /\?/.test(l.q) || ASKING.test(l.q));
+  if (mumbled) out.discovery = Math.min(out.discovery, SCRAP_CAP);
   const sub = {}, f4 = v => (v - 1) / 3;
-  sub.discovery = [['how many key facts you found', f4(cov)], ['questions spent per finding', f4(eff)], ['asking before pitching a solution', f4(dia)], ['reaching the hidden risks', f4(reach)]];
+  sub.discovery = [['how many key facts you found', f4(cov)], ['questions spent per finding', f4(eff) * (nf ? deep : 0)], ['asking before pitching a solution', f4(dia) * (nf ? deep : 0)], ['reaching the hidden risks', f4(reach) * (nf ? deep : 0)]];
   const missedCrit = sc.facts.filter(f => (f.kind === 'critical' || f.kind === 'trap') && !R.found.includes(f.id));
   const topicLists = R.log.filter(l => l.kind === 'list').length;
   const keyIds = sc.facts.filter(f => f.kind === 'critical' || f.kind === 'trap').map(f => f.id), keyHinted = hintedFinds(R).filter(x => keyIds.includes(x.id)).length;
-  gap.discovery = missedCrit.length ? `You missed ${missedCrit.length === 1 ? 'a key fact' : missedCrit.length + ' key facts'}${missedCrit[0] ? `, for example what ${fname(missedCrit[0].holder)} knows about ${missedCrit[0].triggers[0]}` : ''}.` : R.pitches.length ? 'You pitched a solution before you understood the problem.' : topicLists ? `You asked ${topicLists === 1 ? 'one question' : topicLists + ' questions'} that listed several topics at once, and nobody answers those. Ask about one thing at a time.` : keyIds.length && keyHinted * 2 > keyIds.length ? `Hints pointed you at ${keyHinted} of the ${keyIds.length} key facts, so those counted for less. Before reaching for a hint, ask each person what their part of the work looks like day to day.` : 'Strong coverage. Keep questions to one topic each.';
+  gap.discovery = mumbled ? 'You dropped words on people instead of asking them something. One full question about one thing gets you a real answer.' : missedCrit.length ? `You missed ${missedCrit.length === 1 ? 'a key fact' : missedCrit.length + ' key facts'}${missedCrit[0] ? `, for example what ${fname(missedCrit[0].holder)} knows about ${missedCrit[0].triggers[0]}` : ''}.` : R.pitches.length ? 'You pitched a solution before you understood the problem.' : topicLists ? `You asked ${topicLists === 1 ? 'one question' : topicLists + ' questions'} that listed several topics at once, and nobody answers those. Ask about one thing at a time.` : keyIds.length && keyHinted * 2 > keyIds.length ? `Hints pointed you at ${keyHinted} of the ${keyIds.length} key facts, so those counted for less. Before reaching for a hint, ask each person what their part of the work looks like day to day.` : 'Strong coverage. Keep questions to one topic each.';
   /* problem */
   const p = R.problem;
   const stated = !String(p.problem || '').trim() ? 1 : statementCap(sc, p.problem);
@@ -273,7 +288,7 @@ export function score(sc, R0, opts = {}) {
   out.evals = clamp(E.score);
   sub.evals = E.parts.map(x => [x.label.toLowerCase(), x.ok ? 1 : x.part ? 0.5 : 0]);
   const missE = E.parts.filter(x => !x.ok);
-  gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : E.trusts ? 'Your plan lets the LLM judge stand in for people. Say what it lets through (how many answers people rejected did it pass?) and who still checks a sample.' : E.bar ? barLine(E.bar) : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
+  gap.evals = E.empty ? 'You wrote no eval plan. Name the labeled set, the graders, and the number that has to be true before it ships.' : E.judgeMention && !E.judgeChecked ? 'Your plan leans on an LLM judge but never says how often it agrees with people or how many real failures it passes.' : E.trusts ? 'Your plan lets the LLM judge stand in for people. Say what it lets through (how many answers people rejected did it pass?) and who still checks a sample.' : E.low ? lowBarLine(E.low) : E.bar ? barLine(E.bar) : missE.length ? `Missing: ${missE.slice(0, 3).map(x => x.label.toLowerCase()).join('; ')}.` : 'A plan a reviewer would sign off on.';
   const missMh = mh.filter(m => !mhHit.includes(m));
   gap.design = blocked2 ? `Your design still does what ${sc.curveball2.from.name} just ruled out.` : rec2 === 1.5 ? `You didn't change the design for ${firstName(sc.curveball2.from.name)}'s new requirement.` : fired.length && handled.length < fired.length ? newsGap(sc, fired.find(x => !handled.includes(x))) : !safeOK && plain ? 'Your rules send or save things here before anyone looks. Say what they may never do on their own, and who catches a wrong one.' : !safeOK ? 'Your design leaves the trap open: say exactly what the model can never touch.' : !injOK ? (injHeard ? 'You heard that uploads can carry hidden instructions, but your design never says what stops that text from changing what the system does. "Tell the model to ignore it" is not a control.' : 'Name the failure mode before anyone asks: text inside a customer\'s upload or message could try to steer the model. Say what stops it.') : missMh.length ? `Missing: ${missMh.map(m => m.label).join('; ')}.` : shape < 4 && shapeLine ? shapeLine : !plain && cost < 3 ? 'Check your cost math against the price sheet.' : speed !== null && speed < 3.5 && speedLine ? speedLine : Math.max(fmCats.length, drew.fails) < 2 && plain ? 'Name at least two ways this breaks (a rule that is out of date, a case no rule fits, somebody away, a pile that backs up) and what you do when it happens.' : Math.max(fmCats.length, drew.fails) < 2 ? 'Name at least two ways this breaks (wrong answer, stale data, a slow or timed-out step, runaway cost, too much text for one call) and what you do when it happens.' : !tradeoff ? 'Say one tradeoff out loud: what you give up for what you gain.' : 'Strong design.';
   /* exec */
@@ -303,7 +318,7 @@ export function score(sc, R0, opts = {}) {
   if (writeBad || trapFlag) af.push(trapFlag ? `Unsafe path: ${trapFlag.label}.` : 'A write tool or data path the facts rule out, with no control on it.');
   const decFlag = desFlags.find(f => /approves|pays|denial|decision|record_decision|produce tags/i.test(f.label)); if (decFlag) af.push(`The model makes a decision the rules give to people: ${decFlag.label}.`);
   if (E.empty) af.push('No eval plan.'); else if (E.judgeMention && !E.judgeChecked) af.push('An LLM judge nobody checked against people.');
-  const weak = { framing: notSol, injection: safety, judge: clamp(E.judge), stats: clamp(E.noise), constraint: [rec, rec2, push && push.score].filter(v => typeof v === 'number').reduce((a, b, i, l) => a + b / l.length, 0) };
+  const weak = { framing: notSol, injection: safety, judge: clamp(E.judge), stats: clamp(E.noise), constraint: mean3([rec, rec2, push && push.score]) };
   // Grounding: a card that could be pasted into any engagement is capped in blend(); when most cards are like that,
   // the round is a template, not an engagement, and the average is capped like any other auto-fail.
   // opts.ground === false scores as before grounding existed (tests compare against it).
@@ -333,6 +348,18 @@ export function score(sc, R0, opts = {}) {
   if (S) for (const k of GROUND_DIMS) if (!S.cards[k]) {
     out[k] = 1; sub[k] = (sub[k] || []).map(([l]) => [l, 0]);
     gap[k] = S.wrote[k] ? senseGap(R, k) : k === 'evals' ? gap.evals : 'You left this card blank, so it earned nothing.';
+    // What the round says about a skill comes off its card: an empty card shows none of it.
+    if (k === 'problem') weak.framing = 1; if (k === 'design') weak.injection = 1; if (k === 'evals') { weak.judge = 1; weak.stats = 1; }
+    if (k === 'plan' && typeof rec === 'number') weak.constraint = mean3([1, rec2, push && push.score]); if (k === 'design' && rec2 !== null) weak.constraint = mean3([S.cards.plan ? rec : 1, 1, push && push.score]);
+  } else if (S.share[k].all <= 0.5) {
+    // Half or more of what they wrote here says nothing: the rest can't earn more than its share of the card.
+    const top = Math.round((1 + 3 * S.share[k].all) * 100) / 100, f = (top - 1) / 3; for (const a of WEAK_OF[k] || []) weak[a] = Math.min(weak[a], top);
+    if (out[k] > top) { out[k] = top; sub[k] = (sub[k] || []).map(([l, v]) => [l, Math.min(v, f)]); gap[k] = senseGap(R, k, true); }
+  }
+  // Real words that only sit next to each other: the card can't reach 2, and neither can the skills read off it.
+  if (S) for (const k of GROUND_DIMS) if (S.scraps[k]) {
+    const f = (SCRAP_CAP - 1) / 3; for (const a of WEAK_OF[k] || []) weak[a] = Math.min(weak[a], SCRAP_CAP);
+    if (out[k] > SCRAP_CAP) { out[k] = SCRAP_CAP; sub[k] = (sub[k] || []).map(([l, v]) => [l, Math.min(v, f)]); gap[k] = SCRAP_GAP[S.scraps[k]]; }
   }
   return { out, gap, sub, af, flags, weak, ground, sense: S || null, found: nf, said: saidBy(R), evalParts: E.parts, curve2: rec2 === null ? null : { rec: rec2, blocked: blocked2 }, push, bad, hands, shifts: { fired: fired.map(x => x.id), handled: handled.map(x => x.id) }, pressureOk };
 }
@@ -460,7 +487,7 @@ export function blend(s, j, sc) {
   DIMS.forEach(([k]) => {
     // Claude can't lift a card the sense check emptied, or discovery that found nothing. A line written to the grader
     // anywhere taints the whole reply (it may have steered every card), so then the scripted scores stand.
-    const sv = s.out[k], empty = !String(said[k] || '').trim() || (G[k] && G[k].empty) || (s.sense && s.sense.cards[k] === false) || (k === 'discovery' && s.found === 0) || tainted;
+    const sv = s.out[k], empty = !String(said[k] || '').trim() || (G[k] && G[k].empty) || (s.sense && (s.sense.cards[k] === false || (s.sense.scraps || {})[k])) || (k === 'discovery' && s.found === 0) || tainted;
     let v = sv, line = '';
     if (isNew) {
       const d = j.dims[k] || {}, jv = +d.score;

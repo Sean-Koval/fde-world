@@ -21,6 +21,7 @@ body.rd-walk .fl-hud .chip .por { width: 42px; height: 42px; }
 .fl-hud .budget { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; } .fl-hud .budget > span { white-space: nowrap; }
 .fl-seen { display: flex; flex-direction: column; gap: 6px; font-family: var(--pixel); font-size: 12px; }
 .fl-seen .pips { display: flex; gap: 4px; flex-wrap: wrap; } .fl-seen .pips i { width: 9px; height: 9px; background: #ffffff1c; box-shadow: 0 0 0 1px #0008; } .fl-seen .pips i.on { background: #7cc4cf; }
+.rd .fl-goal { margin: 0; font-size: 14px; line-height: 1.4; }
 .fl-how { font-size: 12px; line-height: 1.4; color: var(--ink-dim, #b9b5c8); }
 .fl-hud .hints { font-size: 13px; margin: 0; } body.rd-walk .fl-hud .hints .btn { min-height: 32px; padding: 3px 7px; margin: 2px 0; font-size: 12px; } .fl-hud .hints .hint-row { flex-wrap: wrap; gap: 6px; }
 body.rd-walk:not(.look-calm) .rd-dock { position: fixed; right: 0; left: auto; bottom: 0; padding: 0 0 12px; background: none !important; }
@@ -80,6 +81,8 @@ body.in-round.rd-walk #hud .act.city-only.show { display: grid !important; }
   body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips .chip > span:not(.dot):not(.key) { min-width: 0; } body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips .rl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 14px; }
   body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .hints .btn { min-height: 32px; padding: 3px 9px; }
   body.in-round.rd-talk:not(.look-calm) #dlgbox > .dlg { grid-row: 1 / span 5; }
+  /* A long answer scrolls in its own box, so the people, your question and the Ask button never leave the screen. */
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .dlg { max-height: max(170px, calc(var(--dlg-h) - 108px)); overflow-y: auto; scrollbar-width: thin; }
   body.in-round.rd-talk:not(.look-calm) #dlgbox > .compose { height: auto; }
   body.in-round.rd-talk:not(.look-calm) #dlgbox > .compose textarea { min-height: 70px; }
   body.in-round.rd-talk:not(.look-calm) #dlgbox > #qerr { grid-row: 2; }

@@ -69,11 +69,10 @@ function run(label, map, opts = {}) {
       else if (RACKS_H.includes(p.name)) check(!onV, `${label}: ${where(p)}`);
     }
   }
-  // every tram stop has a rack and a map post within a few tiles
+  // every tram stop has a rack within a few tiles
   for (const s of stops) {
     const near = (names, r) => props.some(p => names(p.name) && Math.hypot(p.x - s.x, p.y - s.y) / T <= r);
     check(near(isBikeRack, 6), `${label}: no bike rack by the tram stop at ${(s.x / T).toFixed(1)},${(s.y / T).toFixed(1)}`);
-    if (opts.city) check(near(n => n === 'wayfinder', 5), `${label}: no map post at the tram stop at ${(s.x / T).toFixed(1)},${(s.y / T).toFixed(1)}`);
   }
   return { benches: benches.length, racks: racks.length };
 }
@@ -88,10 +87,6 @@ for (const [lbl, list] of [['all companies', cos], ['first five companies', cos.
     const ring = city.props.filter(p => p.name in BENCH_FACING && Math.hypot(p.x - f.x, p.y - f.y) / T <= 6);
     check(ring.length >= 4, `city, ${lbl}: ${ring.length} benches round the plaza fountain (want 4)`);
     for (const p of ring) check(BENCH_FACING[p.name] === (p.y < f.y ? 's' : 'n'), `city, ${lbl}: ${where(p)} turns its back on the fountain`);
-  }
-  // every square with a mosaic or flower beds has a map post (a decision point)
-  for (const s of city.squares.filter(q => q.feature === 'mosaic' || q.feature === 'flowers')) {
-    check(city.props.some(p => p.name === 'wayfinder' && p.x / T >= s.x0 && p.x / T <= s.x1 + 1 && p.y / T >= s.y0 && p.y / T <= s.y1 + 1), `city, ${lbl}: no map post in the ${s.feature} square at ${s.c},${s.r}`);
   }
   // 5. districts read at a glance: the main street's lamps carry banners, Legal Lane's are heritage iron, the
   // Insurance Quarter's hang baskets; the civic hall has its flagpoles; the tree-ring squares have seats

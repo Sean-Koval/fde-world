@@ -2,28 +2,22 @@
 //
 // The Docks are a tall map: the path in from the city at the top, the quay with the Harbour Master's office and the
 // crane in the middle, and the harbour with the piers and the ship below it. They use the city's zoom, like every
-// side map (a closer zoom of their own looked zoomed in on a big window), and the skirt round every side zone
-// (world/skirt.js) fills any window bigger than the map with more land, forest and water. When you're down on the
-// quay the camera leans south, so the ship and piers stay in view with you, while keeping you clear of the top of
-// the screen.
+// side map, and the skirt round every side zone (world/skirt.js) fills any window bigger than the map with more land,
+// forest and water. The camera follows you as it does everywhere (world/camera.js). Coming down to the quay it leans a
+// little toward the water, over ten rows, so you hardly feel it. It used to drop half a window in four rows and hold
+// you at the top edge of the view: don't bring that back.
+import { leanOver } from './camera.js';
 export const T = 16;
 export const MAP_H = 28 * T;              // rows in every zone (Zone.js ZH)
-export const SCENE_TOP = 9 * T;           // the quay's top row (zone-docks.js QUAY.y0)
-export const SCENE_H = MAP_H - SCENE_TOP; // the harbour scene: quay, office, crane, piers, ship, water
-
 export const MAP_W = 40 * T;
+export const SCENE_TOP = 9 * T;           // the quay's top row (docksmap.js QUAY.y0)
+export const FOOTROOM = 5 * T;            // how far past the map's south edge the view may go: open sea, so that out on a pier you aren't at the bottom of the window
 
-// How far below the player the camera aims (world px), for a view vh tall. Nothing on the grass above the quay,
-// ramping in over the last few rows before it, then enough to pull the harbour into view, but never so much that the
-// player ends up closer than `margin` to the top of the view. Bounds clamp the bottom, so overshoot there is harmless.
-export function docksLean(py, vh, margin = 48) {
-  const ramp0 = SCENE_TOP - 4 * T, ramp1 = SCENE_TOP;
-  const k = Math.max(0, Math.min(1, (py - ramp0) / (ramp1 - ramp0)));
-  return Math.max(0, Math.round(k * (vh / 2 - margin)));
-}
+// How far below you the camera aims (world px), for a view vh tall.
+export const docksLean = (py, vh) => leanOver(py, 5 * T, 15 * T, 24, vh);
 
-// The camera's top edge for a player at py, as Phaser works it out (follow target, then clamp to the map).
+// The camera's top edge once it has caught up with a player at py, as Phaser works it out (follow, then clamp).
 export function docksViewTop(py, vh, followY = 8) {
   const cy = py - followY + docksLean(py, vh);
-  return Math.max(0, Math.min(MAP_H - vh, cy - vh / 2));
+  return Math.max(0, Math.min(MAP_H + FOOTROOM - vh, cy - vh / 2));
 }

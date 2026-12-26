@@ -66,5 +66,17 @@ for (const sc of companies) {
   // Every incident at a company gets its own answer, whichever move is made.
   for (let i = 0; i < 4; i++) { const said = play(sc, 'weak', e => size(e) ? 1 : i).run.beats.filter(e => e.beat.lever && e.pick !== null).map(e => e.choices[i].result); assert.equal(new Set(said).size, said.length, `${sc.id}: move ${i} repeats an answer`); for (const t of said) if (i === 1) assert.doesNotMatch(t, /before release/); }
 }
+// A board of keyboard mash has nothing to run, so there are no weeks and no "steady" for it. A round that was already in those weeks
+// when this came in keeps them. Short, plain labels are enough to launch, and so is one step that says something.
+const board = (...l) => cleanBoard({ nodes: l.map((t, i) => ({ id: 'n' + i, k: i ? i === l.length - 1 ? 'out' : 'step' : 'in', t, ...(i && i < l.length - 1 ? { who: i % 2 ? 'model' : 'person' } : {}) })), edges: l.slice(1).map((_, i) => ({ a: 'n' + i, b: 'n' + (i + 1) })) });
+for (const sc of companies) {
+  const R = b => ({ ...round(sc, 'weak'), work: { board: b } });
+  for (const b of [board('asdf', 'asdf', 'asdf', 'asdf'), board('Inbox', 'asdf', 'qwerty', 'Done'), board('x', 'lkjh', 'zxcv asdf', 'x')]) {
+    const run = playLive(sc, R(b)); assert.ok(run.none && !run.beats.length && !run.waiting, sc.id + ' runs a board that says nothing'); assert.equal(run.ending.title, 'Nothing to launch'); assert.match(run.ending.text, /steps on your board don’t say/);
+    const kept = playLive(sc, { ...R(b), live: { at: 1, picks: {}, engine: 'cases', rules: 3 } }); assert.ok(!kept.none && kept.waiting, sc.id + ' keeps weeks that had started');
+  }
+  for (const b of [board('Inbox', 'Read it', 'Check', 'Reply'), board('In', 'Sort', 'Review', 'Out'), board('asdf', 'asdf', 'Nurse checks it', 'asdf'), sc.steps.board && cleanBoard(sc.steps.board)]) assert.ok(!playLive(sc, R(b)).none, sc.id + ' launches a board with something on it');
+}
+console.log('A board of nonsense has nothing to launch, and rounds already under way keep their weeks');
 assert.ok(fits.offer >= 25, 'offers that waited until the handover: ' + fits.offer);
 console.log(`Endings tell a small pilot from a shaky one at all ${companies.length} companies, and ${fits.offer} late offers became advice`);

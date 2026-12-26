@@ -3,11 +3,13 @@
   python3 tools/art/vol/tram.py      ->  game/src/assets/bld_tram.png and game/src/world/tram-meta.js
 
 A tram is two cars. Each is drawn for the four ways it can run (e, w along a street; n, s up and down one), as the leading
-and the trailing car, with its doors shut, ajar and open, plus what shines at night. Streets that run up the map are drawn
+and the trailing car, with its doors shut, sliding (three steps) and open, plus what shines at night. Between those four it is
+drawn every nine degrees with its doors shut, for the corners. Streets that run up the map are drawn
 from straight above and behind, not at the buildings' slant, so the cars there use the same view (BX 0, depth nearly full).
 The origin of every frame is the middle of the car on the rails.
 """
 import json
+import math
 import os
 
 import numpy as np
@@ -22,6 +24,7 @@ import export as E
 L, W = 20, 6.5            # half the length and half the width of a car
 Z0, ZR = 3.5, 24          # floor and roof edge
 CR, GR, GD = 'c4', 'g2', 'y1'
+STEP = 9                  # degrees between the pictures of a car turning a corner
 
 
 def view(slant):
@@ -70,7 +73,7 @@ def flank(front, east, phase):
     if phase:
         f.rect(33, 6, 14, 12, mix('c3', 'u1', .3)); f.vline(37, 6, 26, 'y1'); f.glow(32, 4, 16, 30, 'door', .9)
         rider(f, 40, 13, 1 + front)
-    slide = (0, 4, 8)[phase]
+    slide = 2 * phase
     for side in (-1, 1):
         x = 31 - slide if side < 0 else 40 + slide
         f.rect(x, 4, 9, f.h - 7, lt(GR, .10)); f.vline(x + (8 if side < 0 else 0), 4, f.h - 7, dk(GR, .35))
@@ -183,6 +186,42 @@ def car(way, front, phase):
     return m
 
 
+def turning(deg, front):
+    """A car part way round a corner, heading `deg` clockwise from east on the map. The view goes from the slant of a
+    street across the map to the steeper one of a street up it as the car swings round, so it meets both at the ends."""
+    a = math.radians(deg)
+    t = 2 / math.pi * math.asin(abs(math.sin(a)))                              # 0 along, 1 up or down
+    core.BX, core.CY = .25 * (1 - t), .5 + .48 * t
+    kit.BX, kit.CY = core.BX, core.CY
+    m = Model(f't{deg}')
+    ax, ay = math.cos(a), -math.sin(a)                                         # the way it heads, y running back
+    P = lambda u, v, z: (u * ax - v * ay, u * ay + v * ax, z)
+    seen = lambda nx, ny: nx * core.BX - ny > .02
+    def block(u0, u1, v0, v1, z0, z1, sides, top, faces=None):
+        sid = m.sid()
+        m.quad(P(u0, v0, z1), np.subtract(P(u1, v0, z1), P(u0, v0, z1)), np.subtract(P(u0, v1, z1), P(u0, v0, z1)), top, (0, 0, 1), sid)
+        for key, nu, nv in (('fore', 1, 0), ('aft', -1, 0), ('left', 0, 1), ('right', 0, -1)):
+            nx, ny = nu * ax - nv * ay, nu * ay + nv * ax
+            if not seen(nx, ny):
+                continue
+            # the lower left corner as you look at this side, and the way across it to the right
+            cs = {'fore': [(u1, v0), (u1, v1)], 'aft': [(u0, v1), (u0, v0)], 'left': [(u1, v1), (u0, v1)], 'right': [(u0, v0), (u1, v0)]}[key]
+            o, e = P(*cs[0], z0), P(*cs[1], z0)
+            m.quad(o, np.subtract(e, o), (0, 0, z1 - z0), (faces or {}).get(key, sides), (nx, ny, 0), sid)
+    block(-L + 1, L - 1, -W + 1, W - 1, .5, Z0, 's0', 's0')
+    # a car's right side, seen square on, has its head to the right: the picture painted for running east
+    block(-L, L, -W, W, Z0, ZR, GR, 's4', {'right': flank(front, True, 0), 'left': flank(front, False, 0),
+                                           'fore': nose(True, 2 * W) if front else gangway(2 * W), 'aft': gangway(2 * W) if front else nose(False, 2 * W)})
+    block(-L + .5, L - .5, -W + .5, W - .5, ZR, ZR + 1.5, 's4', 's4')
+    block(-L + 2, L - 2, -W + 2, W - 2, ZR + 1.5, ZR + 2.5, 'white', 's5')
+    for u0, u1 in ((-15, -7), (6, 14)):
+        block(u0, u1, -3, 3, ZR + 2.5, ZR + 5, 's3', 's5')
+    if front:
+        block(-1, 0, -.5, .5, ZR + 2.5, ZR + 9 + 5 * (1 - t), 's1', 's1')
+        block(-1, 0, -5, 5, ZR + 9 + 5 * (1 - t), ZR + 9.9 + 5 * (1 - t), 'ink2', 's3')
+    return m
+
+
 def poster(f, x, y, w, h, k):
     f.rect(x, y, w, h, 'white')
     f.rect(x + 1, y + 1, w - 2, h - 2, ('u3', 'g4')[k])
@@ -269,8 +308,12 @@ def main():
         return r
     for way in 'ewns':
         for front in (True, False):
-            for phase in range(3):
+            for phase in range(5 if way in 'ew' else 2):                     # (up and down a street only the step shows)
                 add(f"{way}_{'front' if front else 'rear'}_{phase}", car(way, front, phase))
+    for deg in range(0, 360, STEP):
+        if deg % 90:
+            for front in (True, False):
+                add(f"t{deg}_{'front' if front else 'rear'}", turning(deg, front))
     for fn in (stop_h, stop_v):
         m = fn()
         add(m.name, m, ('day', 'lit', 'snow'))
