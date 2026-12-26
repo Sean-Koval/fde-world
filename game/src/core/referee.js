@@ -352,7 +352,9 @@ export function scriptedRef(sc, R, q, who) {
   if ((r.kind === 'follow' || r.kind === 'fact') && !r.elab && sc.asked && R.found.includes(r.id) && !bareFollow(lc(firstQ(q))) && hasNewFollow(factOf(sc, r.id), R)) {
     const { known, list } = rankAsked(sc, firstQ(q), who), p = id => (list.find(x => x.id === id) || { p: 0 }).p, it = p(r.id), more = p(r.id + '+');
     const mine = ownQuestion(sc, q, who), points = isFollow(lc(firstQ(q)));
-    if (r.kind === 'follow' && mine !== r.id + '+' && (sameAsked(sc, R, q, who, r.id) || (known >= SURE_OF.known && it >= SURE_OF.same && it >= more * (points ? 3 : 1)))) return { kind: 'fact', id: r.id, hits: [r.id] };
+    // "Why?" about an answer that wasn't a reason asks for the reason behind it, in whatever words the two share.
+    const why = /^(?:(?:so|and|but|ok|okay),? )?(?:why|how come)\b/.test(lc(firstQ(q)).trim()) && !R.log.some(l => l.to === who && l.id === r.id && l.kind === 'fact' && WHYS.test(lc(l.q)));
+    if (r.kind === 'follow' && mine !== r.id + '+' && (sameAsked(sc, R, q, who, r.id) || (!why && known >= SURE_OF.known && it >= SURE_OF.same && it >= more * (points ? 3 : 1)))) return { kind: 'fact', id: r.id, hits: [r.id] };
     if (r.kind === 'fact' && mine !== r.id && known >= SURE_OF.known && more >= SURE_OF.more && more >= it * 3 && !sameAsked(sc, R, q, who, r.id)) return followRef(factOf(sc, r.id));
   }
   return r;

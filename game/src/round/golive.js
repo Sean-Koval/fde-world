@@ -42,8 +42,8 @@ function chart(M, weeks) {
 function weekLine(M, w, kept) {
   if (M.unit) {
     if (!w) return 'Each week we repeat the cases seen so far. Watch how many need a second pass.';
-    if (w.pause && w.returned) return `Week ${w.week} · ${w.returned} came back after release. The team held the other ${w.apps - w.returned} for review during repairs.`;
-    if (w.pause) return `Week ${w.week} · All ${w.apps} went back for review while the team made repairs.`;
+    if (w.pause && w.returned) return `Week ${w.week} · ${w.returned} came back after release. The other ${w.stood} stood still while the team made repairs.`;
+    if (w.pause) return `Week ${w.week} · All ${w.apps} stood still while the team made repairs.`;
     return `Week ${w.week} · ${w.kept} of ${w.apps} cleared first time, ${w.apps - w.kept - w.returned - w.stood} needed review${w.stood ? `, ${w.stood} stood still during repairs` : ''} and ${w.returned} came back.`;
   }
   return w ? `Week ${w.week}: ${w.apps.toLocaleString('en-US')} applications, ${w.drop.toFixed(1)}% lost, ${w.kept} ${esc(kept)}` : 'Members see nothing until the first week is over.';
