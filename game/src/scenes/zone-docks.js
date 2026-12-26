@@ -267,7 +267,7 @@ function drawWater(z) {
   const float = (key, x, y, opt = {}) => { blob(z, x + 1, y - 1, (opt.w || 30) * 1.02, 6, 0.28, -6); return bob(put(z, key, x, y, opt), opt.d || 1, opt.dur || 1600, opt.ang || 0); };
   // few boats, with water between them: a rowboat and a sailboat in the cove, the water taxi at the end of its own pier
   const boat = float(art.rowboatTex(z, 0), 12 * T - 4, 17.5 * T, { w: 34, dur: 2100, ang: 1.2 });
-  float(art.sailboatTex(z), 17.2 * T, 23 * T, { w: 44, dur: 2300, ang: 1 }); const taxi = float(art.taxiTex(z), 37.3 * T, 22.9 * T, { w: 54, dur: 1900 }); litWindows(z, 'taxi', taxi.x - taxi.displayWidth / 2, taxi.y - taxi.displayHeight, metaOf(art.taxiTex(z)).glass);
+  float(art.sailboatTex(z), 18.2 * T, 24.2 * T, { w: 44, dur: 2300, ang: 1 }); const taxi = float(art.taxiTex(z), 37.3 * T, 22.9 * T, { w: 54, dur: 1900 }); litWindows(z, 'taxi', taxi.x - taxi.displayWidth / 2, taxi.y - taxi.displayHeight, metaOf(art.taxiTex(z)).glass);
   float(art.buoyTex(z), 18.4 * T, 27 * T, { w: 10, ang: 5, dur: 1300 }); pool(z, 18.4 * T, 27 * T - 19, 0.35, 0.35, { col: 0xff7a5c, a: 1 });
   // a tug crosses outside the breakwater now and then
   const tk = art.tugTex(z), tug = put(z, tk, -80, 27.7 * T, { depth: 27.7 * T }), wake = z.add.graphics().setDepth(-9.2); tug.setVisible(false);
