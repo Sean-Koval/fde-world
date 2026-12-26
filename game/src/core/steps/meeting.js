@@ -17,11 +17,12 @@ export function nextAsk(sc, R, turns, allow = '') {
   const risk = asks.find(a => a.about === 'risk' && !was.includes('risk')); return turns.length < 2 && risk ? { about: 'risk', t: risk.t } : null;
 }
 const pick = (l, sc, R) => { const a = l[seededOrder(l.length, `${sc.id}:${R.started}:x`)[0]]; return { about: a.about, t: a.t }; };
-// How the meeting went: what the first answer already covered, and whether each interruption was met.
+// How the meeting went: what the first answer already covered, and whether each interruption was met. A turn marked void
+// held words that said nothing (core/steps/sensework.js), so whatever they asked wasn't met.
 export function readMeeting(sc, w) {
-  const T = w.exec.turns.filter(t => String(t.say || '').trim()); if (!T.length || !w.done.exec) return null; const asks = (sc.steps && sc.steps.exec) || [], first = T[0].say, all = said(T);
-  const cover = t => { const l = [answered(sc, t), ...asks.map(a => hit(a.ok_re, t))]; return l.filter(Boolean).length / l.length; };
-  const met = T.slice(1).filter(t => t.ask).map(t => { const a = asks.find(x => x.about === t.about); return t.about === 'jargon' ? jargonIn(t.say, '').length === 0 && words(t.say) >= 3 : t.about === 'answer' ? answered(sc, all) : a ? hit(a.ok_re, t.say) : words(t.say) >= 8; });
+  const T = w.exec.turns.filter(t => t.void || String(t.say || '').trim()); if (!T.length || !w.done.exec) return null; const asks = (sc.steps && sc.steps.exec) || [], first = T[0].say, all = said(T);
+  const cover = t => { if (!String(t || '').trim()) return 0; const l = [answered(sc, t), ...asks.map(a => hit(a.ok_re, t))]; return l.filter(Boolean).length / l.length; };
+  const met = T.slice(1).filter(t => t.ask).map(t => { const a = asks.find(x => x.about === t.about); if (t.void) return false; return t.about === 'jargon' ? jargonIn(t.say, '').length === 0 && words(t.say) >= 3 : t.about === 'answer' ? answered(sc, all) : a ? hit(a.ok_re, t.say) : words(t.say) >= 8; });
   return { first: cover(first), all: cover(all), met: met.length ? met.filter(Boolean).length / met.length : 1, asks: T.length - 1, open: asks.filter(a => !hit(a.ok_re, all)).map(a => a.about) };
 }
 // After the note about the slip, the one thing they write back about. parts: badScore's.

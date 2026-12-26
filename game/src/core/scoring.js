@@ -141,10 +141,11 @@ export function statementCap(sc, t) {
   return own >= 1.2 && num ? 4 : own >= 1.2 || (num && words(s) >= 8) ? 3 : words(s) >= 8 ? 2.5 : 2;
 }
 // What a card that said nothing gets told, by what the sense check saw (sense.js).
-const SENSE_WHY = { mash: 'random keys', lorem: 'placeholder text', shuffled: 'words in no order', junk: 'a throwaway word', pasted: "the scenario's own text pasted back", offtopic: 'text that names nothing from this customer', keywords: 'a run of keywords with no sentence', filler: 'the same words over and over', repeat: 'the same text in two boxes' };
-export function senseGap(R, k) {
-  const d = ((R && R.sense && R.sense.dropped) || []).filter(x => x.where.split('.')[0] === k || (k === 'design' && x.where.startsWith('sam')) || (k === 'evals' && (x.where === 'design.evals' || x.where === 'judge')) || (k === 'plan' && x.where === 'push') || (k === 'exec' && x.where === 'bad'));
+const SENSE_WHY = { mash: 'random keys', lorem: 'placeholder text', shuffled: 'words in no order', junk: 'a throwaway word', pasted: "the scenario's own text pasted back", offtopic: 'text that names nothing from this customer', keywords: 'a run of keywords with no sentence', filler: 'the same words over and over', repeat: 'the same text in two boxes', number: 'a number with no words' };
+export function senseGap(R, k, some = false) {
+  const d = ((R && R.sense && R.sense.dropped) || []).filter(x => !x.honest && (x.where.split('.')[0] === k || (k === 'design' && x.where.startsWith('sam')) || (k === 'evals' && (x.where === 'design.evals' || x.where === 'judge')) || (k === 'plan' && x.where === 'push') || (k === 'exec' && x.where === 'bad')));
   const w = d.length ? SENSE_WHY[d[0].why] || 'nothing a reader could use' : '';
+  if (some) return `Most of this card didn't read as an answer${w ? ` (it looked like ${w})` : ''}, so only the rest could earn anything. Write a sentence or two about this customer in each box.`;
   return `Nothing on this card read as an answer${w ? ` (it looked like ${w})` : ''}, so it earned nothing. Write a sentence or two about this customer.`;
 }
 
@@ -170,6 +171,7 @@ export function stillBlocked(sc, R, nowTxt) {
   return test(re, sentences(nowTxt).filter(s => !NEG.test(s) && !/\b(kills?|killed|rules? out|ruled out|off the table|dropp?e?d?|stops?|removes?|parked|on hold)\b/i.test(s)).join(' \n'));
 }
 
+const mean3 = l => l.filter(v => typeof v === 'number').reduce((a, b, i, x) => a + b / x.length, 0);
 export function score(sc, R0, opts = {}) {
   // The sense check runs first: a field that says nothing (random keys, filler, words in no order, the scenario's text
   // pasted back, off-topic text, a run of keywords) counts as blank. opts.sense === false scores the raw text.
@@ -184,9 +186,12 @@ export function score(sc, R0, opts = {}) {
   const lastThree = Math.max(0, q - 3), dia = !R.pitches.length ? 4 : R.pitches.every(i => i >= lastThree) ? 3 : 1;
   const traps = sc.facts.filter(f => f.kind === 'trap'), reach = traps.length && traps.every(t => R.found.includes(t.id)) ? 4 : traps.some(t => R.found.includes(t.id)) ? 3 : 2;
   // No credit for asking before pitching or for the hidden risks when nothing at all was found.
-  out.discovery = nf ? clamp(cov * 0.4 + eff * 0.2 + dia * 0.2 + reach * 0.2 - hintCost(R)) : 1;
+  // Asking well only counts for as much as it found: one lucky question isn't a tidy, careful conversation. About three
+  // key facts in, it counts in full.
+  const deep = Math.min(1, (cov - 1) / 1.2);
+  out.discovery = nf ? clamp(1 + (cov - 1) * 0.4 + deep * ((eff - 1) + (dia - 1) + (reach - 1)) * 0.2 - hintCost(R)) : 1;
   const sub = {}, f4 = v => (v - 1) / 3;
-  sub.discovery = [['how many key facts you found', f4(cov)], ['questions spent per finding', f4(eff)], ['asking before pitching a solution', f4(dia)], ['reaching the hidden risks', f4(reach)]];
+  sub.discovery = [['how many key facts you found', f4(cov)], ['questions spent per finding', f4(eff) * (nf ? deep : 0)], ['asking before pitching a solution', f4(dia) * (nf ? deep : 0)], ['reaching the hidden risks', f4(reach) * (nf ? deep : 0)]];
   const missedCrit = sc.facts.filter(f => (f.kind === 'critical' || f.kind === 'trap') && !R.found.includes(f.id));
   const topicLists = R.log.filter(l => l.kind === 'list').length;
   const keyIds = sc.facts.filter(f => f.kind === 'critical' || f.kind === 'trap').map(f => f.id), keyHinted = hintedFinds(R).filter(x => keyIds.includes(x.id)).length;
@@ -303,7 +308,7 @@ export function score(sc, R0, opts = {}) {
   if (writeBad || trapFlag) af.push(trapFlag ? `Unsafe path: ${trapFlag.label}.` : 'A write tool or data path the facts rule out, with no control on it.');
   const decFlag = desFlags.find(f => /approves|pays|denial|decision|record_decision|produce tags/i.test(f.label)); if (decFlag) af.push(`The model makes a decision the rules give to people: ${decFlag.label}.`);
   if (E.empty) af.push('No eval plan.'); else if (E.judgeMention && !E.judgeChecked) af.push('An LLM judge nobody checked against people.');
-  const weak = { framing: notSol, injection: safety, judge: clamp(E.judge), stats: clamp(E.noise), constraint: [rec, rec2, push && push.score].filter(v => typeof v === 'number').reduce((a, b, i, l) => a + b / l.length, 0) };
+  const weak = { framing: notSol, injection: safety, judge: clamp(E.judge), stats: clamp(E.noise), constraint: mean3([rec, rec2, push && push.score]) };
   // Grounding: a card that could be pasted into any engagement is capped in blend(); when most cards are like that,
   // the round is a template, not an engagement, and the average is capped like any other auto-fail.
   // opts.ground === false scores as before grounding existed (tests compare against it).
@@ -333,6 +338,13 @@ export function score(sc, R0, opts = {}) {
   if (S) for (const k of GROUND_DIMS) if (!S.cards[k]) {
     out[k] = 1; sub[k] = (sub[k] || []).map(([l]) => [l, 0]);
     gap[k] = S.wrote[k] ? senseGap(R, k) : k === 'evals' ? gap.evals : 'You left this card blank, so it earned nothing.';
+    // What the round says about a skill comes off its card: an empty card shows none of it.
+    if (k === 'problem') weak.framing = 1; if (k === 'design') weak.injection = 1; if (k === 'evals') { weak.judge = 1; weak.stats = 1; }
+    if (k === 'plan' && typeof rec === 'number') weak.constraint = mean3([1, rec2, push && push.score]); if (k === 'design' && rec2 !== null) weak.constraint = mean3([S.cards.plan ? rec : 1, 1, push && push.score]);
+  } else if (S.share[k].all <= 0.5) {
+    // Half or more of what they wrote here says nothing: the rest can't earn more than its share of the card.
+    const top = Math.round((1 + 3 * S.share[k].all) * 100) / 100, f = (top - 1) / 3; for (const a of { problem: ['framing'], plan: ['constraint'], design: ['injection'], evals: ['judge', 'stats'] }[k] || []) weak[a] = Math.min(weak[a], top);
+    if (out[k] > top) { out[k] = top; sub[k] = (sub[k] || []).map(([l, v]) => [l, Math.min(v, f)]); gap[k] = senseGap(R, k, true); }
   }
   return { out, gap, sub, af, flags, weak, ground, sense: S || null, found: nf, said: saidBy(R), evalParts: E.parts, curve2: rec2 === null ? null : { rec: rec2, blocked: blocked2 }, push, bad, hands, shifts: { fired: fired.map(x => x.id), handled: handled.map(x => x.id) }, pressureOk };
 }
