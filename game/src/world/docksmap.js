@@ -4,7 +4,8 @@
 // lead down to the working quay, which steps round the water in straight runs and square bays: the Harbour Master's office in the west, the fish market
 // and the warehouses under the wall in the east, the crane on its apron over the ship's berth. Three piers go out from
 // it: the long one the ship lies at, one that bends into the cove, and the water taxi's in the east. By the office a
-// slipway drops to a beach and a boatyard, and from the beach a stone breakwater curls round the cove to a lighthouse.
+// slipway drops to a beach and a boatyard, and from the beach a stone breakwater curls round the cove, with a lighthouse on its
+// seaward side and an open head to look out from.
 // Ways out: the path north (columns 19-21) to the city, the path east (rows 12-14) to Harbor Park; the tram's rails
 // cross the north and east edges in fenced cuttings (world/edges.js, world/docksline.js). Grids: world/terrain.js.
 // Drawn by scenes/zone-docks.js with scenes/side-ground.js and scenes/art-docks.js.
@@ -103,7 +104,7 @@ export const SLIP = { x0: 5, x1: 8, y0: 17, y1: 18 };
 export const OFFICE = { left: 7 * T + 8 - 35, cx: 7 * T + 8, bottom: 14 * T, w: 107, h: 109 }; // one of the 3D buildings (world/bld3d.js); cx is its door
 export const MARKET = { cx: 27 * T, bottom: 11 * T + 6, w: 116, h: 78 };
 export const WAREHOUSE = { cx: 34 * T, bottom: 11 * T + 6, w: 100, h: 92 };
-export const LIGHTHOUSE = { cx: 14 * T + 8, bottom: 25 * T - 2, w: 44, h: 104 };
+export const LIGHTHOUSE = { cx: 11 * T + 8, bottom: 26 * T - 2, w: 44, h: 104 };
 export const CRANE = { x: 31 * T, bottom: 17 * T + 13, w: 60, h: 132 };
 export const SHIP = { left: 22 * T + 6, bottom: 25 * T - 2, w: 214, h: 126 };
 export const HAND = { x: 22 * T + 12, y: 15 * T + 2 };  // Marlo, at the root of the long pier
@@ -122,22 +123,30 @@ export function docksTile(x, y) { return DOCKS_TERRAIN.inside(x, y) ? DOCKS_TERR
 export function docksProps() {
   const out = [], taken = new Set();
   const add = (name, tx, ty) => { out.push({ name, tx, ty, x: tx * T + 8, y: ty * T + 15 }); taken.add(`${tx},${ty}`); };
-  // the harbour road: the city's sign, lamps down the path and along the promenade, benches and flower beds
+  // The quay is a place to walk: what stands on it keeps to four groups, each against a wall, a building or the water's
+  // edge, and the ground between them stays clear. From the foot of the stairs you see straight down to the long pier,
+  // west along the front to the office and east past the market to Harbor Park. Add to a group, not to the open ground
+  // (tests/world/docksview.test.mjs keeps the lanes clear).
+  // the harbour road: the city's sign, lamps down the path and along the promenade, benches and a flower bed
   add('signpost', 23, 4);
-  [[17, 4], [5, 5], [10, 5], [25, 5], [34, 5]].forEach(([x, y]) => add('lamp', x, y));
-  add('bench', 8, 6); add('bench', 32, 5); add('bin', 6, 7); add('flower_bed', 14, 5); add('flower_bed', 28, 4); add('bike_rack', 22, 6);
+  [[17, 4], [5, 5], [25, 5], [34, 5]].forEach(([x, y]) => add('lamp', x, y));
+  add('bench', 8, 6); add('bench', 32, 5); add('flower_bed', 28, 4); add('bike_rack', 22, 6);
   // the lookout: a telescope at the rail, the signal mast that flies a flag for every level you've cleared, a bench
-  add('telescope', LOOKOUT.x, LOOKOUT.y); add('signalmast', 12, 8); add('bench', 15, 7); add('lamp', 17, 7);
+  add('telescope', LOOKOUT.x, LOOKOUT.y); add('signalmast', 12, 8); add('bench', 15, 7);
   // trees and bushes on the green
   [[4, 3, 'tree_round'], [7, 4, 'tree_pine'], [11, 3, 'tree_round'], [15, 3, 'tree_pine'], [26, 3, 'tree_round'], [30, 3, 'tree_pine'], [36, 4, 'tree_round'], [9, 2, 'bush'], [33, 3, 'bush']].forEach(([x, y, n]) => add(n, x, y));
-  // the quay under the wall: green corners, the job board at the foot of the stairs, lamps
-  add('tree_round', 2, 10); add('bush', 2, 12); add('jobboard', 16, 12); add('bench', 13, 12); add('planter', 23, 9);
-  add('tree_round', 37, 9); add('parksign', 36, 15);
-  [[3, 14], [12, 14], [23, 12], [29, 11], [26, 15], [31, 14]].forEach(([x, y]) => add('lamp', x, y));
-  // work: cargo by the crane, fish boxes by the market, crab pots by the slipway, bollards at the edge
-  add('cargo', 28, 15); add('cargo2', 36, 11); add('fishcrates', 26, 13); add('crabpots', 2, 16);
-  add('anchor', 5, 15); add('berthsign', 24, 14);
-  [[17, 14], [27, 17], [34, 16], [9, 16]].forEach(([x, y]) => add('bollard', x, y));
+  // green corners at both ends of the quay
+  add('tree_round', 2, 10); add('bush', 2, 12); add('tree_round', 37, 9);
+  // 1. under the lookout, against its wall: the job board
+  add('jobboard', 16, 11);
+  // 2. the slipway's corner: pots, the old anchor, a lamp
+  add('lamp', 3, 14); add('crabpots', 2, 16); add('anchor', 4, 16);
+  // 3. the berth, by the long pier: Marlo (HAND), the ship's sign, a lamp at the edge
+  add('berthsign', 24, 14); add('lamp', 26, 15);
+  // 4. the crane with its cargo; the market's fish boxes and the warehouse's sacks lie against their own buildings
+  add('cargo', 28, 15); add('fishcrates', 23, 11); add('cargo2', 36, 11);
+  // the water's edge: a bollard by each pier, a lamp at the bent pier's root and one by the way to Harbor Park
+  add('lamp', 12, 14); add('lamp', 34, 15); add('parksign', 36, 15); add('bollard', 17, 14); add('bollard', 9, 16);
   // the woods: a tree on every other woods tile, clear of everything else
   for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) {
     if (DOCKS_TERRAIN.code[y][x] !== ',' || (x + y) % 2 || hash2(x, y) % 6 === 0 || (x > 36 && y > 14 && y < 17)) continue;   // the park sign stays clear

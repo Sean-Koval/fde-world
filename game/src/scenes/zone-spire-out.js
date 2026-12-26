@@ -14,6 +14,7 @@ import { waterFx } from '../world/water-fx.js';
 import { movingWater } from '../world/water.js';
 import { viewOf } from '../world/pixel-quad.js';
 import { SKIRT } from '../world/skirt.js';
+import { leanOver } from '../world/camera.js';
 import { TOWER, TOP, loadTower, WINGS } from '../core/tower.js';
 import * as M from '../world/spiremap.js';
 import { glowLights } from './side-art.js';
@@ -287,8 +288,8 @@ export const SPIRE_LAYOUT = {
   props: M.spireProps,
   landmark(z) { buildHill(z); z.swell = hillWater(z); buildThings(z); z.falls = buildFalls(z); z.buildTower(); },
   guide(z) { z.buildKeeper(); z.life = buildLife(z); if (z.flags) drawFlags(z, 0); },
-  // on the summit the camera looks up the tower, as far as keeps you clear of the buttons at the bottom
-  lean: (z, py, vh) => { const k = Math.max(0, Math.min(1, (330 - py) / 90)), s = k * k * (3 - 2 * k); return -s * Math.max(0, Math.min(100, vh / 2 - 46)); },
+  // as you climb to the summit the camera slowly looks up the tower, and you stay clear of the bottom of the window
+  lean: (z, py, vh) => -leanOver(py, 26 * T, 13 * T, 40, vh, 0.16),
   hint: touch => touch ? 'The Spire. Climb to the door and tap to go in. Walk off the bottom to go back.' : 'The Spire. Climb to the door and press E to go in. Walk off the bottom edge to go back.',
   spots: z => [{ kind: 'tower', door: z.tower.door, top: AT.y - 74 }, { kind: 'keeper', door: z.keeper.door }],
   info: (z, spot) => z.spireInfo(spot),
