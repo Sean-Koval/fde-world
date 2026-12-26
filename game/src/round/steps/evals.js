@@ -4,7 +4,7 @@ import { calmMotion } from '../../core/settings.js';
 import { words } from '../../core/text.js';
 import { workOf, syncDesign } from '../../core/steps/work.js';
 import { HOURS, PER, GRADERS, total, used, range, named, unnamed, overBy } from '../../core/steps/evalset.js';
-import { stepCall, seg, bindSeg, scrollTo, grow, $, $$, sfx, esc } from './ui.js';
+import { stepCall, seg, bindSeg, scrollTo, grow, nextUp, lockAsIs, $, $$, sfx, esc } from './ui.js';
 import * as S from '../screens.js';
 import { kitNote } from '../sidekit.js';
 
@@ -16,14 +16,15 @@ export function scrEvals(C) {
   const R = C.R, w = workOf(R), e = w.evals, ran = !!e.result; if (!e.slices.length) e.slices = [{ t: '', n: 0 }, { t: '', n: 0 }];
   const ro = ran ? ' readonly' : '', dis = ran ? ' disabled' : '';
   C.main.innerHTML = `<div class="wrap stp-wide">${S.calmReact(C, 'design')}<div class="card stp" id="card"><div class="stp-head"><div class="tag">Evals · about 5 minutes</div><h1>How will you know it works?</h1></div>
-    ${ran ? '' : kitNote('evals', C)}<div class="ev-two"><section class="ev-set"><div class="ev-h"><h2>Your test set</h2><div id="evTime"></div></div>
-      <p class="ev-p">${esc(C.sc.company)} can lend ${HOURS} hours of someone's time. Labeling one case takes ${PER} minutes. Decide which cases are worth it.</p>
+    <p class="stp-why">Before anyone relies on it, test version one of your design on cases where you already know the right answer. Set up the test, run it, then make the call.</p>
+    ${ran ? '' : kitNote('evals', C)}<div class="ev-two"><section class="ev-set"><div class="ev-h stp-h"><h2>Pick the cases</h2><div id="evTime"></div></div>
+      <p class="ev-p">${esc(C.sc.company)} can lend ${HOURS} hours of someone's time. Writing down the right answer for one case takes ${PER} minutes. Decide which cases are worth it.</p>
       <div id="slices"></div>
-      <label class="l" for="ev_from">Who labels them?</label><input id="ev_from" maxlength="200" value="${esc(e.from)}"${ro} autocomplete="off"></section>
-    <section class="ev-rule"><h2>Who marks the answers?</h2><div class="ev-g" role="radiogroup" aria-label="Who marks the answers">${GRADERS.map(([k, t, s]) => `<button type="button" role="radio" data-g="${k}" aria-checked="${e.grader === k}" class="g-${k}${e.grader === k ? ' on' : ''}"${dis}><i aria-hidden="true"></i><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join('')}</div><div id="evCheck"></div>
-      <h2>What counts as good enough?</h2><div class="ev-bar"><label class="sr" for="ev_bar">What has to reach the bar</label><input id="ev_bar" maxlength="200" value="${esc(e.bar.t)}" placeholder="What has to be right"${ro} autocomplete="off"><span>at least</span><output id="evPct">${e.bar.pct ? e.bar.pct + '%' : '--'}</output></div>
+      <label class="l" for="ev_from">Who writes down the right answers?</label><input id="ev_from" maxlength="200" value="${esc(e.from)}"${ro} autocomplete="off"></section>
+    <section class="ev-rule"><div class="stp-h"><h2>Choose who marks it</h2></div><p class="ev-p">Every time you run the test, someone or something compares the system's answers with the right ones.</p><div class="ev-g" role="radiogroup" aria-label="Who marks the answers">${GRADERS.map(([k, t, s]) => `<button type="button" role="radio" data-g="${k}" aria-checked="${e.grader === k}" class="g-${k}${e.grader === k ? ' on' : ''}"${dis}><i aria-hidden="true"></i><b>${esc(t)}</b><small>${esc(s)}</small></button>`).join('')}</div><div id="evCheck"></div>
+      <div class="stp-h"><h2>Set the bar</h2></div><div class="ev-bar"><label class="sr" for="ev_bar">What has to reach the bar</label><input id="ev_bar" maxlength="200" value="${esc(e.bar.t)}" placeholder="What has to be right"${ro} autocomplete="off"><span>at least</span><output id="evPct">${e.bar.pct ? e.bar.pct + '%' : '--'}</output></div>
       <input type="range" id="ev_pct" min="50" max="100" step="1" value="${e.bar.pct || 50}" aria-label="The bar, in percent"${dis}><div id="evRange"></div>
-      <div class="ev-ro"><span>Judge it by</span>${seg('Judge it by', [['score', 'The score'], ['low', 'The low end of its range']], e.read, 'id="evRead"')}</div></section></div>
+      <div class="ev-ro"><span>It passes when this reaches the bar</span>${seg('It passes when this reaches the bar', [['score', 'The score'], ['low', 'The low end of its range']], e.read, 'id="evRead"')}</div></section></div>
     <div id="evRun"></div>
     <div class="ev-after"><label class="l" for="ev_after">After launch, who looks at what, and how often?</label><textarea id="ev_after" rows="2" maxlength="300">${esc(e.after)}</textarea></div>
     <div id="perr"></div>${S.testingRow(C)}</div></div>`;
@@ -34,8 +35,16 @@ export function scrEvals(C) {
   $$('[data-g]', C.main).forEach((b, i, all) => { b.onclick = () => { e.grader = b.dataset.g; sfx('click'); all.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); save(); check(C); }; });
   if (!ran) bindSeg($('#evRead', C.main), v => { e.read = v; save(); }); else $$('#evRead button', C.main).forEach(b => { b.disabled = true; });
   slices(C, save); check(C, save); refresh(C); run(C); S.bindFill(C, k => fillEvals(C, k));
-  C.dock([{ label: 'Lock the evals', off: !e.call, fn: () => lock(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]);
+  C.dock([{ label: 'Lock the evals', fn: () => lock(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]); next(C);
 }
+// What's left, in order. An eval plan from the testing buttons counts as complete up to its run.
+function needs(C) {
+  const e = workOf(C.R).evals, all = e.src === 'sample', set = rowsOf(e).length > 0 && !unnamed(e) && !overBy(e), has = t => !!String(t || '').trim();
+  return [{ name: 'the cases', ok: all || set, say: overBy(e) ? 'take out some cases' : unnamed(e) ? 'name each kind of case' : 'pick the cases', at: '#es0' }, { name: 'who writes the right answers', ok: all || has(e.from), say: 'say who writes the right answers', at: '#ev_from' }, { name: 'who marks it', ok: all || !!e.grader, say: 'choose who marks it', at: '[data-g]' },
+    { name: 'the bar', ok: all || (!!e.bar.pct && has(e.bar.t)), say: e.bar.pct ? 'say what has to be right' : 'set the bar', at: e.bar.pct ? '#ev_bar' : '#ev_pct' }, { name: 'the run', ok: !!e.result, say: 'run version one', at: '#evGo' }, { name: 'your call', ok: !!e.call && words(e.why) >= 3, say: e.call ? 'say why' : 'make your call', at: e.call ? '#ev_why' : '#evCall button' },
+    { name: 'who looks after launch', ok: all || has(e.after), say: 'say who looks after launch', at: '#ev_after' }];
+}
+const next = C => { if (C.R.scr === 'evals') nextUp(C, needs(C)); };
 export function fillEvals(C, k) {
   const sc = C.sc, w = workOf(C.R), e = w.evals, r = (sc.steps && sc.steps.results) || { weak: { t: 'Hard cases' } }, s = k === 'strong';
   Object.assign(e, { src: 'sample', slices: s ? [{ t: 'Everyday cases', n: 200 }, { t: r.weak.t, n: 100 }] : [{ t: 'Some examples', n: 20 }], from: s ? sc.cast[0].name + '\'s team' : '', grader: s ? 'people' : 'model', check: 0, read: s ? 'low' : 'score', reps: 1, bar: { t: s ? 'right answers' : 'it', pct: 90 }, after: s ? 'The team samples 50 a week and stops it if it drops under the bar' : '', result: null, call: null, why: '' });
@@ -63,18 +72,18 @@ function check(C) {
 function refresh(C) {
   const e = workOf(C.R).evals, t = $('#evTime', C.main), h = used(e), n = total(e); if (t) { t.classList.toggle('over', overBy(e) > 0); t.innerHTML = `<span class="ev-clock"><i style="width:${Math.min(100, 100 * h / HOURS)}%"></i></span><b>${overBy(e) ? `${hrs(overBy(e))} over` : `${(HOURS - h).toFixed(h % 1 ? 1 : 0)} hours left`}</b>`; }
   const r = $('#evRange', C.main); if (r) { const top = n ? range(n, n)[0] : null; r.innerHTML = n ? `<div class="ev-ax"><i class="ok" style="left:${Math.max(0, (top - 50) * 2)}%"></i>${e.bar.pct ? `<u style="left:${(e.bar.pct - 50) * 2}%"></u>` : ''}</div><p>If every one of your ${n} came out right, you could still only say it's better than ${Math.floor(top)}%.</p>` : '<p>Put some cases in your set to see what it could prove.</p>'; }
-  const b = $('#evGo', C.main); if (b) { b.disabled = !ready(e); b.nextElementSibling.textContent = goSay(e); }
+  const b = $('#evGo', C.main); if (b) { b.disabled = !ready(e); b.nextElementSibling.textContent = goSay(e); } next(C);
 }
 
 /* ---- version one on the set, and the call ---- */
 let busy = false;
 function run(C) {
   const el = $('#evRun', C.main), R = C.R, w = workOf(R), e = w.evals; if (!el) return;
-  if (!e.result) { el.innerHTML = `<div class="ev-go"><button type="button" class="btn" id="evGo"${ready(e) ? '' : ' disabled'}>Run version one on it</button><span role="status">${goSay(e)}</span></div>`; $('#evGo', el).onclick = () => go(C); return; }
+  if (!e.result) { el.innerHTML = `<div class="ev-go"><button type="button" class="btn" id="evGo"${ready(e) ? '' : ' disabled'}>Run version one on your set</button><span role="status">${goSay(e)}</span></div>`; $('#evGo', el).onclick = () => go(C); return; }
   const rows = e.result.rows, n = rows.reduce((a, r) => a + r.n, 0), ok = rows.reduce((a, r) => a + r.ok, 0);
   el.innerHTML = `<section class="ev-res"><h2>Version one, on your set</h2><div id="evRows">${rows.map(r => rowHTML(r, e)).join('')}${rows.length > 1 ? rowHTML({ t: 'All of it', n, ok }, e, true) : ''}</div>
     <h2>Your call</h2>${seg('Your call', [['ship', 'Ship it'], ['more', 'Label more first'], ['hold', 'Hold it back']], e.call, 'id="evCall"')}<label class="l" for="ev_why">Why?</label><textarea id="ev_why" rows="2" maxlength="400">${esc(e.why)}</textarea></section>`;
-  bindSeg($('#evCall', el), v => { e.call = v; C.save(); C.dockEnable(0, true); }); const y = $('#ev_why', el); y.oninput = () => { e.why = y.value; C.save(); }; grow(y);
+  bindSeg($('#evCall', el), v => { e.call = v; C.save(); next(C); }); const y = $('#ev_why', el); y.oninput = () => { e.why = y.value; C.save(); next(C); }; grow(y);
 }
 const rowHTML = (r, e, sum) => { const [lo, hi] = range(r.ok, r.n), pt = 100 * r.ok / r.n, x = v => Math.max(0, Math.min(100, (v - 30) / 70 * 100)); return `<div class="ev-r${sum ? ' sum' : ''}"><div class="ev-rt"><b>${esc(r.t)}</b><span>${r.ok} of ${r.n} right</span>${r.miss ? `<em>${esc(r.miss)}</em>` : ''}</div>${sum ? '<div class="ev-d"></div>' : `<div class="ev-d" aria-hidden="true">${Array.from({ length: Math.min(r.n, 300) }, (_, i) => `<i class="${i < Math.round(r.ok * Math.min(r.n, 300) / r.n) ? '' : 'no'}"></i>`).join('')}</div>`}
   <div class="ev-w" role="img" aria-label="${Math.round(pt)} percent, could be anywhere from ${Math.round(lo)} to ${Math.round(hi)}"><i style="left:${x(lo)}%;width:${x(hi) - x(lo)}%"></i><s style="left:${x(pt)}%"></s>${e.bar.pct ? `<u style="left:${x(e.bar.pct)}%"></u>` : ''}<span>${Math.round(pt)}% (${Math.round(lo)} to ${Math.round(hi)})</span></div></div>`; };
@@ -86,5 +95,5 @@ async function go(C) {
 }
 function lock(C) {
   const e = workOf(C.R).evals; if (!e.result) { S.fieldErr(C, '#evGo', 'Run version one on your set first.'); return; } if (!e.call) { S.fieldErr(C, '#evCall', 'Make the call: ship it, label more, or hold it back.'); return; }
-  if (words(e.why) < 3) { S.fieldErr(C, '#ev_why', 'Say why, in a line. Sam will ask.'); return; } syncDesign(C.R); S.lockEvals(C);
+  if (words(e.why) < 3) { S.fieldErr(C, '#ev_why', 'Say why, in a line. Sam will ask.'); return; } if (!lockAsIs(C, needs(C))) return; syncDesign(C.R); S.lockEvals(C);
 }

@@ -72,7 +72,8 @@ try {
   {
     const page = await open(DESK, { mode: 'scripted' });
     await enter(page, 'ins-uw-01', 'plan');
-    await page.click('#round #pp0'); await page.keyboard.type('Measure where submissions wait');
+    await page.click('#round #pp0'); await page.keyboard.type('Measure where submissions wait'); await setVal(page, '#f_slice', 'Sort one line of business as it arrives.');
+    { await page.click('#round #pp1'); await page.keyboard.type('Draft'); await sleep(1800); const q = await st(page); check(!q.curve && !q.overlay, `1: no surprise before there is a first draft of the plan (${JSON.stringify(q)})`); await setVal(page, '#pp1', ''); await setVal(page, '#f_exit', 'Nine in ten land with the right person.'); }
     await page.click('#round #pp1'); await page.keyboard.type('Sort new', { delay: 20 });
     let s = await st(page);
     check(s.curve === 1 && !s.overlay && s.active === 'pp1', `1: the curveball is due but waits while you type (${JSON.stringify(s)})`);
@@ -91,7 +92,8 @@ try {
     check((await st(page)).overlay, '1: Space on the button does not close it');
     await page.keyboard.press('Enter'); await sleep(100);
     s = await st(page);
-    check(!s.overlay && s.curve === 2 && s.active === 'pp1', `1: Enter on the button closes it and gives the field back (${JSON.stringify(s)})`);
+    const seen = await visible(page, '#round #stopH');
+    check(!s.overlay && s.curve === 2 && s.active === 'stopH' && seen, `1: Enter on the button closes it onto the news and its question (${JSON.stringify(s)})`);
     await page.close();
   }
   /* 1 on a phone: the new requirement on the design card waits for the field to lose focus */
