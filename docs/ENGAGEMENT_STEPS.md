@@ -85,6 +85,8 @@ stepNotes(sc, R) -> a short plain-text summary for the model grader's prompt
 ```
 
 `scoring.js` blends each: `out[k] = (1 - w) * text + w * hands`. The debrief uses `parts` and `gap`.
+Words that say nothing are taken off the pieces first (`core/steps/sensework.js`), and `hands` counts only for the share of
+the card's words that say something, so good clicks can't carry a card of "asdf".
 
 ## scenarios/steps/<id>.yaml
 
