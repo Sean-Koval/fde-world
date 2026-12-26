@@ -18,7 +18,7 @@ import { docksRails, docksLinePath, docksCut } from '../world/docksline.js';
 import { PassingTram } from '../world/tram.js';
 import { Pedestrians } from '../world/life.js';
 import { Grid } from '../world/pathfind.js';
-import { docksLean } from '../world/docksview.js';
+import { docksLean, FOOTROOM } from '../world/docksview.js';
 import { SKIRT } from '../world/skirt.js';
 import { standInZone } from '../world/bld3d.js';
 import { ZW, ZH, DOCKS_TERRAIN, HARBOR_PARK, PIERS, STAIRS, SLIP, OFFICE, MARKET, WAREHOUSE, LIGHTHOUSE, CRANE, SHIP, HAND, BEACH, BODIES, docksSolids, docksTile, docksProps } from '../world/docksmap.js';
@@ -98,8 +98,8 @@ function dressGround(g) {
   ladder(29.4 * TP, 18 * TP); ladder(25.5 * TP, 16 * TP); ladder(16.2 * TP, 15 * TP); for (const x of [27.7, 28.6, 30.7, 31.8]) tyre(x * TP, 18.55 * TP); for (const x of [34.3, 35.3]) tyre(x * TP, 17.55 * TP);
   for (const y of [17.62]) { const Y = y * TP, X = 27.2 * TP, w = 5.6 * TP; g.px('#8b7a66', X, Y - 1, w, 8); g.px('#4a4c5a', X, Y, w, 5); g.px('#aeb2c0', X, Y, w, 2); }
   for (let x = 24.3 * TP; x < 37.6 * TP; x += 26) { g.px('rgba(226,170,52,0.8)', x, 12.05 * TP, 15, 4); if (hash2(x, 1) % 3 === 0) g.px('#cbbba1', x + 5, 12.05 * TP, 4, 4); }
-  for (let i = 0; i < 9; i++) { const x = (4 + hash2(i, 41) % 31) * TP, y = (11.2 + (hash2(i, 43) % 26) / 10) * TP; g.px('rgba(70,60,54,0.10)', x, y, 30 + hash2(i, 3) % 24, 9); g.px('rgba(70,60,54,0.10)', x + 5, y - 4, 22, 17); }
-  if (!g.winter) for (const [x, y, w] of [[12.4, 11.6, 34], [26.2, 14.6, 40], [18.4, 13.4, 26]]) { const X = x * TP, Y = y * TP; g.px('rgba(66,78,96,0.55)', X, Y, w, 9); g.px('rgba(66,78,96,0.55)', X + 5, Y - 3, w - 12, 15); g.px('rgba(150,186,214,0.75)', X + 4, Y, w - 9, 7); g.px('rgba(206,228,242,0.9)', X + 7, Y + 1, (w / 2) | 0, 2); }
+  for (let i = 0; i < 5; i++) { const x = (4 + hash2(i, 41) % 31) * TP, y = (11.2 + (hash2(i, 43) % 26) / 10) * TP; g.px('rgba(70,60,54,0.10)', x, y, 30 + hash2(i, 3) % 24, 9); g.px('rgba(70,60,54,0.10)', x + 5, y - 4, 22, 17); }
+  if (!g.winter) for (const [x, y, w] of [[30.4, 12.9, 34]]) { const X = x * TP, Y = y * TP; g.px('rgba(66,78,96,0.55)', X, Y, w, 9); g.px('rgba(66,78,96,0.55)', X + 5, Y - 3, w - 12, 15); g.px('rgba(150,186,214,0.75)', X + 4, Y, w - 9, 7); g.px('rgba(206,228,242,0.9)', X + 7, Y + 1, (w / 2) | 0, 2); }
   // a compass rose let into the lookout's paving
   { const X = 14.5 * TP, Y = 8.55 * TP; for (let i = 0; i < 80; i++) { const a = i / 80 * Math.PI * 2; g.px('#efe5cd', X + Math.cos(a) * 26, Y + Math.sin(a) * 17, 3, 2); } for (const [dx, dy, c] of [[1, 0, '#efe5cd'], [-1, 0, '#efe5cd'], [0, 1, '#efe5cd'], [0, -1, '#c94f45']]) for (let k = 0; k < 22; k++) { const w = Math.max(1, Math.round((22 - k) / 4)); if (dx) g.px(c, X + dx * k, Y - w / 2, 1, w); else g.px(c, X - w / 2, Y + dy * k * 0.66, w, 1); } }
   // shells and weed along the beach
@@ -265,8 +265,9 @@ function drawWater(z) {
   z.seaFx = seaFx(z, { reflect: [...lamps, [33.2 * T, 18.6 * T, 0xffe2a8, 4], [18.4 * T, 27.2 * T, 0xff7a5c]], rects: [[0, 15, 40, 13], [40, 18, SKIRT.cols, SKIRT.rows + 10], [1, 28, 39, SKIRT.rows]], shore: z.shore });
   const bob = (o, d, dur, ang = 0) => { if (!world.reducedMotion) z.tweens.add({ targets: o, y: `+=${d}`, ...(ang ? { angle: { from: -ang, to: ang } } : {}), duration: dur, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); return o; };
   const float = (key, x, y, opt = {}) => { blob(z, x + 1, y - 1, (opt.w || 30) * 1.02, 6, 0.28, -6); return bob(put(z, key, x, y, opt), opt.d || 1, opt.dur || 1600, opt.ang || 0); };
-  const boat = float(art.rowboatTex(z, 0), 11.6 * T, 21.3 * T, { w: 34, ang: 1.5 }); float(art.rowboatTex(z, 1), 18.9 * T, 23.6 * T, { w: 30, dur: 1900, ang: 1.5, flip: true }); float(art.rowboatTex(z, 2), 12 * T - 4, 17.5 * T, { w: 30, dur: 2100, ang: 1.2 });
-  float(art.sailboatTex(z), 16.4 * T, 22.4 * T, { w: 44, dur: 2300, ang: 1 }); const taxi = float(art.taxiTex(z), 34.1 * T, 20.2 * T, { w: 54, dur: 1900 }); litWindows(z, 'taxi', taxi.x - taxi.displayWidth / 2, taxi.y - taxi.displayHeight, metaOf(art.taxiTex(z)).glass);
+  // few boats, with water between them: a rowboat and a sailboat in the cove, the water taxi at the end of its own pier
+  const boat = float(art.rowboatTex(z, 0), 12 * T - 4, 17.5 * T, { w: 34, dur: 2100, ang: 1.2 });
+  float(art.sailboatTex(z), 17.2 * T, 23 * T, { w: 44, dur: 2300, ang: 1 }); const taxi = float(art.taxiTex(z), 37.3 * T, 22.9 * T, { w: 54, dur: 1900 }); litWindows(z, 'taxi', taxi.x - taxi.displayWidth / 2, taxi.y - taxi.displayHeight, metaOf(art.taxiTex(z)).glass);
   float(art.buoyTex(z), 18.4 * T, 27 * T, { w: 10, ang: 5, dur: 1300 }); pool(z, 18.4 * T, 27 * T - 19, 0.35, 0.35, { col: 0xff7a5c, a: 1 });
   // a tug crosses outside the breakwater now and then
   const tk = art.tugTex(z), tug = put(z, tk, -80, 27.7 * T, { depth: 27.7 * T }), wake = z.add.graphics().setDepth(-9.2); tug.setVisible(false);
@@ -283,13 +284,13 @@ function moveTug(z, dt) {
 function drawLife(z) {
   const carry = art.workerCrateTex(z), a = person(z, 'docks-worker-a', 'Dock hand', { seed: 12 }), b = person(z, 'docks-worker-b', 'Dock hand', { seed: 91 });
   z.rounds = [
-    new Rounds(z, a, [{ x: 33.2 * T, y: 12.1 * T, wait: 2.5, face: 'up', carry: true, via: [[33.2 * T, 14.6 * T], [29 * T, 14.6 * T]] }, { x: 29 * T, y: 16.8 * T, wait: 2, face: 'down', via: [[29 * T, 14.6 * T], [33.2 * T, 14.6 * T]] }], { carryKey: carry, speed: 26 }),
+    new Rounds(z, a, [{ x: 33.2 * T, y: 12.1 * T, wait: 2.5, face: 'up', carry: true, via: [[33.2 * T, 14.6 * T], [31 * T, 14.6 * T]] }, { x: 31 * T, y: 16.8 * T, wait: 2, face: 'down', via: [[31 * T, 14.6 * T], [33.2 * T, 14.6 * T]] }], { carryKey: carry, speed: 26 }),
     new Rounds(z, b, [{ x: 26.6 * T, y: 12.4 * T, wait: 3, face: 'up', carry: true, via: [[26.6 * T, 11.95 * T], [14.5 * T, 11.95 * T], [11.4 * T, 13 * T]] }, { x: 11.4 * T, y: 14.6 * T, wait: 3, face: 'left', via: [[11.4 * T, 13 * T], [14.5 * T, 11.95 * T]] }], { carryKey: carry, speed: 23, start: 1 }),
   ];
   // someone fishing off the end of the bent pier, a fishmonger behind the stalls, two people looking out to sea
   const f = person(z, 'docks-fisher', 'Retired', { seed: 33 }); z.fisher = { s: stander(z, f, 17.35 * T, 19.75 * T, 'right'), rod: z.add.graphics().setDepth(19.75 * T + 0.5), t: 0 }; drawRod(z.fisher, 0);
   stander(z, person(z, 'docks-monger', 'Shopkeeper', { seed: 58 }), 25.2 * T, 12 * T + 2, 'down'); stander(z, person(z, 'docks-visitor', 'Visitor', { seed: 74 }), 31.3 * T, 6.9 * T, 'down'); stander(z, person(z, 'docks-taxi', 'Skipper', { seed: 17 }), 36.6 * T, 18.6 * T, 'left');
-  z.gulls = new Gulls(z, [0, 1, 2, 3].map(f2 => art.gullTex(z, f2)), { perches: [[20.2 * T, 24.8 * T], [15.6 * T, 24.6 * T], [27.5 * T, 17 * T + 6], [6.3 * T, 22.6 * T], [13.3 * T, 17.4 * T]], wheel: [[26 * T, 20 * T, 70], [9 * T, 22 * T, 52], [33 * T, 24 * T, 88]] });
+  z.gulls = new Gulls(z, [0, 1, 2, 3].map(f2 => art.gullTex(z, f2)), { perches: [[20.2 * T, 24.8 * T], [15.6 * T, 24.6 * T], [17.5 * T, 14 * T + 6], [6.3 * T, 22.6 * T], [13.3 * T, 17.4 * T]], wheel: [[26 * T, 20 * T, 70], [9 * T, 22 * T, 52], [33 * T, 24 * T, 88]] });
   const cr = z.props.find(p => p.name === 'cargo'); z.cat = { s: z.add.image(cr.x - 8, cr.y - 25, art.catTex(z, 0)).setOrigin(0.5, 1).setDepth(cr.y + 0.2), t: 0 };
 }
 function drawRod(f, t) {
@@ -307,7 +308,7 @@ function addAnglers(z) {
     if (z.colliders.some(c => Math.abs(c.x - px) < c.width / 2 + 5 && Math.abs(c.y - py + 4) < c.height / 2 + 3)) continue;
     mask[grid.idx(x, y)] = 1;
   }
-  const map = { place: 'docks', props: [], lots: [{ stand: z.office.door }, z.hand, { stand: z.ship.door }], starts: [[14, 13], [21, 19], [24, 12]].map(([x, y]) => grid.idx(x, y)) };
+  const map = { place: 'docks', props: [], lots: [{ stand: z.office.door }, z.hand, { stand: z.ship.door }], starts: [[6, 15], [21, 19], [33, 13]].map(([x, y]) => grid.idx(x, y)) };
   z.peds = new Pedestrians(z, map, grid, mask, map.starts.length);
   z.peds.spots = [[20, 25], [13, 19], [20, 22]].map(([tx, ty]) => ({ kind: 'fish', places: [{ tx, ty, x: tx * T + 8, y: ty * T + 12, dir: 'left' }] }));
   z.events.once('shutdown', () => { z.peds = null; });
@@ -329,7 +330,8 @@ export const DOCKS_LAYOUT = {
     return null;
   },
   setup(z) { loadDocks(); Object.assign(z, { pennants: null, board: null, mast: null, terrain: null, nightLights: null, nightK: -1, nightT: 0, rounds: null }); },
-  // the city's zoom, like every side map (the skirt fills a big window); on the quay the camera leans south
+  // the city's zoom, like every side map (the skirt fills a big window); toward the quay the camera leans south a little
+  footroom: FOOTROOM,
   lean: (z, py, vh) => docksLean(py, vh),
   tile: docksTile,
   lights: glowLights, ownWater: true,
