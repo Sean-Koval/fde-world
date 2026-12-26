@@ -147,6 +147,13 @@ answer).
   a card that is half noise or more can't score above its share, and one box in five or fewer is an empty card. An empty
   card also puts 1 on the skill-map areas it feeds, and the debrief's replay doesn't call it good
   (`tests/round/nonsense.test.mjs`, and `nonsense-ui.mjs` in the real page).
+- **Scraps** (`core/scraps.js`): real words that still say nothing (a work word in each box, a few at random, bits of the
+  case pasted in). Every box passes on its own, so this looks at the whole card: does any box say a whole thing, do small
+  words hold it together (about four in ten in real writing, terse or not), is it copied from the case. A very short eval
+  set is read by what each box is for. Such a card, and the skills read off it, stay under 2 and Claude can't lift them.
+  Discovery with nothing asked, only words dropped on people, stays under 2 too. `tests/round/scraps.test.mjs` holds the
+  other side: no strong, middling, casual, terse or plain-worded answer may be called scraps
+  (`tests/round/answers/evalsteps.json`: the evals step by 100 players who saw only the case facts).
 - **Discovery** adds asking well (few questions, no early pitch, the hidden risks) to what was found, but only in full
   from about three key facts. One lucky question scores under 2.
 - **A low ship bar** (75% or less, set by hand on the evals step) earns half for the bar and little for a "ship" call,

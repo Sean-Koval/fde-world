@@ -9,6 +9,7 @@ import { gstems } from './text.js';
 import { opensNo } from './scope.js';
 import { oddLetters } from './letters.js';
 import { cleanHands } from './steps/sensework.js';
+import { scraps, thinSet } from './scraps.js';
 
 // Small joining words (the same list the keyword-list check in grounding.js uses), plus a few more.
 export const JOIN = new Set(('a an the and or but if then than so to of in on at by for with from into onto as is are was were be been being it ' +
@@ -86,7 +87,7 @@ export function mashToken(w) {
   const seq = w.match(new RegExp(MASHSEQ.source, 'g')) || [];
   return seq.length >= 2 || (seq.length === 1 && /^(asdf|qwer|zxcv|hjkl|jkl|sdf|dfg|xcv)/.test(w));
 }
-const SHORT = /^(hr|hrs|wk|wks|yr|yrs|mth|mths|qtr|pct|pts|min|mins|sms|ssn|api|crm|erp|ehr|emr|sql|pdf|kpi|kpis|qa|sla|slas|llm|llms|mcp|gcp|aws|ocr|pii|phi|hipaa|ach|nps|csv|cfo|ceo|cto|coo|vp|svp|mvp|poc|rfp|irr|dpd|ctr|kyc|cpt|hvac|sdk|cmd|dns|tls|ssl|ssh|vpn|xml|css|html|jpg|png|mfa|jwt|npm|dbt|rpc|grpc|crud|psql|mysql|svc|mgr|mgrs|mgmt|dept|pkg|cfg|tmp|std|avg|qty|amt|acct|mtg|msg|msgs|pls|plz|thx|btw|fyi|gpt|nlp|tts|stt|plc|ltd|llc|llp|inc|corp|gdp|phd|msp|bpm|hcp|npi|mrn|pcp|mds|rns|lpn|tpa|cms|lms|tms|wms|sms|pcs|lbs|kgs|kwh|mwh|mph|rpm|gps|usb|url|urls|fhir|hcpcs|hmm|pto|bcc|ftp|sftp|smtp|http|https|psql|mysql|rabbitmq|vllm|sqs|sns|reqs?)s?$/;
+const SHORT = /^(hr|hrs|wk|wks|yr|yrs|mth|mths|qtr|pct|pts|min|mins|sms|ssn|api|crm|erp|ehr|emr|sql|pdf|kpi|kpis|qa|sla|slas|llm|llms|mcp|gcp|aws|ocr|pii|phi|hipaa|ach|nps|csv|cfo|ceo|cto|coo|vp|svp|mvp|poc|rfp|irr|dpd|ctr|kyc|cpt|hvac|sdk|cmd|dns|tls|ssl|ssh|vpn|xml|css|html|jpg|png|mfa|jwt|npm|dbt|rpc|grpc|crud|psql|mysql|svc|mgr|mgrs|mgmt|dept|pkg|cfg|tmp|std|avg|qty|amt|acct|mtg|msg|msgs|pls|plz|thx|btw|fyi|gpt|nlp|tts|stt|plc|ltd|llc|llp|inc|corp|gdp|phd|msp|bpm|hcp|npi|mrn|pcp|mds|rns|lpn|tpa|cms|lms|tms|wms|sms|pcs|lbs|kgs|kwh|mwh|mph|rpm|gps|usb|url|urls|fhir|hcpcs|hmm|pto|bcc|ftp|sftp|smtp|http|https|psql|mysql|rabbitmq|vllm|sqs|sns|reqs?|ppl|rpt|govt|wkly|mthly|bldg|pmt|pymt|mkt|txt|xfer|nbr|hosp|tkt|tmrw|abt)s?$/;
 // The words the customer's own files use: a system called "HVACR" or a code like "W2" is never keyboard mash there.
 const VOCAB = new WeakMap();
 function vocab(sc) {
@@ -202,7 +203,7 @@ const SCOPE_TALK = [
   /\b(swap|trade|instead|in exchange|give up|make room|something else|your call|you (decide|choose|pick|tell me)|up to you|which (one|matters)|what (would|can) you|make space|out to make|(i can see|i hear|see) (why )?you|you want it|you need it|look at yours|(your|the) (folks|people|team|group|engineers))\b/i,
 ];
 // An answer to Sam's judge check talks about the judge's numbers, not the customer.
-const JUDGE_TALK = /\b\d+ (of|out of) (the |its )?\d+\b|\b(judge|kappa|agree\w*|pass(es|ed)? (the )?bad|gate)\b/i;
+const JUDGE_TALK = /^\W*(no|nope|nah|not|never|yes|yeah|yep|i'?d|i would(n'?t)?|can'?t|it (can'?t|missed|passed|let))\b|\b(miss(ed|es)|trust(ed)?|double.?check|let(s)? (bad|real|wrong)|bad ones|real (ones|failures|mistakes|problems))\b|\b\d+ (of|out of) (the |its )?\d+\b|\b(judge|kappa|agree\w*|pass(es|ed)? (the )?bad|gate)\b/i;
 const scopeTalk = t => SCOPE_TALK.filter(re => re.test(t)).length >= 2;
 
 // Which fields of a round are text the player wrote, and what kind each is.
@@ -272,7 +273,7 @@ export function cleanRound(sc, R0) {
   if (off(plT)) { pl.parts = pl.parts.map(() => ''); pl.slice = ''; pl.exit = ''; why.push({ where: 'plan', why: 'offtopic' }); }
   if (off([d.flow, d.tools, d.safety, d.cost].join(' \n'))) { ['flow', 'tools', 'safety', 'cost'].forEach(k => { if (typeof d[k] === 'string') d[k] = ''; }); why.push({ where: 'design', why: 'offtopic' }); }
   // An eval set put together by hand is judged on their own words, not the sentence the game wraps round them.
-  const ew = (H && H.from.evals && H.words.evals) || ''; if (offTopic(sc, String(d.evals || '')) || offTopic(sc, ew, 4, 0)) { d.evals = ''; why.push({ where: 'design.evals', why: 'offtopic' }); }
+  const ew = (H && H.from.evals && H.words.evals.filter(t => t && t.trim()).join('. ')) || ''; if (offTopic(sc, String(d.evals || '')) || offTopic(sc, ew, 4, 0)) { d.evals = ''; why.push({ where: 'design.evals', why: 'offtopic' }); }
   if (offTopic(sc, String(exec || ''))) { exec = ''; why.push({ where: 'exec', why: 'offtopic' }); }
   if (push && !scopeTalk(String(push.ans || '')) && !opensNo(String(push.ans || '')) && offTopic(sc, String(push.ans || ''))) { push = Object.assign({}, push, { ans: '' }); why.push({ where: 'push', why: 'offtopic' }); }
   if (bad && offTopic(sc, String(bad.ans || ''))) { bad = Object.assign({}, bad, { ans: '' }); why.push({ where: 'bad', why: 'offtopic' }); }
@@ -303,10 +304,19 @@ export function cleanRound(sc, R0) {
     },
   };
   C.sense.share = shares(C, R, H, why);
-  // A hand-made eval set can be all buttons with a word in each box. Fewer than six different words, and hardly any of them
-  // this customer's, and the words are labels on the buttons, not a plan.
-  if (ew && C.sense.cards.evals) { const own = (sc && sc.ground && sc.ground.terms) || {}, l = new Set(gst(ew).filter(x => !JOIN.has(x))); C.sense.thin = l.size < 6 && [...l].filter(x => own[x]).length < 3; }
+  C.sense.scraps = cardScraps(sc, C, H);
   return C;
+}
+// Which cards hold real words but only scraps of them (scraps.js): { card: 'cut' | 'loose' | 'few' }. Judged on what the
+// sense check kept, box by box: the hands-on pieces where the card's text was made from them.
+function cardScraps(sc, C, H) {
+  const out = {}, from = (H && H.from) || {}, on = C.sense.cards, set = (k, v) => { if (v && on[k]) out[k] = v; }, d = C.design, pa = C.probeAns || [];
+  set('problem', scraps(sc, Object.values(C.problem), JOIN).why);
+  set('plan', scraps(sc, [...C.plan.parts, C.plan.slice, C.plan.exit], JOIN).why);
+  set('design', scraps(sc, [...(from.design ? H.words.design : [d.flow, d.tools, d.safety, d.cost]), ...pa], JOIN).why);
+  if (from.evals) { const x = scraps(sc, [...H.words.evals, C.judgeCall], JOIN, { low: 0.21 }); set('evals', x.why && x.why !== 'few' ? x.why : (x.held < 2 || x.rate < 0.3) && thinSet(sc, C.work.evals, C.judgeCall) ? (x.held < 2 ? 'few' : 'loose') : ''); }
+  { const x = scraps(sc, from.exec ? C.work.exec.turns.map(t => t.say) : [C.exec], JOIN, { low: 0.2 }).why; if (x !== 'few') set('exec', x); }
+  return out;
 }
 // How much of each card's words say something: { card: { all, hand } }. A card whose text was composed from the hands-on
 // pieces is counted by its pieces; one written by hand (or rewritten in the second draft), by its boxes.

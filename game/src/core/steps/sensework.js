@@ -58,5 +58,5 @@ export function cleanHands(R, look) {
 
   // How many boxes each card has words in, and how many of those say something. src: the card's text comes from these.
   const count = (l, gone) => { const on = l.filter(has).length; return [on, on + gone]; };
-  return { work: n.evals + n.design + n.exec + n.problem ? w : R.work, design, exec, fields: { problem: count([w.metric.cheat], noise.problem), design: count(boardWords, noise.design), evals: count(evalWords, noise.evals), exec: count(T.map(t => t.say), noise.exec) }, words: { evals: evalWords.filter(has).join('. ') }, from: { design: drew, evals: mine, exec: spoke } };
+  return { work: n.evals + n.design + n.exec + n.problem ? w : R.work, design, exec, fields: { problem: count([w.metric.cheat], noise.problem), design: count(boardWords, noise.design), evals: count(evalWords, noise.evals), exec: count(T.map(t => t.say), noise.exec) }, words: { evals: evalWords, design: boardWords }, from: { design: drew, evals: mine, exec: spoke } };
 }

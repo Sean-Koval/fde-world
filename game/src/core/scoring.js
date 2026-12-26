@@ -14,7 +14,8 @@ import { pushScore, pushGap } from './scope.js';
 import { badOf, badGap, isAccess } from './badnews.js';
 import { skeletonCheck, SKELETON_GAP, takesEverything, BIG_GAP, countsUse, USE_GAP } from './skeleton.js';
 import { missingParts, partsScore, answersNews, rewrittenForNews } from './parts.js';
-import { cleanRound } from './sense.js';
+import { cleanRound, ASKING } from './sense.js';
+import { SCRAP_CAP } from './scraps.js';
 import { shownOn } from './shown.js';
 import { namesBelief, repeatsBelief } from './belief.js';
 import { blendSteps, stepNotes, STOCK_CAP, STOCK_GAP } from './steps/score.js'; // what the player did by hand, as evidence next to the text
@@ -171,6 +172,12 @@ export function stillBlocked(sc, R, nowTxt) {
   return test(re, sentences(nowTxt).filter(s => !NEG.test(s) && !/\b(kills?|killed|rules? out|ruled out|off the table|dropp?e?d?|stops?|removes?|parked|on hold)\b/i.test(s)).join(' \n'));
 }
 
+const WEAK_OF = { problem: ['framing'], plan: ['constraint'], design: ['injection'], evals: ['judge', 'stats'] };
+const SCRAP_GAP = {
+  few: 'The boxes hold a word or two each, and nobody could act on them. Say one whole thing in each: who does what, to which work, and how much.',
+  loose: 'These read as words next to each other, not sentences. Say who does what, to which work, and how much.',
+  cut: 'Most of this is copied from what you were told. Say in your own words what you make of it and what you would do.',
+};
 const mean3 = l => l.filter(v => typeof v === 'number').reduce((a, b, i, x) => a + b / x.length, 0);
 export function score(sc, R0, opts = {}) {
   // The sense check runs first: a field that says nothing (random keys, filler, words in no order, the scenario's text
@@ -190,12 +197,15 @@ export function score(sc, R0, opts = {}) {
   // key facts in, it counts in full.
   const deep = Math.min(1, (cov - 1) / 1.2);
   out.discovery = nf ? clamp(1 + (cov - 1) * 0.4 + deep * ((eff - 1) + (dia - 1) + (reach - 1)) * 0.2 - hintCost(R)) : 1;
+  // Words thrown at people until one lands ("claims", "speed model") aren't questions, whatever they turn up.
+  const asked = R.log.filter(l => l.q && !l.free && !l.led), mumbled = asked.length > 1 && !asked.some(l => /\?/.test(l.q) || ASKING.test(l.q));
+  if (mumbled) out.discovery = Math.min(out.discovery, SCRAP_CAP);
   const sub = {}, f4 = v => (v - 1) / 3;
   sub.discovery = [['how many key facts you found', f4(cov)], ['questions spent per finding', f4(eff) * (nf ? deep : 0)], ['asking before pitching a solution', f4(dia) * (nf ? deep : 0)], ['reaching the hidden risks', f4(reach) * (nf ? deep : 0)]];
   const missedCrit = sc.facts.filter(f => (f.kind === 'critical' || f.kind === 'trap') && !R.found.includes(f.id));
   const topicLists = R.log.filter(l => l.kind === 'list').length;
   const keyIds = sc.facts.filter(f => f.kind === 'critical' || f.kind === 'trap').map(f => f.id), keyHinted = hintedFinds(R).filter(x => keyIds.includes(x.id)).length;
-  gap.discovery = missedCrit.length ? `You missed ${missedCrit.length === 1 ? 'a key fact' : missedCrit.length + ' key facts'}${missedCrit[0] ? `, for example what ${fname(missedCrit[0].holder)} knows about ${missedCrit[0].triggers[0]}` : ''}.` : R.pitches.length ? 'You pitched a solution before you understood the problem.' : topicLists ? `You asked ${topicLists === 1 ? 'one question' : topicLists + ' questions'} that listed several topics at once, and nobody answers those. Ask about one thing at a time.` : keyIds.length && keyHinted * 2 > keyIds.length ? `Hints pointed you at ${keyHinted} of the ${keyIds.length} key facts, so those counted for less. Before reaching for a hint, ask each person what their part of the work looks like day to day.` : 'Strong coverage. Keep questions to one topic each.';
+  gap.discovery = mumbled ? 'You dropped words on people instead of asking them something. One full question about one thing gets you a real answer.' : missedCrit.length ? `You missed ${missedCrit.length === 1 ? 'a key fact' : missedCrit.length + ' key facts'}${missedCrit[0] ? `, for example what ${fname(missedCrit[0].holder)} knows about ${missedCrit[0].triggers[0]}` : ''}.` : R.pitches.length ? 'You pitched a solution before you understood the problem.' : topicLists ? `You asked ${topicLists === 1 ? 'one question' : topicLists + ' questions'} that listed several topics at once, and nobody answers those. Ask about one thing at a time.` : keyIds.length && keyHinted * 2 > keyIds.length ? `Hints pointed you at ${keyHinted} of the ${keyIds.length} key facts, so those counted for less. Before reaching for a hint, ask each person what their part of the work looks like day to day.` : 'Strong coverage. Keep questions to one topic each.';
   /* problem */
   const p = R.problem;
   const stated = !String(p.problem || '').trim() ? 1 : statementCap(sc, p.problem);
@@ -341,12 +351,15 @@ export function score(sc, R0, opts = {}) {
     // What the round says about a skill comes off its card: an empty card shows none of it.
     if (k === 'problem') weak.framing = 1; if (k === 'design') weak.injection = 1; if (k === 'evals') { weak.judge = 1; weak.stats = 1; }
     if (k === 'plan' && typeof rec === 'number') weak.constraint = mean3([1, rec2, push && push.score]); if (k === 'design' && rec2 !== null) weak.constraint = mean3([S.cards.plan ? rec : 1, 1, push && push.score]);
-  } else if (k === 'evals' && S.thin && S.share[k].all > 0.5) {
-    if (out[k] > 2) { out[k] = 2; gap[k] = 'You pressed the right buttons, but the words on your eval set could be anyone\'s. Name the kinds of case this customer gets wrong, who marks them, and what has to be right.'; } weak.stats = Math.min(weak.stats, 2);
   } else if (S.share[k].all <= 0.5) {
     // Half or more of what they wrote here says nothing: the rest can't earn more than its share of the card.
-    const top = Math.round((1 + 3 * S.share[k].all) * 100) / 100, f = (top - 1) / 3; for (const a of { problem: ['framing'], plan: ['constraint'], design: ['injection'], evals: ['judge', 'stats'] }[k] || []) weak[a] = Math.min(weak[a], top);
+    const top = Math.round((1 + 3 * S.share[k].all) * 100) / 100, f = (top - 1) / 3; for (const a of WEAK_OF[k] || []) weak[a] = Math.min(weak[a], top);
     if (out[k] > top) { out[k] = top; sub[k] = (sub[k] || []).map(([l, v]) => [l, Math.min(v, f)]); gap[k] = senseGap(R, k, true); }
+  }
+  // Real words that only sit next to each other: the card can't reach 2, and neither can the skills read off it.
+  if (S) for (const k of GROUND_DIMS) if (S.scraps[k]) {
+    const f = (SCRAP_CAP - 1) / 3; for (const a of WEAK_OF[k] || []) weak[a] = Math.min(weak[a], SCRAP_CAP);
+    if (out[k] > SCRAP_CAP) { out[k] = SCRAP_CAP; sub[k] = (sub[k] || []).map(([l, v]) => [l, Math.min(v, f)]); gap[k] = SCRAP_GAP[S.scraps[k]]; }
   }
   return { out, gap, sub, af, flags, weak, ground, sense: S || null, found: nf, said: saidBy(R), evalParts: E.parts, curve2: rec2 === null ? null : { rec: rec2, blocked: blocked2 }, push, bad, hands, shifts: { fired: fired.map(x => x.id), handled: handled.map(x => x.id) }, pressureOk };
 }
@@ -474,7 +487,7 @@ export function blend(s, j, sc) {
   DIMS.forEach(([k]) => {
     // Claude can't lift a card the sense check emptied, or discovery that found nothing. A line written to the grader
     // anywhere taints the whole reply (it may have steered every card), so then the scripted scores stand.
-    const sv = s.out[k], empty = !String(said[k] || '').trim() || (G[k] && G[k].empty) || (s.sense && s.sense.cards[k] === false) || (k === 'discovery' && s.found === 0) || tainted;
+    const sv = s.out[k], empty = !String(said[k] || '').trim() || (G[k] && G[k].empty) || (s.sense && (s.sense.cards[k] === false || (s.sense.scraps || {})[k])) || (k === 'discovery' && s.found === 0) || tainted;
     let v = sv, line = '';
     if (isNew) {
       const d = j.dims[k] || {}, jv = +d.score;
