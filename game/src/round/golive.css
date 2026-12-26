@@ -103,3 +103,7 @@
   .rd .gl-since .gl-pick { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rd .gl-story > .frame { padding-block: 14px; }
 }
+@media (min-width: 1180px) and (max-height: 860px) {
+  .rd .gl-story { gap: 10px; } .rd .gl-story > .frame { padding-block: 12px; } .rd .gl-opts button { padding-block: 8px; }
+  .rd .gl-beat .from { margin-bottom: 6px; } .rd .gl-beat .from .por { width: 42px; height: 42px; } .rd .gl-beat h2 { margin: 8px 0 5px; }
+}
