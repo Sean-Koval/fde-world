@@ -71,10 +71,10 @@ try {
   /* 1: the curveball letter and typing (keyboard, desktop) */
   {
     const page = await open(DESK, { mode: 'scripted' });
-    await enter(page, 'ins-uw-01', 'plan');
-    await page.click('#round #pp0'); await page.keyboard.type('Measure where submissions wait'); await setVal(page, '#f_slice', 'Sort one line of business as it arrives.');
-    { await page.click('#round #pp1'); await page.keyboard.type('Draft'); await sleep(1800); const q = await st(page); check(!q.curve && !q.overlay, `1: no surprise before there is a first draft of the plan (${JSON.stringify(q)})`); await setVal(page, '#pp1', ''); await setVal(page, '#f_exit', 'Nine in ten land with the right person.'); }
-    await page.click('#round #pp1'); await page.keyboard.type('Sort new', { delay: 20 });
+    await enter(page, 'ins-uw-01', 'plan'); const into = async sel => { await page.$eval('#round ' + sel, e => e.scrollIntoView({ block: 'center' })); await sleep(80); await page.click('#round ' + sel); }; // off from under the bar at the bottom
+    await into('#pp0'); await page.keyboard.type('Measure where submissions wait'); await setVal(page, '#f_slice', 'Sort one line of business as it arrives.');
+    { await into('#pp1'); await page.keyboard.type('Draft'); await sleep(1800); const q = await st(page); check(!q.curve && !q.overlay, `1: no surprise before there is a first draft of the plan (${JSON.stringify(q)})`); await setVal(page, '#pp1', ''); await setVal(page, '#f_exit', 'Nine in ten land with the right person.'); }
+    await into('#pp1'); await page.keyboard.type('Sort new', { delay: 20 });
     let s = await st(page);
     check(s.curve === 1 && !s.overlay && s.active === 'pp1', `1: the curveball is due but waits while you type (${JSON.stringify(s)})`);
     await page.keyboard.type(' in order', { delay: 20 });

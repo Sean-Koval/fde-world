@@ -38,6 +38,20 @@ Played on cc00938 in Larchmont (tier 2), Harborview (tier 3) and Tessellate (tie
 - **While a document covers the room** the world draws a few times a second (`world:hush`), so the board stays smooth.
 - **On a phone** arrow words with no clear spot become a number, with a key under the board.
 
+
+## Saying what to do next
+
+Every step from the problem card to Sam's review follows the same few rules (`steps/ui.js`):
+
+- One plain line under the title says what the step is for. Numbered headings give the order. A line from an earlier card
+  (`carry`) stays in view where this step builds on it.
+- `nextUp(C, parts)` draws one mark per part beside Lock, and the next empty part as a link to it. It says whether a part is
+  filled, never how good it is, so it can't give anything away. Lock turns gold once nothing is empty.
+- `lockAsIs(C, parts)` names empty parts once. A second press locks the card as it is, because leaving a part out is the
+  player's choice. A press never spends a try or a run on an empty card.
+- News, a surprise or a result shows where the player acts on it: the re-plan panel over the plan, the last run over the
+  board. A letter closes onto it, and a reaction waits until the letter is gone.
+
 ## Rules for every step
 
 - Nothing gives the answer away: no color, order, count or default. Choices start empty. Orders are shuffled per round.
