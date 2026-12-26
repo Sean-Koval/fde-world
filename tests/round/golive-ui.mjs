@@ -131,6 +131,7 @@ async function play(page, view, kind) {
   await page.evaluate(() => { const C = window.__round; if (C.R.scr === 'selfgrade') { C.R.self = null; C.go('judging'); } });
   await page.waitForFunction(() => window.__round.R.scr === 'debrief', { timeout: 15000 });
   check(await page.evaluate(t => (document.querySelector('#liveLine') || {}).textContent.includes(t), end), `${L}: the debrief names the ending`);
+  await page.evaluate(() => { const r = window.__round.root; r.scrollTop = 40; window.dispatchEvent(new Event('resize')); r.scrollTop = 0; }); await sleep(80); // scrolling after go-live is nothing to it
   // A board-driven launch with a longer case on a small screen, both
   // motion settings. The runs above use Larchmont's numbered legacy beats.
   if (view === 'phone' && kind === 'weak') {

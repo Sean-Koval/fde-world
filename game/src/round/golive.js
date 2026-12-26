@@ -131,7 +131,8 @@ function showChoices(C) {
 }
 // The way to the choices is offered only while some of them are out of sight.
 function offerChoices(C) {
-  const b = C.R?.scr === 'golive' && C.dockBtns?.[0], list = b?.dataset.gl && $('.gl-opts', C.main); if (!list) return;
+  if (C.R?.scr !== 'golive' || !C.main) return; // the scroll listener outlives this screen
+  const b = C.dockBtns?.[0], list = b?.dataset.gl && $('.gl-opts', C.main); if (!list) return;
   const box = rectOf(list); b.style.display = box.top >= rectOf($('.rd-top', C.shell)).bottom && box.bottom <= rectOf($('.rd-dock', C.shell)).top && document.activeElement !== b ? 'none' : '';
 }
 
