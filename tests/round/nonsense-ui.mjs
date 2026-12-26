@@ -37,9 +37,9 @@ async function play(sid) {
   await news(p); const t = await p.$$eval('#round [data-t]', l => l.map(b => b.dataset.t)); if (t.length) { await press(p, `[data-t="${t[1]}"]`); await press(p, `[data-t="${t[2]}"]`); }
   for (const k of ['slice', 'exit']) await put(p, '#f_' + k, X);
   for (const k of [0, 1]) { await put(p, `#pp${k}`, X); await sleep(30); } await sleep(150); await news(p); await sleep(300); await news(p);
-  if (await has(p, '#hitOk')) { await press(p, '#hitOk'); await sleep(80); } for (const k of [0, 1]) if (await has(p, `[data-size="${k}"] button`)) await press(p, `[data-size="${k}"] [data-v="3"]`);
+  if (await has(p, '#hitNone')) { await press(p, '#hitNone'); await sleep(80); } for (const k of [0, 1]) if (await has(p, `[data-size="${k}"] button`)) await press(p, `[data-size="${k}"] [data-v="3"]`);
   for (let i = 0; i < 8 && (await state(p)).scr === 'plan'; i++) {
-    if (await has(p, '#pushAns')) { await put(p, '#pushAns', X3); if (await has(p, '.stp-seg [data-v="later"]')) await press(p, '.stp-seg [data-v="later"]'); await press(p, '#pushSend'); } else { await news(p); if (await has(p, '#hitOk')) await press(p, '#hitOk'); await dockOn(p); } await sleep(150);
+    if (await has(p, '#pushAns')) { await put(p, '#pushAns', X3); if (await has(p, '.stp-seg [data-v="later"]')) await press(p, '.stp-seg [data-v="later"]'); await press(p, '#pushSend'); } else { await news(p); if (await has(p, '#hitNone')) await press(p, '#hitNone'); await dockOn(p); } await sleep(150);
   } await until(p, 'design'); await news(p);
   for (const k of ['in', 'rules', 'model', 'person', 'out']) { await p.focus(`#round .bd-add.k-${k}`); await p.keyboard.press('Enter'); await p.waitForSelector('#round #bdT'); await p.keyboard.type(X); await p.keyboard.press('Enter'); await sleep(30); }
   const N = (await state(p)).work.board.nodes; for (let i = 0; i + 1 < N.length; i++) { await p.focus(`#round [data-id="${N[i].id}"]`); await p.keyboard.press('c'); await p.focus(`#round [data-id="${N[i + 1].id}"]`); await p.keyboard.press('Enter'); }
