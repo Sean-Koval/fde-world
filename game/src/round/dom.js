@@ -14,6 +14,8 @@ export function offerCard({ ic, img, title, text = '', yes, no = 'Later', cls = 
 
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+// Something for this screen a moment from now. If the screen has closed by then, or another round has opened its own, nothing happens.
+export function later(C, ms, fn) { const at = C.main; setTimeout(() => { if (at && C.main === at && at.isConnected) fn(at); }, ms); }
 export const sfx = (name, opts) => bus.emit('sfx', Object.assign({ name }, opts || {})); // opts.pitch: 1 is normal
 export const fx = type => { if (!SET.reducedMotion) bus.emit('fx', { type }); };
 export { esc };

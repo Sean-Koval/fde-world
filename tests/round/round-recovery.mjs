@@ -56,6 +56,29 @@ try {
     return { ...back, left: C.engagements().map(e => e.sid), still: C.savedRound()?.R.draft };
   });
   assert.deepEqual(held, { sid: 'fs-onboard-01', draft: 'Other tab next', open: 2, left: ['fs-onboard-01'], still: 'Other tab next' });
+  // Closing a screen the moment it appears leaves nothing behind that still looks for it: every step, the debrief and its
+  // second draft, and a person you had only just turned to. A frame or a short wait later the screen is gone, or another round's.
+  const left = await page.evaluate(async () => {
+    const C = window.__round, S = C.sc || C.savedRound().sc, wait = ms => new Promise(r => setTimeout(r, ms)), done = [];
+    const res = { avg: 3, verdict: 'Hire', fin: {}, dims: {}, how: 'scripted' };
+    const fill = R => Object.assign(R, { found: S.facts.slice(0, 3).map(f => f.id), problem: { ...S.samples.problem_strong }, plan: JSON.parse(JSON.stringify(S.samples.plan)), design: { ...S.samples.design_strong }, probes: ['Why?', 'And then?'], probeAns: ['Because.', 'A person looks.'], exec: S.samples.exec });
+    for (const scr of ['brief', 'discovery', 'framing', 'plan', 'design', 'evals', 'review', 'exec', 'golive', 'selfgrade', 'judging']) {
+      C.startRound('fs-onboard-01'); fill(C.R); C.go(scr); if (scr === 'discovery') C.pickPerson('renee');
+      C.exitOffice(); await wait(120); done.push(scr); const e = C.engagements().find(x => x.now) || C.engagements()[0]; if (e) C.dropRound(e.id);
+    }
+    // The debrief, scored for real: closed at once, after one frame, on "next", and with the second draft open.
+    for (const how of ['at once', 'a frame later', 'next part', 'second draft']) {
+      C.startRound('fs-onboard-01', true); fill(C.R); C.R.live = { at: 0, picks: {}, end: false, done: true, engine: 'cases', rules: 3 }; C.go('judging');
+      for (let i = 0; i < 200 && C.R?.scr !== 'debrief'; i++) await wait(5);
+      if (C.R?.scr !== 'debrief') { done.push('no debrief: ' + how); continue; }
+      if (how === 'a frame later') await new Promise(r => requestAnimationFrame(r));
+      if (how === 'next part') { await wait(60); C.dockBtns[0].click(); }
+      if (how === 'second draft') { C.R.rev = 9; C.render(); await wait(60); const b = [...document.querySelectorAll('#round button')].find(b => /second draft|rewrite|try it again/i.test(b.textContent)); if (b) b.click(); }
+      C.closeRound(); await wait(160); done.push('debrief ' + how);
+    }
+    return done;
+  });
+  assert.equal(left.filter(x => /^debrief/.test(x)).length, 4, left.join(', '));
   assert.deepEqual(errors, []);
-  console.log('PASS blocked storage, live export, retry, competing tab, pagehide draft flush, a round put aside');
+  console.log(`PASS blocked storage, live export, retry, competing tab, pagehide draft flush, a round put aside, ${left.length} screens closed at once`);
 } finally { await browser.close(); await site.close(); }
