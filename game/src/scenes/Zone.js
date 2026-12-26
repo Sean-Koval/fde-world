@@ -43,6 +43,7 @@ import { zoneGrid, zoneRects, wayTo } from '../world/zoneway.js';
 import { updateFlourishes, SolidIndex, cornerSlip, wallsAhead, frontDepth } from '../world/bld3d.js';
 import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 import { legTo } from '../world/follow.js';
+import { DEADZONE, easeCamera } from '../world/camera.js';
 import { LIT, litScene, lightPeople } from '../world/lit.js';
 
 export const ZW = 40, ZH = 28, T = 16;
@@ -232,6 +233,7 @@ export class ZoneScene extends Phaser.Scene {
     this.onResize();
     cam.startFollow(this.player, true, world.reducedMotion ? 1 : 0.12, world.reducedMotion ? 1 : 0.12, 0, 8);
     if (this.L.lean) cam.followOffset.y = 8 - this.L.lean(this, this.player.y, cam.height / cam.zoom);
+    if (this.skirt) cam.setDeadzone(DEADZONE.w, DEADZONE.h);   // outdoors: a small step doesn't move the view
     cam.centerOn(this.player.x, this.player.y - (this.L.lean ? cam.followOffset.y : 0));
     this.scale.on('resize', this.onResize, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.onResize, this));
@@ -248,7 +250,7 @@ export class ZoneScene extends Phaser.Scene {
     cam.setZoom(zoom);
     // A room smaller than the view sits in the middle of it (Phaser pins small bounds to the top left).
     const vw = width / zoom, vh = height / zoom;
-    const up = this.L.headroom || 0, hh = wh + up;   // a layout may let the view look above its map (the Spire's tower)
+    const up = this.L.headroom || 0, down = this.L.footroom || 0, hh = wh + up + down;   // a layout may let the view look above its map (the Spire's tower) or past its foot (the Docks' sea)
     const bx = ww < vw ? (ww - vw) / 2 : 0, by = (hh < vh ? (hh - vh) / 2 : 0) - up;
     cam.setBounds(bx, by, Math.max(ww, vw), Math.max(hh, vh));
   }
@@ -329,6 +331,7 @@ export class ZoneScene extends Phaser.Scene {
     if (this.flourishes.length) updateFlourishes(this.flourishes, time, this.cameras.main.worldView, world.reducedMotion);
     this.zmapT = (this.zmapT || 0) - dt;
     if (this.zmapOn && this.zmapT <= 0) { this.zmapT = 0.1; this.drawZoneMap(time); }
+    easeCamera(this.cameras.main, delta / 1000, world.reducedMotion);
     if (this.L.lean) { const cam = this.cameras.main; cam.followOffset.y = 8 - this.L.lean(this, p.y, cam.height / cam.zoom); }
     { const v = viewOf(this.cameras.main); this.night.follow(v); this.sea?.update(v, { rain: this.rainOn ? 0.5 : 0 }); }
     this.darkT = (this.darkT || 0) - delta; if (this.darkT <= 0) { this.darkT = 4000; this.updateDarkness(); }

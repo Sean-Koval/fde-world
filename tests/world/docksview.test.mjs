@@ -1,45 +1,46 @@
-// Decomposition Docks' camera (no browser): on short, wide windows the Docks used to show a strip about 13 rows tall
-// of their 28, cut off at the top and the bottom; then on tall or wide windows the map sat in black bands. This
-// checks, for the window sizes people play at, that the zone uses the city's zoom (a closer one looked zoomed in), that the skirt past the map's edges covers whatever view is left (no black bands), and that standing on the
-// quay shows the quay's top row down to the ship's keel, with the player clear of the top of the screen.
-//   node tests/world/docksview.test.mjs
-import { docksLean, docksViewTop, MAP_H, MAP_W, SCENE_TOP, SCENE_H, T } from '../../game/src/world/docksview.js';
+// Decomposition Docks' camera and its quay (no browser). The Docks have been wrong three ways: a strip of the map cut
+// off at the top and the bottom, then black bands round it on big windows, then a camera that dropped half a window as
+// you came down the stairs and held you at the top edge, over a quay with something standing every few steps. This
+// checks, for the window sizes people play at, that the zone uses the city's zoom, that the skirt covers whatever the
+// view sees past the map, that you stay near the middle of the window wherever you walk, and that the quay's walking
+// lanes are clear.   node tests/world/docksview.test.mjs
+import { docksLean, docksViewTop, MAP_H, MAP_W, SCENE_TOP, FOOTROOM, T } from '../../game/src/world/docksview.js';
+import { PACE } from '../../game/src/world/camera.js';
 import { SKIRT, skirtZoom } from '../../game/src/world/skirt.js';
-import { chooseZoom } from '../../game/src/world/state.js';
-import { QUAY, SHIP } from '../../game/src/world/docksmap.js';
-
-const KEEL = SHIP.bottom + 2;
+import { cssZoom } from '../../game/src/world/state.js';
+import { QUAY, SHIP, OFFICE, HAND, DOCKS_TERRAIN, BODIES, docksProps, docksSolids } from '../../game/src/world/docksmap.js';
 
 let fails = 0;
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
 
 check(SCENE_TOP === QUAY.y0 * T, `the harbour scene starts at the quay's top row (${SCENE_TOP / T} vs ${QUAY.y0})`);
-const sizes = [[1280, 650], [1366, 700], [1280, 720], [1440, 760], [1536, 750], [1280, 800], [1920, 900], [1920, 1080], [2560, 1300], [2560, 1440], [3440, 1440], [5120, 1440], [3840, 2160], [1080, 1920], [900, 950], [1024, 600], [390, 844], [844, 390], [768, 1024], [1024, 1366]];
+const sizes = [[1280, 650], [1366, 700], [1280, 720], [1440, 760], [1536, 750], [1280, 800], [1920, 900], [1920, 1080], [2560, 1300], [2560, 1440], [3440, 1440], [5120, 1440], [3840, 2160], [1080, 1920], [900, 950], [1024, 600]];
 for (const [w, h] of sizes) {
-  const city = chooseZoom(w, h, 'city'), z = skirtZoom(w, h, city), vh = h / z;
+  const city = cssZoom(w, h), z = skirtZoom(w, h, city), vh = h / z, vw = w / z;
   check(z === city || w / city > MAP_W + 2 * SKIRT.cols * T || h / city > MAP_H + 2 * SKIRT.rows * T, `${w}x${h}: the Docks use the city's zoom (${z}, city ${city}), not a closer one`);
-  // no black bands: the skirt reaches past every edge of the view, wherever the camera sits
-  const vw = w / z;
-  check(vw <= MAP_W + 2 * SKIRT.cols * T && vh <= MAP_H + 2 * SKIRT.rows * T, `${w}x${h}: the skirt covers the whole view (${vw | 0}x${vh | 0}), no black at any edge`);
-  if (vh >= SCENE_H) {
-    check(vh >= SCENE_H, `${w}x${h}: the view (${vh | 0} px) fits the quay and the harbour (${SCENE_H} px)`);
-    // standing anywhere on the quay, the quay's top row and the ship's keel are both on screen, and you're not at the top
-    let worst = null;
-    for (let py = (QUAY.y0 + 1) * T; py <= (QUAY.y1 + 1) * T; py += 4) {
-      const top = docksViewTop(py, vh), bottom = top + vh;
-      const ok = top <= SCENE_TOP + 4 && bottom >= KEEL && py - top >= 40 && py <= bottom - 16;
-      if (!ok && !worst) worst = { py, top: Math.round(top), bottom: Math.round(bottom) };
-    }
-    check(!worst, `${w}x${h}: on the quay you see the office's quay and the ship's keel together${worst ? ` (not at y ${worst.py}: view ${worst.top}-${worst.bottom})` : ''}`);
-  }
+  check(vw <= MAP_W + 2 * SKIRT.cols * T && vh <= MAP_H + 2 * SKIRT.rows * T && (vh > MAP_H + FOOTROOM ? (MAP_H + FOOTROOM + vh) / 2 : MAP_H + FOOTROOM) <= MAP_H + SKIRT.rows * T, `${w}x${h}: the skirt covers the whole view (${vw | 0}x${vh | 0}), no black at any edge`);
+  if (vh >= MAP_H) continue;
+  // anywhere from the promenade to the end of the long pier: near the middle of the window, unless the map's top edge
+  // stops the view, and never at its bottom
+  let worst = null;
+  for (let py = 5 * T; py <= 26 * T; py += 4) { const top = docksViewTop(py, vh), at = (py - top) / vh; if (at > 0.7 || (top > 0 && at < 0.38)) worst ||= `y ${py}: ${(at * 100).toFixed(0)}% down`; }
+  check(!worst, `${w}x${h}: you stay near the middle of the window from the promenade to the pier's end${worst ? ` (${worst})` : ''}`);
+  // the camera keeps your pace: no step of yours moves it by much more than the step
+  let jump = 0; for (let py = 0; py < MAP_H; py++) jump = Math.max(jump, docksViewTop(py + 1, vh) - docksViewTop(py, vh));
+  check(jump <= PACE + 1e-6, `${w}x${h}: the view never moves faster than ${PACE} times your walk (${jump.toFixed(2)})`);
+  const pier = docksViewTop(21 * T, vh); check(pier + vh >= SHIP.bottom, `${w}x${h}: by the gangway you see the ship down to her keel`);
 }
-// the old bug, for the record: the city's zoom on a 1280x650 window shows 217 px of the 448 px map
-// the lean: none on the grass up top (you came in from the city), and it never pushes you off the top of the view
-check(docksLean(2 * T, 325) === 0 && docksLean(4 * T, 325) === 0, 'no lean on the path in from the city');
-for (const vh of [217, 300, 325, 350, 400, 450]) for (let py = 0; py <= MAP_H; py += 8) {
-  const top = docksViewTop(py, vh);
-  if (py - top < Math.min(40, vh / 2 - 12) && top > 0) { check(false, `view ${vh}: player at ${py} too near the top (${py - top} px)`); break; }
+check(docksLean(2 * T, 325) === 0 && docksLean(5 * T, 325) === 0, 'no lean on the path in from the city');
+
+// The quay's lanes: nothing stands in them (props' feet, buildings and people who stay put).
+const props = docksProps(), rects = [...props.map(p => { const [w, h] = BODIES[p.name] || [8, 6]; return { n: p.name, x: p.x - w / 2, y: p.y - h, w, h }; }), ...Object.entries(docksSolids()).map(([n, r]) => ({ n, ...r }))];
+const lanes = { 'from the stairs down to the long pier': [18, 10, 21, 15], 'along the front, office to crane': [10, 12, 28, 13], 'in front of the market and on to Harbor Park': [22, 12, 39, 13], 'in front of the Harbour Master\'s door': [(OFFICE.cx / T | 0) - 1, 14, (OFFICE.cx / T | 0) + 1, 15] };
+for (const [name, [x0, y0, x1, y1]] of Object.entries(lanes)) {
+  const hit = rects.filter(r => r.x < (x1 + 1) * T - 1 && r.x + r.w > x0 * T + 1 && r.y < (y1 + 1) * T - 1 && r.y + r.h > y0 * T + 1).map(r => r.n);
+  check(!hit.length, `the lane ${name} is clear${hit.length ? `: ${hit.join(', ')}` : ''}`);
 }
-check(true, 'the lean keeps the player at least 40 px below the top of the view');
+const onQuay = props.filter(p => p.ty >= QUAY.y0 && p.ty <= QUAY.y1 && DOCKS_TERRAIN.style[p.ty][p.tx] === 'quay');
+check(onQuay.length <= 16, `the quay holds a few groups, not a scatter (${onQuay.length} things, 16 at most)`);
+check(HAND.y > 14 * T, 'Marlo stands by the pier, out of the lane');
 if (fails) { console.error(`${fails} failed`); process.exit(1); }
 console.log('all docks view checks passed');

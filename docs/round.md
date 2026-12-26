@@ -141,6 +141,18 @@ answer).
   I didn't follow that" (four lines in turn), earns nothing and costs no question; the model is never asked. Real
   answers are untouched: no field of any sample, middling, weak or playtester answer and none of 2,941 real questions
   is thrown out (`tests/round/adversarial.test.mjs`).
+  Made-up words are told by their letters (`core/letters.js`, built by `tools/letters.mjs`): words typed on the home row
+  that aren't words, and three-letter runs English doesn't have. Names with a capital, short codes in capitals and the
+  customer's own words are left alone. The words on the hands-on pieces (a pile's name, a drawn step, a turn in the
+  meeting) go through the same check (`core/steps/sensework.js`), and what the game composes from them is written again
+  without the noise. `sense.share` says how much of each card says something: the hands-on score counts for that share,
+  a card that is half noise or more can't score above its share, and one box in five or fewer is an empty card. An empty
+  card also puts 1 on the skill-map areas it feeds, and the debrief's replay doesn't call it good
+  (`tests/round/nonsense.test.mjs`, and `nonsense-ui.mjs` in the real page).
+- **Discovery** adds asking well (few questions, no early pitch, the hidden risks) to what was found, but only in full
+  from about three key facts. One lucky question scores under 2.
+- **A low ship bar** (75% or less, set by hand on the evals step) earns half for the bar and little for a "ship" call,
+  and the debrief says how many in 100 it would get wrong. A company whose own rule lives with such a number is left out.
 - **Grounding check** (`core/grounding.js`, works with or without Claude). Reviewers found that one template pasted
   into every card scored Hire on 13 of 15 scenarios: the checks reward vocabulary. So each card (problem, plan,
   design with the answers to Sam, evals with the judge call, explanation) must use enough of *this* engagement:

@@ -177,6 +177,15 @@ reduced motion it is drawn once and holds still.
 Tests: `node tests/world/rooms.mjs [--no-build] [--shots]` walks into each room, to every spot, uses each one and walks
 out, on desktop and phone.
 
+## The camera outdoors (`world/camera.js`)
+
+You stay near the middle of the window, with about as much to see ahead as behind, in the city, Harbor Park and the side
+zones. The camera rests while you move inside a small box, then glides after you at the same rate at any frame rate
+(`easeCamera`), and it never runs ahead of you. A place may lean the view toward what it is about, only through
+`leanOver()`, which keeps a lean small and spreads it over a long walk: 24 px over ten rows at the Docks, the tower at the
+Spire. A layout's `headroom` and `footroom` let the view look past the map's top or foot, so you aren't at the edge of the
+window at the end of a pier. Tests: `camera.test.mjs`, `docksview.test.mjs`.
+
 ## Side zones: Decomposition Docks (south)
 
 Walk off a south road end to enter (`zones.js`, `open: true`); walk off the top edge to come back to the same road.
@@ -186,6 +195,8 @@ Layout in `game/src/scenes/zone-docks.js`, logic in `game/src/core/docks.js`, th
   (rows 9 to 17), water below with a long pier (columns 20 and 21) and a short one (7 and 8). The Harbour Master's
   office (west) is a room you walk into (see "Business insides" above); the cargo ship MV First Slice is moored east of the long pier (stand by the gangway
   to load); a crane stands over the berth. Office, crane and ship use the occluders, so you can walk behind them.
+- What stands on the quay keeps to four groups against a wall, a building or the water (`docksProps` in `docksmap.js`), and
+  the walking lanes between them stay clear (`docksview.test.mjs`). Add to a group, not to the open ground.
 - Marlo, the dock hand, stands by the long pier with seven lines about decomposition and scoping.
 - The east edge (rows 11 to 15 of the quay path, `HARBOR_PARK` in zone-docks.js) leads to Harbor Park: walk off it
   and you come out on the park's west gate at the same height (`gateToDocksY` / `docksToGateY` in parkmap.js map

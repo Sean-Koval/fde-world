@@ -46,6 +46,7 @@ import { ZONES, zoneByDir, zoneById } from '../world/zones.js';
 import { currentSeason, currentWeather, applySeasonArt, isHoliday, SEASON_LABEL } from '../world/seasons.js';
 import { minimapColour, minimapFleck, roofSnow, ROOF_SNOW } from '../world/minimap-colors.js';
 import { legTo } from '../world/follow.js';
+import { REST, DEADZONE, easeCamera } from '../world/camera.js';
 import { LIT, litScene, lightPeople } from '../world/lit.js';
 
 const NIGHT_DEPTH = 9000;
@@ -417,7 +418,7 @@ export class CityScene extends Phaser.Scene {
     this.tweens.killTweensOf(p); p.setAlpha(1);
     p.body.reset(back.x, back.y);
     this.facing = back.facing; p.play(`${this.pkey}_idle_${back.facing}`, true);
-    this.cameras.main.centerOn(p.x, p.y);
+    this.cameras.main.centerOn(p.x, p.y - REST);
     this.input.keyboard.resetKeys();
     this.state = 'city'; world.mode = 'city';
     this.edgeCool = 1;
@@ -608,8 +609,8 @@ export class CityScene extends Phaser.Scene {
     cam.setBounds(0, 0, W * T, H * T);
     crispCamera(cam); cullOffscreen(this, cam);
     this.onResize();
-    cam.startFollow(this.player, true, 0.12, 0.12, 0, 30);
-    cam.centerOn(this.player.x, this.player.y);
+    cam.startFollow(this.player, true, 0.12, 0.12, 0, REST);
+    cam.centerOn(this.player.x, this.player.y - REST);
     this.scale.on('resize', this.onResize, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.onResize, this));
   }
@@ -620,13 +621,13 @@ export class CityScene extends Phaser.Scene {
       if (this.sys.isSleeping()) return; // inside a building the room sets the size; onWake sees to the street
       const was = world.closeUp; world.closeUp = by ? (w, h) => cssZoom(w, h) + by : null;
       if (by || was) fitView(this.game);
-      cam.setSize(this.scale.gameSize.width, this.scale.gameSize.height); cam.setZoom(chooseZoom(0, 0, 'city')); cam.setDeadzone(28, 18); return;
+      cam.setSize(this.scale.gameSize.width, this.scale.gameSize.height); cam.setZoom(chooseZoom(0, 0, 'city')); cam.setDeadzone(DEADZONE.w, DEADZONE.h); return;
     }
     const { width, height } = this.scale.gameSize;
     cam.setSize(width, height);
     const base = chooseZoom(width, height, 'city'), step = base % 2 ? 1 : 2; // stay on even zooms where the view does (density.js)
     cam.setZoom(Math.max(step, base + step * by));
-    cam.setDeadzone(Math.round(28), Math.round(18));
+    cam.setDeadzone(DEADZONE.w, DEADZONE.h);
   }
   buildInput() {
     const KC = Phaser.Input.Keyboard.KeyCodes;
@@ -793,6 +794,7 @@ export class CityScene extends Phaser.Scene {
     const dt = Math.min(0.05, delta / 1000);
     blow(time);
     const p = this.player, body = p.body;
+    if (this.cameras.main._follow === p) easeCamera(this.cameras.main, delta / 1000, world.reducedMotion);
     if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false; // never frozen with no menu showing
     if (this.state === 'city') {
       const blocked = world.paused || keysTaken(); // a sheet over the street: nobody walks behind it
@@ -938,7 +940,7 @@ export class CityScene extends Phaser.Scene {
     }
     p.body.reset(hq.stand.x, hq.stand.y + 6);
     this.facing = 'down'; p.play(`${this.pkey}_idle_down`, true);
-    this.cameras.main.centerOn(p.x, p.y);
+    this.cameras.main.centerOn(p.x, p.y - REST);
   }
   // ------------------------------------------------------------------ the tram ride between the city and the park
   // At any stop that rides to the other place: the tram pulls in, you step aboard, it runs off the loop at the
@@ -1148,13 +1150,13 @@ export class CityScene extends Phaser.Scene {
     if (!lot) { // Harbor Park has no HQ: stand at the tram stop
       const s = this.tramSpots.find(t => t.ride); const at = s ? this.platformSpot(s) : { x: p.x, y: p.y, facing: 'down' };
       this.tweens.killTweensOf(p); p.setAlpha(1); p.body.reset(at.x, at.y);
-      this.cameras.main.centerOn(p.x, p.y); this.state = 'city'; world.mode = 'city'; this.refreshProgress(); return;
+      this.cameras.main.centerOn(p.x, p.y - REST); this.state = 'city'; world.mode = 'city'; this.refreshProgress(); return;
     }
     this.tweens.killTweensOf(p);
     p.setAlpha(1);
     p.body.reset(lot.stand.x, lot.stand.y + 4);
     this.facing = 'down'; p.play(`${this.pkey}_idle_down`, true);
-    this.cameras.main.centerOn(p.x, p.y);
+    this.cameras.main.centerOn(p.x, p.y - REST);
     const door = doorSwing(this, lot); door.set(1); door.close(300, 220);
     this.time.delayedCall(300, () => sfx('door'));
     this.state = 'city'; world.mode = 'city';
@@ -1177,7 +1179,7 @@ export class CityScene extends Phaser.Scene {
     cam.stopFollow();
     cam.pan(t.door.x, t.door.y - 30, world.reducedMotion ? 1 : 320, 'Sine.easeInOut');
     this.time.delayedCall(world.reducedMotion ? 900 : 1100, () => {
-      cam.pan(this.player.x, this.player.y, world.reducedMotion ? 1 : 260, 'Sine.easeInOut', false, (c, prog) => { if (prog === 1) cam.startFollow(this.player, true, this.lerp, this.lerp, 0, 30); });
+      cam.pan(this.player.x, this.player.y - REST, world.reducedMotion ? 1 : 260, 'Sine.easeInOut', false, (c, prog) => { if (prog === 1) cam.startFollow(this.player, true, this.lerp, this.lerp, 0, REST); });
     });
   }
   // Debug/test helper: waypoints (px) from the player to a point, using the walk grid.

@@ -3,7 +3,7 @@
 import { rng } from '../drills.js';
 import { hashStr } from '../shuffle.js';
 import { rx, words } from '../text.js';
-import { wilson } from '../evals.js';
+import { wilson, lowBar } from '../evals.js';
 
 export const HOURS = 20, PER = 3, MAXN = HOURS * 60 / PER; // the customer lends 20 hours of someone's time; a case takes 3 minutes to label
 // Cases count once they have a name: the clock, the range, the run and the score all use the same set.
@@ -48,6 +48,8 @@ export function readEvals(sc, R, w) {
   const e = w.evals; if (!w.done.evals) return null; const n = total(e), sl = named(e), weak = sl.some(s => s.n >= 20 && isWeak(sc, s.t)), hard = sl.length >= 2, most = Math.max(0, ...sl.map(s => s.n));
   const set = (n >= 100 ? 1 : n >= 40 ? 0.6 : n ? 0.25 : 0) * (hard || weak ? 1 : 0.4), mix = hard ? (weak ? 1 : 0.3) * (most / Math.max(1, n) > 0.9 ? 0.6 : 1) : weak ? 0.5 : 0.1;
   const grade = !e.grader ? 0 : e.grader === 'model' ? (+e.check >= 50 ? 1 : +e.check >= 20 ? 0.6 : 0.1) : (e.grader === 'people' && n > 250 ? 0.7 : 1) * (e.grader === 'people' && words(e.from) < 2 ? 0.5 : 1);
-  const bar = e.bar.pct ? (words(e.bar.t) >= 2 ? 0.6 : 0.3) + (range(n, n)[0] >= e.bar.pct ? 0.4 : 0) : 0, call = callOk(e, e.result) * (words(e.why) >= 5 ? 1 : 0.6) * (weak ? 1 : 0.5); // a call on a set that never looked at the hard cases is half a call
+  // A bar nearly anything clears isn't one: half the credit for naming it, none for being able to show it, and calling "ship"
+  // on it is no judgment.
+  const low = lowBar(sc, e.bar.pct), bar = e.bar.pct ? (words(e.bar.t) >= 2 ? 0.6 : 0.3) * (low ? 0.5 : 1) + (!low && range(n, n)[0] >= e.bar.pct ? 0.4 : 0) : 0, call = (low && e.call === 'ship' ? 0.3 : 1) * callOk(e, e.result) * (words(e.why) >= 5 ? 1 : 0.6) * (weak ? 1 : 0.5); // a call on a set that never looked at the hard cases is half a call
   return { parts: [['a set big enough to say something', set], ['slices that find the hard cases', mix], ['who or what grades, and who checks the grader', grade], ['a bar this set can show', bar], ['the call on the results', call], ['looking again after launch', words(e.after) >= 4 && /\d|week|day|month|daily|every|each|sample/i.test(e.after) ? 1 : 0]], weak };
 }
