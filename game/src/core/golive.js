@@ -653,18 +653,26 @@ const PILOTS = {
 };
 
 // Which rules a round's eight weeks play by. A round keeps the rules it started with, so a finished pilot stays finished and a
-// decision never moves to another week: 3 is today's, 2 and 1 are saves from before the number was written down.
-export const RULES = 3;
+// decision never moves to another week: 4 is today's, 3 also ran a board whose steps say nothing, and 2 and 1 are saves from
+// before the number was written down.
+export const RULES = 4;
 const FIRST_UNTIL = Date.UTC(2026, 11, 23, 4, 16); // when the second rules reached the page
 export function rulesOf(sc, R, board = drawn(R.work?.board) ? cleanBoard(R.work.board) : null) {
   const L = R.live, picks = L?.picks || {}, keys = Object.keys(picks); if (!L || L.engine !== 'cases') return RULES;
-  if ([1, 2, 3].includes(L.rules)) return L.rules;
+  if ([1, 2, 3, 4].includes(L.rules)) return L.rules;
   if (!keys.length) return L.end ? 2 : RULES;
   if (keys.some(k => picks[k] === 3 || (k.startsWith('size.') && picks[k] === 2))) return 2; // buttons the first rules never had
   // The rules that reach every decision in the save, and its ending if it had one, are the ones it was played by.
   const fits = r => { const run = playPilot(sc, R, picks, board, r); return keys.every(k => run.beats.some(e => e.key === k && e.pick !== null)) && (L.end ? !!run.ending && L.at === run.beats.length : (L.at || 0) <= run.beats.length); };
   const one = fits(1), two = fits(2);
   return one && (!two || (R.started || 0) < FIRST_UNTIL) ? 1 : 2;
+}
+
+// A board with steps on it and not one that says what it does ("asdf") gives the team nothing to run.
+function saysNothing(sc, R, board) {
+  const steps = b => b.nodes.filter(n => n.k === 'step'), said = l => l.some(n => String(n.t || '').trim());
+  if (!board || !steps(board).length) return false;
+  const kept = cleanRound(sc, { ...R, work: { ...R.work, board } }).work?.board; return !!kept && !said(steps(kept));
 }
 
 function trials(sc, R, board) {
@@ -838,6 +846,11 @@ function playPilot(sc, R, picks, board, rules = RULES) {
     labels: Object.fromEntries(cases.map(c => [c.id, c.name])), none: !cases.length, waiting: null, ending: null };
   if (!cases.length) {
     run.ending = { tone: 'bad', title: 'Nothing to launch', text: 'We have no working design for ' + unit + '. The team kept the old process.' };
+    return run;
+  }
+  if (rules >= 4 && saysNothing(sc, R, board)) {
+    run.none = true;
+    run.ending = { tone: 'bad', title: 'Nothing to launch', text: `The steps on your board don’t say what happens to ${unit}, so there was nothing for ${team} to run, and they kept the old process. Next time, name each step by what it does.` };
     return run;
   }
   const staff = new Set(), open = new Set(), fixAt = new Map(), stopped = new Set(), growAt = [], offers = [2, 5];

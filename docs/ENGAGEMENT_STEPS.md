@@ -120,6 +120,16 @@ It can lean on these, all pure functions with no DOM:
 - `results(sc, R, w.evals)` and `supports(e, res)`: what their eval set showed and whether their ship call followed from it.
 - `mountBoard(el, { board, readOnly: true })`, then `.play(result)` or `.point(id)`, draws their board and walks a case over it.
 
+## Moving through the go-live weeks
+
+The weeks stop only where the player has something to decide (`round/golive.js`). There is one press to start, one for each decision and
+one to leave. A choice goes straight on to the next decision, or to the ending. That screen opens with what came of the choice and what
+went on since (`since`), read off the run itself, so a round opened again shows the same. `Show choices` is offered only while some
+choices are out of sight. Don't add a press that only moves time along: put the news on the next stop instead.
+
+A round keeps the rules it started with (`RULES` and `rulesOf` in `core/golive.js`). Under today's rules a board whose steps say nothing
+("asdf") has nothing to launch. A round saved in between two stops under the older screen opens at the decision that was waiting.
+
 ## Choosing in the go-live weeks
 
 Every incident offers the same four kinds of move (stop everything, a person looks at each, carry on and fix it later, set one group
