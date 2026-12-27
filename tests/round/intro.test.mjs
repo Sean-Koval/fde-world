@@ -47,6 +47,11 @@ for (const before of [[], [q], ['Can you walk me through how an application gets
 for (const x of ['What share of applications stall due to missing or unreadable documents?', 'How many applications stall because documents are missing or unreadable, as a percentage?', 'How often do applications stall because of unreadable or missing documents?']) {
   for (const before of [[q], [q, 'Can you walk me through how an application gets opened today?', 'What causes the delays?']]) { const R = newRound(bank); for (const y of before) ask(bank, R, 'renee', y); const r = ask(bank, R, 'renee', x); assert.ok(r.free, `"${x}" (${r.kind})`); }
 }
+// Both answers told, and a question that could mean either: they say both again, free.
+{ const out = S.find(s => s.id === 'en-outage-01'), R = newRound(out), dig = 'What fraction of the storm calls actually got through to someone?', f = out.facts.find(f => f.id === 'F1');
+  for (const x of ['What did members call about most during the last storm?', dig]) ask(out, R, 'marisol', x);
+  const left = [...R.found], ref = scriptedRef(out, R, dig, 'marisol'), text = refText(out, R, ref, 'marisol'), r = ask(out, R, 'marisol', dig);
+  assert.ok(r.free && R.found.length === left.length && text.includes(f.follow_up.say || f.follow_up.text), 'the detail is in the answer again'); }
 // Asking for what lies behind it still digs.
 { const R = newRound(bank); ask(bank, R, 'renee', q); const r = ask(bank, R, 'renee', 'What happens to the ones that stall?'); assert.equal(r.kind, 'follow'); }
 console.log(`${again} questions asked again word for word, and ${later} orders at Larchmont, cost nothing twice`);

@@ -329,8 +329,9 @@ function heardRef(sc, R, q, who, r) {
   // Nothing they have told yet comes first: then only over a shrug, and only when it is close.
   const best = all.find(x => known(factOf(sc, x.id.replace(/\+$/, ''))));
   if (!best || (best !== all[0] && !(SHRUG.includes(r.kind) && all[0].s - best.s < HEARD.near)) || (r.kind === 'pitch' && !/\?/.test(t))) return null;
-  const f = factOf(sc, best.id.replace(/\+$/, '')); if (!hasNewFollow(f, R)) return best.id.endsWith('+') ? followRef(f) : same(f);
-  const at = id => (all.find(x => x.id === id) || { s: -99 }).s, more = at(f.id + '+') - at(f.id);
+  const f = factOf(sc, best.id.replace(/\+$/, '')), at = id => (all.find(x => x.id === id) || { s: -99 }).s, more = at(f.id + '+') - at(f.id);
+  // Both answers told already, and it could be either: they say both again.
+  if (!hasNewFollow(f, R)) return f.follow_up && Math.abs(more) < HEARD.close ? { ...same(f), both: true } : best.id.endsWith('+') ? followRef(f) : same(f);
   // "Why?" about an answer that wasn't a reason leans towards what lies behind it.
   const why = WHY.test(lc(t).trim()) && !R.log.some(l => l.to === who && l.id === f.id && l.kind === 'fact' && WHY.test(lc(l.q || '').trim()));
   // So does the whole first question with something new on the end of it ("... and how many of those never come back?").
@@ -459,7 +460,7 @@ export function refText(sc, R, ref, who) {
     case 'pitch': return c.if_pitched;
     case 'list': return own(c, 'list', askedOf(R, who), LIST_LINES[askedOf(R, who) % LIST_LINES.length]);
     case 'nonsense': return ref.steer ? steerLine(sc, R, who) : own(c, 'lost', askedOf(R, who), nonsenseLine(sc, R, who));
-    case 'fact': { const f = factOf(sc, ref.id); return (R.found.includes(f.id) ? own(c, 'again', askedOf(R, who), 'Like I said.') + ' ' : '') + f.say; }
+    case 'fact': { const f = factOf(sc, ref.id); return (R.found.includes(f.id) ? own(c, 'again', askedOf(R, who), 'Like I said.') + ' ' : '') + f.say + (ref.both ? ' ' + (f.follow_up.say || f.follow_up.text) : ''); }
     case 'follow': { if (ref.both) return `That's what I told you, and here's the rest of it. ${factOf(sc, ref.id).follow_up.say || factOf(sc, ref.id).follow_up.text}`; const fu = factOf(sc, ref.id).follow_up; return (isRecap(sc, R, ref) ? own(c, 'again', askedOf(R, who), 'Like I said.') + ' ' : '') + (fu.say || fu.text); }
     case 'partial': return factOf(sc, ref.id).partial.text;
     case 'herring': return c.red_herrings.find(r => r.id === ref.id).text;
