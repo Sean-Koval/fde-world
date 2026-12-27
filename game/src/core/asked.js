@@ -43,11 +43,14 @@ function index(sc) {
     for (const k of Object.keys(c.asides || {})) who[`A_${c.id}_${k}`] = c.id;
   }
   const v = bytes(sc.asked.v), idx = { v, topics: sc.asked.topics.map((id, i) => ({ id, i, who: who[id], fact: FACT.test(id) })).filter(t => t.who) };
+  // A finding with something behind it has a second vector for either, used once somebody has told the player (tools/train_heard.py).
+  const h = sc.asked.heard; if (h) { const hv = bytes(h.v), D = W.dim, k = h.unit / sc.asked.unit; idx.again = new Map(h.topics.map((id, i) => [id, Float32Array.from(hv.subarray(i * D, (i + 1) * D), x => x * k)])); }
   CACHE.set(sc, idx); return idx;
 }
 // What this person could be asked about here (their own topics, and the facts their colleagues hold), best first:
 // [{ id, who, p }], p from 0 to 1 and adding up to 1. `known`: how much of the question is made of words seen before.
-export function rankAsked(sc, q, who) {
+// `heard`: read it as a question to somebody who has already told the player something.
+export function rankAsked(sc, q, who, heard = false) {
   const { at, v, none } = load(), idx = index(sc), D = W.dim, h = new Float32Array(D); let n = 0, seen = 0, all = 0;
   for (const [k, z] of feats(q)) {
     const word = !k.includes('_'), has = at.has(k); if (word) { all++; if (has) seen++; }
@@ -57,7 +60,7 @@ export function rankAsked(sc, q, who) {
   }
   let m = 0; for (const x of h) m += x * x; m = Math.sqrt(m);
   const known = all ? seen / all : 0; if (!m) return { known, list: [], wide: [] };
-  const room = idx.topics.map(t => { let s = 0; for (let d = 0; d < D; d++) s += h[d] * idx.v[t.i * D + d]; return { id: t.id, who: t.who, fact: t.fact, p: s / m * sc.asked.unit * W.scale }; });
+  const room = idx.topics.map(t => { const v = heard && idx.again?.get(t.id); let s = 0; for (let d = 0; d < D; d++) s += h[d] * (v ? v[d] : idx.v[t.i * D + d]); return { id: t.id, who: t.who, fact: t.fact, p: s / m * sc.asked.unit * W.scale }; });
   let e = 0; for (let d = 0; d < D; d++) e += h[d] * none[d]; const nothing = { id: 'NONE', who, p: e / m * W.none.unit * W.scale }; // nothing they could answer
   const soft = ts => { const hi = Math.max(...ts.map(t => t.p)), out = ts.map(t => ({ id: t.id, who: t.who, p: Math.exp(t.p - hi) })), sum = out.reduce((a, t) => a + t.p, 0); for (const t of out) t.p /= sum; return out.sort((a, b) => b.p - a.p); };
   // `wide`: the same question against everything anybody here can talk about, so a person can tell that it's a colleague's.

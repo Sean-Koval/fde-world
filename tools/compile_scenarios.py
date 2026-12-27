@@ -679,7 +679,12 @@ def build_asked(sid, cast, facts, delivery=()):
     if not m or set(m['topics']) - set(d) or set(d) - set(m['topics']):
         print(f'{sid}: run tools/train_asked.py, then compile again (its topics changed)')
         return None
-    return {k: m[k] for k in ('topics', 'unit', 'v')}
+    # And what tools/train_heard.py learned about findings the player has heard already.
+    hp = os.path.join(SCN_DIR, 'asked', 'heard.json')
+    h = (json.load(open(hp, encoding='utf8')) if os.path.exists(hp) else {}).get(sid)
+    if not h:
+        print(f'{sid}: run tools/train_heard.py, then compile again')
+    return {**{k: m[k] for k in ('topics', 'unit', 'v')}, **({'heard': {k: h[k] for k in ('topics', 'unit', 'v')}} if h else {})}
 
 def build_base(Y, idx):
     pub, hid, ak = Y['public'], Y['hidden'], Y['answer_key']

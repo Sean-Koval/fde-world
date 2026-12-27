@@ -49,6 +49,7 @@ for (const sc of companies) for (const [started, rules, buttons] of [[DAY - 1, 1
   const R = round(sc, 'weak', { started, live: { at: 1, picks: {}, end: false, done: false, engine: 'cases' } });
   assert.equal(rulesOf(sc, R), rules, sc.id + ' keeps the rules it began with'); assert.equal(playLive(sc, R).beats.at(-1).choices.length, buttons, sc.id);
   R.live.at = 0; assert.equal(rulesOf(sc, R), RULES, sc.id + ' has not begun yet');
+  R.live.rules = 3; assert.equal(rulesOf(sc, R), RULES, sc.id + ' has not begun yet, whatever the save says'); R.live.at = 1; assert.equal(rulesOf(sc, R), 3, sc.id + ' has begun');
 }
 const size = e => e.key.startsWith('size.'), fits = { stop: new Set(), offer: 0 };
 for (const sc of companies) {

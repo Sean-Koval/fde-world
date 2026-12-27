@@ -659,10 +659,11 @@ export const RULES = 4;
 const FIRST_UNTIL = Date.UTC(2026, 11, 23, 4, 16); // when the second rules reached the page
 export function rulesOf(sc, R, board = drawn(R.work?.board) ? cleanBoard(R.work.board) : null) {
   const L = R.live, picks = L?.picks || {}, keys = Object.keys(picks); if (!L || L.engine !== 'cases') return RULES;
+  if (!keys.length && !L.end && !(L.at > 0)) return RULES; // signed off, but the weeks haven't begun
   if ([1, 2, 3, 4].includes(L.rules)) return L.rules;
   // Weeks that have begun keep their rules, also when nothing is decided yet: the decision on the screen has its buttons already.
-  // With nothing to tell the first two apart, the day the round began does. Not begun yet: today's.
-  if (!keys.length) return L.end ? 2 : !(L.at > 0) ? RULES : (R.started || 0) < FIRST_UNTIL ? 1 : 2;
+  // With nothing to tell the first two apart, the day the round began does.
+  if (!keys.length) return L.end ? 2 : (R.started || 0) < FIRST_UNTIL ? 1 : 2;
   if (keys.some(k => picks[k] === 3 || (k.startsWith('size.') && picks[k] === 2))) return 2; // buttons the first rules never had
   // The rules that reach every decision in the save, and its ending if it had one, are the ones it was played by.
   const fits = r => { const run = playPilot(sc, R, picks, board, r); return keys.every(k => run.beats.some(e => e.key === k && e.pick !== null)) && (L.end ? !!run.ending && L.at === run.beats.length : (L.at || 0) <= run.beats.length); };
