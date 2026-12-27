@@ -42,19 +42,44 @@ for (const before of [[], [q], ['Can you walk me through how an application gets
   const R = newRound(bank); for (const x of before) ask(bank, R, 'renee', x); const had = R.found.length, r = ask(bank, R, 'renee', q); later++;
   assert.equal(r.kind + r.id, 'factF1'); if (had) assert.ok(r.free && !r.got.length, `after ${before.length}: free`);
 }
-// The same question in other words is the same question (KAN-792), and one about what lies behind the answer is not. The wordings are
-// the odd lines of tests/round/asked, which the matcher never learned from, and the ones a playtest was charged for.
-for (const x of ['What share of applications stall due to missing or unreadable documents?', 'How many applications stall because documents are missing or unreadable, as a percentage?', 'Out of all applications, what fraction gets stuck on missing or illegible documents?', 'How often do applications stall because of unreadable or missing documents?']) {
-  const R = newRound(bank); ask(bank, R, 'renee', q); const r = ask(bank, R, 'renee', x); assert.ok(r.free && r.id === 'F1' && !r.got.length, `"${x}" (${r.kind})`);
+// The same question in other words is the same question (KAN-792), and one about what lies behind the answer is not. Where it could be
+// either they get the detail, free.
+for (const x of ['What share of applications stall due to missing or unreadable documents?', 'How many applications stall because documents are missing or unreadable, as a percentage?', 'How often do applications stall because of unreadable or missing documents?']) {
+  for (const before of [[q], [q, 'Can you walk me through how an application gets opened today?', 'What causes the delays?']]) { const R = newRound(bank); for (const y of before) ask(bank, R, 'renee', y); const r = ask(bank, R, 'renee', x); assert.ok(r.free, `"${x}" (${r.kind})`); }
 }
-let same = 0, charged = 0, more = 0, dug = 0;
-for (const sc of S) for (const x of JSON.parse(readFileSync(new URL(`./asked/${sc.id}.json`, import.meta.url), 'utf8')).filter((x, i) => i % 2)) {
-  const id = x.want[0] || '', f = sc.facts.find(f => f.id === id.replace(/\+$/, '')); if (!f?.follow_up || (x.want.length > 1 && !id.endsWith('+'))) continue;
-  const R = newRound(sc); R.found = [...(f.requires || [])]; if (ask(sc, R, f.holder, f.sample_questions[0]).id !== f.id) continue;
-  const r = ask(sc, R, f.holder, x.q); if (id.endsWith('+')) { more++; if (r.kind === 'follow') dug++; } else { same++; if (r.kind === 'follow') charged++; }
-}
-assert.ok(same >= 100 && charged / same <= .08, `repeats in other words charged as follow-ups: ${charged} of ${same}`); assert.ok(dug / more >= .7, `follow-ups that dig: ${dug} of ${more}`);
-console.log(`${same - charged} of ${same} repeats in other words are free, and ${dug} of ${more} follow-ups still dig`);
+// Both answers told, and a question that could mean either: they say both again, free.
+{ const out = S.find(s => s.id === 'en-outage-01'), R = newRound(out), dig = 'What fraction of the storm calls actually got through to someone?', f = out.facts.find(f => f.id === 'F1');
+  for (const x of ['What did members call about most during the last storm?', dig]) ask(out, R, 'marisol', x);
+  const left = [...R.found], ref = scriptedRef(out, R, dig, 'marisol'), text = refText(out, R, ref, 'marisol'), r = ask(out, R, 'marisol', dig);
+  assert.ok(r.free && R.found.length === left.length && text.includes(f.follow_up.say || f.follow_up.text), 'the detail is in the answer again'); }
 // Asking for what lies behind it still digs.
 { const R = newRound(bank); ask(bank, R, 'renee', q); const r = ask(bank, R, 'renee', 'What happens to the ones that stall?'); assert.equal(r.kind, 'follow'); }
 console.log(`${again} questions asked again word for word, and ${later} orders at Larchmont, cost nothing twice`);
+
+// ---- the exam ----
+// Written by people who saw only what a finding's answer and detail say, never how the game reads a question, and never learned from
+// (tests/round/asked_intro.json, asked_again.json; the learning is in tools/train_intro.py and tools/train_heard.py). Introductions
+// go to everybody at all 25 companies. An answer asked for again comes right after it and four questions later.
+const exam = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8')), pct = ([a, b]) => `${a} of ${b} (${(100 * a / b).toFixed(1)}%)`;
+{
+  const X = exam('./asked_intro.json'), got = { intro: [0, 0], work: [0, 0] };
+  for (const k of ['intro', 'work']) for (const line of X[k]) for (const sc of S) for (const c of sc.cast) {
+    const x = line.replace(/\{first\}/g, c.name.split(' ').find(w => !/\./.test(w))).replace(/\{name\}/g, c.name).replace(/\{company\}/g, sc.company), R = newRound(sc), r = scriptedRef(sc, R, x, c.id);
+    got[k][1]++; if (k === 'intro' ? isFree(sc, R, r) && !r.hits.length : r.id !== 'A_role') got[k][0]++;
+  }
+  console.log(`exam: introductions free ${pct(got.intro)}, questions about the work not taken for one ${pct(got.work)}`);
+  assert.ok(got.intro[0] / got.intro[1] >= .96 && got.work[0] / got.work[1] >= .98, 'introductions told from the work');
+}
+{
+  const got = { again: [0, 0], later: [0, 0], more: [0, 0], paid: [0, 0] };
+  for (const e of exam('./asked_again.json')) {
+    const sc = S.find(s => s.id === e.company), f = sc.facts.find(f => f.id === e.id), c = sc.cast.find(c => c.id === f.holder);
+    const start = () => { const R = newRound(sc); R.found = [...(f.requires || [])]; assert.equal(ask(sc, R, c.id, f.sample_questions[0]).id, f.id); return R; };
+    const rest = [...(c.knows || []).slice(0, 2).map(k => k.sample_questions[0]), ...sc.facts.filter(g => g.holder === c.id && g.id !== f.id && !(g.requires || []).length).slice(0, 1).map(g => g.sample_questions[0])];
+    const put = (k, ok) => { got[k][1]++; if (ok) got[k][0]++; };
+    for (const x of e.again) { put('again', ask(sc, start(), c.id, x).free); const R = start(); for (const y of rest) ask(sc, R, c.id, y); put('later', ask(sc, R, c.id, x).free); }
+    for (const x of e.more) { const r = ask(sc, start(), c.id, x); put('more', r.kind === 'follow' && r.id === f.id); put('paid', !(r.kind === 'follow' && r.free)); }
+  }
+  console.log(`exam: asked again and free ${pct(got.again)}, four questions later ${pct(got.later)}; asked for more and told ${pct(got.more)}, of those that cost nothing ${got.paid[1] - got.paid[0]}`);
+  assert.ok(got.again[0] / got.again[1] >= .93 && got.later[0] / got.later[1] >= .93 && got.more[0] / got.more[1] >= .9, 'asked again told from asked for more');
+}

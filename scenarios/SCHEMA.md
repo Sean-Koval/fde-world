@@ -72,6 +72,13 @@ sample questions or a `knows` entry, run
 from, the odd ones are the exam in `tests/round/asked.test.mjs`, which also holds that empty and off-topic messages
 (`tests/round/asked_none.json`) find next to nothing. Write exam questions before you look at the wordings.
 
+Two more things are learned the same way. `scenarios/asked/_intro.yaml` holds introductions ("what do you look after here?") and
+questions about the work that sound like one; `tools/train_intro.py` learns to tell them apart for `core/intro.js`.
+`scenarios/asked/_heard.yaml` holds, for every finding with a follow-up, ways to ask for the answer `again` and ways to ask for
+`more`; `tools/train_heard.py` learns from it, after `train_asked.py`, and the compiler puts the result into `scenarios.json`. A new
+finding with a follow-up needs lines there. Their exams are `tests/round/asked_intro.json` and `tests/round/asked_again.json`, in
+`tests/round/intro.test.mjs`: have somebody write them who hasn't seen the wordings, and never move a line from an exam to the lessons.
+
 Patterns a scenario needs beyond the generated ones go in `tools/overrides/checks/<id>.json`. After changing a scenario run
 `python3 tools/compile_scenarios.py` and `python3 tools/make_docs.py` (the game master sheets and the player briefs are
 written from the scenarios, never by hand).

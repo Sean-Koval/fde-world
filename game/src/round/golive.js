@@ -142,7 +142,7 @@ export function scrGoLive(C) {
   if (!goLiveOn(sc)) { C.go(R.res ? 'debrief' : 'judging'); return; }
   const L = R.live = R.live || { at: 0, picks: {}, end: false, done: false, engine: 'cases', rules: RULES };
   if (!L.picks || typeof L.picks !== 'object' || Array.isArray(L.picks)) L.picks = {};
-  if (L.engine === 'cases' && !L.rules) L.rules = rulesOf(sc, R);
+  if (L.engine === 'cases') L.rules = rulesOf(sc, R);
   const run = playLive(sc, R, L.picks), G = run.measure ? run : sc.go_live;
   // Once it has started, a round stands at the choice that is waiting, or at the ending. Older saves can stand in between.
   L.at = Number.isInteger(L.at) && L.at > 0 || L.end ? run.beats.length : 0; L.end = L.at > 0 && !!run.ending;
