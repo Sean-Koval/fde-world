@@ -30,10 +30,12 @@ const look = (i) => page.evaluate(async (i) => {
   const world = (x, y, w, h) => [...c.toScreen(x, y), ...c.toScreen(x + w, y + h)];
   const prompt = document.querySelector('#hud .prompt'), arrow = document.querySelector('#hud .arrow'), shown = !prompt.classList.contains('hidden');
   const s = l.signBox, bubble = box(prompt); if (!prompt.classList.contains('below')) bubble[3] += 11; // and its tail
-  const others = [...document.querySelectorAll('#hud .hud-panel, #hud .btn, #hud .minimap')].filter(e => e.offsetWidth).map(e => [e.className, box(e)]);
+  const others = [...document.querySelectorAll('#hud .hud-panel, #hud .btn, #hud .minimap, #round .rd-float > *')].filter(e => e.offsetWidth).map(e => [e.className, box(e)]);
   if (shown) others.push(['door bubble', box(prompt)]);
   return { id: l.id || l.kind, shown, sign: shown && hit(bubble, world(s.x, s.y, s.w, s.h)), player: shown && hit(box(prompt), world(c.player.x - 6, c.player.y - 20, 12, 20)),
-    arrow: arrow.classList.contains('hidden') ? null : others.filter(([, b]) => hit(b, box(arrow))).map(([n]) => n) };
+    arrow: arrow.classList.contains('hidden') ? null : others.filter(([, b]) => hit(b, box(arrow))).map(([n]) => n), ...(() => {
+      const e = document.querySelector('#hud .arrow-n'), v = !e.classList.contains('hidden') && !e.classList.contains('off'), b = box(e);
+      return { name: e.classList.contains('hidden') ? null : e.textContent, named: v, onName: v ? [...others.filter(([, o]) => hit(o, b)).map(([n]) => n), ...(b[0] < 0 || b[1] < 0 || b[2] > innerWidth || b[3] > innerHeight ? ['the edge'] : [])] : [] }; })() };
 }, i);
 
 for (const [w, h, touch] of [[1440, 900], [1280, 800], [1100, 620], ...(PHONES ? [[390, 844, true]] : [])]) {
@@ -46,6 +48,7 @@ for (const [w, h, touch] of [[1440, 900], [1280, 800], [1100, 620], ...(PHONES ?
     check(all.length >= 14 && all.every(r => r.shown), `${at}: a bubble at each of ${all.length} doors (${list(r => !r.shown) || 'none missing'})`);
     check(!all.some(r => r.sign), `${at}: no bubble covers the building's name (${list(r => r.sign) || 'all clear'})`);
     check(!all.some(r => r.player), `${at}: or the player (${list(r => r.player) || 'all clear'})`);
+    check(arrows.every(r => r.name) && arrows.filter(r => r.named).length >= arrows.length * 0.6 && !all.some(r => r.onName.length), `${at}: it says what it points at (${arrows[0]?.name}), ${arrows.filter(r => r.named).length} of ${arrows.length} times with room for it, over nothing (${all.filter(r => r.onName.length).map(r => `${r.id} on ${r.onName.join(' and ')}`).join('; ') || 'all clear'})`);
     check(!arrows.some(r => r.arrow.length), `${at}: the arrow is clear of every panel, ${arrows.length} times shown (${arrows.filter(r => r.arrow.length).map(r => `${r.id} on ${r.arrow.join(' and ')}`).join('; ') || 'all clear'})`);
   }
 }

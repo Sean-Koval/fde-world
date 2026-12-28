@@ -1300,8 +1300,8 @@ export class CityScene extends Phaser.Scene {
       const [, by] = this.toScreen(lot.door.x, lot.stand.y + 14);
       hud.showPrompt(sx, sy, this.lotInfo(lot), by);
     } else hud.hidePrompt();
-    // off-screen arrow to this week's engagement
-    const w = this.weeklyTarget(), cam = this.cameras.main;
+    // off-screen arrow to where you are heading (a trip picked on a map), or else to this week's engagement
+    const trip = world.journey && this.path?.length && world.journey, end = trip && this.path[this.path.length - 1], w = trip ? { door: { x: end[0], y: end[1] } } : this.weeklyTarget(), cam = this.cameras.main;
     if (w && this.state === 'city') {
       const v = cam.worldView; const tx = w.door.x, ty = w.door.y - 20;
       if (tx < v.x || tx > v.right || ty < v.y || ty > v.bottom) {
@@ -1311,7 +1311,7 @@ export class CityScene extends Phaser.Scene {
         const mx = r.width / 2 - 34, my = r.height / 2 - 40;
         const k = Math.min(Math.abs(mx / Math.cos(ang)), Math.abs(my / Math.sin(ang)));
         const bob = world.reducedMotion ? 0 : Math.sin(time / 180) * 3;
-        hud.setArrow(cx + Math.cos(ang) * (k - bob), cy + Math.sin(ang) * (k - bob), ang);
+        hud.setArrow(cx + Math.cos(ang) * (k - bob), cy + Math.sin(ang) * (k - bob), ang, trip ? trip.name : `${this.weeklyAway ? 'Tram to ' : ''}${this.weeklyCo.company.split(/[\s,]+/)[0]}`);
       } else hud.setArrow(null);
     } else hud.setArrow(null);
     this.miniT -= delta;
