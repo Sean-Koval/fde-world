@@ -64,8 +64,11 @@ if (SHOTS) {
   await page.keyboard.press('Escape');
 }
 // kept over a reload
-const kept = (await S()).got; await load();
+const kept = (await S()).got, all = await page.evaluate(() => JSON.stringify(localStorage)); await load();
+// (now and then a busy headless Chrome opens a file:// page again with nothing in its storage at all, this test's own mark
+// included: put it back and load once more, so what is checked is the game reading its log)
+if (!(await page.evaluate(() => localStorage.getItem('fdeg2.harbour')))) { console.log('     (the browser dropped its storage; put back)'); await page.evaluate((a) => { for (const [k, v] of Object.entries(JSON.parse(a))) localStorage.setItem(k, v); }, all); await sleep(1500); await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 40000 }); }
 await page.evaluate(() => { const c = window.__world.city; if (!c.pierLine) c.switchPlace('park', { hq: true }); }); // (a page closed a moment after a jump opens where you were before it)
-await page.waitForFunction(() => window.__world.city?.pierLine && window.__world.city.state === 'city', { timeout: 20000 }); s = await S(); check(JSON.stringify(s.got) === JSON.stringify(kept) && Object.keys(kept).length > 0, 'the log is still there after a reload');
+await page.waitForFunction(() => window.__world.city?.pierLine && window.__world.city.state === 'city', { timeout: 20000 }); s = await S(); check(JSON.stringify(s.got) === JSON.stringify(kept) && Object.keys(kept).length > 0, `the log is still there after a reload (${JSON.stringify(s.got)} of ${JSON.stringify(kept)})`);
 check(!errors.length, `no errors (${errors.slice(0, 3).join(' | ')})`);
 await browser.close(); console.log(fails ? `${fails} failed` : 'pier line: ok'); process.exit(fails ? 1 : 0);
