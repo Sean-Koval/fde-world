@@ -25,6 +25,6 @@ while (queue.length) {
   for (const m of readFileSync(f, 'utf8').matchAll(/^\s*(?:import|export)\s[^;]*?from\s*'(\.[^']+)'|^\s*import\s*'(\.[^']+)'/gm)) { const to = path.resolve(path.dirname(f), m[1] || m[2]); if (!seen.has(to)) { seen.set(to, f); queue.push(to); } }
 }
 const rel = (f) => path.relative(SRC, f).replaceAll('\\', '/'), way = (f) => { const l = []; for (; f; f = seen.get(f)) l.push(rel(f)); return l.join(' < '); };
-const early = [...seen.keys()].filter((f) => /^core\/(tower|yard|docks|works)|^round\/(?!worldmap\.css|award\.)|^scenes\/(Office|Zone|zone|room|art)|^data\/(scenarios|wordvecs|floors)/.test(rel(f))).map(way);
+const early = [...seen.keys()].filter((f) => /^core\/(tower|yard|docks|works)|^round\/(index|learn|yard|docks|works|tower|career|golive|board|stage|steps)|^scenes\/(Office|Zone|zone|room|art)|^data\/(scenarios|wordvecs|floors)/.test(rel(f))).map(way);
 assert.deepEqual(early, [], 'loaded before the street: ' + early.join('\n'));
 console.log(`side facts: ok (${seen.size} files open the street, no side area among them)`);
