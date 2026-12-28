@@ -63,7 +63,7 @@ export async function timeActions(page) {
   const key = (k) => `const k = ${JSON.stringify(k)}; (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: k, code: k.length === 1 ? 'Key' + k.toUpperCase() : k, bubbles: true, cancelable: true })); (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keyup', { key: k, bubbles: true }));`;
   const click = (s) => `const e = document.querySelector(${JSON.stringify(s)}); if (!e) throw new Error('nothing at ' + ${JSON.stringify(s)}); e.click();`;
   await rest(3500); // what is fetched ahead has had a moment, as it would while you look round
-  await act('open the game menu', key('Escape'), "document.querySelector('#hud .gm-panel .gm-grid')");
+  await act('open the game menu', key('Escape'), "window.__world.hud.gameMenu.isOpen && document.querySelector('#hud .gm-panel .gm-item')");
   await act('menu to city map', click('#hud .gm-panel [data-a="map"]'), "document.querySelector('#hud .gm-map canvas, #hud .gm-map')");
   const shut = 'window.__world.hud.gameMenu.close()', gone = "document.querySelector('#hud .gm-back.hidden')";
   await act('close the map', shut, gone);
@@ -112,6 +112,25 @@ export async function timeActions(page) {
   const ride = "const c = window.__world.city, s = c.tramSpots.find(t => t.ride); const at = c.platformSpot(s); c.player.body.reset(at.x, at.y); c.rideTram(s);";
   await act('tram to Harbor Park', ride, "window.__world.city.place === 'park' && " + inCity, 1000);
   await act('tram back', ride, "window.__world.city.place === 'city' && " + inCity, 1000);
+  return out;
+}
+
+// A long session: in and out of companies and side areas, `laps` times. Answers what the page holds after each lap: pictures,
+// millions of pixels in them, people met inside, MB of memory in use.
+export async function longSession(page, laps = 3, each = 5) {
+  const c = await page.createCDPSession(); await c.send('HeapProfiler.enable');
+  const until = (f, ...a) => page.waitForFunction(f, { timeout: 15000, polling: 40 }, ...a), wait = (ms) => new Promise(r => setTimeout(r, ms)), out = [];
+  const holds = async () => { await wait(1200); await c.send('HeapProfiler.collectGarbage'); const { usedSize } = await c.send('Runtime.getHeapUsage'); return { mb: +(usedSize / 1e6).toFixed(1), ...await page.evaluate(() => { const T = window.__world.game.textures, keys = T.getTextureKeys(); let px = 0; for (const k of keys) for (const s of T.get(k).source) px += s.width * s.height; return { pictures: keys.length, mpx: +(px / 1e6).toFixed(1), met: new Set(keys.filter(k => k.startsWith('ppl_o_')).map(k => k.split(/[~!]/)[0])).size }; }) }; };
+  const ids = await page.evaluate(() => window.__world.city.lots.filter(l => l.company?.unlocked).map(l => l.id)), home = () => until(() => window.__world.mode === 'city' && !window.__world.hud.irisClosed && !window.__world.city.sys.isSleeping());
+  for (let l = 0; l < laps; l++) {
+    for (let i = 0; i < each; i++) {
+      await page.evaluate((id) => { const s = window.__world.city, q = s.lots.find(x => x.id === id); s.player.body.reset(q.stand.x, q.stand.y); s.facing = 'up'; }, ids[(l * each + i) % ids.length]); await wait(150);
+      await page.keyboard.press('e'); await until(() => window.__world.mode === 'office' && window.__world.office?.sys?.isActive() && !window.__world.hud.irisClosed);
+      await page.evaluate(() => { window.__round.save(true); window.__round.exitOffice(); }); await home();
+    }
+    for (const id of ['spire', 'docks', 'works', 'yard']) { await page.evaluate((id) => window.__bus.emit('zone:enter', { id }), id); await until((id) => window.__world.mode === 'zone' && window.__world.zone?.zoneId === id && !window.__world.hud.irisClosed, id); await page.evaluate((id) => window.__bus.emit('zone:leave', { id }), id); await home(); }
+    out.push(await holds());
+  }
   return out;
 }
 
