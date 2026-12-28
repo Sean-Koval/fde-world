@@ -41,7 +41,7 @@ import { zoneMiniBase, zoneMiniLater, zoneMiniExits, zoneMiniTitle, ZS } from '.
 import { currentSeason, isHoliday } from '../world/seasons.js';
 import { zoneGrid, zoneRects, wayTo } from '../world/zoneway.js';
 import { updateFlourishes, SolidIndex, cornerSlip, wallsAhead, frontDepth } from '../world/bld3d.js';
-import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
+import { ROOM_LAYOUTS, HOUSE_ROOMS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 import { legTo } from '../world/follow.js';
 import { DEADZONE, easeCamera } from '../world/camera.js';
 import { LIT, litScene, lightPeople } from '../world/lit.js';
@@ -63,12 +63,13 @@ export class ZoneScene extends Phaser.Scene {
   // data: { id, floor, room, from }. floor > 0 inside the Spire is a room per floor (zone-spire.js); room 'inside' is
   // the zone's business (zone-rooms.js); from says where you came from.
   init(data) {
-    this.zoneId = (data && data.id) || 'spire';
+    this.homeId = data && HOUSE_ROOMS[data.id] ? data.id : null;   // a home or shop of Harbor Park: a room with the park's street outside
+    this.zoneId = this.homeId ? 'park' : (data && data.id) || 'spire';
     this.floor = this.zoneId === 'spire' ? Math.max(0, Math.min(TOP, (data && data.floor) | 0)) : 0;
-    this.room = !this.floor && data && data.room && ROOM_LAYOUTS[this.zoneId] ? data.room : null;
+    this.room = this.homeId ? 'inside' : !this.floor && data && data.room && ROOM_LAYOUTS[this.zoneId] ? data.room : null;
     this.from = (data && data.from) || null;
     this.fromY = data && Number.isFinite(data.y) ? data.y : null; // where along the edge you came in (Docks from Harbor Park)
-    this.L = this.floor ? SPIRE_FLOOR_LAYOUT : this.room ? ROOM_LAYOUTS[this.zoneId] : (LAYOUTS[this.zoneId] || LAYOUTS.spire);
+    this.L = this.homeId ? HOUSE_ROOMS[this.homeId] : this.floor ? SPIRE_FLOOR_LAYOUT : this.room ? ROOM_LAYOUTS[this.zoneId] : (LAYOUTS[this.zoneId] || LAYOUTS.spire);
     this.W = (this.L.size && this.L.size.w) || ZW; this.H = (this.L.size && this.L.size.h) || ZH;
     this.tower = null; this.gate = null; this.master = null; this.resident = null; this.notes = null; this.piece = null; this.cheer = false;
   }
@@ -401,6 +402,7 @@ export class ZoneScene extends Phaser.Scene {
   // Into a zone's business and back out (room null). The director does the iris.
   goRoom(room, from) {
     if (this.leaving) return;
+    if (this.homeId) { this.leave({ to: 'park', door: this.homeId }); return; }
     this.leaving = true; this.stopMoving();
     world.hud?.hidePrompt(); new Set(Object.values(GUIDE_KEYS)).forEach(k => world.hud?.hush(k));
     sfx('door', { vol: 0.5 });
@@ -410,8 +412,8 @@ export class ZoneScene extends Phaser.Scene {
     if (this.leaving) return;
     this.leaving = true; this.target = null;
     this.player.body.setVelocity(0, 0);
-    world.hud?.hidePrompt();
-    sfx('whoosh');
+    world.hud?.hidePrompt(); if (opts.door) new Set(Object.values(GUIDE_KEYS)).forEach(k => world.hud?.hush(k));
+    sfx(opts.door ? 'door' : 'whoosh', opts.door ? { vol: 0.5 } : undefined);
     bus.emit('zone:leave', { ...opts, id: this.zoneId });
   }
   updateHud() {

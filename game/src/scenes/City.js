@@ -15,6 +15,7 @@ import { parkKit } from '../world/park-district-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { cullOffscreen } from '../world/cull.js';
 import { doorSwing } from '../world/doorswing.js';
+import { HOUSES, enterHouse } from '../world/housedoor.js';
 import { frontDepth, isVolume, onBuilding, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
 import { BLD } from '../world/bld3d-meta.js';
 import { warmSpill } from '../world/bldlights.js';
@@ -422,7 +423,8 @@ export class CityScene extends Phaser.Scene {
   arriveFromZone(id, opts = {}) {
     const p = this.player; if (!p) return;
     const to = opts.to === 'park' || opts.to === 'city' ? opts.to : 'city';
-    if (to !== this.place) return this.switchPlace(to, { zone: id, y: opts.y });
+    if (to !== this.place) return this.switchPlace(to, opts.door ? { door: opts.door } : { zone: id, y: opts.y });
+    if (opts.door) return this.returnToDoor(opts.door);   // out of a home or a shop
     const z = zoneById(id) || zoneById('spire');
     const same = this.zoneExit?.id === z.id;
     const back = this.zoneLanding(z, opts.y == null && same ? this.zoneExit.x : null, opts.y != null ? opts.y : same ? this.zoneExit.y : null);
@@ -1101,7 +1103,7 @@ export class CityScene extends Phaser.Scene {
       if (lot.ride || lot.through) return { title: `Tram · ${lot.stop.name}`, status: `${PLACES[this.place].ride}: ${tramRoute(this.place, lot.stop.id).join(' > ')}` + (this.weeklyAway ? ` · this week's ${this.weeklyCo.company} is there` : ''), cls: 'ok', key: world.touch ? 'TAP TO RIDE' : 'E / ENTER TO RIDE' };
       return { title: `Tram · ${lot.stop.name}`, status: 'Rides round the loop.', cls: 'done', locked: true };
     }
-    if (lot.kind === 'home') return { title: lot.name, status: lot.what, cls: 'done' };
+    if (lot.kind === 'home') return { title: lot.name, status: lot.what, cls: HOUSES.has(lot.id) ? 'ok' : 'done', key: HOUSES.has(lot.id) ? undefined : world.touch ? 'TAP TO KNOCK' : 'E / ENTER TO KNOCK' };
     if (lot.kind === 'learn') return { title: 'Learning Center', status: 'Lessons, and a guided first engagement with Sam.', cls: 'ok' };
     if (lot.kind === 'hq') return { title: 'Forward Deployed HQ', status: this.weeklyCo ? `Home base. This week: ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park' : ''}.` : 'Home base.', cls: 'done', locked: true };
     const c = lot.company;
@@ -1115,6 +1117,7 @@ export class CityScene extends Phaser.Scene {
     if (this.state !== 'city' || !this.active) return;
     const lot = this.active;
     if (lot.kind === 'resident') return this.peds.talk(lot);
+    if (HOUSES.has(lot.id)) return enterHouse(this, lot);
     if (lot.kind === 'home') { sfx('blip'); lot.said = ((lot.said ?? -1) + 1) % lot.lines.length; world.hud?.toast(lot.lines[lot.said], 4200); return; }
     if (lot.kind === 'learn') { sfx('door'); bus.emit('hud:learn', {}); return; }
     if (lot.kind === 'statue') { sfx('paper'); converse(this, lot.person, PLAQUE.lines, 'statue', PLAQUE.name); return; }

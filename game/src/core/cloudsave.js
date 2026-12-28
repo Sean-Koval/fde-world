@@ -11,7 +11,7 @@
 //   - everything else (tier, settings, profile, unlocks): the copy saved most recently wins
 // The player sees one line saying which happened.
 
-export const SAVE_KEYS = ['pro', 'drills', 'settings', 'profile', 'wardrobe', 'learn', 'yard', 'tower', 'works', 'docks', 'drill', 'round', 'roundsc', 'parked'];
+export const SAVE_KEYS = ['pro', 'drills', 'settings', 'profile', 'wardrobe', 'learn', 'yard', 'tower', 'works', 'docks', 'houses', 'drill', 'round', 'roundsc', 'parked'];
 export const MAX_SAVE = 600 * 1024; // bytes of JSON
 
 // Keep only the keys that sync, each a JSON value.
