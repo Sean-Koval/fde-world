@@ -1,6 +1,5 @@
 /* The Spire sheet: a floor list that reads top to bottom like the tower itself. */
 .tw-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-.tw-band { font: 400 12px/1.3 var(--pixel); color: var(--gold); margin: 10px 0 2px; }
 .tw-floor { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 6px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); }
 .tw-floor.done { border-color: rgba(242,193,78,.35); }
 .tw-floor.next { border-color: rgba(127,168,232,.6); background: rgba(127,168,232,.08); }
@@ -19,7 +18,6 @@
 .tw-doubt i { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
 .tw-doubt b { display: block; height: 100%; background: #ad5528; transition: width .16s ease; }
 .tw-stars { color: var(--gold); font-weight: 400; letter-spacing: 1px; white-space: nowrap; }
-.tw-starline { margin: 4px 0; }
 
 .tw-sort .cr-q { font-size: 15px; }
 .tw-piles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
