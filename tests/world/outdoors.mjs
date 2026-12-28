@@ -70,6 +70,16 @@ await page.waitForFunction(() => window.__world.mode === 'city' && window.__worl
 await sleep(1500);
 const st = await page.evaluate(() => { const c = window.__world.city, s = c.statue; return { x: s.stand.x, y: s.stand.y, seas: c.sea.quads.length, boats: c.harbour.boats.length }; });
 check(st.seas >= 2 && st.boats >= 4, `the park's pond and harbour move (${st.seas}), with ${st.boats} things afloat`);
+const pier = await page.evaluate(async () => { // the light at the pier's end: dark by day, turning at night; a boat at the end of its run turns about
+  const w = window.__world, c = w.city, L = c.harbour.light, wait = (ms) => new Promise(r => setTimeout(r, ms)), was = w.forceNight, out = {};
+  w.forceNight = 0; c.updateDarkness(true); await wait(300); out.day = L.beam.visible;
+  w.forceNight = 0.78; c.updateDarkness(true); await wait(300); const a = L.beam.rotation; out.night = L.beam.visible && L.lit.alpha > 0.5; await wait(500); out.turned = L.beam.rotation !== a;
+  const f = c.harbour.floats.find(q => q.trip?.back), [lo, hi] = f.trip.run, side = f.flip; f.x = side ? lo + 0.5 : hi - 0.5;
+  for (let i = 0; i < 40 && f.flip === side; i++) c.harbour.sail(f, 0.05); out.about = f.flip !== side && f.x > lo - 1 && f.x < hi + 1;
+  w.forceNight = was; c.updateDarkness(true); return out;
+});
+check(!pier.day && pier.night && pier.turned, `the pier's light is dark by day and turns at night (${JSON.stringify(pier)})`);
+check(pier.about, 'a boat at the end of its run turns about');
 await stand(st.x, st.y + 2); await sleep(500);
 await page.keyboard.press('e'); await sleep(900);
 check(await page.evaluate(() => !!document.body.innerText.match(/Tolliver|plaque|field/i)), 'the statue has a plaque you can read');
