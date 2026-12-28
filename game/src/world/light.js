@@ -42,7 +42,7 @@ vec3 streaks(vec2 p) { // light on the far bank, drawn down the water toward you
 }
 `;
 const FRAG = GLSL_HEAD + `
-uniform vec3 uAmb; uniform float uMood; uniform sampler2D iChannel3;
+uniform vec3 uAmb; uniform float uWet; uniform float uMood; uniform sampler2D iChannel3;
 void main() {
   vec2 p = uAt + fragCoord * 0.5;
   vec3 amb = uAmb;
@@ -50,6 +50,11 @@ void main() {
   vec3 c = amb;
   if (uLit > 0.0) {
     vec3 l = depthAt(p) > 0.0 ? streaks(p) : lightAt(p);
+    if (uWet > 0.0) { // wet stone: every light is drawn down toward you, broken up by the puddles' edges
+      vec2 q = vec2(p.x + (noise(vec2(p.x * 0.05, p.y * 0.5)) - 0.5) * 5.0, p.y);
+      vec3 m = max(max(lightAt(q - vec2(0.0, 18.0)) * 0.85, lightAt(q - vec2(0.0, 36.0)) * 0.68), lightAt(q - vec2(0.0, 56.0)) * 0.48);
+      l = max(l, m * uWet * (0.3 + 0.8 * smoothstep(0.36, 0.7, noise(vec2(p.x * 0.24 + 40.0, p.y * 0.045)))));
+    }
     l *= uLit * (0.965 + 0.07 * noise(vec2(p.x * 0.012 + uT * 2.2, p.y * 0.012)));
     float g = mod(floor(p.x * 2.0) + 2.0 * floor(p.y * 2.0), 4.0) * 0.25;   // a light dither so the pools fall off in soft steps
     l = floor(l * 22.0 + g) / 22.0;
@@ -165,7 +170,7 @@ export function nightLight(scene, depth, B) {
     return Object.assign(r, { lightKey: key, lightAt, amb: [1, 1, 1], paint: (l, s = []) => { px = null; paintLight(ctx, B, l, s, scene.textures); tex.refresh(); fillIn(scene, r, l, s); }, setWater() {}, tick() {}, lit: 0,
       setAmbient(rgb, lit) { r.amb = rgb.map(v => v / 255); r.setFillStyle(Phaser.Display.Color.GetColor(rgb[0] | 0, rgb[1] | 0, rgb[2] | 0)); over.setAlpha(lit * 0.4); r.lit = lit; return r; }, follow(v) { r.setPosition(v.x - 64, v.y - 64).setSize(v.width + 128, v.height + 128); } });
   }
-  const base = new Phaser.Display.BaseShader('night', FRAG, undefined, { ...lightUniforms(), uAmb: { type: '3f', value: { x: 1, y: 1, z: 1 } }, uMood: { type: '1f', value: 0 } });
+  const base = new Phaser.Display.BaseShader('night', FRAG, undefined, { ...lightUniforms(), uAmb: { type: '3f', value: { x: 1, y: 1, z: 1 } }, uMood: { type: '1f', value: 0 }, uWet: { type: '1f', value: 0 } });
   const moodKey = B.place && key + '_mood';
   if (moodKey) {
     const m = moodMap(B.place, B.w / 16, B.h / 16, { x0: B.x / 16, y0: B.y / 16 }), [mc, mx] = canvas(m.w, m.h); mx.putImageData(new ImageData(m.data, m.w, m.h), 0, 0); scene.textures.addCanvas(moodKey, mc);
@@ -180,7 +185,7 @@ export function nightLight(scene, depth, B) {
     quad: q, lightKey: key, lit: 0, moon: !!B.place, bounds: B, lightAt, amb: [1, 1, 1],
     paint(lights, spills = []) { px = null; paintLight(ctx, B, lights, spills, scene.textures); tex.refresh(); q.dirty = true; fillIn(scene, this, lights, spills); return this; },
     setWater(k, at, size) { water = { key: k }; q.shader?.setSampler2D('iChannel0', k, 0, CLAMP_NEAR); q.set('uDepAt', at); q.set('uDep', size); return this; },
-    setAmbient(rgb, lit, dark = 0) { if (moodKey) q.set('uMood', moodK(dark)); this.lit = lit; this.amb = rgb.map(v => v / 255); q.set('uAmb', { x: rgb[0] / 255, y: rgb[1] / 255, z: rgb[2] / 255 }); q.set('uLit', lit); return this; },
+    setAmbient(rgb, lit, dark = 0, wet = 0) { q.set('uWet', wet); if (moodKey) q.set('uMood', moodK(dark)); this.lit = lit; this.amb = rgb.map(v => v / 255); q.set('uAmb', { x: rgb[0] / 255, y: rgb[1] / 255, z: rgb[2] / 255 }); q.set('uLit', lit); return this; },
     follow(v) { q.values.uT = world.reducedMotion ? 12 : (scene.time.now / 1000) % 3600; q.update(v); },
   });
 }

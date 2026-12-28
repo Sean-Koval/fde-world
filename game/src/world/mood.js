@@ -14,11 +14,12 @@ const NIGHT = [74, 93, 160], DEEP = [66, 85, 150];
 const SKIES = {
   evening: [[0, 255, 255, 255], [0.1, 255, 241, 212], [0.24, 255, 216, 168], [0.36, 250, 192, 156], [0.48, 198, 154, 168], [0.6, 130, 122, 176], [0.78, ...NIGHT], [0.85, ...DEEP]],
   morning: [[0, 255, 255, 255], [0.1, 255, 246, 226], [0.24, 255, 224, 198], [0.36, 236, 192, 194], [0.48, 184, 160, 200], [0.6, 128, 128, 188], [0.78, ...NIGHT], [0.85, ...DEEP]],
+  fog: [[0, 240, 243, 246], [0.12, 232, 232, 232], [0.3, 222, 200, 196], [0.46, 178, 160, 178], [0.6, 130, 126, 172], [0.78, 80, 96, 152], [0.85, 72, 88, 142]],
   rain: [[0, 206, 218, 230], [0.12, 184, 200, 220], [0.3, 176, 184, 208], [0.48, 138, 140, 184], [0.6, 108, 114, 172], [0.78, 72, 90, 158], [0.85, 64, 84, 150]],
 };
 // Seasons lean the same skies: autumn evenings glow, a snowy night is deeper and bluer so the snow keeps its shape and the
 // lamps have something to light up.
-const SEASON = { spring: [[1, 1, 1], [1, 1.02, 1.02]], summer: [[1, 1, 1], [1, 1, 1]], fall: [[1, 0.985, 0.94], [1.08, 0.99, 0.94]], winter: [[0.975, 0.985, 1], [0.88, 0.95, 0.97]] };
+const SEASON = { spring: [[1, 1, 1], [1, 1.02, 1.02]], summer: [[1, 1, 1], [1, 1, 1]], fall: [[1, 0.985, 0.94], [1.02, 1.0, 0.97]], winter: [[0.975, 0.985, 1], [0.88, 0.95, 0.97]] };
 const mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
 function along(stops, d) {
@@ -27,15 +28,14 @@ function along(stops, d) {
   return [1, 2, 3].map((n) => mix(a[n], b[n], k));
 }
 export const litAt = (dark) => clamp((dark - 0.22) / 0.35);
-export const moodK = (dark) => smooth(0.2, 0.66, dark);
+export const moodK = (dark) => smooth(0.3, 0.74, dark);
 export function skyAt(dark, { season = 'summer', weather = 'clear', heavy = false, morning = false } = {}) {
-  const d = clamp(dark, 0, 0.85), eve = along(SKIES[weather === 'rain' ? 'rain' : morning ? 'morning' : 'evening'], d), k = smooth(0.1, 0.6, d), lean = SEASON[season] || SEASON.summer;
+  const d = clamp(dark, 0, 0.85), eve = along(SKIES[weather === 'rain' || weather === 'fog' ? weather : morning ? 'morning' : 'evening'], d), k = smooth(0.1, 0.6, d), lean = SEASON[season] || SEASON.summer;
   // season by day only shows with the light getting low (a clear noon stays untouched, and costs nothing to draw)
   const day = smooth(0, 0.12, d);
   let c = eve.map((v, i) => v * mix(mix(1, lean[0][i], day), lean[1][i], k));
   const low = 1 - smooth(0.2, 0.5, d);
   if (weather === 'snow') c = [c[0] * mix(1, 0.94, low), c[1] * mix(1, 0.965, low), c[2]];
-  if (weather === 'fog') c = c.map((v, i) => v * mix(1, [0.94, 0.955, 0.965][i], low));
   if (heavy && weather === 'rain') c = c.map((v) => v * mix(1, 0.93, low));
   return c.map((v) => Math.min(255, v));
 }

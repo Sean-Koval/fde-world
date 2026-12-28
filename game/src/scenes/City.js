@@ -688,7 +688,7 @@ export class CityScene extends Phaser.Scene {
       alpha: { values: [0, 0.95, 0.95, 0.9, 0], interpolation: 'linear' }, emitting: false,
     }).setDepth(NIGHT_DEPTH + 3);
     // light fog: a pale veil under the night tint
-    this.fog = this.add.image(0, 0, 'fx_white').setOrigin(0, 0).setDepth(NIGHT_DEPTH - 0.5).setTint(0xdfe3ec).setAlpha(0.24).setVisible(false);
+    this.fog = this.add.image(0, 0, 'fx_white').setOrigin(0, 0).setDepth(NIGHT_DEPTH - 0.5).setTint(0xdfe3ec).setAlpha(0.24).setVisible(false); this.fog.followsView = true;
     this.leaves = this.add.particles(0, 0, 'fx_leaf', {
       speedX: { min: -14, max: 14 }, speedY: { min: 4, max: 14 }, gravityY: 6, lifespan: 3400, rotate: { min: 0, max: 360 },
       alpha: { start: 1, end: 0 }, emitting: false,
@@ -1224,7 +1224,7 @@ export class CityScene extends Phaser.Scene {
     this._dark = dark; world.darkness = dark;
     world.sky = { season: this.season, weather: this.rainOn ? 'rain' : this.snowOn ? 'snow' : this.fogOn ? 'fog' : 'clear', heavy, morning: this.hourNow() < 12 };
     const c = skyAt(dark, world.sky), lit = litAt(dark);
-    this.night.setAmbient(c, lit, dark).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
+    this.night.setAmbient(c, lit, dark, this.rainOn ? (heavy ? 1 : 0.85) : 0).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
     for (const lot of this.lots) { if (lot.lit) lot.lit.setAlpha(lit * 0.9); for (const p of lot.litParts || []) p.setAlpha(lit); }
     for (const p of this.stopLit) p.setAlpha(lit);
     this.sunShade?.update(this.hourNow(), dark);
