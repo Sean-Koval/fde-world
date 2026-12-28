@@ -14,16 +14,17 @@ function doorway(g, x, y) {
 }
 // Everything the light at this tile can fall on, walls included. Off the plan it is the open ground round about.
 export function litTiles(g, x0, y0) {
-  const seen = new Set(), key = (x, y) => x + ',' + y, inside = g.open(x0, y0), todo = [[x0, y0]];
+  const seen = new Set(), key = (x, y) => (y + 8) * 4096 + x + 64, inside = g.open(x0, y0), todo = [x0, y0]; // a tile is one number: see tileOf
   if (!inside && g.wall(x0, y0)) { for (const [a, b] of [[0, 1], [0, 2], [0, 3], [-1, 0], [1, 0]]) if (g.open(x0 + a, y0 + b)) return litTiles(g, x0 + a, y0 + b); return seen; }
   while (todo.length) {
-    const [x, y] = todo.pop(), k = key(x, y); if (seen.has(k) || x < -8 || y < -3 || x > g.W + 8 || y > g.H + 5) continue;
+    const y = todo.pop(), x = todo.pop(), k = key(x, y); if (seen.has(k) || x < -8 || y < -3 || x > g.W + 8 || y > g.H + 5) continue;
     if (inside ? !g.open(x, y) : g.at(x, y) !== ' ') { if (g.wall(x, y) && inside) { seen.add(k); if (!g.isV(x, y) && g.wall(x, y - 1) && !g.isV(x, y - 1)) seen.add(key(x, y - 1)); } continue; }
     seen.add(k); if (inside && doorway(g, x, y) && !(x === x0 && y === y0)) continue;
-    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) todo.push([x + a, y + b]);
+    todo.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
   }
   return seen;
 }
+export const tileOf = k => [k % 4096 - 64, Math.floor(k / 4096) - 8];
 export function nightLight(g, { dark = 0, lamps = [], out = () => false }) {
   const pad = 8, W = (g.W + 2 * pad) * U, H = (g.H + 2 * pad) * U;
   // shade: indoors only. The ground outside and the rooms with no roof were painted in night colours already.
@@ -33,7 +34,7 @@ export function nightLight(g, { dark = 0, lamps = [], out = () => false }) {
   const [gc, c] = makeCanvas(W / 2, H / 2), reach = new Map(); c.scale(0.5, 0.5); c.translate(pad * U, pad * U); c.globalCompositeOperation = 'lighter';
   for (const [x, y, r, a, kind = 'warm', ry = r] of lamps) {
     const tx = Math.floor(x / U), ty = Math.floor(y / U), k = tx + ',' + ty; if (!reach.has(k)) reach.set(k, litTiles(g, tx, ty)); const tiles = reach.get(k); if (!tiles.size) continue;
-    c.save(); c.beginPath(); for (const t of tiles) { const [a1, b1] = t.split(',').map(Number); if (Math.abs(a1 * U + 8 - x) < r + 24 && Math.abs(b1 * U + 8 - y) < ry + 24) c.rect(a1 * U, b1 * U, U, U); } c.clip();
+    c.save(); c.beginPath(); for (const t of tiles) { const a1 = t % 4096 - 64, b1 = Math.floor(t / 4096) - 8; if (Math.abs(a1 * U + 8 - x) < r + 24 && Math.abs(b1 * U + 8 - y) < ry + 24) c.rect(a1 * U, b1 * U, U, U); } c.clip();
     c.translate(x, y); c.scale(1, ry / r); const q = c.createRadialGradient(0, 0, 0, 0, 0, r), col = COL[kind]; q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(0.35, `rgba(${col},${a * 0.5})`); q.addColorStop(0.7, `rgba(${col},${a * 0.14})`); q.addColorStop(1, `rgba(${col},0)`);
     c.fillStyle = q; c.fillRect(-r, -r, 2 * r, 2 * r); c.restore();
   }
