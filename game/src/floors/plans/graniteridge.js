@@ -65,4 +65,9 @@ export default {
     { id: 'staff6', x: 38.5, y: 12.2, face: 'down', work: 'type' },
     { id: 'staff7', x: 25, y: 23.7, face: 'down', work: 'type' },
   ],
+  extras: [
+    [7.5, 12.9, 'up', 'type', 'recovery agent'], [4.4, 14.3, 'left', 'phone', 'recovery agent'], [41.2, 6, 'right', 'write', 'mechanic', { outfit: 'coverall' }], [35.6, 9.4, 'right', 'write', 'car inspector', { outfit: 'hivis' }],
+    { x: 15.6, y: 20.34, face: 'down', do: 'sit', role: 'driver, waiting', z: 20.54 }, { x: 22.4, y: 20.34, face: 'down', do: 'sittalk', role: 'driver, waiting', z: 20.54 }, [24.7, 22.1, 'right', 'eat', 'recovery agent'], [26.8, 18.5, 'up', 'talk', 'recovery agent'], [26.7, 25.5, 'up', 'talk', 'driver'],
+    { x: 9.9, y: 22.64, face: 'down', do: 'sit', role: 'recovery agent', z: 22.84 },
+  ],
 };

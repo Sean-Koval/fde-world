@@ -69,4 +69,9 @@ export default {
     { id: 'staff7', x: 8.6, y: 12.46, face: 'down', sit: 1 },
     { id: 'staff8', x: 2.6, y: 15.26, face: 'down', sit: 1 },
   ],
+  extras: [
+    [22.5, 6.1, 'up', 'type', 'underwriter'], [18.7, 9.7, 'up', 'type', 'underwriter'], [2.7, 7.5, 'up', 'talk', 'shopkeeper'],
+    [2.2, 12.46, 'down', 'sit', 'broker'], [3.6, 12.46, 'down', 'sittalk', 'baker', { outfit: 'apron' }], [24.4, 14.16, 'down', 'sit', 'broker'], [22.2, 17.5, 'right', 'read', 'broker'],
+    [35.3, 17.2, 'up', 'sit', 'risk analyst'], [38.1, 17.2, 'up', 'sit', 'risk analyst'], [19.6, 25.5, 'right', 'eat', 'underwriter'], [21.2, 22.7, 'up', 'talk', 'clerk'],
+  ],
 };
