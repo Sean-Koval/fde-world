@@ -27,6 +27,7 @@ const steps = [
   ['curveballs come from someone in the room', 'node tests/round/curve-from.test.mjs'],
   ['the hands on the plan and the design board: a case goes through where it breaks, and order never scores', 'node tests/round/boardedit.test.mjs'],
   ['eval plan and judge call', 'node tests/round/evals.test.mjs'],
+  ['the meeting talks back', 'node tests/round/meeting.test.mjs'],
   ['scoring checks', 'node tests/round/scoring.test.mjs'],
   ['second draft: one rewrite of the weakest card, scored before and after', 'node tests/round/redraft.test.mjs'],
   ['results lead with one thing: the weakest part, your own words, what a stronger answer adds', 'node tests/round/onething.test.mjs'],
