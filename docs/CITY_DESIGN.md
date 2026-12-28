@@ -48,6 +48,8 @@ layout, always in whole tiles:
   forecourt, so the street is wider there. A door never faces lawn.
 - The buildings of a block stand a few px aside (`ASIDE`), so a walk or an alley runs through every block but one row: from
   Halvorsen to Ridgeview is 25 tiles on foot, not 45.
+- Each square has its own paving, medallion shape and name (`city.squares[].name`, cut into the stone): Tree Ring, Sun Cross, Tide
+  Cross, Clover Cross, Gear Cross, Diamond Cross.
 - Garden borders (`city.borders`: dug beds with a stone edging, painted by `ground/bake.js`) mark the plaza's corners, each
   a different shape, the place under each district's sign and the lawns along the main street. The way to the Spire is a
   planted avenue; the west street ends in a garden court with a pool.

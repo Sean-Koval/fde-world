@@ -35,7 +35,7 @@ export function groundSpec(city, season) {
   for (const p of city.promenades || []) for (const [a, b] of p.runs) for (let t = a; t <= b; t++) { const [x, y] = promTile(p, t, 1); if (city.ground[y]?.[x]?.startsWith('grass')) beds.add(key(x, y)); }
   for (const [x, y] of city.wideBeds || []) beds.add(key(x, y));
   const f = city.props.find((p) => p.name === 'fountain_lg'), g = city.props.find((p) => p.name === 'statue' || p.name === 'fountain');
-  const inlaid = (x, y) => (city.squares || []).some((s) => Math.abs(x - s.cx) <= 2 && Math.abs(y - s.cy) <= 2);
+  const inlaid = (x, y) => (city.squares || []).some((s) => Math.abs(x - s.cx) <= 2 && Math.abs(y - s.cy) <= 3);
   return {
     noWear: isCity ? inlaid : undefined,   // no drain covers or cracks in the middle of a medallion
     W: city.W, H: city.H, ground: city.ground, season, beds, borders: city.borders ? new Set(city.borders.map(([x, y]) => key(x, y))) : undefined, rails, railSet: new Set(rails.map(([x, y]) => key(x, y))), cut: city.tram?.cut || [],
