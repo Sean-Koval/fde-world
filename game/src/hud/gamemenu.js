@@ -17,6 +17,7 @@ import { titleOf, nextUnlock } from '../core/career.js';
 import { readDraft } from '../core/storage.js';
 import index from '../data/index.json';
 import { destinations, includesQuery, navigate } from '../world/destinations.js';
+import { zoneById } from '../world/zones.js';
 import { startJourney } from '../world/journey.js';
 import './gamemenu.css';
 
@@ -30,6 +31,7 @@ const STEP_TEXT = { brief: 'the brief', discovery: 'discovery', framing: 'the pr
 const STATE_TEXT = { active: 'Round open', weekly: 'This week', played: 'Played', open: 'Open', locked: 'Locked', hq: 'Home base', learn: 'Lessons' };
 // what a place is, at a glance: a drawn icon, or a square in the colour it has on the map
 const STATE_ICON = { active: 'run', weekly: 'flag', locked: 'lock', hq: 'home', learn: 'cap', tram: 'tram', area: 'world' };
+const AREA_SHEET = { works: 'hud:works', yard: 'hud:yard', docks: 'hud:docks', spire: 'hud:tower' }; // what you came to a side area for
 const AREA_ICON = { works: 'scroll', yard: 'plug', docks: 'cards', spire: 'trophy' }; // the same picture as each area's own window
 const mark = (state) => icon(STATE_ICON[state]) || `<i class="dot" style="--c:${STATE_COLOR[state]}"></i>`;
 
@@ -79,7 +81,9 @@ export class GameMenu {
     this.free = holdFocus(this.back);
     win.querySelector('[data-a="close"]')?.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); this.close(); });
     win.tabIndex = -1;
-    setTimeout(() => (world.touch ? win : win.querySelector(first))?.focus({ preventScroll: true }), 0);
+    // at once, so Esc and Enter pressed in one breath do what the menu shows; and again if the press that opened it took it back
+    const take = () => { if (this.back.contains(win) && !win.contains(document.activeElement)) (world.touch ? win : win.querySelector(first))?.focus({ preventScroll: true }); };
+    take(); setTimeout(take, 0);
   }
   // Arrow keys go to the nearest button that way, so the tiles work like a game menu.
   move(dir) {
@@ -98,7 +102,7 @@ export class GameMenu {
     const p = el('div', 'gm-panel ui-win');
     const name = PROFILE.p?.name || 'You', up = nextUnlock();
     const draft = readDraft(), open = draft?.sid ? index.scenarios.find(x => x.id === draft.sid) : null;
-    const wk = world.city?.weeklyCo, zone = world.mode === 'zone', next = this.nextUp(open, draft, wk, zone);
+    const wk = world.city?.weeklyCo, zone = world.mode === 'zone', next = this.nextUp(open, draft, wk), area = zone && AREA_SHEET[world.zone?.zoneId] ? zoneById(world.zone.zoneId) : null;
     let n = 0;
     const tile = (a, ic, t, d) => `<button type="button" class="ui-tile gm-item" data-a="${a}" data-key="${++n}" aria-keyshortcuts="${n}">${icon(ic)}<span>${t}</span><small>${d}</small><kbd class="ui-key dim" aria-hidden="true">${n}</kbd></button>`;
     p.innerHTML = `<div class="ui-bar"><b class="ttl">Game menu</b><button type="button" class="ui-btn sm sq" data-a="close" aria-label="Close" data-tip="Close (Esc)">${glyph('close')}</button></div>
@@ -115,7 +119,7 @@ export class GameMenu {
           <span class="ed">${glyph('edit')}Name and look</span>
         </button>
         <section class="gm-set"><h3 class="ui-h">Go somewhere</h3>
-          ${tile('map', 'map', 'City map', 'Click a company to walk there')}
+          ${area ? tile('area', AREA_ICON[area.id], area.name, 'You are here: see what to practice') : tile('map', 'map', 'City map', 'Click a company to walk there')}
           ${tile('world', 'world', 'World map', 'Harbor Park and the side areas')}
           ${tile('learn', 'cap', 'Learning Center', 'Lessons and a guided first round')}
           ${tile('hq', 'home', 'Back to HQ', 'Straight to your own front door')}
@@ -149,6 +153,7 @@ export class GameMenu {
     const act = {
       resume: () => this.close(),
       map: () => this.openMap(true),
+      area: () => leave(AREA_SHEET[area.id]),
       world: () => leave('hud:worldmap'),
       board: () => leave('hud:career', { tab: 'team' }),
       wardrobe: () => leave('hud:career', { tab: 'wardrobe' }),
@@ -158,7 +163,7 @@ export class GameMenu {
       settings: () => leave('hud:menu'),
       learn: () => leave('hud:learn'),
       round: () => { this.close(); bus.emit('hud:resumeround', {}); },
-      weekly: () => { const id = wk.id; if (zone) { this.close(); bus.emit('hud:locate', {}); } else this.go(id); },
+      weekly: () => this.go(wk.id),
       save: () => this.saveNow($('save')),
       sound: () => { this.hud.toggleSound(); noise(); },
       music: () => { this.hud.toggleMusic(); noise(); },
@@ -178,12 +183,12 @@ export class GameMenu {
     this.show(p, 'Game menu', '.gm-next .go');
   }
   // The one thing to do next: the round you left open, this week's client, or what to practice once that is done.
-  nextUp(open, draft, wk, zone) {
+  nextUp(open, draft, wk) {
     if (open) return { ic: 'run', k: 'Round open', t: open.company, d: STEP_TEXT[draft.scr] ? `You stopped at ${STEP_TEXT[draft.scr]}. It is just as you left it.` : 'Pick up where you left off.', a: 'round', b: 'Resume the round', g: 'next' };
     if (!wk) return { ic: 'target', k: 'Next', t: 'Practice a skill', d: 'See which one is holding you back.', a: 'skills', b: 'Show me', g: 'next' };
     const day = (s) => { const [y, m, d] = String(s).split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
     if (PRO.hist.some(h => h?.sid === wk.id && h.date && day(h.date) >= weekMonday())) return { ic: 'target', k: `${esc(wk.company)} is done for this week`, t: 'Work on your weakest skill', d: 'Or pick any open company on the city map.', a: 'skills', b: 'Show me', g: 'next' };
-    return { ic: 'flag', k: PRO.hist.length ? "This week's client" : 'Your first client', t: wk.company, d: `Tier ${wk.tier}, yours until Sunday.${world.city?.weeklyAway ? ' In Harbor Park, by tram.' : ''}`, a: 'weekly', b: zone ? 'Show me' : 'Walk there', g: 'walk' };
+    return { ic: 'flag', k: PRO.hist.length ? "This week's client" : 'Your first client', t: wk.company, d: `Tier ${wk.tier}, yours until Sunday.${world.city?.weeklyAway ? ' In Harbor Park, by tram.' : ''}`, a: 'weekly', b: 'Walk there', g: 'walk' };
   }
   savedLine(t = lastSaved()) { return `${t ? `Last saved ${esc(fmtTime(t))}. ` : ''}Rounds and drills save as you play.`; }
   saveNow(btn) {
