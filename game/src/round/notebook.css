@@ -8,6 +8,9 @@
   body.in-round.rd-talk:not(.look-calm) #dlgbox:has(> .nf.live) > .dlg { max-height: max(140px, calc(var(--dlg-h) - 152px)); }
   body.in-round.rd-talk:not(.look-calm) #dlgbox > .compose { flex-direction: row; } body.in-round.rd-talk:not(.look-calm) #dlgbox > .compose .btn { min-width: 76px; }
   body.in-round.rd-talk:not(.look-calm) #dlgbox .history { margin: 3px 0 0; }
+  /* with Sam's bar on top (the guided round) the answer gives up the room, and scrolls in its own box */
+  body.in-round.rd-talk:not(.look-calm) .gd-tip ~ #dlgbox:has(> .nf.live) > .dlg { max-height: max(96px, calc(var(--dlg-h) - 224px)); }
+  body.in-round.rd-talk:not(.look-calm) .gd-tip ~ #dlgbox:has(> .nf.live) > .eng-leads small { display: none; }
 }
 .rd .nf-h, .rd .nf-open { appearance: none; border: 1px solid var(--doc-line-2); border-radius: 3px; background: var(--doc); color: var(--doc-ink); font: 600 12.5px/1.2 var(--body); min-height: 28px; padding: 4px 9px; cursor: pointer; }
 .rd .nf-h:hover, .rd .nf-open:hover { background: var(--doc-2); }

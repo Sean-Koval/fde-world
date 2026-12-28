@@ -85,8 +85,6 @@
 .rd .who-list .p { display: flex; gap: 10px; align-items: center; }
 .rd .por { width: 48px; height: 48px; image-rendering: pixelated; border: 0; box-shadow: 0 0 0 2px var(--ui-line); background: #cfc3a8; flex: none; }
 .rd .por.lg { width: 96px; height: 96px; }
-.rd .modeline { display: flex; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px; background: var(--doc-2); border-radius: 3px; font-size: 14px; }
-.rd .modeline b { font: 600 14px/1.4 var(--body); }
 
 /* ---------- discovery ---------- */
 .rd .budget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 10px; font: 400 var(--t-sm)/1.2 var(--pixel); }
