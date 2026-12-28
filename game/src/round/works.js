@@ -11,7 +11,7 @@ import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
 import { PARTS, BRIEFS, LEVELS, PATH_N, SIDE_N, BREAK_N, BREAK_CLEAR, WORKS, loadWorks, partById, briefById, briefNow, reqChips, emptyDesign,
   cleanDesign, refDesign, latencyOf, costOf, simulate, finishDraft, starsOf, levelOpen, briefOpen, worksLine, breakCase, judgeBreak, breakFixes, dayWith,
-  finishBreaks, newSeed, napkinCase, isDefended, traceOf, sinceLast, WEAK } from '../core/works.js';
+  finishBreaks, newSeed, napkinCase, isDefended, traceOf, sinceLast, WEAK, keepDrawing, lastDrawing } from '../core/works.js';
 import { todaysJob, finishJob, jobOf, jobsDone, weekOf, changedBrief, solve } from '../core/works-daily.js';
 import { hasReview } from '../core/worksreview.js';
 import { openReview, leaveReview, reviewHTML, bindReview, reviewStars, reviewTalk, numbersHTML, dialHTML, bindDial } from './worksreview.js';
@@ -168,12 +168,13 @@ function draftHTML(st) {
   // The first brief a player ever opens: how to go about it, from the person who runs the hall.
   const first = !st.job && !st.prev && !BRIEFS.some(x => WORKS.briefs[x.id]?.tries) ? `<div class="wk-wren"><img class="por" src="${portraitURL(specFor({ id: 'works' }, 'works-wren', 'Chief draftsperson'), 'happy', 'Wren', 'works-wren')}" alt=""><p class="sm"><b>Wren:</b> The blue tags on the brief are promises. For each one, ask what goes wrong if nobody keeps it, then find the part that does. Rest your mouse on a part to see what it's for.</p></div>` : '';
   const n = placedCount(d), promises = reqChips(B).length;
+  const back = !n && !st.job && lastDrawing(st.id) ? '<div class="wk-putback"><span class="sm">Your last drawing for them is in the drawer.</span><button class="btn ghost sm" data-putback>Put it back</button></div>' : '';
   // On a wide screen the drawing stays put on the left and the parts are beside it.
   return `<div class="wk-table wk-draft"><div>${briefHTML(b, st)}
     ${boardHTML(d, { sel: st.sel })}
     ${dialHTML(st)}
     ${meterHTML(B, d)}</div>
-    <div>${first}${last}<div id="wkDoes">${does}</div>
+    <div>${first}${last}${back}<div id="wkDoes">${does}</div>
     <div class="wk-pal"><div class="wk-pcap">Path parts</div><div class="wk-chips">${pal('path')}</div><div class="wk-pcap">Rail parts</div><div class="wk-chips">${pal('side')}</div></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="wkRun"${placedCount(d) ? '' : ' disabled'}>${st.job ? 'Run the day' : 'Take it to review'}</button><button class="btn ghost sm" data-clear${placedCount(d) ? '' : ' disabled'}>Clear the board</button><button class="btn ghost sm" data-back>Back to briefs</button></div>
     <p class="mute sm">${n ? `${n} part${n === 1 ? '' : 's'} down, ${promises} promise${promises === 1 ? '' : 's'} to keep. ` : ''}${st.job ? 'Nobody to convince today. It has to hold, with nothing on it that could come off. Gold if that\'s your first run.' : 'Three people from the customer ask about it before traffic runs. Leave out what you can\'t explain.'}</p>
@@ -182,6 +183,7 @@ function draftHTML(st) {
 function afterChange(C, st, sel) {
   const b = briefOf(st);
   st.curveNow = false;
+  if (!st.job) keepDrawing(st.id, st.design);
   if (b.curve && !st.curved && placedCount(st.design) >= b.curve.at) { st.curved = true; st.curveNow = true; sfx('alert'); }
   redraw(C, sel);
 }
@@ -218,6 +220,7 @@ function bindDraft(C, pane) {
     },
   });
   if (hasReview(st.id)) bindDial(st, pane, calm());
+  const pb = $('[data-putback]', pane); if (pb) pb.onclick = () => { st.design = lastDrawing(st.id); st.sel = null; st.msg = ''; sfx('paper'); afterChange(C, st, '#wkRun'); };
   const cl = $('[data-clear]', pane); if (cl) cl.onclick = () => { st.design = emptyDesign(); st.sel = null; st.msg = ''; sfx('paper'); redraw(C, '[data-part]'); };
   const bk = $('[data-back]', pane); if (bk) bk.onclick = () => { C.works = null; redraw(C, null, true); };
   const run = $('#wkRun', pane);

@@ -8,6 +8,9 @@ import { Paint, tone, textW, hash2 } from './paint.js';
 // tube: the glass the packets run through, and the fan's hub, in world units from the picture's top left.
 export const RIG_ART = { w: 336, h: 184, tube: { x0: 42, x1: 122, y0: 33, y1: 55 }, fan: { x: 146.5, y: 43 }, screen: [66, 66, 28, 9], lights: [[62, 80], [66, 80], [70, 80]] };
 const drum = (ramp, lo = 0.2, hi = 0.8) => (v, x, y) => { const s = Math.sqrt(Math.max(0, 1 - v * v)); return tone(ramp, lo + (hi - lo) * Math.max(0, Math.min(1, 0.5 * s - v * 0.62 + 0.12)), x, y, 0.35); };
+// The letters of its sign alone, laid over it after dark: they are what is lit, not the board behind them.
+const SIGN = 'TEST RIG';
+export function paintRigLetters() { const p = new Paint(336, 32); return p.text(SIGN, 160 - textW(SIGN, 3) / 2, 6, 'y3', 3), p; }
 export function paintRig() {
   const p = new Paint(336, 184), cy = 86, steel = drum('s', 0.1, 0.98), blue = drum('u', 0.1, 0.9);
   // the slab, with a hazard edge
@@ -37,7 +40,7 @@ export function paintRig() {
   p.rect(70, 22, 6, 34, (i) => (i < 1 ? 's4' : 's1')); p.rect(252, 22, 6, 34, (i) => (i < 1 ? 's4' : 's1'));
   p.rect(62, 18, 204, 6, (i, j) => (j < 1 ? 's5' : j > 4 ? 's0' : i % 12 < 2 ? 's1' : 's3'));
   for (let x = 66; x < 262; x += 14) { p.line(x, 17, x, 8, 's2'); } p.rect(64, 7, 200, 2, (i, j) => (j < 1 ? 's5' : 's1')); p.rect(64, 12, 200, 1, 's2');
-  const nm = 'TEST RIG', tw = textW(nm, 3); p.rect(160 - tw / 2 - 8, 1, tw + 16, 25, 'w1'); p.rect(160 - tw / 2 - 6, 3, tw + 12, 21, (i, j) => (i % 8 === 0 || j % 8 === 0 ? 'u2' : 'u1')); p.text(nm, 160 - tw / 2, 6, 'y3', 3, 'u0');
+  const nm = SIGN, tw = textW(nm, 3); p.rect(160 - tw / 2 - 8, 1, tw + 16, 25, 'w1'); p.rect(160 - tw / 2 - 6, 3, tw + 12, 21, (i, j) => (i % 8 === 0 || j % 8 === 0 ? 'u2' : 'u1')); p.text(nm, 160 - tw / 2, 6, 'y3', 3, 'u0');
   for (let y = 26; y < 166; y += 7) p.rect(318, y, 9, 2, (i, j) => (j < 1 ? 's4' : 's1')); p.rect(316, 16, 2, 152, 's3'); p.rect(327, 16, 2, 152, 's1'); p.rect(262, 16, 67, 3, (i, j) => (j < 1 ? 's5' : 's1'));
   // pipes and a pressure tank at the left
   p.rect(30, 134, 22, 34, (i, j, x, y) => { const v = (i - 10.5) / 11; return j < 3 ? 's5' : j % 15 < 1 ? 'r0' : tone('r', 0.75 - v * 0.5, x, y, 0.3); }); p.line(40, 134, 40, 122, 's3', 3); p.line(40, 122, 66, 122, 's3', 3); p.disc(33, 128, 5, (x, y) => (x * x + y * y > 15 ? 's0' : 'white')); p.line(33, 128, 35, 125, 'r2');

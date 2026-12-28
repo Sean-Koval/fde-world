@@ -22,6 +22,7 @@
 .wk-meter.over .wk-mv { color: var(--no); }
 /* Wren's word on the first brief */
 .wk-wren { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; padding: 8px 10px; background: var(--ui-2); border-left: 3px solid var(--info); } .wk-wren p { margin: 0; } .rd .wk-wren .por { flex: 0 0 auto; width: 44px; height: 44px; }
+.wk-putback { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; padding: 6px 10px; background: var(--ui-2); border-left: 3px solid var(--gold); }
 #wkDoes .wk-does { min-height: 4.4em; margin-bottom: 0; }
 /* where the time and the money go */
 .wk-spend { margin-top: 12px; }

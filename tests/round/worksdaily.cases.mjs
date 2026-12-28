@@ -1,6 +1,6 @@
 // Today's commission, the trace on a failing run, and what one copied drawing can earn (worksdaily.test.mjs runs this).
 import './ls-mock.mjs';
-import { BRIEFS, PARTS, WORKS, loadWorks, resetWorks, simulate, cleanDesign, refDesign, briefById, traceOf, sinceLast, napkinCase, finishDraft } from '../../game/src/core/works.js';
+import { BRIEFS, PARTS, WORKS, loadWorks, resetWorks, simulate, cleanDesign, refDesign, briefById, traceOf, sinceLast, napkinCase, keepDrawing, lastDrawing } from '../../game/src/core/works.js';
 import { CHANGES, changedBrief, solve, spareOn, jobFor, todaysJob, finishJob, jobOf, jobsDone, weekOf } from '../../game/src/core/works-daily.js';
 import { store } from '../../game/src/core/storage.js';
 import { judgeReview } from '../../game/src/core/worksreview.js';
@@ -62,6 +62,14 @@ export function run(assert) {
   ok(WORKS.briefs.pinecrest.stars === 3 && WORKS.breaks.best === 3 && jobsDone() === 0 && weekOf(day(4)).every(x => !x.stars), 'an older save loads with its stars and an empty week');
   store.set('works', { days: { nonsense: 4, '2026-12-28': { id: 'nobody', stars: 9 }, '2026-12-29': { id: 'cobalt', stars: 9, runs: -2, lv: 77 } }, sealed: 'x' }); loadWorks();
   ok(Object.keys(WORKS.days).join() === '2026-12-29' && WORKS.days['2026-12-29'].stars === 3 && WORKS.days['2026-12-29'].lv === 2 && jobsDone() === 0, 'bad saved days are cleaned');
+  resetWorks();
+
+  // the last drawing of each brief is kept, and only that
+  keepDrawing('pinecrest', cleanDesign({ path: ['llm'], side: [] })); ok(!lastDrawing('pinecrest'), 'one part is not a drawing yet');
+  const mine = cleanDesign({ path: ['queue', null, 'llm'], side: [null, 'audit'] });
+  keepDrawing('pinecrest', mine); loadWorks(); ok(JSON.stringify(lastDrawing('pinecrest')) === JSON.stringify(mine) && !lastDrawing('cobalt') && !WORKS.briefs.pinecrest, 'a drawing comes back after a reload, slot for slot, with no stars of its own');
+  lastDrawing('pinecrest').path[0] = null; ok(lastDrawing('pinecrest').path[0] === 'queue', 'changing the copy leaves the kept one alone');
+  store.set('works', { drawings: { nobody: mine, cobalt: { path: ['evals', 'zzz', 'llm', 'llm'], side: 3 }, marrow: 7 } }); loadWorks(); ok(!Object.keys(WORKS.drawings).length, 'bad saved drawings are dropped');
   resetWorks();
 
   // where a break stopped
