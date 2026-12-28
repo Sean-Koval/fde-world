@@ -116,6 +116,9 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   });
   check(cm.sites === 17 && cm.named === 17 && cm.bad.length === 0, `every building on it is named, and no name covers another, a building or you (${cm.named} of ${cm.sites}${cm.bad.length ? '; ' + cm.bad.join(', ') : ''})`);
   check(cm.fits, 'the map and its list fit the window');
+  const order = await page.evaluate(() => [...document.querySelectorAll('.gm-legend .gm-co')].map(b => b.className.match(/st-(\w+)/)[1]));
+  const away = await page.evaluate(() => document.querySelectorAll('.gm-away ~ .gm-co').length), here = order.slice(0, order.length - away), shut = here.indexOf('locked');
+  check(/active|weekly|open/.test(order[0]) && here.slice(shut).every(x => x === 'locked'), `the list starts with what you can walk into and leaves the locked companies for last (${here.join(' ')})`);
   check(await page.evaluate(() => { document.querySelectorAll('.gm-legend [data-id]')[3].focus(); return document.querySelectorAll('.gm-map .mv-route path').length > 1; }), 'looking at a company in the list draws the way there');
   // Esc goes back to the menu, then the map's list walks you to a company
   if (vp.name === 'desktop') {

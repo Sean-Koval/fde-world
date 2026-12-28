@@ -30,6 +30,7 @@ const STEP_TEXT = { brief: 'the brief', discovery: 'discovery', framing: 'the pr
 const STATE_TEXT = { active: 'Round open', weekly: 'This week', played: 'Played', open: 'Open', locked: 'Locked', hq: 'Home base', learn: 'Lessons' };
 // what a place is, at a glance: a drawn icon, or a square in the colour it has on the map
 const STATE_ICON = { active: 'run', weekly: 'flag', locked: 'lock', hq: 'home', learn: 'cap', tram: 'tram', area: 'world' };
+const AREA_ICON = { works: 'scroll', yard: 'plug', docks: 'cards', spire: 'trophy' }; // the same picture as each area's own window
 const mark = (state) => icon(STATE_ICON[state]) || `<i class="dot" style="--c:${STATE_COLOR[state]}"></i>`;
 
 // Last explicit or automatic save, for the menu's line.
@@ -115,7 +116,7 @@ export class GameMenu {
         <section class="gm-next ui-box gold" aria-label="Next">
           ${icon(next.ic, { size: 48 })}<div><span class="ui-kick">${next.k}</span><b>${esc(next.t)}</b><p>${esc(next.d)}</p></div>
           <button type="button" class="ui-btn go" data-a="${next.a}">${next.g ? glyph(next.g) : ''}${next.b}</button>
-          <button type="button" class="ui-btn gm-resume" data-a="resume">Resume<kbd class="ui-key dim" aria-hidden="true">Esc</kbd></button>
+          <button type="button" class="ui-btn gm-resume" data-a="resume">Keep walking<kbd class="ui-key dim" aria-hidden="true">Esc</kbd></button>
         </section>
         <button type="button" class="gm-pass gm-item ui-doc" data-a="character" aria-label="Your badge: ${esc(name)}, ${esc(titleOf(PRO.tier))}. Change your name and look">
           <span class="pic"><img src="${portraitURL(playerSpec(PLAYER_SPEC), 'happy')}" alt=""></span>
@@ -188,7 +189,7 @@ export class GameMenu {
   }
   // The one thing to do next: the round you left open, this week's client, or what to practice once that is done.
   nextUp(open, draft, wk, zone) {
-    if (open) return { ic: 'run', k: 'Round open', t: open.company, d: STEP_TEXT[draft.scr] ? `You stopped at ${STEP_TEXT[draft.scr]}. It is just as you left it.` : 'Pick up where you left off.', a: 'round', b: 'Go back in', g: 'next' };
+    if (open) return { ic: 'run', k: 'Round open', t: open.company, d: STEP_TEXT[draft.scr] ? `You stopped at ${STEP_TEXT[draft.scr]}. It is just as you left it.` : 'Pick up where you left off.', a: 'round', b: 'Resume the round', g: 'next' };
     if (!wk) return { ic: 'target', k: 'Next', t: 'Practice a skill', d: 'See which one is holding you back.', a: 'skills', b: 'Show me', g: 'next' };
     const day = (s) => { const [y, m, d] = String(s).split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
     if (PRO.hist.some(h => h?.sid === wk.id && h.date && day(h.date) >= weekMonday())) return { ic: 'target', k: `${esc(wk.company)} is done for this week`, t: 'Work on your weakest skill', d: 'Or pick any open company on the city map.', a: 'skills', b: 'Show me', g: 'next' };
@@ -231,16 +232,21 @@ export class GameMenu {
     const items = destinations(city, labels);
     const byId = new Map(items.map(item => [item.id, item]));
     const far = items.filter(l => l.away && l.tier);
+    // what you can walk into comes first; what waits for a higher tier comes after the places anyone can go
+    const near = items.filter(l => !l.away && l.tier), shut = l => l.state === 'locked';
     const groups = [
-      [park ? 'Harbor Park' : 'The city', items.filter(l => !l.away && l.tier)],
-      ['Landmarks and trams', items.filter(l => !l.tier)],
-      [`${far.length} in ${park ? 'the city' : 'Harbor Park'}, by tram`, far],
-    ];
+      [`Open to you in ${park ? 'Harbor Park' : 'the city'}`, near.filter(l => !shut(l))],
+      ['Places', items.filter(l => !l.tier && l.state !== 'tram')],
+      ['Tram stops', items.filter(l => l.state === 'tram')],
+      ['Open at a higher tier', near.filter(shut)],
+      [`${far.length} in ${park ? 'the city' : 'Harbor Park'}, by tram`, far, ' gm-away'],
+    ].filter(g => g[1].length);
+    const first = l => ['active', 'weekly'].indexOf(l.state) + 1 || (shut(l) ? 10 + l.tier : 9);
     const say = l => [l.detail || (l.tier && (l.state === 'open' || l.state === 'locked') ? '' : STATE_TEXT[l.state]), l.tier ? `${l.detail || (l.state !== 'open' && l.state !== 'locked') ? 't' : 'T'}ier ${l.tier}` : ''].filter(Boolean).join(', ');
-    const row = l => `<button type="button" class="ui-row gm-co st-${l.state}" data-id="${esc(l.id)}">${mark(l.state)}<span>${esc(l.name)}</span><em>${esc(say(l))}</em></button>`;
+    const row = l => `<button type="button" class="ui-row gm-co st-${l.state}" data-id="${esc(l.id)}">${icon(AREA_ICON[l.id]) || mark(l.state)}<span>${esc(l.name)}</span><em>${esc(say(l))}</em></button>`;
     legend.innerHTML = `<div class="gm-search"><input type="search" class="ui-in" aria-label="Find a destination" placeholder="Find a company or place" autocomplete="off"><span class="gm-count" role="status"></span></div>` +
-      groups.map(([title, entries], i) => `<section><h4 class="ui-h${i === 2 ? ' gm-away' : ''}">${title}</h4>${
-        entries.sort((a, b) => (b.state === 'active') - (a.state === 'active') || (b.state === 'weekly') - (a.state === 'weekly') || a.name.localeCompare(b.name)).map(row).join('')
+      groups.map(([title, entries, cls = '']) => `<section><h4 class="ui-h${cls}">${title}</h4>${
+        entries.sort((a, b) => first(a) - first(b) || a.name.localeCompare(b.name)).map(row).join('')
       }</section>`).join('');
     const input = legend.querySelector('input');
     const rows = [...legend.querySelectorAll('[data-id]')];
