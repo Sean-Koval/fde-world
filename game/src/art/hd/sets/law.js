@@ -196,11 +196,14 @@ add('law_tree', 2, 2, 78, (c, w, d, o) => {                // an indoor tree wit
 }, { sway: true });
 
 // ---------------------------------------------------------------- the school
-add('law_sdesk', 1, 1, 18, (c, w, d, o) => {               // a pupil's desk and chair, seen from the back of the class
-  const m = matOf(o.m || 'blue'), r = mulberry32((o.seed || 1) * 71), s = slab(c, 1, 0, 30, 18, 16, 'honey', { r: 3, seed: o.seed || 1 }); R(c, INK, 2, s.fy + 2, 28, s.fh); for (const x of [3, 26]) { R(c, INK, x, s.fy, 3, 14); R(c, P.s3, x, s.fy, 1, 13); }
-  const q = (o.seed || 1) % 4; if (q === 0) paper(c, 7, s.ty + 3, 11, 12, { head: P.r2 }); else if (q === 1) { R(c, INK, 6, s.ty + 4, 16, 10); R(c, P.t2, 7, s.ty + 5, 14, 8); R(c, P.t3, 7, s.ty + 5, 2, 8); R(c, P.white, 11, s.ty + 7, 7, 3); } else if (q === 2) { paper(c, 5, s.ty + 4, 10, 11); R(c, INK, 18, s.ty + 5, 9, 7); R(c, P.k0, 19, s.ty + 6, 7, 5); } line(c, P.y1, 21, s.ty + 13, 26, s.ty + 9);
-  const y = d - 25; A(c, INK, 0.25, 6, d - 5, 23, 5); for (const x of [7, 23]) { R(c, INK, x, y + 8, 3, 15); R(c, P.s3, x, y + 8, 1, 14); } rr(c, INK, 5, y + 4, 22, 8, 2); R(c, m.l, 6, y + 5, 20, 4); rr(c, INK, 5, y - 5 + (r() * 2 | 0), 22, 12, 3); rr(c, m.b, 6, y - 4, 20, 10, 3); R(c, m.h, 8, y - 4, 16, 1); R(c, m.s, 7, y + 3, 18, 2); R(c, INK, 12, y - 1, 8, 2);
-}, { solid: [0.04, 0.05, 0.92, 0.9] });
+const pupil = (c, w, d, o, part) => {                          // a pupil's desk and chair, seen from the back of the class
+  const m = matOf(o.m || 'blue'), r = mulberry32((o.seed || 1) * 71); if (part !== 'chair') { const s = slab(c, 1, 0, 30, 18, 16, 'honey', { r: 3, seed: o.seed || 1 }); R(c, INK, 2, s.fy + 2, 28, s.fh); for (const x of [3, 26]) { R(c, INK, x, s.fy, 3, 14); R(c, P.s3, x, s.fy, 1, 13); }
+  const q = (o.seed || 1) % 4; if (q === 0) paper(c, 7, s.ty + 3, 11, 12, { head: P.r2 }); else if (q === 1) { R(c, INK, 6, s.ty + 4, 16, 10); R(c, P.t2, 7, s.ty + 5, 14, 8); R(c, P.t3, 7, s.ty + 5, 2, 8); R(c, P.white, 11, s.ty + 7, 7, 3); } else if (q === 2) { paper(c, 5, s.ty + 4, 10, 11); R(c, INK, 18, s.ty + 5, 9, 7); R(c, P.k0, 19, s.ty + 6, 7, 5); } line(c, P.y1, 21, s.ty + 13, 26, s.ty + 9); }
+  if (part === 'desk') return; const y = d - 25; A(c, INK, 0.25, 6, d - 5, 23, 5); for (const x of [7, 23]) { R(c, INK, x, y + 8, 3, 15); R(c, P.s3, x, y + 8, 1, 14); } rr(c, INK, 5, y + 4, 22, 8, 2); R(c, m.l, 6, y + 5, 20, 4); rr(c, INK, 5, y - 5 + (r() * 2 | 0), 22, 12, 3); rr(c, m.b, 6, y - 4, 20, 10, 3); R(c, m.h, 8, y - 4, 16, 1); R(c, m.s, 7, y + 3, 18, 2); R(c, INK, 12, y - 1, 8, 2);
+};
+add('law_sdesk', 1, 1, 18, (c, w, d, o) => pupil(c, w, d, o), { solid: [0.04, 0.05, 0.92, 0.9] });
+add('law_pdesk', 1, 1, 18, (c, w, d, o) => pupil(c, w, d, o, 'desk'), { solid: [0.04, 0.05, 0.92, 0.4] });   // the same in two parts, so someone can sit between them
+add('law_pchair', 1, 1, 18, (c, w, d, o) => pupil(c, w, d, o, 'chair'), { solid: [0.04, 0.45, 0.92, 0.5] });
 add('law_lockers', 4, 1, 66, (c, w, d, o) => {
   const m1 = matOf(o.m || 'blue'), m2 = matOf(o.m2 || o.m || 'blue'), top = d - 82, r = mulberry32((o.seed || 1) * 29); shadow(c, 0, d - 6, w, 7); R(c, INK, 0, top, w, 78); R(c, m1.l, 1, top + 1, w - 2, 8); R(c, m1.h, 1, top + 1, w - 2, 1);
   for (let x = 0, k = 0; x + 16 <= w; x += 16, k++) {
@@ -292,4 +295,107 @@ mount('law_slats', 160, 50, 6, (c, o, env) => {               // timber slats wi
 mount('law_drape', 160, 62, 1, (c, o) => {                    // the old stage: velvet under a gilt pelmet
   const m = matOf(o.m || 'red'), w = o.wide || 160; R(c, INK, 0, 0, w, 62); for (let x = 1; x < w - 1; x++) { const q = x % 14, f = q < 2 ? m.o : q < 4 ? m.s : q < 8 ? m.b : q < 10 ? m.l : q < 11 ? m.h : m.b; R(c, f, x, 14, 1, 45 + ((x / 7 | 0) & 1)); } A(c, INK, 0.25, 1, 14, w - 2, 5); R(c, P.y1, 1, 55, w - 2, 3); for (let x = 2; x < w - 2; x += 3) R(c, P.y3, x, 57, 1, 3); R(c, INK, w >> 1, 16, 2, 44);
   R(c, P.w1, 0, 0, w, 11); R(c, P.y1, 1, 1, w - 2, 8); R(c, P.y3, 1, 1, w - 2, 1); R(c, P.y0, 1, 7, w - 2, 2); for (let x = 10; x < w - 8; x += 20) { ell(c, x, 5, 3, 2.6, P.y3); ell(c, x, 5.5, 2, 1.6, P.y0); } for (let x = 0; x + 20 <= w; x += 20) ell(c, x + 10, 11, 11, 9, (dx, dy, d) => (dy < 0 ? null : d > 0.86 ? P.y1 : (dy * 10 | 0) % 3 === 0 ? m.s : m.b));
+});
+
+// ---------------------------------------------------------------- the contracts firm: signing, sealing, binding, sending
+const tome = (c, x, y, w, h, m, band = P.y2) => { R(c, m.o, x, y, w, h); R(c, m.b, x, y + 1, w - 1, h - 1); R(c, m.h, x, y + 1, 1, h - 1); R(c, m.s, x + w - 2, y + 1, 1, h - 1); R(c, band, x + 1, y + 3, w - 3, 1); R(c, band, x + 1, y + h - 3, w - 3, 1); R(c, P.c4, x + 1, y + 5, w - 3, 3); };
+add('law_deals', 6, 1, 70, (c, w, d, o) => {               // closed deals, bound and shelved by the matter, with the keepsakes between them
+  const m = matOf(o.m || 'honey'), top = d - 98, r = mulberry32((o.seed || 1) * 131 + 3), n = Math.max(1, Math.round(w / 66)), bw = (w - 4) / n, back = mix(P.w0, P.u0, 0.45); shadow(c, 0, d - 6, w, 8);
+  R(c, m.o, 0, top, w, 95); R(c, m.b, 1, top + 1, w - 2, 93); R(c, m.l, 1, top + 1, w - 2, 7); R(c, m.h, 1, top + 1, w - 2, 1); R(c, m.d, 1, top + 8, w - 2, 1); R(c, m.s, 1, d - 13, w - 2, 9); R(c, m.d, 1, d - 13, w - 2, 1); R(c, INK, 2, d - 5, w - 4, 2);
+  for (let b = 0; b < n; b++) {
+    const X = 4 + b * bw | 0, W = (bw | 0) - 4; R(c, m.o, X - 1, top + 10, W + 2, 75);
+    for (let j = 0; j < 4; j++) {
+      const y = top + 11 + j * 18.5 | 0, H = 16; R(c, back, X, y, W, H); A(c, P.y3, 0.3, X, y, W, 2); A(c, P.y3, 0.12, X, y + 2, W, 3);
+      let x = X + 1, k = 0; const gift = (b * 3 + j * 2 + (o.seed || 0)) % 5 === 0;
+      if (gift) { for (let g = 0; g < 2; g++) { const q = X + 3 + g * 13; R(c, P.w0, q - 1, y + 13, 11, 3); R(c, P.y1, q, y + 13, 9, 1); R(c, P.u3, q, y + 4, 9, 9); R(c, P.u4, q, y + 4, 8, 8); R(c, P.white, q + 1, y + 4, 1, 8); R(c, P.y2, q + 3, y + 6, 4, 3); R(c, P.s2, q + 3, y + 10, 4, 1); } x = X + 30; }
+      while (x < X + W - 8) { const col = matOf(['navy', 'red', 'green', 'cream', 'plum', 'navy', 'teal'][(r() * 7) | 0]), run = 3 + (r() * 4 | 0); for (let q = 0; q < run && x < X + W - 5; q++, k++) { tome(c, x, y + 2, 6, H - 2, col); x += 6; } if (r() < 0.35) x += 3; }
+      R(c, m.h, X - 1, y + H, W + 2, 1); R(c, m.l, X - 1, y + H + 1, W + 2, 1); R(c, m.d, X - 1, y + H + 2, W + 2, 1);
+    }
+    for (const q of [0.28, 0.72]) R(c, P.y2, X + W * q | 0, d - 10, 6, 2); if (b) R(c, m.d, X - 3, top + 9, 1, 77);
+  }
+}, { stretch: true });
+add('law_signing', 5, 2, 20, (c, w, d, o) => {             // the table where it all gets signed: sets laid out, flags on the lines, ribbon and pens
+  const m = matOf(o.m || 'walnut'), lea = matOf(o.m2 || 'navy'), s = slab(c, 2, 8, w - 4, d - 22, 24, m, { r: 4, seed: o.seed || 2 });
+  A(c, INK, 0.5, 5, s.fy + 3, w - 10, s.fh - 2); for (const x of [8, w - 24]) { R(c, m.o, x, s.fy, 16, s.fh + 3); R(c, m.b, x + 1, s.fy, 14, s.fh + 2); R(c, m.h, x + 1, s.fy, 1, s.fh + 1); R(c, m.s, x + 12, s.fy, 3, s.fh + 2); }
+  R(c, lea.o, 9, s.ty + 4, w - 18, s.th - 9); R(c, lea.b, 10, s.ty + 5, w - 20, s.th - 11); frame(c, P.y1, 12, s.ty + 7, w - 24, s.th - 15); R(c, lea.h, 10, s.ty + 5, w - 20, 1);
+  const S = 44, n = Math.max(1, Math.floor((w - 24) / S)), x0 = (w - n * S) >> 1;
+  for (let k = 0; k < n; k++) {
+    const x = x0 + k * S + 4, y = s.ty + 9; A(c, INK, 0.3, x + 1, y + 2, 32, 20); R(c, P.c1, x, y, 32, 20); for (let q = 0; q < 2; q++) { const X = x + 1 + q * 15; R(c, q ? P.white : P.c4, X, y + 1, 15, 17); for (let j = 0; j < 5; j++) R(c, P.s3, X + 2, y + 3 + j * 2, 11 - (j * 3 + k) % 4, 1); } R(c, P.s2, x + 16, y + 1, 1, 18);
+    R(c, P.s1, x + 18, y + 15, 9, 1); R(c, [P.y2, P.r3, P.k1][k % 3], x + 28, y + 13, 5, 3); R(c, P.r1, x + 3, y - 1, 3, 22); R(c, P.r3, x + 3, y - 1, 1, 22); if (k % 2 === 0) { ell(c, x + 5, y + 16, 3.4, 3.4, P.r0); ell(c, x + 5, y + 15.6, 2.4, 2.4, (dx, dy) => (dx + dy < 0 ? P.r3 : P.r2)); }
+    line(c, INK, x + 21, y + 13, x + 29, y + 5, 2); line(c, P.y2, x + 22, y + 12, x + 28, y + 6); R(c, P.white, x + 20, y + 14, 1, 1);
+    if (k < n - 1) { const q = x + 37; if (k % 2) { ell(c, q + 1, y + 8, 5, 4, INK); ell(c, q + 1, y + 7, 4, 3, P.r2); ell(c, q + 1, y + 7, 1.6, 1.2, P.c4); line(c, P.r2, q + 4, y + 9, q + 1, y + 17); } else { R(c, INK, q - 3, y + 7, 9, 6); R(c, P.y1, q - 2, y + 8, 7, 3); R(c, P.y3, q - 2, y + 8, 7, 1); for (const [a, f] of [[-1, P.u1], [2, INK], [4, P.r1]]) { R(c, f, q + a, y - 1, 1, 9); R(c, P.y2, q + a, y + 3, 1, 1); } } }
+  }
+}, { stretch: true });
+add('law_seal', 1, 1, 40, (c, w, d, o) => {                // an old hand press that puts the firm's seal on paper
+  const m = matOf(o.m || 'honey'), i = matOf('iron'), s = slab(c, 3, d - 24, 26, 18, 28, m, { r: 2, seed: 3 }); panel(c, 6, s.fy + 2, 20, s.fh - 4, m, { knob: P.y2 });
+  const y = s.ty; paper(c, 5, y + 6, 14, 8); ell(c, 15, y + 9, 2.6, 2, P.y1); R(c, INK, 11, y + 4, 14, 8); R(c, i.b, 12, y + 5, 12, 5); R(c, i.h, 12, y + 5, 12, 1);
+  R(c, INK, 18, y - 18, 7, 24); R(c, i.b, 19, y - 17, 5, 22); R(c, i.h, 19, y - 17, 1, 22); R(c, INK, 10, y - 20, 15, 7); R(c, i.l, 11, y - 19, 13, 4); R(c, i.h, 11, y - 19, 13, 1); R(c, INK, 12, y - 13, 5, 12); R(c, P.s4, 13, y - 13, 1, 11); R(c, P.s2, 14, y - 13, 2, 11); R(c, INK, 10, y - 3, 9, 5); R(c, P.y2, 11, y - 2, 7, 2); R(c, P.y0, 11, y, 7, 1);
+  line(c, INK, 13, y - 21, 27, y - 32, 4); line(c, P.s3, 14, y - 20, 27, y - 31, 1); ell(c, 28, y - 32, 4, 4, INK); ell(c, 28, y - 32, 3, 3, (dx, dy) => (dx + dy < -0.3 ? P.r3 : P.r2)); ell(c, 21.5, y - 9, 2, 2, P.y2);
+});
+add('law_lift', 2, 1, 72, (c, w, d, o) => {                // the document lift: a steel hatch, and the courier shelf under it
+  const m = matOf('steel'), t = matOf(o.m || 'honey'), top = d - 100; shadow(c, 0, d - 6, w, 7); R(c, m.o, 0, top, w, 97); R(c, m.b, 1, top + 1, w - 2, 95); R(c, m.h, 1, top + 1, w - 2, 1); R(c, m.h, 1, top + 1, 1, 94); R(c, m.s, w - 3, top + 2, 2, 93);
+  for (let k = 0; k < 3; k++) R(c, k === 1 ? P.y3 : P.s0, 23 + k * 7, top + 4, 5, 4); R(c, INK, 6, top + 11, w - 12, 42); R(c, P.w0, 7, top + 12, w - 14, 40); A(c, P.y3, 0.3, 7, top + 27, w - 14, 25); R(c, INK, 7, top + 12, w - 14, 17); R(c, m.l, 8, top + 12, w - 16, 15); R(c, m.h, 8, top + 12, w - 16, 1); for (let y = 15; y < 26; y += 4) R(c, m.s, 8, top + y, w - 16, 1); R(c, INK, 26, top + 23, 12, 2);
+  for (let k = 0; k < 3; k++) { const x = 11 + k * 14, h = [15, 19, 12][k]; R(c, INK, x, top + 51 - h, 13, h); R(c, [P.u2, P.c4, P.r2][k], x + 1, top + 52 - h, 11, h - 2); R(c, [P.u3, P.white, P.r3][k], x + 1, top + 52 - h, 11, 2); R(c, k === 1 ? P.r2 : P.white, x + 3, top + 56 - h, 7, 2); }
+  R(c, m.o, 2, top + 53, w - 4, 5); R(c, m.h, 3, top + 54, w - 6, 1); R(c, m.l, 3, top + 55, w - 6, 2); R(c, INK, 5, top + 61, w - 10, 30); for (let j = 0; j < 2; j++) for (let k = 0; k < 3; k++) { const x = 6 + k * 18, y = top + 62 + j * 15; R(c, t.d, x, y, 16, 13); const q = (k * 2 + j + (o.seed || 0)) % 4; if (q < 3) { R(c, [P.y1, P.white, P.w3][q], x + 1, y + 4, 14, 9); R(c, [P.y3, P.s5, P.w4][q], x + 1, y + 4, 14, 1); line(c, [P.y0, P.s3, P.w2][q], x + 1, y + 5, x + 8, y + 9); line(c, [P.y0, P.s3, P.w2][q], x + 14, y + 5, x + 8, y + 9); R(c, P.r2, x + 11, y + 9, 3, 3); } R(c, t.l, x, y + 13, 16, 1); }
+});
+add('law_podseat', 3, 1, 66, (c, w, d, o) => {              // a glass booth for one call: panes, a padded back, a seat, a lamp
+  const m = matOf(o.m || 'navy'), u = matOf(o.m2 || 'teal'), top = d - 88; shadow(c, 0, d - 5, w, 7);
+  R(c, m.o, 0, top, w, 9); R(c, m.l, 1, top + 1, w - 2, 5); R(c, m.h, 1, top + 1, w - 2, 1); R(c, m.d, 1, top + 6, w - 2, 2);
+  for (const [x, ww] of [[4, w - 8]]) { R(c, mix(P.u4, P.s5, 0.5), x, top + 9, ww, 42); for (let k = 0; k < ww; k += 3) A(c, P.white, 0.25, x + k, top + 27, 2, 9); A(c, P.white, 0.55, x + 8, top + 10, 5, 40); A(c, P.white, 0.35, x + 17, top + 10, 2, 40); A(c, P.u2, 0.25, x + ww - 22, top + 10, 20, 40); A(c, P.y3, 0.35, x + (ww >> 1) - 16, top + 9, 32, 16); }
+  for (const x of [w / 3 | 0, w * 2 / 3 | 0]) { R(c, m.o, x, top + 8, 3, 44); R(c, m.l, x + 1, top + 8, 1, 44); } R(c, INK, (w >> 1) - 7, top + 8, 14, 5); R(c, P.y3, (w >> 1) - 6, top + 10, 12, 2);
+  rr(c, u.o, 8, d - 44, w - 16, 26, 4); rr(c, u.b, 9, d - 43, w - 18, 24, 4); R(c, u.h, 12, d - 43, w - 24, 1); for (let x = 20; x < w - 14; x += 14) { R(c, u.s, x, d - 41, 1, 18); R(c, u.l, x + 1, d - 41, 1, 18); }
+  rr(c, u.o, 7, d - 24, w - 14, 19, 3); rr(c, u.l, 8, d - 23, w - 16, 9, 2); R(c, u.h, 10, d - 23, w - 20, 1); R(c, u.s, 8, d - 14, w - 16, 7); R(c, INK, 9, d - 7, w - 18, 2);
+  for (const x of [0, w - 7]) { R(c, m.o, x, top + 4, 7, 82); R(c, m.b, x + 1, top + 5, 5, 80); R(c, m.h, x + 1, top + 5, 1, 80); A(c, P.u4, 0.55, x + 2, top + 12, 3, 60); }
+}, { stretch: true, solid: [0, 0.3, 3, 0.5] });
+mount('law_compare', 128, 48, 5, (c, o) => {                // two drafts side by side, what was struck and what went in, joined across the gap
+  board(c, 0, 0, 128, 48, o.m || 'steel', P.u0, { b: 1 }); A(c, P.u3, 0.12, 3, 3, 122, 20);
+  const pg = (x, f) => { R(c, INK, x, 4, 46, 40); R(c, f, x + 1, 5, 44, 38); R(c, P.white, x + 1, 5, 44, 1); }; pg(6, P.c4); pg(76, P.white); const r = mulberry32((o.seed || 1) * 43);
+  for (let k = 0; k < 11; k++) { const y = 8 + k * 3, a = 24 + (r() * 14 | 0), b = 24 + (r() * 14 | 0), cut = k % 4 === 2, put = k % 5 === 3; if (cut) { R(c, P.k1, 9, y - 1, a + 2, 3); R(c, P.r2, 10, y, a, 1); } else R(c, k === 0 ? P.s1 : P.s3, 10, y, k ? a : 18, 1); if (put) { R(c, P.t3, 79, y - 1, b + 2, 3); R(c, P.t1, 80, y, b, 1); } else R(c, k === 0 ? P.s1 : P.s3, 80, y, k ? b : 18, 1); }
+  for (const [a, b, f] of [[14, 17, P.r3], [26, 32, P.r3], [38, 38, P.t3]]) { line(c, f, 52, a, 58, a); line(c, f, 58, a, 70, b); line(c, f, 70, b, 76, b); ell(c, 53, a, 2, 2, f); ell(c, 75, b, 2, 2, f); }
+  R(c, P.y2, 48, 12, 4, 4); R(c, P.k1, 118, 30, 4, 4); R(c, P.y2, 118, 15, 4, 4);
+});
+
+// ---------------------------------------------------------------- the college, the school, the county
+mount('law_routes', 116, 46, 6, (c, o) => {                 // ways through a degree, drawn like lines on a tram map
+  board(c, 0, 0, 116, 46, o.m || 'honey', P.c4, { b: 1 }); const L = [[P.r3, 9, 9, 24], [P.u2, 18, 18, 24], [P.g2, 28, 28, 24], [P.y1, 37, 34, 24]];
+  for (const [f, a, b, e] of L) { line(c, f, 8, a, 34, a, 2); line(c, f, 34, a, 46, b, 2); line(c, f, 46, b, 74, b, 2); line(c, f, 74, b, 92, e - 1, 2); }
+  for (let j = 0; j < 4; j++) for (const x of [10, 24, 50, 64]) { const y = (x < 40 ? L[j][1] : L[j][2]) + 1; if ((x + j * 3) % 7 === 3) continue; ell(c, x, y, 3.2, 3.2, INK); ell(c, x, y, 2.2, 2.2, P.white); R(c, P.s3, x + 5, y - 4, 7, 1); }
+  ell(c, 98, 24, 10, 10, P.y0); ell(c, 98, 24, 9, 9, P.y3); for (let k = 0; k < 5; k++) R(c, INK, 98 - 1 - k * 1.6 | 0, 18 + k, 2 + k * 3.2 | 0, 1); for (let k = 0; k < 4; k++) R(c, INK, 90 + k * 2, 23 + k, 16 - k * 4, 1); R(c, P.u1, 94, 26, 8, 4); line(c, P.r2, 105, 23, 105, 29);
+});
+add('law_fair', 3, 1, 50, (c, w, d, o) => {                 // a table at the transfer fair: a cloth, a folding display, things to take
+  const m = matOf(o.m || 'coral'), a = matOf(o.m2 || 'teal'), s = slab(c, 1, d - 30, w - 2, 24, 24, m, { flat: true, r: 2 }); for (let x = 5; x < w - 6; x += 9) { R(c, m.d, x, s.fy + 1, 1, s.fh + 1); R(c, m.b, x + 1, s.fy + 1, 2, s.fh); } R(c, P.white, 30, s.fy + 3, w - 60, 9); R(c, a.b, 33, s.fy + 5, w - 66, 2); R(c, P.s3, 36, s.fy + 9, w - 72, 1);
+  const y = s.ty - 34; R(c, INK, 16, y, 64, 37); R(c, a.s, 17, y + 2, 14, 34); R(c, a.b, 32, y + 1, 32, 35); R(c, a.s, 65, y + 2, 14, 34); R(c, a.h, 32, y + 1, 32, 1); R(c, P.white, 35, y + 4, 26, 6); R(c, a.d, 38, y + 6, 20, 2); R(c, P.y3, 35, y + 13, 12, 10); ell(c, 41, y + 18, 3, 3, P.r3); R(c, P.u4, 49, y + 13, 12, 10); for (let k = 0; k < 4; k++) R(c, P.g2, 50 + k * 3, y + 21 - k * 2, 2, 1 + k * 2); for (let k = 0; k < 3; k++) R(c, P.white, 36, y + 26 + k * 3, 23 - k * 5, 1);
+  for (const x of [19, 67]) { R(c, P.white, x, y + 6, 10, 11); R(c, P.k1, x + 1, y + 7, 8, 5); R(c, P.s3, x + 2, y + 14, 6, 1); R(c, P.y2, x, y + 21, 10, 8); }
+  for (let k = 0; k < 3; k++) paper(c, 7 + k * 8, s.ty + 7 + (k & 1), 7, 10, { fill: [P.y3, P.white, P.u4][k], head: P.r2 }); R(c, INK, 68, s.ty + 5, 9, 10); R(c, P.u3, 69, s.ty + 6, 7, 8); for (let k = 0; k < 4; k++) line(c, [P.r2, P.y2, P.g2, P.p1][k], 69 + k * 2, s.ty + 5, 67 + k * 3, s.ty - 2); ell(c, 85, s.ty + 11, 5, 3.4, INK); ell(c, 85, s.ty + 10, 4, 2.6, P.k1); R(c, P.r3, 83, s.ty + 8, 2, 2); R(c, P.y2, 86, s.ty + 9, 2, 2);
+});
+mount('law_packs', 96, 46, 10, (c, o) => {                  // a row of hooks: rucksacks, a raincoat, a lunch bag
+  const m = matOf(o.m || 'honey'), r = mulberry32((o.seed || 1) * 59); A(c, INK, 0.22, 2, 3, 96, 7); R(c, m.o, 0, 0, 96, 8); R(c, m.l, 1, 1, 94, 4); R(c, m.h, 1, 1, 94, 1); R(c, m.s, 1, 5, 94, 2);
+  for (let k = 0; k < 5; k++) { const x = 3 + k * 19, q = (k * 2 + (o.seed || 0)) % 5; R(c, INK, x + 6, 4, 3, 5); R(c, P.y2, x + 6, 4, 2, 3); if (q === 3) { const f = matOf('gold'); for (let i = 0; i < 28; i++) { const e = Math.min(6, 2 + (i >> 2)); R(c, f.o, x + 7 - e - 1, 9 + i, 2 * e + 3, 1); R(c, f.b, x + 7 - e, 9 + i, 2 * e + 1, 1); R(c, f.h, x + 7 - e, 9 + i, 2, 1); } R(c, f.d, x + 7, 13, 1, 24); R(c, f.o, x, 37, 15, 1); continue; }
+    const f = matOf(['red', 'blue', 'green', 'gold', 'plum', 'teal'][(r() * 6 + k) % 6 | 0]); A(c, INK, 0.25, x + 1, 15, 16, 24); rr(c, INK, x, 10, 16, 27, 4); rr(c, f.b, x + 1, 11, 14, 25, 4); R(c, f.h, x + 4, 11, 7, 1); R(c, f.l, x + 1, 15, 2, 17); R(c, f.s, x + 12, 15, 2, 18); rr(c, f.o, x + 3, 22, 10, 11, 2); rr(c, f.l, x + 4, 23, 8, 9, 2); R(c, f.d, x + 4, 25, 8, 1); R(c, P.y2, x + 8, 25, 1, 3); if (k & 1) { ell(c, x + 14, 34, 2.4, 2.4, INK); ell(c, x + 14, 34, 1.5, 1.5, P.k1); } }
+});
+add('law_globe', 1, 1, 34, (c, w, d, o) => {                // a floor globe in a brass ring
+  const m = matOf(o.m || 'walnut'); ell(c, 17, d - 6, 11, 4, mix(P.ink, P.s0, 0.2)); for (const [a, b] of [[8, 5], [22, 25]]) { line(c, INK, 15, d - 22, a - (a < 15 ? 1 : 0), d - 6, 3); line(c, m.b, 16, d - 21, b + (a < 15 ? 3 : -1), d - 7); } R(c, INK, 13, d - 22, 6, 10); R(c, m.l, 14, d - 21, 2, 8);
+  ell(c, 16, d - 36, 14, 14, P.y0); ell(c, 16, d - 36, 13, 13, P.y2); ell(c, 16, d - 36, 11.6, 11.6, INK); ell(c, 16, d - 36, 10.8, 10.8, (dx, dy) => { const land = Math.sin(dx * 4.2 + 1) + Math.cos(dy * 5 + dx * 3) > 0.75, lit = dx + dy; return land ? (lit < 0 ? P.g3 : P.g2) : lit < -0.7 ? P.u4 : lit < 0.45 ? P.u3 : P.u2; }); R(c, P.white, 10, d - 43, 3, 2);
+});
+add('law_plats', 3, 1, 34, (c, w, d, o) => {                 // wide flat drawers of parcel maps, one spread on top under a glass
+  const m = matOf(o.m || 'oak'), s = slab(c, 0, d - 31, w, 27, 34, m, { seed: o.seed || 2 }), n = 5, h = (s.fh - 2) / n; for (let k = 0; k < n; k++) { const y = s.fy + 1 + k * h | 0; panel(c, 4, y, w - 8, Math.max(4, h - 1 | 0), m); R(c, P.white, (w >> 1) - 7, y + 1, 14, 3); R(c, P.s2, (w >> 1) - 5, y + 2, 8, 1); for (const x of [14, w - 22]) { R(c, P.y0, x, y + 2, 8, 2); R(c, P.y3, x, y + 2, 8, 1); } }
+  A(c, INK, 0.25, 9, s.ty + 4, 66, 20); R(c, P.c1, 8, s.ty + 2, 66, 20); R(c, P.c4, 8, s.ty + 2, 65, 19); R(c, P.u3, 8, s.ty + 2, 1, 1); const x0 = 10, y0 = s.ty + 4; for (const [x, y, a, b, f] of [[0, 0, 14, 7, P.g4], [15, 0, 18, 7, P.y3], [34, 0, 10, 9, P.k1], [0, 8, 20, 8, P.y3], [21, 8, 12, 8, P.g4], [46, 5, 15, 11, P.g4], [34, 10, 11, 6, P.c3]]) { R(c, mix(f, P.c4, 0.35), x0 + x, y0 + y, a, b); frame(c, P.w2, x0 + x, y0 + y, a + 1, b + 1); } line(c, P.u2, x0 + 45, y0, x0 + 33, y0 + 15);
+  ell(c, 55, s.ty + 12, 6, 5, INK); ell(c, 55, s.ty + 12, 5, 4, (dx, dy) => (dx + dy < -0.5 ? P.white : P.u4)); line(c, INK, 60, s.ty + 15, 67, s.ty + 19, 2); for (let k = 0; k < 3; k++) { const x = 77 + k * 5; R(c, INK, x, s.ty - 9 + k * 2, 5, 24); R(c, k & 1 ? P.c4 : P.white, x + 1, s.ty - 8 + k * 2, 3, 22); R(c, P.s3, x + 3, s.ty - 7 + k * 2, 1, 20); R(c, P.r2, x + 1, s.ty + 2 + k, 3, 2); }
+});
+add('law_film', 2, 1, 50, (c, w, d, o) => {                  // a film reader: old pages, white on blue, a crank and a drawer of reels
+  const m = matOf(o.m || 'steel'), s = slab(c, 1, 2, w - 2, 26, 22, o.wood || 'oak', { seed: o.seed || 1 }); R(c, INK, 12, s.fy, w - 24, s.fh + 1); const y = s.ty - 32; A(c, P.u4, 0.25, 6, s.ty + 6, 46, 14);
+  rr(c, INK, 7, y, 44, 37, 3); rr(c, m.b, 8, y + 1, 42, 35, 3); R(c, m.h, 10, y + 1, 38, 1); R(c, m.s, 47, y + 4, 3, 30); R(c, INK, 11, y + 4, 34, 26); R(c, P.u1, 12, y + 5, 32, 24); A(c, P.u4, 0.25, 12, y + 5, 32, 24); for (let k = 0; k < 9; k++) R(c, P.u4, 15, y + 7 + k * 2.4 | 0, 25 - (k * 7 + (o.seed || 0) * 5) % 11, 1); R(c, P.white, 15, y + 7, 12, 1); A(c, P.white, 0.25, 13, y + 6, 4, 20);
+  R(c, INK, 14, s.ty + 5, 30, 8); R(c, m.l, 15, s.ty + 6, 28, 5); R(c, P.u4, 24, s.ty + 7, 10, 3); for (const x of [11, 47]) { ell(c, x, s.ty + 9, 5, 5, INK); ell(c, x, s.ty + 9, 4, 4, P.s2); ell(c, x, s.ty + 9, 1.5, 1.5, P.y2); } R(c, INK, 54, s.ty + 2, 7, 5); R(c, P.y1, 55, s.ty + 3, 5, 3); R(c, INK, 54, s.ty + 8, 7, 5); R(c, P.y1, 55, s.ty + 9, 5, 3);
+}, { seat: 'front' });
+
+// ---------------------------------------------------------------- the litigators: long nights, and practice on your feet
+add('law_supper', 2, 1, 40, (c, w, d, o) => {                // supper for a room that isn't going home: an urn, pizza, noodles
+  const m = matOf(o.m || 'walnut'), s = slab(c, 1, d - 28, w - 2, 24, 18, m, { seed: 4 }); R(c, INK, 6, s.fy + 1, w - 12, s.fh); const y = s.ty;
+  R(c, INK, 5, y - 17, 15, 23); R(c, P.s4, 6, y - 16, 13, 21); R(c, P.white, 7, y - 16, 2, 19); R(c, P.s2, 16, y - 16, 3, 21); ell(c, 12.5, y - 17, 6, 3, INK); ell(c, 12.5, y - 17.5, 5, 2, P.s5); R(c, INK, 11, y - 22, 3, 3); R(c, INK, 9, y + 1, 6, 3); R(c, P.r3, 11, y - 2, 2, 2); for (let k = 0; k < 2; k++) { R(c, INK, 6 + k * 8, y + 9, 6, 7); R(c, P.white, 7 + k * 8, y + 10, 4, 5); R(c, P.w1, 7 + k * 8, y + 10, 4, 1); }
+  for (let k = 0; k < 2; k++) { R(c, INK, 24, y + 8 - k * 4, 25, 6); R(c, P.c4, 25, y + 9 - k * 4, 23, 2); R(c, P.c2, 25, y + 11 - k * 4, 23, 2); } R(c, INK, 23, y - 10, 27, 15); R(c, P.w4, 24, y - 9, 25, 13); ell(c, 36.5, y - 2.5, 10, 6, P.w2); ell(c, 36.5, y - 2.5, 9, 5, P.y2); for (const [a, b] of [[31, -4], [37, -6], [41, -2], [35, 0]]) { R(c, P.r2, a, y + b, 3, 2); R(c, P.r3, a, y + b, 2, 1); } line(c, P.w2, 36, y - 8, 36, y + 2); line(c, P.w2, 28, y - 3, 45, y - 3);
+  for (const [x, z] of [[52, -5], [55, 4]]) { R(c, INK, x - 1, y + z - 1, 9, 11); R(c, P.white, x, y + z, 7, 9); R(c, P.s4, x + 5, y + z, 2, 9); R(c, P.r2, x + 1, y + z + 3, 4, 3); line(c, P.w3, x + 2, y + z - 1, x + 5, y + z - 7); line(c, P.w4, x + 4, y + z - 1, x + 7, y + z - 6); }
+});
+add('law_lectern', 1, 1, 30, (c, w, d, o) => {               // a lectern: a slanted top, notes on it, a thin microphone
+  const m = matOf(o.m || 'walnut'); shadow(c, 3, d - 6, 25, 6); R(c, m.o, 3, d - 13, 26, 9); R(c, m.b, 4, d - 12, 24, 7); R(c, m.h, 4, d - 12, 24, 1); R(c, m.d, 4, d - 7, 24, 2); R(c, m.o, 6, d - 38, 20, 27); R(c, m.s, 7, d - 37, 18, 26); panel(c, 9, d - 32, 14, 17, m); R(c, P.y1, 13, d - 27, 6, 6); R(c, P.y3, 13, d - 27, 6, 1); R(c, P.y0, 15, d - 25, 2, 3);
+  rr(c, m.o, 2, d - 52, 28, 18, 2); R(c, m.l, 3, d - 51, 26, 13); R(c, m.h, 3, d - 51, 26, 1); R(c, m.b, 3, d - 38, 26, 3); R(c, m.d, 3, d - 36, 26, 1); paper(c, 7, d - 49, 9, 10, { head: P.r2 }); paper(c, 16, d - 48, 9, 10); line(c, INK, 26, d - 50, 23, d - 59); ell(c, 22.5, d - 60, 2.4, 2.4, INK); R(c, P.s3, 21, d - 61, 2, 1);
 });

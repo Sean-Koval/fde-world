@@ -43,8 +43,8 @@ export default {
   items: [
     ['rug', 2, 4, { w: 6, h: 3.4, m: 'navy', m2: 'gold' }], ['desk', 3, 4.8, { m: 'walnut', lamp: 1, seed: 2, id: 'letters' }], ['chair', 4, 3.8, { dir: 'down', m: 'red' }], ['plant_tall', 1, 7.3, { m: 'gold' }], ['armchair', 6.9, 7.5, { m: 'navy' }], ['coat_rack', 8, 2.1],
     ['bookshelf', 10, 2, { m: 'walnut', seed: 1 }], ['desk', 12.8, 4.8, { m: 'walnut', lamp: 1, seed: 3 }], ['chair', 13.8, 3.8, { dir: 'down', m: 'green' }], ['bookshelf', 16, 2, { m: 'walnut', seed: 4, id: 'binder' }], ['rug', 11.6, 4.2, { w: 5.4, h: 3.2, m: 'red', m2: 'gold' }], ['lamp_floor', 18, 4.6], ['law_piles', 11.6, 5, { seed: 3, n: 9 }], ['armchair', 16.8, 7.4, { m: 'green' }], ['files', 10, 6.6, { on: 'box' }],
-    ['law_stack', 20.2, 2, { w: 6.6, seed: 1 }], ['law_stack', 29.9, 2, { w: 5.2, seed: 2 }], ['law_ladder', 22.6, 2.35], ['table', 27.4, 2.2, { on: 'print', m: 'steel' }], ['law_ladder', 32.8, 2.35], ['files', 35.9, 2.1, { on: 'box' }],
-    ['law_stack', 21.8, 6.3, { w: 5.4, seed: 3, rows: 3 }], ['law_stack', 29.2, 6.3, { w: 6, seed: 4, rows: 3 }], ['law_scanner', 30.4, 10, { id: 'scanner' }], ['chair', 31, 11, { m: 'navy' }], ['law_sealed', 24, 9.6, { kind: 'files', seed: 3 }], ['boxes', 27, 9.8], ['law_stack', 20.1, 9.4, { w: 3, seed: 7, rows: 2 }], ['boxes', 34.6, 10.6], ['law_piles', 26.2, 10.4, { seed: 6, n: 6 }],
+    ['law_stack', 20.2, 2, { w: 6.6, seed: 1 }], ['law_stack', 29.9, 2, { w: 5.2, seed: 2 }], ['law_ladder', 22.6, 2.35], ['law_plats', 26.85, 2.2, { m: 'oak', seed: 3 }], ['law_ladder', 32.8, 2.35], ['files', 35.9, 2.1, { on: 'box' }],
+    ['law_stack', 21.8, 6.3, { w: 5.4, seed: 3, rows: 3 }], ['law_stack', 29.2, 6.3, { w: 6, seed: 4, rows: 3 }], ['law_scanner', 30.4, 10, { id: 'scanner' }], ['chair', 31, 11, { m: 'navy' }], ['law_sealed', 24, 9.6, { kind: 'files', seed: 3 }], ['law_film', 26.8, 9.5, { seed: 2, m: 'steel' }], ['chair', 27.3, 10.5, { m: 'navy' }], ['law_stack', 20.1, 9.4, { w: 3, seed: 7, rows: 2 }], ['boxes', 34.6, 10.6],
     ['desk', 39.6, 7.6, { m: 'steel', dual: 1, seed: 2 }], ['chair', 40.6, 6.6, { dir: 'down', m: 'gold' }], ['server', 38.1, 5, { seed: 3 }], ['server', 44, 5.1, { seed: 5 }], ['desk_up', 41, 9.7, { m: 'steel', dual: 1, art: 'code', seed: 4 }], ['chair', 42, 10.6, { m: 'gold' }], ['boxes', 38, 10],
     ['law_rail', 1, 15.4, { w: 5, m: 'walnut' }], ['law_counter', 8.4, 15.4, { w: 8.2, m: 'walnut', top: 'white', glass: 1, accent: 'navy' }], ['law_rail', 16.6, 15.4, { w: 2.4, m: 'walnut' }], ['files3', 1, 11.1, { m: 'ash' }], ['boxes', 16.8, 13.3], ['law_sealed', 9.2, 11.9, { kind: 'files', seed: 6, id: 'inbox' }], ['chair', 9.6, 14.3, { dir: 'down', m: 'navy' }],
     ['law_column', 7.2, 11], ['law_column', 11.8, 11], ['law_column', 5.3, 21.8], ['law_column', 10.9, 21.8],
@@ -63,5 +63,11 @@ export default {
     { id: 'staff6', x: 42.5, y: 11.5, face: 'up', sit: 1, work: 'type' },
     { id: 'staff7', x: 16.3, y: 22.9, face: 'up', sit: 1 },
     { id: 'staff8', x: 8.2, y: 18.4, face: 'up', walk: [[10.6, 18.2, 'up', 6200], [7.4, 21.6, 'left', 3800], [4.6, 18.9, 'left', 2400]] },
+  ],
+  extras: [
+    [27.8, 11.4, 'up', 'sit', 'visitor', { hat: null }], [13.7, 22.9, 'up', 'sit', 'visitor'], [2, 20.3, 'down', 'sit', 'visitor'], [3.4, 20.3, 'down', 'sittalk', 'visitor'],
+    [15.2, 17.2, 'up', 'talk', 'visitor'], [12.3, 15.1, 'down', 'phone', 'records clerk', { hat: null }], [12.4, 17.2, 'up', 'listen', 'visitor'],
+    [26.6, 17.2, 'up', 'think', 'records clerk'], [29.6, 9.4, 'left', 'phone', 'records clerk'],
+    [21.6, 12.2, 'up', 'write', 'archive clerk'], [35.8, 9, 'left', 'read', 'archive clerk'], [27.4, 6, 'up', 'read', 'archive clerk'],
   ],
 };
