@@ -38,8 +38,28 @@ export function activitySpots(map, grid, mask) {
       { tx: x - 1, ty: y }, ...[x - 1, x, x + 1, x + 2].map(tx => ({ tx, ty: row })), { tx: x + 2, ty: y },
     ] });
   }
+  // Three in a ring on an open square: two face each other and the third stands in front, with room to pass all round.
+  for (let y = 2; y < grid.h - 3; y += 2) for (let x = 2; x < grid.w - 3; x += 3) {
+    let clear = true;
+    for (let ty = y - 1; ty <= y + 2 && clear; ty++) for (let tx = x - 1; tx <= x + 2; tx++) if (!open(tx, ty)) { clear = false; break; }
+    if (!clear) continue;
+    const a = place(x, y, 'right'), b = place(x + 1, y, 'left'), c = place(x, y + 1, 'up');
+    if (!a || !b || !c) continue;
+    c.x += 8; c.y -= 4;
+    spots.push({ kind: 'group', places: [a, b, c], passage: [
+      ...[x - 1, x, x + 1, x + 2].map(tx => ({ tx, ty: y - 1 })), { tx: x - 1, ty: y }, { tx: x + 2, ty: y }, { tx: x + 1, ty: y + 1 },
+    ] });
+  }
+  // Things worth stopping at: stand in front, look up at it.
+  for (const prop of map.props) {
+    if (!LOOK.test(prop.name)) continue;
+    const b = propBoxes(prop.name, prop.x, prop.y)?.base; if (!b) continue;
+    const a = place(Math.floor((b.x + b.w / 2) / T), Math.floor((b.y + b.h + 5) / T), 'up');
+    if (a && Math.abs(prop.x - a.x) < 40) spots.push({ kind: 'look', prop, places: [a] });
+  }
   return spots;
 }
+const LOOK = /^(wayfinder|statue|kiosk|fountain|flower_bed|planter$|mailbox|coffee_cart|tree_seat$)/;
 
 // Use the scene's clock, including the day/night override. A lunch table is
 // busy at noon, while people linger on the pier at dawn and after work.
@@ -51,7 +71,7 @@ export function timeOfDay(hour) {
   return 'evening';
 }
 const pace = {
-  morning: { meal: .68, fish: 1.24, chat: .82 },
+  morning: { meal: .68, fish: 1.24, chat: .82, look: 1.2 },
   lunch: { meal: 1.32, chat: 1.15, bench: .85 },
   afternoon: { bench: 1.25, fish: .85 },
   evening: { meal: 1.15, chat: 1.3, fish: 1.2 },

@@ -185,8 +185,8 @@ export function playerLook(w) {
   return wk ? { key: key + '__' + wk.replace(/[~!]/g, ''), spec: wornSpec(spec, w) } : { key, spec };
 }
 export function playerSheet(w) { return A.people.drawSpritesheet(playerLook(w).spec); }
-export function ensurePerson(scene, key, spec) {
-  return A.people.placeholder ? placeholderPerson(scene, key, spec) : ensureFigure(scene, key, spec);
+export function ensurePerson(scene, key, spec, opts = null) {
+  return A.people.placeholder ? placeholderPerson(scene, key, spec) : ensureFigure(scene, key, spec, opts);
 }
 // Stand-in figures, only when art/people.js is missing: one sheet of 6x4 frames of 16x32.
 function placeholderPerson(scene, key, spec) {

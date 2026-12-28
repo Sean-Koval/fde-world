@@ -200,8 +200,8 @@ export class Hud {
   }
   // A line someone in the world says: a speech bubble beside them (scene, sprite), not the bottom toast. The bottom
   // is for game information only.
-  say(scene, sprite, { key, name, text, ms, topPad, tone } = {}) {
-    return this.speech.say({ key: key || name, name, text, ms, tone, speaker: key, reduced: !!world.reducedMotion,
+  say(scene, sprite, { key, name, text, ms, topPad, tone, near } = {}) {
+    return this.speech.say({ key: key || name, name, text, ms, tone, near, speaker: key, reduced: !!world.reducedMotion,
       anchor: spriteAnchor(scene, sprite), bounds: canvasBounds(scene, topPad ?? (document.body.classList.contains('in-round') ? 0 : 52)) });
   }
   get speech() { return speech(); }

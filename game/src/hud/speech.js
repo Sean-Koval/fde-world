@@ -9,22 +9,22 @@ const CSS = `
 #speech { position: fixed; inset: 0; pointer-events: none; z-index: 45; }
 .sp-bubble { position: fixed; left: 0; top: 0; box-sizing: border-box; pointer-events: auto; cursor: pointer;
   max-width: var(--sp-max, 340px); min-width: 120px; padding: 9px 13px 11px;
-  background: #fbf6e9; color: #231f2c; border: 3px solid #0b0c14; border-radius: 6px;
-  box-shadow: 0 4px 0 rgba(0,0,0,.38), inset 0 -3px 0 #e6dcc4;
-  font-family: var(--body, system-ui, sans-serif); font-size: 16px; line-height: 1.45; text-align: left;
+  background: var(--doc, #fbf6e9); color: var(--doc-ink, #231f2c); border: 3px solid var(--ui-line, #0b0c14); border-radius: 6px;
+  box-shadow: 0 4px 0 rgba(0,0,0,.38);
+  font-family: var(--body, system-ui, sans-serif); font-size: 17px; line-height: 1.4; text-align: left;
   white-space: normal; overflow-wrap: anywhere; word-break: normal; opacity: 0; transition: opacity .06s; }
 .sp-bubble.on { opacity: 1; }
 .sp-bubble.pop { animation: sp-pop .1s steps(3) both; }
-.sp-bubble .sp-name { display: block; font-family: var(--pixel, monospace); font-size: 12px; letter-spacing: .5px; margin-bottom: 3px;
-  color: #a2552a; text-transform: none; }
+.sp-bubble .sp-name { display: block; font: 19px/1.05 var(--pixel-face, var(--pixel, monospace)); letter-spacing: 0; margin-bottom: 3px;
+  color: var(--doc-dim, #6a6274); text-transform: none; }
 .sp-bubble .sp-text { display: block; max-height: var(--sp-maxh, calc(40 * var(--vh))); overflow-y: auto; }
 .sp-bubble.good { border-left: 7px solid #3f8f5a; } .sp-bubble.mixed { border-left: 7px solid #d8a72f; } .sp-bubble.weak { border-left: 7px solid #c2453c; }
 .sp-bubble .sp-tail { position: absolute; width: 0; height: 0; border: 9px solid transparent; pointer-events: none; }
 .sp-bubble .sp-tail::after { content: ''; position: absolute; width: 0; height: 0; border: 6px solid transparent; }
 .sp-bubble.above .sp-tail { top: 100%; border-top: 11px solid #0b0c14; border-bottom: 0; margin-left: -9px; }
-.sp-bubble.above .sp-tail::after { left: -6px; top: -14px; border-top: 8px solid #fbf6e9; border-bottom: 0; }
+.sp-bubble.above .sp-tail::after { left: -6px; top: -14px; border-top: 8px solid var(--doc, #fbf6e9); border-bottom: 0; }
 .sp-bubble.below .sp-tail { bottom: 100%; border-bottom: 11px solid #0b0c14; border-top: 0; margin-left: -9px; }
-.sp-bubble.below .sp-tail::after { left: -6px; top: 4px; border-bottom: 8px solid #fbf6e9; border-top: 0; }
+.sp-bubble.below .sp-tail::after { left: -6px; top: 4px; border-bottom: 8px solid var(--doc, #fbf6e9); border-top: 0; }
 .sp-bubble.out { opacity: 0; transition: opacity .1s; }
 @keyframes sp-pop { from { transform: scale(.86); } to { transform: none; } }
 @media (max-width: 520px) { .sp-bubble { font-size: 15px; padding: 8px 11px 10px; } }
@@ -182,6 +182,7 @@ export class SpeechLayer {
       try { a = it.o.anchor ? it.o.anchor() : null; b = it.o.bounds ? it.o.bounds() : null; } catch (e) { a = null; }
       if (!b) b = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
       const K = uiK(); if (K !== 1) { b = { left: b.left / K, top: b.top / K, right: b.right / K, bottom: b.bottom / K }; if (a) a = { x: a.x / K, top: a.top / K, bottom: a.bottom / K }; } // places come in page pixels
+      if (it.o.near && !it.script && performance.now() - it.born > 900) { let ok = true; try { ok = it.o.near(); } catch (e) { ok = false; } if (!ok) { this.close(it.key); continue; } }
       const visible = a && a.x >= b.left - 4 && a.x <= b.right + 4 && a.bottom >= b.top && a.top <= b.bottom;
       if (!visible) { it.el.style.visibility = 'hidden'; continue; }
       it.el.style.visibility = '';
