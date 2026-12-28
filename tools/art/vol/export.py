@@ -232,7 +232,7 @@ def spill(m, r):
 
 def source_hash():
     h = hashlib.sha1()
-    for n in ('core.py', 'kit.py'):
+    for n in ('core.py', 'kit.py', 'faces.py'):
         h.update(open(os.path.join(HERE, n), 'rb').read())
     return h.hexdigest()
 

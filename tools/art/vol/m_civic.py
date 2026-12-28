@@ -2,6 +2,7 @@
 from core import *
 from core import EMIT
 from kit import *
+from faces import head
 
 
 # ------------------------------------------------------------ this module's own parts
@@ -20,9 +21,7 @@ def glow_scene(f, x, y, w, h, k=1.0, warm=(1.2, 1.02, .76), inside=None):
 def figure(f, x, y, coat='u1', hair='w0', skin='w4', h=24, point=0, legs=None):
     """A person seen through glass, 12 px wide, feet (or the desk) at row y. point: an arm out to the left or right."""
     t = y - h
-    f.rect(x + 2, t - 1, 8, 4, hair)
-    f.rect(x + 3, t + 1, 6, 6, skin)
-    f.rect(x + 2, t + 1, 1, 3, hair)
+    head(f, x + 2, t - 2, hair)
     b = h - 8 if not legs else int((h - 8) * .55)
     f.rect(x + 1, t + 8, 10, b, coat)
     f.hline(x + 2, t + 8, 8, lt(coat, .25))

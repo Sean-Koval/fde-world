@@ -2,16 +2,14 @@
 from core import *
 from core import EMIT
 from kit import *
+from faces import head
 
 
 # ------------------------------------------------------------ this module's own parts
 def figure(f, x, y, coat='u1', hair='w0', skin='w4', h=22, tie=None):
     """A person seen through a window: head and body, 12 px wide, feet (or the counter) at row y."""
     t = y - h
-    f.rect(x + 3, t, 6, 7, skin)
-    f.rect(x + 2, t - 1, 8, 3, hair)
-    f.rect(x + 2, t + 1, 2, 3, hair)
-    f.rect(x + 5, t + 7, 2, 1, dk(skin, .2))
+    head(f, x + 2, t - 2, hair)
     f.rect(x + 1, t + 8, 10, h - 8, coat)
     f.hline(x + 2, t + 8, 8, lt(coat, .25))
     f.vline(x + 10, t + 9, h - 9, dk(coat, .3))
@@ -595,9 +593,10 @@ def tessellate():
     f.rect(0, 0, f.w, 6, 's0')
     # the lobby behind clear glass: a desk, a sofa, plants, pendant triangles
     lx, ly, lw, lh = 4, 8, f.w - 8, 56
-    f.rect(lx, ly, lw, lh, mix('u0', 'u1', .5))
-    f.rect(lx, ly + 34, lw, 22, mix('u1', 's3', .35))
-    f.rect(lx, ly + 48, lw, 8, 's4')
+    f.rect(lx, ly, lw, lh, mix('u2', 'u3', .35))          # a bright hall: you see the people before the glass
+    f.rect(lx, ly, lw, 12, mix('u1', 'u2', .5))
+    f.rect(lx, ly + 34, lw, 22, mix('u3', 's4', .45))
+    f.rect(lx, ly + 46, lw, 10, 's5')
     for q in range(lx + 6, lx + lw - 6, 14):
         f.rect(q, ly + 2, 4, 2, 'y3')
     f.rect(10, 44, 26, 14, 'white')
