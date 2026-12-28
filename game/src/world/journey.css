@@ -14,3 +14,6 @@
 @media (max-width: 1150px) { #hud .way-l { display: none; } #hud .way { gap: 8px; padding-left: 10px; } }
 @media (max-width: 940px) { #hud .way { top: auto; bottom: 84px; max-width: calc(100 * var(--vw) - 24px); } }
 @media (prefers-reduced-motion: reduce) { #hud .way { animation: none; } }
+/* what the arrow at the edge of the screen points at */
+#hud .arrow-n { position: absolute; left: 0; top: 0; height: 22px; padding: 0 8px; pointer-events: none; font: 400 12px/21px var(--pixel-face); letter-spacing: .3px; white-space: nowrap; color: var(--gold); background: #1f2241e6; box-shadow: 0 0 0 2px var(--ui-line); }
+#hud .arrow-n.hidden { display: none; } #hud .arrow-n.off { visibility: hidden; }
