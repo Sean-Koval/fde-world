@@ -253,6 +253,12 @@ export class OfficeScene extends Phaser.Scene {
   }
   // At the door (world/ahead/scout.js): draw the next of them. False once all are drawn.
   static meetExtras(scene, id) { return OfficeScene.extrasIn(floorOf(id).plan).some((e) => !bystander(scene, e.key, e.spec, e.anim, e.dir, e.rest)); }
+  // After dark there is no lamp over a room without a roof: whoever is out there takes the evening's colour with the ground
+  // (you and the people you came for stay easy to see).
+  dusk(s) {
+    const k = this.night > 0.1 && this.plan.rooms[this.f.g.at(Math.floor(s.x / U), Math.floor((s.y - 2) / U))]?.out ? Math.min(1, this.night / 0.78) : 0; if (s.duskAt === k) return; s.duskAt = k;
+    if (!k) s.clearTint(); else { const c = (n) => Math.round(255 - (255 - n) * k); s.setTint((c(0x86) << 16) | (c(0x8c) << 8) | c(0xc4)); }
+  }
   buildExtras() { this.extras = OfficeScene.extrasIn(this.plan); this.extraT = 0; }
   moveExtras(dt) {
     this.extraT += dt;
@@ -262,7 +268,7 @@ export class OfficeScene extends Phaser.Scene {
         if (this.extraT < 0.2 && !isDrawn(e.key, e.anim, e.dir)) continue; const tex = bystander(this, e.key, e.spec, e.anim, e.dir, e.rest); if (!tex) continue; const { x, y, z } = e.q, h = { x: x * U, y: y * U, facing: e.dir }, seat = e.sit ? this.seatAt(h) : null;
         const sx = seat?.x ?? h.x, sy = seat ? seat.y : e.sit ? h.y + (e.dir === 'up' ? 1 : 3) : h.y; e.s = this.add.sprite(sx, sy, tex, 0).setOrigin(0.5, 1).setDepth(z != null ? z * U : seat ? seat.depth : e.sit ? h.y - 6 : h.y);
         if (!e.sit) this.add.image(sx, sy - 1, 'fx_glow').setTint(0x1b1726).setAlpha(0.35).setScale(0.26, 0.09).setDepth(-5);
-        playPerson(e.s, e.anim, e.dir); if (e.s.anims.currentAnim) e.s.anims.setProgress((hashStr(e.key) % 97) / 97); if (world.reducedMotion) e.s.anims.pause(); else { e.s.setAlpha(0); this.tweens.add({ targets: e.s, alpha: 1, duration: 120 }); }
+        this.dusk(e.s); playPerson(e.s, e.anim, e.dir); if (e.s.anims.currentAnim) e.s.anims.setProgress((hashStr(e.key) % 97) / 97); if (world.reducedMotion) e.s.anims.pause(); else { e.s.setAlpha(0); this.tweens.add({ targets: e.s, alpha: 1, duration: 120 }); }
         continue;
       }
       // now and then someone at a keyboard stops to think
@@ -528,7 +534,7 @@ export class OfficeScene extends Phaser.Scene {
   }
   moveStaff(dt, delta) {
     for (const p of this.staff) {
-      if (p.busy) continue;
+      this.dusk(p.s); if (p.busy) continue;
       if (!p.walk) {
         // hands at work, and a look up when you come close
         const close = Math.hypot(this.px - p.s.x, this.py - p.s.y) < 30; if (!p.sit && close !== p.close) { p.close = close; if (close) this.faceToward(p, this.px, this.py); else this.face(p, p.home.facing); }
