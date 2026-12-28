@@ -359,11 +359,12 @@ const introText = (sc, c) => INTRO_LINES[sc.cast.findIndex(x => x.id === c.id) %
 // Anything asked on top of it, or about a narrower case, is a new question: it gets what it asks about, or the detail behind the
 // answer, and costs what a question costs.
 function wholeAgain(sc, R, q, who, r) {
-  if (ownQuestion(sc, q, who) || r.kind === 'pitch') return null;
+  if (ownQuestion(sc, q, who)) return null;
   for (const l of [...(R.log || [])].reverse()) {
     if (l.to !== who || l.kind !== 'fact' || !l.id || !l.q || !R.found.includes(l.id)) continue;
     const o = onceMore(q, l.q) || onceMore(q, firstQ(l.q)), f = o && factOf(sc, l.id); if (!f) continue;
     if (o.kind === 'same') return { kind: 'fact', id: f.id, hits: [f.id] };
+    if (r.kind === 'pitch') return null;
     const x = o.ask ? readRef(sc, R, o.ask + '?', who) : r; if (x.kind === 'fact' && !R.found.includes(x.id)) return x;
     return hasNewFollow(f, R) ? followRef(f) : null;
   }
