@@ -4,18 +4,22 @@
 //   bench  label desk: real outputs beside the facts; say what is wrong with each, then see where the LLM judge missed.
 //   slice  first slice: pieces that cost days, a budget; what you leave out shows on demo day.
 //   dials  control desk: four settings against cost, wait and pass rate, with one dry run.
+//   ask    interview booth, and wire, design table: tower-jobs-talk.js.
 // Pure: makeJob(type, seed, marks) builds a case, gradeJob(job, picks) marks it. tower.js saves the picks and the marks.
 import { rng } from './drills.js';
+import { askJob, gradeAsk, wireJob, gradeWire } from './tower-jobs-talk.js';
 
 export const JOB_V = 1;      // goes up when the same seed would build a different job
 // Spread so that no two neighbouring floors play alike.
-export const JOB_OF = { 2: 'gate', 6: 'bench', 11: 'gate', 14: 'slice', 18: 'line', 19: 'slice', 22: 'line', 27: 'dials', 31: 'dials', 34: 'bench',
-  37: 'gate', 39: 'slice', 42: 'bench', 43: 'dials', 46: 'slice', 47: 'gate', 50: 'line', 54: 'bench', 55: 'dials', 57: 'gate', 59: 'slice' };
+export const JOB_OF = { 2: 'gate', 6: 'bench', 11: 'gate', 13: 'ask', 14: 'slice', 18: 'line', 19: 'slice', 22: 'line', 23: 'ask', 25: 'wire', 27: 'dials', 30: 'wire', 31: 'dials', 34: 'bench',
+  37: 'gate', 39: 'slice', 42: 'bench', 43: 'dials', 45: 'ask', 46: 'slice', 47: 'gate', 49: 'wire', 50: 'line', 51: 'ask', 53: 'wire', 54: 'bench', 55: 'dials', 57: 'gate', 58: 'ask', 59: 'slice' };
 export const JOBS = {
   gate: { name: 'Pass desk', what: 'Set the agent\'s passes', go: 'Open the gate', said: 'Everything it reads could be an order in disguise. Set each pass, then we open the gate.' },
   line: { name: 'Work line', what: 'Staff the line', go: 'Run 1,000 cases', said: 'Every step needs the right hands. Staff the line, then we run a thousand cases down it.' },
   bench: { name: 'Label desk', what: 'Label the outputs', go: 'Compare with the judge', said: 'Read each reply against the facts, the way you would before trusting a judge with them.' },
   slice: { name: 'First slice', what: 'Pick the first slice', go: 'Go to demo day', said: 'You can\'t build it all. Read what they told you, then spend the days.' },
+  ask: { name: 'Interview booth', what: 'Find the problem', go: 'Read it back to them', said: 'They will tell you what to build. Find out what is wrong. You have time for a few questions, so choose.' },
+  wire: { name: 'Design table', what: 'Choose each part', go: 'Switch it on', said: 'Every place on the table has three parts that would fit. What they told you picks the right one.' },
   dials: { name: 'Control desk', what: 'Set the dials', go: 'Go live', said: 'Four dials, and every one moves the others. You get one dry run before you go live.' },
 };
 export const restOf = n => (n > 36 ? 2 : 0);          // the upper wings follow the job with two questions
@@ -237,13 +241,14 @@ function laneJob(t, r, m) {
 export function makeJob(t, seed, m) {
   if (!JOBS[t]) return null;
   const r = rng(seed >>> 0 || 1); r(); r();
-  return t === 'slice' ? sliceJob(r, m) : t === 'dials' ? dialJob(r, m) : laneJob(t, r, m);
+  return t === 'ask' ? askJob(r, m) : t === 'wire' ? wireJob(r, m) : t === 'slice' ? sliceJob(r, m) : t === 'dials' ? dialJob(r, m) : laneJob(t, r, m);
 }
 // Are these picks a complete, possible setup? (what commitJob lets through)
 export function readyJob(job, p) {
   if (!job || !p) return false;
   if (job.t === 'slice') return Array.isArray(p) && p.length > 0 && new Set(p).size === p.length && p.every(id => PIECE(job, id));
   if (job.t === 'dials') return Array.isArray(p.set) && p.set.length === DIALS.length && p.set.every((v, i) => Number.isInteger(v) && v >= 0 && v < DIALS[i].opts.length);
+  if (!LANES[job.t]) { const k = job.need || job.spots; return Array.isArray(p) && p.length === k.length && p.every(v => v === 0 || v === 1 || v === 2); }
   const ids = LANES[job.t].map(l => l[0]);
   return Array.isArray(p) && p.length === job.cards.length && p.every(x => ids.includes(x));
 }
@@ -251,6 +256,8 @@ export function readyJob(job, p) {
 export function gradeJob(job, p) {
   if (!readyJob(job, p)) return null;
   if (job.t === 'dials') return gradeDials(job, p);
+  if (job.t === 'ask') return gradeAsk(job, p);
+  if (job.t === 'wire') return gradeWire(job, p);
   if (job.t === 'slice') { const marks = gradeSlice(job, p), n = marks.filter(x => x.ok).length; return { marks, end: n === marks.length ? 'They ask when the second slice can start.' : `What they had told you: ${job.right.map(id => PIECE(job, id).name.toLowerCase()).join('; ')}.` }; }
   const ids = LANES[job.t].map(l => l[0]), label = id => LANES[job.t][ids.indexOf(id)][1];
   const marks = job.cards.map((c, k) => ({ ok: p[k] === c.a, t: c.t, you: label(p[k]), right: label(c.a), say: c.ran ? c.ran[ids.indexOf(p[k])] : c.judge ? 'The judge passed it.' : 'The judge failed it.', why: c.why }));
@@ -262,4 +269,4 @@ export function gradeJob(job, p) {
   return { marks, end };
 }
 // The picks that earn every mark (tests, and nothing the player sees).
-export const bestPicks = job => job.t === 'slice' ? [...job.right] : job.t === 'dials' ? { set: [...job.best], est: String(Math.round(dialRun(job, job.best).cost)) } : job.cards.map(c => c.a);
+export const bestPicks = job => job.t === 'slice' ? [...job.right] : job.t === 'dials' ? { set: [...job.best], est: String(Math.round(dialRun(job, job.best).cost)) } : job.t === 'ask' ? job.need.map(n => n.opts.indexOf(n.right)) : job.t === 'wire' ? job.spots.map(x => x.a) : job.cards.map(c => c.a);
