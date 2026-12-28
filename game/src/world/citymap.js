@@ -623,7 +623,7 @@ export function buildCity(companies) {
     if (shut('east')) place(hash2(70, y) % 2 ? 'tree_round' : 'tree_pine', 70 * T + 16, y * T + 14, [[0, 0]]);
   }
   const fronts = lots.map(lotBoxes).filter(Boolean).map(b => b.sprite);
-  dressStreets(pl, { ground: g, W, H, proms, stops: tramStops.map(s => s.platform), tileOf: xy, districtAt, fronts }); dressLawns(pl, { ground: g, W, H, busy: fronts }); // world/streetset.js
+  dressStreets(pl, { ground: g, W, H, proms, stops: tramStops.map(s => s.platform), tileOf: xy, districtAt, fronts, shut: (x, y) => [lanes, crossings, railSet].some(q => q.has(y * W + x)) }); dressLawns(pl, { ground: g, W, H, busy: fronts }); // world/streetset.js
   const props = pl.props;
 
   // District paving (docs/CITY_DESIGN.md, "Districts"; painted by world/paving.js): each district's own setts where a

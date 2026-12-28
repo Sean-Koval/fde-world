@@ -48,13 +48,16 @@ const NARROW = [['tub_olive', 'tub_ball'], ['tub_ball', 'tub_ball'], ['aboard_a'
 // one try at a spot, without a note in the map's list of things it had no room for
 const tryPut = (pl, n, x, y) => (!pl.fits || pl.fits(n, x, y) ? pl.place(n, x, y, [[0, 0]], {}, true) : false);
 const down = (m) => m.a[1] * m.h - (m.c[1] + m.c[3] / 2);   // from the middle of a thing's base to its anchor
-export function dressStreets(pl, { ground: g, W, H, proms, stops, tileOf, districtAt, fronts = [] }) {
+export function dressStreets(pl, { ground: g, W, H, proms, stops, tileOf, districtAt, fronts = [], shut = () => false }) {
   const main = [];                                          // what went where, so the same stall isn't on two corners in a row
   const far = (n, x, y, d) => !main.some((q) => q.n === n && Math.hypot(q.x - x, q.y - y) < d * T) && !main.some((q) => Math.hypot(q.x - x, q.y - y) < 4 * T);
   // the middle of the base at x, y; true if it fits there
   // behind a building nobody sees it
   const hidden = (n, x, y) => fronts.some((f) => x > f.x - STREET_META[n].w / 2 && x < f.x + f.w + STREET_META[n].w / 2 && y > f.y && y < f.y + f.h - 20);
-  const put = (n, x, y) => !hidden(n, x, y) && tryPut(pl, n, Math.round(x), Math.round(y + down(STREET_META[n])));
+  const paved = (x, y) => { const n = g[y]?.[x]; return !!n && /^(sidewalk|plaza)/.test(n); };
+  // no part of a base off the paving, on a lane, a crossing or the rails (the placer only asks about the middle of a tile, and these are small)
+  const clear = (n, x, y) => { const c = STREET_META[n].c; for (let b = Math.floor((y - c[3] / 2 - 1) / T); b <= Math.floor((y + c[3] / 2) / T); b++) for (let a = Math.floor((x - c[2] / 2 - 1) / T); a <= Math.floor((x + c[2] / 2) / T); a++) if (!paved(a, b) || shut(a, b)) return false; return true; };
+  const put = (n, x, y) => !hidden(n, x, y) && clear(n, x, y) && tryPut(pl, n, Math.round(x), Math.round(y + down(STREET_META[n])));
   for (const p of proms) for (const [a, b] of p.runs) {
     const h = p.axis === 'h';
     for (const o of [0, 2]) {
@@ -79,8 +82,8 @@ export function dressStreets(pl, { ground: g, W, H, proms, stops, tileOf, distri
   }
   // and where a stretch of paving has a wall, a lawn or a bed along its top edge, with room to spare: a stall with its
   // back to it, so you never walk behind one here
-  const paved = (x, y) => { const n = g[y]?.[x]; return !!n && /^(sidewalk|plaza)/.test(n); }, spots = [];
-  for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) if (paved(x, y) && !paved(x, y - 1) && paved(x - 1, y) && paved(x + 1, y) && paved(x, y + 1) && !stops.some((q) => x >= q.x0 - 2 && x <= q.x1 + 2 && y >= q.y0 - 2 && y <= q.y1 + 2)) spots.push([x, y, rnd(x, y, 64)]);
+  const spots = [];
+  for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) if (paved(x, y) && !paved(x, y - 1) && !/^water/.test(g[y - 1][x]) && paved(x - 1, y) && paved(x + 1, y) && paved(x, y + 1) && !stops.some((q) => x >= q.x0 - 2 && x <= q.x1 + 2 && y >= q.y0 - 2 && y <= q.y1 + 2)) spots.push([x, y, rnd(x, y, 64)]);
   spots.sort((p, q) => p[2] - q[2]);
   for (const [tx, ty, r] of spots) {
     const x = tx * T + 8, f = fronts.find((b) => x > b.x - 6 && x < b.x + b.w + 6 && ty * T > b.y && ty * T < b.y + b.h + 20);
