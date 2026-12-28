@@ -9,14 +9,16 @@
 //   night.paint(lights, spills)      after buildings and props exist, and again when a building changes its picture
 //   night.setAmbient([r, g, b], lit) 0..255 and how far the lamps are up, 0..1
 //   night.follow(cam.worldView)      every frame
+// B.place ('city', 'park', 'spire'...) leans the dark the way that place's districts do (world/mood.js).
 import { world } from './state.js';
 import { pixelQuad } from './pixel-quad.js';
 import { artImage } from './density.js';
 import { spillTexture } from './bldlights.js';
 import { BLD } from './bld3d-meta.js';
 import { LIT } from './lit.js';
+import { MOOD_SPAN, moodMap, moodK } from './mood.js';
 
-export const LIGHT = { lamp: [255, 206, 132], shop: [255, 222, 160], cool: [150, 205, 255], fire: [255, 170, 90] };
+export const LIGHT = { lamp: [255, 204, 126], shop: [255, 222, 160], cool: [150, 205, 255], fire: [255, 170, 90] };
 // The ripple both shaders share, so a streak on the water and the light around it are one thing.
 export const GLSL_HEAD = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -40,19 +42,22 @@ vec3 streaks(vec2 p) { // light on the far bank, drawn down the water toward you
 }
 `;
 const FRAG = GLSL_HEAD + `
-uniform vec3 uAmb;
+uniform vec3 uAmb; uniform float uMood; uniform sampler2D iChannel3;
 void main() {
   vec2 p = uAt + fragCoord * 0.5;
-  vec3 c = uAmb;
+  vec3 amb = uAmb;
+  if (uMood > 0.0) amb *= mix(vec3(1.0), texture2D(iChannel3, clamp((p - uMapAt) / uMap, 0.0, 1.0)).rgb * %MOOD_SPAN%, uMood); // each district's own dark
+  vec3 c = amb;
   if (uLit > 0.0) {
     vec3 l = depthAt(p) > 0.0 ? streaks(p) : lightAt(p);
     l *= uLit * (0.965 + 0.07 * noise(vec2(p.x * 0.012 + uT * 2.2, p.y * 0.012)));
     float g = mod(floor(p.x * 2.0) + 2.0 * floor(p.y * 2.0), 4.0) * 0.25;   // a light dither so the pools fall off in soft steps
     l = floor(l * 22.0 + g) / 22.0;
-    c = uAmb + l * (1.08 - uAmb);
+    amb.b *= 1.0 - 0.42 * clamp((l.r - l.b) * 1.7, 0.0, 1.0);                  // warm light over a blue shade goes grey at its edge: take the blue out first
+    c = amb + l * (1.08 - amb);
   }
   gl_FragColor = vec4(min(c, 1.0), 1.0);
-}`;
+}`.replace('%MOOD_SPAN%', MOOD_SPAN.toFixed(1));
 
 let serial = 0;
 export const CLAMP = { wrapS: 'clamp_to_edge', wrapT: 'clamp_to_edge', magFilter: 'linear', minFilter: 'linear' };
@@ -160,17 +165,22 @@ export function nightLight(scene, depth, B) {
     return Object.assign(r, { lightKey: key, lightAt, amb: [1, 1, 1], paint: (l, s = []) => { px = null; paintLight(ctx, B, l, s, scene.textures); tex.refresh(); fillIn(scene, r, l, s); }, setWater() {}, tick() {}, lit: 0,
       setAmbient(rgb, lit) { r.amb = rgb.map(v => v / 255); r.setFillStyle(Phaser.Display.Color.GetColor(rgb[0] | 0, rgb[1] | 0, rgb[2] | 0)); over.setAlpha(lit * 0.4); r.lit = lit; return r; }, follow(v) { r.setPosition(v.x - 64, v.y - 64).setSize(v.width + 128, v.height + 128); } });
   }
-  const base = new Phaser.Display.BaseShader('night', FRAG, undefined, { ...lightUniforms(), uAmb: { type: '3f', value: { x: 1, y: 1, z: 1 } } });
+  const base = new Phaser.Display.BaseShader('night', FRAG, undefined, { ...lightUniforms(), uAmb: { type: '3f', value: { x: 1, y: 1, z: 1 } }, uMood: { type: '1f', value: 0 } });
+  const moodKey = B.place && key + '_mood';
+  if (moodKey) {
+    const m = moodMap(B.place, B.w / 16, B.h / 16, { x0: B.x / 16, y0: B.y / 16 }), [mc, mx] = canvas(m.w, m.h); mx.putImageData(new ImageData(m.data, m.w, m.h), 0, 0); scene.textures.addCanvas(moodKey, mc);
+    scene.events.once('shutdown', () => scene.textures.exists(moodKey) && scene.textures.remove(moodKey));
+  }
   let water = null;
   const q = pixelQuad(scene, base, { depth, blend: Phaser.BlendModes.MULTIPLY, setup(S) {
-    S.setSampler2D('iChannel0', water?.key || key, 0, water ? CLAMP_NEAR : CLAMP); S.setSampler2D('iChannel1', key, 1, CLAMP); useNoise(S);
+    S.setSampler2D('iChannel0', water?.key || key, 0, water ? CLAMP_NEAR : CLAMP); S.setSampler2D('iChannel1', key, 1, CLAMP); useNoise(S); if (moodKey) S.setSampler2D('iChannel3', moodKey, 3, CLAMP);
   } });
   q.set('uMapAt', { x: B.x, y: B.y }); q.set('uMap', { x: B.w, y: B.h });
   return Object.assign(q.img, {
-    quad: q, lightKey: key, lit: 0, bounds: B, lightAt, amb: [1, 1, 1],
+    quad: q, lightKey: key, lit: 0, moon: !!B.place, bounds: B, lightAt, amb: [1, 1, 1],
     paint(lights, spills = []) { px = null; paintLight(ctx, B, lights, spills, scene.textures); tex.refresh(); q.dirty = true; fillIn(scene, this, lights, spills); return this; },
     setWater(k, at, size) { water = { key: k }; q.shader?.setSampler2D('iChannel0', k, 0, CLAMP_NEAR); q.set('uDepAt', at); q.set('uDep', size); return this; },
-    setAmbient(rgb, lit) { this.lit = lit; this.amb = rgb.map(v => v / 255); q.set('uAmb', { x: rgb[0] / 255, y: rgb[1] / 255, z: rgb[2] / 255 }); q.set('uLit', lit); return this; },
+    setAmbient(rgb, lit, dark = 0) { if (moodKey) q.set('uMood', moodK(dark)); this.lit = lit; this.amb = rgb.map(v => v / 255); q.set('uAmb', { x: rgb[0] / 255, y: rgb[1] / 255, z: rgb[2] / 255 }); q.set('uLit', lit); return this; },
     follow(v) { q.values.uT = world.reducedMotion ? 12 : (scene.time.now / 1000) % 3600; q.update(v); },
   });
 }

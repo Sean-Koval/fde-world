@@ -45,6 +45,7 @@ import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 import { legTo } from '../world/follow.js';
 import { DEADZONE, easeCamera } from '../world/camera.js';
 import { LIT, litScene, lightPeople } from '../world/lit.js';
+import { skyAt, litAt, moodAt, glowTint } from '../world/mood.js';
 
 export const ZW = 40, ZH = 28, T = 16;
 const WALK = 74, RUN = 128;
@@ -93,8 +94,9 @@ export class ZoneScene extends Phaser.Scene {
     this.buildCamera();
     this.buildInput();
     const shade = this.skirt || { x: 0, y: 0, w: this.W * T, h: this.H * T };   // the skirt is shaded at night too
-    this.night = nightLight(this, NIGHT_DEPTH, shade); lightPeople(this, this.night);
-    const lights = this.lamps.flatMap(l => l.sconce ? [{ x: l.glow.x, y: l.glow.y + 14, rx: 44, ry: 40, a: 0.6 }] : [{ x: l.obj.x, y: l.obj.y - 1, rx: 62, ry: 40, a: 0.86 }, { x: l.obj.x, y: l.obj.y - 30, rx: 30, ry: 26, a: 0.34 }]);
+    const place = !this.floor && !this.room ? this.zoneId : null, lamp = place ? moodAt(place).lamp : undefined;
+    this.night = nightLight(this, NIGHT_DEPTH, { ...shade, place }); lightPeople(this, this.night);
+    const lights = this.lamps.flatMap(l => l.sconce ? [{ x: l.glow.x, y: l.glow.y + 14, rx: 44, ry: 40, a: 0.6 }] : [{ x: l.obj.x, y: l.obj.y - 1, rx: 74, ry: 48, a: 0.92, color: lamp }, { x: l.obj.x, y: l.obj.y - 30, rx: 30, ry: 26, a: 0.34, color: lamp }]);
     this.night.paint([...lights, ...(this.L.lights?.(this) || [])], [...this.spills, ...(this.L.spills?.(this) || [])]);
     this.sea = this.groundArt && !this.L.ownWater ? movingWater(this, this.groundArt, { season: currentSeason(), night: this.night, flow: this.L.flow }) : null;
     this.updateDarkness();
@@ -193,7 +195,7 @@ export class ZoneScene extends Phaser.Scene {
       if (p.name === 'lamp') {
         const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
         const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
-        this.lamps.push({ obj, glow, pool });
+        glow.setTint(glowTint(moodAt(this.zoneId).lamp)); this.lamps.push({ obj, glow, pool });
       }
     }
     // tall grass, ferns, reeds and wildflowers on the zone's own lawns (outdoors only); they block nobody
@@ -430,12 +432,8 @@ export class ZoneScene extends Phaser.Scene {
   // Same light as the city: the city keeps world.darkness up to date from the clock.
   updateDarkness() {
     const dark = Math.min(0.85, world.darkness || 0) * (this.L.indoor ? 0.5 : 1);
-    const day = [255, 255, 255], dusk = [255, 196, 150], night = [70, 86, 150];
-    let c;
-    if (dark < 0.3) { const k = dark / 0.3; c = day.map((v, i) => v + (dusk[i] - v) * k); }
-    else { const k = Math.min(1, (dark - 0.3) / 0.48); c = dusk.map((v, i) => v + (night[i] - v) * k); }
-    const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
-    this.night.setAmbient(c, lit).setVisible(dark > 0.01 && !this.L.ownLight); // a room with its own lamps lights itself (plan-room.js)
+    const c = skyAt(dark, this.L.indoor ? undefined : world.sky), lit = litAt(dark);
+    this.night.setAmbient(c, lit, dark).setVisible(dark > 0.01 && !this.L.ownLight); // a room with its own lamps lights itself (plan-room.js)
     const glowLit = this.L.indoor ? Math.max(0, Math.min(1, ((world.darkness || 0) - 0.22) / 0.35)) : lit;
     for (const l of this.lamps) { if (l.sconce) { l.glow.setAlpha(0.25 + glowLit * 0.6); continue; } l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.1); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     this.winGlow?.setAlpha(0.3 + lit * 0.7);

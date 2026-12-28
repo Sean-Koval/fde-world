@@ -65,6 +65,7 @@ const steps = [
   ['every business has a building of its own', 'node tests/world/buildings.test.mjs'],
   ['building fronts: calm, an outline of their own, a door you can find', 'node tests/world/facades.test.mjs'],
   ['street props never overlap', 'node tests/world/props.test.mjs'],
+  ['the colour of the light: evenings never brown, nights you can walk in, a mood to every district', 'node tests/world/mood.test.mjs'],
   ['painted ground: every pixel, every season, and it agrees with where you can walk', 'node tests/world/ground.test.mjs'],
   ['the ground round every company is its own street, stone for stone, and lorries stand on paving', 'node tests/world/surroundings.test.mjs'],
   ['wild plants, the forest edge and the wind', 'node tests/world/greenery.test.mjs'],
