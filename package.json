@@ -11,6 +11,8 @@
     "build": "vite build game",
     "build:web": "FDE_WEB=1 vite build game",
     "test": "node tests/run_all.mjs",
+    "test:quick": "node tests/run_all.mjs --quick",
+    "test:changed": "node tests/run_all.mjs --changed",
     "setup": "node server/setup.mjs",
     "play": "node server/play.mjs",
     "serve": "node server/serve.mjs",

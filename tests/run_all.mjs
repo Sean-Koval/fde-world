@@ -1,6 +1,7 @@
 // Runs every suite: scenario compile + validation, core simulation, round UI play-throughs, world smoke test, seasons, screenshots, street props, pedestrians, the tram.
-import { execSync } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import os from 'node:os';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
   ['question matcher is up to date', 'python3 tools/train_asked.py --check'],
@@ -204,55 +205,136 @@ const steps = [
   ['the game served by the local bridge: Claude Code plays a question, Antigravity only grades', 'node tests/server/bridge-ui.mjs'],
   ['team board in the page: a server round on the public page (facts arrive as earned), a practice round uploaded through the bridge', 'node tests/server/board-ui.mjs'],
 ];
-// Options (a full run takes over 25 minutes now, so it can be run in parts):
-//   --list            print the numbered steps and exit
-//   --part=k/n        run the k-th of n roughly equal slices (e.g. --part=1/3)
-//   --from=N --to=M   run steps N..M (1-based, inclusive)
-//   --only=text       run steps whose name or command contains text (case-insensitive)
-//   --node-only       skip steps that start a browser or the build
-//   --step-timeout=S  stop any one step after S seconds and count it as failed
+// How to run them (docs/TESTS.md says more):
+//   npm test                    everything. Several at a time, about a third of the time it takes one by one
+//   npm run test:quick          every check that needs no browser, the build, and a look at the street and one whole round: about 2 minutes
+//   npm run test:changed        what covers the files you changed since the branch you started from (--base=ref to say which)
+//   --list                      print the numbered steps, with what each needs, and exit (with --quick or --changed: just those)
+//   --only=text                 steps whose name or command contains text (case-insensitive; a|b for either)
+//   --from=N --to=M             steps N..M (1-based, inclusive)
+//   --part=k/n                  the k-th of n roughly equal slices (e.g. --part=1/3)
+//   --node-only                 skip steps that start a browser or the build
+//   --jobs=N                    how many at once: node steps (browser steps get half); --jobs=1 is one by one
+//   --step-timeout=S            stop any one step after S seconds and count it as failed (900 when nothing is said)
+//   --keep-build                use game/dist as it is
+//   --verbose                   print what every step says, not only those that fail
+// A browser step that fails while others run is run once more by itself. If it passes then, it counts, but it is listed as
+// unsteady with what went wrong the first time: that is a fault in the test or in the game, and it stays in sight.
 const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   const m = a.match(/^--([^=]+)(?:=(.*))?$/);
   return m ? [m[1], m[2] ?? true] : [a, true];
 }));
+const isBuild = (st) => /^npx vite build/.test(st.cmd);
+const isBrowser = (st) => /\.mjs(\s|$)/.test(st.cmd) && !/\.test\.mjs/.test(st.cmd);
 const numbered = steps.map((s, i) => ({ n: i + 1, name: s[0], cmd: s[1] }));
-const isBrowser = (st) => /\.mjs(\s|$)/.test(st.cmd) && !/\.test\.mjs/.test(st.cmd) || /vite build/.test(st.cmd);
-if (args.list) {
-  for (const st of numbered) console.log(`${String(st.n).padStart(2)}  ${isBrowser(st) ? 'browser' : 'node   '}  ${st.name}`);
-  process.exit(0);
+const kind = (st) => (isBuild(st) ? 'build  ' : isBrowser(st) ? 'browser' : 'node   ');
+const die = (t) => { console.error(t); process.exit(2); };
+
+// Measures the computer as well as the game: nothing else may run beside it.
+const ALONE = /tests\/perf\/|tests\/world\/(peds|tram|heldkeys)\.mjs/;
+const QUICK = /tests\/world\/smoke\.mjs|tests\/round\/engagement\.mjs/;
+// Which steps cover which files, for --changed. A file that no line names runs the quick set. Everything runs the build and
+// the smoke test.
+const COVERS = [
+  [/^scenarios\/|src\/data\/|tools\/(compile|train|make_docs|overrides)/, /tools\/|validate|content|intro|asked|core-sim|golive|grading|wide|play\.mjs --only=a/],
+  [/src\/core\/(scor|sense|scope|metric|parts|reactions|rubric|grounding|scraps|skeleton|belief|shape|speed|nearest|understand)|core\/steps\/(planread|score)/, /adversarial|nonsense|scraps|bait|grading|scoring|scope|metric|parts|belief|skeleton|shape|wide|players|reactions|redraft|playtest\.test|shown|evals|steps\.test|efficiency/],
+  [/src\/core\/(intro|asked|referee|demeanor|flow\.|ai)/, /intro|asked|news|topic-list|followup|leads|steer|content|efficiency|gateway|wide/],
+  [/src\/core\/(golive|takeaway|redraft)|round\/(golive|endcard)|steps\/debrief/, /golive|takeaway|redraft|engagement\.mjs|round-recovery|windows/],
+  [/src\/core\/steps\/|round\/(steps|board|discovery|stage|index|pages|path|dom)|round\/round\.css|steps\.css|round\/screens/, /steps\.test|plainboards|shown|playtest|engagement\.mjs|interface|windows|states|round-recovery|bigscreen|play\.mjs --only=a|visits/],
+  [/src\/core\/(career|profile|progress|standing|team|points)|round\/(career|team)/, /career|standing|team|sidesave|cloudsave|round\/visits|windows/],
+  [/src\/core\/(medals|cosmetics)|round\/(wardrobe|looks)|art\/(cosmetics|people)|world\/people/, /cosmetics|charart|sidesave|career-ui|litpeople/],
+  [/src\/core\/(lessons|drills)|round\/learn/, /learn|career\.test|windows/],
+  [/works|vol\//, /works|sidemaps|terraces|sidegames|sidekit|skirt|zone/],
+  [/docks|harbour/, /docks|rooms|sidekit|skirt|zone/],
+  [/yard|switch/, /yard|sidemaps|terraces|sidegames|sidekit|rooms|zone/],
+  [/tower|spire/, /tower|spire|sidemaps|zone|sidekit/],
+  [/hud\/|src\/ui\/|core\/settings/, /gamemenu|toggles|hudclear|windows|pills|scale|speech|states|bigscreen/],
+  [/world\/(map|minimap|worldgeo|destinations|signpost|tram)|round\/worldmap/, /map|worldgeo|tram|destinations|edges|gamemenu/],
+  [/world\/(light|lit|season|bldlights)|art\/palette/, /litpeople|infront|seasons|outdoors|screens|outside/],
+  [/scenes\/City|world\/(citymap|ground|terrain|skirt|edges|hamlet|flair|greenery|trees|critters|activity|cull|water|park|bld|doorswing|placeholder|occlude|solid|pathfind|camera)|assets\/|tools\/art/, /buildings|props|ground|surroundings|greenery|density|walkways|layout|placement|world\/park|world\/doors|behind|boundaries|signs|outdoors|screens|tapwalk|entrance|infront|tidy|edges|camera/],
+  [/world\/(routines|visits|residents|life|director|conversation)|townsfolk/, /town|routines|visits|peds|streets/],
+  [/scenes\/(Office|room|plan-room)|floors\/|round\/floor|art\/hd/, /floor|officewalk|outside|rooms|stuck|sizes|spirerooms/],
+  [/scenes\/(Zone|zone|side)/, /zone|skirt|sidemaps|works\.mjs|docks\.mjs|yard\.mjs/],
+  [/world\/(ahead|parts|prebaked|quicktex|pics|assets|density|state|paint)|main\.js|vite\.config|tools\/(perf|web)|index\.html/, /perf\/|officewalk|zone\.mjs|ground|density|screens|outside|public|settle|long/],
+  [/^server\/|core\/(sync|cloudsave|storage|backend|packs)|^deploy|Dockerfile/, /tests\/server|round\/visits|cloudsave/],
+  [/^docs\/|\.md$/, /make_docs/],
+];
+const git = (c) => { try { return execSync('git ' + c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return ''; } };
+function changed() {
+  const refs = args.base ? [String(args.base)] : ['origin/wave2', 'origin/next', 'origin/main'];
+  // the branch you started from is the one with the fewest commits between it and here
+  const from = refs.map((r) => git(`merge-base HEAD ${r}`)).filter(Boolean).map((b) => [+git(`rev-list --count ${b}..HEAD`), b]).sort((a, b) => a[0] - b[0])[0]?.[1];
+  if (!from) die('--changed: no branch to compare with; name one with --base=ref');
+  const files = [...new Set([...git(`diff --name-only ${from}`).split('\n'), ...git('ls-files --others --exclude-standard').split('\n')].filter(Boolean))];
+  const pick = new Set(numbered.filter((st) => /compile_scenarios|world\/smoke/.test(st.cmd))), unknown = [];
+  for (const f of files) {
+    const t = f.match(/^tests\/(.+?)(\.cases)?(\.test)?\.mjs$/); if (t) { for (const st of numbered) if (st.cmd.includes(`tests/${t[1]}.`)) pick.add(st); if (!/run_all/.test(f)) continue; }
+    const lines = COVERS.filter(([re]) => re.test(f)); if (!lines.length && !/^tests\/|package/.test(f)) unknown.push(f);
+    for (const [, re] of lines) for (const st of numbered) if (re.test(st.cmd)) pick.add(st);
+  }
+  if (unknown.length) for (const st of numbered) if (inQuick(st)) pick.add(st);
+  console.log(`${files.length} file(s) changed since ${from.slice(0, 7)}: ${pick.size} step(s) cover them${unknown.length ? ` (the quick set too: nothing is listed for ${unknown.slice(0, 3).join(', ')})` : ''}`);
+  return numbered.filter((st) => pick.has(st));
 }
-let chosen = args['node-only'] ? numbered.filter((st) => !isBrowser(st)) : numbered;
+const inQuick = (st) => !isBrowser(st) || QUICK.test(st.cmd);
+
+let chosen = args.changed ? changed() : args.quick ? numbered.filter(inQuick) : numbered;
+if (args['node-only']) chosen = chosen.filter((st) => !isBrowser(st) && !isBuild(st));
 if (args.part) {
-  const m = String(args.part).match(/^(\d+)\/(\d+)$/);
-  const k = m && +m[1], n = m && +m[2];
-  if (!m || k < 1 || n < 1 || k > n) { console.error('--part needs k/n, like --part=2/3'); process.exit(2); }
-  const size = Math.ceil(chosen.length / n);
-  chosen = chosen.slice((k - 1) * size, k * size);
+  const m = String(args.part).match(/^(\d+)\/(\d+)$/), k = m && +m[1], n = m && +m[2];
+  if (!m || k < 1 || n < 1 || k > n) die('--part needs k/n, like --part=2/3');
+  const size = Math.ceil(chosen.length / n); chosen = chosen.slice((k - 1) * size, k * size);
 }
 if (args.from) chosen = chosen.filter((st) => st.n >= +args.from);
 if (args.to) chosen = chosen.filter((st) => st.n <= +args.to);
-if (args.only) { const t = String(args.only).toLowerCase(); chosen = chosen.filter((st) => (st.name + ' ' + st.cmd).toLowerCase().includes(t)); }
-if (!chosen.length) { console.error('no steps match'); process.exit(2); }
-// Steps run with --no-build reuse game/dist; build first when a slice needs it and the build step isn't in the slice.
-if (chosen.some((st) => /--no-build/.test(st.cmd)) && !chosen.some((st) => /vite build/.test(st.cmd)) && !existsSync('game/dist/index.html')) {
-  const b = numbered.find((st) => /vite build/.test(st.cmd));
-  if (b) chosen = [b, ...chosen];
+if (args.only) { const t = String(args.only).toLowerCase().split('|'); chosen = chosen.filter((st) => t.some((x) => (st.name + ' ' + st.cmd).toLowerCase().includes(x))); }
+if (!chosen.length) die('no steps match');
+if (args.list) { for (const st of chosen) console.log(`${String(st.n).padStart(3)}  ${kind(st)}  ${st.name}`); process.exit(0); }
+// Every browser step opens game/dist, built once, here, from the code as it is now.
+const needBuild = chosen.some((st) => isBrowser(st) && !/tests\/perf\//.test(st.cmd));
+if (needBuild && !args['keep-build'] && !chosen.some(isBuild)) chosen = [numbered.find(isBuild), ...chosen];
+if (args['keep-build'] && existsSync('game/dist/index.html')) chosen = chosen.filter((st) => !isBuild(st));
+
+const cores = os.availableParallelism?.() || os.cpus().length, jobs = Math.max(1, +args.jobs || cores), pages = args.jobs ? Math.max(1, Math.floor(jobs / 2)) : Math.max(1, Math.min(4, Math.floor(cores / 2)));
+const limit = (+args['step-timeout'] || 900) * 1000, t0 = Date.now(), secs = (t) => ((Date.now() - t) / 1000).toFixed(0) + 's';
+let finished = 0; const failed = [], unsteady = [], took = [], going = new Set();
+process.on('SIGINT', () => { for (const p of going) try { process.kill(-p.pid); } catch (e) { /* gone */ } process.exit(130); });
+const once = (st) => new Promise((res) => {
+  const cmd = isBrowser(st) && !/tests\/perf\//.test(st.cmd) && !/--no-build/.test(st.cmd) ? st.cmd + ' --no-build' : st.cmd, t = Date.now(); let out = '', late = false;
+  const p = spawn('sh', ['-c', cmd], { detached: true, stdio: ['ignore', 'pipe', 'pipe'] }); going.add(p);  // a group of its own, so that stopping it stops its browser too
+  const timer = setTimeout(() => { late = true; try { process.kill(-p.pid, 'SIGKILL'); } catch (e) { /* gone */ } }, limit);
+  const keep = (d) => { out += d; if (jobs === 1) process.stdout.write(d); }; p.stdout.on('data', keep); p.stderr.on('data', keep);
+  p.on('close', (code) => { clearTimeout(timer); going.delete(p); if (late) out += `\nstopped after ${limit / 1000}s`; res({ ok: code === 0 && !late, out, time: secs(t), ms: Date.now() - t }); });
+});
+const faults = (out) => { const l = out.split('\n').filter((x) => /^\s*(FAIL|not ok|Error|\w*Error:|stopped after)/.test(x)); return (l.length ? l : out.trim().split('\n').slice(-12)).slice(0, 12).map((x) => '      ' + x.slice(0, 400)).join('\n'); };
+async function one(st, last = true) {
+  if (jobs === 1) console.log(`\n=== [${st.n}/${numbered.length}] ${st.name}`);
+  const r = await once(st); took.push([r.ms, st]);
+  if (!r.ok && !last) { console.log(`again   [${st.n}] ${st.name} (${r.time}): failed beside others, to be run by itself`); st.first = r.out; return false; }
+  finished++; const tag = `${String(finished).padStart(3)}/${chosen.length}`;
+  if (r.ok && st.first) { unsteady.push(st); console.log(`ok   ${tag} [${st.n}] ${st.name} (${r.time}), UNSTEADY: the first time\n${faults(st.first)}`); } else if (r.ok) console.log(`ok   ${tag} [${st.n}] ${st.name} (${r.time})`);
+  else { failed.push(st); console.log(`FAIL ${tag} [${st.n}] ${st.name} (${r.time})\n${args.verbose ? r.out : faults(r.out)}`); }
+  if (r.ok && args.verbose && jobs > 1) console.log(r.out.trimEnd());
+  return r.ok;
 }
-const timeout = args['step-timeout'] ? +args['step-timeout'] * 1000 : undefined;
-const failedSteps = [];
-const t0 = Date.now();
-for (const st of chosen) {
-  process.stdout.write(`\n=== [${st.n}/${numbered.length}] ${st.name}\n`);
-  const t = Date.now();
-  // exec: a step that runs out of time is stopped itself, not only its shell, so it can't go on using the machine
-  try { execSync(/[&|;]/.test(st.cmd) ? st.cmd : 'exec ' + st.cmd, { stdio: 'inherit', timeout }); }
-  catch (e) { failedSteps.push(st); console.error(`FAILED: [${st.n}] ${st.name}${e.signal ? ` (${e.signal}, step timeout?)` : ''}`); }
-  console.log(`--- ${st.n} took ${((Date.now() - t) / 1000).toFixed(0)}s`);
+// n at a time, in the order given. Answers those that failed and may be tried again.
+async function pool(list, n, again = false) {
+  const left = [...list], back = [];
+  await Promise.all(Array.from({ length: n }, async () => { while (left.length) { const st = left.shift(); if (!(await one(st, !again)) && again) back.push(st); } }));
+  return back;
+}
+const first = chosen.filter((st) => /compile_scenarios/.test(st.cmd)), build = chosen.filter(isBuild), node = chosen.filter((st) => !isBrowser(st) && !isBuild(st) && !first.includes(st)), web = chosen.filter(isBrowser);
+await pool(first, 1);                                        // writes the company data that everything after it reads
+// the build is made beside the node steps; the browser steps wait for it
+await pool([...build, ...node], jobs);
+const alone = web.filter((st) => ALONE.test(st.cmd)), beside = web.filter((st) => !ALONE.test(st.cmd));
+if (build.some((b) => failed.includes(b))) { console.log('the build failed: no browser step was run'); for (const st of web) failed.push(st); } else {
+  const back = await pool(beside, pages, pages > 1);
+  await pool([...back, ...alone], 1);
 }
 const mins = ((Date.now() - t0) / 60000).toFixed(1);
-const ran = chosen.length === numbered.length ? 'all steps' : `steps ${chosen.map((s) => s.n).join(',')}`;
-if (failedSteps.length) {
-  console.log(`\n${failedSteps.length} step(s) failed in ${mins} min (ran ${ran}):`);
-  for (const st of failedSteps) console.log(`  [${st.n}] ${st.name}  ->  ${st.cmd}`);
-} else console.log(`\n${chosen.length === numbered.length ? 'all steps passed' : `${chosen.length} step(s) passed`} in ${mins} min (ran ${ran})`);
-process.exit(failedSteps.length ? 1 : 0);
+if (args.times) for (const [ms, st] of took.sort((a, b) => b[0] - a[0]).slice(0, 25)) console.log(`${(ms / 1000).toFixed(0).padStart(5)}s [${st.n}] ${st.cmd}`);
+const some = chosen.length >= numbered.length ? 'all steps' : `${chosen.length} of ${numbered.length} steps`;
+if (unsteady.length) console.log(`\n${unsteady.length} unsteady (failed beside others, passed alone): ${unsteady.map((s) => `[${s.n}] ${s.cmd}`).join('; ')}`);
+if (failed.length) { console.log(`\n${failed.length} step(s) FAILED in ${mins} min (${some}):`); for (const st of failed) console.log(`  [${st.n}] ${st.name}  ->  ${st.cmd}`); } else console.log(`\n${some} passed in ${mins} min`);
+process.exit(failed.length ? 1 : 0);

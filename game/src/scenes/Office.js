@@ -39,6 +39,8 @@ const SAYS = { talk: ['talk', 3], think: ['think', 1], lean_in: ['nod', 2, 'happ
 // Staff with nothing to type at pass the time in their own way.
 const HABITS = ['idle', 'read', 'idle', 'phone', 'write', 'idle', 'cross'];
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+const lookOf = (id, role, more) => { try { return A.people.lookFor(id, role || '', more); } catch (e) { return A.people.lookFor('x', ''); } };
+const personKey = (id, look) => 'ppl_o_' + slug(id) + '_' + (hashStr(JSON.stringify(look)) % 99999);
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
 const wide = () => { try { return matchMedia('(min-aspect-ratio: 5/4) and (min-width: 820px)').matches; } catch (e) { return true; } };
 const has = (k) => document.body.classList.contains(k);
@@ -155,9 +157,17 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   // ------------------------------------------------------------------ people
-  spec(id, role) { try { return A.people.lookFor(id, role || ''); } catch (e) { return A.people.lookFor('x', ''); } }
+  spec(id, role) { return lookOf(id, role); }
+  // Everyone you will find inside: [key, look] each, so they can be drawn while you are still at the door (world/ahead/scout.js).
+  static peopleIn(id) {
+    const sc = getScenario(id), plan = floorOf(id).plan, staff = floorData(sc)?.staff || [], out = [];
+    for (const c of sc?.cast || []) out.push([c.id, lookOf(c.id, c.role, { company: id, exec: false })]); // as specFor in round/dom.js
+    const ex = sc?.executive; if (ex && !sc.cast.some(c => c.id === ex.id || slug(c.name) === slug(ex.name))) out.push([ex.id || 'exec', lookOf(ex.id || 'exec', ex.role, { company: id, exec: true })]);
+    for (const q of plan.staff || []) out.push(['st_' + q.id, lookOf(plan.id + q.id, staff.find(s => s.id === q.id)?.role || q.role)]);
+    return out.map(([who, look]) => [personKey(who, look), look]);
+  }
   addPerson(id, name, role, spec, x, y, facing = 'down', aliases = [], extra = {}) {
-    const sp = spec || this.spec(id, role), key = ensurePerson(this, 'ppl_o_' + slug(id) + '_' + (hashStr(JSON.stringify(sp)) % 99999), sp);
+    const sp = spec || this.spec(id, role), key = ensurePerson(this, personKey(id, sp), sp);
     const s = this.add.sprite(x, y, key, 0).setOrigin(0.5, 1).setDepth(y);
     const p = { id, name, role, key, s, home: { x, y, facing }, dir: facing, inRoom: true, ...extra };
     s.play(`${key}_idle_${facing}`); p.sitting = false; if (!p.sit && (p.cast || p.staffId) && !p.walk && this.seatAt(p.home)) p.sit = 1; if (p.sit) this.sitDown(p); else if (p.work) this.rest(p);
