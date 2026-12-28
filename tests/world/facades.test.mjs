@@ -4,12 +4,14 @@
 //   2. outlines of their own: no two black shapes, laid foot on foot, are nearly the same.
 //      Nor are any two cut from the same colours: Bayline, Pell County and Harborview once were.
 //   3. a clear way in: the door is told apart from the wall round it, by day and by its light at night.
+//   4. Halvorsen's helix turns: it starts as painted, stays inside its glass, never jumps, and comes round again.
 //   node tests/world/facades.test.mjs [--print]
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { BLD } from '../../game/src/world/bld3d-meta.js';
+import { unroll, paintHelix } from '../../game/src/world/helix.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TINT = .66;
@@ -111,6 +113,25 @@ for (const c of city) {
   check(c.busy < most, `${c.id}: the picture is too busy (${c.busy.toFixed(3)} of its pixels are sharp edges, at most ${most})`);
   check(c.door > 40, `${c.id}: the door is lost in the wall (${c.door.toFixed(0)})`);
   check(c.glow > .12, `${c.id}: no light on the door at night (${c.glow.toFixed(2)})`);
+}
+{
+  const c = city.find(c => c.id === 'co_halvorsen'), f = c.b.fx.find(f => f.type === 'helix'), [w, h] = f.size, bare = new Uint8ClampedArray(w * h * 4), still = new Uint8Array(w * h * 4);
+  const [ax, ay, , , ox, oy] = c.b.frames['bare:main'];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let e = 3, o = (y * w + x) * 4; e >= 0; e--) { bare[o + e] = sheet.px[((ay + y) * sheet.w + ax + x) * 4 + e]; still[o + e] = bare[(y * w + x) * 4 + 3] ? c.day.px[((oy + y) * c.day.W + ox + x) * 4 + e] : 0; }
+  check(ox === f.at[0] * 2 && oy === f.at[1] * 2, 'the helix hangs where its glass is');
+  const map = unroll(f.drum, w, h), paint = (n) => { const day = new Uint8ClampedArray(w * h * 4), lit = new Uint8ClampedArray(w * h * 4); paintHelix(f.drum, map, bare, day, lit, n); return { day, lit }; };
+  const on = (p) => { let n = 0; for (let i = 3; i < p.lit.length; i += 4) if (p.lit[i]) n++; return n; }, off = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(luma(a, i) - luma(b, i)) > 40) n++; return n; };
+  const first = paint(0), n0 = on(first); let worst = 0;
+  check(off(first.day, still) < n0 * .1, `the helix starts as the picture has it (${off(first.day, still)} of ${n0} pixels differ)`);
+  for (let n = 1; n < f.drum.period; n += 5) {
+    const a = paint(n - 1), b = paint(n); worst = Math.max(worst, off(a.day, b.day) / n0);
+    check(off(a.day, b.day) < n0 * .6, `step ${n}: the helix slides, it doesn't jump`);
+    check(on(b) > n0 * .85 && on(b) < n0 * 1.15, `step ${n}: a whole helix`);
+    let out = 0; for (let i = 3; i < b.day.length; i += 4) if (b.day[i] !== bare[i] || (b.lit[i] && !bare[i])) out++;
+    check(!out, `step ${n}: nothing outside the glass`);
+  }
+  if (process.argv.includes('--print')) console.log('helix: from the picture', (off(first.day, still) / n0).toFixed(3), 'most changed in a step', worst.toFixed(3));
+  check(!off(first.day, paint(f.drum.period).day), 'a whole turn ends where it began');
 }
 console.log(fails ? `${fails} of ${checks} front checks failed` : `building fronts: all ${checks} checks pass`);
 process.exit(fails ? 1 : 0);

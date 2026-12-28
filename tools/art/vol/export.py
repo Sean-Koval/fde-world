@@ -250,12 +250,32 @@ def draw(fn, modname, only=None, base=''):
             return v
     m = fn()
     r = render(m)
+    bare = turning(m, r) if getattr(m, 'turning', None) else {}
     meta = describe(m, r)
-    v = dict(name=m.name, meta=meta, spill=spill(m, r), day=r['day'], lit=r['lit'], snow=r['snow'])
+    v = dict(name=m.name, meta=meta, spill=spill(m, r), day=r['day'], lit=r['lit'], snow=r['snow'], bare=bare)
     with open(p, 'wb') as f:
         pickle.dump((key, v), f)
     print('  drew', m.name, f"{r['w']}x{r['h']}", 'solid', len(meta['solid']), 'slices', len(meta['slices']), flush=True)
     return v
+
+
+def turning(m, r):
+    """A drum with something turning in it (world/helix.js draws that): its glass once more with nothing inside, cut to
+    what shows of it, and the numbers to wrap a pattern round it. At night only the moving one shines."""
+    t = m.turning
+    sid, q = t['prim']['sid'], t['drum']
+    face, t['prim']['tex'] = t['prim']['tex'], t['bare']
+    b = render(m)
+    t['prim']['tex'] = face
+    r['lit'] = b['lit']
+    row = (q['zt'] - r['pos'][..., 2]) * S
+    show = r['hit'] & (r['ids'] == sid) & (row >= q['top']) & (row < q['bottom'])
+    pic = b['day']['main'].copy()
+    pic[~show] = 0
+    x, y, cut = trim(pic)
+    at = (r['x0'] + x / S, r['u1'] - y / S)
+    m.fx.append(dict(type='helix', at=at, size=[cut.shape[1], cut.shape[0]], drum={**q, 'bx': BX, 'cyk': CY, 'x0': at[0], 'u1': at[1]}))
+    return {'main': pic}
 
 
 def _job(a):
@@ -317,8 +337,8 @@ def main():
             meta = dict(v['meta'])
             meta['atlas'] = st
             fr = {}
-            for kind in ('day', 'lit', 'snow'):
-                for layer, a in v[kind].items():
+            for kind in ('day', 'lit', 'snow', 'bare'):
+                for layer, a in v.get(kind, {}).items():
                     t = trim(a)
                     if t is None:
                         continue

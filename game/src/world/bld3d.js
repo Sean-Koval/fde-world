@@ -14,6 +14,7 @@ import { makeCanvas } from './util.js';
 import { spillAt } from './bldlights.js';
 import { currentSeason } from './seasons.js';
 import { LIT } from './lit.js';
+import { hangHelix, MS_A_STEP } from './helix.js';
 export { SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from './solid.js';
 
 const PNG = import.meta.glob('../assets/bld_*.png', { eager: true, query: '?url', import: 'default' });
@@ -192,6 +193,7 @@ export function addFlourishes(scene, name, left, top, depth, lot) {
   const m = BLD[name], out = [];
   for (const f of m.fx || []) {
     const x = left + f.at[0], y = top + f.at[1];
+    if (f.type === 'helix') out.push(hangHelix(scene, name, f, left, top, depth, lot, texKey(m.atlas)));
     if (f.type === 'flag') { const g = scene.add.graphics().setDepth(depth + 0.2); out.push({ type: 'flag', g, x, y, c: f.c, ph: (x * 7 + y) % 6 }); }
     if (f.type === 'smoke') out.push({ type: 'smoke', g: scene.add.graphics().setDepth(9000 - 2).setAlpha(0.75), x, y, ph: (x * 5) % 9 });
     if (f.type === 'blink') { const s = scene.add.image(x, y, 'fx_glow').setBlendMode(LIT).setTint(f.tint || 0xff5a4a).setScale(0.16).setDepth(9002); out.push({ type: 'blink', s, ph: (x * 3) % 5 }); }
@@ -216,7 +218,8 @@ export function updateFlourishes(list, time, view, still) {
         f.g.fillStyle(hex(f.c[1]), 1).fillRect(x, y + 2.25, 0.5, 2);
         if (shade) f.g.fillStyle(0x1b1726, 0.22).fillRect(x, y, 0.5, 6.5);
       }
-    } else if (f.type === 'blink') f.s.setAlpha(still ? 0.6 : (Math.sin(time / 420 + f.ph) > 0.2 ? 0.9 : 0.12));
+    } else if (f.type === 'helix') f.turn(still ? 0 : Math.floor(time / MS_A_STEP) % 112);
+    else if (f.type === 'blink') f.s.setAlpha(still ? 0.6 : (Math.sin(time / 420 + f.ph) > 0.2 ? 0.9 : 0.12));
     else if (f.type === 'spin') {
       const a = still ? 0.4 : time * f.rate / 900; f.g.setVisible(true).clear().lineStyle(1, hex(f.c?.[0] || 's4'), 1);
       for (let i = 0; i < f.n; i++) f.g.lineBetween(f.x, f.y, f.x + Math.cos(a + i * 2 * Math.PI / f.n) * f.r, f.y + Math.sin(a + i * 2 * Math.PI / f.n) * f.r * f.ky);
