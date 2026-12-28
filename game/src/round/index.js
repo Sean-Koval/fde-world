@@ -435,7 +435,6 @@ function makeController(root) {
       ['talk', 'doc', 'full'].forEach(m => document.body.classList.toggle('rd-' + m, mode === m));
       document.body.classList.toggle('rd-wide', !!(C.R && !walk && WIDE.includes(C.R.scr)));
       bus.emit('world:hush', { on: !!(C.R && !walk && WIDE.includes(C.R.scr)) });
-      document.body.classList.toggle('rd-guided', !!(C.R && C.R.guided && !C.R.coachOff));
       stage(C);
       if (C.R) {
         C.ensureShell(); C.updateTop();
