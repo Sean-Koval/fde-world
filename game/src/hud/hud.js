@@ -50,7 +50,8 @@ export class Hud {
     this.tr = el('div', 'bar tr');
     const row = el('div', 'row');
     this.clock = el('div', 'clock', `<span class="sky"></span><span class="t">--:--</span><em class="season"></em>`);
-    this.bNotes = this.button('Notebook', 'notes', () => bus.emit('hud:notes', {}), 'Notebook (N)');
+    // the notebook belongs to a round, and a round has its own bar; on the street N and this button open your career
+    this.bNotes = this.button('Career', 'brief', () => bus.emit('hud:notes', {}), 'Career (N)');
     this.bMenu = this.button('Game menu', 'menu', () => this.gameMenu.toggle(), 'Menu (Esc)');
     this.bSound = this.button('Sound', 'sound', () => this.toggleSound());
     this.bMusic = this.button('Music', 'music', () => this.toggleMusic());

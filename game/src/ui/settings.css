@@ -14,3 +14,7 @@
 .rd .tog .opt button.on:focus-visible { outline-color: #fff; }
 .rd-sheet[data-name=menu] .foot { margin: 2px 0 0; padding-top: 10px; border-top: 1px solid #ffffff12; font-size: 12px; line-height: 1.45; }
 @media (min-width: 640px) and (min-height: 520px) { .rd-sheet[data-name=menu]:not([data-name=notebook]) .pane { width: min(1060px, 100%); } }
+/* inside a round: the places on one line each, so the switches start higher */
+.rd-sheet[data-name=menu] .set-go { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 4px; margin-bottom: 14px; }
+.rd-sheet[data-name=menu] .set-go .ui-tile { min-height: 46px; padding: 5px 10px; gap: 0 10px; } .rd-sheet[data-name=menu] .set-go small { display: none; } .rd-sheet[data-name=menu] .set-go .ui-tile > * { grid-row: 1; }
+.rd-sheet[data-name=menu] .set-now { padding-block: 8px; margin-bottom: 8px; }

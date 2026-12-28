@@ -98,13 +98,15 @@ const ONOFF = [['true', 'On'], ['false', 'Off']];
 const live = (label, key, now, note, ic) => sw(label, ONOFF, now, `data-hud="${key}"`, note, ic);
 const inOffice = () => typeof document !== 'undefined' && document.body.classList.contains('in-round');
 export const menuTitle = C => (C.R || C.sc || inOffice() || SET.look === 'calm' ? 'Menu' : 'Settings');
-const go = (attr, ic, label, note) => `<button type="button" class="ui-tile" ${attr}>${icon(ic)}<span>${label}</span><small>${note}</small></button>`;
+const go = (attr, ic, label, note) => ({ attr, ic, label, note });
+// each place has a number key, as in the game menu
+const tiles = list => list.filter(Boolean).map((t, i) => `<button type="button" class="ui-tile" ${t.attr} data-key="${i + 1}" aria-keyshortcuts="${i + 1}">${icon(t.ic)}<span>${t.label}</span><small>${t.note}</small><kbd class="ui-key dim" aria-hidden="true">${i + 1}</kbd></button>`).join('');
 export function menuHTML(C) {
   const round = !!C.R, inside = round || !!C.sc || inOffice(), calm = SET.look === 'calm', full = typeof document !== 'undefined' && document.fullscreenEnabled && !world.touch;
   // Inside an office, and in the plain list, this sheet is the whole menu. In the city the game menu has these places.
   const places = inside ? `<div class="set-now ui-box${round ? ' gold' : ''}"><div><b>${esc((C.sc && C.sc.company) || 'In the office')}</b><p>${round ? 'Your round saves as you play.' : 'No round open here.'}</p></div>
       <button type="button" class="ui-btn go" id="mBack">${round ? 'Back to the round' : 'Back'}</button><button type="button" class="ui-btn" id="mLeave">${icon('exit')}${round ? 'Leave this round' : 'Leave'}</button></div>` : '';
-  const more = inside || calm ? `<div class="set-go">${round ? go('id="mNotes"', 'notes', 'Notebook', 'What you found so far') : ''}${go('data-cr="overview"', 'brief', 'Career', 'Title, tier and companies')}${go('id="mLearn"', 'cap', 'Learning Center', 'Lessons')}${go('data-cr="skills"', 'target', 'Skills', 'What to practice next')}${go('data-cr="team"', 'team_board', 'Leaderboard', "Your team's points")}${calm ? go('data-cr="profile"', 'person', 'Character', 'Your name and look') : ''}</div>` : '';
+  const more = inside || calm ? `<div class="set-go">${tiles([round && go('id="mNotes"', 'notes', 'Notebook', 'What you found'), go('data-cr="overview"', 'brief', 'Career', 'Title and rounds'), go('id="mLearn"', 'cap', 'Learning Center', 'Lessons'), go('data-cr="skills"', 'target', 'Skills', 'What to practice'), go('data-cr="team"', 'team_board', 'Leaderboard', "Your team's points"), calm && go('data-cr="profile"', 'person', 'Character', 'Your name and look')])}</div>` : '';
   const progress = `<section class="set-g"><h2>Your progress</h2><div class="set-end"><button type="button" class="ui-btn sm" data-cr="save">${icon('save')}Save file</button><button type="button" class="ui-btn flat sm" id="mReset">${icon('reset')}Reset progress</button></div></section>`;
   // Two columns. Up and Down go from switch to switch (data-rows, ui.js), Left and Right change the one you are on.
   return `${places}${more}<div class="set-cols" data-rows><div>
@@ -136,7 +138,11 @@ export function bindMenu(C, pane) {
   const back = (at, k, v) => $(`.rd-sheet [${at}="${k}"][data-v="${v}"]`)?.focus({ preventScroll: true });
   const first = () => $('#mBack', pane) || $('[role=radio][aria-checked=true]', pane);
   if (!pane.parentElement.dataset.f && !world.touch) setTimeout(() => { if (C.sheet === 'menu') first()?.focus({ preventScroll: true }); }, 0);
-  pane.onkeydown = e => { if (e.key === 'ArrowDown' && !e.target.closest('[role=radio]')) { e.preventDefault(); $('[role=radio][aria-checked=true]', pane)?.focus(); } };
+  pane.onkeydown = e => {
+    const b = /^[1-9]$/.test(e.key) && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && $(`[data-key="${e.key}"]`, pane);
+    if (b) { e.preventDefault(); e.stopPropagation(); b.click(); return; }
+    if (e.key === 'ArrowDown' && !e.target.closest('[role=radio]')) { e.preventDefault(); $('[role=radio][aria-checked=true]', pane)?.focus(); }
+  };
   $$('[data-set]', pane).forEach(b => b.onclick = () => {
     const k = b.dataset.set, v = b.dataset.v; const val = v === 'true' ? true : v === 'false' ? false : v;
     if (k === 'mode' && v === 'claude' && AI.state === 'refused') AI.state = AI.fn ? 'on' : 'unavailable';
