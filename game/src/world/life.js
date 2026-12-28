@@ -44,7 +44,7 @@ export class Pedestrians {
     for (let i = 0; i < count; i++) {
       const id = city.place + '_ped_' + i;
       let spec; try { spec = A.people.lookFor(id, ROLES[i % ROLES.length], { seed: i }); } catch (e) { spec = null; }
-      const key = ensurePerson(scene, 'ppl_' + id, spec || A.people.lookFor('ped' + i, ''));
+      const key = ensurePerson(scene, 'ppl_' + id, spec || A.people.lookFor('ped' + i, ''), { soft: true });
       const t = city.starts?.[i] ?? this.tiles[(rnd() * this.tiles.length) | 0];
       const x = (t % grid.w) * T + 8, y = ((t / grid.w) | 0) * T + 12;
       const s = scene.add.sprite(x, y, key, 0).setOrigin(0.5, 1);
