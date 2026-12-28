@@ -29,6 +29,9 @@ export function winBar(title, { ic = '', back = '', closeId = '', closeLabel = '
     <button type="button" class="ui-btn sm sq" data-ui-close${closeId ? ` id="${closeId}"` : ''} aria-label="${esc(closeLabel)}" data-tip="Close (Esc)">${glyph('close')}</button></div>`;
 }
 
+// How long a message stays up: a moment to notice it, then about 15 letters a second, 7 seconds at most.
+export const readingTime = text => Math.min(7000, 1000 + 65 * String(text).length);
+
 const FOCUS = 'button:not([disabled]), a[href], input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 const shown = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
 export const focusables = el => [...el.querySelectorAll(FOCUS)].filter(shown);
