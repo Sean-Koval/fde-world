@@ -65,10 +65,10 @@ export default {
   ],
   // colleagues, patients and callers: they are busy and never speak
   extras: [
-    { x: 13.2, y: 17.35, face: 'down', do: 'sit', role: 'volunteer', z: 18.1 }, { x: 13.2, y: 21.35, face: 'down', do: 'sittalk', role: 'volunteer', z: 22.1 }, [15.6, 18.6, 'left', 'write', 'study nurse'],
+    { x: 13.2, y: 17.35, face: 'down', do: 'sit', role: 'volunteer', z: 18.1 }, { x: 13.2, y: 21.35, face: 'down', do: 'sittalk', role: 'volunteer', z: 22.1 }, [15.9, 18.9, 'left', 'write', 'study nurse'], [19.2, 18.5, 'down', 'idle', 'volunteer'],
     [19.6, 4.2, 'down', 'read', 'lab scientist'], [21.8, 7.9, 'up', 'write', 'lab scientist'], [16.1, 12.3, 'up', 'sit', 'lab technician'],
     [29.9, 9, 'down', 'type', 'coordinator'], [32.9, 12.1, 'up', 'type', 'coordinator'], [35.1, 6.9, 'up', 'type', 'data analyst'],
     { x: 27.35, y: 19.9, face: 'down', do: 'sit', role: 'volunteer', z: 20.2 }, { x: 29.3, y: 19.9, face: 'down', do: 'sittalk', role: 'volunteer', z: 20.2 }, [22.1, 18.5, 'up', 'type', 'study monitor'],
-    [7.6, 18.2, 'left', 'write', 'lab technician'], [43.7, 23.4, 'left', 'eat', 'lab technician'], [42.1, 22.6, 'right', 'eat', 'study nurse'],
+    [7.6, 18.2, 'left', 'write', 'lab technician'], { x: 43.7, y: 23.4, face: 'left', do: 'eat', role: 'lab technician', z: 23.8 }, { x: 42.1, y: 22.6, face: 'right', do: 'eat', role: 'study nurse', z: 23.0 },
   ],
 };

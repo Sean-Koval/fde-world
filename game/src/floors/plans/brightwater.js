@@ -39,7 +39,7 @@ export default {
     ['window', 15.4, 0, { seed: 6, blind: 1 }], ['health_eyechart', 17, 0], ['health_vitals', 18.2, 0], ['window', 23.4, 0, { seed: 8, blind: 1 }], ['health_vitals', 25, 0], ['health_eyechart', 26.7, 0], ['window', 30.9, 0, { seed: 11, blind: 1 }], ['health_gloves', 32.5, 0], ['poster', 33.9, 0, { seed: 5 }],
     ['hooks', 1.4, 8], ['sign', 5.2, 8, { text: 'MEDICINES', m: 'teal' }], ['health_anatomy', 7.8, 8], ['clock', 9.6, 8], ['sign', 13.2, 8, { text: 'LAB', m: 'teal' }], ['sign', 14.7, 8, { text: '1', m: 'coral' }], ['tv', 18.8, 8, { id: 'inbox', title: 'PORTAL INBOX', bar: '#217a78', art: 'mail' }], ['sign', 22, 8, { text: '2', m: 'coral' }], ['corkboard', 25.3, 8, { id: 'board', seed: 4 }], ['calendar', 27.8, 8], ['notice', 29, 8, { m: 'teal' }], ['sign', 30.1, 8, { text: '3', m: 'coral' }], ['cert', 34, 8],
     ['clock', 2.6, 17], ['picture', 5.4, 17, { seed: 1, m: 'honey' }],
-    ['sign_big', 10.4, 17, { text: 'BRIGHTWATER', m: 'teal' }], ['notice', 14.4, 17, { m: 'teal' }], ['health_leaflets', 24.05, 17],
+    ['sign_big', 10.4, 17, { text: 'BRIGHTWATER', m: 'teal' }], ['health_leaflets', 14.3, 17],
     ['picture', 33.4, 17, { seed: 2, m: 'honey' }], ['window_wide', 35.9, 17, { seed: 9 }],
   ],
   items: [
@@ -48,7 +48,7 @@ export default {
     ['health_exam', 15.3, 3.6, { m: 'mint' }], ['health_scale', 19.9, 2.2], ['health_stool', 18.7, 4.4, { m: 'coral' }], ['table', 18.8, 6.4, { on: 'print', m: 'white' }],
     ['health_exam_in', 24.6, 3.8, { m: 'coral', who: 1, blanket: 'sky' }], ['health_bones', 22.2, 2.4], ['health_stool', 23, 5.4, { m: 'teal' }], ['cooler', 27, 6.4], ['health_exam', 30.8, 3.2, { m: 'sky' }], ['health_toys', 32.6, 6.2], ['health_curtain', 29, 2.3, { m: 'sky' }], ['health_stool', 29.6, 5, { m: 'coral' }],
     ['health_station', 12, 14, { sign: 'NURSES', top: 'honey' }], ['health_return3', 12, 11, { on: 'flowers', top: 'honey' }], ['health_return3', 19, 11, { top: 'honey' }], ['chair', 13.6, 13, { dir: 'down', m: 'coral' }], ['chair', 16.7, 13, { dir: 'down', m: 'coral' }],
-    ['health_seats', 7, 10, { cols: ['teal', 'coral', 'teal'] }], ['health_wheelchair', 1.1, 10.4], ['health_wheelchair', 10.4, 10.3], ['lamp_floor', 33.6, 13.2], ['health_cart', 1.2, 14, { id: 'charts' }], ['plant_tall', 1, 16, { m: 'coral' }], ['health_refills', 9.2, 15.7, { m: 'teal' }], ['printer', 27, 15.7], ['desk_up', 3.8, 12.8, { m: 'white', art: 'mail', seed: 6, id: 'calls' }], ['chair', 4.8, 13.8, { m: 'coral' }], ['health_trolley', 21.2, 10], ['bin', 6.9, 12.8],
+    ['health_seats', 7, 10, { cols: ['teal', 'coral', 'teal'] }], ['health_wheelchair', 1.1, 10.4], ['health_wheelchair', 10.4, 10.3], ['lamp_floor', 33.6, 13.2], ['health_cart', 1.2, 14, { id: 'charts' }], ['plant_tall', 1, 16, { m: 'coral' }], ['health_refills', 8.8, 15.7, { m: 'teal' }], ['printer', 27, 15.7], ['desk_up', 3.8, 12.8, { m: 'white', art: 'mail', seed: 6, id: 'calls' }], ['chair', 4.8, 13.8, { m: 'coral' }], ['health_trolley', 21.2, 10], ['bin', 6.9, 12.8],
     ['rug', 26, 11, { w: 6.4, h: 4, m: 'teal' }], ['desk', 27.2, 12.6, { m: 'honey', plant: 1, lamp: 1, seed: 3 }], ['chair', 28.2, 11.6, { dir: 'down', m: 'teal' }], ['armchair', 24.2, 14, { m: 'coral' }], ['shelf_low', 27.7, 10, { id: 'protocol', m: 'honey', seed: 6 }], ['files', 33.9, 10.2, { on: 'plant' }], ['files', 33.9, 11.3, { on: 'box' }], ['plant', 33.9, 15.8, { seed: 5 }],
     ['counter', 1.05, 19, { m: 'mint' }], ['fridge', 5.1, 19], ['table_round', 2.2, 21.8, { on: 'coffee' }], ['stool', 1.1, 22.6, { m: 'teal' }], ['stool', 4.3, 22.6, { m: 'coral' }], ['sofa', 4.7, 24.8, { m: 'coral' }], ['plant', 1, 25, { seed: 7 }],
     ['reception', 10.8, 20.8, { m: 'coral', top: 'cream', sign: 'CHECK IN' }], ['chair', 13, 19.8, { dir: 'down', m: 'teal' }], ['chair', 11.4, 19.8, { dir: 'down', m: 'char' }], ['health_tank', 17.2, 19.1, { id: 'tank' }], ['files', 15.9, 19, { id: 'cabinet' }],
@@ -68,12 +68,12 @@ export default {
   ],
   // colleagues, patients and callers: they are busy and never speak
   extras: [
-    { x: 17.1, y: 4.45, face: 'down', do: 'sit', role: 'patient', z: 5 }, [19.2, 5.2, 'left', 'sittalk', 'doctor'], [15.7, 7.2, 'right', 'sit', 'patient\'s family'],
+    { x: 17.1, y: 4.45, face: 'down', do: 'sit', role: 'patient', z: 5 }, { x: 19.2, y: 5.2, face: 'left', do: 'sittalk', role: 'doctor', z: 5.5 }, [15.7, 7.2, 'right', 'sit', 'patient\'s family'],
     [24, 5.3, 'right', 'write', 'nurse'], [25.9, 7.2, 'left', 'sit', 'patient\'s family'],
-    { x: 32.7, y: 4.05, face: 'down', do: 'sittalk', role: 'patient', z: 4.6 }, [33.8, 5, 'left', 'listen', 'doctor'], [30, 5.8, 'right', 'sit', 'patient\'s family'],
-    [8.4, 6, 'down', 'write', 'lab technician'], [10.1, 15.4, 'down', 'write', 'pharmacy nurse'], [11.4, 15.4, 'down', 'read', 'nurse'], [18.4, 13.6, 'down', 'phone', 'nurse'],
+    { x: 32.7, y: 4.05, face: 'down', do: 'sittalk', role: 'patient', z: 4.6 }, [33.8, 5, 'left', 'listen', 'doctor'], { x: 30, y: 5.8, face: 'right', do: 'sit', role: 'patient\'s family', z: 6.1 },
+    [8.4, 6, 'down', 'write', 'lab technician'], [9.7, 15.4, 'down', 'write', 'pharmacy nurse'], [11, 15.4, 'down', 'read', 'nurse'], [18.4, 13.6, 'down', 'phone', 'nurse'],
     { x: 7.55, y: 10.9, face: 'down', do: 'sit', role: 'patient', z: 11.2 }, { x: 9.5, y: 10.9, face: 'down', do: 'sittalk', role: 'patient', z: 11.2 }, [22.4, 13.4, 'right', 'talk', 'nurse'], [23.5, 13.4, 'left', 'listen', 'patient'],
     [10.9, 25, 'up', 'sit', 'patient'], [12.8, 25, 'up', 'sittalk', 'patient'], [15.1, 25, 'up', 'sit', 'patient'], [22.5, 25, 'up', 'sit', 'parent'], [15.4, 22.6, 'up', 'phone', 'patient'], [20.7, 23.5, 'right', 'point', 'child', { tall: 0.86, build: 'slim', age: 'young', beard: '', outfit: 'tee', top: 'red' }],
-    [1.6, 23.4, 'right', 'eat', 'nurse'], [4.8, 23.4, 'left', 'eat', 'medical assistant'],
+    { x: 1.6, y: 23.4, face: 'right', do: 'eat', role: 'nurse', z: 23.8 }, { x: 4.8, y: 23.4, face: 'left', do: 'eat', role: 'medical assistant', z: 23.8 },
   ],
 };

@@ -44,11 +44,11 @@ export default {
   ],
   items: [
     ['health_pod', 10, 4, { seed: 1 }], ['chair', 11, 3, { dir: 'down', m: 'leaf' }], ['chair', 14, 3, { dir: 'down', m: 'leaf' }], ['chair', 11, 6, { m: 'leaf' }], ['chair', 14, 6.2, { m: 'leaf' }],
-    ['health_pod', 18, 4, { seed: 2, plant: 1 }], ['chair', 19, 3, { dir: 'down', m: 'leaf' }], ['chair', 22, 3, { dir: 'down', m: 'leaf' }], ['chair', 19, 6, { m: 'leaf' }], ['chair', 22, 6, { m: 'leaf' }],
+    ['health_pod', 18.6, 4.8, { seed: 2, plant: 1 }], ['chair', 19.6, 3.8, { dir: 'down', m: 'leaf' }], ['chair', 22.6, 3.8, { dir: 'down', m: 'leaf' }], ['chair', 19.6, 6.8, { m: 'leaf' }], ['chair', 22.6, 6.8, { m: 'leaf' }],
     ['health_pod', 12, 10, { seed: 4, plant: 1 }], ['chair', 13, 9, { dir: 'down', m: 'leaf' }], ['chair', 16, 9, { dir: 'down', m: 'leaf' }], ['chair', 13, 12, { m: 'leaf' }], ['chair', 16, 12, { m: 'leaf' }],
     ['health_pod', 33, 10.2, { seed: 5 }], ['chair', 34, 9.2, { dir: 'down', m: 'leaf' }], ['chair', 34, 12.2, { m: 'leaf' }], ['chair', 37, 12.2, { m: 'leaf' }],
     ['rug', 25.8, 3.6, { w: 6, h: 3.6, m: 'green' }], ['desk', 26.6, 5, { m: 'ash', dual: 1, plant: 1, seed: 1 }], ['chair', 27.6, 4, { dir: 'down', m: 'char' }], ['armchair', 30.2, 6.2, { m: 'leaf' }],
-    ['health_cart', 20.4, 10.2, { id: 'cart' }], ['health_records', 22.8, 9.8, { w: 4, seed: 4, plant: 1 }], ['printer', 27.2, 10], ['table', 29.6, 10, { id: 'letters', on: 'print', m: 'ash' }], ['plant_tall', 9, 7.4], ['plant', 9, 12.6, { m: 'white', seed: 3 }], ['cooler', 32, 9.1], ['planter', 41.6, 9.2, { m: 'ash' }], ['table_round', 39.8, 10.6, { on: 'coffee', m: 'ash' }], ['health_mailtubs', 18.7, 12.6, { stack: 1, m: 'leaf' }], ['lamp_floor', 24.7, 5], ['bin', 17, 4.4], ['shelf_low', 25.4, 12.6, { m: 'ash', on: 'plant' }],
+    ['health_cart', 20.4, 10.2, { id: 'cart' }], ['health_records', 22.8, 9.8, { w: 4, seed: 4, plant: 1 }], ['printer', 27.2, 10], ['table', 29.6, 10, { id: 'letters', on: 'print', m: 'ash' }], ['plant_tall', 9, 7.4], ['plant', 9, 12.6, { m: 'white', seed: 3 }], ['cooler', 32, 9.1], ['planter', 41.6, 9.2, { m: 'ash' }], ['table_round', 39.8, 10.6, { on: 'coffee', m: 'ash' }], ['health_mailtubs', 18.7, 12.6, { stack: 1, m: 'leaf' }], ['lamp_floor', 31.8, 4.2], ['rug', 20.1, 9.9, { w: 11.8, h: 2.7, m: 'teal', kind: 'plain' }], ['bin', 17, 4.4], ['shelf_low', 25.4, 12.6, { m: 'ash', on: 'plant' }],
     ['health_glassv4', 32.4, 2], ['health_glass', 33, 8, { w: 11.9, text: 'MEDICAL REVIEW' }],
     ['bookshelf', 36.4, 2, { id: 'criteria', m: 'ash', seed: 3 }], ['table_round', 33.6, 3.9, { id: 'coffee', on: 'coffee', m: 'ash' }], ['chair', 35.8, 4.4, { dir: 'left', m: 'teal' }], ['rug', 38.4, 3.6, { w: 6, h: 3.8, m: 'teal' }], ['desk', 39.6, 5, { m: 'walnut', lamp: 1, seed: 2 }], ['chair', 40.6, 4, { dir: 'down', m: 'char' }], ['health_lighttable', 34.2, 6.9, { m: 'ash' }], ['health_bones', 43.8, 3], ['plant', 43.8, 6.2, { m: 'white', seed: 6 }],
     ['health_cafe', 1.1, 16, { m: 'leaf' }], ['health_parasol', 2, 19.4, {}], ['health_parasol', 6.6, 20.2, { m: 'coral' }], ['health_bed', 1.1, 24.6, { seed: 2 }], ['health_bed', 4.4, 24.6, { on: 'tomato', seed: 3 }], ['health_bed', 7.7, 24.6, { seed: 5 }], ['plant_tall', 11.8, 24.6, { m: 'coral', seed: 4 }], ['planter', 6.6, 16, { m: 'honey' }], ['bench', 9.6, 18.6, { m: 'leaf' }], ['bin', 11.9, 22], ['health_parasol', 9.8, 21.4, { m: 'gold' }],
@@ -60,16 +60,16 @@ export default {
   exec: { x: 33.9, y: 23.6, face: 'left' }, teammate: { x: 27.4, y: 23.6, face: 'up' }, desk: { x: 28.3, y: 18.5, face: 'up' },
   meet: [[29.4, 20.3, 'down'], [31.8, 20.3, 'down'], [33.9, 21.6, 'left'], [30.4, 23.4, 'up']],
   staff: [
-    { id: 'staff1', x: 11.5, y: 6.9, face: 'up', sit: 1, work: 'type' }, { id: 'staff2', x: 14.5, y: 3.8, face: 'down', sit: 1, work: 'type' }, { id: 'staff3', x: 22.5, y: 6.9, face: 'up', sit: 1, work: 'type' }, { id: 'staff4', x: 16.5, y: 12.9, face: 'up', sit: 1, work: 'type' },
+    { id: 'staff1', x: 11.5, y: 6.9, face: 'up', sit: 1, work: 'type' }, { id: 'staff2', x: 14.5, y: 3.8, face: 'down', sit: 1, work: 'type' }, { id: 'staff3', x: 23.1, y: 7.7, face: 'up', sit: 1, work: 'type' }, { id: 'staff4', x: 16.5, y: 12.9, face: 'up', sit: 1, work: 'type' },
     { id: 'staff5', x: 15.7, y: 18.4, face: 'down', sit: 1, work: 'type' },
     { id: 'staff6', x: 37.6, y: 18, face: 'up', walk: [[37.6, 18, 'up', 5200], [37.2, 21.2, 'up', 4000], [42.6, 17.4, 'down', 900], [31.6, 8.4, 'left', 1200], [21.4, 11.8, 'up', 4200], [18.4, 8.4, 'up', 1600]] },
     { id: 'staff7', x: 35.2, y: 3.8, face: 'up', walk: [[35, 3.6, 'up', 5600], [38, 4, 'up', 3600], [33.6, 7.6, 'down', 1200], [29.4, 7.8, 'up', 2600]] },
   ],
   // colleagues, patients and callers: they are busy and never speak
   extras: [
-    [14.5, 7.1, 'up', 'type', 'nurse reviewer'], [19.5, 3.8, 'down', 'type', 'nurse reviewer'], [16.5, 9.8, 'down', 'type', 'nurse reviewer'], [34.5, 13.1, 'up', 'type', 'nurse reviewer'], [34.5, 10, 'down', 'sittalk', 'claims clerk'],
+    [14.5, 7.1, 'up', 'type', 'nurse reviewer'], [20.1, 4.6, 'down', 'type', 'nurse reviewer'], [16.5, 9.8, 'down', 'type', 'nurse reviewer'], [34.5, 13.1, 'up', 'type', 'nurse reviewer'], [34.5, 10, 'down', 'sittalk', 'claims clerk'],
     [24.9, 11.6, 'up', 'read', 'records clerk'], [39.4, 12.6, 'right', 'talk', 'nurse reviewer'], [42.5, 12.2, 'left', 'listen', 'doctor'], [35.8, 6.9, 'down', 'point', 'doctor'],
     [19.9, 18.4, 'down', 'sittalk', 'phone representative'], { x: 15.2, y: 21.9, face: 'down', do: 'sit', role: 'visitor', z: 22.2 }, { x: 17, y: 21.9, face: 'down', do: 'sittalk', role: 'visitor', z: 22.2 },
-    [40.1, 24.4, 'up', 'type', 'systems clerk'], { x: 10.4, y: 19.5, face: 'down', do: 'eat', role: 'nurse reviewer', z: 19.8 }, { x: 11.8, y: 19.5, face: 'down', do: 'eat', role: 'claims clerk', z: 19.8 }, [5.2, 22.2, 'down', 'phone', 'claims clerk'], [6.4, 24.4, 'down', 'write', 'gardener'],
+    [22.7, 25.4, 'up', 'sit', 'visitor'], [19.6, 20.6, 'up', 'talk', 'visitor'], [40.1, 24.4, 'up', 'type', 'systems clerk'], { x: 10.4, y: 19.5, face: 'down', do: 'eat', role: 'nurse reviewer', z: 19.8 }, { x: 11.8, y: 19.5, face: 'down', do: 'eat', role: 'claims clerk', z: 19.8 }, [5.2, 22.2, 'down', 'phone', 'claims clerk'], [6.4, 24.4, 'down', 'write', 'gardener'],
   ],
 };
