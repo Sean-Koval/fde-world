@@ -51,7 +51,7 @@ export function initDirector(game, hud) {
     setMusicMode('city');
     await nextFrame();
     await hud.iris('open');
-    whenIdle().then(() => { if (world.mode === 'city') forgetMet(game); });
+    whenIdle().then(() => forgetMet(game)); // nobody on a stage goes, wherever you are by then
   }));
 
   // Side zones past the city's road ends. The city sleeps while you're out there, like it does for an office.
