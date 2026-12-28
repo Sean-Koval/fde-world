@@ -25,10 +25,10 @@ void main() {
     gl_FragColor = vec4(min(ice, 1.0) * ia, ia); return;
   }
   vec3 col = vec3(0.0); float a = 0.0; vec2 q = p - uFlow * uT;
-  float open = smoothstep(12.0, 44.0, d);
+  float open = smoothstep(20.0, 54.0, d);
   // five samples do everything below: wind, swell, the two drifting surfaces and the ragged edge of the foam
   float big = noise(q * vec2(0.03, 0.05)), g = noise((p + big * vec2(60.0, 24.0)) * vec2(0.011, 0.026) - vec2(uT * 0.17, uT * 0.03));
-  float n = noise(q * vec2(0.085, 0.17) + vec2(uT * 0.22, uT * 0.13)), m = noise(q * vec2(0.11, 0.21) + vec2(17.0 - uT * 0.19, 5.0 + uT * 0.1)), jag = (noise(p * 0.5) - 0.5) * 1.6;
+  float n = noise(q * vec2(0.085, 0.17) + vec2(uT * 0.27, uT * 0.16)), m = noise(q * vec2(0.11, 0.21) + vec2(17.0 - uT * 0.24, 5.0 + uT * 0.13)), jag = (noise(p * 0.5) - 0.5) * 1.6;
   float gust = clamp((g + uRain * 0.22 - 0.52) * 5.5, 0.0, 1.0) * open, calm = 1.0 - open;
   // swell: long soft bands rolling toward the near bank, their crests caught by the light a dash at a time
   float sw = fract((p.y * 0.17 + big * 7.0 - uT * 0.9) * 0.15915);
@@ -42,7 +42,7 @@ void main() {
     if (gust > 0.6 && m > 0.62 - uRain * 0.05 && (cr < 0.045 || cr > 0.975)) { col = vec3(1.0); a = cr < 0.045 ? 0.85 : 0.4; }
   }
   // the net of light: where two drifting surfaces cross, over the shallows and in sheltered water
-  float r = abs(n - m), wid = (0.012 + 0.09 * max(0.0, big - 0.36)) * (0.25 + 0.75 * calm);
+  float r = abs(n - m), wid = (0.012 + 0.10 * max(0.0, big - 0.32)) * (0.25 + 0.75 * calm);
   if (r < wid && gust < 0.3) { col = mix(col, uShine, 0.9); a = max(a, (r < wid * 0.4 ? 0.6 : 0.28) * (0.3 + 0.7 * calm)); }
   else if (r < wid + 0.03 && a < 0.3 && calm > 0.2) { col = uDeep; a = max(a, 0.14); }
   // the bank or the quay stands on its head in the water under it, broken up by the ripple
