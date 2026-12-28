@@ -99,6 +99,7 @@ export class ZoneScene extends Phaser.Scene {
     const lights = this.lamps.flatMap(l => l.sconce ? [{ x: l.glow.x, y: l.glow.y + 14, rx: 44, ry: 40, a: 0.6 }] : [{ x: l.obj.x, y: l.obj.y - 1, rx: 74, ry: 48, a: 0.92, color: lamp }, { x: l.obj.x, y: l.obj.y - 30, rx: 30, ry: 26, a: 0.34, color: lamp }]);
     this.night.paint([...lights, ...(this.L.lights?.(this) || [])], [...this.spills, ...(this.L.spills?.(this) || [])]);
     this.sea = this.groundArt && !this.L.ownWater ? movingWater(this, this.groundArt, { season: currentSeason(), night: this.night, flow: this.L.flow }) : null;
+    if (place) for (const o of this.litParts) o.setTint(moodAt(place).glass);
     this.updateDarkness();
     this.arriveT = 0.7; this.leaving = false; this.active = null;
     const off = [];

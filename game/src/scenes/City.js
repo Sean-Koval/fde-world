@@ -51,7 +51,7 @@ import { minimapColour, minimapFleck, roofSnow, ROOF_SNOW } from '../world/minim
 import { legTo } from '../world/follow.js';
 import { REST, DEADZONE, easeCamera } from '../world/camera.js';
 import { LIT, litScene, lightPeople } from '../world/lit.js';
-import { skyAt, litAt, moodAt, glowTint } from '../world/mood.js';
+import { skyAt, litAt, lateBy, moodAt, glowTint } from '../world/mood.js';
 
 const NIGHT_DEPTH = 9000;
 const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'statue', 'turbine', 'truck_v', 'truck_h', 'pier_light', 'kit_containers', 'kit_stand', 'kit_class', ...STREET_TALL]); // props you can stand behind
@@ -1229,13 +1229,13 @@ export class CityScene extends Phaser.Scene {
     world.sky = { season: this.season, weather: this.rainOn ? 'rain' : this.snowOn ? 'snow' : this.fogOn ? 'fog' : 'clear', heavy, morning: this.hourNow() < 12 };
     const c = skyAt(dark, world.sky), lit = litAt(dark);
     this.night.setAmbient(c, lit, dark, this.rainOn ? (heavy ? 1 : 0.85) : 0).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
-    for (const lot of this.lots) { if (lot.lit) lot.lit.setAlpha(lit * 0.9); for (const p of lot.litParts || []) p.setAlpha(lit); }
+    for (const lot of this.lots) { const k = litAt(dark - lateBy(lot.cx, lot.bottom)); if (lot.lit) lot.lit.setAlpha(k * 0.9); for (const p of lot.litParts || []) p.setAlpha(k); } // the town lights up house by house
     for (const p of this.stopLit) p.setAlpha(lit);
     this.sunShade?.update(this.hourNow(), dark);
     for (const t of this.turbines || []) t.light.setAlpha(lit * 0.9);
     for (const l of this.lamps) {
-      l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.1);
-      if (l.lit) { const on = lit > 0.2; const ff = on ? l.lit : (l.off || frame('props', 'lamp')); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
+      const k = litAt(dark - lateBy(l.obj.x, l.obj.y, 0.04)); l.glow.setAlpha(k * 0.95); l.pool.setAlpha(k * 0.1);
+      if (l.lit) { const on = k > 0.2; const ff = on ? l.lit : (l.off || frame('props', 'lamp')); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     }
   }
   updateAmbience(time, delta) {
