@@ -26,6 +26,7 @@ const steps = [
   ['eval plan and judge call', 'node tests/round/evals.test.mjs'],
   ['scoring checks', 'node tests/round/scoring.test.mjs'],
   ['second draft: one rewrite of the weakest card, scored before and after', 'node tests/round/redraft.test.mjs'],
+  ['results lead with one thing: the weakest part, your own words, what a stronger answer adds', 'node tests/round/onething.test.mjs'],
   ['flow map: the design flow drawn as steps, who does each, never scored', 'node tests/round/flowmap.test.mjs'],
   ['takeaways come back: Sam quotes the last one, the debrief checks it', 'node tests/round/takeaway.test.mjs'],
   ['grades you can trust: grounding, Claude-first blend, grader prompt', 'node tests/round/grading.test.mjs'],
