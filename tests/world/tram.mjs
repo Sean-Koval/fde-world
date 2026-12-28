@@ -32,7 +32,8 @@ await page.waitForFunction(() => window.__world?.city?.tram, { timeout: 20000 })
 
 // 4. first, the running game moves it (before the fixed-clock runs take over)
 const s0 = await page.evaluate(() => { const t = window.__world.city.tram; return { s: t.s, visits: t.visits.length }; });
-await new Promise(r => setTimeout(r, 9000));
+// (until it has, up to 40 s: it waits at a stop for the game's own seconds, and a busy computer draws those slowly)
+await page.waitForFunction(s => { const t = window.__world.city.tram; return t.s !== s.s || t.visits.length > s.visits; }, { timeout: 40000, polling: 200 }, s0).catch(() => { /* said below */ });
 const s1 = await page.evaluate(() => { const t = window.__world.city.tram; return { s: t.s, visits: t.visits.length }; });
 check(s1.s !== s0.s || s1.visits > s0.visits, `the running game moves the tram (along the loop ${s0.s.toFixed(0)} -> ${s1.s.toFixed(0)})`);
 

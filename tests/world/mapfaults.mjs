@@ -91,7 +91,7 @@ if (has(3)) {
     await page.evaluate(() => document.querySelector('#shX').click()); await sleep(300); for (let i = 0; i < 4; i++) { await page.keyboard.down('ArrowRight'); await sleep(80); }
     const c = await pos(); await page.keyboard.up('ArrowRight'); check(dist(b, c) < 0.5, `${name}: nor does a key still held as it closes (moved ${dist(b, c).toFixed(1)})`);
   }
-  { const a = await pos(); await page.keyboard.down('ArrowDown'); await sleep(700); await page.keyboard.up('ArrowDown'); await sleep(200); check(dist(a, await pos()) > 4, `with every sheet closed the keys walk again (${dist(a, await pos()).toFixed(1)})`); }
+  { const a = await pos(); await page.keyboard.down('ArrowDown'); for (let i = 0; i < 80 && dist(a, await pos()) <= 5; i++) await sleep(100); await page.keyboard.up('ArrowDown'); await sleep(200); check(dist(a, await pos()) > 4, `with every sheet closed the keys walk again (${dist(a, await pos()).toFixed(1)})`); }
   // at an open company's door: Enter and Space on the sheet's Close button only close the sheet
   for (const key of ['Enter', 'Space']) {
     await page.evaluate(() => { const c = window.__world.city, l = c.weekly || c.lots.find(l => l.company?.unlocked); c.cancelPath?.(); c.player.body.reset(l.stand.x, l.stand.y); }); await sleep(700);
