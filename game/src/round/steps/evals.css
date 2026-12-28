@@ -15,3 +15,6 @@
 .ev-r.kept .ev-d, .ev-r.kept .ev-w { opacity: .35; }
 .ev-ex { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--doc-dim); }
 .ev-none { margin: 10px 0; font-size: 14.5px; font-weight: 600; } .ev-mean { margin: 10px 0 4px; font-size: 14.5px; line-height: 1.45; } .ev-mean:empty { display: none; }
+.ev-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 4px; padding: 10px 12px; background: #fff6c8; border-left: 4px solid #e9973b; font-size: 14px; } .ev-more p { margin: 0; flex-basis: 100%; }
+.rd .ev-more button { appearance: none; border: 1px solid var(--doc-line-2); background: var(--doc); color: var(--doc-ink); min-height: 38px; padding: 6px 12px; font: 600 13px var(--body); cursor: pointer; } .rd .ev-more button:hover { background: #ffe9a8; }
+.ev-r.new { animation: ev-new 1.2s; } @keyframes ev-new { from { background: #ffe9a8; } } @media (prefers-reduced-motion: reduce) { .ev-r.new { animation: none; } }

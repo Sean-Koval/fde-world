@@ -5,7 +5,7 @@ import { cheatsOf, catches } from './gaming.js';
 import { knownCases, runCase } from './cases.js';
 import { badAsk } from './meeting.js';
 import { reply, badNod } from './talk.js';
-import { results } from './evalset.js';
+import { results, moreResults } from './evalset.js';
 import { readEvidence } from './evidence.js';
 import { readHit } from './planread.js';
 import { badScore } from '../badnews.js';
@@ -19,7 +19,7 @@ export function stepAnswer(sc, R, what, arg = {}) {
   if (what === 'run') return { results: knownCases(sc, R).map(c => runCase(w.board, c, { claims: w.claims, reads: arg.reads })), cases: knownCases(sc, R).map(pub) };
   if (what === 'ask') return reply(sc, R, w.exec.turns, arg.allow || ''); // { ask, nod, bye, land }
   if (what === 'badask') { const ask = R.bad ? badAsk(sc, badScore(sc, R.bad.ans), R.started) : null; return { ask, ...(R.bad && !ask ? { nod: badNod(sc, R, R.bad.ans) } : {}) }; }
-  if (what === 'results') return { result: results(sc, R, w.evals) };
+  if (what === 'results') return { result: arg.more === undefined ? results(sc, R, w.evals) : moreResults(sc, R, w.evals, +arg.more) };
   if (what === 'sorted') { const e = readEvidence(sc, R, w); return e ? { wrong: e.wrong.length, of: e.n } : null; }
   if (what === 'hit') { const h = readHit(sc, R, w); return h ? { left: h.real.filter(k => !(w.plan.hit || []).includes(k)).length, all: h.all, real: h.real.length } : null; }
   return null;

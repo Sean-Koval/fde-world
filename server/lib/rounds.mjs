@@ -114,7 +114,7 @@ export function serverReaction(sc, R, card) {
   return null;
 }
 // A hands-on step that needs the hidden sheet: which cheats get through, how the cases run, what the executive asks next.
-export function serverStep(sc, R, what, arg) { const a = arg && typeof arg === 'object' ? arg : {}; return STEP_CALLS.includes(what) ? stepAnswer(sc, R, what, { allow: typeof a.allow === 'string' ? a.allow.slice(0, 2000) : '' }) : null; }
+export function serverStep(sc, R, what, arg) { const a = arg && typeof arg === 'object' ? arg : {}; return STEP_CALLS.includes(what) ? stepAnswer(sc, R, what, { allow: typeof a.allow === 'string' ? a.allow.slice(0, 2000) : '', ...(Number.isInteger(a.more) ? { more: a.more } : {}) }) : null; }
 export async function serverProbes(sc, R, sample = null) {
   let p = null;
   if (sample) { try { p = await aiProbes(sample, sc, R); } catch (e) { p = null; } }
