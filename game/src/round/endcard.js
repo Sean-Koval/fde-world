@@ -54,7 +54,7 @@ function cardHTML({ sc, res, R, kept, moved, open }, w, st) {
       <img alt="" src="${lookPortrait(P ? P.look : DEFAULT_LOOK, t === 'bad' ? 'neutral' : 'happy', P ? P.name : 'FDE')}">
       <h1 id="promoT" class="ec-v ${t}">${esc(res.verdict)}</h1><p class="mute">${res.avg.toFixed(2)} of 4${said ? `. ${esc(said)}` : ''}</p>${tier}</div>
     <div class="promo-open ui-win">${doors}${earned}${near}
-      <section class="ec-next"><b>Next</b><p>${esc(next.kind === 'company' ? `Visit ${next.label}` : next.label)}</p><p class="ec-why">${esc(next.why)}</p>${st.gate ? `<p class="ec-why">${esc(st.gate.line)}</p>` : ''}</section>
+      <section class="ec-next"><b>Next</b>${next.kind === 'zone' ? `<p>${esc(next.label)}</p>` : ''}<p class="ec-why">${esc(next.why)}</p>${st.gate ? `<p class="ec-why">${esc(st.gate.line)}</p>` : ''}</section>
       ${more ? `<p class="ec-more-db">${unread(R) ? 'The rest of your debrief is kept with this round.' : 'You can still write your takeaway.'} <button type="button" class="ui-btn flat sm" data-more>Finish the debrief</button></p>` : ''}
       <div class="ec-row">${go.map((g, i) => `<button type="button" class="ui-btn${i ? '' : ' go'}" data-go="${g.kind}:${esc(g.id)}">${esc(g.label)}</button>`).join('')}<button type="button" class="ui-btn${go.length ? ' flat' : ' go'}" data-ok>Back to the city</button></div></div></div>`;
 }

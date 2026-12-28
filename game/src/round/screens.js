@@ -481,7 +481,7 @@ export function scrDebrief(C) {
   $$('[data-o]', C.main).forEach(b => b.onclick = () => { R.ship = +b.dataset.o; sfx(R.ship === sc.ship.correct ? 'success' : 'fail'); C.save(); C.render(); });
   const tk = $('#tk', C.main); if (tk) tk.oninput = () => { R.take = tk.value; C.save(); C.dockEnable(0, !!R.take.trim()); };
   const labels = ['Show phase scores', 'Show the facts', 'Compare with a 4', 'Answer the ship question', 'Write your takeaway'];
-  const next = () => { R.rev = rev + 1; sfx('paper'); C.save(); C.render(); later(C, 40, () => { const secs = $$('.sec', C.main); const last = secs[secs.length - 1]; if (last) last.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); }); };
+  const next = () => { const had = $$('.sec', C.main).length; R.rev = rev + 1; sfx('paper'); C.save(); C.render(); later(C, 40, () => { const secs = $$('.sec', C.main), first = secs[Math.min(had, secs.length - 1)]; if (first) first.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); }); };
   bindDraft(C); bindOneThing(C, k => openDraft(C, k));
   const dk = rev === 1 && !R.d2 && !R.guided ? draftCard(sc, R) : null; // the guided round keeps to Sam's walk-through
   // Closing never waits for the reading: the result is recorded now and the rest is kept with it.
