@@ -843,8 +843,8 @@ def urn(m, x, y, z, c='s4', flowers=True, seed=0, s=1.0):
 def bayline():
     """Bayline Life: a 1920s stone tower that steps back to a lit clock and a beacon; bronze doors, urns, a glass-roofed hall."""
     m = Model('co_bayline')
-    st = mix('c3', 'y1', .10)
-    sd = mix(st, 'c1', .22)
+    st = mix(mix('c4', 't3', .34), 's4', .12)        # sea-green glazed tile, like the harbour on a grey day
+    sd = dk(st, .16)
     br, brl, brd = 'y0', 'y1', mix('y0', 'w0', .5)
     Y, YB, PH = 12, 78, 40
     DX = 37
