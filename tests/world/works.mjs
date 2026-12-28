@@ -134,6 +134,14 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   // 5. Draft and Test: lay out a design with taps, a drag and keys, run traffic, three stars
   await press('#round [data-brief="pinecrest"]'); await sleep(150);
   check(await page.evaluate(() => document.querySelectorAll('#round [data-slot^="p"]').length === 8 && document.querySelectorAll('#round [data-slot^="s"]').length === 4 && document.querySelector('#round #wkRun')?.disabled), 'the board has eight path slots and four rail slots; Run waits for a part');
+  const note = await page.evaluate(() => document.querySelector('#round .wk-wren')?.textContent || '');
+  check(/promises/.test(note) && !/retriev|evals|model/i.test(note), 'the very first brief opens with a word from Wren, and no answer in it');
+  if (!vp.hasTouch) {
+    const said = () => page.evaluate(() => document.querySelector('#round #wkDoes')?.textContent || '');
+    await page.hover('#round [data-part="audit"]'); await sleep(80); const on = await said();
+    await page.hover('#round .wk-btitle'); await sleep(80); const off = await said();
+    check(/Audit log:/.test(on) && !/Audit log/.test(off), 'resting the mouse on a part says what it does');
+  }
   await press('#round [data-part="retriever"]');
   check(await page.evaluate(() => /Retriever/.test(document.querySelector('#round .wk-does')?.textContent || '')), 'picking a part says what it does');
   await press('#round [data-slot="p0"]');
