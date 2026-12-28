@@ -2,6 +2,7 @@
 //   1. calm fronts: no building is a field of tiny marks. Counted as the share of pixels that differ sharply from the
 //      next one, right or down. Halvorsen's old front was the busiest in town, and Sean said so.
 //   2. outlines of their own: no two black shapes, laid foot on foot, are nearly the same.
+//      Nor are any two cut from the same colours: Bayline, Pell County and Harborview once were.
 //   3. a clear way in: the door is told apart from the wall round it, by day and by its light at night.
 //   node tests/world/facades.test.mjs [--print]
 import { readFileSync } from 'node:fs';
@@ -11,6 +12,7 @@ import path from 'node:path';
 import { BLD } from '../../game/src/world/bld3d-meta.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const TINT = .66;
 let fails = 0, checks = 0;
 const check = (ok, msg) => { checks++; if (!ok) { fails++; console.error('FAIL', msg); } };
 
@@ -86,7 +88,10 @@ for (const c of city) {
   c.glow = glow / ((x1 - x0) * (y1 - y0));
   rows.push([c.id, c.busy.toFixed(3), c.door.toFixed(0), c.glow.toFixed(2)]);
 }
-let same = [0, ''];
+// how much of one picture's colour (in 512 coarse shades, green lawn and paving aside) is found in the other
+const shades = (c) => { const h = new Float64Array(512); let n = 0; const { W, H, px } = c.day; for (let y = 0; y < H - 24; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (px[i + 3]) { h[(px[i] >> 5) * 64 + (px[i + 1] >> 5) * 8 + (px[i + 2] >> 5)]++; n++; } } return h.map(v => v / n); };
+for (const c of city) c.shades = shades(c);
+let same = [0, ''], tint = [0, ''];
 for (let i = 0; i < city.length; i++) for (let j = i + 1; j < city.length; j++) {
   const a = city[i].day, b = city[j].day; let both = 0, any = 0;
   const w = Math.max(a.W, b.W), h = Math.max(a.H, b.H);
@@ -94,11 +99,13 @@ for (let i = 0; i < city.length; i++) for (let j = i + 1; j < city.length; j++) 
     const p = x < a.W && y <= a.H && a.px[((a.H - y) * a.W + x) * 4 + 3] > 0, q = x < b.W && y <= b.H && b.px[((b.H - y) * b.W + x) * 4 + 3] > 0;
     if (p && q) both++; if (p || q) any++;
   }
-  const v = both / any;
+  const v = both / any, k = city[i].shades.reduce((t, q, n) => t + Math.min(q, city[j].shades[n]), 0);
+  if (k > tint[0]) tint = [k, `${city[i].id} and ${city[j].id}`];
+  check(k < TINT, `${city[i].id} and ${city[j].id} are nearly the same colours (${k.toFixed(2)})`);
   if (v > same[0]) same = [v, `${city[i].id} and ${city[j].id}`];
   check(v < .92, `${city[i].id} and ${city[j].id} have nearly the same outline (${v.toFixed(2)})`);
 }
-if (process.argv.includes('--print')) { console.log(rows.sort((a, b) => b[1] - a[1]).map(r => r.join('  ')).join('\n')); console.log('closest outlines', same); }
+if (process.argv.includes('--print')) { console.log(rows.sort((a, b) => b[1] - a[1]).map(r => r.join('  ')).join('\n')); console.log('closest outlines', same, 'closest colours', tint); }
 for (const c of city) {
   const most = c.id === 'co_halvorsen' ? .24 : .35;
   check(c.busy < most, `${c.id}: the picture is too busy (${c.busy.toFixed(3)} of its pixels are sharp edges, at most ${most})`);

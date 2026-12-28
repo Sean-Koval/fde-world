@@ -147,14 +147,15 @@ def pellcounty():
     """Pell County hall: limestone, a blue slate roof, a clock tower with an open belfry and a pyramid spire over a
     three-arched entrance; wide steps, an accessible ramp, banners, the county seal, a notice case."""
     m = Model('co_pellcounty')
-    st, tr = 'c3', 'c4'
+    st, tr = mix('n1', 'n2', .55), mix('n3', 'c4', .5)      # honey sandstone, dressed in a paler cut of the same stone
+    low = mix('n1', 'n0', .30)
     slate = mix('u1', 's1', .5)
     slab(m, 1, 113, -20, 14, 's4')
     # ---- the main range: raised ground floor over a plinth, two storeys
     H = 56
     f = front_face(112, H)
     ashlar(f, 0, 0, f.w, f.h, st, seed=21)
-    ashlar(f, 0, 94, f.w, 18, 'c2', bh=9, bw=34, seed=3)
+    ashlar(f, 0, 94, f.w, 18, low, bh=9, bw=34, seed=3)
     f.rect(0, 92, f.w, 3, tr)
     f.rect(0, 50, f.w, 4, tr)
     f.hline(0, 53, f.w, 'c2')
@@ -163,7 +164,7 @@ def pellcounty():
         window(f, x, 61, w, 28, 'white', cols=2, rows=2, lintel=tr, sill=tr, glow='warm')
     s = side_face(62, H)
     ashlar(s, 0, 0, s.w, s.h, st, bh=10, bw=14, seed=6)
-    ashlar(s, 0, 94, s.w, 18, 'c2', bh=9, bw=14)
+    ashlar(s, 0, 94, s.w, 18, low, bh=9, bw=14)
     s.rect(0, 92, s.w, 3, tr)
     s.rect(0, 50, s.w, 4, tr)
     for i, q in enumerate((6, 19)):
@@ -186,8 +187,8 @@ def pellcounty():
     E0, E1, EY, cx = 13, 83, 7, 48
     EH = 50
     f = front_face(E1 - E0, EH)
-    ashlar(f, 0, 0, f.w, f.h, tr, seed=8, bh=10, bw=30, joint='c2')
-    ashlar(f, 0, 82, f.w, 18, 'c2', bh=9, bw=34, seed=4)
+    ashlar(f, 0, 0, f.w, f.h, tr, seed=8, bh=10, bw=30, joint=dk(st, .1))
+    ashlar(f, 0, 82, f.w, 18, low, bh=9, bw=34, seed=4)
     f.rect(0, 0, f.w, 22, tr)
     f.hline(0, 0, f.w, 'white')
     for i, ax in enumerate((22, 70, 118)):
@@ -224,7 +225,7 @@ def pellcounty():
             f.rect(ax - R, cy + 33, 2 * R, 5, 'c4')
             f.hline(ax - R, cy + 33, 2 * R, 'white')
     s = side_face(9, EH, tr)
-    ashlar(s, 0, 0, s.w, s.h, tr, bh=10, bw=30, joint='c2')
+    ashlar(s, 0, 0, s.w, s.h, tr, bh=10, bw=30, joint=dk(st, .1))
     m.box(E0, E1, EY, 16, 0, EH, front=f, side=s, top='c3', solid=False)
     m.solid.append((E0, E1, EY, 20, 0))
     cornice(m, E0, E1, EY, 16, EH, tr, out=2, dentils=False)
@@ -261,7 +262,7 @@ def pellcounty():
     # ---- the tower
     T0, T1, TY, TB, TZ = 33, 63, 12, 42, 92
     f = front_face(T1 - T0, TZ - EH)
-    ashlar(f, 0, 0, f.w, f.h, tr, seed=14, joint='c2')
+    ashlar(f, 0, 0, f.w, f.h, tr, seed=14, joint=dk(st, .1))
     for x in (0, 53):
         f.rect(x, 0, 7, f.h, 'white')
         f.vline(x + 6, 0, f.h, 'c2')
@@ -273,7 +274,7 @@ def pellcounty():
         a_ = q * math.pi / 6
         f.rect(int(30 + math.sin(a_) * 13 - .5), int(19 - math.cos(a_) * 13 - .5), 2, 2, 'u1' if q % 3 else 'ink')
     s = side_face(TB - TY, TZ - EH)
-    ashlar(s, 0, 0, s.w, s.h, tr, bh=10, bw=14, seed=2, joint='c2')
+    ashlar(s, 0, 0, s.w, s.h, tr, bh=10, bw=14, seed=2, joint=dk(st, .1))
     s.ellipse(7.5, 19, 5, 17, 'y0')
     s.ellipse(7.5, 19, 4, 14, 'white')
     s.vline(7, 8, 12, 'ink')
