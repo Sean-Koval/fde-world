@@ -32,7 +32,7 @@ export const DOCKS_GATE = { y0: 12, y1: 14 }; // zone-docks.js HARBOR_PARK
 export const gateToDocksY = (py) => py + (DOCKS_GATE.y0 - WEST_GATE.y0) * T;
 export const docksToGateY = (dy) => dy + (WEST_GATE.y0 - DOCKS_GATE.y0) * T;
 
-// Building art for the park (drawn in park-art.js). Sizes and doors in the same form as citymap's BUILDING_META.
+// The park's buildings (3D models, tools/art/vol/m_park_*.py). Sizes and doors in the same form as citymap's BUILDING_META.
 export const PARK_BUILDING_META = {
   park_gear: { w: 112, h: 104, fp: [0, 10, 112, 92], door: [56, 104, 20, 28] },
   park_catalog: { w: 112, h: 100, fp: [0, 10, 112, 88], door: [56, 100, 22, 28] },
@@ -47,14 +47,12 @@ export const PARK_BUILDING_META = {
 };
 for (const [k, m] of Object.entries(PARK_BUILDING_META)) if (!BUILDING_META[k]) BUILDING_META[k] = m; // (a 3D building of the same name brings its own numbers)
 
-// Park props drawn in code (park-art.js). a = anchor, c = the base box that stands on the ground (as in PROP_META).
+// Park props of the shared atlas. a = anchor, c = the base box that stands on the ground (as in PROP_META).
 export const PARK_PROP_META = {
   truck_v: { w: 26, h: 50, a: [0.5, 0.96], c: [2, 4, 22, 44] },
   truck_h: { w: 52, h: 30, a: [0.5, 0.93], c: [2, 14, 48, 14] },
   turbine: { w: 40, h: 132, a: [0.5, 0.97], c: [14, 120, 12, 10] },
   pallets: { w: 22, h: 16, a: [0.5, 0.94], c: [1, 6, 20, 9] },
-  bollard: { w: 8, h: 10, a: [0.5, 0.9], c: [1, 5, 6, 4] },
-  rail_post: { w: 16, h: 10, a: [0.5, 0.9], c: [0, 6, 16, 3] },
 };
 Object.assign(PROP_META, PARK_PROP_META);
 
@@ -82,7 +80,7 @@ const step = (list, x) => { let n = 0; for (const [from, by] of list) if (x >= f
 export const shoreRow = (x) => 42 + step(SHORE, x);
 export const boardwalkTop = (x) => 39 + step(LANDWARD, x);
 
-// The harbour's boats (park-art.js Harbour draws them): where each one's hull sits, so tests can check that every
+// The harbour's boats (world/harbour.js draws them): where each one's hull sits, so tests can check that every
 // boat floats. x is the hull's middle, y its waterline (the image's bottom edge), w/hull its hull width and height in
 // px. The motorboat moors east of the marina pier, two rows clear of the curving shore and the boardwalk above it.
 export function harbourBoats(park) {

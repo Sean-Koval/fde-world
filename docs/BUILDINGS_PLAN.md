@@ -21,7 +21,7 @@ the style from the vertical and alternates a/b by tier order, so:
 A credit union, a card bank, a wealth boutique, a manufacturer's finance office and a county hall are the same temple.
 A hospital system, a health plan's offices and a research institute are the same two-storey clinic.
 
-**Harbor Park exteriors.** The 10 park companies each have their own drawing (`park-art.js`), so they already differ;
+**Harbor Park exteriors.** The 10 park companies each have their own drawing, so they already differ;
 they are simpler than the city's and get a detail pass after the city.
 
 **Interiors.** (As it was; since KAN-755 every company has its own floor plan, see `FLOORS.md`.) `game/src/art/interiors.js` drew one room per *vertical*, not per company: every bank in the Financial

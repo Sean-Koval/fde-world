@@ -9,7 +9,7 @@ import { townMood } from '../core/town.js';
 import { buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
 import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
-import { ensureParkArt, applyParkSeason, addTurbineBlades } from '../world/park-art.js';
+import { addTurbineBlades } from '../world/park-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { cullOffscreen } from '../world/cull.js';
 import { doorSwing } from '../world/doorswing.js';
@@ -78,7 +78,6 @@ export class CityScene extends Phaser.Scene {
     this.city = this.place === 'park' ? buildPark(this.companies) : buildCity(this.companies);
     W = this.city.W; H = this.city.H;
     world.place = this.place;
-    if (this.place === 'park') ensureParkArt(this, currentSeason());
     this.fronts = []; this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = []; this.tramSpots = [];
     this.active = null; this.weekly = null; this.weeklyCo = null; this.weeklyAway = null; this.path = null; this.riding = false;
     // the scene object outlives a restart: nothing from the other place may carry over
@@ -701,7 +700,6 @@ export class CityScene extends Phaser.Scene {
     // another season's street is a picture to fetch first; everything changes together once it is here
     if (this.groundSeason !== season && groundWaits(this.textures, this.place, season)) { loadGround(this.textures, this.place, season).then(() => { if (this.sys.isActive() || this.sys.isSleeping()) this.refreshWeather(); }); return; }
     applySeasonArt(season, isHoliday(season));
-    if (this.place === 'park') applyParkSeason(this, season);
     if (this.groundSeason !== season) { this.buildStreetArt(); if (this.night) this.buildWater(); }
     const wx = currentWeather(season);
     for (const lot of this.lots) for (const p of lot.snowParts || []) p.setVisible(season === 'winter');
