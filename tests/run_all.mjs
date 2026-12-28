@@ -183,6 +183,7 @@ const steps = [
   ['outdoors: moving water, light at night, birds, the statue', 'node tests/world/outdoors.mjs --no-build'],
   ['light stays behind people: doors, windows and lamps in every place', 'node tests/world/litpeople.mjs --no-build'],
   ['light stays behind people without WebGL', 'node tests/world/litpeople.mjs --no-build --canvas --only=city,docks'],
+  ['at night you stand out from the ground', 'node tests/world/nightfigures.mjs --no-build'],
   ['seasons and weather: art, settings, R key, motion, minimap', 'node tests/world/seasons.mjs --no-build'],
   ['screenshots: signs never drawn over, golden street views', 'node tests/world/screens.mjs --no-build'],
   ['character art: eight directions, actions, expressions, outfits and medals move with the body, Wardrobe preview animates', 'node tests/world/charart.mjs --no-build'],
