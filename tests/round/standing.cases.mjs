@@ -3,6 +3,8 @@ import './ls-mock.mjs';
 import { PRO, _reload, isUnlocked } from '../../game/src/core/progress.js';
 import { DRILLS, loadDrills } from '../../game/src/core/career.js';
 import { standing, companyFor } from '../../game/src/core/standing.js';
+import { scoreline, verdictLine, FIVE } from '../../game/src/core/scoreline.js';
+import { computeBoard, nextGains, roundPoints } from '../../game/src/core/points.js';
 import { store } from '../../game/src/core/storage.js';
 import IDX from '../../game/src/data/index.json';
 
@@ -34,5 +36,28 @@ export async function run(assert) {
   set(all.map((s, i) => row(s.id, `2026-12-${String(1 + i).padStart(2, '0')}`, FIN))); c = standing(); ok(c.now && c.todo[0].go.length, 'everything seen: still something to do');
   set([row('fs-onboard-01', '2026-12-10', FIN)], 5); eq(standing().gate, null, 'top tier: no next title');
   ok(!/undefined|NaN|null/.test(JSON.stringify([standing().strong, standing().todo, standing().now])), 'no holes in the words');
+
+  /* scores over your rounds (core/scoreline.js) */
+  const F = v => ({ discovery: v, problem: v, plan: v - 0.5, design: v, evals: v, exec: v }), run = vs => vs.map((v, i) => row('fs-onboard-01', `2026-12-${String(i + 1).padStart(2, '0')}`, F(v), {}, { avg: v }));
+  let s = scoreline([]); eq([s.rounds.length, s.weakest, verdictLine(s).head], [0, null, 'No scores yet'], 'no rounds: nothing claimed');
+  s = scoreline(run([2.4])); eq([s.all.now, s.all.change, verdictLine(s).head], [2.4, null, 'One round in'], 'one round is not a trend');
+  s = scoreline(run([1.5, 1.7, 1.9, 2.8, 3, 3.2])); eq([s.all.now, s.all.before, s.all.way, verdictLine(s).head], [3, 1.7, 'up', 'Getting better'], 'rising scores');
+  s = scoreline(run([3.2, 3, 2.8, 1.9, 1.7, 1.5])); eq([s.all.way, verdictLine(s).head], ['down', 'Slipping'], 'the same scores the other way round are falling'); ok(s.skills.every(k => k.way === 'down' && k.change < 0), 'and so is every skill');
+  { const a = scoreline(run([2.5, 3, 3.2])), b = scoreline([...run([2.5, 3, 3.2]), ...run([1.2])]); ok(b.all.now < a.all.now && b.skills.every((k, i) => k.now < a.skills[i].now), 'one bad round lowers every number at once'); }
+  eq(scoreline(run([3, 3.05, 3.1])).all.way, 'flat', 'a small move is called steady'); eq(s.weakest.k, 'plan', 'the lowest recent score is the weakest');
+  { const h = run([2, 2.1]); h.push({ ...run([4])[0], rep: true }); const r = scoreline(h); eq([r.rounds.length, r.counted, r.replays, r.all.now], [3, 2, 1, 2.1], 'a replay is drawn but never lifts an average'); }
+  { const old = run([2, 2.2]).map(h => { const { evals, ...fin } = h.fin; return { ...h, fin }; }); const r = scoreline(old); eq([r.skills.find(k => k.k === 'evals').now, r.skills.find(k => k.k === 'evals').way], [null, 'new'], 'rounds from before evals were scored leave a gap, not a zero'); eq(r.weakest.k, 'plan', 'and evals is not blamed'); }
+  for (const odd of [[null], [{ sid: 'x' }], [{ sid: 'x', avg: 2 }], [{ sid: 'x', avg: 'NaN', fin: 7 }], [{ sid: 'x', avg: 2.2, fin: { plan: null, evals: '' } }]]) { const r = scoreline(odd); ok(!/NaN|undefined/.test(JSON.stringify(r.all) + verdictLine(r).text), 'an odd old save is read without holes'); }
+  eq(FIVE.length, 5, 'five skills');
+
+  /* the suggestion names the weakest on the chart, and says when a title is at risk */
+  for (const k of FIVE) { const fin = { ...Object.fromEntries(FIVE.map(f => [f.k, 3.1])), exec: 3.1, [k.k]: 2 }; set([row('fs-onboard-01', '2026-12-10', fin), row('tc-billing-01', '2026-12-12', fin)]); c = standing(); eq([scoreline().weakest.k, c.now.skill, c.todo[0].id, c.now.lesson], [k.k, k.skill, k.skill, k.lesson], `${k.label}: chart, suggestion and list agree`); ok(c.now.why.startsWith(`${k.label} is your weakest skill, at 2.0 of 4`), c.now.why); ok(!c.strong.some(q => q.id === k.skill), 'and it is not listed as a strength'); }
+  { const fin = { discovery: 3.6, problem: 3.6, plan: 3.6, design: 3.6, evals: 3.6, exec: 3.6 }; set([row('fs-onboard-01', '2026-12-10', fin)]); c = standing(); ok(!/is your weakest/.test(c.now.why), 'all five at Hire: no skill is called weak: ' + c.now.why); }
+  set([row('fs-onboard-01', '2026-12-10', FIN)]); eq(standing().risk, '', 'no title at risk at the lowest tier');
+  store.set('pro', { tier: 3, hist: [row('fs-onboard-01', '2026-12-10', FIN)], up: [], down: 1 }); _reload(); ok(/takes you back to FDE/.test(standing().risk), 'a second weak first visit is warned about: ' + standing().risk);
+
+  /* team page: what would add the most points */
+  { const h = [row('fs-onboard-01', '2026-12-10', FIN, {}, { avg: 2.5 })], open = IDX.scenarios.filter(x => x.tier === 2 && !x.sample).map(x => ({ id: x.id, company: x.company, tier: x.tier })), g = nextGains(computeBoard(h, [], '2026-12-11'), open);
+    eq(g.length, 3, 'three gains'); ok(g[0].add >= g[1].add && g.every(x => x.add > 0), 'biggest first, all worth something'); ok(!g.some(x => x.id === 'fs-onboard-01'), 'a new company adds more than one already scored'); eq(g[0].add, roundPoints({ sid: g[0].id, avg: 3.25 }), 'and the sum is the board\'s own'); eq(g[2].kind, 'drill', 'one of them is a drill'); }
   return n;
 }

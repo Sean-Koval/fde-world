@@ -6,7 +6,7 @@ import { PRO } from '../core/progress.js';
 import { titleOf } from '../core/career.js';
 import { PROFILE, PARTS, ACCS, PART_LABELS, ACC_LABELS, DEFAULT_LOOK, cleanLook, cleanName, saveProfile, specOf, randomLook } from '../core/profile.js';
 import { TEAM, connectTeam, myBoard, syncSoon } from '../core/team.js';
-import { rankRows, TIER_W, DRILL_MAX } from '../core/points.js';
+import { rankRows, nextGains, TIER_W, DRILL_MAX } from '../core/points.js';
 import { DRILL_KINDS } from '../core/drills.js';
 import { $, $$, sfx, icon, glyph, People, portraitURL } from './dom.js';
 import { mountStage, frameOf } from './stage.js';
@@ -122,6 +122,15 @@ function stateNote() {
   if (!TEAM.loaded) return TEAM.slow ? 'Still loading the team board...' : 'Loading the team board...';
   return '';
 }
+// With nobody else to compare with, the page is about your own points: where they came from and what would add the most.
+function ownHTML(b) {
+  const gains = nextGains(b), dr = DRILL_KINDS.filter(k => k.id in b.dr);
+  return `<h2>Your points, ${b.total}</h2>
+    ${b.best.length ? b.best.slice(0, 5).map(x => `<div class="tm-dl"><span>${esc(x.name || x.sid)} <small class="mute">tier ${x.tier}</small></span><span>${x.avg.toFixed(2)}, ${esc(x.verdict)}${x.af ? ', auto-fail' : ''}</span><b>${x.pts}</b></div>`).join('') + (b.best.length > 5 ? `<div class="tm-dl"><span>${b.best.length - 5} more</span><span></span><b>${b.best.slice(5).reduce((s, x) => s + x.pts, 0)}</b></div>` : '')
+    : '<p class="sm mute">Your best round at each company adds points here, up to 80 at tier 2 and more higher up.</p>'}
+    <div class="tm-dl"><span>Drills</span><span class="mute sm">${dr.map(k => `${esc(k.label)} ${b.dr[k.id]}`).join(', ')}, of ${DRILL_MAX} each</span><b>${b.drills}</b></div>
+    ${gains.length ? `<h2>What would add the most</h2>${gains.map(g => `<div class="tm-gain">${icon(g.kind === 'drill' ? 'cards' : 'door')}<span><b>${esc(g.label)}</b><small>${esc(g.why)}</small></span><b class="tm-plus">+${g.add}</b><button type="button" class="btn ghost sm" data-tmgo="${g.kind}:${esc(g.id)}" aria-label="${g.kind === 'drill' ? 'Start the drill' : 'Go to'} ${esc(g.label)}">${g.kind === 'drill' ? 'Start' : 'Go there'}</button></div>`).join('')}` : ''}`;
+}
 export function teamHTML(C) {
   const mode = C.tmMode || 'all', p = PROFILE.p, b = myBoard();
   const rows = rankRows(TEAM.rows.filter(r => r.id !== TEAM.me || (p && p.board)), mode);
@@ -139,10 +148,12 @@ export function teamHTML(C) {
       ${open ? `<div class="tm-det">${r.best.length ? r.best.map(x => `<div class="tm-dl"><span>${esc(x.name || x.sid)} <small class="mute">tier ${x.tier}</small></span><span>${x.avg.toFixed(2)}, ${esc(x.verdict)}${x.af ? ', auto-fail' : ''}</span><b>${x.pts}</b></div>`).join('') : '<div class="mute sm">No rounds yet.</div>'}
         <div class="tm-dl"><span>Drills</span><span class="mute sm">${Object.entries(r.dr).map(([k, v]) => `${esc(DLABEL[k] || k)} ${v}`).join(', ')}</span><b>${r.drills}</b></div></div>` : ''}`;
   }).join('') : (TEAM.state === 'on' && TEAM.loaded ? `<div class="ui-empty">${icon('team_board', { size: 48 })}<b>${mode === 'week' ? 'No one has scored this week yet' : 'No one is on the board yet'}</b><p>Finish a round to put up the first score.</p></div>` : '');
+  const alone = rows.filter(r => r.id !== TEAM.me).length === 0;
   return `${meLine}
     ${note ? `<p class="sm tm-note" role="status">${esc(note)}</p>` : ''}
-    <div class="tabs tm-mode" role="tablist"><button role="tab" class="${mode === 'all' ? 'on' : ''}" aria-selected="${mode === 'all'}" data-tmmode="all">All time</button><button role="tab" class="${mode === 'week' ? 'on' : ''}" aria-selected="${mode === 'week'}" data-tmmode="week">This week</button></div>
-    <div class="tm-list">${list}</div>
+    ${rows.length || TEAM.state === 'on' ? `<div class="tabs tm-mode" role="tablist"><button role="tab" class="${mode === 'all' ? 'on' : ''}" aria-selected="${mode === 'all'}" data-tmmode="all">All time</button><button role="tab" class="${mode === 'week' ? 'on' : ''}" aria-selected="${mode === 'week'}" data-tmmode="week">This week</button></div>
+    <div class="tm-list">${list}</div>` : ''}
+    ${alone ? ownHTML(b) : ''}
     <details class="tm-how"><summary>How points work</summary>
       <ul class="sm">
         <li>Quality, not volume: each company counts once, at your best round there. A worse replay never lowers it.</li>
@@ -157,5 +168,6 @@ export function bindTeam(C, pane, rerender) {
   $$('[data-tmmode]', pane).forEach(b => b.onclick = () => { C.tmMode = b.dataset.tmmode; sfx('click'); rerender(); });
   $$('[data-tmrow]', pane).forEach(b => b.onclick = () => { C.tmOpen = C.tmOpen === b.dataset.tmrow ? null : b.dataset.tmrow; sfx('click'); rerender(); });
   $$('[data-crgo]', pane).forEach(b => b.onclick = () => { sfx('click'); C.career(b.dataset.crgo); });
+  $$('[data-tmgo]', pane).forEach(b => b.onclick = () => { const [kind, id] = b.dataset.tmgo.split(':'); if (kind === 'drill') { C.drillNow(id); return; } C.closeSheet(true); if (!(C.R && C.R.sid === id)) C.enter(id); });
   if (TEAM.state === 'off') setTimeout(() => connectTeam(), 0); // after the sheet starts listening for board changes
 }
