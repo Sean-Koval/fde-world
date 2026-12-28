@@ -123,16 +123,17 @@ const WHY = { reach: 'The arrows don\'t take it anywhere.', hostile: 'Nothing on
 
 // Run one case. claims: { caseId: { at: pieceId } } where the player pointed at the step that handles it and said how.
 export function runCase(b, c, { claims = {}, reads = null } = {}) {
-  const path = walk(b, c); let hold = null;
+  let hold = null, odd = null;
   for (const k of c.checks) {
     const f = CHECKS[k.k]; if (!f) continue; let r = f(b, c, k);
     // A model's reading of the board can say that the player's own words do the job (never the other way round).
     if (!r.ok && ['does', 'says', 'before', 'branch', 'record'].includes(k.k) && reads && reads[c.id] && nodeOf(b, reads[c.id])) r = R(true, reads[c.id]);
     if (!r.ok && ['does', 'says', 'branch'].includes(k.k) && claims[c.id] && claimOk(b, c, claims[c.id])) r = R(true, claims[c.id].at);
-    if (!r.ok) return { id: c.id, ok: false, at: r.at, path: cut(path, r.at), k: k.k, ...(r.word ? { word: String(r.word).slice(0, 60) } : {}), line: k.broke || r.why, why: r.why || WHY[k.k] || '' };
-    hold = r.at || hold;
+    if (!r.ok) return { id: c.id, ok: false, at: r.at, path: cut(walk(b, r.at), r.at), k: k.k, ...(r.word ? { word: String(r.word).slice(0, 60) } : {}), line: k.broke || r.why, why: r.why || WHY[k.k] || '' };
+    hold = r.at || hold; if (r.at && (k.k === 'branch' || k.k === 'fallback')) odd = { at: r.at, f: k.k === 'fallback', re: k.re };
   }
-  return { id: c.id, ok: true, at: hold, path, line: untold(b, c) || c.held || 'It went through.', why: '' };
+  const way = odd && turnOff(b, odd);
+  return { id: c.id, ok: true, at: hold, path: way ? walk(b, odd.at, way.b) : walk(b, hold), ...(way && way.f ? { fell: odd.at } : {}), line: untold(b, c) || c.held || 'It went through.', why: '' };
 }
 // The story of a case that held was written for a board that hands the stuck work to people. A board with no model on the way was
 // never touched, and one that does something else when a step hangs gets its own words back: never credit for a step it hasn't got.
@@ -149,8 +150,15 @@ export function claimOk(b, c, cl) {
   let k = 0; for (const s of a) if (w.has(s) && !/^(model|check|perso|staff|their|syste|rules|this|that|with|from|when|case)/.test(s)) k++; return k >= 2;
 }
 const cut = (p, at) => { const i = at ? p.indexOf(at) : -1; return i >= 0 ? p.slice(0, i + 1) : p; };
-// The way a case is shown moving: the longest route from the way in.
-function walk(b) { const r = routes(b).sort((p, q) => q.length - p.length)[0]; return r ? r.map(n => n.id) : []; }
+// The way a case is shown moving: the longest route from the way in, among those that pass the piece it turned on (at) and,
+// when it took a turning there, go on to `next`. The way out on failure counts only when no ordinary route gets there.
+function walk(b, at, next) {
+  const long = l => l.sort((p, q) => q.length - p.length)[0], via = l => l.map(r => r.map(n => n.id)).filter(r => !at || r.includes(at)), turn = l => l.filter(r => !next || r[r.indexOf(at) + 1] === next), every = () => via(routes(b, { fails: true }));
+  return long(turn(via(routes(b)))) || long(turn(every())) || long(via(routes(b))) || long(every()) || (at = null, long(via(routes(b)))) || [];
+}
+// The arrow an odd case leaves by, going only by the player's own words on it: the way out when a step hangs, or the arrow
+// that says this kind goes there. Null when the drawing doesn't say.
+function turnOff(b, { at, f, re }) { const l = outs(b, at); return (f ? l.find(e => e.f) : re && l.find(e => !e.f && e.l && has(re, e.l))) || null; }
 
 // Which cases the player can try: what anyone could think of, what they heard, and what landed since.
 export function knownCases(sc, R) {

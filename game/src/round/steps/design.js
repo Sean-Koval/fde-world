@@ -10,6 +10,7 @@ import { seededOrder } from '../../core/shuffle.js';
 import { workOf, syncDesign, boardFromText, RUNS } from '../../core/steps/work.js';
 import { drawn, costOf, usd, shapeName, cleanBoard, tidy, boardText, nodeOf, KINDS } from '../../core/steps/board.js';
 import { claimOk } from '../../core/steps/cases.js';
+import { boardNext } from '../../core/steps/boardedit.js';
 import { remark, OPEN, after } from '../../core/steps/remarks.js';
 import { mountBoard } from './boardview.js';
 import { stepCall, quickRead, line, scrollTo, grow, nextUp, lockAsIs, goTo, carry, $, $$, sfx, esc } from './ui.js';
@@ -40,7 +41,7 @@ export function scrDesign(C) {
         <div class="stp-trade"><label class="l" for="f_trade">What you gave up to build it this way, and what you got for it</label><textarea id="f_trade" rows="3" maxlength="280">${esc(w.board.trade || '')}</textarea></div></div>
       <div class="stp-cases" id="cases"></div><div id="perr"></div>${S.testingRow(C)}
       ${SET.testing && !R.curve2 && curve2On(sc, SET) ? '<button class="btn ghost sm" id="fireC2" style="margin-top:6px">Testing: fire the new requirement now</button>' : ''}</div></div>`;
-  const save = what => { w.done.design = true; delete w.board.src; syncDesign(R); C.save(); next(C); meters(C); if (what !== 'move') watch(C, what); S.maybeCurve2(C); };
+  const save = what => { w.done.design = true; if (w.last && !w.stale && !['move', 'tidy', 'note'].includes(what)) { w.stale = true; const q = $('#dStale', C.main); if (q) q.hidden = false; } delete w.board.src; syncDesign(R); C.save(); next(C); meters(C); if (what !== 'move') watch(C, what); S.maybeCurve2(C); };
   V = mountBoard($('#bd', C.main), { board: w.board, chain: true, onChange: (b, what) => save(what), onFull: () => C.toast('The board is full. Sixteen pieces is plenty.'), onPick: id => claimPick(C, id),
     maxH: () => { try { return Math.max(400, uiH() - 330); } catch (e) { return 600; } } });
   $$('[data-nv]', C.main).forEach(i => { i.oninput = () => { w.board.never[+i.dataset.nv] = i.value; for (let k = 0; k < 3; k++) w.board.never[k] = w.board.never[k] || ''; save('note'); }; });
@@ -53,8 +54,9 @@ export function scrDesign(C) {
 }
 // What's left, in order. A board from the testing buttons counts as complete.
 function needs(C) {
-  const w = workOf(C.R), b = w.board, all = b.src === 'sample', mute = b.nodes.find(n => !String(n.t || '').trim());
+  const w = workOf(C.R), b = w.board, all = b.src === 'sample', mute = b.nodes.find(n => !String(n.t || '').trim()), nx = boardNext(b), gap = nx && ['loose', 'ask', 'stop'].includes(nx.k) ? nx : null;
   return [{ name: 'the drawing', ok: all || boardReady(w), say: !b.nodes.length ? 'add what comes in' : 'add what happens next', at: '#bd .bd-pal .bd-add' }, { name: 'words on every piece', ok: all || (b.nodes.length > 0 && !mute), say: 'say what each piece does', at: mute ? `.bd-n[data-id="${mute.id}"]` : '#bd .bd-pal .bd-add' },
+    { name: 'an arrow for every piece', ok: all || (b.nodes.length > 1 && !gap), say: gap && gap.k === 'ask' ? 'say what an arrow does' : 'join up every piece', at: gap ? `#bd [data-id="${gap.at}"], #bd .bd-l[data-e="${gap.at}"]` : '#bd .bd-pal .bd-add' },
     { name: 'a run of the cases', ok: all || w.runs.length > 0, say: 'run the cases through it', at: '#runTop' }, { name: 'what it must never do', ok: all || (b.never || []).some(x => String(x || '').trim()), say: 'say what it must never do', at: '#nv0' }, { name: 'what you gave up', ok: all || !!String(b.trade || '').trim(), say: 'say what you gave up', at: '#f_trade' }];
 }
 const next = C => { if (C.R.scr === 'design') nextUp(C, needs(C)); };
@@ -97,7 +99,7 @@ async function cases(C) {
       </div>
     <div class="stp-tray" role="list">${list.map(c => { const r = last[c.id]; if (!open(c)) return `<div class="stp-case down" role="listitem"><div class="k">${KIND[c.in] || ''}</div><i aria-hidden="true"></i><span class="sr">Face down until you run the board</span></div>`; return `<div class="stp-case${r ? (r.ok ? ' ok' : ' no') : ''}" role="listitem" data-c="${c.id}" tabindex="0"><div class="k">${KIND[c.in] || ''}${r ? `<span>${r.ok ? 'Held' : 'Broke'}</span>` : ''}</div><b>${esc(c.name)}</b><p>${esc(c.item)}</p>${r ? `<p class="r">${esc(r.line)}</p>${r.why && r.why !== r.line ? `<p class="y">${esc(r.why)}</p>` : r.ok && r.at && nodeOf(w.board, r.at) ? `<p class="y">Handled by "${esc(shortly(nodeOf(w.board, r.at).t))}".</p>` : ''}${acts(w, c, r)}` : ''}</div>`; }).join('')}</div>`;
   results(C, list); next(C); bindActs(C, el);
-  $$('.stp-case', el).forEach(x => { const go = () => { const r = last[x.dataset.c]; if (r && V && !running) V.play({ path: [], ...r }, { fast: true }); }; x.onclick = e => { if (!e.target.closest('button')) go(); }; });
+  $$('.stp-case', el).forEach(x => { const go = () => { if (last[x.dataset.c] && !running) { w.openCase = x.dataset.c; results(C, list); see(C, list); } }; x.onclick = e => { if (!e.target.closest('button')) go(); }; });
 }
 // What a player can say back to a verdict: the board covers this, or that isn't what the piece does.
 const acts = (w, c, r) => `${!r.ok && ['does', 'says', 'branch'].includes(r.k) && !(w.claims[c.id] && nodeOf(w.board, w.claims[c.id].at)) ? `<button type="button" class="btn ghost sm" data-claim="${c.id}">My board covers this</button>` : ''}${!r.ok && ['person', 'reader', 'hostile'].includes(r.k) && r.at && !(w.claims[c.id] && w.claims[c.id].at === 'used') ? (w.claims[c.id] ? `<button type="button" class="btn sm" data-again="${c.id}">Look at this one again</button>` : `<button type="button" class="btn ghost sm" data-not="${c.id}">That's not what it does</button>`) : ''}`;
@@ -107,9 +109,14 @@ function results(C, list) {
   const el = $('#dRes', C.main), w = workOf(C.R), last = w.last || {}; if (!el) return; const got = list.filter(c => last[c.id]).sort((a, b) => last[a.id].ok - last[b.id].ok), bad = got.filter(c => !last[c.id].ok).length; if (!got.length) { el.innerHTML = ''; return; }
   if (!got.some(c => c.id === w.openCase)) w.openCase = got[0].id; const c = got.find(x => x.id === w.openCase), r = last[c.id];
   el.innerHTML = `<div class="stp-res"><div class="stp-tabs" role="group" aria-label="Cases from the last run"><b>${bad ? `${bad} of ${got.length} broke` : `All ${got.length} held`}</b>${got.map(x => `<button type="button" class="${last[x.id].ok ? 'ok' : 'no'}${x === c ? ' on' : ''}" data-tab="${x.id}" aria-pressed="${x === c}">${esc(x.name)}</button>`).join('')}</div>
-    <div class="stp-now ${r.ok ? 'ok' : 'no'}"><b>${r.ok ? 'Held.' : 'Broke.'}</b> ${esc(c.item)} <span>${esc(r.line)}${r.why && r.why !== r.line ? ` ${esc(r.why)}` : ''}</span> ${acts(w, c, r)}</div></div>`;
-  $$('[data-tab]', el).forEach(b => { b.onclick = () => { w.openCase = b.dataset.tab; sfx('click'); results(C, list); const q = $(`[data-tab="${w.openCase}"]`, el); if (q) q.focus({ preventScroll: true }); if (V && !running) V.play({ path: [], ...last[w.openCase] }, { fast: true }); }; });
+    <div class="stp-now ${r.ok ? 'ok' : 'no'}"><b>${r.ok ? 'Held.' : 'Broke.'}</b> ${esc(c.item)} <span>${esc(r.line)}${r.why && r.why !== r.line ? ` ${esc(r.why)}` : ''}</span> <span class="stp-acts"><button type="button" class="btn ghost sm" id="dWatch">Watch it go through</button>${acts(w, c, r)}</span><small id="dStale"${w.stale ? '' : ' hidden'}>You've changed the board since this run.</small></div></div>`; $('#dWatch', el).onclick = () => see(C, list);
+  $$('[data-tab]', el).forEach(b => { b.onclick = () => { w.openCase = b.dataset.tab; sfx('click'); results(C, list); const q = $(`[data-tab="${w.openCase}"]`, el); if (q) q.focus({ preventScroll: true }); see(C, list); }; });
   bindActs(C, el);
+}
+// The open case goes through the drawing again, slowly enough to follow, and says what happened where it happened.
+function see(C, list) {
+  const w = workOf(C.R), r = (w.last || {})[w.openCase], c = list.find(x => x.id === w.openCase); if (!r || !V || running) return; const s = $('#dRes', C.main), t = s && s.getBoundingClientRect().top;
+  if (s && (t < 60 || t > 260)) scrollTo(s, 'start'); V.select(null); V.play({ path: [], ...r }, { icon: c && c.in, pace: 340, call: true });
 }
 function bindActs(C, el) {
   const w = workOf(C.R), last = w.last || {};
@@ -124,7 +131,7 @@ async function runAll(C) {
   scrollTo($('#dSay', C.main) || $('#bd', C.main), 'start'); sfx('whoosh');
   const got = await stepCall(C, 'cases'), reads = await readBoard(C, w, (got && got.cases) || []), v = await stepCall(C, 'run', { reads }); if (C.R !== R || !v) { running = false; if (C.R === R) { C.toast('That run didn\'t come back. Try it again.'); cases(C); } return; }
   if (reads) w.reads = { ...(w.reads || {}), ...reads };
-  w.runs.push({ cases: v.results.map(r => ({ id: r.id, ok: r.ok, at: r.at })) }); w.last = {}; w.done.design = true; C.save(); meters(C);
+  w.runs.push({ cases: v.results.map(r => ({ id: r.id, ok: r.ok, at: r.at })) }); w.last = {}; w.stale = false; w.done.design = true; C.save(); meters(C);
   let fast = false; const skip = document.createElement('button'); skip.type = 'button'; skip.className = 'btn ghost sm stp-skip'; skip.textContent = 'Skip to the end'; skip.onclick = () => { fast = true; }; const say = $('#dSay', C.main);
   for (const r of v.results) {
     const c = v.cases.find(x => x.id === r.id) || {}; if (say && say.isConnected) { say.innerHTML = `<div class="stp-now"><b>${esc(c.name)}</b> ${esc(c.item)}</div>`; if (!calmMotion() && SET.look !== 'calm') say.appendChild(skip); }
@@ -133,7 +140,7 @@ async function runAll(C) {
     if (say && say.isConnected && !fast) { say.innerHTML = `<div class="stp-now ${r.ok ? 'ok' : 'no'}"><b>${esc(c.name)}.</b> ${esc(r.line)}${r.why && r.why !== r.line ? ` <small>${esc(r.why)}</small>` : ''}</div>`; say.appendChild(skip); if (!calmMotion()) for (let t = 0; t < (r.ok ? 5 : 11) && !fast; t++) await new Promise(q => setTimeout(q, 90)); }
   }
   running = false; meters(C); const held = v.results.filter(r => r.ok).length, who = C.sc.cast[w.runs.length % C.sc.cast.length].id; w.said = { who, t: after(held, v.results.length), mood: held === v.results.length ? 'happy' : 'worried' }; sfx(held === v.results.length ? 'success' : 'stamp'); C.save();
-  w.openCase = null; speak(C); await cases(C); const no = v.results.find(r => !r.ok); if (V) { if (no) V.play({ path: [], ...no }, { fast: true }); else V.clear(); } S.maybeCurve2(C);
+  w.openCase = null; speak(C); await cases(C); const no = v.results.find(r => !r.ok); if (V) { if (no) V.play({ path: [], ...no }, { fast: true, call: true }); else V.clear(); } S.maybeCurve2(C);
 }
 // With a model on, let it say which piece does a job the word list missed. It can only point at a piece that is there.
 async function readBoard(C, w, list) {
