@@ -26,6 +26,9 @@ const out = await page.evaluate(() => {
   }
   return res;
 });
+// every street-name board has a light over it
+const boards = await page.evaluate(() => { const c = window.__world.city; return c.children.list.filter((o) => o.texture?.customData?.board).map((o) => ({ at: 'sign ' + o.texture.key, d: Math.round(c.night.lightAt(o.x, o.y - o.height + 8)[0] * 100) })); });
+if (boards.length < 4) errors.push(`only ${boards.length} street signs found`); out.push(...boards);
 // the side areas have darker ground (grass, cinders, old stone) and fewer lamps: a grid over the darkest two
 for (const place of ['spire', 'yard']) {
   await page.evaluate(() => { const w = window.__world; w.game.loop.wake(); if (w.mode === 'zone') window.__bus.emit('zone:leave', {}); }); await page.waitForFunction(() => window.__world.mode === 'city', { timeout: 30000, polling: 100 }); await new Promise((r) => setTimeout(r, 1200));

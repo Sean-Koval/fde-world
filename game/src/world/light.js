@@ -51,9 +51,9 @@ void main() {
   if (uLit > 0.0) {
     vec3 l = depthAt(p) > 0.0 ? streaks(p) : lightAt(p);
     if (uWet > 0.0) { // wet stone: every light is drawn down toward you, broken up by the puddles' edges
-      vec2 q = vec2(p.x + (noise(vec2(p.x * 0.05, p.y * 0.5)) - 0.5) * 5.0, p.y);
-      vec3 m = max(max(lightAt(q - vec2(0.0, 18.0)) * 0.85, lightAt(q - vec2(0.0, 36.0)) * 0.68), lightAt(q - vec2(0.0, 56.0)) * 0.48);
-      l = max(l, m * uWet * (0.3 + 0.8 * smoothstep(0.36, 0.7, noise(vec2(p.x * 0.24 + 40.0, p.y * 0.045)))));
+      float n = noise(vec2(p.x * 0.24 + 40.0, p.y * 0.045)); vec2 q = vec2(p.x + (n - 0.5) * 4.0, p.y);
+      vec3 m = max(lightAt(q - vec2(0.0, 21.0)) * 0.85, lightAt(q - vec2(0.0, 46.0)) * 0.6);
+      l = max(l, m * uWet * (0.3 + 0.8 * smoothstep(0.36, 0.7, n)));
     }
     l *= uLit * (0.965 + 0.07 * noise(vec2(p.x * 0.012 + uT * 2.2, p.y * 0.012)));
     float g = mod(floor(p.x * 2.0) + 2.0 * floor(p.y * 2.0), 4.0) * 0.25;   // a light dither so the pools fall off in soft steps
