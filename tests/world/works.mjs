@@ -232,6 +232,11 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   const lit = await page.evaluate(() => window.__world.zone.tables.filter(t => t.open).length);
   check(lit === 2, `two briefs with two stars or more open level 2, and its table uncovers (${lit})`);
 
+  // The drawing outlives the sheet and the page: it can be put back on an empty board.
+  await press('#round [data-back]'); await press('#round .wk-level [data-brief="brightkettle"]');
+  const empty = await design(); await press('#round [data-putback]');
+  check(!empty.path.some(Boolean) && (await design()).path.slice(0, 3).join() === 'queue,retriever,llm' && !await page.$('#round [data-putback]'), 'the last drawing for a customer can be put back on the board');
+
   // 7. a curveball lands mid-design (levels 1 to 3 cleared from a save)
   await page.evaluate(() => { const b = {}; ['pinecrest', 'brightkettle', 'northgate', 'fernhill', 'larkspur', 'tidewater', 'cobalt', 'marrow', 'saltmarsh'].forEach(id => { b[id] = { stars: 3, tries: 1 }; }); localStorage.setItem('fdeg2.works', JSON.stringify({ briefs: b })); window.__round.works = null; });
   await closeSheet(); await sleep(150);
