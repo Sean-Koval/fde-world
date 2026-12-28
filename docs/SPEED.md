@@ -37,6 +37,11 @@ streets and the late parts. Everywhere else the same calls answer "not here" and
   layout doesn't. `world.hud?.`, always with the question mark.
 - Nothing new in the street's own imports that the street doesn't show. Import a scene, the round or company text only
   through `import()`; `tests/perf/speed.mjs` checks what the first download holds.
+- **The street knows the side areas only through `core/side-facts.js`.** Badges, clothes and the menu must not import the Spire,
+  the Yard, the Works or the Docks: that is half a megabyte before the street. `node tools/perf/sizes.mjs` prints what each
+  file is made of; `tests/round/side-facts.test.mjs` fails when an area creeps back in.
+- **At a door you are standing at**, the room and its people go to the graphics card in spare moments (`ahead/scout.js`); people
+  met inside are let go again, the last 30 stay (`forgetMet`, world/people.js).
 - **No waiting for show.** Movement on screen is welcome, a player waiting for it is not. `beat(ms)` (round/dom.js) for a
   pause that any key or click ends; the wipe between places is 70 and 130 ms; words sweep in within a quarter of a second.
 - Shaders of the same kind share one program, canvases are painted by the processor and never read back

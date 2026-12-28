@@ -43,16 +43,20 @@ const smallArt = () => ({
   },
 });
 
-// Grounds painted ahead of time, a file each (game/src/world/prebaked.js). Only the published page has them.
+// Grounds painted ahead of time, a file each (game/src/world/prebaked.js), and how deep the water is, a file for each place
+// (the seasons share it). A visit needs one of each. Only the published page has them.
 let grounds = [];
+const DEPTH = 'virtual:fde-depth/', deepName = (key) => key.replace('ground', 'depth').replace(/_[a-z]+$/, '');
 const prebaked = () => ({
   name: 'fde-prebaked',
-  resolveId: (src) => (src === 'virtual:fde-prebaked' ? '\0fde-prebaked' : null),
+  resolveId: (src) => (src === 'virtual:fde-prebaked' ? '\0fde-prebaked' : src.startsWith(DEPTH) ? '\0' + src : null),
   load(id) {
+    if (id.startsWith('\0' + DEPTH)) return `export default ${JSON.stringify(grounds.find((g) => g.key === id.slice(DEPTH.length + 1)).depth)};`;
     if (id !== '\0fde-prebaked') return null;
     if (!WEB) return 'export default {};';
     grounds = prebake().map((g) => ({ ...g, ref: this.emitFile({ type: 'asset', name: `${g.key}.${g.ext}`, source: g.data }) }));
-    return `export default { ${grounds.map((g) => `${g.key}: { url: import.meta.ROLLUP_FILE_URL_${g.ref}, w: ${g.w}, h: ${g.h}, depth: ${JSON.stringify(g.depth)} }`).join(', ')} };`;
+    for (const g of grounds) if (g.depth) g.deep = grounds.find((h) => JSON.stringify(h.depth) === JSON.stringify(g.depth)).key;
+    return `export default { ${grounds.map((g) => `${g.key}: { url: import.meta.ROLLUP_FILE_URL_${g.ref}, w: ${g.w}, h: ${g.h}, depth: ${g.depth ? `() => import('${DEPTH}${g.deep}')` : 'null'} }`).join(', ')} };`;
   },
 });
 // The maps are painted in a worker on the published page (game/src/world/painter.js); the one-file build paints them itself.
@@ -98,9 +102,10 @@ const firstFiles = () => ({
     const all = Object.values(bundle), asset = (name) => './' + all.find((f) => f.type === 'asset' && (f.names || [f.name]).includes(name)).fileName;
     const pics = Object.fromEntries(Object.entries(FIRST_PICS).map(([k, n]) => [k, asset(n + '.webp')])), park = asset('bld_park.webp');
     const ground = Object.fromEntries(grounds.map((g) => [g.key, './' + this.getFileName(g.ref)]));
-    const js = `(()=>{const F=${JSON.stringify(pics)},G=${JSON.stringify(ground)},P=window.__pics={},J=k=>{try{return JSON.parse(localStorage.getItem('fdeg2.'+k))}catch(e){}},S=J('settings')||{},M=new Date().getMonth(),
+    const deep = Object.fromEntries(grounds.filter((g) => g.depth).map((g) => [g.key, './' + all.find((f) => f.type === 'chunk' && f.name === deepName(g.deep)).fileName]));
+    const js = `(()=>{const F=${JSON.stringify(pics)},G=${JSON.stringify(ground)},D=${JSON.stringify(deep)},P=window.__pics={},J=k=>{try{return JSON.parse(localStorage.getItem('fdeg2.'+k))}catch(e){}},S=J('settings')||{},M=new Date().getMonth(),
 get=(k,u)=>{P[k]=fetch(u).then(r=>r.blob()).then(b=>createImageBitmap(b,{premultiplyAlpha:'premultiply'}));P[k].catch(()=>{})},pos=J('world.pos'),park=pos&&pos.place==='park';
-if(S.look!=='calm'&&/^http/.test(location.protocol)&&window.createImageBitmap){const s=/^(spring|summer|fall|winter)$/.test(S.season)?S.season:M===11||M<=1?'winter':M<=4?'spring':M<=7?'summer':'fall',g='ground_'+(park?'park_':'city_')+s;get(g,G[g]);if(park){F.bld_park=${JSON.stringify(park)}}for(const k in F)get(k,F[k])}})()`;
+if(S.look!=='calm'&&/^http/.test(location.protocol)&&window.createImageBitmap){const s=/^(spring|summer|fall|winter)$/.test(S.season)?S.season:M===11||M<=1?'winter':M<=4?'spring':M<=7?'summer':'fall',g='ground_'+(park?'park_':'city_')+s;get(g,G[g]);if(D[g]){const l=document.createElement('link');l.rel='modulepreload';l.href=D[g];document.head.append(l)}if(park){F.bld_park=${JSON.stringify(park)}}for(const k in F)get(k,F[k])}})()`;
     page.source = page.source.replace('<head>', () => `<head>\n<script>${js}</script>`);
   },
 });
@@ -117,7 +122,7 @@ export default defineConfig({
     assetsInlineLimit: WEB ? 0 : 100000000,
     cssCodeSplit: WEB,
     // the engine and the company data change least: files of their own, so a new version of the game keeps them cached
-    ...(WEB ? { rollupOptions: { output: { manualChunks: (id) => (/node_modules[\\/]phaser/.test(id) ? 'phaser' : /data[\\/]scenarios\.json/.test(id) ? 'companies' : /data[\\/]wordvecs/.test(id) ? 'words' : undefined) } } } : {}),
+    ...(WEB ? { rollupOptions: { output: { manualChunks: (id) => (/node_modules[\\/]phaser/.test(id) ? 'phaser' : id.includes(DEPTH) ? deepName(id.split('/').pop()) : /data[\\/]scenarios\.json/.test(id) ? 'companies' : /data[\\/]wordvecs/.test(id) ? 'words' : undefined) } } } : {}),
     chunkSizeWarningLimit: 100000000,
     reportCompressedSize: false,
     target: 'es2020',
