@@ -69,6 +69,10 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   check(lay.inHouse.length === 0 && lay.nearWagon.length === 0 && lay.nearDex.length === 0, `nothing overlaps the Switch House, a wagon or Dex${[...lay.inHouse, ...lay.nearWagon, ...lay.nearDex].join(', ')}`);
   check(lay.wagons === 9 && lay.lit === 0, 'nine wagons, all unlit before you have met any system');
 
+  // 2b. a cable from every wagon to the Switch House; its lamp and what runs along it follow what you know
+  const wires = () => page.evaluate(() => { const C = window.__world.zone.cables, h = window.__world.zone.house; return C.lines.map(l => { const e = l.R.P.at(-1); return { id: l.id, on: l.on, bad: l.bad, n: l.R.P.length, near: Math.hypot(e[0] - h.door.x, e[1] - h.door.y) < 80 }; }); });
+  let W = await wires();
+  check(W.length === 9 && W.every(l => l.near && l.n > 4 && !l.on && !l.bad), 'every wagon has a cable to the Switch House, dark until you get its system right');
   // 3. you can walk in from the path (nothing blocks the way to the Switch House)
   const x0 = await page.evaluate(() => window.__world.zone.player.x);
   // Hold right until you have moved, up to 20 s: on a slow software renderer the desktop size runs few frames a second.
@@ -183,6 +187,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   await page.evaluate(() => { const y = JSON.parse(localStorage.getItem('fdeg2.yard')); y.sys.quarry = y.sys.quarry || { seen: 1, right: 0 }; y.red = { quarry: { g: 'map', k: 'money' } }; localStorage.setItem('fdeg2.yard', JSON.stringify(y)); window.__round.closeSheet(); window.__bus.emit('hud:yard', {}); window.__bus.emit('yard:progress', {}); });
   await sleep(300);
   check(await page.evaluate(() => window.__world.zone.wagons.filter(w => w.card).map(w => w.id).join()) === 'quarry' && await page.evaluate(() => document.querySelectorAll('#round [data-red]').length === 1), 'a system that went wrong carries a red card, on its wagon and in the menu');
+  W = await wires(); check(W.find(l => l.id === 'quarry').bad && !W.find(l => l.id === 'quarry').on && W.some(l => l.on), 'its cable breaks off in sparks, and the ones you got right carry on');
   await press('#round [data-red]'); check(await page.evaluate(() => /How to spot it/.test(document.querySelector('#round .yd-reds')?.textContent || '')), 'the card says how to spot it');
   await press('#round [data-rretry]'); check(await page.evaluate(() => window.__round.yard?.sys === 'quarry' && window.__round.yard.game === 'map' && !!document.querySelector('#round .ym-board')), 'and starts a new round on that system');
   await page.evaluate(() => { window.__round.yard = null; window.__round.closeSheet(); }); await sleep(200);
