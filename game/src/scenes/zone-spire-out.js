@@ -19,8 +19,10 @@ import { TOWER, TOP, loadTower, WINGS } from '../core/tower.js';
 import * as M from '../world/spiremap.js';
 import { glowLights } from './side-art.js';
 import { paintHill, tex, img, D } from './art-spire.js';
-import { TW, TH, paintTower, towerWindows, hallWindows, markerTex, thingTex, archTex, wallTex, parapetTex, bridgeTex, bridgeRail, domeTex } from './art-spire-tower.js';
+import { TW, TH, paintTower, towerWindows, hallWindows, floorLamps, wingBands, pennantAt, pennantTex, boardTex, BOARD, markerTex, thingTex, archTex, wallTex, parapetTex, bridgeTex, bridgeRail, domeTex } from './art-spire-tower.js';
 import { LIT } from '../world/lit.js';
+import { sfx } from '../audio/audio.js';
+import { G } from '../world/pixelfont.js';
 const hash2 = (x, y) => hash(x, y) >>> 1;                // 31 bits, so shifting it never goes negative
 
 const NIGHT = 9000;                                       // Zone.js's night shade
@@ -112,7 +114,7 @@ export function buildTower(z) {
   z.addStatic(z.tower.base.x, z.tower.base.y, z.tower.base.w, z.tower.base.h);
   z.winLayer = z.add.graphics().setDepth(AT.y - 5.5);
   // the hall and the shaft are two boxes of one picture: it is as faint as the fainter of the two, wherever you walk behind it
-  const two = [], fade = { active: true, setAlpha() { const a = Math.min(...two.map(o => o.a)); z.towerImg.setAlpha(a); z.winLayer.setAlpha(a); } }, parts = () => [fade];
+  const two = [], fade = { active: true, setAlpha() { const a = Math.min(...two.map(o => o.a)); for (const o of [z.towerImg, z.winLayer, z.pennant, z.pennantTail]) o?.setAlpha(a); } }, parts = () => [fade];
   two.push(z.occ.add({ id: 'spire', rect: { x: left + 10, y: AT.y - 66, w: w - 20, h: 60 }, front: AT.y - 8, parts }),  // the hall
     z.occ.add({ id: 'spire', rect: { x: AT.x - 30, y: top, w: 60, h: h - 66 }, front: AT.y - 8, parts }));         // the shaft above it
   z.winGlow = z.add.graphics().setDepth(NIGHT + 1).setBlendMode(LIT);
@@ -125,7 +127,54 @@ export function buildTower(z) {
   z.nightLit.push([hall, 1]);
   for (const s of [-1, 1]) lightAt(z, AT.x + s * 16.5, AT.y - 22, AT.x + s * 17, AT.y - 2, 0.5, 0.8);
   lightAt(z, AT.x, AT.y - 16, AT.x, AT.y + 6, 0.5, 1.5);
+  // the height board on the court, across the steps from the keeper: you read it at the door, where the top is out of sight
+  const bx = AT.x - 39, by = AT.y + 8; shadowAt(z, bx + 2, by - 1, 24, 7);
+  z.heightBoard = { x: bx - BOARD.w / D / 2, y: by - BOARD.h / D, g: z.add.graphics().setDepth(by + 0.1), glow: z.add.graphics().setDepth(NIGHT + 1).setBlendMode(LIT) };
+  img(z, boardTex(z), bx, by).setDepth(by); z.addStatic(bx - 10, by - 5, 20, 5);
+  z.lampGlow = z.add.graphics().setDepth(NIGHT + 1).setBlendMode(LIT); z.nightLit.push([z.lampGlow, 1], [z.heightBoard.glow, 1]);
+  z.pennant = z.add.image(0, 0, pennantTex(z, 1)).setOrigin(0, 0).setDepth(AT.y - 5.4).setVisible(false); z.pennantTail = z.add.graphics().setDepth(AT.y - 5.45);
   drawWindows(z);
+  // out again higher than you were last time: the new lamps come on one after the other
+  const from = lastSeen; lastSeen = TOWER.top; z.climb = null;
+  if (from != null && from < TOWER.top && !world.reducedMotion) { z.climb = { from, to: TOWER.top, t: -0.7, at: from }; drawHeight(z, from); } else drawHeight(z, TOWER.top);
+}
+let lastSeen = null;                                       // how high you were when you last stood out here (this session only)
+function climbLamps(z, dt) {
+  const c = z.climb; if (!c) return; c.t += dt; if (c.t < 0) return;
+  const n = c.to - c.from, at = Math.min(c.to, c.from + 1 + Math.floor(c.t / Math.min(0.22, 1.2 / n)));
+  if (at === c.at) return; c.at = at; drawHeight(z, at); sfx(at === c.to ? 'success' : 'pop', { vol: 0.35 });
+  if (at === c.to) z.climb = null;
+}
+// How high you have climbed, readable from the hill: a lantern a floor under the balconies (gold when cleared, blue for
+// the next one), a lit band for a finished wing, the crown for all sixty, a pennant at your height, and the board.
+const LAMPS = floorLamps(), BANDS = wingBands(), BAND_LIT = [0xffd27a, 0x7ff0d8, 0x9fccff, 0xe6f6ff, 0xfff1b8];
+export function drawHeight(z, top) {
+  const g = z.winLayer, glow = z.lampGlow, { left, top: ty } = z.tower, B = z.heightBoard;
+  g.clear(); glow.clear(); B.g.clear(); B.glow.clear(); paintWindows(z);
+  WINGS.forEach((w, i) => { if (top < w.to) return; BANDS[i].forEach(({ q, plane: k }) => { const P = q.map(([x, y]) => ({ x: left + x / D, y: ty + y / D })); g.fillStyle(BAND_LIT[i], [1, 0.85, 0.55][k]).fillPoints(P, true); glow.fillStyle(BAND_LIT[i], [0.5, 0.42, 0.28][k]).fillPoints(P, true); }); });
+  if (top >= TOP) for (const x of [-22, -9, 0, 9, 22]) glow.fillStyle(0xffd68a, 0.34).fillEllipse(AT.x + x * 0.86, ty + 36 - Math.abs(x) * 0.12, 7, 15);
+  for (const l of LAMPS) {
+    const on = l.n <= top, next = l.n === top + 1; if (!on && !next) continue;
+    const x = left + l.x / D, y = ty + l.y / D, w = l.w / D, h = l.h / D, p = BOARD.pip(l.n), px = B.x + p.x / D, py = B.y + p.y / D, C = on ? 0xf5c85a : 0x6db1dc, C2 = on ? 0xfff6c4 : 0xd8f0ff;
+    g.fillStyle(C, 1).fillRect(x, y, w, h).fillStyle(C2, 1).fillRect(x + 0.5, y + 0.5, 0.5, 1);
+    glow.fillStyle(on ? 0xffc870 : 0x88c8ff, 0.5).fillRect(x - 0.5, y - 0.5, w + 1, h + 1).fillStyle(on ? 0xffc870 : 0x88c8ff, 0.16).fillRect(x - 2, y - 1.5, w + 4, h + 4);
+    B.g.fillStyle(C, 1).fillRect(px, py, 1, 1.5); B.glow.fillStyle(C, 0.45).fillRect(px - 0.25, py - 0.25, 1.5, 2);
+  }
+  // the number on the board, and the pennant
+  drawDigits(B.g, `${top}`, B.x + 12, B.y + 5, 0xffe9a6); drawDigits(B.glow, `${top}`, B.x + 12, B.y + 5, 0xffd68a, 0.6);
+  z.pennant.setVisible(top > 0); z.pennantTail.setVisible(top > 0); if (!top) return;
+  const q = pennantAt(top); z.pennant.setTexture(pennantTex(z, top)).setPosition(left + q.x / D, ty + q.y / D); drawTail(z, z.flagT || 0);
+  glow.fillStyle(0xffd68a, 0.3).fillRect(left + q.x / D + 3, ty + q.y / D + 2, 13, 9);
+}
+// two big figures, centred on (cx, y), in the pixel font at twice its size
+function drawDigits(g, s, cx, y, color, a = 1) {
+  g.fillStyle(color, a); let x = cx - (s.length * 4 - 1) / 2;
+  for (const c of s) { for (let i = 0; i < 15; i++) if (G[c]?.[i] === '1') g.fillRect(x + i % 3, y + (i / 3 | 0), 1, 1); x += 4; }
+}
+// the pennant's swallow tail, below the number, stirring in the wind
+function drawTail(z, clock) {
+  const g = z.pennantTail, p = z.pennant; if (!p?.visible) return; g.clear();
+  for (let i = 0; i < 24; i++) { const k = Math.abs(i - 11.5) / 11.5, h = 4 + k * 5 + Math.sin(clock * 4 + i * 0.35) * 0.8, x = p.x + 3.5 + i / 2, y = p.y + 10.5; g.fillStyle(0x1b1726, 1).fillRect(x, y, 0.5, Math.round(h * 2) / 2 + 0.5).fillStyle(Math.cos(clock * 4 + i * 0.35) > 0.3 ? 0xdc6b4e : 0xb2463f, 1).fillRect(x, y, 0.5, Math.round(h * 2) / 2); }
 }
 // Twelve windows on the front, two per row, bottom left to top right. Each stands for an equal share of the floors (5 of
 // 60): gold once you have cleared all of its floors, blue while you are climbing them. The side planes repeat them.
@@ -134,9 +183,15 @@ export function windowRects() {
   return towerWindows().map((w, i) => ({ n: Math.min(TOP, (i + 1) * per), lo: i * per + 1, x: w.x / D, y: w.y / D, w: w.w / D, h: w.h / D, side: { x: w.side.x / D, y: w.side.y / D, w: w.side.w / D, h: w.side.h / D } }));
 }
 export function drawWindows(z) {
-  loadTower();
+  loadTower(); z.litCount = TOWER.top;
+  if (z.lampGlow) drawHeight(z, z.climb ? z.climb.at : TOWER.top);
+  // the marker stones on the way up: gold once their wing is cleared
+  const season = currentSeason();
+  for (const m of z.markers || []) m.s.setTexture(markerTex(z, season, m.wing, WINGS[m.wing - 1] && TOWER.top >= WINGS[m.wing - 1].to));
+}
+function paintWindows(z) {
   const g = z.winLayer, glow = z.winGlow, { left, top } = z.tower;
-  g.clear(); glow.clear();
+  glow.clear();
   const next = Math.min(TOP, TOWER.top + 1);
   for (const r of windowRects()) {
     const lit = r.n <= TOWER.top, isNext = next >= r.lo && next <= r.n && TOWER.top < TOP;
@@ -150,10 +205,6 @@ export function drawWindows(z) {
       glow.fillStyle(lit ? 0xffc870 : 0x88c8ff, k ? 0.1 : 0.16).fillRect(x - 4, y - 4, w.w + 8, w.h + 8);
     }
   }
-  z.litCount = TOWER.top;
-  // the marker stones on the way up: gold once their wing is cleared
-  const season = currentSeason();
-  for (const m of z.markers || []) m.s.setTexture(markerTex(z, season, m.wing, WINGS[m.wing - 1] && TOWER.top >= WINGS[m.wing - 1].to));
 }
 export function buildKeeper(z) {
   let spec; try { spec = A.people.lookFor('spire-keeper', 'Tower keeper', { seed: 12 }); } catch (e) { spec = null; }
@@ -296,9 +347,9 @@ export const SPIRE_LAYOUT = {
   interact: (z, spot) => z.spireInteract(spot),
   update(z, dt) {
     if ((z.wetT = (z.wetT || 0) + dt) > 0.03) { z.waterfx?.update(z.wetT); z.wetT = 0; }   // the stream's streaks move thirty times a second
-    z.falls?.update(dt); z.life?.update(dt);
+    z.falls?.update(dt); z.life?.update(dt); climbLamps(z, dt);
     const v = viewOf(z.cameras.main); z.swell?.update(v, { rain: z.rainOn ? 0.5 : 0 });
     const lit = litNow(); if (lit !== z.litWas) { z.litWas = lit; for (const [o, a] of z.nightLit) o.setAlpha(lit * a); }
-    if (!world.reducedMotion) { z.flagT = (z.flagT || 0) + dt; if (z.flagT - (z.flagAt || 0) > 0.08) { z.flagAt = z.flagT; drawFlags(z, z.flagT); } }
+    if (!world.reducedMotion) { z.flagT = (z.flagT || 0) + dt; if (z.flagT - (z.flagAt || 0) > 0.08) { z.flagAt = z.flagT; drawFlags(z, z.flagT); drawTail(z, z.flagT); } }
   },
 };

@@ -75,6 +75,7 @@ const steps = [
   ['the Spire\'s sixty rooms: every spot reachable, furniture clear, neighbours differ, every piece drawn', 'node tests/world/spirerooms.test.mjs'],
   ['the outdoor camera: the same glide at any frame rate, small slow leans', 'node tests/world/camera.test.mjs'],
   ['Docks camera and quay: you stay mid-window, and the lanes are clear', 'node tests/world/docksview.test.mjs'],
+  ['the Spire from the hill: a lantern a floor, the pennant, the height board', 'node tests/world/spireheight.test.mjs'],
   ['skirt: the side zones carry on past their edges, never black', 'node tests/world/skirt.test.mjs'],
   ['tram network: the city and Harbor Park loops joined by one line', 'node tests/world/tramline.test.mjs'],
   ['World Map geography: every place on one map, wavy edges, roads and the tram where the game joins them, a way everywhere', 'node tests/world/worldgeo.test.mjs'],
