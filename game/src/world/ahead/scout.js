@@ -14,7 +14,7 @@ const ZONES = ['spire', 'docks', 'works', 'yard'], ROOMS = new Set(['docks', 'wo
 const AT = 3.5 * 16; let still = 0, was = [0, 0], warming = false;
 // ... and one of the people in there is drawn, if they aren't all.
 async function meet(c, id) {
-  const next = (await fetchScene('Office')).peopleIn(id).find(([key]) => !c.textures.exists(key)); if (!next) return false;
+  const office = await fetchScene('Office'), next = office.peopleIn(id).find(([key]) => !c.textures.exists(key)); if (!next) return office.meetExtras(c, id);
   ensurePerson(c, ...next, { warm: ['idle'], dirs: ['down'] }); return true;
 }
 async function atDoor(c, p) {

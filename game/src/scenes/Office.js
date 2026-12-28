@@ -10,7 +10,7 @@ import { uiK } from '../ui/scale.js';
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, frame, ensurePerson, ensurePlayer } from '../world/assets.js';
-import { playPerson, actPerson, personOf, setExpression, stepPerson, dir8, bystander, isDrawn, forget } from '../world/people.js';
+import { playPerson, actPerson, personOf, setExpression, stepPerson, dir8, bystander, isDrawn } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { floorOf, planFor, standFor } from '../floors/index.js';
 import { Outside, VIEW, surroundings, plantRound, weathered } from '../floors/outside.js';
@@ -38,7 +38,7 @@ const WALK = 80, RUN = 136, STAFF = 34, GUIDED = 150;
 const SAYS = { talk: ['talk', 3], think: ['think', 1], lean_in: ['nod', 2, 'happy'], new_fact: ['talk', 4, 'content'], vague: ['shrug', 1, 'skeptical'], pitched: ['cross', 1, 'annoyed'], redirect: ['shake', 1] };
 // Staff with nothing to type at pass the time in their own way.
 const HABITS = ['idle', 'read', 'idle', 'phone', 'write', 'idle', 'cross'];
-const SEATED = new Set(['sit', 'sittalk', 'type', 'eat']), EXTRAS = new Set(); // whose pictures are kept: this floor's only
+const SEATED = new Set(['sit', 'sittalk', 'type', 'eat']);
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 const lookOf = (id, role, more) => { try { return A.people.lookFor(id, role || '', more); } catch (e) { return A.people.lookFor('x', ''); } };
 const personKey = (id, look) => 'ppl_o_' + slug(id) + '_' + (hashStr(JSON.stringify(look)) % 99999);
@@ -245,18 +245,21 @@ export class OfficeScene extends Phaser.Scene {
   }
   // Colleagues who are simply at work: typing, on the phone, reading, waiting. They have nothing to say and nothing about
   // them can be used. The room never waits for them: each one comes in once their movement has been drawn, a moment later.
-  buildExtras() {
-    const list = (this.plan.extras || []).map((q) => (Array.isArray(q) ? { x: q[0], y: q[1], face: q[2], do: q[3], role: q[4], look: q[5] } : q)), keys = [];
-    this.extras = list.map((q, i) => {
-      const id = `${this.plan.id}_x${i}`, anim = q.do || 'type', dir = q.face || 'up', key = 'ppl_x_' + slug(id), sit = SEATED.has(anim);
-      keys.push(key); return { q, key, anim, dir, sit, spec: () => ({ ...this.spec(id, q.role || ''), ...(q.look || {}) }), t: 3 + (hashStr(key) % 90) / 10 };
+  static extrasIn(plan) {
+    return (plan.extras || []).map((q) => (Array.isArray(q) ? { x: q[0], y: q[1], face: q[2], do: q[3], role: q[4], look: q[5] } : q)).map((q, i) => {
+      const id = `${plan.id}_x${i}`, anim = q.do || 'type', dir = q.face || 'up', key = 'ppl_x_' + slug(id);
+      return { q, key, anim, dir, rest: anim === 'type' ? 'sit' : null, sit: SEATED.has(anim), spec: () => ({ ...lookOf(id, q.role), ...(q.look || {}) }), t: 3 + (hashStr(key) % 90) / 10 };
     });
-    for (const k of EXTRAS) if (!keys.includes(k)) { forget(k); EXTRAS.delete(k); } keys.forEach((k) => EXTRAS.add(k));
   }
+  // At the door (world/ahead/scout.js): draw the next of them. False once all are drawn.
+  static meetExtras(scene, id) { return OfficeScene.extrasIn(floorOf(id).plan).some((e) => !bystander(scene, e.key, e.spec, e.anim, e.dir, e.rest)); }
+  buildExtras() { this.extras = OfficeScene.extrasIn(this.plan); this.extraT = 0; }
   moveExtras(dt) {
+    this.extraT += dt;
     for (const e of this.extras) {
       if (!e.s) {
-        const tex = bystander(this, e.key, e.spec, e.anim, e.dir, e.anim === 'type' ? 'sit' : null); if (!tex) continue; const { x, y, z } = e.q, h = { x: x * U, y: y * U, facing: e.dir }, seat = e.sit ? this.seatAt(h) : null;
+        // whoever wasn't drawn at the door waits until the room has opened
+        if (this.extraT < 0.2 && !isDrawn(e.key, e.anim, e.dir)) continue; const tex = bystander(this, e.key, e.spec, e.anim, e.dir, e.rest); if (!tex) continue; const { x, y, z } = e.q, h = { x: x * U, y: y * U, facing: e.dir }, seat = e.sit ? this.seatAt(h) : null;
         const sx = seat?.x ?? h.x, sy = seat ? seat.y : e.sit ? h.y + (e.dir === 'up' ? 1 : 3) : h.y; e.s = this.add.sprite(sx, sy, tex, 0).setOrigin(0.5, 1).setDepth(z != null ? z * U : seat ? seat.depth : e.sit ? h.y - 6 : h.y);
         if (!e.sit) this.add.image(sx, sy - 1, 'fx_glow').setTint(0x1b1726).setAlpha(0.35).setScale(0.26, 0.09).setDepth(-5);
         playPerson(e.s, e.anim, e.dir); if (e.s.anims.currentAnim) e.s.anims.setProgress((hashStr(e.key) % 97) / 97); if (world.reducedMotion) e.s.anims.pause(); else { e.s.setAlpha(0); this.tweens.add({ targets: e.s, alpha: 1, duration: 120 }); }

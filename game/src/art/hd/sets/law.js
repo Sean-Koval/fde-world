@@ -201,7 +201,6 @@ const pupil = (c, w, d, o, part) => {                          // a pupil's desk
   const q = (o.seed || 1) % 4; if (q === 0) paper(c, 7, s.ty + 3, 11, 12, { head: P.r2 }); else if (q === 1) { R(c, INK, 6, s.ty + 4, 16, 10); R(c, P.t2, 7, s.ty + 5, 14, 8); R(c, P.t3, 7, s.ty + 5, 2, 8); R(c, P.white, 11, s.ty + 7, 7, 3); } else if (q === 2) { paper(c, 5, s.ty + 4, 10, 11); R(c, INK, 18, s.ty + 5, 9, 7); R(c, P.k0, 19, s.ty + 6, 7, 5); } line(c, P.y1, 21, s.ty + 13, 26, s.ty + 9); }
   if (part === 'desk') return; const y = d - 25; A(c, INK, 0.25, 6, d - 5, 23, 5); for (const x of [7, 23]) { R(c, INK, x, y + 8, 3, 15); R(c, P.s3, x, y + 8, 1, 14); } rr(c, INK, 5, y + 4, 22, 8, 2); R(c, m.l, 6, y + 5, 20, 4); rr(c, INK, 5, y - 5 + (r() * 2 | 0), 22, 12, 3); rr(c, m.b, 6, y - 4, 20, 10, 3); R(c, m.h, 8, y - 4, 16, 1); R(c, m.s, 7, y + 3, 18, 2); R(c, INK, 12, y - 1, 8, 2);
 };
-add('law_sdesk', 1, 1, 18, (c, w, d, o) => pupil(c, w, d, o), { solid: [0.04, 0.05, 0.92, 0.9] });
 add('law_pdesk', 1, 1, 18, (c, w, d, o) => pupil(c, w, d, o, 'desk'), { solid: [0.04, 0.05, 0.92, 0.4] });   // the same in two parts, so someone can sit between them
 add('law_pchair', 1, 1, 18, (c, w, d, o) => pupil(c, w, d, o, 'chair'), { solid: [0.04, 0.45, 0.92, 0.5] });
 add('law_lockers', 4, 1, 66, (c, w, d, o) => {

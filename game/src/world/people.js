@@ -128,7 +128,7 @@ const CARD = ['down', 'left', 'right', 'up'];
 export function bystander(scene, key, spec, anim, dir, rest = null) {
   hook(scene.sys.game); let p = who.get(key); const tk = texKey(key, anim, dir);
   if (p && strips.get(tk)?.tex && !scene.textures.exists(tk)) { forget(key); p = null; }
-  if (!p) { p = { key, spec: spec(), tm: scene.textures }; who.set(key, p); warm(p, [anim], [dir], true); if (rest) warm(p, [rest], [dir]); }
+  if (!p) { p = { key, spec: spec(), tm: scene.textures, at: ++met }; who.set(key, p); warm(p, [anim], [dir], true); if (rest) warm(p, [rest], [dir]); }
   return strips.get(tk)?.tex ? tk : null;
 }
 export const isDrawn = (key, anim, dir) => !!strips.get(texKey(key, anim, dir))?.tex;
