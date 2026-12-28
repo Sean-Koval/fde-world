@@ -70,6 +70,7 @@ const steps = [
   ['multiple choice not guessable by length or position', 'node tests/round/mcq-bias.test.mjs'],
   ['the interface\'s size: a step for every screen', 'node tests/round/scale.test.mjs'],
   ['people react to cards, answers and the explain-back', 'node tests/round/reactions.test.mjs'],
+  ['Sam asks about the player\'s own board, test set and call', 'node tests/round/samreview.test.mjs'],
   ['company floors: every room, person and thing reachable, looking round gives nothing away', 'node tests/round/floors.test.mjs'],
   ['every business has a building of its own', 'node tests/world/buildings.test.mjs'],
   ['building fronts: calm, an outline of their own, a door you can find', 'node tests/world/facades.test.mjs'],
