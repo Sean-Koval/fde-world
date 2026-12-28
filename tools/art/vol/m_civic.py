@@ -438,7 +438,7 @@ def hq():
     # ---- the low wing with the terrace on it
     WZ = 32
     f = front_face(36, WZ, steel)
-    ribs(f, 0, 0, f.w, f.h, steel, 6)
+    ribs(f, 0, 0, f.w, f.h, steel, 12)
     f.rect(0, 58, f.w, 6, 's2')
     f.hline(0, 58, f.w, 's4')
 
@@ -451,7 +451,7 @@ def hq():
         figure(c, 50, h - 6, 't1', 'y0', h=26, legs='s0')
         c.rect(4, h - 13, 22, 3, 'w3'), c.rect(6, h - 10, 2, 7, 'w1'), c.rect(22, h - 10, 2, 7, 'w1')
         c.rect(8, h - 21, 10, 8, 's0'), c.rect(9, h - 20, 8, 5, 'u3')
-    factory_window(f, 5, 12, 62, 42, 9, 9, scene=bench_scene)
+    factory_window(f, 5, 12, 62, 42, 20, 40, scene=bench_scene, vent=False)      # shop glass: you can see the work
     s = side_face(50, WZ, steel)
     m.box(0, 36, 10, 62, 0, WZ, front=f, side=s, top=False)
     deck = top_face(36, 52, 'w3')
@@ -461,7 +461,7 @@ def hq():
     # ---- the tall shed
     X0, X1, Y0, Y1, H = 34, 106, 8, 68, 60
     f = front_face(X1 - X0, H, steel)
-    ribs(f, 0, 0, f.w, f.h, steel, 6)
+    ribs(f, 0, 0, f.w, f.h, steel, 12)
     f.rect(0, 114, f.w, 6, 's2')
     f.hline(0, 114, f.w, 's4')
     f.rect(0, 0, f.w, 3, 'y1')
@@ -485,7 +485,7 @@ def hq():
                 c.vline(q, 3, 4, 'ink2'), c.rect(q - 3, 6, 7, 2, 'y0')
         return sc
     for i in range(3):
-        factory_window(f, 6 + i * 47, 8, 40, 27, 8, 9, scene=loft(i), k=.95)
+        factory_window(f, 6 + i * 47, 8, 40, 27, 13, 25, scene=loft(i), k=.95, vent=False)
 
     def desk_scene(c, w, h):
         room(c, w, h, ('t3', 'c4', .7))
@@ -494,7 +494,7 @@ def hq():
         c.rect(0, h - 13, w, 3, 'w3'), c.rect(3, h - 10, 2, 7, 'w1')
         c.rect(26, h - 23, 11, 9, 's0'), c.rect(27, h - 22, 9, 6, 'u3'), c.rect(31, h - 14, 2, 2, 's0')
         c.rect(4, h - 17, 4, 4, 'white')
-    factory_window(f, 100, 74, 38, 36, 9, 9, scene=desk_scene)
+    factory_window(f, 100, 74, 38, 36, 18, 34, scene=desk_scene, vent=False)
     s = side_face(Y1 - Y0, H, steel)
     ribs(s, 0, 0, s.w, s.h, steel, 4)
     s.rect(0, 0, s.w, 3, 'y0')
@@ -523,9 +523,8 @@ def hq():
         for a in range(0, t.w - 9, 9):
             if hash2(a, i, 4) < .82:
                 t.glow(a + 1, 2, 8, t.h - 4, 'warm', .8 + .2 * hash2(a, i, 2))
-        for a in list(range(0, t.w, 9)) + [t.w - 1]:
-            t.vline(a, 0, t.h, 's5' if a % 36 == 0 else 's1')
-        t.hline(0, t.h // 2, t.w, 's1')
+        for a in list(range(0, t.w, 18)) + [t.w - 1]:
+            t.vline(a, 0, t.h, 's5' if a % 36 == 0 else 'u1')
         t.rect(0, t.h - 2, t.w, 2, dark)
         m.quad((X0, y, H), (X1 - X0, 0, 0), (0, rake, rise), t, (0, -rise, rake))
         # the back of the tooth, and its steel end

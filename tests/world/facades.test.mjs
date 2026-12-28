@@ -82,7 +82,7 @@ for (const c of city) {
   const a = mean(true), w = mean(false);
   c.door = Math.hypot(a[0] - w[0], a[1] - w[1], a[2] - w[2]);
   let glow = 0;
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; if (c.lit.px[i + 3] && luma(c.lit.px, i) > 60) glow++; }
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; if (c.lit.px[i + 3] && luma(c.lit.px, i) > 40) glow++; }
   c.glow = glow / ((x1 - x0) * (y1 - y0));
   rows.push([c.id, c.busy.toFixed(3), c.door.toFixed(0), c.glow.toFixed(2)]);
 }
@@ -100,9 +100,10 @@ for (let i = 0; i < city.length; i++) for (let j = i + 1; j < city.length; j++) 
 }
 if (process.argv.includes('--print')) { console.log(rows.sort((a, b) => b[1] - a[1]).map(r => r.join('  ')).join('\n')); console.log('closest outlines', same); }
 for (const c of city) {
-  const most = c.id === 'co_halvorsen' ? .24 : .37;
+  const most = c.id === 'co_halvorsen' ? .24 : .35;
   check(c.busy < most, `${c.id}: the picture is too busy (${c.busy.toFixed(3)} of its pixels are sharp edges, at most ${most})`);
-  if (c.id === 'co_halvorsen') check(c.door > 60, `${c.id}: the door is lost in the wall (${c.door.toFixed(0)})`);
+  check(c.door > 40, `${c.id}: the door is lost in the wall (${c.door.toFixed(0)})`);
+  check(c.glow > .12, `${c.id}: no light on the door at night (${c.glow.toFixed(2)})`);
 }
 console.log(fails ? `${fails} of ${checks} front checks failed` : `building fronts: all ${checks} checks pass`);
 process.exit(fails ? 1 : 0);
