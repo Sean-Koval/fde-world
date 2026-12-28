@@ -3,6 +3,7 @@
 import { C, ramp as tones, mix, frost } from './materials.js';
 import { rnd } from './noise.js';
 import { put } from './decor.js';
+import { drawText, textWidth } from '../pixelfont.js';
 
 const STEEL = ['#3a3848', '#6c6a7c', '#a9aabb', '#e4e6ee'].map(C);
 const shadeAt = (B, x, y, k) => { if (x < 0 || y < 0 || x >= B.w || y >= B.h) return; const i = y * B.w + x, c = B.out[i]; B.out[i] = (255 << 24 | Math.round(((c >> 16) & 255) * (k + 0.04)) << 16 | Math.round(((c >> 8) & 255) * k) << 8 | Math.round((c & 255) * k)) >>> 0; };
@@ -106,6 +107,18 @@ export function drawSquare(B, s) {
     } else if (r > out - 6) put(B, x, y, along < 1 || k < 1 ? J : set[4][t + 1]);
     else if (r > out - 12) put(B, x, y, along < 1 || k < 1 ? J : set[ring % 2 || seg % 3 ? 2 : 1][t]);
   }
+  if (s.name) drawName(B, s);
+}
+
+// A square's name, cut into the paving under its medallion (or `nameRow` tiles from its middle): dark letters with the light catching their lower edge. Where the
+// rails run down one side it is set in the middle of what is left.
+function drawName(B, s) {
+  const { S, X0, Y0, map } = B, Q = 3, winter = B.season === 'winter', ink = C(winter ? '#5d6480' : mix(SETS[s.i % SETS.length][4], '#8a7a72', 0.25)), lit = C(winter ? '#ffffff' : '#fff8e6');
+  const row = s.cy + (s.nameRow || 3), free = []; for (let x = s.cx - 3; x <= s.cx + 3; x++) if (!map.railSet?.has(`${x},${row}`)) free.push(x); else if (x >= s.cx) break; else free.length = 0;
+  const w = textWidth(s.name.toUpperCase()) * Q, x0 = Math.round(((free[0] + free[free.length - 1] + 1) / 2 - X0) * S - w / 2), y0 = Math.round((row - Y0) * S + 6);
+  const bits = new Set(), g = { fillStyle: '', fillRect(X, Y, W, H) { for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) bits.add((Y + b) * 1000 + X + a); } };
+  drawText(g, s.name.toUpperCase(), 0, 0, '#fff');
+  for (const b of bits) { const a = b % 1000, c = (b / 1000) | 0; for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) put(B, x0 + a * Q + i, y0 + c * Q + j, ink); if (!bits.has(b + 1000)) for (let i = 0; i < Q; i++) put(B, x0 + a * Q + i, y0 + (c + 1) * Q, lit); }
 }
 
 // ------------------------------------------------------------------ each district's emblem, set in the crossing at a door

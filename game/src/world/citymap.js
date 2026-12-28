@@ -75,15 +75,6 @@ export const CITY_VERTICALS = Object.keys(DISTRICT_SLOTS);
 // block + zone -> the district whose look it takes; the main street is the plaza's south promenade
 export const DISTRICT_OF = { A1: 'financial', A2: 'financial', B1: 'civic', C1: 'health', C2: 'health', A3: 'insurance', B3: 'insurance', C3: 'legal', B2: 'plaza' };
 export const MAIN_STREET = 32;
-// each district's setts: [stone, joint, edge] (palette colours, art/PALETTE.md)
-export const PAVING = {
-  financial: ['#9da2b6', '#767c94', '#c4c7d3'], // cool grey granite
-  health: ['#e6e7ec', '#8fdcc3', '#3fae9c'],    // pale stone with mint joints
-  insurance: ['#b2463f', '#874f3a', '#dc6b4e'],  // warm brick
-  legal: ['#555a72', '#3b3d52', '#b37548'],      // dark setts, a bronze edge
-  civic: ['#f3ecdc', '#c2ae98', '#3f7cba'],      // limestone with a blue edge
-};
-const DECOR_SLOTS = [];
 // The Learning Center stands on the plaza's north side, a short walk from HQ.
 export const LEARN_SLOT = ['B', 1, 1];
 export const DISTRICTS = [
@@ -115,10 +106,6 @@ export function buildCity(companies) {
       const style = buildingStyleFor(co);
       lots.push({ kind: 'company', company: co, id: co.id, style, variant: COMPANY_BUILDING[co.id] ? '' : (i % 2 ? 'b' : 'a'), cx: slotCenterX(block, idx), bottom: (ZONE_BOTTOM[zone] + 1) * T, block, zone });
     });
-  }
-  for (const [block, zone, idx, name] of DECOR_SLOTS) {
-    const [style, variant] = name.split('_');
-    lots.push({ kind: 'decor', style, variant, cx: slotCenterX(block, idx), bottom: (ZONE_BOTTOM[zone] + 1) * T, block, zone });
   }
   lots.push({ kind: 'hq', style: 'hq', variant: 'a', cx: 32 * T, bottom: 26 * T, block: 'B', zone: 2 });
   { const [block, zone, idx] = LEARN_SLOT; lots.push({ kind: 'learn', id: 'learn', style: 'learn', variant: 'b', cx: slotCenterX(block, idx), bottom: (ZONE_BOTTOM[zone] + 1) * T, block, zone }); }
@@ -490,7 +477,8 @@ export function buildCity(companies) {
   // squares: a feature in the middle, clear of the walking lanes round the edge and of the tram's corner
   // (the plaza's big fountain is the city's fountain; the squares on the south row, where the roads run down to the
   // Docks' side of town, keep a clear middle too, so walking down either road nothing stands in your way)
-  const FEATURE = ['tree_ring', 'flowers', 'mosaic', 'tree_ring', 'mosaic', 'mosaic'];
+  // Each has a name, let into the stone below its medallion (ground/artwork.js), so you can say where you are.
+  const NAMES = ['Tree Ring', 'Sun Cross', 'Tide Cross', 'Clover Cross', 'Gear Cross', 'Diamond Cross'];
   // The square you first walk into from an edge (the nearest one on the line in from each open road end) keeps
   // its middle clear, flat paving, so coming in from a side area you walk straight on and never into a fountain.
   const entrySquares = new Set(['north', 'south', 'west', 'east'].map(side => {
@@ -501,10 +489,8 @@ export function buildCity(companies) {
     return on.sort((u, v) => key(u) - key(v))[0] || null;
   }).filter(Boolean));
   squares.forEach((s, i) => {
-    s.feature = FEATURE[i];
-    if (entrySquares.has(s)) { s.feature = 'mosaic'; s.entry = true; }
-    // the Harbor Park line runs straight through a square's middle: no fountain there, a tree ring beside the rails
-    if (s.feature === 'fountain' && branchRails.some(([x, y]) => x >= s.c && x <= s.c + 2 && y >= s.r && y <= s.r + 2)) s.feature = 'tree_ring';
+    s.name = NAMES[i]; if (i === 1 || i > 3) s.nameRow = -3; // (a sign or the border's trees stand over the south side of these)
+    s.entry = entrySquares.has(s); s.feature = i || s.entry ? 'mosaic' : 'tree_ring';
     const railCorner = rails.find(([x, y]) => x >= s.c && x <= s.c + 2 && y >= s.r && y <= s.r + 2);
     // the free 2x2 (or 3x3) of the square's middle, away from the rails
     let fx = s.cx, fy = s.cy;
@@ -512,9 +498,7 @@ export function buildCity(companies) {
     s.fx = fx; s.fy = fy;
     // a tree ring is a street tree with a round seat under it, where it fits (beside the rails it is the tree alone)
     if (s.feature === 'tree_ring' && !place('tree_seat', fx * T + 8, fy * T + 16, [[0, 0], [0, -2], [0, 2]])) place('tree_round', fx * T + 8, fy * T + 14, [[0, 0], [0, -2], [0, 2]]);
-    else if (s.feature === 'flowers') { place('flower_bed', fx * T + 8, fy * T + 8, [[0, 0], [0, 4]]); place('flower_bed', fx * T + 8, fy * T + 24, [[0, 0], [0, -2]]); }
     // a mosaic is flat paving (drawn in tram.js), so the square stays open
-    else if (s.feature === 'fountain') place('fountain', (s.c + 1) * T + 8, (s.r + 1) * T + 11, [[0, 0], [0, -2], [0, -4]], { anim: true });
     // no posts on a mosaic: a square is for walking across, and the beds either side of it carry the lamps
   });
 
@@ -648,7 +632,7 @@ export function buildCity(companies) {
     const b = lotBoxes(lot); if (!b) continue;
     const dc = Math.floor((b.apron.x + b.apron.w / 2) / T), row = lot.at;
     const district = lot.kind === 'learn' ? 'civic' : districtAt(dc, row);
-    if (!PAVING[district]) continue;
+    if (district === 'plaza') continue;
     // a tram stop's platform or a square already paves this stretch in its own stone: leave it to them
     const covered = (x0, x1, y0, y1) => tramStops.some(s => { const f = s.platform; return x1 >= f.x0 - 1 && x0 <= f.x1 + 1 && y1 >= f.y0 - 1 && y0 <= f.y1 + 1; })
       || squares.some(q => x1 >= q.x0 && x0 <= q.x1 && y1 >= q.y0 && y0 <= q.y1);
