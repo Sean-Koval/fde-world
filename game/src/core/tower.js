@@ -8,9 +8,11 @@ import { makeDrill, gradeAnswer, kindOf } from './drills.js';
 import { recordDrill } from './career.js';
 import { TURN_KINDS, bankQuestions } from './tower-turns.js';
 import { makeCase, marksOf, outcome, after, CARD_IDS, CAUSES } from './tower-cases.js';
+import { JOB_OF, JOBS, JOB_V, restOf, makeJob, readyJob, gradeJob } from './tower-jobs.js';
 import { cleanDefended, DEFEND_N, subSeed, newSeed } from './side.js';
 import { rulesOf, wingOf, WINGS, CASE_INTRO, HIGH_FLOORS, HIGH_KINDS, HIGH_MASTERS, HIGH_LIFE, HIGH_PIECES, HIGH_SORTS, highQuestions } from './tower-high.js';
 export { rulesOf, wingOf, WINGS };
+export const jobOf = n => JOBS[JOB_OF[n]] || null;   // the hands-on job a floor runs instead of a quiz, if it has one
 
 export const CLEAR_AT = 3; // floors 1-12; higher floors: rulesOf(n).clear
 export const FLOORS = [
@@ -231,7 +233,7 @@ export function sortDeck(n, seed) {
 
 export const floorOf = n => FLOORS.find(f => f.n === n) || null;
 export const kindLabel = k => HIGH_KINDS[k] || (kindOf(k) || {}).label || k;
-export const floorLabel = f => f.boss ? 'Live case' : f.mix ? [...new Set(f.kinds)].map(kindLabel).join(' + ') : kindLabel(f.kind);
+export const floorLabel = f => f.boss ? 'Live case' : jobOf(f.n) ? `${jobOf(f.n).name}${restOf(f.n) ? ' + two questions' : ''}` : f.mix ? [...new Set(f.kinds)].map(kindLabel).join(' + ') : kindLabel(f.kind);
 
 const MISS_MAX = 60;
 const CASE_V = 2; // goes up when the same seed would build a different case
@@ -258,7 +260,15 @@ export function loadTower() {
 function cleanRun(r) {
   const f = r && floorOf(r.n); if (!f || !Number.isFinite(r.seed)) return null;
   const out = { n: r.n, seed: r.seed >>> 0, i: r.i | 0, res: Array.isArray(r.res) ? r.res : [], done: !!r.done };
-  if (!f.boss) return { ...out, owed: obj(r.owed) ? r.owed : {} };
+  if (!f.boss) {
+    out.owed = obj(r.owed) ? r.owed : {};
+    if (!obj(r.job)) return out;                                                 // a quiz, also one begun before this floor had a job
+    if (r.job.t !== JOB_OF[r.n] || r.job.v !== JOB_V) return null;
+    const job = makeJob(r.job.t, out.seed, rulesOf(r.n).count - restOf(r.n)), done = readyJob(job, r.job.picks);
+    out.job = { t: r.job.t, v: JOB_V, picks: done ? r.job.picks : null, seen: done && !!r.job.seen, tried: r.job.tried ? 1 : 0 };
+    if (!done) { out.res = []; out.i = 0; out.done = false; }
+    return out;
+  }
   if (!Array.isArray(r.steps) || r.v !== CASE_V) return null;   // a landing left half done before its cases changed: start it again
   out.steps = r.steps.map(x => ({ open: Array.isArray(x && x.open) ? x.open.filter(c => CARD_IDS.includes(c)) : [], causes: Array.isArray(x && x.causes) ? x.causes.filter(c => CAUSES[c]) : [], act: x && typeof x.act === 'string' ? x.act : null }));
   out.tell = Number.isInteger(r.tell) ? r.tell : null; if (r.v) out.v = r.v | 0;
@@ -290,8 +300,13 @@ export function floorQuestions(n, seed, owed = {}) {
   return { title: `Floor ${n}: ${f.name}`, intro: d.intro, kinds: questions.map(() => f.kind), questions, drill: { ...d, questions } };
 }
 
-function highFloorQuestions(f, seed, owed) {
-  const { count, clear } = rulesOf(f.n), ks = f.kinds || [f.kind];
+// After a hands-on job: two questions of the floor's other kinds.
+const JOB_KIND = { gate: 'injection2', line: 'decomp', bench: 'judge2', slice: 'scope', dials: 'cost' };
+const restQuestions = (f, seed, owed) => (restOf(f.n) ? highFloorQuestions({ ...f, kinds: f.kinds.filter(k => k !== JOB_KIND[JOB_OF[f.n]]) }, seed, owed, restOf(f.n)) : { questions: [], kinds: [] });
+const questionsOf = r => (r.job ? restQuestions(floorOf(r.n), r.seed, r.owed) : floorQuestions(r.n, r.seed, r.owed));
+
+function highFloorQuestions(f, seed, owed, some = 0) {
+  const { clear } = rulesOf(f.n), count = some || rulesOf(f.n).count, ks = f.kinds || [f.kind];
   const want = {}; const kinds = [];
   for (let i = 0; i < count; i++) { const k = ks[i % ks.length]; kinds.push(k); want[k] = (want[k] | 0) + 1; }
   const pools = {}; Object.keys(want).forEach((k, j) => { pools[k] = kindQuestions(k, (seed + (j + 1) * 7919) >>> 0, want[k], owed); });
@@ -306,7 +321,8 @@ export function startFloor(n) {
   TOWER.run = { n, seed: hashSeed(n, t), i: 0, res: [], done: false };
   // the first landing you see is not the first one everybody sees
   if (f.boss) { TOWER.who ||= newSeed(); Object.assign(TOWER.run, { seed: subSeed(TOWER.run.seed ^ TOWER.who, 7), steps: [], tell: null, v: CASE_V }); }
-  else TOWER.run.owed = Object.fromEntries(Object.entries(TOWER.miss).filter(([k]) => ks.includes(k.split('-')[0])));
+  else if (JOB_OF[n]) Object.assign(TOWER.run, { seed: subSeed(TOWER.run.seed ^ (TOWER.who ||= newSeed()), 17), job: { t: JOB_OF[n], v: JOB_V, picks: null, seen: false, tried: 0 } });
+  if (!f.boss) TOWER.run.owed = Object.fromEntries(Object.entries(TOWER.miss).filter(([k]) => ks.includes(k.split('-')[0])));
   save();
   return TOWER.run;
 }
@@ -316,8 +332,26 @@ export function currentRun() {
   const r = TOWER.run; if (!r) return null;
   const floor = floorOf(r.n);
   if (floor.boss) return { ...r, floor, title: `Floor ${r.n}: ${floor.name}`, cs: caseOf(r), total: rulesOf(r.n).count };
-  const fq = floorQuestions(r.n, r.seed, r.owed); if (!fq) { TOWER.run = null; save(); return null; }
+  const fq = questionsOf(r); if (!fq) { TOWER.run = null; save(); return null; }
+  if (r.job) { const b = jobNow(r), marks = r.job.picks ? gradeJob(b, r.job.picks).marks : []; Object.assign(fq, { title: `Floor ${r.n}: ${floor.name}`, board: b, marks, total: rulesOf(r.n).count, all: [...marks, ...r.res] }); }
   return { ...r, ...fq, floor, back: fq.questions.map((q, k) => !!q.base && r.owed[`${fq.kinds[k]}-${q.base}`] === q.version) };
+}
+/* ---------- a floor's hands-on job ---------- */
+let bench = null; // the job being played, so it is built once
+const jobNow = r => { const m = rulesOf(r.n).count - restOf(r.n); return bench && bench.seed === r.seed && bench.n === r.n ? bench.b : (bench = { n: r.n, seed: r.seed, b: makeJob(r.job.t, r.seed, m) }).b; };
+// Commit the setup: it locks, and what it did comes back with a reason for each mark.
+export function commitJob(picks) {
+  const r = TOWER.run; if (!r || !r.job || r.done || r.job.picks || !readyJob(jobNow(r), picks)) return null;
+  r.job.picks = JSON.parse(JSON.stringify(picks)); save();
+  return gradeJob(jobNow(r), r.job.picks);
+}
+export const jobResult = () => { const r = TOWER.run; return r && r.job && r.job.picks ? gradeJob(jobNow(r), r.job.picks) : null; };
+export function tryJob() { const r = TOWER.run; if (!r || !r.job || r.job.picks || r.job.tried) return false; r.job.tried = 1; save(); return true; }
+export function nextJob() {
+  const r = TOWER.run; if (!r || !r.job || r.done || !r.job.picks) return null;
+  r.job.seen = true;
+  if (!questionsOf(r).questions.length) return finishRun();
+  save(); return { more: true };
 }
 // A miss is kept (at most MISS_MAX of them) so the next climb asks that question with the fact changed. A right answer
 // clears it.
@@ -327,8 +361,8 @@ function noteMiss(kind, q, ok) {
   if (!ok) { TOWER.miss[k] = q.version ? 0 : 1; const all = Object.keys(TOWER.miss); if (all.length > MISS_MAX) delete TOWER.miss[all[0]]; }
 }
 export function answerRun(raw) {
-  const r = TOWER.run; if (!r || r.done || r.steps) return null;
-  const fq = floorQuestions(r.n, r.seed, r.owed); const q = fq.questions[r.i]; if (!q || r.res[r.i]) return null;
+  const r = TOWER.run; if (!r || r.done || r.steps || (r.job && !r.job.seen)) return null;
+  const fq = questionsOf(r); const q = fq.questions[r.i]; if (!q || r.res[r.i]) return null;
   const g = gradeAnswer(q, raw);
   r.res[r.i] = { ok: g.ok, given: g.given };
   noteMiss(fq.kinds[r.i], q, g.ok);
@@ -338,7 +372,7 @@ export function answerRun(raw) {
 export function nextQuestion() {
   const r = TOWER.run; if (!r || r.done || r.steps || !r.res[r.i]) return null;
   r.i++;
-  if (r.i >= floorQuestions(r.n, r.seed, r.owed).questions.length) return finishRun();
+  if (r.i >= questionsOf(r).questions.length) return finishRun();
   save();
   return { more: true };
 }
@@ -390,14 +424,15 @@ export const landingDefended = n => (TOWER.dv[n] | 0) >= DEFEND_N;
 // statistics: telling a real change from noise, and finding which part of the system moved.
 export function finishRun() {
   const r = TOWER.run; if (!r) return null;
-  const run = currentRun(), ok = r.res.filter(x => x && x.ok).length, total = r.steps ? run.total : run.questions.length;
+  const run = currentRun(), ok = (run.all || r.res).filter(x => x && x.ok).length, total = r.steps || r.job ? run.total : run.questions.length;
   const cleared = ok >= rulesOf(r.n).clear;
   const firstClear = cleared && r.n > TOWER.top;
   if (!r.done) {
-    r.done = true; r.i = r.steps ? run.cs.shifts.length : total;
+    r.done = true; r.i = r.steps ? run.cs.shifts.length : run.questions.length;
     TOWER.best[r.n] = Math.max(TOWER.best[r.n] | 0, ok);
     if (cleared && r.n > TOWER.top) TOWER.top = r.n;
     if (r.steps) recordDrill({ kind: 'stats', seed: r.seed }, ok, total);
+    else if (r.job && r.n <= 12) recordDrill({ kind: run.floor.kind, seed: r.seed }, ok, total);
     else if (run.drill) recordDrill(run.drill, ok, total, { misses: run.questions.filter((q, k) => !(r.res[k] && r.res[k].ok)).map(q => q.base || q.id) });
     save();
   }

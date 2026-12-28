@@ -52,6 +52,7 @@ const steps = [
   ['neighbours: short lines, no repeats, no scenario answers, days by the clock and the sky', 'node tests/round/street.test.mjs'],
   ['the Spire: floors, clears and unlocks', 'node tests/round/tower.test.mjs'],
   ['the Spire: live cases, changed questions and who clears', 'node tests/round/tower-cases.test.mjs'],
+  ['the Spire: hands-on floors, their marks, saves and what random picks earn', 'node tests/round/tower-jobs.test.mjs'],
   ['the Integration Yard: boards, logs and the service log', 'node tests/round/yard.test.mjs'],
   ['badge rewards: ladder, wardrobe and unlocks', 'node tests/round/cosmetics.test.mjs'],
   ['the Decomposition Docks: jobs, crates, order and changes', 'node tests/round/docks.test.mjs'],

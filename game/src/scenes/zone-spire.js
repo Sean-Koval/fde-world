@@ -16,7 +16,7 @@ import { sfx } from '../audio/audio.js';
 import { hash2 as hash } from '../world/util.js';
 import { currentSeason } from '../world/seasons.js';
 import { addArt } from '../world/density.js';
-import { TOWER, TOP, rulesOf, loadTower, floorOf, floorLabel, masterOf, themeOf, currentRun, lifeOf, findNote, notesFound, starText, pieceOf, totalStars } from '../core/tower.js';
+import { TOWER, TOP, rulesOf, loadTower, floorOf, floorLabel, masterOf, themeOf, currentRun, lifeOf, findNote, notesFound, starText, pieceOf, totalStars, jobOf } from '../core/tower.js';
 import { ROOM, RW, RH, WALL, SIDE, FRONT, CX, ITEMS, BOARD, planOf, walkGrid, G } from '../world/spirerooms.js';
 import { tex, D } from './art-spire.js';
 import { drawItem } from './art-spire-items.js';
@@ -275,7 +275,7 @@ export const SPIRE_FLOOR_LAYOUT = {
   hint(touch, z) {
     const m = masterOf(z.floor), f = floorOf(z.floor);
     const left = 2 - notesFound(z.floor).length;
-    return `Floor ${z.floor}, ${f.name}. ${touch ? 'Tap' : 'Talk to'} ${m.name} ${touch ? 'to take' : 'for'} the floor's ${rulesOf(z.floor).count} questions.${left ? ` ${left === 2 ? 'Two notes are' : 'One note is'} still on the floor.` : ''}`;
+    return `Floor ${z.floor}, ${f.name}. ${touch ? 'Tap' : 'Talk to'} ${m.name} ${touch ? 'to take' : 'for'} ${jobOf(z.floor) ? `the ${jobOf(z.floor).name.toLowerCase()}` : `the floor's ${rulesOf(z.floor).count} questions`}.${left ? ` ${left === 2 ? 'Two notes are' : 'One note is'} still on the floor.` : ''}`;
   },
   spots(z) {
     const n = z.floor, p = z.plan, S = p.spots;
@@ -292,9 +292,9 @@ export const SPIRE_FLOOR_LAYOUT = {
     const n = z.floor, tap = world.touch, m = masterOf(n), f = floorOf(n);
     if (spot.kind === 'master') {
       const run = currentRun(), best = TOWER.best[n];
-      const status = run && run.n === n && !run.done ? (f.boss ? 'The case is waiting where you left it.' : 'Your questions are waiting.')
+      const status = run && run.n === n && !run.done ? (f.boss || (jobOf(n) && run.job) ? 'The job is waiting where you left it.' : 'Your questions are waiting.')
         : n <= TOWER.top ? `Cleared${best != null ? `, best ${best} of ${rulesOf(n).count}` : ''}. Ask again for practice.`
-          : `${floorLabel(f)}. Get ${rulesOf(n).clear} of ${rulesOf(n).count} ${f.boss ? 'marks' : 'right'} to open the stairs.`;
+          : `${floorLabel(f)}. Get ${rulesOf(n).clear} of ${rulesOf(n).count} ${f.boss || jobOf(n) ? 'marks' : 'right'} to open the stairs.`;
       return { title: `${m.name}, ${m.title}`, status: `${starText(n)}. ${status}`, cls: 'ok', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     }
     if (spot.kind === 'piece') {
@@ -333,7 +333,7 @@ export const SPIRE_FLOOR_LAYOUT = {
     if (spot.kind === 'note') { readNote(z, spot.id); return; }
     if (spot.kind === 'up') {
       if (n <= TOWER.top) { z.goFloor(n + 1, 'below'); return; }
-      masterSay(z, `Not yet. The stairs open when you get ${rulesOf(n).clear} of my ${rulesOf(n).count} questions right. Come and talk to me.`);
+      masterSay(z, `Not yet. The stairs open when you get ${rulesOf(n).clear} of my ${rulesOf(n).count} right. Come and talk to me.`);
       return;
     }
     if (spot.kind === 'down') { z.goFloor(n - 1, 'above'); return; }

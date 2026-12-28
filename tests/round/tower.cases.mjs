@@ -151,18 +151,19 @@ export async function run(assert) {
   ok(last.cleared && !last.firstClear && TOWER.best[1] === 4, 'second clear is practice; best is 4');
   leaveRun();
 
-  // a run survives a reload, mid-question
-  startFloor(2);
+  // a run survives a reload, mid-question (floor 3: floor 2 is a hands-on floor, checked in tower-jobs.cases.mjs)
+  TOWER.top = 2;
+  startFloor(3);
   const r0 = currentRun(); answerRun(respond(r0.questions[0], true));
   loadTower();
   const r1 = currentRun();
-  ok(r1 && r1.n === 2 && r1.res.length === 1 && r1.questions[0].prompt === r0.questions[0].prompt, 'a floor in progress survives a reload');
+  ok(r1 && r1.n === 3 && r1.res.length === 1 && r1.questions[0].prompt === r0.questions[0].prompt, 'a floor in progress survives a reload');
   ok(answerRun(respond(r1.questions[0], true)) === null, 'cannot answer the same question twice');
   leaveRun();
 
   // the questions change between tries
-  const a = (startFloor(2), currentRun().questions.map(q => q.prompt).join('|')); leaveRun();
-  const b = (startFloor(2), currentRun().questions.map(q => q.prompt).join('|')); leaveRun();
+  const a = (startFloor(3), currentRun().questions.map(q => q.prompt).join('|')); leaveRun();
+  const b = (startFloor(3), currentRun().questions.map(q => q.prompt).join('|')); leaveRun();
   ok(a !== b, 'a new try gets new questions');
 
   // floors above 12: 3 of 5 fails, 4 of 5 clears; they don't touch the skill map; stars need all five
