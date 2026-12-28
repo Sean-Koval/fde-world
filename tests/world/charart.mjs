@@ -139,11 +139,23 @@ try {
     check(dirs === 8, `the preview turns through eight directions (${dirs})`);
     for (const t of ['medals', 'top', 'emote']) {
       await page.click(`[data-wdtab="${t}"]`); await sleep(120);
-      const n = await page.evaluate(() => [...document.querySelectorAll('.wd-thumb, .wd-medal')].filter(cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }).length);
+      const n = await page.evaluate(() => [...document.querySelectorAll('.wd-thumb, .wd-case .aw-img')].filter(cv => { if (cv.tagName === 'IMG') return !cv.naturalWidth; const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return false; return true; }).length);
       check(n === 0, `${t}: every picture drawn (${n} empty)`);
     }
-    await page.click('[data-wdtab="medals"]'); await page.click('[data-msel="clean"]'); await sleep(80);
+    await page.click('[data-wdtab="medals"]'); await page.click('.wd-case [data-msel="clean"]'); await sleep(80);
     check(await page.evaluate(() => /Clean streak/.test(document.querySelector('.wd-detail').textContent)), 'a medal says what it is for');
+    await page.evaluate(() => { document.querySelector('.wd-detail [data-msel=""]').click(); }); await sleep(80);
+    check(await page.evaluate(() => document.querySelectorAll('.wd-shelf.craft .aw-b').length === 6), 'six craft badges stand on their own shelf');
+    // the moment you earn one: a card at the side, no focus taken, gone by itself, and it opens the case
+    const moment = await page.evaluate(async () => {
+      const wait = ms => new Promise(r => setTimeout(r, ms)), C = window.__cosmetics; window.__round.closeSheet(); await wait(200); const had = document.activeElement;
+      C.award([{ id: 'c_discovery', craft: true, name: 'Sharp discovery', label: 'Sharp discovery, silver', lv: 2 }]); await wait(600);
+      const el = document.querySelector('.aw-card'), r = el.getBoundingClientRect(), pl = window.__world.city.toScreen ? window.__world.city.toScreen(window.__world.city.player.x, window.__world.city.player.y) : null;
+      const out = { text: el.textContent, inside: r.left > innerWidth / 2 && r.right <= innerWidth && r.bottom < innerHeight, focus: document.activeElement === had, clear: !pl || !(pl.x > r.left && pl.x < r.right && pl.y > r.top && pl.y < r.bottom) };
+      el.click(); await wait(500); out.opened = !!document.querySelector('.wd-slot.sel[data-msel="c_discovery"]') && !document.querySelector('.aw-card'); return out;
+    });
+    check(/Sharp discovery/.test(moment.text) && moment.inside && moment.focus && moment.clear, `earning a badge shows a card at the side and takes no keys (${JSON.stringify(moment)})`);
+    check(moment.opened, 'a click on the card opens the badge in the case');
     await page.screenshot({ path: path.join(OUT, 'charart_medals_desktop.png') });
   } else check(false, 'could not open the Wardrobe');
   // a company you can't take yet still shows its own executive, not a stranger with the same name

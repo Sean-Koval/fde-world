@@ -58,7 +58,7 @@ export const icon = (name, opt = '') => { const n = OLD[name] || name, o = typeo
 // ---------- portraits: ART's people.js if present, else initials ----------
 import { playerSpec } from '../core/profile.js';
 import { worn } from '../core/cosmetics.js';
-import { pinned } from '../core/medals.js';
+import { pinnedLook } from '../core/medals.js';
 import { wornSpec } from '../art/cosmetics.js';
 const PEOPLE = import.meta.glob('../art/people.js');
 export const People = { mod: null };
@@ -69,7 +69,7 @@ export async function loadPeople() {
   return People.mod;
 }
 // You, with what you are wearing: the same figure that walks the city.
-export function meSpec(m = People.mod) { try { return wornSpec(playerSpec(m.PLAYER_SPEC), { ...worn(), medals: pinned() }); } catch (e) { return playerSpec(m.PLAYER_SPEC); } }
+export function meSpec(m = People.mod) { try { return wornSpec(playerSpec(m.PLAYER_SPEC), { ...worn(), medals: pinnedLook() }); } catch (e) { return playerSpec(m.PLAYER_SPEC); } }
 export function specFor(sc, id, role, exec) {
   const m = People.mod; if (!m) return null;
   // Sam is one person: the same face at every company, on the portrait and in the room (Office.js uses this look too)
