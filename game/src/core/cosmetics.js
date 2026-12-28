@@ -96,7 +96,7 @@ export const ITEMS = [
   { id: 'skateboard', slot: 'ride', label: 'Skateboard', rarity: 'epic', req: badge('alldrills'), desc: 'Ride instead of walk, and a little faster.' },
   { id: 'hoverboard', slot: 'ride', label: 'Hoverboard', rarity: 'legendary', req: yard('all'), desc: 'Floats on a glow. The fastest way round town.' },
   // avatars
-  { id: 'chicken', slot: 'avatar', label: 'Chicken', rarity: 'epic', req: badge('streak7'), desc: 'Seven practice days in two weeks earns you feathers.' },
+  { id: 'chicken', slot: 'avatar', label: 'Chicken', rarity: 'epic', req: badge('streak7'), desc: 'You went back, redid it better, and grew feathers.' },
   { id: 'robot', slot: 'avatar', label: 'Robot', rarity: 'epic', req: yard(5), desc: 'Boxy, blinky and fluent in five systems.' },
   { id: 'wizard', slot: 'avatar', label: 'Wizard', rarity: 'legendary', req: { t: 'allbadges' }, desc: 'Robe, staff, starry hat. Every badge in the game.' },
   // auras
