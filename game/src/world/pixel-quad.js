@@ -11,6 +11,15 @@ export function viewOf(cam) {
   const x = Math.floor((b ? cam.clampX(cam.scrollX) : cam.scrollX) + (cam.width - width) / 2), y = Math.floor((b ? cam.clampY(cam.scrollY) : cam.scrollY) + (cam.height - height) / 2);
   return { x, y, width, height, right: x + width, bottom: y + height };
 }
+// The part of a picture w by h units, lying at `at`, that these boxes touch.
+function partOf(boxes, at, w, h) {
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (const b of boxes) {
+    const l = Math.max(0, Math.floor(b.x - at.x) - 2), t = Math.max(0, Math.floor(b.y - at.y) - 2), r = Math.min(w, Math.ceil(b.x + b.w - at.x) + 2), d = Math.min(h, Math.ceil(b.y + b.h - at.y) + 2);
+    if (r <= l || d <= t) continue; x0 = Math.min(x0, l); y0 = Math.min(y0, t); x1 = Math.max(x1, r); y1 = Math.max(y1, d);
+  }
+  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : { x: 0, y: 0, w: 1, h: 1 };
+}
 const MARGIN = 20; let serial = 0;
 export function pixelQuad(scene, base, { depth, blend = Phaser.BlendModes.NORMAL, fps = 14, setup = () => {} }) {
   const R = scene.game.renderer, img = scene.add.image(0, 0, 'fx_white').setOrigin(0, 0).setDepth(depth).setBlendMode(blend).setScale(0.5).setVisible(false);
@@ -25,8 +34,10 @@ export function pixelQuad(scene, base, { depth, blend = Phaser.BlendModes.NORMAL
   const q = {
     img, dirty: true, get shader() { return S; },
     set(name, value) { q.values[name] = value; q.dirty = true; }, values: {},
+    // only: boxes in world units that hold everything the shader shows. The rest of the view is neither worked out nor drawn, so
+    // a pond in a corner costs a corner's worth.
     // draw again if it is time, if something changed, or if the view has walked off the picture's margin
-    update(v) {
+    update(v, only = null) {
       if (!img.visible) return;
       const nw = Math.ceil((v.width + MARGIN * 2) / 16) * 16 + 16, nh = Math.ceil((v.height + MARGIN * 2) / 16) * 16 + 16, now = scene.time.now;
       if (!S || nw !== w || nh !== h) { build(nw, nh); q.dirty = true; }
@@ -37,9 +48,11 @@ export function pixelQuad(scene, base, { depth, blend = Phaser.BlendModes.NORMAL
       R.pipelines.clear(); S.load();
       // the picture can be bigger than the canvas (two art pixels to a unit, a margin all round): without this the
       // renderer's clip rectangle, which is the canvas, cuts its right and bottom edges off
-      R.gl.disable(R.gl.SCISSOR_TEST); S.flush(); R.gl.enable(R.gl.SCISSOR_TEST);
+      const part = only && partOf(only, at, w, h), gl = R.gl;
+      if (part) { gl.enable(gl.SCISSOR_TEST); gl.scissor(part.x * 2, part.y * 2, part.w * 2, part.h * 2); } else gl.disable(gl.SCISSOR_TEST);
+      S.flush(); R.resetScissor(); gl.enable(gl.SCISSOR_TEST);
       R.pipelines.rebind();
-      img.setPosition(at.x, at.y);
+      img.setPosition(at.x, at.y); if (part) img.setCrop(part.x * 2, part.y * 2, part.w * 2, part.h * 2); else if (img.isCropped) img.setCrop();
     },
     destroy() { scene.events.off('shutdown', drop); drop(); img.destroy(); },
   };

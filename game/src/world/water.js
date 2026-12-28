@@ -158,7 +158,7 @@ export function movingWater(scene, ground, { season, night, depth = -9.6, flow =
       const ice = freeze && season === 'winter' && seen.find((b) => b.still);                       // still ponds freeze; a stream or the harbour runs off the map and stays open
       const dark = world.darkness || 0, path = lightPath(dark), wet = rain > 0 ? 0 : path.amount;                 // no sun and no moon in the rain
       Object.assign(q.values, { uPath: { x: view.x + view.width * 0.56, y: wet }, uGlow: v3(path.colour), uT: world.reducedMotion ? 12 : (scene.time.now / 1000 * slow) % 3600, uRain: world.reducedMotion ? 0 : rain, uLit: night?.lit || 0, uDark: Math.min(1, dark / 0.78), uIce: ice ? { x: ice.x, y: ice.y, z: ice.x + ice.w, w: ice.y + ice.h } : { x: 0, y: 0, z: 0, w: 0 } });
-      q.update(view);
+      q.update(view, boxes);
     },
     destroy() { q.destroy(); drop(); },
   };
