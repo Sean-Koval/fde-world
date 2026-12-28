@@ -179,6 +179,14 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   check(await page.evaluate(n => document.querySelectorAll('#round .ym-why').length === n && document.querySelectorAll('#round .sd-lines li.on').length === 3, J.dials.length), 'the result says why each setting fits');
   await click('#round [data-back]'); await sleep(150);
 
+  // 5c. a red card: a system that went wrong carries one outside; read it, and its next round is one press away
+  await page.evaluate(() => { const y = JSON.parse(localStorage.getItem('fdeg2.yard')); y.sys.quarry = y.sys.quarry || { seen: 1, right: 0 }; y.red = { quarry: { g: 'map', k: 'money' } }; localStorage.setItem('fdeg2.yard', JSON.stringify(y)); window.__round.closeSheet(); window.__bus.emit('hud:yard', {}); window.__bus.emit('yard:progress', {}); });
+  await sleep(300);
+  check(await page.evaluate(() => window.__world.zone.wagons.filter(w => w.card).map(w => w.id).join()) === 'quarry' && await page.evaluate(() => document.querySelectorAll('#round [data-red]').length === 1), 'a system that went wrong carries a red card, on its wagon and in the menu');
+  await press('#round [data-red]'); check(await page.evaluate(() => /How to spot it/.test(document.querySelector('#round .yd-reds')?.textContent || '')), 'the card says how to spot it');
+  await press('#round [data-rretry]'); check(await page.evaluate(() => window.__round.yard?.sys === 'quarry' && window.__round.yard.game === 'map' && !!document.querySelector('#round .ym-board')), 'and starts a new round on that system');
+  await page.evaluate(() => { window.__round.yard = null; window.__round.closeSheet(); }); await sleep(200);
+
   // 6. Log Detective, with real mouse clicks or taps (not el.click()), and with Dex's speech bubble up over the sheet
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.dex.stand.x, z.dex.stand.y); });
   await sleep(250);

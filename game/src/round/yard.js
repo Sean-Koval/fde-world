@@ -9,8 +9,8 @@ import { yardLab, bindReplay } from './side-learning.js';
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
-import { YARD, SYSTEMS, LEVEL_NAMES, ROUND_STARS, LOG_N, LOG_CLEAR, loadYard, serviceLog, metCount, yardLine,
-  logCase, judgeLog, finishLogs, logStars, setDefended, RANKS, rankOf, MAX_POINTS, recallCard, levelOf } from '../core/yard.js';
+import { YARD, SYSTEMS, LEVEL_NAMES, ROUND_STARS, LOG_N, LOG_CLEAR, loadYard, serviceLog, metCount,
+  logCase, judgeLog, finishLogs, logStars, setDefended, RANKS, rankOf, MAX_POINTS, recallCard, levelOf, redOf, reds } from '../core/yard.js';
 import { rightWires } from '../core/yard-map.js';
 import { logDefence } from '../core/yard-night.js';
 import { spotOf } from '../core/yard-spot.js';
@@ -45,14 +45,16 @@ const KIT = { open: C => openYard(C), foot: bindFoot, rankLine: o => { if (o.pro
 const badge = (i) => `<span class="yd-badge r${i}" aria-hidden="true">${'<i></i>'.repeat(Math.max(1, i))}</span>`;
 function rankHTML() {
   const r = rankOf();
-  const steps = RANKS.map((x, k) => `<span class="${k <= r.i ? 'on' : ''}${k === r.i ? ' now' : ''}" title="${esc(x.name)}: ${x.at} points"></span>`).join('');
+  const steps = RANKS.map((x, k) => `<span class="${k <= r.i ? 'on' : ''}${k === r.i ? ' now' : ''}"${k === r.i ? ` style="--p:${Math.round(r.pct * 100)}%"` : ''} title="${esc(x.name)}: ${x.at} points"><em>${esc(x.name)}</em></span>`).join('');
   return `<div class="cr-card yd-rank">${badge(r.i)}<div class="yd-rk">
       <div class="yd-rkt"><span class="cr-tag">Yard rank</span><b>${esc(r.name)}</b><span class="mute sm">${r.points} of ${MAX_POINTS} points</span></div>
-      <div class="yd-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r.pct * 100)}" aria-label="Progress to the next rank"><i style="width:${Math.round(r.pct * 100)}%"></i></div>
-      <div class="yd-rks" aria-hidden="true">${steps}</div>
-      <div class="sm">${esc(r.says)} ${r.next ? `<span class="mute">${r.need} more point${r.need === 1 ? '' : 's'} to ${esc(r.next)}.</span>` : ''}</div>
-      <div class="mute sm">Each system adds points as you learn it: 1 seen, 2 used, 3 known, 4 expert.</div></div></div>`;
+      <div class="yd-rks" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r.pct * 100)}" aria-label="Progress to the next rank">${steps}</div>
+      <div class="sm"><b>Your rounds now:</b> ${esc(r.work)}</div>
+      ${r.next ? `<div class="mute sm"><b>In ${r.need} point${r.need === 1 ? '' : 's'}, ${esc(r.next)}:</b> ${esc(r.nextWork)}</div>` : ''}
+      <div class="mute sm">A system gives 2 points once you've got one right, 3 for three and 4 for six. Meeting it gives none.</div></div></div>${redsHTML()}`;
 }
+// Systems you got wrong last time: each is one press away.
+const redsHTML = () => { const R = reds(); return R.length ? `<div class="yd-reds"><i class="yd-redc" aria-hidden="true"></i><span><b>${R.length === 1 ? 'One wagon carries a red card' : `${R.length} wagons carry a red card`}.</b> Get the system right to take it off.</span>${R.map(s => `<button class="btn ghost sm" data-red="${s.id}">${esc(s.name)}</button>`).join('')}</div>` : ''; };
 // Under a result: points gained, and a promotion if there was one.
 function rankResult(o) {
   if (o.promoted) return `<div class="yd-promo">${badge(o.rank.i)}<div><b>Promoted to ${esc(o.promoted)}</b><div class="sm">${esc(o.rank.says)}</div></div></div>`;
@@ -69,8 +71,7 @@ function menuHTML() {
       ${card('logs', 'Log Detective', 4, `${LOG_N} jobs that went wrong. Find the line where each one first broke, not the loudest one.`, YARD.logs, LOG_N * 3)}
     </div>
     ${yardLab}
-    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-log>Open your service log</button><span class="mute sm">${metCount()} of ${SYSTEMS.length} systems met${n ? `, ${n} defended` : ''}</span></div>
-    <p class="mute sm">${esc(yardLine())} The rounds get harder as your rank goes up, and count toward "Integrating with customer systems" on your skill map.</p>`;
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-log>Open your service log</button><span class="mute sm">${metCount()} of ${SYSTEMS.length} systems met${n ? `, ${n} defended` : ''}. It all counts toward "Integrating with customer systems" on your skill map.</span></div>`;
 }
 const PICS = {
   map: '<svg viewBox="0 0 96 48"><g class="bx"><rect x="6" y="6" width="22" height="8"/><rect x="6" y="20" width="22" height="8"/><rect x="6" y="34" width="22" height="8"/></g><g class="cr"><rect x="68" y="6" width="22" height="8"/><rect x="68" y="20" width="22" height="8"/><rect x="68" y="34" width="22" height="8"/></g><path d="M28 10C48 10 48 38 68 38" stroke="#f2c14e"/><path d="M28 24C48 24 48 10 68 10" stroke="#7fa8e8"/><path d="M28 38C48 38 48 24 68 24" stroke="#6cc48a"/></svg>',
@@ -80,6 +81,7 @@ const PICS = {
 function bindMenu(C, pane) {
   bindReplay(pane);
   $$('[data-game]', pane).forEach(b => b.onclick = () => { sfx('door'); C.yard = GAMES[b.dataset.game].fresh(); openYard(C); pane.scrollTop = 0; });
+  $$('[data-red]', pane).forEach(b => b.onclick = () => { sfx('paper'); openRecall(C, b.dataset.red); });
   const lg = $('[data-log]', pane); if (lg) lg.onclick = () => { sfx('paper'); C.career('systems'); };
 }
 function bindFoot(C, pane, fresh) {
@@ -236,7 +238,8 @@ function recallHTML(st) {
     return `<button data-rp="${k}" class="yd-rplan${cls}"${done ? ' disabled' : ''} aria-pressed="${st.pick === k}"><span class="yd-key">${k + 1}</span>${esc(p)}</button>`;
   }).join('');
   const others = SYSTEMS.filter(s => s.id !== c.id && levelOf(s.id) > 0);
-  return `<div class="cr-card yd-sock${done ? (right ? ' ok' : ' no') : ''}"><div class="yd-body">
+  const red = redOf(c.id), again = red && `<div class="yd-reds one"><i class="yd-redc" aria-hidden="true"></i><span><b>Red card.</b> The last round on this system went wrong. <b>How to spot it:</b> ${esc(spotOf(red.g, red.k))}</span><button class="btn" data-rretry>${red.g === 'night' ? 'Run another night on it' : 'Map a new export of it'}</button></div>`;
+  return `${again || ''}<div class="cr-card yd-sock${done ? (right ? ' ok' : ' no') : ''}"><div class="yd-body">
       <div class="cr-tag">Practice · nothing is scored</div>
       <div class="yd-sys"><b>${esc(c.name)}</b><span class="mute sm">${esc(c.kind)}</span></div>
       <p class="sm yd-job"><b>Job:</b> ${esc(c.job)}</p>
@@ -258,6 +261,8 @@ function bindRecall(C, pane) {
   };
   $$('[data-rp]', pane).forEach(b => b.onclick = () => pick(+b.dataset.rp));
   pane.onkeydown = (e) => { if (!(e.ctrlKey || e.metaKey || e.altKey) && /^[1-3]$/.test(e.key)) { e.preventDefault(); pick(+e.key - 1); } };
+  const rt = $('[data-rretry]', pane);
+  if (rt) rt.onclick = () => { const id = st.id, night = redOf(id)?.g === 'night'; C.recall = null; C.yard = night ? newNight(id) : newMap(id); sfx('door'); openYard(C); pane.scrollTop = 0; };
   const nx = $('[data-rnext]', pane);
   if (nx) nx.onclick = () => {
     const met = SYSTEMS.filter(s => s.id !== st.id && levelOf(s.id) > 0); if (!met.length) return;
