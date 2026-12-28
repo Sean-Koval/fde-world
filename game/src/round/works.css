@@ -143,7 +143,7 @@
 .wk-verdict .wk-vh b { font: 13px/1.2 var(--pixel); color: var(--ok); }
 .wk-verdict.mid .wk-vh b { color: var(--gold); } .wk-verdict.no .wk-vh b { color: var(--no); }
 .wk-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.wk-star { display: flex; gap: 6px; align-items: flex-start; }
+.wk-star { display: flex; gap: 6px; align-items: flex-start; } .wk-star .yd-stars { margin-top: 4px; } .wk-star div span { display: block; }
 .wk-star b { display: block; font: 12px/1.5 var(--pixel); } .wk-star div span { font-size: 12px; line-height: 1.35; color: var(--ui-dim); }
 .wk-turn { padding: 8px 0; border-bottom: 1px solid #ffffff1a; } .wk-turn p { margin: 4px 0; overflow-wrap: anywhere; } .wk-tq { font-size: 14px; }
 .wk-tag { flex: 0 0 auto; font: 12px/1 var(--pixel); padding: 4px 5px; border-radius: 3px; background: var(--ok); color: var(--ui-line); }
