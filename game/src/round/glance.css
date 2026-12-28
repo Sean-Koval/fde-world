@@ -18,7 +18,8 @@
 .rd .scl-mv { display: inline-flex; align-items: center; gap: 4px; font: 400 var(--t-sm)/1 var(--pixel); color: var(--ui-dim); white-space: nowrap; } .rd .scl-mv.up { color: var(--ok); } .rd .scl-mv.down { color: var(--no); }
 .rd .scl-cols { position: absolute; top: 0; bottom: 20px; left: calc(var(--l) + 12px); right: calc(34px + 62px + 24px); display: grid; grid-template-columns: repeat(var(--n, 10), minmax(0, 1fr)); gap: 6px; }
 .rd .scl-cols button { appearance: none; margin: 0 -3px; padding: 0; border: 0; background: none; cursor: pointer; } .rd .scl-cols button:hover { background: #ffffff1c; } .rd .scl-cols button:focus-visible { outline: 3px solid var(--gold); outline-offset: 0; }
-.rd .scl-x { margin: 0 120px 0 calc(var(--l) + 12px); display: flex; justify-content: space-between; padding-top: 4px; font-size: 12px; color: var(--ui-dim); }
+.rd .scl-x { margin: 0 120px 0 calc(var(--l) + 12px); display: grid; grid-template-columns: repeat(var(--n, 10), minmax(0, 1fr)); gap: 6px; padding-top: 4px; font-size: 12px; white-space: nowrap; color: var(--ui-dim); } .rd .scl-x .end { justify-self: end; }
+.rd .scl-top .ui-seg { margin-left: auto; }
 .rd .cr p.scl-key { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; }
 .rd .scl-five { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 12px 0 8px; padding: 0; }
 .rd .scl-five li { padding: 10px; background: var(--ui-well); font-size: 12px; line-height: 1.4; color: var(--ui-dim); } .rd .scl-five b { display: block; margin-bottom: 4px; font: 600 13px/1.3 var(--body); color: var(--ui-ink); }
@@ -32,7 +33,8 @@
 .rd .cr-pv { display: inline-flex; align-items: center; gap: 12px; } .rd .cr-doc .scl-mv { font: 500 13px/1 var(--body); color: var(--doc-dim); } .rd .cr-doc .scl-mv.up { color: var(--ok-d); } .rd .cr-doc .scl-mv.down { color: var(--no-d); }
 .rd .cr-hist .cr-avg { width: 38px; text-align: right; }
 .rd .scl-b { appearance: none; padding: 3px 0; border: 0; background: none; color: inherit; font: 600 13px/1.25 var(--body); text-align: left; cursor: pointer; } .rd .scl-b:hover { color: var(--gold); } .rd .scl-b:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-/* the Rounds page: one skill across every round */
+/* the Rounds page: a heading a month, and one skill across every round */
+.rd .cr .cr-month { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 18px 2px 6px; scroll-margin-top: 76px; } .rd .cr-month span { font: 400 13px/1.4 var(--body); letter-spacing: 0; color: var(--ui-dim); }
 .rd .cr-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 2px 12px; } .rd .cr-pick button[aria-checked="true"] { background: var(--gold); color: var(--gold-ink); }
 .rd .cr-note > b { flex: none; width: 34px; font: 400 var(--t-lg)/1 var(--pixel); color: var(--ok); } .rd .cr-note > b.mid { color: var(--gold); } .rd .cr-note > b.low { color: var(--no); }
 .rd .cr-note .cr-say { display: block; font-size: 14px; line-height: 1.5; } .rd .cr-note .cr-hn small { display: block; margin-top: 2px; }

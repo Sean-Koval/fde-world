@@ -17,8 +17,8 @@ export function pathHTML(top = '') {
       <div class="cr-card"><h3>What to work on</h3>${c.rounds ? `<ol>${c.todo.map(s => `<li><div class="cr-skt"><b>${esc(s.label)}</b>${bar(s.level)}</div><p class="sm">${esc(s.why)}</p><p class="sm cr-hint">${esc(s.tip)}</p><div class="pa-go">${s.go.filter(g => g.id !== c.now.id).map(g => act(g, 'ghost')).join('')}</div></li>`).join('')}</ol>` : '<p class="sm mute">Your first debrief fills this in: the skills that held you back, why, and where to practice each one.</p>'}</div>
     </div></section>`;
 }
-export function bindPath(C, pane, { drill }) {
-  $$('[data-palesson]', pane).forEach(b => b.onclick = () => C.learn(b.dataset.palesson));
+export function bindPath(C, pane, { drill, lesson }) {
+  $$('[data-palesson]', pane).forEach(b => b.onclick = () => lesson(b.dataset.palesson));
   $$('[data-pago]', pane).forEach(b => b.onclick = () => {
     const [kind, id] = b.dataset.pago.split(':');
     if (kind === 'drill') { drill(id); return; }

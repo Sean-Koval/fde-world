@@ -35,6 +35,18 @@ export function scoreline(hist = PRO.hist) {
   const weakest = seen.length ? seen.reduce((a, s) => (s.now < a.now || (s.now === a.now && (s.change ?? 0) < (a.change ?? 0)) ? s : a)) : null;
   return { rounds, counted: count.length, replays: rounds.length - first.length, all: { ...all, way: wayOf(all.change) }, skills, weakest };
 }
+// The same scores a month at a time, oldest first, for a history too long to read round by round. A month's average leaves
+// replays out; a month of nothing but replays is marked, so it is drawn like one.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const monthName = key => { const [y, m] = String(key).split('-'); return MONTHS[+m - 1] ? `${MONTHS[+m - 1]} ${y}` : 'No date'; };
+export const monthOf = date => (/^\d{4}-(0[1-9]|1[0-2])-/.test(date || '') ? date.slice(0, 7) : '');
+export function byMonth(rounds = scoreline().rounds) {
+  const by = new Map(); for (const r of rounds) { const k = monthOf(r.date); by.set(k, [...(by.get(k) || []), r]); }
+  return [...by].sort((a, b) => a[0].localeCompare(b[0])).map(([key, list]) => {
+    const first = list.filter(r => !r.rep), count = first.length ? first : list, of = k => count.map(r => r.fin[k]).filter(real).map(Number);
+    return { key, label: monthName(key), n: list.length, counted: count.length, rep: !first.length, avg: r2(mean(count.map(r => r.avg))), fin: Object.fromEntries(FIVE.map(f => [f.k, of(f.k).length ? r2(mean(of(f.k))) : null])) };
+  });
+}
 // What your debriefs said about one skill, newest first: the note that keeps coming back is the one to fix.
 export function notesOn(k, hist = PRO.hist) {
   return (hist || []).map((h, i) => ({ h, i })).filter(({ h }) => h && h.fin && real(h.fin[k])).reverse().map(({ h, i }) => {

@@ -8,7 +8,7 @@ import { store } from '../core/storage.js';
 import { PRO, TIERS, listCompanies, isUnlocked, openTier } from '../core/progress.js';
 import { DIMS, BANDS } from '../core/scoring.js';
 import { DRILL_KINDS, kindOf, makeDrill, freshSeed, gradeAnswer } from '../core/drills.js';
-import { DRILLS, recordDrill, skillMap, suggestDrill, LEVELS, titleOf, nextUnlock, practiceDays, thisWeek, badges, exportText,
+import { DRILLS, recordDrill, skillMap, suggestDrill, LEVELS, SKILL_WHAT, titleOf, nextUnlock, practiceDays, thisWeek, badges, exportText,
   parseSave, importSave, loadDrills, evidence } from '../core/career.js';
 import { $, $$, sfx, fx, icon, glyph, offerCard, whenToastsDone } from './dom.js';
 import { profileHTML, bindProfile, teamHTML, bindTeam, lookPortrait } from './team.js';
@@ -30,8 +30,8 @@ import { PARK_DISTRICTS } from '../world/parkmap.js';
 import { debriefOf } from '../core/debriefs.js';
 import { pathHTML, bindPath } from './path.js';
 import { glanceHTML, bindGlance, bar, move, tone } from './glance.js';
-import { scoreline, notesOn, FIVE, wayOf } from '../core/scoreline.js';
-import { LESSON_FOR_DIM } from '../core/lessons.js';
+import { scoreline, notesOn, byMonth, monthOf, monthName, FIVE, wayOf } from '../core/scoreline.js';
+import { LESSON_FOR_DIM, LESSON_FOR_WEAK } from '../core/lessons.js';
 import { placeOf } from '../world/places.js';
 import { standing } from '../core/standing.js';
 
@@ -62,12 +62,12 @@ export function startDrill(C, kind, seed) {
 
 /* ---------- open ---------- */
 export function openCareer(C, tab) {
-  C.drillNow = kind => startDrill(C, kind);
+  C.drillNow = kind => startDrill(C, kind); C.sheetFrom = null;
   tab = tab || C.crTab || 'overview'; const other = C.crTab !== tab; C.crTab = tab;
   loadDrills();
   const body = `<div class="cr-tabs" role="tablist" aria-label="Career pages">${TABS.map(([t, l]) => `<button type="button" role="tab" aria-selected="${t === tab}" tabindex="${t === tab ? 0 : -1}" class="ui-tab${t === tab ? ' on' : ''}" data-crtab="${t}">${icon(TAB_ICON[t])}<span>${l}</span></button>`).join('')}</div><div class="cr" id="crBody" role="tabpanel">${tabHTML(C, tab)}</div>`;
   C.openSheet('career', 'Career', body, pane => {
-    $$('[data-crtab]', pane).forEach(b => b.onclick = () => { sfx('click'); C.histSel = null; C.histSkill = ''; pane.scrollTop = 0; openCareer(C, b.dataset.crtab); });
+    $$('[data-crtab]', pane).forEach(b => b.onclick = () => { sfx('click'); C.histSel = null; C.histSkill = ''; C.histAll = false; pane.scrollTop = 0; openCareer(C, b.dataset.crtab); });
     bindTab(C, tab, pane);
     if (other) pane.scrollTop = 0; // another page starts at its top
   });
@@ -101,7 +101,10 @@ function bindTab(C, tab, pane) {
   else if (tab === 'profile') bindProfile(C, pane, () => redrawBody(C, 'profile'));
   else if (tab === 'team') bindTeam(C, pane, () => redrawBody(C, 'team'));
   else if (tab === 'wardrobe') bindWardrobe(C, pane, () => redrawBody(C, 'wardrobe'));
-  else if (tab === 'skills') $$('[data-drill]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.drill));
+  else if (tab === 'skills') {
+    $$('[data-drill]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.drill));
+    $$('[data-lesson]', pane).forEach(b => b.onclick = () => openLesson(C, pane, b.dataset.lesson));
+  }
 }
 
 /* ---------- overview: title, unlock, week, map, badges ---------- */
@@ -113,7 +116,7 @@ function overviewHTML(C) {
   return `<div class="cr-hero ui-doc"><img alt="" src="${lookPortrait(p ? p.look : DEFAULT_LOOK, 'happy', p ? p.name : 'FDE')}">
       <div><div class="cr-title">${esc(titleOf(PRO.tier))}</div><p>${p ? `${esc(p.name)}. ` : ''}${esc(say)} ${n} round${n === 1 ? '' : 's'}, ${d} drill${d === 1 ? '' : 's'}.</p></div>
       <button type="button" class="btn ghost sm" data-crgo="profile">${p ? 'Edit' : 'Add your name'}</button></div>
-    ${pathHTML(glanceHTML())}
+    ${pathHTML(glanceHTML(undefined, C.sclBy))}
     <h2>Your title</h2><ol class="cr-steps">${steps}</ol>
     ${nu ? `<div class="cr-next cr-card"><div class="cr-skt"><b>Next: ${esc(nu.title)}</b><span class="cr-of">${nu.have} of ${nu.need}</span></div>
       <div class="cr-meter seg" role="progressbar" aria-label="Rounds toward tier ${nu.tier}" aria-valuemin="0" aria-valuemax="${nu.need}" aria-valuenow="${nu.have}">${Array.from({ length: nu.need }, (_, i) => `<i class="${i < nu.have ? 'on' : ''}"></i>`).join('')}</div>
@@ -154,10 +157,10 @@ function lotDetail(C, sel) {
       ${sel.unlocked ? `<button type="button" class="btn sm" data-enter="${sel.id}">${C.R && C.R.sid === sel.id ? 'Back to the round' : 'Go in'}</button>` : `<p class="mute sm">Opens at tier ${sel.tier}. ${PRO.tier < sel.tier ? `You're at tier ${PRO.tier}.` : ''}</p><button type="button" class="btn ghost sm" data-practice="${sel.id}">Practice it anyway</button>`}</div>`;
 }
 function bindOverview(C, pane) {
-  bindPath(C, pane, { drill: id => startDrill(C, id) });
-  bindGlance(pane, i => openRound(C, pane, i), k => showSkill(C, pane, k));
+  bindPath(C, pane, { drill: id => startDrill(C, id), lesson: id => openLesson(C, pane, id) });
+  bindGlance(pane, { open: i => openRound(C, pane, i), skill: k => showSkill(C, pane, k), month: k => showMonth(C, pane, k), by: k => { sfx('click'); C.sclBy = k; openCareer(C, 'overview'); const on = $('[data-sclby][aria-checked="true"]', pane); if (on) on.focus({ preventScroll: true }); } });
   $$('[data-craft]', pane).forEach(b => b.onclick = () => { sfx('click'); C.wdTab = 'medals'; C.wdMedal = b.dataset.craft; pane.scrollTop = 0; openCareer(C, 'wardrobe'); });
-  $$('[data-crgo]', pane).forEach(b => b.onclick = () => { sfx('click'); C.histSel = null; C.histSkill = ''; pane.scrollTop = 0; openCareer(C, b.dataset.crgo); });
+  $$('[data-crgo]', pane).forEach(b => b.onclick = () => { sfx('click'); C.histSel = null; C.histSkill = ''; C.histAll = false; pane.scrollTop = 0; openCareer(C, b.dataset.crgo); });
   $$('[data-drill]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.drill));
   $$('[data-co]', pane).forEach(b => b.onclick = () => { sfx('blip'); C.mapSel = C.mapSel === b.dataset.co ? null : b.dataset.co; openCareer(C, 'overview'); setTimeout(() => { const s = $('.cr-sel', pane.ownerDocument); if (s) try { s.scrollIntoView({ block: 'nearest' }); } catch (e) { /* jsdom */ } }, 20); });
   const en = $('[data-enter]', pane); if (en) en.onclick = () => { const id = en.dataset.enter; C.mapSel = null; C.closeSheet(true); C.enter(id); };
@@ -168,6 +171,17 @@ function bindOverview(C, pane) {
 function openRound(C, pane, i) { sfx('paper'); C.histSel = i; pane.scrollTop = 0; openCareer(C, 'history'); }
 // The Rounds page for one skill, or for all of them when k is empty.
 function showSkill(C, pane, k) { sfx('paper'); C.histSkill = k; C.histSel = null; C.histAll = false; pane.scrollTop = 0; openCareer(C, 'history'); }
+// The Rounds page, opened at one month of it.
+function showMonth(C, pane, key) {
+  C.histSkill = ''; C.histSel = null; C.histAll = true; sfx('paper'); openCareer(C, 'history');
+  const h = $$('[data-month]', pane).find(x => x.dataset.month === key); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'start' });
+}
+// A lesson from the Learning Center, with a way back to the page and the place you left.
+function openLesson(C, pane, id) {
+  const { crTab: tab, histSel: sel, histSkill: skill, histAll: all } = C, y = pane.scrollTop;
+  C.sheetFrom = { label: 'Career', go() { Object.assign(C, { histSel: sel, histSkill: skill, histAll: all }); openCareer(C, tab); pane.scrollTop = y; } };
+  C.learn(id);
+}
 
 /* ---------- skills ---------- */
 const WHERE = { yard: ['plug', "Practice at the Integration Yard, past the east end of the city's roads."], works: ['pad', "Practice at Blueprint Works, past the west end of the city's roads."], docks: ['cards', "Practice at the Decomposition Docks, past the south end of the city's roads."] };
@@ -177,13 +191,14 @@ function skillsHTML() {
   const one = s => {
     const w = s.yard ? WHERE.yard : s.works ? WHERE.works : s.docks ? WHERE.docks : null;
     const note = s.level ? `${LEVELS[s.level]}, ${fmt(s.mean)} average over ${s.n} score${s.n === 1 ? '' : 's'}${s.trend > 0.2 ? ', rising' : s.trend < -0.2 ? ', slipping' : ''}` : LEVELS[0];
-    const ev = evidence(s).slice(-8), first = s.id === weak;
+    const ev = evidence(s).slice(-8), first = s.id === weak, les = LESSON_FOR_DIM[s.fin] || LESSON_FOR_WEAK[s.weak];
+    const acts = `${!w && s.drill && s.level < 5 ? `<button type="button" class="btn ghost sm" data-drill="${s.drill}">Drill it, 5 min</button>` : ''}${les && s.level < 4 ? `<button type="button" class="btn ghost sm" data-lesson="${les}">Read the lesson</button>` : ''}`;
     return `<div class="cr-skill${first ? ' weak' : ''}"><div class="cr-skt"><b>${esc(s.label)}</b>${lvBar(s.level)}</div>
       ${ev.length > 1 ? `<div class="scl-mini" role="img" aria-label="Last ${ev.length} scores, oldest first: ${ev.map(e => (+e.v).toFixed(1)).join(', ')}">${ev.map(e => bar(e.v, e.rep)).join('')}</div>` : ''}
-      <p class="mute sm">${first ? '<b class="cr-wk">Your weakest in rounds.</b> ' : ''}${note}${s.rusty ? '. Last practiced over 30 days ago' : ''}.</p>
-      ${s.level && s.level < 4 ? `<p class="sm cr-hint">${esc(s.hint)}</p>` : ''}${w ? `<p class="mute sm cr-where">${icon(w[0])}${w[1]}</p>` : s.drill && (!s.level || s.level < 5) ? `<button type="button" class="btn ghost sm" data-drill="${s.drill}">Drill it, 5 min</button>` : ''}</div>`;
+      ${s.level ? `<p class="mute sm">${first ? '<b class="cr-wk">Your weakest in rounds.</b> ' : ''}${note}${s.rusty ? '. Last practiced over 30 days ago' : ''}.</p>` : `<p class="sm">${esc(SKILL_WHAT[s.id] || '')}</p>`}
+      ${s.level && s.level < 4 ? `<p class="sm cr-hint">${esc(s.hint)}</p>` : ''}${w ? `<p class="mute sm cr-where">${icon(w[0])}${w[1]}</p>` : ''}${acts ? `<div class="row">${acts}</div>` : ''}</div>`;
   };
-  return `<p class="mute sm">${seen ? `${seen} of ${map.length} skills have evidence so far.` : 'Nothing here yet. One round shows eight of these eleven skills, and a drill shows one in five minutes.'} Levels come from your debrief scores, recent rounds most, and your drills.</p>
+  return `<p class="mute sm">${seen ? `${seen} of ${map.length} skills have evidence so far.` : 'These are the eleven skills the game looks for. One round shows eight of them, and a drill shows one in five minutes.'} Levels come from your debrief scores, recent rounds most, and your drills.</p>
     ${areas.map(a => `<h2>${esc(a)}</h2><div class="cr-skills">${map.filter(s => s.area === a).map(one).join('')}</div>`).join('')}
     <details class="cr-more"><summary>How levels work</summary><p class="mute sm">A replay of a company whose answers you've seen counts less. Interview-ready needs strong work on at least two days.</p></details>`;
 }
@@ -197,7 +212,9 @@ function historyHTML(C) {
   const on = FIVE.find(f => f.k === C.histSkill), chip = (k, label) => { const y = k === (on ? on.k : ''); return `<button type="button" role="radio" aria-checked="${y}" tabindex="${y ? 0 : -1}" class="btn ghost sm" data-hskill="${k}">${esc(label)}</button>`; };
   const pick = `<div class="cr-pick" role="radiogroup" aria-label="Show">${chip('', 'All rounds')}${FIVE.map(f => chip(f.k, f.label)).join('')}</div>`;
   if (on) return pick + skillNotesHTML(C, on);
-  return `${pick}<p class="mute sm">Pick a round to read its lessons again. The bars are ${FIVE.map(f => f.label.toLowerCase()).join(', ')}.</p>${list.map(([x, i]) => `<button type="button" class="cr-hist" data-h="${i}"><span class="cr-v ${vcls(x.verdict)}">${esc(x.verdict)}</span><span class="cr-hn"><b>${esc(histName(x))}</b><small>${[esc(shortDate(x.date) || x.date || ''), x.tier ? 'tier ' + x.tier : '', x.mode === 'claude' ? 'with Claude' : '', x.af ? 'auto-fail' : '', x.rep ? 'replay' : ''].filter(Boolean).join(', ')}</small></span><span class="scl-mini five" aria-hidden="true">${FIVE.map(f => bar((x.fin || {})[f.k], x.rep)).join('')}</span><span class="cr-avg">${fmt(x.avg)}</span>${glyph('next')}</button>`).join('')}
+  // a heading for each month, with its own average, once the rounds span more than one
+  const months = byMonth(), monthHead = (x, [above] = []) => { const k = monthOf(x.date); if (months.length < 2 || (above && monthOf(above.date) === k)) return ''; const m = months.find(q => q.key === k); return `<h2 class="cr-month" data-month="${k}">${esc(monthName(k))}${m ? `<span>${m.n} round${m.n === 1 ? '' : 's'}, average ${fmt(m.avg)}${m.rep ? ', all replays' : ''}</span>` : ''}</h2>`; };
+  return `${pick}<p class="mute sm">Pick a round to read its lessons again. The bars are ${FIVE.map(f => f.label.toLowerCase()).join(', ')}.</p>${list.map(([x, i], j) => `${monthHead(x, list[j - 1])}<button type="button" class="cr-hist" data-h="${i}"><span class="cr-v ${vcls(x.verdict)}">${esc(x.verdict)}</span><span class="cr-hn"><b>${esc(histName(x))}</b><small>${[esc(shortDate(x.date) || x.date || ''), x.tier ? 'tier ' + x.tier : '', x.mode === 'claude' ? 'with Claude' : '', x.af ? 'auto-fail' : '', x.rep ? 'replay' : ''].filter(Boolean).join(', ')}</small></span><span class="scl-mini five" aria-hidden="true">${FIVE.map(f => bar((x.fin || {})[f.k], x.rep)).join('')}</span><span class="cr-avg">${fmt(x.avg)}</span>${glyph('next')}</button>`).join('')}
     ${list.length < all.length ? `<div class="row" style="margin-top:10px"><button type="button" class="btn ghost sm" data-hall="1">Show the ${all.length - list.length} older ones</button></div>` : ''}
     ${dr.length ? `<h2>Recent drills</h2>${dr.map(d => `<div class="cr-line">${icon(DRILL_ICON[d.kind] || 'cards')}<span>${esc((kindOf(d.kind) || {}).label || d.kind)}<small>${esc(d.date)}</small></span><b>${d.correct} of ${d.total}</b></div>`).join('')}` : ''}`;
 }
@@ -240,7 +257,7 @@ function histDetailHTML(x, i) {
 }
 function bindHistory(C, pane) {
   $$('[data-h]', pane).forEach(b => b.onclick = () => openRound(C, pane, +b.dataset.h));
-  $$('[data-lesson]', pane).forEach(b => b.onclick = () => C.learn(b.dataset.lesson));
+  $$('[data-lesson]', pane).forEach(b => b.onclick = () => openLesson(C, pane, b.dataset.lesson));
   $$('[data-hskill]', pane).forEach(b => b.onclick = () => { const k = b.dataset.hskill; showSkill(C, pane, k); const again = $$('[data-hskill]', pane).find(x => x.dataset.hskill === k); if (again) again.focus({ preventScroll: true }); });
   const al = $('[data-hall]', pane); if (al) al.onclick = () => { sfx('click'); C.histAll = true; openCareer(C, 'history'); };
   const fr = $('[data-first]', pane); if (fr) fr.onclick = () => { const { now } = standing(); C.closeSheet(true); if (!(now.kind === 'round' && C.R && C.R.sid === now.id)) C.enter(now.id); };
@@ -256,8 +273,8 @@ function drillsHTML(C) {
     const map = skillMap(), sug = suggestDrill(map);
     return `<p class="mute sm">Four questions, about five minutes. Each answer comes with the working shown, and counts on your skill map.</p>
       ${DRILL_KINDS.map(k => { const s = map.find(m => m.id === k.skill); const n = DRILLS.hist.filter(d => d.kind === k.id); const best = n.length ? Math.max(...n.map(d => d.correct / d.total)) : null;
-        return `<div class="cr-card cr-dk cr-row${k.id === sug.id ? ' sug' : ''}">${icon(DRILL_ICON[k.id] || 'cards', { size: 48 })}<div><div class="cr-skt"><b>${esc(k.label)}</b>${lvBar(s ? s.level : 0)}</div><p class="sm">${esc(k.blurb)}</p><p class="mute sm">${k.id === sug.id ? 'Suggested for you. ' : ''}${n.length ? `${n.length} done, best ${Math.round(best * 100)}%.` : 'Not tried yet.'}</p></div>
-          <button type="button" class="btn sm" data-drill="${k.id}" aria-label="Start ${esc(k.label)}">Start</button></div>`; }).join('')}`;
+        return `<div class="cr-card cr-dk cr-row${k.id === sug.id ? ' sug' : ''}">${icon(DRILL_ICON[k.id] || 'cards', { size: 48 })}<div><div class="cr-skt"><b>${esc(k.label)}</b>${lvBar(s ? s.level : 0)}</div><p class="sm">${esc(k.blurb)}</p><p class="mute sm">${k.id === sug.id ? (s && s.level ? 'Suggested: your lowest of the four. ' : 'Suggested: nothing has shown this one yet. ') : ''}${n.length ? `${n.length} done, best ${Math.round(best * 100)}%.` : 'Not tried yet.'}</p></div>
+          <button type="button" class="btn${k.id === sug.id ? '' : ' ghost'} sm" data-drill="${k.id}" aria-label="Start ${esc(k.label)}">Start</button></div>`; }).join('')}`;
   }
   const { d, i, res } = st;
   if (i >= d.questions.length) {
