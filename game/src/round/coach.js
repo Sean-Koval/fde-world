@@ -58,11 +58,11 @@ function talkTip(C) {
 }
 
 /* ---------- the line between steps ---------- */
-function joinHTML(C) {
+function joinHTML(C, tail = '') {
   const R = C.R, live = goLiveOn(C.sc), back = C.backAt === R.scr, j = joinFor(C.sc, R, live), at = stepAt(R.scr, live);
   if (R.scr === 'debrief' && R.rev && !back) return ''; // the scores are the news by then
   if (!j && !back) return '';
-  return `<p class="gd-join" id="join">${glyph('check')}<span>${back ? `<b>Welcome back.</b> ${at.last ? `Last done: ${esc(at.last)}. ` : ''}${j ? esc(j.feeds) : ''}` : `<b>${esc(j.made)}</b> ${esc(j.feeds)}`}</span><small>Step ${at.n} of ${at.of}</small></p>`;
+  return `<p class="gd-join" id="join">${glyph('check')}<span>${back ? `<b>Welcome back.</b> ${at.last ? `Last done: ${esc(at.last)}. ` : ''}${j ? esc(j.feeds) : ''}` : `<b>${esc(j.made)}</b> ${esc(j.feeds)}`}</span><small>Step ${at.n} of ${at.of}</small>${tail}</p>`;
 }
 
 export function mountGuide(C) {
@@ -84,12 +84,16 @@ export function mountGuide(C) {
   const box = document.createElement('div'); box.className = 'gd';
   const c = guided(R) ? coachFor(C.sc, R) : null, tip = coached(R) && !(R.scr === 'review' && !(C.part && C.part.scr === 'review'));
   const part = () => (C.part && C.part.scr === R.scr ? C.part : null);
-  const say = () => { const p = part(); return R.scr === 'debrief' && c ? c.say[0] : p && !p.at ? 'Every part is filled. Read it once as the customer would, then lock it.' : tipFor(R.scr, p ? p.at : ''); };
+  const said = R.scr === 'review' && R.reacts && R.reacts.sam;
+  const say = () => { const p = part(); return said ? 'Where Sam pushed, the executive will push too. Have that answer ready before you walk in.' : R.scr === 'debrief' && c ? c.say[0] : p && !p.at ? 'Every part is filled. Read it once as the customer would, then lock it.' : tipFor(R.scr, p ? p.at : ''); };
   const lead = () => { const p = part(); return p && p.at ? `Tip ${p.n} of ${p.of}` : R.scr === 'brief' && c ? `Hi, I'm Sam` : 'Sam'; };
-  box.innerHTML = joinHTML(C) + (tip ? bar(C, { lead: lead(), tip: say(), c }) : '');
+  box.dataset.s = R.scr;
+  // Put away, the tips are one small button at the end of the line, so they take no room.
+  const away = tip && R.coachOff ? `<button type="button" class="gd-t" id="coachT" aria-expanded="false">${open}</button>` : '', join = joinHTML(C, away);
+  box.innerHTML = join + (tip && !(away && join) ? bar(C, { lead: lead(), tip: say(), c }) : '');
   if (!box.firstElementChild) return;
   C.main.before(box);
-  const el = $('#coach', box); if (!el) return;
+  const el = $('#coach', box) || (away && box); if (!el) return;
   bindBar(C, el);
   if (R.coachOff) return;
   C.onPart = () => { // the part you were on is filled: the next tip slides in

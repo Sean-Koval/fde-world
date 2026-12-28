@@ -265,7 +265,7 @@ function makeController(root) {
       C.open();
       if (!C.R) return; // it couldn't be drawn, and unreadable() has said so
       if (C.R.scr === 'review' && !C.R.probes.length) S.loadProbes(C);
-      { const at = stepAt(C.R.scr, goLiveOn(C.sc)); C.toast(`Back at ${C.sc.company}: ${at.name.toLowerCase()}, step ${at.n} of ${at.of}`); }
+      if (C.R.scr === 'discovery') { const at = stepAt(C.R.scr, goLiveOn(C.sc)); C.toast(`Back at ${C.sc.company}: ${at.name.toLowerCase()}, step ${at.n} of ${at.of}`); } // the other steps say it in their first line
     },
     open() {
       const sc = C.sc;

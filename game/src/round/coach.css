@@ -3,7 +3,7 @@
 .gd-join, .gd-tip { width: calc(100% - 24px); max-width: 840px; margin: 12px auto 0; }
 .gd ~ .rd-main.rd-main.rd-main { padding-top: 12px !important; }
 body.rd-wide .gd-join, body.rd-wide .gd-tip { max-width: 1476px; }
-body.rd-full .gd-join, body.rd-full .gd-tip { max-width: 976px; }
+body.rd-full .gd-join, body.rd-full .gd-tip { max-width: 976px; } body.rd-full .gd[data-s="golive"] > * { max-width: 1212px; }
 .gd-join { display: flex; align-items: center; gap: 8px; min-height: 22px; font: 400 14px/1.4 var(--body); color: var(--ui-dim); text-shadow: 0 1px 0 #0b0c14, 0 0 6px #0b0c14, 0 0 6px #0b0c14; }
 .gd-join > .ui-gl, .gd-join > :first-child { flex: none; color: var(--ok); } .gd-join span { flex: 1; min-width: 0; color: inherit; } .gd-join span:first-child { flex: none; }
 .gd-join b { color: var(--ui-ink); font-weight: 650; } .gd-join small { flex: none; font: 400 var(--t-xs, 12px)/1.2 var(--pixel); color: var(--ui-dim); }
@@ -14,9 +14,12 @@ body.rd-full .gd-join, body.rd-full .gd-tip { max-width: 976px; }
 .gd-w p.in { animation: gd-in .16s ease-out both; } @keyframes gd-in { from { opacity: 0; transform: translateX(10px); } }
 .gd-b { flex: none; display: flex; align-items: center; gap: 2px; } .gd-b .btn { margin-right: 6px; }
 .gd-t { appearance: none; border: 0; background: none; color: #bfe6c6; min-height: 36px; padding: 0 8px; font: 500 13px/1 var(--body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .gd-t:hover { color: #fff; }
+.gd-join .gd-t { flex: none; min-height: 24px; padding: 0 0 0 4px; }
 .gd-tip.off { width: max-content; margin-right: max(12px, calc(50% - 420px)); padding: 0 4px 0 0; } body.rd-wide .gd-tip.off { margin-right: max(12px, calc(50% - 738px)); } .rd .gd-tip.off .por { width: 28px; height: 28px; } .gd-tip.off .gd-t { display: flex; align-items: center; gap: 8px; padding: 2px 6px 2px 2px; }
 .gd-more { flex: 1 0 100%; max-height: calc(38 * var(--vh)); overflow: auto; padding: 8px 8px 6px 52px; border-top: 2px solid #3c6a4a; font: 400 14px/1.45 var(--body); } .gd-more[hidden] { display: none; }
 .gd-more p { margin: 0 0 8px; max-width: 90ch; } .gd-more ul { margin: 0 0 8px; padding-left: 18px; } .gd-more li { margin: 3px 0; max-width: 90ch; } .gd-ls { display: flex; flex-wrap: wrap; gap: 8px; }
+/* A note from the city waits above the buttons, never on them. */
+body.in-round:not(.rd-talk):not(.rd-walk) #hud .toast { bottom: 104px; }
 /* In the room: the bar tops the conversation tray, and folds into the list of people while you walk. */
 .gd-tip.talk, .gd-tip.walk { position: static; width: auto; max-width: none; margin: 0; z-index: auto; }
 .gd-tip.talk p { max-height: 4.2em; overflow: auto; }
