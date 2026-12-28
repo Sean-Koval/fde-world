@@ -36,7 +36,7 @@ export default {
     ['window_wide', 1.6, 0, { seed: 2, m: 'honey' }], ['window_wide', 5, 0, { seed: 5, m: 'honey' }], ['tv', 8.4, 0, { id: 'queue', title: 'NDA DESK', art2: 'table' }], ['window_wide', 11.6, 0, { seed: 9, m: 'honey' }], ['window_wide', 15.4, 0, { seed: 7, m: 'honey' }],
     ['window_wide', 20.6, 0, { seed: 3, m: 'honey' }], ['law_hang', 23.8, 0, { kind: 'abstract', seed: 2 }], ['window_wide', 27, 0, { seed: 6, m: 'honey' }], ['cert', 30.2, 0],
     ['window_wide', 36.8, 2, { seed: 4, m: 'honey' }], ['window', 39.8, 2, { seed: 8, m: 'honey' }],
-    ['law_slats', 2.4, 10, { y: 6 }], ['glass_wide', 13.2, 10], ['law_hang', 16.4, 10, { kind: 'abstract', seed: 1 }], ['glass_wide', 20.6, 10], ['glass_wide', 26.6, 10], ['law_hang', 38, 10, { kind: 'abstract', seed: 3, y: 5 }], ['clock', 41, 10],
+    ['law_slats', 2.4, 10, { y: 6 }], ['law_compare', 26.15, 10, { seed: 2, y: 4 }], ['law_hang', 38, 10, { kind: 'abstract', seed: 3, y: 5 }], ['clock', 41, 10],
     ['glass', 16.8, 15], ['glass', 21.4, 15], ['board', 28.6, 15, { id: 'timing', seed: 1 }], ['clock', 24.9, 15],
   ],
   items: [
@@ -45,8 +45,10 @@ export default {
     ['rug', 13.2, 3.4, { w: 5, h: 3, m: 'navy' }], ['desk', 14.2, 4.2, { m: 'honey', dual: 1, seed: 2, id: 'markup' }], ['chair', 15.2, 3.2, { dir: 'down', m: 'navy' }], ['law_piles', 17.6, 4.4, { seed: 2, n: 8 }], ['shelf_low', 12.4, 2, { seed: 5 }], ['printer', 12.4, 8.2, { id: 'inbound' }], ['plant_tall', 18, 8.3, { seed: 3 }], ['bin', 9.6, 6.6], ['cooler', 16.6, 8.4],
     ['rug', 21, 3.4, { w: 10, h: 5.4, m: 'navy', m2: 'gold' }], ...[22.5, 24.3, 26.1, 27.9].flatMap(x => [['chair', x, 4, { dir: 'down', m: 'honey' }], ['chair', x, 7, { m: 'honey' }]]), ['table_long', 22, 5, { w: 7.8, m: 'honey', seed: 6, kind: 'oval', on: 'files' }], ['plant_tall', 20, 2.3, { m: 'gold' }], ['shelf_low', 28.7, 2, { on: 'plant', m: 'honey' }], ['lamp_floor', 30.9, 8.2],
     ['bookshelf', 33, 4, { m: 'honey', seed: 3, id: 'playbook' }], ['rug', 35.2, 5.8, { w: 5.6, h: 3, m: 'teal' }], ['desk', 36.6, 6.4, { m: 'honey', lamp: 1, seed: 1 }], ['chair', 37.6, 5.4, { dir: 'down', m: 'teal' }], ['armchair', 40.8, 8.4, { m: 'cream' }], ['plant', 41.9, 4.4, { m: 'white', seed: 4 }],
-    ['law_recep', 2.4, 13, { sign: 'WELCOME', m: 'honey' }], ['chair', 4.4, 12.4, { dir: 'down', m: 'navy' }], ['law_tree', 11.6, 15.4, { m: 'white', seed: 5 }], ['rug', 8, 18.8, { w: 6.4, h: 4.4, m: 'teal' }], ['sofa', 9.2, 19, { m: 'cream' }], ['coffee_table', 10.2, 20.6, { m: 'honey' }], ['armchair', 8.2, 21.8, { m: 'navy' }], ['armchair', 12.2, 21.8, { m: 'navy' }], ['lamp_floor', 13.8, 19], ['planter', 1.2, 17.6, { m: 'white' }], ['planter', 1.2, 20.6, { m: 'white' }], ['mat', 5.5, 23.6, {}], ['plant_tall', 1, 23.4, { seed: 2 }], ['plant_tall', 9.4, 23.6, { seed: 6 }],
-    ['law_espresso', 29.4, 12, { id: 'espresso' }], ['bench', 20.8, 12, { m: 'navy' }], ['law_counter', 38.2, 12, { w: 3, m: 'honey', seed: 5, id: 'intake', text: 'INTAKE' }], ['plant', 34, 12, { m: 'white', seed: 6 }],
+    ['law_recep', 2.4, 13, { sign: 'WELCOME', m: 'honey' }], ['chair', 4.4, 12.4, { dir: 'down', m: 'navy' }], ['rug', 8.4, 14.9, { w: 6, h: 3.6, m: 'navy', m2: 'gold' }], ['law_signing', 8.8, 15.4, { w: 4.4, m: 'walnut', m2: 'red', seed: 3 }], ['law_seal', 13.7, 15.6, { m: 'walnut' }],
+    ['law_podseat', 1.1, 17.6, { m: 'navy', m2: 'teal' }], ['law_podseat', 1.1, 20.8, { m: 'navy', m2: 'gold' }],
+    ['law_tree', 12.7, 21.9, { m: 'white', seed: 5 }], ['rug', 8.2, 19.4, { w: 4.6, h: 4, m: 'teal' }], ['sofa', 8.6, 19.5, { m: 'cream' }], ['coffee_table', 9.6, 21, { m: 'honey' }], ['armchair', 8.4, 22.2, { m: 'navy' }], ['lamp_floor', 13.6, 19.4], ['mat', 5.5, 23.6, {}], ['plant_tall', 1, 23.4, { seed: 2 }], ['law_deals', 13, 12, { w: 6.6, m: 'honey', seed: 2 }], ['law_lift', 20.6, 12, { seed: 1 }],
+    ['law_espresso', 30.7, 12, { id: 'espresso' }], ['bench', 26.6, 12, { m: 'navy' }], ['law_counter', 38.2, 12, { w: 3, m: 'honey', seed: 5, id: 'intake', text: 'INTAKE' }],
     ['law_tree', 16.2, 18.8, { m: 'ash', seed: 2 }], ['bench', 19.6, 18.9, { m: 'honey' }], ['planter', 19.8, 21.6, { m: 'white' }], ['plant', 22, 17.4, { seed: 7, m: 'white' }],
     ['rug', 24.8, 18.9, { w: 8, h: 3.4, m: 'sky', kind: 'plain' }], ['table_long', 25.6, 19.4, { m: 'honey', seed: 3, kind: 'glass', on: 'papers' }], ['whiteboard', 30.8, 17.1, { id: 'desk', seed: 3 }], ['shelf_low', 28, 17, { on: 'plant', m: 'honey' }], ['plant_tall', 33, 21.4], ['coat_rack', 24, 17.1],
     ['bookshelf', 37.1, 17, { m: 'oak', seed: 1, id: 'precedents' }], ['bookshelf', 40, 17, { m: 'oak', seed: 6 }], ['law_ladder', 39.3, 17.35], ['law_reading', 37.4, 19.6, { w: 4.4, m: 'honey', seed: 5 }], ['chair', 38, 21.4, { m: 'teal' }], ['chair', 40.4, 21.4, { m: 'teal' }], ['armchair', 34.9, 21, { m: 'teal' }],
@@ -57,8 +59,15 @@ export default {
   staff: [
     { id: 'staff1', x: 3.4, y: 4.3, face: 'up', sit: 1, work: 'type' }, { id: 'staff2', x: 5.9, y: 4.3, face: 'up', sit: 1, work: 'type' }, { id: 'staff3', x: 7.15, y: 8.3, face: 'up', sit: 1, work: 'type' },
     { id: 'staff4', x: 4.9, y: 13.3, face: 'down', sit: 1, work: 'type' },
-    { id: 'staff5', x: 31.4, y: 14, face: 'up', walk: [[31.4, 13.9, 'up', 5200], [39.7, 13.9, 'up', 3400], [36, 19.4, 'up', 1800], [20, 14, 'left', 1600]] },
+    { id: 'staff5', x: 32.7, y: 14, face: 'up', walk: [[32.7, 13.9, 'up', 5200], [39.7, 13.9, 'up', 3400], [36, 19.4, 'up', 1800], [20, 14, 'left', 1600]] },
     { id: 'staff6', x: 11, y: 9, face: 'up', walk: [[10.6, 8.9, 'up', 1600], [13.4, 7.6, 'down', 4200], [10.4, 4.6, 'up', 3600], [15.8, 7, 'up', 3200]] },
     { id: 'staff7', x: 40.9, y: 22.3, face: 'up', sit: 1 },
+  ],
+  extras: [
+    [7.15, 4.3, 'up', 'type', 'associate'], [2.15, 4.3, 'up', 'sit', 'associate'], [3.15, 8.3, 'up', 'type', 'associate'],
+    [23, 4.8, 'down', 'sittalk', 'client'], [26.6, 4.8, 'down', 'sit', 'partner'], [24.8, 7.9, 'up', 'sit', 'partner'], [28.4, 7.9, 'up', 'sittalk', 'client'],
+    [10, 15.3, 'down', 'write', 'partner'], [12, 15.3, 'down', 'listen', 'client'], [11.2, 18.3, 'up', 'read', 'paralegal'],
+    { x: 2.6, y: 18.45, face: 'down', do: 'sittalk', role: 'client', z: 18.8 }, { x: 10.2, y: 20.35, face: 'down', do: 'sit', role: 'client', z: 20.7 },
+    [22.9, 13.5, 'left', 'read', 'courier'], [28.9, 12.9, 'down', 'sit', 'client'], [20.5, 19.8, 'down', 'eat', 'associate'], [21.9, 19.8, 'down', 'sittalk', 'associate'],
   ],
 };
