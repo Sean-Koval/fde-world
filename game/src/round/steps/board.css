@@ -130,4 +130,4 @@
 @media (pointer: coarse) { .bd-l.dot::before { content: ''; position: absolute; inset: -12px; } .rd .bd-x2 { min-width: 40px; min-height: 36px; } .rd .bd-ck { min-height: 36px; } }
 
 /* the open case over the board */
-.stp-acts { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 6px; vertical-align: middle; } #dStale { display: block; margin-top: 4px; } #dStale[hidden] { display: none; } #dRes { scroll-margin-top: 70px; }
+.stp-acts { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 6px; vertical-align: middle; } #dStale { display: block; margin-top: 4px; } #dStale[hidden] { display: none; } #dRes { scroll-margin-top: 128px; }
