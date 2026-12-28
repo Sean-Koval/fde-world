@@ -231,9 +231,37 @@ async function older() {
     check(tried >= 40 && !wrong.length && !errs.length, `older saves: ${tried} rounds left partway open where they stood, with their decisions and ending ${[...wrong, ...errs].slice(0, 2).join(' | ')}`);
   } finally { await browser.close(); }
 }
+// Every choice of every decision is in sight as the page opens, in the windows laptops really have: a browser's own bars take a good
+// part of a 768-tall screen. The story may run on under the choices in the shortest ones, and scrolling reads it all.
+async function inSight() {
+  const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] }), errs = [], SIZES = [[1280, 720], [1280, 800], [1366, 620], [1366, 768], [1440, 900], [1920, 1080], [1024, 700]]; let n = 0; const wrong = [];
+  try {
+    const page = await browser.newPage(); await page.setViewport(VIEW.desk); page.on('pageerror', e => errs.push(String(e)));
+    const unseed = await seedFirstLoad(page, set => { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify(set)); }, { mode: 'scripted', fast: true });
+    await page.goto(SITE.url, { waitUntil: 'load' }); await unseed(); await page.waitForFunction(() => window.__round && window.__bus, { timeout: 30000 });
+    for (const id of ['hc-priorauth-01', 'fs-onboard-01', 'en-field-01']) {
+      await page.evaluate(id => window.__round.startRound(id, true), id); await page.waitForFunction(() => window.__round.R?.scr === 'brief', { timeout: 10000 });
+      await page.evaluate(() => { const C = window.__round; C.R.work.board = { nodes: [{ id: 'i', k: 'in', t: 'Inbox' }, { id: 'm', k: 'step', who: 'model', t: 'Handle everything that arrives and write the answer back' }, { id: 'o', k: 'out', t: 'Done' }], edges: [{ a: 'i', b: 'm' }, { a: 'm', b: 'o' }], never: [] }; C.go('golive'); });
+      await page.click('#round .rd-dock .btn');
+      for (let i = 0; i < 20 && await page.$('#round [data-c]:enabled'); i++) {
+        for (const [width, height] of SIZES) {
+          await page.setViewport({ width, height }); await sleep(20); n++;
+          const out = await page.evaluate(() => { const r = window.__round.root, top = document.querySelector('#round .rd-top').getBoundingClientRect().bottom, dock = document.querySelector('#round .rd-dock').getBoundingClientRect().top; r.scrollTop = 0;
+            const l = [...document.querySelectorAll('#round [data-c]:enabled')].map(b => b.getBoundingClientRect()), off = l.filter(b => b.top < top || b.bottom > dock + 1).length;
+            const wide = r.scrollWidth > r.clientWidth + 1; r.scrollTop = 1e6; const say = [...document.querySelectorAll('#glBeat .gl-say, #glBeat .gl-why')].pop().getBoundingClientRect().bottom, ask = document.querySelector('#glBeat .gl-ask').getBoundingClientRect().top; r.scrollTop = 0; return off ? `${off} choices out of sight` : wide ? 'scrolls sideways' : say > ask + 1 ? 'the end of the story stays under the choices' : ''; });
+          if (out) wrong.push(`${id} decision ${i + 1} at ${width}x${height}: ${out}`);
+        }
+        await page.evaluate(i => { const o = document.querySelectorAll('#round [data-c]:enabled'); o[(i * 2) % o.length].click(); }, i); await sleep(20);
+      }
+      await page.evaluate(() => window.__round.exitOffice());
+    }
+    check(n >= 80 && !wrong.length && !errs.length, `every choice in sight: ${n} decisions and windows, ${wrong.length} wrong ${[...wrong, ...errs].slice(0, 3).join(' | ')}`);
+  } finally { await browser.close(); }
+}
 const ONLY = (process.argv.find(a => a.startsWith('--view=')) || '').slice(7); // --view=phone plays one screen size
 for (const v of Object.keys(VIEW).filter(v => ONLY ? v === ONLY : PHONES || v !== 'phone')) await Promise.all(['strong', 'weak'].map(k => run(v, k).catch(e => check(false, `${v} ${k}: ${e.message}`))));
 if (!ONLY || ONLY === 'weeks') for (const [n, z] of [['laptop', { width: 1366, height: 768 }], ['1440', { width: 1440, height: 900 }], ['desktop', { width: 1920, height: 1080 }]]) await pilot(n, z).catch(e => check(false, `weeks ${n}: ${e.message}`));
+if (!ONLY || ONLY === 'sight') await inSight().catch(e => check(false, `every choice in sight: ${e.message}`));
 if (!ONLY || ONLY === 'saves') await older().catch(e => check(false, `older saves: ${e.message}`));
 await SITE.close();
 console.log(bad ? `golive-ui: ${bad} failed` : 'golive-ui: ok'); process.exit(bad ? 1 : 0);

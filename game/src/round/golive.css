@@ -108,3 +108,21 @@
   .rd .gl-story { gap: 10px; } .rd .gl-story > .frame { padding-block: 12px; } .rd .gl-opts button { padding-block: 8px; }
   .rd .gl-beat .from { margin-bottom: 6px; } .rd .gl-beat .from .por { width: 42px; height: 42px; } .rd .gl-beat h2 { margin: 8px 0 5px; }
 }
+
+/* The question stays in the window. When a story is taller than the room above the bar, its choices rest on the bar and the
+   story scrolls behind them, so a decision never starts out of sight on a laptop. */
+@media (min-width: 860px) {
+  .rd .gl-ask { position: sticky; bottom: var(--dock-h, 68px); z-index: 1; margin: 0 -8px -12px; padding: 0 8px 12px; background: var(--doc); }
+  .rd .gl-ask::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; background: linear-gradient(to top, var(--doc), transparent); pointer-events: none; }
+  .rd .gl-ask h2 { padding-top: 6px; }
+}
+/* A short window (most laptops with a browser's own bars): what came of the last choice moves over the numbers on the left, and the
+   decision has the whole height on the right. */
+@media (min-width: 1180px) and (max-height: 860px) {
+  .rd .gl { grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 10px 12px; }
+  .rd .gl-story { display: contents; }
+  .rd .gl-since { grid-area: 1 / 1; } .rd .gl .gl-board { grid-area: 2 / 1 / span 2; } .rd .gl:not(:has(.gl-since)) .gl-board { grid-row: 1 / span 3; }
+  .rd .gl-beat, .rd .gl .gl-end { grid-area: 1 / 2 / span 2; } .rd .gl-past { grid-area: 3 / 2; }
+  .rd .gl > .frame, .rd .gl-story > .frame { padding-inline: 20px; }
+  .rd .gl-news.two { grid-template-columns: minmax(0, 1fr); } .rd .gl-since .gl-pick { overflow: visible; white-space: normal; }
+}
