@@ -29,7 +29,7 @@ void main() {
   // five samples do everything below: wind, swell, the two drifting surfaces and the ragged edge of the foam
   float big = noise(q * vec2(0.03, 0.05)), g = noise((p + big * vec2(60.0, 24.0)) * vec2(0.011, 0.026) - vec2(uT * 0.17, uT * 0.03));
   float n = noise(q * vec2(0.085, 0.17) + vec2(uT * 0.22, uT * 0.13)), m = noise(q * vec2(0.11, 0.21) + vec2(17.0 - uT * 0.19, 5.0 + uT * 0.1)), jag = (noise(p * 0.5) - 0.5) * 1.6;
-  float gust = smoothstep(0.50, 0.72, g + uRain * 0.22) * open, calm = 1.0 - open;
+  float gust = clamp((g + uRain * 0.22 - 0.52) * 5.5, 0.0, 1.0) * open, calm = 1.0 - open;
   // swell: long soft bands rolling toward the near bank, their crests caught by the light a dash at a time
   float sw = fract((p.y * 0.17 + big * 7.0 - uT * 0.9) * 0.15915);
   if (sw > 0.09 && sw < 0.41) { col = uShine; a = 0.05 + 0.04 * open; } else if (sw > 0.6 && sw < 0.9) { col = uDeep; a = 0.10 + 0.10 * open; }
@@ -42,7 +42,7 @@ void main() {
     if (gust > 0.6 && m > 0.62 - uRain * 0.05 && (cr < 0.045 || cr > 0.975)) { col = vec3(1.0); a = cr < 0.045 ? 0.85 : 0.4; }
   }
   // the net of light: where two drifting surfaces cross, over the shallows and in sheltered water
-  float r = abs(n - m), wid = (0.012 + 0.045 * smoothstep(0.3, 0.75, big)) * (0.25 + 0.75 * calm);
+  float r = abs(n - m), wid = (0.012 + 0.09 * max(0.0, big - 0.36)) * (0.25 + 0.75 * calm);
   if (r < wid && gust < 0.3) { col = mix(col, uShine, 0.9); a = max(a, (r < wid * 0.4 ? 0.6 : 0.28) * (0.3 + 0.7 * calm)); }
   else if (r < wid + 0.03 && a < 0.3 && calm > 0.2) { col = uDeep; a = max(a, 0.14); }
   // the bank or the quay stands on its head in the water under it, broken up by the ripple
@@ -91,7 +91,7 @@ void main() {
     if (k > 0.0) {
       float row = floor(p.y / 3.0), gx = p.x + fract(row * 0.381966) * 9.0; vec2 gc = vec2(floor(gx / 9.0), row); float gh = hash(gc + 0.7), on = fract(uT * 0.55 + gh * 13.0);
       vec2 ge = abs(vec2(gx, p.y) - (gc + 0.5) * vec2(9.0, 3.0));
-      if (gh < k * uPath.y * smoothstep(9.0, 30.0, d) && on < 0.6 && ge.y < 0.5 && ge.x < (1.0 + 3.6 * k) * 11.0 * on * (0.6 - on)) { col = uGlow; a = 0.55 + 0.4 * k; }
+      if (gh < k * uPath.y * min(1.0, 0.15 + open) && on < 0.6 && ge.y < 0.5 && ge.x < (1.0 + 3.6 * k) * 11.0 * on * (0.6 - on)) { col = uGlow; a = 0.55 + 0.4 * k; }
     }
   }
   if (uLit > 0.0) {
@@ -142,7 +142,7 @@ export function movingWater(scene, ground, { season, night, depth = -9.6, flow =
   const base = new Phaser.Display.BaseShader('water', (fleck ? '#define FLECK\n' : season === 'winter' ? '#define FROST\n' : '') + FRAG, undefined, { ...lightUniforms(), uShine: { type: '3f', value: v3(tone[0]) }, uDeep: { type: '3f', value: v3(tone[1]) }, uRain: { type: '1f', value: 0 }, uDark: { type: '1f', value: 0 }, uIce: { type: '4f', value: { x: 0, y: 0, z: 0, w: 0 } }, uFlow: { type: '2f', value: { x: flow[0], y: flow[1] } },
     uGlint: { type: '1f', value: GLINT[season] ?? 0.8 }, uFleck: { type: '3f', value: v3(fleck || [0, 0, 0]) }, uPath: { type: '2f', value: { x: 0, y: 0 } }, uGlow: { type: '3f', value: { x: 1, y: 1, z: 1 } } });
   const boxes = bodies.map((b) => ({ x: at.x + b.x, y: at.y + b.y, w: b.w, h: b.h, still: b.x > 0 && b.y > 0 && b.x + b.w < dep.w && b.y + b.h < dep.h }));
-  const q = pixelQuad(scene, base, { depth, setup(S) {
+  const q = pixelQuad(scene, base, { depth, fps: 12, setup(S) {
     S.setSampler2D('iChannel0', key, 0, CLAMP_NEAR); S.setSampler2D('iChannel1', night?.lightKey || key, 1, CLAMP); useNoise(S);
   } });
   q.set('uDepAt', at); q.set('uDep', size);
