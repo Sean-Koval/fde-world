@@ -116,6 +116,7 @@ const steps = [
   ['build', 'npx vite build game --logLevel warn'],
   ['speed: the published page opens and answers as fast as it did, no slower', 'node tests/perf/speed.mjs'],
   ['old saves load: every step of a round kept by an earlier version', 'node tests/saves/load.mjs --no-build'],
+  ['the plan and the design board by hand: drag, order, undo, link, snap, and a case that shows where it broke', 'node tests/round/boardhands.mjs'],
   ['engagement steps by hand: brief to debrief, board by keyboard and touch', 'node tests/round/engagement.mjs --no-build'],
   ['town guide conversations and dismissal', 'node tests/world/town-talk.mjs --no-build'],
   ['nonsense rounds in the real page: every score, the skill map and the second draft stay on the floor', 'node tests/round/nonsense-ui.mjs'],
