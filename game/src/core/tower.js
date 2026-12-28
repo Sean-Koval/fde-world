@@ -260,6 +260,7 @@ export function loadTower() {
 function cleanRun(r) {
   const f = r && floorOf(r.n); if (!f || !Number.isFinite(r.seed)) return null;
   const out = { n: r.n, seed: r.seed >>> 0, i: r.i | 0, res: Array.isArray(r.res) ? r.res : [], done: !!r.done };
+  if (r.first) out.first = true;
   if (!f.boss) {
     out.owed = obj(r.owed) ? r.owed : {};
     if (!obj(r.job)) return out;                                                 // a quiz, also one begun before this floor had a job
@@ -436,7 +437,7 @@ export function finishRun() {
   if (!r.done) {
     r.done = true; r.i = r.steps ? run.cs.shifts.length : run.questions.length;
     TOWER.best[r.n] = Math.max(TOWER.best[r.n] | 0, ok);
-    if (cleared && r.n > TOWER.top) TOWER.top = r.n;
+    if (firstClear) { TOWER.top = r.n; r.first = true; }   // kept with the run, so the result page still knows
     if (r.steps) recordDrill({ kind: 'stats', seed: r.seed }, ok, total);
     else if (r.job && r.n <= 12) recordDrill({ kind: run.floor.kind, seed: r.seed }, ok, total);
     else if (run.drill) recordDrill(run.drill, ok, total, { misses: run.questions.filter((q, k) => !(r.res[k] && r.res[k].ok)).map(q => q.base || q.id) });

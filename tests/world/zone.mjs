@@ -194,7 +194,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   check(s.sheet === 'Lift', 'the lift opens its floor list');
   const rides = await page.evaluate(() => [...document.querySelectorAll('#round [data-ride]')].map(b => +b.dataset.ride));
   check(rides.includes(4) && !rides.includes(5) && rides.includes(0), 'the lift goes to every floor reached (up to 4) and the ground');
-  check(await page.evaluate(() => /Stars: \d+ of 180/.test(document.querySelector('#round .rd-sheet')?.textContent || '') && document.querySelectorAll('#round .tw-stars').length === 60), 'the lift shows stars for every floor');
+  check(await page.evaluate(() => /Stars: \d+ of 180/.test(document.querySelector('#round .rd-sheet')?.textContent || '') && document.querySelectorAll('#round .tw-stars').length === 12 && document.querySelectorAll('#round .tv [data-look]').length === 60 && document.querySelectorAll('#round .tv .done').length === 3 && document.querySelectorAll('#round .tv .next').length === 1), 'the lift shows the tower, a window a floor, and the stars of this wing');
   await page.evaluate(() => document.querySelector('#round [data-ride="4"]').click());
   zs = await waitZ(z => z.floor === 4 && !z.iris);
   check(zs.floor === 4, 'the lift takes you to floor 4');
