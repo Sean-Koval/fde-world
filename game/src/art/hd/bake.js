@@ -92,14 +92,24 @@ function dayLight(g, plan, room, o) {
     const k = g.at(x, y); if (indoors(k)) span(k, y, x * TP, x * TP + TP);
     else if (g.isV(x, y)) { const l = g.at(x - 1, y), r = g.at(x + 1, y); if (indoors(l)) span(l, y, x * TP, x * TP + 16); if (indoors(r)) span(r, y, x * TP + 16, x * TP + TP); }
   }
-  const row = (k, y, x0, x1, sh, lv) => {
+  const row = (k, y, x0, x1, sh, lv) => { // work goes on first, its lower step before its upper one, so it can be set straight
     if (y < 0 || y >= H) return; const q = rows.get(k)?.[(y / TP) | 0]; if (!q) return; x0 |= 0; x1 |= 0;
-    for (let i = 0; i < q.length; i += 2) { const a = Math.max(q[i], x0), b = Math.min(q[i + 1], x1); for (let p = y * W + a, e = y * W + b; p < e; p++) { const v = (L[p] >> sh) & 3; if (v < lv) L[p] += (lv - v) << sh; } }
+    for (let i = 0; i < q.length; i += 2) { const a = Math.max(q[i], x0), b = Math.min(q[i + 1], x1); if (b <= a) continue; if (sh === WORK) { L.fill(lv << WORK, y * W + a, y * W + b); continue; } for (let p = y * W + a, e = y * W + b; p < e; p++) { const v = (L[p] >> sh) & 3; if (v < lv) L[p] += (lv - v) << sh; } }
   };
-  const block = (k, x, y, w, h, lv) => { // the shade along the walls goes on first, so it can be set straight
-    for (let e = Math.min(H, y + h); y < e;) { const ty = (y / TP) | 0, to = Math.min(e, (ty + 1) * TP), q = rows.get(k)[ty]; for (let i = 0; i < q.length; i += 2) { const a = Math.max(q[i], x), b = Math.min(q[i + 1], x + w); if (b > a) for (let j = y; j < to; j++) { if (lv > 1) L.fill(lv, j * W + a, j * W + b); else for (let p = j * W + a, z = j * W + b; p < z; p++) if (!L[p]) L[p] = 1; } } y = to; }
+  const block = (k, x, y, w, h, lv) => {
+    for (let e = Math.min(H, y + h); y < e;) { const ty = (y / TP) | 0, to = Math.min(e, (ty + 1) * TP), q = rows.get(k)[ty]; for (let i = 0; i < q.length; i += 2) { const a = Math.max(q[i], x), b = Math.min(q[i + 1], x + w); if (b > a) for (let j = y; j < to; j++) for (let p = j * W + a, z = j * W + b; p < z; p++) { const v = L[p]; if ((v & 3) < lv) L[p] = (v & 252) | lv; } } y = to; }
   };
   const pool = (cx, cy, rx, ry, sh, lv, n = 2) => { const k = g.at((cx / TP) | 0, (cy / TP) | 0); if (!indoors(k)) return; for (let y = -ry; y < ry; y++) { const t = (y + 0.5) / ry, w = Math.round(rx * (n === 2 ? Math.sqrt(1 - t * t) : Math.pow(1 - Math.pow(Math.abs(t), n), 1 / n))); row(k, Math.round(cy) + y, Math.round(cx) - w, Math.round(cx) + w, sh, lv); } };
+  // where people work: over whoever sits, writes or serves there, and a little over every desk
+  const seen = (q, act) => { const dx = q.face === 'left' ? -18 : q.face === 'right' ? 18 : 0, dy = q.face === 'down' ? 14 : q.face === 'up' ? -26 : -6; const X = q.x * TP + dx, Y = q.y * TP + dy; at.push([X, Y, act]); }, at = [], desks = [];
+  for (const q of Object.values(plan.people || {})) seen(q, true);
+  for (const q of plan.staff || []) if (!q.walk && q.work) seen(q, true);
+  for (const q of plan.extras || []) { const e = Array.isArray(q) ? { x: q[0], y: q[1], face: q[2], do: q[3] } : q; if (!e.do || AT_WORK.has(e.do)) seen({ ...e, face: e.face || 'up' }, !e.do || e.do === 'type' || e.do === 'write'); }
+  for (const [n, x, y, q = {}] of plan.items || []) {
+    const p = PIECES[n]; if (!p || p.flat) continue; const w = (q.w || p.fw) * TP, base = (y + (q.h || p.fd)) * TP;
+    if (DESK.test(n) && !at.some(([a, b]) => Math.abs(a - x * TP - w / 2) < w / 2 + 40 && Math.abs(b - base) < 70)) desks.push([x * TP + w / 2, base - 8, (w >> 1) + 50]);
+  }
+  for (const [X, Y, w] of desks) pool(X, Y, w, 62, WORK, 1, 3); for (const [X, Y] of at) pool(X, Y, 118, 78, WORK, 1, 3); for (const [X, Y, act] of at) if (act) pool(X, Y, 82, 50, WORK, 2, 3);
   // along the walls: a wide quiet step and a narrow deeper one, the corners rounded off
   const low = new Set(); for (const q of g.cells) if (q.low) low.add(q.x + q.y0 * g.W);
   for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) {
@@ -110,14 +120,8 @@ function dayLight(g, plan, room, o) {
     if (foot) { block(k, X, foot - 16, TP, 40, 1); block(k, X, foot - 5, TP, 28, 2); }
     if ((l || r) && ((t && !g.isV(x, y - 1)) || foot)) for (let i = 0; i < 16; i++) { const w = Math.round(16 - Math.sqrt(256 - (16 - i) * (16 - i))); for (const [on, yy] of [[t && !g.isV(x, y - 1), Y + 26 + i], [foot, foot - 17 - i]]) if (on) { if (l) row(k, yy, X + 18, X + 18 + w, EDGE, 1); if (r) row(k, yy, X + TP - 18 - w, X + TP - 18, EDGE, 1); } }
   }
-  // where people work: over whoever sits, writes or serves there, and a little over every desk
-  const seen = (q, act) => { const dx = q.face === 'left' ? -18 : q.face === 'right' ? 18 : 0, dy = q.face === 'down' ? 14 : q.face === 'up' ? -26 : -6; const X = q.x * TP + dx, Y = q.y * TP + dy; at.push([X, Y]); pool(X, Y, 118, 78, WORK, 1, 3); if (act) pool(X, Y, 82, 50, WORK, 2, 3); }, at = [];
-  for (const q of Object.values(plan.people || {})) seen(q, true);
-  for (const q of plan.staff || []) if (!q.walk && q.work) seen(q, true);
-  for (const q of plan.extras || []) { const e = Array.isArray(q) ? { x: q[0], y: q[1], face: q[2], do: q[3] } : q; if (!e.do || AT_WORK.has(e.do)) seen({ ...e, face: e.face || 'up' }, !e.do || e.do === 'type' || e.do === 'write'); }
   for (const [n, x, y, q = {}] of plan.items || []) {
-    const p = PIECES[n]; if (!p || p.flat) continue; const w = (q.w || p.fw) * TP, base = (y + (q.h || p.fd)) * TP;
-    if (DESK.test(n) && !at.some(([a, b]) => Math.abs(a - x * TP - w / 2) < w / 2 + 40 && Math.abs(b - base) < 70)) pool(x * TP + w / 2, base - 8, (w >> 1) + 50, 62, WORK, 1, 3);
+    const p = PIECES[n]; if (!p || p.flat || !(p.glow || q.lamp)) continue; const w = (q.w || p.fw) * TP, base = (y + (q.h || p.fd)) * TP;
     // lamps: a small warm pool on the floor round them, by day too
     const lit = p.glow ? [x * TP + p.glow[0], p.glow[1] > 0 ? y * TP + 2 * p.glow[1] : base - 6, p.glow[2]] : q.lamp ? [x * TP + w - 28, base - 2, 0.8] : null;
     if (lit) { const [X, Y, k] = lit; pool(X, Y, Math.round(56 * k), Math.round(34 * k), WARM, 1); pool(X, Y, Math.round(34 * k), Math.round(20 * k), WARM, 2); }
@@ -177,18 +181,21 @@ export function bakeFloor(plan, env = {}) {
   const light = lamp ? null : dayLight(g, plan, room, { beams, lean, long, grey, dusk: sky.dusk > 0.4, day });
   // floors, each tile from its room; a thin wall's tile is shared by the rooms beside it. Painted a row
   // of tiles at a time on one strip, with the daylight already in it, and laid down room by room.
-  const PW = g.W * TP, strip = c.createImageData(PW, TP), fd = new Uint32Array(strip.data.buffer), lay = (x, y, w) => c.putImageData(strip, ox, oy + y, x, 0, w, TP);
-  const paint = (key, x0, y0, w) => {
+  const PW = g.W * TP, strip = c.createImageData(PW, TP), fd = new Uint32Array(strip.data.buffer), lay = (x, y, w, h) => c.putImageData(strip, ox, oy + y, x, 0, w, h);
+  // what a wall's top will cover needs no floor: the foot of a row above a back wall, the middle of a side wall
+  const back = new Set(); for (const q of g.cells) if (!q.low) back.add(q.x + q.y0 * g.W);
+  const hides = (a, b, y) => { for (let x = a; x < b; x++) if (!back.has(x + (y + 1) * g.W)) return false; return true; };
+  const paint = (key, x0, y0, w, h = TP) => {
     const fn = floorFn(room(key).floor); let last = null, px = 0;
-    if (!light || room(key).out) { for (let y = y0; y < y0 + TP; y++) for (let x = x0, i = (y - y0) * PW + x0; x < x0 + w; x++, i++) { const k = fn(x, y); if (k !== last) { last = k; px = pxOf(k); } fd[i] = px; } lay(x0, y0, w); return; }
+    if (!light || room(key).out) { for (let y = y0; y < y0 + h; y++) for (let x = x0, i = (y - y0) * PW + x0; x < x0 + w; x++, i++) { const k = fn(x, y); if (k !== last) { last = k; px = pxOf(k); } fd[i] = px; } lay(x0, y0, w, h); return; }
     const L = light.steps, T = light.tone(key); let of = null; // a colour and a step make one number, worked out once
-    for (let y = y0, i = x0; y < y0 + TP; y++, i += PW - w) for (let x = x0, j = y * PW + x0; x < x0 + w; x++, i++, j++) { const k = fn(x, y), l = L[j]; if (k !== last) { last = k; of = T.seen.get(k) || litSet(T, k); } fd[i] = of[l] || litPx(T, k, of, l); }
-    lay(x0, y0, w);
+    for (let y = y0, i = x0; y < y0 + h; y++, i += PW - w) for (let x = x0, j = y * PW + x0; x < x0 + w; x++, i++, j++) { const k = fn(x, y), l = L[j]; if (k !== last) { last = k; of = T.seen.get(k) || litSet(T, k); } fd[i] = of[l] || litPx(T, k, of, l); }
+    lay(x0, y0, w, h);
   };
   for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) {
     const k = g.at(x, y); if (k === ' ' || natural(k)) continue;
-    if (k !== '#') { let n = x + 1; while (n < g.W && g.at(n, y) === k) n++; paint(k, x * TP, y * TP, (n - x) * TP); x = n - 1; continue; }
-    if (g.isV(x, y)) for (const [sx, q] of [[0, g.at(x - 1, y)], [16, g.at(x + 1, y)]]) if (natural(q)) continue; else if (q !== ' ' && q !== '#') paint(q, x * TP + sx, y * TP, 16); else if (q === '#') R(c, INK, x * TP + sx, y * TP, 16, TP);
+    if (k !== '#') { let n = x + 1; while (n < g.W && g.at(n, y) === k) n++; paint(k, x * TP, y * TP, (n - x) * TP, hides(x, n, y) ? TP - CAP_H : TP); x = n - 1; continue; }
+    if (g.isV(x, y)) for (const [sx, q] of [[0, g.at(x - 1, y)], [16, g.at(x + 1, y)]]) if (natural(q)) continue; else if (q !== ' ' && q !== '#') { const mid = g.isV(x, y - 1) && g.isV(x, y + 1); paint(q, x * TP + sx + (mid && sx ? 6 : 0), y * TP, mid ? 10 : 16); } else if (q === '#') R(c, INK, x * TP + sx, y * TP, 16, TP);
   }
   // thresholds where one floor meets another
   for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) if (g.open(x, y)) {
@@ -233,7 +240,8 @@ export function bakeFloor(plan, env = {}) {
   for (const q of g.cells) if (q.low) {
     const x = q.x * TP, y = (q.y1 + 1) * TP - LOW_H - CAP_H + 6, m = matOf(plan.outside?.wall || 'brick'), fn = wallFn({ up: plan.outside?.wall || 'brick', pat: plan.outside?.pat || 'brick', wains: 'none', rail: 'steel' });
     for (let k = q.y0; k <= q.y1; k++) { const f = g.at(q.x, k - 1); if (k === q.y0 && f !== ' ' && f !== '#') put(floorFn(room(f).floor), x, k * TP, TP, Math.max(0, y - k * TP)); }
-    put((px, py) => fn(px, 10 + (py - y) % 18), x, y + CAP_H, TP, LOW_H); capH(c, x, y, TP); R(c, m.o, x, y + CAP_H + LOW_H - 1, TP, 1); A(c, INK, 0.35, x, y + CAP_H + LOW_H, TP, 4); A(c, INK, 0.16, x, y + CAP_H + LOW_H + 4, TP, 5);
+    if (!g.cells.some(k => k.low && k.x === q.x - 1 && k.y1 === q.y1)) { let n = 1; while (g.cells.some(k => k.low && k.x === q.x + n && k.y1 === q.y1)) n++; put((px, py) => fn(px, 10 + (py - y) % 18), x, y + CAP_H, n * TP, LOW_H); }
+    capH(c, x, y, TP); R(c, m.o, x, y + CAP_H + LOW_H - 1, TP, 1); A(c, INK, 0.35, x, y + CAP_H + LOW_H, TP, 4); A(c, INK, 0.16, x, y + CAP_H + LOW_H + 4, TP, 5);
   }
   // side walls: a cap down the screen; a free end shows its cut face
   for (const v of g.vs) {
