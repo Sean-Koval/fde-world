@@ -48,8 +48,8 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   check(mini.w >= mini.cw * 2, `minimap drawn at ${mini.w}px for ${mini.cw}px on screen`);
   await page.screenshot({ path: path.join(OUT, `gm-minimap-${vp.name}.png`) });
   await page.waitForFunction(() => window.__world.hud.miniNames, { timeout: 8000 }).catch(() => {});
-  const mn = await page.evaluate(() => { const m = window.__world.hud.miniNames; if (!m) return null; const hit = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1], R = m.placed.map(p => [p.x, p.y, p.w, p.h]); return { n: R.length, bad: R.filter((a, i) => R.some((b, j) => j > i && hit(a, b)) || m.blocks.some(b => hit(a, b)) || a[0] < 0 || a[0] + a[2] > m.cv.width || a[1] + a[3] > m.cv.height).length, weekly: m.placed.some(p => p.id === window.__world.city.weeklyCo?.id) || !!window.__world.city.weeklyAway }; });
-  check(mn && mn.n >= 9 && mn.bad === 0 && mn.weekly, `the minimap is painted, with ${mn?.n} names that cover no building and no other name, this week's among them`);
+  const mn = await page.evaluate(() => { const m = window.__world.hud.miniNames; if (!m) return null; const hit = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1], R = m.placed.map(p => [p.x, p.y, p.w, p.h]); const can = m.sites.filter(s => s.name && s.state !== 'locked'); return { n: R.length, missing: can.filter(s => !m.placed.some(p => p.id === s.id)).map(s => s.short), small: Math.min(...m.placed.map(p => p.h)) / (m.cv.width / window.__world.hud.miniCanvas.clientWidth), bad: R.filter((a, i) => R.some((b, j) => j > i && hit(a, b)) || m.blocks.some(b => hit(a, b)) || a[0] < 0 || a[0] + a[2] > m.cv.width || a[1] + a[3] > m.cv.height).length, weekly: m.placed.some(p => p.id === window.__world.city.weeklyCo?.id) || !!window.__world.city.weeklyAway }; });
+  check(mn && mn.n >= 5 && !mn.missing.length && mn.small >= 10 && mn.bad === 0 && mn.weekly, `the minimap names every place you can walk into (${mn?.n}, the smallest plate ${mn?.small.toFixed(1)} px high), over no building and no other name, this week's among them`);
   const box = await page.evaluate(() => { const r = window.__world.hud.mini.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
   await page.screenshot({ path: path.join(OUT, `gm-minimap-zoom-${vp.name}.png`), clip: { x: box[0], y: box[1], width: box[2], height: box[3] } });
 
@@ -88,6 +88,12 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
       await page.evaluate(() => { if (window.__round.sheet) window.__round.closeSheet(); window.__world.hud.gameMenu.close(); }); await sleep(80);
     }
     check(JSON.stringify(got) === JSON.stringify(want), `Esc and a number open each place (${JSON.stringify(got)})`);
+    // Backspace takes the Back button, from a sheet and from the map, but not out of a field you are typing in
+    await page.keyboard.press('Escape'); await sleep(60); await page.keyboard.press('5'); await sleep(250); await page.keyboard.press('Backspace'); await sleep(150);
+    check(await page.evaluate(() => !window.__round.sheet && window.__world.hud.gameMenu.view === 'menu'), 'Backspace goes back from a window to the menu');
+    await page.keyboard.press('1'); await sleep(300); await page.keyboard.type('ab'); await page.keyboard.press('Backspace'); await sleep(60);
+    check(await page.evaluate(() => window.__world.hud.gameMenu.view === 'map' && document.activeElement.value === 'a'), 'in the search field it only rubs out a letter');
+    await page.evaluate(() => window.__world.hud.gameMenu.close()); await sleep(60);
     await page.keyboard.press('Escape'); await sleep(60);
     const walk = []; for (const k of ['s', 'd', 's', 'a', 'w', 'w']) { await page.keyboard.press(k); walk.push(await page.evaluate(() => { const f = document.activeElement; return `${f.dataset.a}${f.matches(':focus-visible') && getComputedStyle(f).outlineStyle !== 'none' ? '' : ' (no ring)'}`; })); }
     check(new Set(walk).size >= 4 && !walk.some(x => /undefined|no ring/.test(x)), `WASD moves between buttons and the ring shows where you are (${walk.join(', ')})`);

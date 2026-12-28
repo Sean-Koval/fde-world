@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launch, open, timeActions, timeLoad } from '../../tools/perf/speed.mjs';
+import { launch, longSession, open, timeActions, timeLoad } from '../../tools/perf/speed.mjs';
 import { serve } from '../../tools/perf/serve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -41,6 +41,14 @@ try {
   const second = again.length ? await (async () => { const q = await open(browser, site.url, { errors }); await q.go(); return timeActions(q.page); })() : [];
   for (const a of acts) { const lim = LIMIT.find(([re]) => re.test(a.name))[1] * slow, b = second.find(x => x.name === a.name), best = b && b.ok && (!a.ok || b.ms < a.ms) ? b : a; check(best.ok && best.ms <= lim, `${a.name}: ${best.ms} ms${best.ok ? '' : ', never came'} (limit ${Math.round(lim)})`); }
   check(!(await p.page.evaluate(() => window.__world.aheadNow().some(x => x.state === 'done' && !x.pictures))), 'the places near you were painted ahead by the worker');
+  // ---- what is kept: a long session must stop growing
+  const q = await open(browser, site.url, { errors }); await q.go(); await new Promise(r => setTimeout(r, 4000));
+  const laps = await longSession(q.page), a = laps[1], z = laps.at(-1); console.log('after each lap of five companies and four side areas:', JSON.stringify(laps));
+  check(z.met <= 45, `people met inside companies are let go again: ${z.met} kept (limit 45)`);
+  check(z.mpx < 40 && z.pictures < 1100, `pictures in memory: ${z.pictures}, ${z.mpx} million pixels (limits 1100, 40)`);
+  check(z.mb - a.mb < 6, `memory from lap 2 to lap ${laps.length}: ${a.mb} to ${z.mb} MB (limit 6 more)`);
+  const spare = await q.page.evaluate(() => { const r = window.__world.game.renderer; return [r.maskTarget, r.maskSource].map(t => t?.width || 0); });
+  check(spare.every(w => w <= 1), 'no picture the size of the window is kept for masks nobody uses');
   check(!errors.length, `no errors in the page ${errors.slice(0, 3).join(' | ')}`);
 } finally { await browser.close(); site.close(); if (!keep && !given) rmSync(dir, { recursive: true, force: true }); }
 console.log(bad ? `\nspeed: ${bad} check(s) failed` : '\nspeed: all checks passed'); process.exit(bad ? 1 : 0);

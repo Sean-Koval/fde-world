@@ -800,9 +800,18 @@ def learn():
     for q in range(26):
         b.glow(1, 3 + q, 54, 1, 'cool', .8)
     raised(m, b, 7, H + 1, TY + 3, 3, 't1')
-    hvac(m, 24, 50, H - 3, 14, 18, 7, 's4')
-    vent(m, 9, 60, H - 3, 7, 2)
-    vent(m, 15, 60, H - 3, 5, 1.6)
+    # behind it a reading deck: warm boards, a parasol over a table, a low shelf and a tree in a tub
+    dk_ = top_face(T1 - T0 - 6, TB - TY - 8)
+    boards(dk_, 0, 0, dk_.w, dk_.h, 'w4', pitch=5, seed=4)
+    m.top(T0 + 3, T1 - 3, TY + 5, TB - 3, H - 2.9, dk_, m.sid())
+    sh = front_face(15, 6)
+    shelves(sh, 0, 0, sh.w, sh.h, 12, seed=6)
+    m.box(5, 20, 67, 71, H - 3, H + 3, front=sh, side='w3', top='white', solid=False, ground=False)
+    m.cylinder(28, 44, 4.5, H + 1, H + 2, 'white', top='white', solid=False, ground=False)
+    m.cylinder(28, 44, .6, H - 3, H + 12, 't0', solid=False, ground=False, top=False)
+    m.cone(28, 44, 9, H + 10, H + 15, 'r3')
+    m.box(33, 38, 62, 67, H - 3, H, front='t1', side='t0', top='w1', solid=False, ground=False)
+    bush(m, 35.5, 64.5, H + 2, 3.8, seed=3, base='g3')
     m.light(21, TY - 2, H + 2, 22, 'cool', .5)
     # ---- the canopy that ties the two together, and the name
     canopy(m, 2, 112, -2, 14, 31, 3, 'w3', 'w4', glow='lamp')

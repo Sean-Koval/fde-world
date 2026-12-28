@@ -46,6 +46,14 @@ export const SKILLS = [
   { id: 'integration', label: 'Integrating with customer systems', area: 'Integration', drill: 'integration', yard: true, hint: 'Find each system\'s quirk before it bites: freshness, access, limits under load, what a field really holds.' },
   { id: 'exec', label: 'Explaining to executives', area: 'Communication', fin: 'exec', hint: 'One number they care about, who stays in charge, no jargon, under 120 words.' },
 ];
+// What each skill is, in a line, for someone who hasn't shown it yet.
+export const SKILL_WHAT = {
+  discovery: 'Finding out what is really going on: who to ask, what to ask, and when you know enough.', framing: 'Turning a request into the problem behind it, with a number that says when it is solved.',
+  decomp: 'Splitting the work into parts, in order, with a first piece small enough to prove something.', constraint: 'Changing the plan fast when a rule, a date or a system changes under you.',
+  design: 'Choosing how the parts fit: what the model does, what plain code does, who checks, what it costs.', injection: 'Keeping text from outside away from anything that can act on it.',
+  evaldesign: 'Building the test that says whether it works, before launch and after.', judge: 'Knowing when a model can grade another model, and proving it agrees with people.',
+  stats: 'Telling a real improvement from luck.', integration: 'Working with the systems a customer already has, and the surprises inside them.', exec: 'Saying it to someone with two minutes and a budget.',
+};
 export const LEVELS = ['Not yet seen', 'Beginner', 'Developing', 'Competent', 'Strong', 'Interview-ready'];
 
 export function evidence(skill, hist = PRO.hist, drills = DRILLS.hist) {
@@ -90,7 +98,8 @@ export function skillMap(hist = PRO.hist, drills = DRILLS.hist, now = today()) {
 export function suggestDrill(map = skillMap()) {
   const done = k => DRILLS.hist.filter(d => d.kind === k).length;
   const c = DRILL_KINDS.map(k => ({ k, s: map.find(m => m.id === k.skill) })).filter(x => x.s);
-  c.sort((a, b) => (a.s.level || 0) - (b.s.level || 0) || (a.s.mean ?? 0) - (b.s.mean ?? 0) || done(a.k.id) - done(b.k.id));
+  c.sort((a, b) => (a.s.level || 0) - (b.s.level || 0) || (a.s.mean ?? 0) - (b.s.mean ?? 0) || done(a.k.id) - done(b.k.id)
+    || (b.k.id === 'framing') - (a.k.id === 'framing')); // nothing to go by: finding the real problem comes first in the work too
   return c.length ? c[0].k : DRILL_KINDS[0];
 }
 

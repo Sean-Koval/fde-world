@@ -36,5 +36,21 @@ try {
   assert.ok(r.rabbit.includes('hop'), `rabbit: ${r.rabbit}`); assert.ok(r.cat.at(-1) === 'rest/sit', `cat: ${r.cat}`);
   assert.ok(r.day === 0 && r.night >= 2, `fireflies: ${r.day} by day, ${r.night} at night`); assert.ok(r.still && r.quiet, 'moves with less motion on');
   assert.ok(r.us < 200, `${r.us.toFixed(0)} microseconds a frame`); assert.deepEqual(errors, []);
+  // the side areas have a few of their own
+  for (const id of ['works', 'docks', 'yard', 'spire']) {
+    await p.evaluate((id) => { const w = window.__world; w.city.scene.resume(); const z = window.__zones.find((q) => q.id === id); w.city.enterZone(z, z.dir); }, id);
+    await p.waitForFunction((id) => window.__world.zone?.zoneId === id && window.__world.zone.beasts && window.__world.mode === 'zone', { timeout: 30000 }, id);
+    const q = await p.evaluate(() => {
+      const z = window.__world.zone, B = z.beasts, ok = (b) => B.grid.walkable(Math.floor(b.x / 16), Math.floor((b.y - 1) / 16)), out = { kinds: B.list.map((b) => b.kind), flies: B.flies.length, butterflies: z.critters.flies.length };
+      z.scene.pause(); out.hidden = B.list.filter((b) => b.kind !== 'squirrel' && !B.open(Math.floor(b.x / 16), Math.floor((b.y - 1) / 16))).length;
+      for (const b of B.list) for (let i = 0; i < 1500; i++) { B.t += 1 / 15; b.lift = 0; B[b.kind](b, 1 / 15, []); }
+      out.lost = B.list.filter((b) => b.kind !== 'squirrel' && !ok(b)).map((b) => `${b.kind} ${b.x},${b.y}`); z.scene.resume(); return out;
+    });
+    assert.ok(q.kinds.includes('cat') && q.kinds.includes('rabbit'), `${id}: ${q.kinds}`); assert.equal(q.hidden, 0, `${id}: resting out of sight`); assert.deepEqual(q.lost, [], `${id}: where feet cannot go`);
+    console.log(`ok   ${id}: ${q.kinds.length} animals, ${q.flies} fireflies, ${q.butterflies} butterflies`);
+    await p.waitForFunction(() => window.__world.zone?.arriveT === 0, { timeout: 30000 }); await p.evaluate(() => window.__world.zone.leave());
+    await p.waitForFunction(() => window.__world.mode === 'city' && window.__world.city.sys.isActive(), { timeout: 30000 }); await new Promise((r) => setTimeout(r, 900));
+  }
+  assert.deepEqual(errors, []);
   console.log(`ok   small animals: ${r.kinds.length} of them, ${r.us.toFixed(1)} microseconds a frame`);
 } finally { await b.close(); }

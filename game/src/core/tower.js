@@ -260,12 +260,13 @@ export function loadTower() {
 function cleanRun(r) {
   const f = r && floorOf(r.n); if (!f || !Number.isFinite(r.seed)) return null;
   const out = { n: r.n, seed: r.seed >>> 0, i: r.i | 0, res: Array.isArray(r.res) ? r.res : [], done: !!r.done };
+  if (r.first) out.first = true;
   if (!f.boss) {
     out.owed = obj(r.owed) ? r.owed : {};
     if (!obj(r.job)) return out;                                                 // a quiz, also one begun before this floor had a job
     if (r.job.t !== JOB_OF[r.n] || r.job.v !== JOB_V) return null;
     const job = makeJob(r.job.t, out.seed, rulesOf(r.n).count - restOf(r.n)), done = readyJob(job, r.job.picks);
-    out.job = { t: r.job.t, v: JOB_V, picks: done ? r.job.picks : null, seen: done && !!r.job.seen, tried: r.job.tried ? 1 : 0 };
+    out.job = { t: r.job.t, v: JOB_V, picks: done ? r.job.picks : null, seen: done && !!r.job.seen, tried: r.job.tried ? 1 : 0, asked: job.qs && Array.isArray(r.job.asked) ? [...new Set(r.job.asked)].filter(id => job.qs.some(q => q.id === id)).slice(0, job.time) : [] };
     if (!done) { out.res = []; out.i = 0; out.done = false; }
     return out;
   }
@@ -301,7 +302,7 @@ export function floorQuestions(n, seed, owed = {}) {
 }
 
 // After a hands-on job: two questions of the floor's other kinds.
-const JOB_KIND = { gate: 'injection2', line: 'decomp', bench: 'judge2', slice: 'scope', dials: 'cost' };
+const JOB_KIND = { gate: 'injection2', line: 'decomp', bench: 'judge2', slice: 'scope', dials: 'cost', ask: 'framing2', wire: 'design' };
 const restQuestions = (f, seed, owed) => (restOf(f.n) ? highFloorQuestions({ ...f, kinds: f.kinds.filter(k => k !== JOB_KIND[JOB_OF[f.n]]) }, seed, owed, restOf(f.n)) : { questions: [], kinds: [] });
 const questionsOf = r => (r.job ? restQuestions(floorOf(r.n), r.seed, r.owed) : floorQuestions(r.n, r.seed, r.owed));
 
@@ -321,7 +322,7 @@ export function startFloor(n) {
   TOWER.run = { n, seed: hashSeed(n, t), i: 0, res: [], done: false };
   // the first landing you see is not the first one everybody sees
   if (f.boss) { TOWER.who ||= newSeed(); Object.assign(TOWER.run, { seed: subSeed(TOWER.run.seed ^ TOWER.who, 7), steps: [], tell: null, v: CASE_V }); }
-  else if (JOB_OF[n]) Object.assign(TOWER.run, { seed: subSeed(TOWER.run.seed ^ (TOWER.who ||= newSeed()), 17), job: { t: JOB_OF[n], v: JOB_V, picks: null, seen: false, tried: 0 } });
+  else if (JOB_OF[n]) Object.assign(TOWER.run, { seed: subSeed(TOWER.run.seed ^ (TOWER.who ||= newSeed()), 17), job: { t: JOB_OF[n], v: JOB_V, picks: null, seen: false, tried: 0, asked: [] } });
   if (!f.boss) TOWER.run.owed = Object.fromEntries(Object.entries(TOWER.miss).filter(([k]) => ks.includes(k.split('-')[0])));
   save();
   return TOWER.run;
@@ -347,6 +348,12 @@ export function commitJob(picks) {
 }
 export const jobResult = () => { const r = TOWER.run; return r && r.job && r.job.picks ? gradeJob(jobNow(r), r.job.picks) : null; };
 export function tryJob() { const r = TOWER.run; if (!r || !r.job || r.job.picks || r.job.tried) return false; r.job.tried = 1; save(); return true; }
+// Ask the customer one more thing, while there is time.
+export function askOne(id) {
+  const r = TOWER.run; if (!r || !r.job || r.job.picks) return false;
+  const b = jobNow(r), a = r.job.asked || (r.job.asked = []); if (!b.qs || a.length >= b.time || a.includes(id) || !b.qs.some(q => q.id === id)) return false;
+  a.push(id); save(); return true;
+}
 export function nextJob() {
   const r = TOWER.run; if (!r || !r.job || r.done || !r.job.picks) return null;
   r.job.seen = true;
@@ -430,7 +437,7 @@ export function finishRun() {
   if (!r.done) {
     r.done = true; r.i = r.steps ? run.cs.shifts.length : run.questions.length;
     TOWER.best[r.n] = Math.max(TOWER.best[r.n] | 0, ok);
-    if (cleared && r.n > TOWER.top) TOWER.top = r.n;
+    if (firstClear) { TOWER.top = r.n; r.first = true; }   // kept with the run, so the result page still knows
     if (r.steps) recordDrill({ kind: 'stats', seed: r.seed }, ok, total);
     else if (r.job && r.n <= 12) recordDrill({ kind: run.floor.kind, seed: r.seed }, ok, total);
     else if (run.drill) recordDrill(run.drill, ok, total, { misses: run.questions.filter((q, k) => !(r.res[k] && r.res[k].ok)).map(q => q.base || q.id) });

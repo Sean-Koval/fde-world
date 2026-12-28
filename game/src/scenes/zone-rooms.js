@@ -18,6 +18,8 @@ import worksPlan from '../floors/side/works.js';
 import { LEVELS as WORK_LEVELS, BRIEFS, loadWorks, worksLine, levelOpen as worksOpen, starsOf, WORKS, BREAK_N } from '../core/works.js';
 import { HARBOUR_ROOM } from './room-harbour.js';
 import { SWITCH_ROOM } from './room-switch.js';
+import { SHOPS } from './room-shops.js';
+import { HOME } from './room-home.js';
 
 const stop = (z) => z.stopMoving();
 
@@ -57,6 +59,9 @@ const WORKS_ROOM = {
   },
 };
 
+// Homes and shops of Harbor Park, by lot: straight in from the street and back out to it (world/housedoor.js).
+const made = {};
+export const houseRoomOf = (id) => made[id] ||= (SHOPS[id] || HOME[id])?.();
 export const ROOM_LAYOUTS = { docks: HARBOUR_ROOM, works: planRoom(worksPlan, WORKS_ROOM), yard: SWITCH_ROOM };
 // Speech keys of the people inside, so the prompt hides while they talk.
-export const ROOM_GUIDE_KEYS = { harbourmaster: 'docks-master', lead: 'works-lead', operator: 'yard-operator', log: 'biz-note', plans: 'biz-note', worker: 'side-worker' };
+export const ROOM_GUIDE_KEYS = { harbourmaster: 'docks-master', lead: 'works-lead', operator: 'yard-operator', log: 'biz-note', plans: 'biz-note', worker: 'side-worker', cat: 'biz-note', bed: 'biz-note', keeps: 'biz-note', wobbly: 'biz-note', menu: 'biz-note', oven: 'biz-note', racks: 'biz-note', unfinished: 'biz-note', stacks: 'biz-note', buckets: 'biz-note', board: 'biz-note' };

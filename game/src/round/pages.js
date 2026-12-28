@@ -1,25 +1,19 @@
-// Pages outside the round: calm company list, progress ladder, notebook and menu sheets.
-import { flagged } from './steps/brief.js';
+// Pages outside the round: calm company list, progress ladder and menu sheets. The notebook is notebook.js.
 import { placeOf } from '../world/places.js';
-import { seenNotes, staffOf, lookOf } from '../core/floor.js';
-import { esc, firstName } from '../core/text.js';
+import { esc } from '../core/text.js';
 import { SET } from '../core/settings.js';
 import { AI, aiLabel } from '../core/ai.js';
 import '../ui/settings.css';
 import { boardOn, boardName } from '../core/board.js';
 import { PRO, TIERS, listCompanies, lastPlay } from '../core/progress.js';
 import { DIMS, WEAK } from '../core/scoring.js';
-import { noteOf, person, discoveries } from '../core/round-state.js';
 import { getScenario } from '../core/scenarios.js';
 import { bus } from '../bus.js';
 import { world } from '../world/state.js';
 import { isMusicOn } from '../audio/audio.js';
 import { twoTap } from '../ui/ui.js';
-import { $, $$, sfx, icon, discTags } from './dom.js';
+import { $, $$, sfx, icon } from './dom.js';
 import { calmGuideHTML } from './learn.js';
-import { serviceLogHTML } from './yard.js';
-import { workSoFar } from '../core/joins.js';
-import { goLiveOn } from '../core/golive.js';
 
 export function pageList(C) {
   const list = listCompanies();
@@ -58,41 +52,6 @@ export function progressHTML() {
     <p class="mute" style="font-size:13px">Move up after two Hire rounds or better on different days. Move down after two Lean no rounds in a row.${(PRO.up || []).length ? ` You have ${PRO.up.length} of 2 toward the next tier.` : ''}</p>
     <h2>Skills</h2>${series}<h2>Weak areas</h2>${weak || '<p class="mute">Play a round to see these.</p>'}${agree ? '<h2>Judging yourself</h2>' + agree : ''}
     <h2>Rounds</h2>${h.length ? h.slice().reverse().map(x => `<div class="note2"><div class="q2">${esc(x.date)} · ${esc(x.verdict)} · ${(+x.avg).toFixed(2)}${x.mode === 'claude' ? ' · Claude' : ''}</div>${esc(x.name)}${x.take ? `<div class="mute" style="font-size:13px">Takeaway: ${esc(x.take)}</div>` : ''}</div>`).join('') : '<p class="mute">No rounds yet.</p>'}`;
-}
-
-// What you saw and heard walking round, each with where it came from.
-function seenHTML(C) {
-  const { sc, R } = C, s = seenNotes(sc, R), h = (R.heard || []).map(id => staffOf(sc, id)).filter(Boolean); if (!s.length && !h.length) return '';
-  return `${s.length ? `<h2>Seen (${s.length})</h2>${s.map(x => `<div class="find seen"><b>${esc(x.look.source)}</b>${esc(x.look.note)}</div>`).join('')}` : ''}${h.length ? `<h2>Said in passing</h2>${h.map(p => `<div class="note2"><b>${esc(p.name)}</b>, ${esc(p.role)}<br>${esc(p.lines.join(' '))}</div>`).join('')}` : ''}`;
-}
-export function notebookHTML(C, tab) {
-  const R = C.R, sc = C.sc;
-  if (!R) return progressHTML();
-  const tabs = ['findings', 'log', 'brief', 'work', 'systems'];
-  let h = `<div class="tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === tab}" class="${t === tab ? 'on' : ''}" data-tab="${t}">${{ findings: 'Findings', log: 'Log', brief: 'Brief', work: 'Cards', systems: 'Systems' }[t]}</button>`).join('')}</div>`;
-  if (tab === 'findings') {
-    const chg = R.found.filter(id => String(id).startsWith('S'));
-    if (chg.length) h += `<h2>News</h2>` + chg.map(id => { const n = noteOf(sc, id); return n ? `<div class="find"><b>${esc(firstName(person(sc, n.who).name))}, news</b>${esc(n.short)}</div>` : ''; }).join('');
-    if (sc.tier <= 2) {
-      const fs = R.found.filter(id => !String(id).startsWith('S'));
-      h += `<h2>Findings (${fs.length})</h2>` + (fs.length ? fs.map(id => { const n = noteOf(sc, id), by = (R.foundBy || {})[id], l = by && lookOf(sc, by); return n ? `<div class="find"><b>${l ? esc(l.source) : esc(firstName(person(sc, n.who).name))}${n.kind === 'follow-up' ? ', follow-up' : ''}</b>${esc(n.short)}</div>` : ''; }).join('') : '<p class="mute">Nothing yet. Findings appear here when someone tells you something that matters.</p>');
-    } else {
-      h += `<h2>Pinned (${R.pins.length})</h2>` + (R.pins.length ? R.pins.map(i => { const l = R.log[i]; return l ? `<div class="find"><b>${esc(firstName(person(sc, l.to).name))}</b>${esc(l.a)}</div>` : ''; }).join('') : '<p class="mute">At tier 3 and up nothing is flagged for you. Pin answers that matter.</p>');
-    }
-    h += seenHTML(C);
-  } else if (tab === 'log') {
-    const disc = discoveries(sc, R);
-    h += R.log.length ? R.log.map(l => `<div class="note2${disc[l.i] ? ' found' : ''}"><div class="q2">${l.q ? `To ${esc(firstName(person(sc, l.to).name))}: ${esc(l.q)}` : `${esc(firstName(person(sc, l.to).name))}, unprompted`}</div>${esc(l.a)}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}</div>`).join('') : '<p class="mute">No questions asked yet.</p>';
-  } else if (tab === 'work') {
-    const l = workSoFar(R, goLiveOn(sc));
-    h += l.length ? l.map(s => `<section class="nb-w" data-step="${esc(s.step)}"><h2>${esc(s.step)}</h2><dl>${s.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`).join('') : '<p class="mute">Each card you lock is kept here, so you can read it again while you write the next one.</p>';
-  } else if (tab === 'systems') {
-    h += serviceLogHTML();
-  } else {
-    const b = sc.brief, fl = flagged(sc, R);
-    h += `${fl.length ? `<h2>You flagged</h2>${fl.map(l => `<div class="find">${esc(l.t)}</div>`).join('')}` : ''}<div class="find"><b>Ask</b>${esc(b.stated_ask)}</div>${b.public_numbers.map(n => `<div class="note2">${esc(n)}</div>`).join('')}<h2>People</h2>${sc.cast.map(c => `<div class="note2">${C.portraitImg(c.id)} <b>${esc(c.name)}</b>, ${esc(c.role)}</div>`).join('')}`;
-  }
-  return h;
 }
 
 /* ---------- settings, and the menu you get inside a round ---------- */

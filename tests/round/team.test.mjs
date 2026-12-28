@@ -16,4 +16,5 @@ if (!globalThis.__TEAM_BUNDLED__) {
   const { run } = await import(pathToFileURL(out).href);
   const n = await run(assert);
   console.log(`team board: ok (${n} checks)`);
+  process.exit(0); // the board keeps a timer going for as long as the page is open
 }

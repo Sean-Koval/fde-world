@@ -24,9 +24,10 @@ const keepStore = (o) => { for (const k of Object.keys(saved)) delete saved[k]; 
 let ready = null, M = null, T = null, base = null;
 async function init({ art, store }) {
   shim(); keepStore(store);
-  const [pics, density, assets, seasons, state, note, office, zone] = await Promise.all([
+  const [pics, density, assets, seasons, state, note, office, zone, people] = await Promise.all([
     Promise.all(Object.entries(art).map(async ([key, url]) => { const r = await fetch(url); if (!r.ok) throw new Error(url); return [key, await createImageBitmap(await r.blob())]; })),
-    import('../density.js'), import('../assets.js'), import('../seasons.js'), import('../state.js'), import('../notes.js'), import('../../scenes/Office.js'), import('../../scenes/Zone.js')]);
+    import('../density.js'), import('../assets.js'), import('../seasons.js'), import('../state.js'), import('../notes.js'), import('../../scenes/Office.js'), import('../../scenes/Zone.js'), import('../people.js')]);
+  people.namesOnly();
   M = { ...density, ...seasons, world: state.world, ...note, Office: office.OfficeScene, Zone: zone.ZoneScene };
   T = new FakeTextures(); for (const [k, p] of pics) T.addImage(k, p);
   assets.buildTextures({ textures: T }); base = new Set(T.getTextureKeys());

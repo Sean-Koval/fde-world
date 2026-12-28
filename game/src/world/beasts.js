@@ -12,8 +12,8 @@ const show = (s, n) => { const f = frame('props', n); if (f && s.frame.name !== 
 
 export class Beasts {
   // map: the place (ground, W, H). grid: where feet can go. trees: [{ x, y }] a trunk's foot. flowers: [{ x, y }]. top: the night layer's depth.
-  // walls: buildings, trees and benches as drawn (nothing rests behind one, where nobody would see it). near: where the first cat lives, by your own front door.
-  constructor(scene, { map, grid, trees = [], flowers = [], walls = [], near: door = null, top = 9000 }) {
+  // few: a side area, with fewer of each. walls: buildings, trees and benches as drawn (nothing rests behind one, where nobody would see it). near: where the first cat lives, by your own front door.
+  constructor(scene, { map, grid, trees = [], flowers = [], walls = [], near: door = null, top = 9000, few = false }) {
     this.scene = scene; this.map = map; this.grid = grid; this.t = 0; this.top = top; this.walls = walls; this.list = []; this.flies = [];
     if (!frame('props', 'cat0_sit0')) return;
     const g = map.ground, season = currentSeason(), { W, H } = map;
@@ -21,16 +21,17 @@ export class Beasts {
     const lawns = [], paving = [];
     for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) if (this.open(x, y)) { if (this.lawn(x, y) && this.lawn(x - 1, y) && this.lawn(x + 1, y)) lawns.push([x, y]); else if (/^(plaza|sidewalk)/.test(g[y][x]) && this.lawn(x, y - 1)) paving.push([x, y]); }
     const at = ([x, y]) => ({ x: x * T + 8, y: y * T + 11 }), add = (kind, p, extra) => { const f = frame('props', extra.first); this.list.push({ kind, s: scene.add.image(p.x, p.y, f.key, f.frame).setOrigin(...f.meta.anchor).setDepth(p.y), x: p.x, y: p.y, home: p, wait: between(1, 6), face: Math.random() < 0.5 ? -1 : 1, state: 'rest', ph: Math.random() * 9, ...extra }); };
-    if (lawns.length < 20) return;
+    if (lawns.length < 12) return;
+    const [cats, squirrels, rabbits, swarms] = few ? [1, 2, 2, 4] : [CATS, SQUIRRELS, RABBITS, SWARMS], coat = few ? map.ground.flat().filter((n) => n === 'grass').length % 3 : 0;   // a side area is smaller, and its cat is always the same one
     const step = []; if (door) for (let y = -3; y <= 4; y++) for (let x = -7; x <= 7; x++) { const X = Math.floor(door.x / T) + x, Y = Math.floor(door.y / T) + y; if (Math.abs(x) > 2 && this.open(X, Y) && /^plaza/.test(g[Y][X])) step.push([X, Y]); }
-    for (let i = 0; i < CATS; i++) add('cat', at(any(!i && step.length ? step : paving.length ? paving : lawns)), { coat: i, first: `cat${i}_sit0`, pose: i % 2 ? 'sit' : 'nap' });
+    for (let i = 0; i < cats; i++) add('cat', at(any(!i && step.length ? step : paving.length ? paving : lawns)), { coat: (i + coat) % 3, first: `cat${(i + coat) % 3}_sit0`, pose: i % 2 ? 'sit' : 'nap' });
     const near = trees.filter((t) => !this.hidden(t.x, t.y + 6) && lawns.some(([x, y]) => Math.abs(x * T + 8 - t.x) < 40 && Math.abs(y * T + 11 - t.y) < 40));
-    for (let i = 0; i < Math.min(SQUIRRELS, near.length); i++) { const t = near[(i * 7 + 3) % near.length]; add('squirrel', { x: t.x + between(-14, 14), y: t.y + between(3, 9) }, { tree: t, first: 'squirrel_sit0' }); }
-    if (season !== 'winter') for (let i = 0; i < RABBITS; i++) add('rabbit', at(any(lawns)), { first: 'rabbit_sit0' });
+    for (let i = 0; i < Math.min(squirrels, near.length); i++) { const t = near[(i * 7 + 3) % near.length]; add('squirrel', { x: t.x + between(-14, 14), y: t.y + between(3, 9) }, { tree: t, first: 'squirrel_sit0' }); }
+    if (season !== 'winter') for (let i = 0; i < rabbits; i++) add('rabbit', at(any(lawns)), { first: 'rabbit_sit0' });
     // fireflies in small swarms, each over one patch of flowers in the open
     if ((season === 'summer' || season === 'spring') && scene.textures.exists('fx_dot')) {
       const patch = flowers.filter((f) => this.open(Math.floor(f.x / T), Math.floor(f.y / T)));
-      for (let i = 0; i < Math.min(SWARMS, patch.length) * SWARM; i++) {
+      for (let i = 0; i < Math.min(swarms, patch.length) * SWARM; i++) {
         const f = patch[(Math.floor(i / SWARM) * 6151) % patch.length], lamp = (k, tint, size) => scene.add.image(f.x, f.y, k).setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setDepth(top + 2).setScale(size).setVisible(false);
         this.flies.push({ home: f, ph: i * 1.7, r: 12 + (i % SWARM) * 7, s: lamp('fx_dot', 0xf4ffb0, 0.7), glow: lamp('fx_glow', 0xc8f060, 0.15) });
       }

@@ -1,7 +1,8 @@
 // Moves the world between city and engagement (office band) modes in response to round events.
 import { bus } from '../bus.js';
 import { world, fitView } from './state.js';
-import { needScene } from './parts.js';
+import { needScene, whenIdle } from './parts.js';
+import { forgetMet } from './people.js';
 import { allArt } from './assets.js';
 import { takeAhead } from './ahead/index.js';
 import { setMusicMode } from '../audio/audio.js';
@@ -50,6 +51,7 @@ export function initDirector(game, hud) {
     setMusicMode('city');
     await nextFrame();
     await hud.iris('open');
+    whenIdle().then(() => { if (world.mode === 'city') forgetMet(game); });
   }));
 
   // Side zones past the city's road ends. The city sleeps while you're out there, like it does for an office.

@@ -134,6 +134,14 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   // 5. Draft and Test: lay out a design with taps, a drag and keys, run traffic, three stars
   await press('#round [data-brief="pinecrest"]'); await sleep(150);
   check(await page.evaluate(() => document.querySelectorAll('#round [data-slot^="p"]').length === 8 && document.querySelectorAll('#round [data-slot^="s"]').length === 4 && document.querySelector('#round #wkRun')?.disabled), 'the board has eight path slots and four rail slots; Run waits for a part');
+  const note = await page.evaluate(() => document.querySelector('#round .wk-wren')?.textContent || '');
+  check(/promises/.test(note) && !/retriev|evals|model/i.test(note), 'the very first brief opens with a word from Wren, and no answer in it');
+  if (!vp.hasTouch) {
+    const said = () => page.evaluate(() => document.querySelector('#round #wkDoes')?.textContent || '');
+    await page.hover('#round [data-part="audit"]'); await sleep(80); const on = await said();
+    await page.hover('#round .wk-btitle'); await sleep(80); const off = await said();
+    check(/Audit log:/.test(on) && !/Audit log/.test(off), 'resting the mouse on a part says what it does');
+  }
   await press('#round [data-part="retriever"]');
   check(await page.evaluate(() => /Retriever/.test(document.querySelector('#round .wk-does')?.textContent || '')), 'picking a part says what it does');
   await press('#round [data-slot="p0"]');
@@ -204,6 +212,8 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
     trace: [...el.querySelectorAll('.wk-mini')].map(x => x.textContent + (x.classList.contains('stop') ? '!' : '')).join('>'), first: document.querySelector('#round .wk-first b')?.textContent || '', stamp: st.opacity === '1' && el.querySelector('.wk-stamp').textContent }; });
   check(why.marks === why.n && why.on === 'llm' && why.trace === 'USERS>SEARCH>MODEL!', `the drawing marks the part that gave way, and the event shows how far requests got (${why.trace}, mark ${why.marks})`);
   check(why.stamp === 'Breaks' && /Dropped at the spike/.test(why.first), 'the stamp shows, and it says what to fix first');
+  const spend = await page.evaluate(() => [...document.querySelectorAll('#round .wk-spend')].map(x => x.textContent).join(' | '));
+  check(/Where the time goes.*LLM call.*Where the money goes.*LLM call.*a month/s.test(spend), `under the drawing: where the time and the money go (${spend.slice(0, 80)})`);
   await press('#round [data-replay]'); await sleep(450);
   check(await page.evaluate(() => !!document.querySelector('#round .wk-runwrap .hit')), 'a break can be watched again');
   await press('#round [data-edit]');

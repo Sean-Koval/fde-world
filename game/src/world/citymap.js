@@ -489,7 +489,7 @@ export function buildCity(companies) {
     return on.sort((u, v) => key(u) - key(v))[0] || null;
   }).filter(Boolean));
   squares.forEach((s, i) => {
-    s.name = NAMES[i]; if (i === 1 || i > 3) s.nameRow = -3; // (a sign or the border's trees stand over the south side of these)
+    s.name = NAMES[i]; if (i !== 2 && i !== 3) s.nameRow = -3; // (a lamp, a sign or the border's trees stand over the south side of these)
     s.entry = entrySquares.has(s); s.feature = i || s.entry ? 'mosaic' : 'tree_ring';
     const railCorner = rails.find(([x, y]) => x >= s.c && x <= s.c + 2 && y >= s.r && y <= s.r + 2);
     // the free 2x2 (or 3x3) of the square's middle, away from the rails

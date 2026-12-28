@@ -257,7 +257,8 @@ def meridian():
     m.box(0, 96, Y, Y + 64, 0, H, front=f, side=s, top=False)
     band(m, 0, 96, Y, Y + 64, 34, 2, 'c4')
     cornice(m, 0, 96, Y, Y + 64, H - 2, 'white', out=2)
-    hip_roof(m, 0, 96, Y, Y + 64, H + 1.5, 28, 's0', over=3, seed=3, ridge=22)
+    sil = mix('s3', 'c1', .45)                 # cedar shingles that the sea air has turned silver
+    hip_roof(m, 0, 96, Y, Y + 64, H + 1.5, 28, sil, over=3, seed=3, ridge=22)
     for x in (12, 74):
         chimney(m, x, 44, 70, 100, 8, 8, 'r1', pots=2, smoke=x == 12)
     # dormer in the left slope
@@ -265,7 +266,7 @@ def meridian():
     boards(d, 0, 0, d.w, d.h, 'white', pitch=5)
     win(d, 2.5, 1.5, 7, 9, frame='white', cols=2, rows=2, glow='warm')
     m.box(5, 17, 18, 42, 64, 76, front=d, side='c3', top=False, solid=False, ground=False)
-    gable(m, 5, 17, 18, 42, 76, 6, 's0', over=1.5, wall=front_face(12, 6, 'white'), wallside='white')
+    gable(m, 5, 17, 18, 42, 76, 6, sil, over=1.5, wall=front_face(12, 6, 'white'), wallside='white')
     # the white house front
     gx0, gx1, gy = 21, 69, 4
     w = gx1 - gx0
@@ -294,7 +295,7 @@ def meridian():
     t.glow(w - 5, 21, 10, 14, 'warm')
     t.vline(w, 21, 15, 'white')
     t.hline(w - 7, 28, 15, 'white')
-    gable(m, gx0, gx1, gy, 46, H, 27, 's0', over=3, wall=t, wallside='white', seed=1)
+    gable(m, gx0, gx1, gy, 46, H, 27, sil, over=3, wall=t, wallside='white', seed=1)
     sign(m, 'MERIDIAN', 45, H - 9, gy - 1, face='u0', ink='y3', rim='y1', w=46)
     # porch
     px0, px1 = 31, 59
@@ -659,7 +660,7 @@ def northfield():
     """Northfield Commercial: a brick warehouse under a saw-tooth roof, let to small shops at street level; tank, fire escape, roof cafe."""
     m = Model('co_northfield')
     H, Y, YB, W = 73, 14, 80, 81
-    br = mix('w2', 'r1', .42)
+    br = mix('n0', 'w3', .42)          # buff stock brick, sooted by the works
     slab(m, 4, 101, -10, 24, 's4')
     f = front_face(W, H)
     bricks(f, 0, 0, f.w, f.h, br, seed=5)

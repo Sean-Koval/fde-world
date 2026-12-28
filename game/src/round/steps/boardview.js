@@ -7,7 +7,7 @@ import { esc } from '../../core/text.js';
 import { calmMotion } from '../../core/settings.js';
 import { $, $$, sfx } from '../dom.js';
 import { BW, BH, NW, NH, TW, KINDS, WHOS, MAX_NODES, addNode, addEdge, setWho, removePiece, nodeOf, tidy, tallSpot, costOf, usd } from '../../core/steps/board.js';
-import { boardNext, settleAt, clearSpot, linkNew, splitEdge } from '../../core/steps/boardedit.js';
+import { boardNext, settleAt, clearSpot, linkNew, splitEdge, makeRoom } from '../../core/steps/boardedit.js';
 
 const PALETTE = [['in', null, 'Comes in', 'What starts it'], ['step', 'rules', 'Rules or code', 'Same facts, same result'], ['step', 'model', 'Model', 'Reads, writes, suggests'], ['step', 'person', 'Person', 'Decides or checks'], ['sys', null, 'Their system', 'Where records live'], ['out', null, 'Goes out', 'What someone gets']];
 const HINT = { in: 'What arrives, and from whom?', rules: 'What does it check or do?', model: 'What does it read, and what does it give back?', person: 'Who, and what do they decide?', sys: 'Which system of theirs?', out: 'What goes out, and to whom?' };
@@ -35,7 +35,8 @@ export function mountBoard(el, o) {
   const height = () => { const low = Math.max(0, ...b.nodes.map(n => (n[Y] || 0) + NH)); return tall ? Math.max(430, low + 60) : Math.min(BH, Math.max(ro ? 200 : 430, low + (ro ? 28 : 70))); };
 
   /* ---- drawing ---- */
-  function fit() { if (dead) return; const w = scr.clientWidth || W, h = height(), byW = w / W, room = o.maxH && !tall ? o.maxH() : 1e6; scale = Math.max(tall ? 0.8 : 0.5, Math.min(o.maxScale || 1.35, byW, Math.max(0.55, room / h))); surf.style.width = W + 'px'; surf.style.height = h + 'px'; surf.style.transform = `scale(${scale})`; scr.style.height = Math.ceil(h * scale) + 'px'; surf.style.marginLeft = Math.max(0, (w - W * scale) / 2) + 'px'; }
+  // A board you draw on never shrinks its words past reading: a full one runs down the page a little instead.
+  function fit() { if (dead) return; const w = scr.clientWidth || W, h = height(), byW = w / W, room = o.maxH && !tall ? o.maxH() : 1e6; scale = Math.max(tall ? 0.8 : 0.5, Math.min(o.maxScale || 1.35, byW, Math.max(ro ? 0.55 : 0.82, room / h))); surf.style.width = W + 'px'; surf.style.height = h + 'px'; surf.style.transform = `scale(${scale})`; scr.style.height = Math.ceil(h * scale) + 'px'; surf.style.marginLeft = Math.max(0, (w - W * scale) / 2) + 'px'; }
   function draw() {
     if (call) quiet(); want = ro ? null : boardNext(b);
     nodesEl.innerHTML = b.nodes.map(n => { const t = String(n.t || '').trim(), extra = n.who === 'model' ? `${n.loop ? '<b class="bd-loop" title="Picks its own next look-up">loops</b>' : ''}` : '';
@@ -128,8 +129,10 @@ export function mountBoard(el, o) {
     const t = $('.bd-tip', el); if (!t) return; want = boardNext(b); t.classList.toggle('start', !b.nodes.length); t.hidden = !!asking; t.classList.toggle('todo', !join && !!want && want.k !== 'start');
     t.innerHTML = join ? '<b>Click where it goes next, or an empty spot for a new piece.</b> <button type="button" class="btn ghost sm" data-a="stop">Never mind</button>'
       : !b.nodes.length ? '<b>An empty board</b><span>Add what comes in first, then what happens to it. Say each step the way you would say it out loud.</span>'
-        : want ? `<button type="button" class="bd-want" data-a="want"><b>Next</b>${esc(want.t)}</button>`
+        : want && want.k === 'ask' ? `<span class="bd-want"><b>Next</b>${esc(want.t)}<button type="button" class="btn ghost sm" data-v="reads">Reads it</button><button type="button" class="btn ghost sm" data-v="writes">Changes it</button></span>`
+          : want ? `<button type="button" class="bd-want" data-a="want"><b>Next</b>${esc(want.t)}</button>`
           : `<span>Every piece is joined up.${touch() ? '' : ' Drag the dot on a piece for another arrow. Keys on a piece: C arrow, 1 to 6 next piece, Delete, Ctrl Z.'}</span>`;
+    $$('[data-v]', t).forEach(q => { q.onclick = () => { const e = b.edges.find(z => z.id === want.at); if (!e) return; snap(); e.v = q.dataset.v; sfx('click'); change('edit'); draw(); inspect(); say(`It ${e.v === 'reads' ? 'reads' : 'changes'} ${nodeOf(b, e.b).t || 'their system'}`); }; });
     const x = $('[data-a]', t); if (x) x.onclick = () => { if (x.dataset.a === 'want') { sfx('click'); if (want.at) { pick(want.at, 'force'); const y = $(`[data-id="${want.at}"]`, nodesEl); if (y && want.k !== 'words') { if (['loose', 'stop'].includes(want.k) && nodeOf(b, want.at).k !== 'sys' && want.k === 'stop') startJoin(want.at); y.focus({ preventScroll: true }); } } else { const p = $(`.bd-add[data-k="${want.k === 'in' ? 'in' : 'step'}"]`, el); if (p) p.focus(); } return; } join = null; el.classList.remove('joining'); inspect(); };
   }
   // A link let go on an empty spot: what goes there? One press makes the piece and the arrow together.
@@ -163,7 +166,7 @@ export function mountBoard(el, o) {
     shut(); if (b.nodes.length >= MAX_NODES) { sfx('fail'); say('The board is full.'); if (o.onFull) o.onFull(); return; } snap();
     const from = last && nodeOf(b, last) ? last : (b.nodes.filter(n => n.k !== 'sys').slice(-1)[0] || {}).id, spot = at ? { [X]: at[0], [Y]: at[1] } : tall ? tallSpot(b, from) : {}, n = addNode(b, k, { after: from, ...(w ? { who: w } : {}), ...spot });
     if (o.chain && !at) chain(n);
-    if (at && !tall) { const e = onto && b.edges.find(q => q.id === onto); if (e && splitEdge(b, e.id, n.id)) say('It goes between the two pieces.'); Object.assign(n, clearSpot(b, n.id, n.x, n.y, { h: height() })); }
+    if (at && !tall) { const e = onto && b.edges.find(q => q.id === onto); if (e && splitEdge(b, e.id, n.id)) { makeRoom(b, n.id); say('It goes between the two pieces.'); } else Object.assign(n, clearSpot(b, n.id, n.x, n.y, { h: height() })); }
     sfx('pop'); change('add'); say(`${label(n)} added`); pick(n.id, true); const x = $(`[data-id="${n.id}"]`, nodesEl); if (x) { if (!calmMotion()) x.classList.add('pop'); if (!tall) try { x.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* jsdom */ } }
   }
 
@@ -197,8 +200,11 @@ export function mountBoard(el, o) {
     el.addEventListener('keydown', key); addEventListener('keydown', loose);
   } else nodesEl.onclick = e => { const x = e.target.closest('.bd-n'); if (x && o.onPick) o.onPick(x.dataset.id); };
   const clamp = (v, m) => Math.max(4, Math.min(m - 4, v));
-  // A piece drawn again after an undo has lost the keyboard: the next Ctrl Z still belongs to the board.
-  function loose(e) { if (!dead && !e.defaultPrevented && el.isConnected && document.activeElement === document.body && (e.ctrlKey || e.metaKey) && !document.querySelector('#round .rd-over')) key(e); }
+  // With nothing else holding the keyboard, Ctrl Z and the numbers on the pieces still belong to the board.
+  function loose(e) {
+    if (dead || e.defaultPrevented || !el.isConnected || document.activeElement !== document.body || document.querySelector('.rd-over, .rd-sheet, .ui-back:not(.hidden)')) return;
+    if (e.ctrlKey || e.metaKey) key(e); else if (!e.altKey && !join && !asking && !e.repeat && /^[1-6]$/.test(e.key) && PAL[+e.key - 1]) { e.preventDefault(); add(PAL[+e.key - 1][0], PAL[+e.key - 1][1]); }
+  }
   function key(e) {
     if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase()) && !e.target.matches('input, textarea')) { e.preventDefault(); if (e.shiftKey || e.key.toLowerCase() === 'y') redoOne(); else undoOne(); return; }
     if (e.key === 'Escape' && (join || sel)) { e.stopPropagation(); e.preventDefault(); if (join) { join = null; el.classList.remove('joining'); inspect(); } else pick(null); return; }

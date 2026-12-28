@@ -9,7 +9,7 @@ import { gstems } from './text.js';
 import { opensNo } from './scope.js';
 import { oddLetters } from './letters.js';
 import { cleanHands } from './steps/sensework.js';
-import { scraps, thinSet } from './scraps.js';
+import { scraps, thinSet, emptyTalk } from './scraps.js';
 
 // Small joining words (the same list the keyword-list check in grounding.js uses), plus a few more.
 export const JOIN = new Set(('a an the and or but if then than so to of in on at by for with from into onto as is are was were be been being it ' +
@@ -56,11 +56,12 @@ function caseCounts(t) {
   return { low, mid };
 }
 const caseOff = t => { const { low, mid } = caseCounts(t); return low >= 2 && mid >= 2 && low + mid >= 5; };
-// Across a whole card: shuffled words leave a few out-of-place pairs in each box; written answers leave none.
+// Across a whole card: shuffled words leave a few out-of-place pairs in each box; written answers leave one in a long card at
+// most. Somebody who never types a capital has low ones and no others, so those alone say nothing.
 export function cardShuffled(texts) {
   let bad = 0, low = 0, mid = 0, n = 0;
   for (const t of texts) { if (typeof t !== 'string' || !t.trim()) continue; bad += badPairs(t); const c = caseCounts(t); low += c.low; mid += c.mid; n += tokens(t).length; }
-  return n >= 30 && (bad >= 2 || (bad >= 1 && low + mid >= 3) || (low >= 3 && mid >= 3 && low + mid >= 7));
+  return n >= 30 && (bad >= Math.max(2, n / 100) || (bad >= 1 && mid && low + mid >= 3) || (low >= 3 && mid >= 3 && low + mid >= 7));
 }
 const tokens = t => String(t || '').toLowerCase().replace(/[’']/g, '').match(/[a-z]+|\d[\d,.]*%?/g) || [];
 // A token that isn't a word: no vowel, a run of five consonants, three of the same letter, or a keyboard row.
@@ -123,6 +124,7 @@ const WORK = new Set(('data model models review reviews reviewer people team tea
   'approved agreed risky mistake mistakes wrong correct compare compared example examples labelled question questions message messages reviewed version scope promise timeline deadline lawyer lawyers attorney attorneys broker brokers adjuster adjusters nurse nurses clerk clerks analyst analysts advisor advisors teacher teachers associate associates expert experts code sources source drafts draft drafted ' +
   'everyone everything faster slower cheaper quality fix fixes fixed handle handles team staff manager managers engineer engineers').split(' '));
 const gst = t => [...gstems(t)];
+const WORK_STEMS = new Set([...WORK].flatMap(gst));
 // What the player can see of the scenario: text pasted back from it isn't an answer.
 // The stated ask is left out with noAsk: restating the ask as the problem is a real (weak) answer that the problem
 // checks grade, not a paste.
@@ -142,8 +144,9 @@ export function pastedShare(text, shown) {
 }
 
 // Something is asked: a question word opening a clause (typed without its apostrophe too), or a verb turned around for
-// a question ("do they", "had anyone", "is it").
-export const ASKING = /(^|[.,;:]\s*|\b(and|but|so|or)\s+)(who|what|when|where|why|how|which|whos|whats|hows|wheres|who's|what's|how's|where's|tell|walk|describe|show|explain|can|could|would|do|does|did|is|are|was|has|have|had|will)\b|\b(do|does|did|is|are|was|were|has|have|had|can|could|would|will) (it|they|you|we|i|that|this|there|he|she|anyone|anybody|someone|people|the|your)\b/i;
+// a question ("do they", "had anyone", "is it"). A request counts too, with no question mark in sight ("help me
+// understand who signs", "I'd like to see one", "take me through Tuesday", "curious how that gets decided").
+export const ASKING = /\b(help|let|give|take|talk|run|send) (me|us)\b|\b(i'?d|i would|i want|i'?m|i am|trying|like|love) (like )?to\b|\bcurious (about|how|what|who|why)\b|(^|[.,;:]\s*|\b(and|but|so|or)\s+)(who|what|when|where|why|how|which|whos|whats|hows|wheres|who's|what's|how's|where's|tell|walk|describe|show|explain|can|could|would|do|does|did|is|are|was|has|have|had|will)\b|\b(do|does|did|is|are|was|were|has|have|had|can|could|would|will) (it|they|you|we|i|that|this|there|he|she|anyone|anybody|someone|people|the|your)\b/i;
 
 // One field. kind: 'short' for fields that are naturally a few words (a baseline, a guardrail, a plan part), 'long'
 // for fields meant to hold sentences, 'question' for a discovery question. ctx: { sc } for the scenario checks.
@@ -241,7 +244,10 @@ export function cleanRound(sc, R0) {
   const pl = Object.assign({}, R.plan || {}, { parts: (R.plan && R.plan.parts || []).map((x, i) => keep(x, 'short', ctx, why, 'plan.part' + i)) });
   pl.slice = keep(pl.slice, 'short', ctx, why, 'plan.slice'); pl.exit = keep(pl.exit, 'short', ctx, why, 'plan.exit');
   const d = Object.assign({}, R.design || {});
-  for (const k of Object.keys(DESIGN_KIND)) if (typeof d[k] === 'string') d[k] = keep(d[k], DESIGN_KIND[k], ctx, why, 'design.' + k);
+  // Text put together from the hands-on pieces was checked piece by piece; what the game added between them ("Rules:", "If it
+  // breaks:") isn't the player's, and its capitals once made whole careful drawings read as shuffled words.
+  const made = (H && H.from) || {}, composed = k => (k === 'evals' ? made.evals : made.design);
+  for (const k of Object.keys(DESIGN_KIND)) if (typeof d[k] === 'string' && !composed(k)) d[k] = keep(d[k], DESIGN_KIND[k], ctx, why, 'design.' + k);
   const pa = (R.probeAns || []).map((x, i) => keep(x, 'long', ctx, why, 'sam.' + i));
   let judgeCall = keep(R.judgeCall, 'long', ctx, why, 'judge'), exec = keep(R.exec, 'long', ctx, why, 'exec');
   let push = R.push ? Object.assign({}, R.push, { ans: keep(R.push.ans, 'long', ctx, why, 'push') }) : R.push;
@@ -260,8 +266,8 @@ export function cleanRound(sc, R0) {
   const SH = (where, texts, clear) => { if (cardShuffled(texts)) { clear(); why.push({ where, why: 'shuffled' }); } };
   SH('problem', Object.values(p), () => { for (const k of Object.keys(p)) if (typeof p[k] === 'string') p[k] = ''; });
   SH('plan', [...pl.parts, pl.slice, pl.exit], () => { pl.parts = pl.parts.map(() => ''); pl.slice = ''; pl.exit = ''; });
-  SH('design', [d.flow, d.tools, d.safety, d.cost], () => ['flow', 'tools', 'safety', 'cost'].forEach(k => { if (typeof d[k] === 'string') d[k] = ''; }));
-  SH('design.evals', [d.evals, judgeCall], () => { d.evals = ''; judgeCall = ''; });
+  SH('design', made.design ? H.words.design : [d.flow, d.tools, d.safety, d.cost], () => ['flow', 'tools', 'safety', 'cost'].forEach(k => { if (typeof d[k] === 'string') d[k] = ''; }));
+  SH('design.evals', [...(made.evals ? H.words.evals : [d.evals]), judgeCall], () => { d.evals = ''; judgeCall = ''; });
   SH('sam', pa, () => pa.forEach((x, i) => { pa[i] = ''; }));
   SH('exec', [exec], () => { exec = ''; });
   // Off-topic, judged per card on what is left.
@@ -307,7 +313,7 @@ export function cleanRound(sc, R0) {
   C.sense.scraps = cardScraps(sc, C, H);
   return C;
 }
-// Which cards hold real words but only scraps of them (scraps.js): { card: 'cut' | 'loose' | 'few' }. Judged on what the
+// Which cards hold real words but only scraps of them (scraps.js): { card: 'cut' | 'loose' | 'few' | 'copied' | 'away' | 'bare' }. Judged on what the
 // sense check kept, box by box: the hands-on pieces where the card's text was made from them.
 function cardScraps(sc, C, H) {
   const out = {}, from = (H && H.from) || {}, on = C.sense.cards, set = (k, v) => { if (v && on[k]) out[k] = v; }, d = C.design, pa = C.probeAns || [];
@@ -316,6 +322,12 @@ function cardScraps(sc, C, H) {
   set('design', scraps(sc, [...(from.design ? H.words.design : [d.flow, d.tools, d.safety, d.cost]), ...pa], JOIN).why);
   if (from.evals) { const x = scraps(sc, [...H.words.evals, C.judgeCall], JOIN, { low: 0.21 }); set('evals', x.why && x.why !== 'few' ? x.why : (x.held < 2 || x.rate < 0.3) && thinSet(sc, C.work.evals, C.judgeCall) ? (x.held < 2 ? 'few' : 'loose') : ''); }
   { const x = scraps(sc, from.exec ? C.work.exec.turns.map(t => t.say) : [C.exec], JOIN, { low: 0.2 }).why; if (x !== 'few') set('exec', x); }
+  // Whole cards that say nothing of the player's own about this customer, however well each box reads.
+  const talk = {
+    problem: Object.values(C.problem), plan: [...C.plan.parts, C.plan.slice, C.plan.exit], design: [...(from.design ? H.words.design : [d.flow, d.tools, d.safety, d.cost]), ...pa],
+    evals: [...(from.evals ? H.words.evals : [d.evals]), C.judgeCall], exec: [...(from.exec ? C.work.exec.turns.map(t => t.say) : [C.exec]), C.bad && C.bad.ans],
+  };
+  for (const k in talk) if (!out[k]) set(k, emptyTalk(sc, talk[k], WORK_STEMS, { short: k !== 'exec' }));
   return out;
 }
 // How much of each card's words say something: { card: { all, hand } }. A card whose text was composed from the hands-on

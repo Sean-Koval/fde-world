@@ -171,6 +171,23 @@ try {
   check((await ls(po, 'pro')).hist.length >= 2, 'and nothing in it was lost');
   await po.close();
 
+  /* a long save: 64 rounds over fifteen months */
+  const LONG = Array.from({ length: 64 }, (_, i) => ({ ...HIST[0], date: new Date(Date.UTC(2025, 9, 1 + i * 7)).toISOString().slice(0, 10), at: Date.UTC(2025, 9, 1 + i * 7), avg: 2 + (i % 5) / 4, rep: i > 60 || undefined }));
+  const pl = await openPage(browser, { label: 'career-long', viewport: DESK, settings: { look: 'calm', mode: 'scripted', fast: true, sound: false }, storage: { 'fdeg2.pro': { tier: 2, hist: LONG, seen: true, up: [], down: 0 } } });
+  await click(pl, '#goProg');
+  check(await count(pl, '[data-sclround]') === 10 && (await text(pl, '.scl-top')).includes('All 64 rounds'), 'a long save shows the last ten rounds and says how many there are');
+  await click(pl, '[data-sclby="month"]');
+  check(await count(pl, '[data-sclmonth]') === 12 && (await text(pl, '.scl-x')).includes('Dec'), 'or the last twelve months');
+  await click(pl, '[data-sclmonth="2026-01"]');
+  const seen = await pl.$eval('[data-month="2026-01"]', h => { const p = h.closest('.pane').getBoundingClientRect(), r = h.getBoundingClientRect(); return r.top >= p.top && r.bottom <= p.bottom; });
+  check(seen && (await text(pl, '[data-month="2026-01"]')).includes('Jan 2026'), 'a month opens the Rounds page at that month');
+  await click(pl, '[data-crtab="history"]'); check(await count(pl, '.cr-hist') === 20 && !!(await pl.$('[data-hall]')), 'the Rounds page starts with the newest twenty');
+  await click(pl, '[data-hskill="plan"]'); await click(pl, '[data-lesson]');
+  check((await text(pl, '[data-ui-back]')).includes('Career'), 'a lesson opened here has a way back');
+  await click(pl, '[data-ui-back]'); check((await text(pl, '.cr-pick [aria-checked="true"]')) === 'Decomposition', 'to the page you left');
+  check(await pl.evaluate(() => { const p = document.querySelector('.rd-sheet .pane'); return p.scrollWidth <= p.clientWidth + 1; }), 'and nothing scrolls sideways');
+  await pl.close();
+
   /* desktop, pixel city: menu -> drills */
   const p2 = await openPage(browser, { viewport: DESK, label: 'career-pixel', settings: { look: 'pixel', mode: 'scripted', fast: true, sound: false } });
   await p2.evaluate(() => window.__world.hud.gameMenu.open());
@@ -181,7 +198,11 @@ try {
   await click(p2, '.cr-dk [data-drill="stats"]');
   check(!!(await p2.$('#crAns')), 'stats drill takes a typed number');
   await p2.screenshot({ path: path.join(OUT, 'round-career-desktop.png') });
-  await click(p2, '[data-crtab="overview"]');
+  await click(p2, '[data-crtab="skills"]'); await click(p2, '[data-gozone="docks"]');
+  check(await p2.evaluate(() => !!window.__world.journey && window.__world.journey.place === 'docks' && !document.querySelector('.rd-sheet')), 'Go and practice sets you walking to the place for that skill');
+  await p2.keyboard.press('d'); await sleep(150);
+  check(await p2.evaluate(() => !window.__world.journey), 'and a walking key takes the wheel back');
+  await p2.evaluate(() => window.__bus.emit('hud:career', { tab: 'overview' })); await sleep(200);
   await click(p2, '.cr-lot:not(.locked)');
   await click(p2, '[data-enter]');
   await sleep(600);

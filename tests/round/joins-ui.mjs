@@ -47,6 +47,8 @@ async function run(label, vp, hist) {
   await press(p, '[data-fill="strong"]'); await sleep(80); await lockProblem(p); await sleep(400);
   check(/The problem is agreed\./.test(await t('#join')) && await clear() && (!first || (await has('#join #coachT') && !(await has('#coachTip')))), `${label}: the plan opens with what it builds on, tips still away`);
   await shot('plan');
+  const nexts = () => p.evaluate(() => [...document.querySelectorAll('#round #kanNext, #round .rd-next button')].filter(e => /Next/.test(e.textContent) && getComputedStyle(e).visibility !== 'hidden').length);
+  check(await nexts() === 1, `${label}: the plan asks for one thing at a time`);
   await press(p, '.rd-steps [data-step="Problem"]'); await sleep(250);
   const mine = await t('.rd-sheet .nb-w[data-step="Problem"] dd'), wrote = await p.evaluate(() => window.__round.R.problem.problem);
   check(mine && mine === wrote.trim() && !(await has('.rd-sheet .nb-w[data-step="Plan"]')), `${label}: click a finished step to read what you wrote`); await shot('work');

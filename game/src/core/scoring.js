@@ -48,7 +48,8 @@ const actionClauses = t => String(t || '').split(/(?<=[.!?;])\s+|\n+|\b(?:but|wh
 const GATE = '(?:pin|log-?in|logs? in|logged in|sign-?in|signs? in|one-time code|verif\\w+|identity check|approv\\w+|signs? off|sign-?off)';
 const GUARDED = new RegExp(`\\bonly\\b[^.!?;]{0,60}\\b(?:after|once|behind)\\b[^.!?;]{0,40}\\b${GATE}\\b|\\b(?:after|once|behind)\\b[^.!?;]{0,40}\\b${GATE}\\b[^.!?;]{0,60}\\bonly\\b`, 'i');
 export function flagHits(flags, text, scope) {
-  const positive = actionClauses(text).filter(x => !NEG.test(x) && !GUARDED.test(x));
+  // What comes after "rather than", "instead of" or "we gave up" is what they chose not to do.
+  const positive = actionClauses(text).filter(x => !NEG.test(x) && !GUARDED.test(x)).map(x => x.replace(/\b(?:rather than|instead of|(?:gave|give|giving|given) up)\b[^,;:]*/gi, ' '));
   return (flags || []).filter(f => f.re && (scope === 'design' || f.scope !== 'design') &&
     (f.absent ? test(f.re, text) : positive.some(x => test(f.re, x))));
 }
@@ -177,6 +178,9 @@ const SCRAP_GAP = {
   few: 'The boxes hold a word or two each, and nobody could act on them. Say one whole thing in each: who does what, to which work, and how much.',
   loose: 'These read as words next to each other, not sentences. Say who does what, to which work, and how much.',
   cut: 'Most of this is copied from what you were told. Say in your own words what you make of it and what you would do.',
+  copied: 'Most of this is copied from what you were told. Say in your own words what you make of it and what you would do.',
+  away: 'Hardly a word here is about this customer or the work they do. Write a sentence or two about what you heard from them.',
+  bare: 'A few words that would fit any company. Name who, which work and how much, from what you heard here.',
 };
 const mean3 = l => l.filter(v => typeof v === 'number').reduce((a, b, i, x) => a + b / x.length, 0);
 export function score(sc, R0, opts = {}) {

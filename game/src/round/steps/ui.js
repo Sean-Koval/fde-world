@@ -37,7 +37,7 @@ export function nextUp(C, parts) {
   const html = `<span class="pips" role="img" aria-label="${parts.length - left.length} of ${parts.length} parts filled">${parts.map(p => `<i class="${p.ok ? 'on' : ''}"></i>`).join('')}</span>${n ? `<button type="button">Next: ${esc(n.say)}</button>` : '<span>Every part is filled.</span>'}`;
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } const b = $('button', el); if (b) b.onclick = () => { sfx('click'); goTo(C, n.at); };
   lock.classList.toggle('ghost', !!n); if (!n) C.R.lockAsk = '';
-  C.part = { scr: C.R.scr, at: n ? n.at : '', n: parts.length - left.length + (n ? 1 : 0), of: parts.length }; if (C.onPart) C.onPart(); // the coach's tip follows (round/coach.js)
+  C.part = { scr: C.R.scr, at: n ? n.at : '', n: parts.length - left.length + (n ? 1 : 0), of: parts.length }; C.shell.dataset.part = C.part.at; if (C.onPart) C.onPart(); // the coach's tip follows (round/coach.js)
 }
 // Takes the player to a part: into view, and into its field when it has one.
 export function goTo(C, at) {

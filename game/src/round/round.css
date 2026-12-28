@@ -85,8 +85,6 @@
 .rd .who-list .p { display: flex; gap: 10px; align-items: center; }
 .rd .por { width: 48px; height: 48px; image-rendering: pixelated; border: 0; box-shadow: 0 0 0 2px var(--ui-line); background: #cfc3a8; flex: none; }
 .rd .por.lg { width: 96px; height: 96px; }
-.rd .modeline { display: flex; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px; background: var(--doc-2); border-radius: 3px; font-size: 14px; }
-.rd .modeline b { font: 600 14px/1.4 var(--body); }
 
 /* ---------- discovery ---------- */
 .rd .budget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 10px; font: 400 var(--t-sm)/1.2 var(--pixel); }
@@ -507,10 +505,6 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
   body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips .chip { width: 100%; min-height: 0; padding: 3px 8px 3px 3px; }
   body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .chips .chip .por { width: 34px; height: 34px; }
   body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .frame { grid-row: 1 / span 4; }
-  /* A guided round: Sam's suggestion bar on top, the conversation, then Sam's full card under it (never over it). */
-  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .coach-peek { grid-row: 1; }
-  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .coach-peek ~ .frame { grid-row: 2 / span 3; }
-  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .frame.coach { grid-row: 5; }
   body.in-round.rd-talk:not(.look-calm) #dlgbox { display: grid; grid-template-columns: 1fr minmax(240px, 34%); gap: 4px 16px; align-items: start; }
   body.in-round.rd-talk:not(.look-calm) #dlgbox > * { grid-column: 1; }
   body.in-round.rd-talk:not(.look-calm) #dlgbox > .compose { grid-column: 2; grid-row: 1; margin: 0; flex-direction: column; height: 100%; }

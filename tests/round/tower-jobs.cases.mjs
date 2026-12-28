@@ -1,6 +1,6 @@
 // The Spire's hands-on floors, run by tower-jobs.test.mjs after bundling.
 import './ls-mock.mjs';
-import { FLOORS, TOWER, loadTower, resetTower, startFloor, currentRun, commitJob, tryJob, nextJob, jobResult, answerRun, nextQuestion, finishRun, leaveRun, jobOf, floorLabel, rulesOf, floorOf } from '../../game/src/core/tower.js';
+import { FLOORS, TOWER, loadTower, resetTower, startFloor, currentRun, commitJob, tryJob, nextJob, jobResult, askOne, answerRun, nextQuestion, finishRun, leaveRun, jobOf, floorLabel, rulesOf, floorOf } from '../../game/src/core/tower.js';
 import { JOB_OF, JOBS, LANES, DIALS, restOf, makeJob, gradeJob, readyJob, bestPicks, daysOf, dialRun, meets, estOf } from '../../game/src/core/tower-jobs.js';
 import { DRILLS, loadDrills } from '../../game/src/core/career.js';
 
@@ -8,7 +8,7 @@ export async function run(assert) {
   let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
   const at = Object.keys(JOB_OF).map(Number);
   ok(at.length >= 20 && at.every(f => !floorOf(f).boss && jobOf(f) && floorLabel(floorOf(f)).startsWith(jobOf(f).name)), 'hands-on floors are question floors, and say so');
-  ok(Object.keys(JOBS).every(t => at.filter(f => JOB_OF[f] === t).length >= 3), 'every kind of job comes up at least three times');
+  ok(Object.keys(JOBS).every(t => at.filter(f => JOB_OF[f] === t).length >= 3 && restOf(12) === 0), 'every kind of job comes up at least three times');
   // neighbours play differently: no two question floors in a row run the same job, and never more than three quizzes on end
   const seq = FLOORS.map(f => (f.boss ? 'case' : JOB_OF[f.n] || 'quiz'));
   ok(seq.every((t, i) => t === 'quiz' || t !== seq[i + 1]), 'no job twice in a row');
@@ -21,14 +21,16 @@ export async function run(assert) {
       const j = makeJob(t, s * 7919, m), best = bestPicks(j), g = gradeJob(j, best); seen.add(JSON.stringify(j));
       assert.equal(JSON.stringify(makeJob(t, s * 7919, m)), JSON.stringify(j), `${t}: the same seed builds the same job`);
       assert.ok(g && g.marks.length === m && g.marks.every(k => k.ok && k.t && k.say && k.why.length > 15), `${t} ${m} seed ${s}: the right setup earns every mark, each with a reason: ${JSON.stringify(g && g.marks.find(k => !k.ok))}`);
-      assert.ok(!/NaN|undefined|Infinity|null/.test(JSON.stringify(j) + JSON.stringify(g)), `${t}: no broken words`);
+      assert.ok(!/NaN|undefined|Infinity|null[,\]]/.test(JSON.stringify(j) + JSON.stringify(g)), `${t}: no broken words`);
       if (LANES[t]) {
         assert.ok(new Set(j.cards.map(c => c.a)).size >= 3 && new Set(j.cards.map(c => c.t)).size === m, `${t}: at least three lanes in play, no card twice`);
         for (const [lane] of LANES[t]) { const all = gradeJob(j, j.cards.map(() => lane)); assert.ok(all.marks.filter(k => k.ok).length < need, `${t} ${m}: the same answer everywhere never clears`); }
       }
       if (t === 'slice') { assert.ok(daysOf(j, best) === j.days, 'the right slice uses the days'); assert.ok(gradeJob(j, j.pieces.map(p => p.id)).marks.every(k => !k.ok), 'taking everything finishes nothing'); }
       if (t === 'dials') { assert.ok(meets(j, dialRun(j, j.best)).every(Boolean), 'a way through exists'); assert.ok(gradeJob(j, { set: [2, 0, 0, 0], est: '' }).marks.filter(k => k.ok).length < need, 'leaving the dials alone never clears'); }
-      const p = t === 'slice' ? j.pieces.filter(() => rnd() < 0.45).map(q => q.id) : t === 'dials' ? { set: DIALS.map(d => Math.floor(rnd() * d.opts.length)), est: '' } : j.cards.map(() => LANES[t][Math.floor(rnd() * LANES[t].length)][0]);
+      if (j.need || j.spots) { for (let v = 0; v < 3; v++) assert.ok((j.need || j.spots).every(q => q.opts.length === 3 && new Set(q.opts).size === 3), `${t}: three different choices each`); }
+      if (t === 'ask') assert.ok(j.time === m + 1 && j.need.every(q => j.qs.some(y => y.id === q.id && y.a === q.said)) && j.qs.length === m + 4, 'every line of the page can be found by asking, with one question to spare');
+      const p = j.need || j.spots ? (j.need || j.spots).map(() => Math.floor(rnd() * 3)) : t === 'slice' ? j.pieces.filter(() => rnd() < 0.45).map(q => q.id) : t === 'dials' ? { set: DIALS.map(d => Math.floor(rnd() * d.opts.length)), est: '' } : j.cards.map(() => LANES[t][Math.floor(rnd() * LANES[t].length)][0]);
       const r = gradeJob(j, p); if (r && r.marks.filter(k => k.ok).length >= need) lucky++;
     }
     ok(lucky / N < 0.16, `${t} with ${m} marks: random picks clear ${(100 * lucky / N).toFixed(1)}% of the time`);
@@ -51,6 +53,8 @@ export async function run(assert) {
     ok(DRILLS.hist.length === h + (f <= 12 ? 1 : 0), `floor ${f}: counts on the skill map only in the old tower`);
     ok(finishRun().firstClear === false, `floor ${f}: finishing again changes nothing`);
   }
+  // the interview: only as many questions as there is time for, kept over a reload
+  resetTower(); TOWER.top = 12; startFloor(13); { const b = currentRun().board; let got = 0; for (const q of b.qs) if (askOne(q.id)) got++; ok(got === b.time && !askOne(b.qs[0].id) && !askOne('nope'), 'the questions run out'); loadTower(); ok(currentRun().job.asked.length === b.time, 'what was asked stays asked'); }
   // one dry run, kept over a reload
   resetTower(); TOWER.top = 26; startFloor(27); ok(tryJob() && !tryJob(), 'one dry run'); loadTower(); ok(currentRun().job.tried === 1 && !tryJob(), 'the dry run stays used');
   // a quiz half done on this floor before it had a job carries on as the quiz

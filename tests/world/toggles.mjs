@@ -46,8 +46,10 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   const ticking = async () => { const a = (await snap()).frame, t = Date.now(); while (Date.now() - t < 4000) { await sleep(100); if ((await snap()).frame - a > 3) return true; } return false; };
   const pos = () => page.evaluate(() => [window.__world.city.player.x, window.__world.city.player.y]);
   const moved = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) > 4;
-  const tapWalk = async (dy) => { const a = await pos(); await page.evaluate((dy) => { const c = window.__world.city; c.tapMove(c.player.x, c.player.y + dy); }, dy); await sleep(800); return moved(a, await pos()); };
-  const keyWalk = async (key) => { const a = await pos(); await page.keyboard.down(key); await sleep(450); await page.keyboard.up(key); await sleep(150); return moved(a, await pos()); };
+  // walked as soon as they have, given up on after 8 s: how far you get in half a second depends on the computer
+  const walked = async (a) => { const t = Date.now(); while (Date.now() - t < 8000) { await sleep(60); if (moved(a, await pos())) return true; } return false; };
+  const tapWalk = async (dy) => { const a = await pos(); await page.evaluate((dy) => { const c = window.__world.city; c.tapMove(c.player.x, c.player.y + dy); }, dy); return walked(a); };
+  const keyWalk = async (key) => { const a = await pos(); await page.keyboard.down(key); const ok = await walked(a); await page.keyboard.up(key); await sleep(150); return ok; };
   // Open the Settings sheet the way a player does: the game menu's Settings in the city, the top bar's menu in an office.
   const openSettings = async () => {
     const inOffice = await page.evaluate(() => document.body.classList.contains('in-round'));

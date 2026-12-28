@@ -1,7 +1,7 @@
 """Health Row: pale walls, mint joints. A family clinic, a health plan, a research institute and the hospital."""
 from core import *
 from kit import *
-from faces import head
+from faces import calm_slope, head
 
 
 # ------------------------------------------------------------- shared helpers
@@ -233,7 +233,8 @@ def brightwater():
     for (dx, dy, rx, ry, c) in ((-5, -3, 3.6, 2.4, 'g2'), (4, -5, 4.4, 2.8, 'g3')):
         g.ellipse(cx + dx, cy + dy, rx, ry, c)
         g.hline(cx + dx - 1, cy + dy - 1, 3, 'g4')
-    gable_roof(m, X0, X1, Y0, Y1, H, RISE, 's1', over=4, kind='slate', wall=g, wallside='white')
+    gable_roof(m, X0, X1, Y0, Y1, H, RISE, mix('s2', 'w4', .34), over=4, kind='slate', wall=g, wallside='white')      # silvered cedar shakes
+    calm_slope(m, mix('s2', 'w4', .34))
     # rooflights on the right-hand slope, lying in the slates
     k = (RISE + 0) / 32.0
     zr = lambda x: H + (100 - x) * k + 1.9  # noqa: E731
@@ -442,14 +443,17 @@ def boulder(m, x, y, z, r, h=None, c='s3', seed=0):
     m.discs.append((x, y, r, 0)) if z < 2 else None
 
 
+SKYBLUE = mix('u4', 's5', .42)         # Summit's blocks are clad in pale blue, so they don't read as the hospital's
+
+
 def summit():
     """Summit Health Plan: white blocks with blue ribbon windows climb in steps behind a jagged glass mountain, which
     is the entrance hall. Its tips are white, like snow. Pines and rocks at its foot, solar panels on the top roof."""
     m = Model('co_summit')
     court(m, 6, 126, -22, 30, path=(29, 53))
     # ---- three office blocks, floors lined up at 16 + 12n
-    parapet_box(m, 0, 54, 26, 82, 0, 54, ribbon_floors(54, 54, seed=2), ribbon_floors(56, 54, True, seed=3), roof='s3', rim='white', lip=4)
-    parapet_box(m, 46, 114, 24, 88, 0, 90, ribbon_floors(68, 90, seed=11), ribbon_floors(64, 90, True, seed=12, on=.5), roof='s3', rim='white', lip=4)
+    parapet_box(m, 0, 54, 26, 82, 0, 54, ribbon_floors(54, 54, seed=2, base=SKYBLUE), ribbon_floors(56, 54, True, seed=3, base=SKYBLUE), roof='s3', rim='white', lip=4)
+    parapet_box(m, 46, 114, 24, 88, 0, 90, ribbon_floors(68, 90, seed=11, base=SKYBLUE), ribbon_floors(64, 90, True, seed=12, on=.5, base=SKYBLUE), roof='s3', rim='white', lip=4)
     # the top floor, set back behind a terrace: darker glass under a thin oversailing roof
     f = front_face(52, 16, 's1')
     curtain_wall(f, 0, 0, f.w, f.h, 'white', 'sky', cw=13, ch=40, seed=5)

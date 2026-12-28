@@ -7,11 +7,12 @@ import { towerLab, bindThreshold } from './side-learning.js';
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { syncSoon } from '../core/team.js';
-import { FLOORS, TOP, CLEAR_AT, TOWER, loadTower, canClimb, nextFloor, allClear, floorLabel, floorOf, masterOf, kindLabel, rulesOf, wingOf, startFloor, currentRun,
+import { FLOORS, TOP, TOWER, WINGS, loadTower, canClimb, nextFloor, allClear, floorOf, masterOf, kindLabel, rulesOf, startFloor, currentRun,
   answerRun, nextQuestion, finishRun, leaveRun, towerLine, lifeOf, notesFound, starsOf, totalStars, pieceOf, sortDeck, markSorted, jobResult } from '../core/tower.js';
 import { $, $$, sfx, fx, icon, glyph } from './dom.js';
 import './side.css';
 import { refocus } from './side.js';
+import { mapHTML, bindMap, towerPic, wingAt } from './tower-map.js';
 import { jobHTML, bindJob, jobRecap } from './tower-job.js';
 import { caseHTML, bindCase, recapHTML, lampsHTML, sayHTML, sealFor, defending, dropWhy } from './tower-case.js';
 
@@ -64,18 +65,20 @@ function notesHTML(n) {
   return `<details class="tw-notes"${got.length ? ' open' : ''}><summary>Your notes (${got.length} of ${life.notes.length})</summary>${body}${more}</details>`;
 }
 
+const wingNow = here => mode.wing || wingAt(here || nextFloor()).id;
 function liftHTML(here) {
-  const rows = [...FLOORS].reverse().map(f => {
-    const open = canClimb(f.n), isHere = f.n === here, cleared = f.n <= TOWER.top;
-    const btn = isHere ? '<span class="tw-st sm">You are here</span>' : open ? `<button class="btn sm${cleared ? ' ghost' : ''}" data-ride="${f.n}">Go</button>` : '<span class="tw-st sm">Not reached</span>';
-    return `<div class="tw-floor${cleared ? ' done' : ''}${open && !cleared ? ' next' : ''}${f.boss ? ' boss' : ''}${isHere ? ' here' : ''}">
-      <span class="tw-n">${f.n}</span><span class="tw-name"><b>${esc(f.name)} <span class="tw-stars" aria-label="${starsOf(f.n)} of 3 stars">${starIcons(f.n)}</span>${sealFor(f.n)}</b><span class="mute sm">${esc((masterOf(f.n) || {}).name || '')}, ${esc(floorLabel(f))}</span></span>${btn}</div>`;
-  }).join('');
-  return `<p class="sm">${esc(towerLine())} The lift stops at every floor you have reached. Stars: ${totalStars()} of ${FLOORS.length * 3}.</p>
-    <p class="mute sm">A star each for clearing a floor, finding both of its notes, and getting everything right in one try. Landings also give a Defended seal, for saying why.</p>
-    ${towerLab}<div class="tw-list">${rows}<div class="tw-floor"><span class="tw-n">G</span><span class="tw-name"><b>Ground</b><span class="mute sm">Out to the park</span></span><button class="btn sm ghost" data-ride="0">Go</button></div></div>`;
+  return `<p class="sm">${esc(towerLine())} The lift stops at every floor you have reached. Stars: ${totalStars()} of ${FLOORS.length * 3}. <button class="btn sm ghost" data-ride="0">Ground floor, out to the park</button></p>
+    ${mapHTML(wingNow(here), 'ride', here)}<p class="mute sm">A star each for clearing a floor, finding both of its notes, and getting everything right in one try. Landings also give a Defended seal, for saying why.</p>${towerLab}`;
+}
+// A window in the tower: show its wing, with that floor's row in view.
+function bindTower(C, pane) {
+  pane.classList.add('tv-pane');
+  const now = $('.tv-list .here', pane) || $('.tv-list .next', pane), next = $('.tv-list .next', pane);   // low floors are at the foot of the list
+  if (pane.scrollTop < 1 && now) { const far = Math.max(now.offsetTop + now.offsetHeight, next ? next.offsetTop : 0) + 24 - pane.clientHeight; if (far > 0) pane.scrollTop = far; }
+  bindMap(pane, n => { mode.wing = wingAt(n).id; openTower(C); const row = $$('.tv-list .tw-floor').find(x => +$('.tw-n', x).textContent === n); if (row) { row.scrollIntoView({ block: 'nearest' }); $('button', row)?.focus({ preventScroll: true }); } });
 }
 function bindLift(C, pane) {
+  bindTower(C, pane);
   bindThreshold(pane);
   $$('[data-ride]', pane).forEach(b => b.onclick = () => {
     const n = +b.dataset.ride; sfx('door'); C.closeSheet();
@@ -126,24 +129,13 @@ function bindSort(C, pane) {
   const ag = $('#tsAgain', pane); if (ag) ag.onclick = () => { startSort(sort.n); sfx('paper'); openSort(C); };
 }
 
-function bandOf(n) { const f = floorOf(n), w = wingOf(n); return `${n % 12 === 0 && w ? w.name + ': ' : ''}${(f && f.band) || ''}`; }
-
 function listHTML() {
-  const rows = [...FLOORS].reverse().map(f => {
-    const cleared = f.n <= TOWER.top, open = canClimb(f.n), best = TOWER.best[f.n];
-    const st = cleared ? `Cleared${best != null ? ` · best ${best} of ${rulesOf(f.n).count}` : ''}` : open ? 'Open' : 'Locked';
-    const head = f.n % 4 === 0 ? `<div class="tw-band">${esc(bandOf(f.n))}</div>` : '';
-    return `${head}<div class="tw-floor${cleared ? ' done' : ''}${open && !cleared ? ' next' : ''}${f.boss ? ' boss' : ''}">
-      <span class="tw-n">${f.n}</span><span class="tw-name"><b>${esc(f.name)}</b><span class="mute sm">${esc(floorLabel(f))}</span></span>
-      <span class="tw-st sm">${esc(st)}</span>${open ? `<button class="btn sm${cleared ? ' ghost' : ''}" data-floor="${f.n}">${cleared ? 'Again' : 'Climb'}</button>` : ''}</div>`;
-  }).join('');
-  return `<p class="sm">${esc(towerLine())} Floors 1 to 12: get ${CLEAR_AT} of 4 right. Floors 13 to 36: 4 of 5. Floors 37 and up: 5 of 6, and the summit asks 7 of 8. Some floors are hands-on: set something up, then watch it run. Every fourth floor is a landing: a live system that changes, with the same number of marks to win.</p>
-    ${towerLab}${allClear() ? '<p class="tw-crown sm">You reached the top. Climb any floor again for practice: the questions change each time.</p>' : ''}
-    <div class="tw-list">${rows}</div>`;
+  return `<p class="sm">${esc(towerLine())} Some floors are hands-on: set something up, then watch it run. Every fourth floor is a landing: a live system that changes, with the same number of marks to win.</p>
+    ${allClear() ? '<p class="tw-crown sm">You reached the top. Climb any floor again for practice: it changes each time.</p>' : ''}${mapHTML(wingNow(0), 'floor', 0)}${towerLab}`;
 }
 function bindList(C, pane) {
   bindThreshold(pane);
-  const nx = $('.tw-floor.next', pane) || $('.tw-floor', pane); if (nx && pane.scrollTop < 1) pane.scrollTop = Math.max(0, nx.offsetTop - pane.clientHeight * 0.5); // floor 1 is at the foot of a long list
+  bindTower(C, pane);
   $$('[data-floor]', pane).forEach(b => b.onclick = () => { const n = +b.dataset.floor; if (!startFloor(n)) return; sfx('door'); openTower(C); });
 }
 
@@ -215,20 +207,22 @@ function starHint(n) {
 function resultHTML(r, run) {
   if (!r || !run) return listHTML();
   const boss = !!run.cs, m = masterOf(r.n), what = boss || run.job ? 'marks' : 'right';
-  const head = r.cleared ? (r.firstClear ? `Floor ${r.n} cleared` : `Floor ${r.n} cleared again`) : `Floor ${r.n}: not this time`;
+  const first = r.cleared && !!run.first, w = wingAt(r.n), whole = first && r.n === w.to;
+  const head = r.cleared ? (first ? `Floor ${r.n} cleared` : `Floor ${r.n} cleared again`) : `Floor ${r.n}: not this time`;
   const line = r.cleared
-    ? (r.n >= TOP ? 'That was the top floor.' : r.firstClear ? `The stairs to floor ${r.n + 1} are open.` : 'Good practice. It changes each climb.')
+    ? (r.n >= TOP ? 'That was the top floor.' : first ? `The stairs to floor ${r.n + 1} are open.` : 'Good practice. It changes each climb.')
     : boss || run.job ? `You need ${rulesOf(r.n).clear} of ${r.total}. Next time it is a ${boss ? 'new system with new trouble' : 'different customer or a different set'}.` : `You need ${rulesOf(r.n).clear} of ${r.total}. The ones you missed come back changed.`;
   const counts = boss ? 'A landing counts toward reading eval statistics on your skill map.' : run.drill || (run.job && r.n <= 12) ? `This counts toward ${esc(kindLabel(run.floor.kind))} on your skill map.` : 'Question floors above 12 are harder practice, so they don\'t move your skill map.';
   const buttons = mode.floor
     ? `${!r.cleared ? `<button class="btn sm" data-go="${r.n}">Try again</button>` : ''}<button class="btn sm${r.cleared ? '' : ' ghost'}" data-back="1">Back to the floor</button>${r.cleared ? `<button class="btn ghost sm" data-go="${r.n}">Practice again</button>` : ''}`
     : `${r.cleared && r.n < TOP && canClimb(r.n + 1) ? `<button class="btn sm" data-go="${r.n + 1}">Climb to floor ${r.n + 1}</button>` : ''}
       ${!r.cleared ? `<button class="btn sm" data-go="${r.n}">Try floor ${r.n} again</button>` : ''}<button class="btn ghost sm" data-list="1">All floors</button>`;
+  const up = WINGS[w.id], now = up && rulesOf(up.from), was = rulesOf(w.to), done = whole ? `<div class="tv-whole"><b>${esc(w.name)}: finished</b><span>${up ? `Next is the ${esc(up.name.toLowerCase())}, floors ${up.from} to ${up.to}. ${now.count > was.count ? `Each floor there has ${now.count} marks, and ${now.clear} open the stairs.` : 'It has the same bar, and harder work.'}` : 'All sixty floors. The crown on the roof is lit for you.'} Your lanterns can be seen from the park.</span></div>` : '';
   return `<div class="tc-top">${sayHTML(run, r.cleared ? m.cleared : m.failed, r.cleared ? 'happy' : 'worried')}${lampsHTML({ ...run, res: run.all || run.res, total: r.total }, boss ? 'marks win the landing' : 'right opens the stairs')}</div>
-    <div class="sd-score${r.cleared ? ' ok' : ''}"><div class="sd-sh"><b class="cr-title">${esc(head)}</b><span class="tw-stars" aria-label="${starsOf(r.n)} of 3 stars">${starIcons(r.n)}</span>${sealFor(r.n)}</div>
+    <div class="tv-res"><div>${done}<div class="sd-score${r.cleared ? ' ok' : ''}"><div class="sd-sh"><b class="cr-title">${esc(head)}</b><span class="tw-stars" aria-label="${starsOf(r.n)} of 3 stars">${starIcons(r.n)}</span>${sealFor(r.n)}</div>
       <p class="sm">${r.ok} of ${r.total} ${what}. ${esc(line)} ${counts}</p><p class="mute sm">${starHint(r.n)}</p></div>
     ${boss ? recapHTML(run) : (run.job ? jobRecap(run) : '') + run.questions.map((q, k) => { const ok = run.res[k] && run.res[k].ok; return `<div class="tc-recap ${ok ? 'ok' : 'no'}"><b>${ok ? glyph('check') : glyph('close')} ${esc(q.kind === 'mc' ? q.options[q.answer] : `${q.answer}${q.unit === '%' ? '%' : q.unit ? ` ${q.unit}` : ''}`)}</b><p>${esc(q.explain)}</p></div>`; }).join('')}
-    <div class="row" style="margin-top:12px">${buttons}</div>`;
+    <div class="row" style="margin-top:12px">${buttons}</div></div><aside>${towerPic({ at: r.n, lit: first ? r.n : 0, small: true })}<p><b>${TOWER.top}</b>of ${TOP} floors lit${TOWER.top < TOP ? `, ${wingAt(nextFloor()).to - TOWER.top} to the end of the ${esc(wingAt(nextFloor()).name.toLowerCase().replace(/^the /, ''))}` : ''}</p></aside></div>`;
 }
 function bindResult(C, pane) {
   pane.classList.add('sd-pane', 'tw-pane');

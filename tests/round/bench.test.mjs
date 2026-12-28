@@ -15,6 +15,8 @@ for (const [id, D] of Object.entries(B.BENCH)) {
   const list = D.sets || D.jobs; ok(list.length >= 3 , `${id}: enough material for a third visit`);
   ok(new Set(list.map(s => s.id)).size === list.length && list.every(s => /^[\w-]{1,40}$/.test(s.id)), `${id}: plain, unique ids`);
   ok(JSON.stringify(B.makeBench(id, 5)) === JSON.stringify(B.makeBench(id, 5)), `${id}: a seed always deals the same`);
+  { // everything comes up before anything comes back
+    let last = [], seen = [], k = 0; while (new Set(seen).size < list.length && k++ < 40) { const b = B.makeBench(id, k * 31, last); seen.push(...b.ids); last = [...new Set([...b.ids, ...last])].slice(0, 12); } ok(seen.length <= list.length + 1, `${id}: no repeats until all ${list.length} have been seen`); }
   for (const s of seeds) { const a = B.makeBench(id, s), b = B.makeBench(id, s + 1, a.ids); ok(!b.ids.some(x => a.ids.includes(x)), `${id}: the next visit is a different one`); }
 }
 
@@ -92,7 +94,7 @@ for (const w of words) ok(!/[—–]/.test(w), `no dashes: ${w.slice(0, 40)}`);
 globalThis.localStorage.setItem('fdeg2.learn', JSON.stringify({ read: { plan: 5 }, check: { plan: { k: 1, ok: true } }, guide: 'done' }));
 reloadLearn(); ok(LEARN.check.plan.ok && LEARN.read.plan === 5 && !Object.keys(LEARN.did).length, 'an old save keeps its finished lessons');
 markDid('plan', 2, 3, ['fines']); markDid('plan', 3, 3, ['loans']); markDid('nope', 1, 1, []); reloadLearn();
-ok(LEARN.did.plan.n === 2 && LEARN.did.plan.last[0] === 'loans' && LEARN.check.plan.ok && LEARN.guide === 'done', 'the exercise is remembered beside them');
+ok(LEARN.did.plan.n === 2 && LEARN.did.plan.last.join() === 'loans,fines' && LEARN.check.plan.ok && LEARN.guide === 'done', 'the exercise is remembered beside them');
 ok(globalThis.localStorage.length === 1, 'nothing else is written');
 const c = cleanSide('learn', JSON.parse(globalThis.localStorage.getItem('fdeg2.learn'))); ok(c.did.plan.last[0] === 'loans' && c.check.plan.ok, 'a save file carries it');
 ok(!Object.keys(cleanSide('learn', { did: { plan: 'x', design: { n: 'y' } } }).did).length, 'and drops nonsense');

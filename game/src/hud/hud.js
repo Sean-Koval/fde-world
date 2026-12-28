@@ -7,7 +7,7 @@ import { world } from '../world/state.js';
 import { isoWeek, store } from '../world/util.js';
 import { isMuted, setMuted, isMusicOn, setMusic, sfx } from '../audio/audio.js';
 import { GameMenu } from './gamemenu.js';
-import { cityMiniLater, drawExits, drawYou } from '../world/minimap.js';
+import { cityMiniLater, drawExits, drawWay, drawYou } from '../world/minimap.js';
 import { speech, spriteAnchor, canvasBounds } from './speech.js';
 import { icon, glyph, readingTime } from '../ui/ui.js';
 import './hud.css';
@@ -285,6 +285,7 @@ export class Hud {
       ctx.fillStyle = '#1b1726'; ctx.fillRect(x - 3 * u, y - 4 * u, 6 * u, 6 * u); ctx.fillStyle = '#f2c14e'; ctx.fillRect(x - 2 * u, y - 3 * u, 4 * u, 4 * u);
       if (world.reducedMotion || t % 800 < 500) { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = u; ctx.strokeRect(x - 5.5 * u, y - 6.5 * u, 11 * u, 11 * u); }
     }
+    drawWay(ctx, player, world.city?.path, s, u);
     drawYou(ctx, Math.round(player.x * s), Math.round(player.y * s), u, world.city?.facing, t, world.reducedMotion);
   }
   // ---------------- a side zone's small map

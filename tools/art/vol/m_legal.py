@@ -67,6 +67,10 @@ def bronze(w, h, seed=0, side=False):
 
 
 # ------------------------------------------------------------ Corran & Vale
+# bronze-tinted glass for two of the three boxes, so this one is not a blue tower like Summit
+GLASS['smoke'] = ('ink2', mix('ink2', 'w1', .5), mix('s1', 'w2', .5), mix('s3', 'c1', .5), 'c3')
+
+
 def corranvale():
     """Corran & Vale: three glass boxes slid out of line, a bronze blade from pavement to sky, gardens on the ledges, a tall lit lobby."""
     m = Model('co_corranvale')
@@ -178,21 +182,21 @@ def corranvale():
         s = side_face(y1 - y0, z1 - z0)
         curtain_wall(s, 0, 0, s.w, s.h, frame=frame, tone=tone, cw=7, ch=ch, seed=seed + 1, spandrel=sp, on=on)
         parapet_box(m, x0, x1, y0, y1, z0, z1, f, s, roof='s2', rim='s4', lip=2.5, seed=seed)
-    block(2, 72, 20, 74, P, A1, 'blue', 's1', 's0', 14, 20, 3)
+    block(2, 72, 20, 74, P, A1, 'smoke', 's1', 's0', 14, 20, 3)
     # ---- box two: slid forward and right, paler, white bands, hanging over the garden
     block(24, 93, 11, 68, A1, A2, 'sky', 's4', 'white', 20, 20, 7)
     m.box(23, 94, 10, 69, A1 - 2, A1, front='s5', side='s3', top='s4', solid=False, ground=False)
     # ---- box three: slid back left, close bronze ribs
     x0, x1, y0, y1 = 13, 60, 30, 66
     f = front_face(x1 - x0, A3 - A2)
-    curtain_wall(f, 0, 0, f.w, f.h, frame='u0', tone='blue', cw=6, ch=22, seed=12, on=.75)
+    curtain_wall(f, 0, 0, f.w, f.h, frame='ink2', tone='smoke', cw=6, ch=22, seed=12, on=.75)
     for x in range(0, f.w, 6):
         f.vline(x, 0, f.h, 'y1')
         f.vline(x + 1, 0, f.h, 'w2')
     f.rect(0, 0, f.w, 3, 'y0')
     f.hline(0, 0, f.w, 'y2')
     s = side_face(y1 - y0, A3 - A2)
-    curtain_wall(s, 0, 0, s.w, s.h, frame='w2', tone='blue', cw=4, ch=22, seed=13)
+    curtain_wall(s, 0, 0, s.w, s.h, frame='w2', tone='smoke', cw=4, ch=22, seed=13)
     parapet_box(m, x0, x1, y0, y1, A2, A3, f, s, roof='s2', rim='s4', lip=2.5, seed=9)
     m.box(26, 48, 42, 58, A3 - 2, A3 + 5, front='s1', side='s0', top='s3', solid=False, ground=False)
     lv = front_face(22, 7, 's2')
@@ -312,14 +316,15 @@ def ashbykerr():
     # ---- slate mansard with dormers
     R0, R1 = H + 1.5, H + 20
     rf = Face((X1 - 0 + 2) * 2, m.slope_px(12, R1 - R0))
-    shingles(rf, 's1', course=5, seed=4)
+    PLUM = mix('s1', 'p0', .42)             # plum slates over brownstone
+    shingles(rf, PLUM, course=5, seed=4)
     for r in range(8, 18):                  # a paler band of fish-scale slates
         for c in range(rf.w):
             if (c + (r // 5 % 2) * 3) % 6 < 3 and r % 5 < 3:
-                rf.set(c, r, 's2')
-    rf.rect(0, rf.h - 2, rf.w, 2, 's0')
+                rf.set(c, r, lt(PLUM, .2))
+    rf.rect(0, rf.h - 2, rf.w, 2, dk(PLUM, .4))
     m.roof_front(0, X1 + 2, Y - 2, Y + 10, R0, R1, rf, 0, 9)
-    m.poly([(X1 + 2, Y - 2, R0), (X1 + 2, YB, R0), (X1 - 7, YB - 8, R1), (X1 - 7, Y + 10, R1)], roof_tex('slate', 's1', seed=3), (R1 - R0, 0, 9))
+    m.poly([(X1 + 2, Y - 2, R0), (X1 + 2, YB, R0), (X1 - 7, YB - 8, R1), (X1 - 7, Y + 10, R1)], roof_tex('slate', PLUM, seed=3), (R1 - R0, 0, 9))
     tp = top_face(X1 - 7, YB - 8 - Y - 10, 's2')
     for q in range(0, tp.w, 16):
         tp.vline(q, 0, tp.h, 's1')
@@ -334,7 +339,7 @@ def ashbykerr():
         m.box(x, x + 13, Y + 1, Y + 14, R0 + 1, R0 + 14, front=d, side='s0', top=False, solid=False, ground=False)
         g = front_face(13, 6, BSL)
         g.ellipse(13, 8, 2.5, 2.5, dk(BSL, .4))
-        gable(m, x, x + 13, Y + 1, Y + 16, R0 + 14, 6, 's0', over=1.5, wall=g, wallside=lt(BSL, .25))
+        gable(m, x, x + 13, Y + 1, Y + 16, R0 + 14, 6, PLUM, over=1.5, wall=g, wallside=lt(BSL, .25))
     chimney(m, 30, 44, R1, R1 + 15, 12, 7, 'r1', pots=3, smoke=True)
     chimney(m, 66, 52, R1, R1 + 13, 9, 7, 'r1', pots=2)
     # skylight
@@ -396,13 +401,13 @@ def ashbykerr():
         if i:
             m.cylinder(TX, TY, r + 1.2, z0 - .8, z0 + 1, BSL, top=lt(BSL, .2), solid=False, ground=False, cast=False)
     m.cylinder(TX, TY, r + 1.4, 99, 101.5, BSL, top='s0', solid=False, ground=False)
-    ct = Face(56, 72, 's1')
+    ct = Face(56, 72, PLUM)
     q = Rng(6)
     for y in range(0, 72, 5):
-        ct.hline(0, y + 4, 56, 's0')
-        ct.hline(0, y, 56, mix('s1', 's2', .7))
+        ct.hline(0, y + 4, 56, dk(PLUM, .4))
+        ct.hline(0, y, 56, lt(PLUM, .18))
         for x in range((y // 5 % 2) * 3, 56, 6):
-            ct.vline(x, y, 4, 's0')
+            ct.vline(x, y, 4, dk(PLUM, .35))
             if q.next() < .22:
                 ct.rect(x + 1, y + 1, 4, 3, 's2')
     for y in (30, 50):

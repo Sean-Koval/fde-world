@@ -1,6 +1,5 @@
 // Debrief pieces for the hands-on steps: the player's board beside a 4's with every real case on it, their eval set
 // against what it could show, the round's turning points, and the card they'd have fixed first.
-import { DIMS } from '../../core/scoring.js';
 import { firstName } from '../../core/text.js';
 import { workOf, boardFromText } from '../../core/steps/work.js';
 import { drawn, cleanBoard, tidy } from '../../core/steps/board.js';
@@ -11,7 +10,7 @@ import { cheatsOf } from '../../core/steps/gaming.js';
 import { person } from '../../core/round-state.js';
 import { mountBoard } from './boardview.js';
 import { $, $$, sfx, esc } from './ui.js';
-import { fold, side } from '../screens.js';
+import { side } from '../screens.js';
 
 const FIX = [['problem', 'The problem'], ['plan', 'The plan'], ['design', 'The design'], ['evals', 'The evals'], ['exec', 'The explanation']];
 export const fixPick = R => `<div class="db-fix"><h2>While they talk</h2><p>If you had ten more minutes, which would you go back to?</p><div role="radiogroup" aria-label="What you would go back to">${FIX.map(([k, l]) => `<button type="button" role="radio" data-fix="${k}" aria-checked="${workOf(R).fix === k}" class="${workOf(R).fix === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
@@ -47,4 +46,3 @@ export function bindBoards(C) {
     $('#lwSay', C.main).innerHTML = `<p><b>${esc(x.day)}.</b> ${esc(x.item)}</p><p class="${x.ok ? 'ok' : 'no'}"><b>${up === 'four' ? "On a 4's board:" : 'On your board:'}</b> ${esc(x.line)}</p>${!x.heard && x.src && x.src.q ? `<p class="mute">${esc(x.src.who)} would have told you: "${esc(x.src.q)}"</p>` : ''}`; V.play({ path: x.path || [], ok: x.ok, at: x.at }, {});
   }
 }
-void fold; void DIMS;

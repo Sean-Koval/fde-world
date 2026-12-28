@@ -1,5 +1,7 @@
 // A room of the Zone scene made from a floor plan (floors/side/*.js): the same walls, furniture, windows, light and people
 // as the companies' floors, inside a zone's own business. planRoom(plan, def) gives the layout Zone.js asks for.
+//   def.scenery?(textures, floor, plan) -> { view, night, key, bake() }: the real street instead of a painted one (room-house.js).
+//   A plan with no host has nobody at the desk.
 //   def: { id, outside, view: 'quay'|'works'|'yard', host: { id, title, seed }, spots: [{ kind, at: plan id }], setup, info, interact, hint, update, refresh }
 // def.info/interact get the spot; people at work (plan.staff) are handled here: they say their lines, numbered.
 import Phaser from 'phaser';
@@ -22,7 +24,7 @@ const U = 16, PAD = { x: 2, top: 1, bottom: 2 }, OX = PAD.x * U, OY = PAD.top * 
 const tex = (z, key, canvas) => { if (z.textures.exists(key)) z.textures.remove(key); return z.textures.addCanvas(key, canvas); };
 
 export function planRoom(plan, def) {
-  const f0 = floorOf(plan.id, plan), folk = [plan.host, ...(plan.staff || [])].filter(p => !p.sit).map(p => ({ x: p.x * U - 5, y: p.y * U - 5, w: 10, h: 5 }));
+  const f0 = floorOf(plan.id, plan), folk = [plan.host, ...(plan.staff || [])].filter(p => p && !p.sit).map(p => ({ x: p.x * U - 5, y: p.y * U - 5, w: 10, h: 5 }));
   // people stand still in here, so the way round them is worked out once, with the furniture
   const nav = navOf([...f0.solids, ...folk].map(q => ({ x: q.x - 1.5, y: q.y - 1, w: q.w + 3, h: q.h + 2 })), f0.g.W, f0.g.H), f = { ...f0, nav, all: [...f0.solids, ...folk], ok: reach(nav, f0.door.inside.x, f0.door.inside.y) }, at = p => ({ x: p.x + OX, y: p.y + OY }), out = { x: f.door.x + OX, y: f.door.y + OY };
   // the spot lights up when you stand a step below its `door`; so the door goes a step above where there is room to stand
@@ -34,9 +36,9 @@ export function planRoom(plan, def) {
     ground(z) { build(z, plan, f, def); for (const s of f.solids) z.addStatic(s.x + OX, s.y + OY, s.w, s.h); },
     landmark(z) { def.furnish?.(z, at); },
     guide(z) {
-      z.bizHost = person(z, { ...plan.host, id: def.host.id, role: def.host.title, seed: def.host.seed }); z.bizStaff = (plan.staff || []).map(p => person(z, p));
-      const near = (p) => f.spots[p] , host = standNear(f, plan.host);
-      z.bizSpots = [{ kind: def.host.kind, door: { x: host[0] + OX, y: host[1] + OY - 10 }, top: z.bizHost.s.y - 34 }, ...def.spots.map(s => spot(s.kind, near(s.at))),
+      z.bizHost = plan.host ? person(z, { ...plan.host, id: def.host.id, role: def.host.title, seed: def.host.seed }) : null; z.bizStaff = (plan.staff || []).map(p => person(z, p));
+      const near = (p) => f.spots[p] , host = plan.host && standNear(f, plan.host);
+      z.bizSpots = [...(host ? [{ kind: def.host.kind, door: { x: host[0] + OX, y: host[1] + OY - 10 }, top: z.bizHost.s.y - 34 }] : []), ...def.spots.map(s => spot(s.kind, near(s.at))),
         ...z.bizStaff.map((g, n) => { const [x, y] = standNear(f, plan.staff[n]); return { kind: 'worker', n, door: { x: x + OX, y: y + OY - 10 }, top: g.s.y - 34 }; }),
         { kind: 'door', door: { x: out.x, y: out.y - 30 }, top: out.y - 44 }];
     },
@@ -66,9 +68,9 @@ export function talkTo(z, g, lines, key, name) { sfx('blip', { speaker: key }); 
 const standNear = (f, p) => { const face = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[p.look || (p.work && p.face === 'up' ? 'down' : p.face) || 'down'], x = p.x * U, y = p.y * U; let best = [x, y + 12], bd = 1e9; const g = f.nav; for (let b = 0; b < g.h; b++) for (let a = 0; a < g.w; a++) { if (!f.ok[g.idx(a, b)]) continue; const X = a * 8 + 4, Y = b * 8 + 4, dx = X - x, dy = Y - y, d = Math.hypot(dx, dy); if (d < 13 || d > 70) continue; const s = d + (1 - (dx * face[0] + dy * face[1]) / d) * 40; if (s < bd) { bd = s; best = [X, Y]; } } return best; };
 
 function build(z, plan, f, def) {
-  const T2 = z.textures, view = z.bizView = new SideView(T2, def.view), sky = view.sky, night = Math.round((world.darkness || 0) * 4) / 4;
-  const b = bakeFloor(plan, { night, sky, view: true, lawn: sideGround(def.view, sky), plant: sideAbout(def.view, sky), wear: cv => weathered(cv, sky) }), key = 'side_floor';
-  tex(z, key, b.canvas); const x0 = OX - MARGIN.x * U, y0 = OY - MARGIN.top * U; z.add.image(x0, y0, key).setOrigin(0).setScale(0.5).setDepth(-20);
+  const T2 = z.textures, real = def.scenery?.(T2, f, plan), view = z.bizView = real ? real.view : new SideView(T2, def.view), sky = view.sky, night = Math.round((world.darkness || 0) * 4) / 4;
+  const b = real ? real.bake() : bakeFloor(plan, { night, sky, view: true, lawn: sideGround(def.view, sky), plant: sideAbout(def.view, sky), wear: cv => weathered(cv, sky) }), key = real ? real.key : 'side_floor';
+  if (!real) tex(z, key, b.canvas); const x0 = OX - MARGIN.x * U, y0 = OY - MARGIN.top * U; z.add.image(x0, y0, key).setOrigin(0).setScale(0.5).setDepth(-20);
   z.bizViewTex = tex(z, 'side_view', view.canvas); z.bizPanes = b.glass.map(q => { const img = z.add.image(0, 0, 'side_view').setOrigin(0).setScale(0.5).setDepth(-21), x = q.x / 2 + x0, y = q.y / 2 + y0; return { ...q, x, y, img, sx: -1 }; });
   const list = (plan.items || []).filter(([n]) => PIECES[n] && !PIECES[n].flat); z.bizPieces = {}; const lamps = b.lamps.map(([x, y]) => [x, y + 10, 36, 0.4 * night + 0.1, 'warm']);
   // one sheet for all of it, so the room draws in a handful of calls

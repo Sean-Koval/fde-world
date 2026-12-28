@@ -1,7 +1,7 @@
 // What the hands need on the two boards of a round: what a drawing still wants, where a dragged piece settles, which arrow
 // a dropped piece lands on, and the order of the cards on the plan. Structure only: nothing here knows what a good answer
 // is, and nothing here is graded. Pure logic, no DOM.
-import { nodeOf, outs, touches, reach, addNode, addEdge, NW, NH, BW, BH, KINDS } from './board.js';
+import { nodeOf, outs, touches, reach, addNode, addEdge, tidy, NW, NH, BW, BH, KINDS } from './board.js';
 
 const full = t => !!String(t || '').trim();
 const short = (t, n = 30) => { const s = String(t || '').trim(); return s.length > n ? s.slice(0, n - 1).replace(/[\s,.;:]+\S*$/, '') + '…' : s; };
@@ -46,6 +46,14 @@ export function splitEdge(b, eid, id) {
   const e = b.edges.find(q => q.id === eid), n = nodeOf(b, id); if (!e || !n || !['step'].includes(n.k) || nodeOf(b, e.b).k === 'sys' || e.a === id || e.b === id) return false;
   const to = e.b; e.b = id; addEdge(b, id, to); return true;
 }
+// Room for a piece that went between two others: everything after it moves one place along. When the board isn't wide
+// enough for that, all of it is laid out again.
+export function makeRoom(b, id) {
+  const n = nodeOf(b, id), into = b.edges.find(e => e.b === id), on = b.edges.find(e => e.a === id); if (!n || !into || !on) return b; const A = nodeOf(b, into.a), B = nodeOf(b, on.b), STEP = 257;
+  if (B.x - A.x >= 2 * NW + 60 || Math.abs(B.y - A.y) >= 2 * NH + 60 || B.x <= A.x) { Object.assign(n, clearSpot(b, id, n.x, n.y)); return b; }
+  const by = A.x + 2 * STEP - B.x, late = b.nodes.filter(q => q !== n && q !== A && q.x >= B.x - 4); if (late.some(q => q.x + by > BW - NW)) return tidy(b);
+  for (const q of late) q.x += by; Object.assign(n, clearSpot(b, id, Math.min(A.x + STEP, BW - NW - 4), Math.round((A.y + B.y) / 2))); return b;
+}
 
 /* ---------- the plan's cards ---------- */
 // The order the player put the cards in. It is only for the eye: every other list stays by card number, so sorting cards
@@ -54,8 +62,10 @@ export const cardOrder = (order, n) => { const all = [...Array(n).keys()], o = (
 // Card k goes just before card `before`, or to the end.
 export function placeCard(order, n, k, before = null) { const o = cardOrder(order, n).filter(x => x !== k), i = before === null || before === k ? -1 : o.indexOf(before); o.splice(i < 0 ? o.length : i, 0, k); return o; }
 // What the card board wants next: { k, card, t } or null. Same promise as boardNext: what is unfinished, never what is wrong.
-export function planNext(R, w, L, show) {
+export function planNext(R, w, L, show, stopped = null) {
   const pl = R.plan, n = L.on.length, name = k => `"${short(pl.parts[k])}"`;
+  if (stopped === 'mark') return { k: 'mark', card: null, t: 'First mark what the news stops, at the top of this page.' };
+  if (stopped && stopped.length) return { k: 'stopped', card: stopped[0], t: `${name(stopped[0])} is stopped. Rewrite it so it can go ahead, or move it out of Now.` };
   if (!n) return { k: 'words', card: show.length ? show[0] : null, t: 'Write one piece of work on the first card.' };
   if (n < 2) return { k: 'words', card: show.find(k => !full(pl.parts[k])) ?? null, t: 'What else does it take? Write a second card.' };
   if (!L.now.length) return { k: 'now', card: null, t: 'Nothing starts yet. Move the first piece of work to Now.' };

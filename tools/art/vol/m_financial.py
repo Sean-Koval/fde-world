@@ -2,7 +2,7 @@
 from core import *
 from core import EMIT
 from kit import *
-from faces import head
+from faces import calm_slope, head
 
 
 # ------------------------------------------------------------ this module's own parts
@@ -149,9 +149,24 @@ def larchmont():
         window(s, q, 26, 7, 40, st, cols=1, rows=3, sill=st, lintel=st)
     m.box(0, 110, 12, 70, 0, H, front=f, side=s, top=False)
     cornice(m, 0, 110, 12, 70, H - 3, st, out=2)
-    hip_roof(m, 0, 110, 12, 70, H + 1.5, 25, 's1', over=3, seed=4)
-    ridge_cap(m, (113, 9, H + 1.5), (81, 41, H + 26.5), 's2')
-    m.box(27, 83, 40, 42, H + 26, H + 28, front='t2', side='t1', top='t3', solid=False, ground=False, cast=False)
+    tile = mix('q1', 'q2', .30)                # clay tiles: the only red roof in the district
+    hip_roof(m, 0, 110, 12, 70, H + 1.5, 25, tile, over=3, seed=4)
+    ridge_cap(m, (113, 9, H + 1.5), (81, 41, H + 26.5), 'q2')
+    m.box(27, 83, 40, 42, H + 26, H + 28, front='q2', side='q1', top='q3', solid=False, ground=False, cast=False)
+    # a little belfry on the ridge, white with a copper cap
+    BXX, BYY, BZ = 60, 41, H + 25
+    bf = front_face(12, 12, 'white')
+    bf.rect(0, 0, bf.w, 3, 'c4')
+    bf.hline(0, 3, bf.w, 's4')
+    for q in (3, 13):
+        bf.rect(q, 7, 8, 14, 'ink2')
+        bf.ellipse(q + 3.5, 8, 3.5, 3, 'ink2')
+        bf.glow(q, 7, 8, 14, 'warm', .8)
+    bf.rect(6, 11, 3, 4, 'y2')
+    bf.rect(16, 11, 3, 4, 'y2')
+    m.box(BXX - 6, BXX + 6, BYY - 5, BYY + 5, BZ, BZ + 12, front=bf, side='s5', top='c4', solid=False, ground=False)
+    m.box(BXX - 7, BXX + 7, BYY - 6, BYY + 6, BZ + 12, BZ + 13.5, front='white', side='s4', top='c4', solid=False, ground=False)
+    m.cone(BXX, BYY, 7.5, BZ + 13.5, BZ + 22, 't2')
     doorway(m, 63.5, 0, 12, 15, 26)
     sign(m, 'LARCHMONT', 81, 34.5, 12, face='g1', ink='y3', rim='g3', w=56, shade=False)
     # ---- the gabled bay: arched window onto the tellers
@@ -227,7 +242,8 @@ def larchmont():
     ck = Face(28, 28)
     clock(ck, 14, 14, 13.5, rim='y1', face='c4', t=(10, 9))
     raised(m, ck, 19, H2 + 6.3, BY - 3.6, 2, 'w1')
-    gable_roof(m, B0, B1, BY, 42, H2, 24, 's1', over=3, wall=g, wallside=st, seed=3)
+    gable_roof(m, B0, B1, BY, 42, H2, 24, tile, over=3, wall=g, wallside=st, seed=3)
+    calm_slope(m, tile)
     band(m, B0, B1, BY, 14, H2 - 2, 2.5, st, out=1)
     # weather vane on the gable
     m.box(25.5, 26.5, 0, 1, H2 + 25, H2 + 35, front='ink2', solid=False, ground=False, cast=False)
@@ -273,7 +289,7 @@ def larchmont():
     # ---- roof: a dormer over the name, the chimney
     d = front_face(16, 9, st)
     window(d, 4, 2, 24, 15, 'white', cols=3, rows=1, glow='warm')
-    dormer(m, 74, 90, 17, 34, H + 8, 9, d, rise=8, sidec='s2')
+    dormer(m, 74, 90, 17, 34, H + 8, 9, d, rise=8, base=tile, sidec='s2')
     chimney(m, 93, 46, H + 6, H + 40, 9, 9, br, pots=2, smoke=True)
     return m
 
@@ -480,9 +496,10 @@ def pellham():
 
 # ------------------------------------------------------------------------ Tessellate
 def tri_wall(f, x, y, w, h, cw=24, ch=24, seed=0, on=.42, frame='s1', solid_teal=.34):
-    """Triangular panes in blue and teal: every cell is cut corner to corner, neighbours mirrored, with one broad sky
+    """Triangular panes in iris, teal and a little amber: every cell is cut corner to corner, neighbours mirrored, with one broad sky
     reflection across the whole wall. Lit panes glow by triangle."""
-    pal = ('u1', 'u2', mix('u1', 'u2', .5), 'u2', mix('u2', 'u3', .45))
+    iris = mix('p1', 'u2', .42)
+    pal = (mix('p0', 'u1', .5), iris, dk(iris, .16), lt(iris, .14), mix(iris, 'u4', .3), 'y2')
     teal = ('t1', mix('t1', 't2', .5), 't0', 't2')
     for j, yy in enumerate(range(y, y + h, ch)):
         for i, xx in enumerate(range(x, x + w, cw)):
@@ -491,7 +508,7 @@ def tri_wall(f, x, y, w, h, cw=24, ch=24, seed=0, on=.42, frame='s1', solid_teal
             for k in (0, 1):
                 r = hash2(i * 2 + k, j, seed)
                 q = hash2(i * 2 + k + 50, j + 9, seed)
-                cs.append((teal[int(q * 4)] if r < solid_teal else pal[int(q * 5)], hash2(i * 2 + k, j + 77, seed) < on, q))
+                cs.append((teal[int(q * 4)] if r < solid_teal else pal[min(5, int(q * 5.42))], hash2(i * 2 + k, j + 77, seed) < on, q))
             for b in range(min(ch, y + h - yy)):
                 runs = {0: [], 1: []}
                 for a in range(min(cw, x + w - xx)):
@@ -644,7 +661,7 @@ def tessellate():
     def crown(u, d, x, y, z):
         i, j = np.floor((y - TY) / 14), np.floor((z - zs) / 12)
         d_ = np.where((i + j) % 2 == 0, (y - TY) / 14 - i - ((z - zs) / 12 - j), (y - TY) / 14 - i + (z - zs) / 12 - j - 1)
-        o = np.where((d_ > 0)[..., None], np.array(RGB['u2'], float), np.array(RGB['t1'], float))
+        o = np.where((d_ > 0)[..., None], np.array(mix('p1', 'u2', .42), float), np.array(RGB['t1'], float))
         return np.where((np.abs(d_) < .07)[..., None] | (((z - zs) / 12 - j) < .06)[..., None], ed, o)
     m.poly([(T1, TY, zs), (T1, TB, zs), (T1, TB, zt), (T1, TY + run, zt)], crown, (1, 0, 0), sd)
     # steel edges of the fold
@@ -722,6 +739,30 @@ def anchor(f, cx, cy, c='y3', d=None):
         f.rect(cx + x, cy + y, w, h, c)
 
 
+def lay_light(m, x0, x1, y0, y1, z):
+    """A long low rooflight: a stone curb, copper bars, and glass with one broad gleam across it."""
+    m.box(x0, x1, y0, y1, z, z + 3, front='c4', side='c2', top='c4', solid=False, ground=False)
+    t = top_face(x1 - x0 - 4, y1 - y0 - 4)
+    t.rect(0, 0, t.w, t.h, 'u1')
+    for q in range(t.h):
+        for i in range(t.w):
+            p = (i + q) % (t.w + 14)
+            if p < 7:
+                t.set(i, q, 'u3' if p < 5 else 'u2')
+    t.glow(0, 0, t.w, t.h, 'warm', .8)
+    for i in range(4):
+        t.vline(round(i * (t.w - 1) / 3), 0, t.h, 't2')
+    for i in range(5):
+        t.hline(0, round(i * (t.h - 1) / 4), t.w, 't2')
+    m.top(x0 + 2, x1 - 2, y0 + 2, y1 - 2, z + 3.1, t, m.sid())
+
+
+def urn(m, x, y, z):
+    m.box(x - 2, x + 2, y - 2, y + 2, z, z + 2, front='c4', side='c2', top='c4', solid=False, ground=False)
+    m.cylinder(x, y, .9, z + 2, z + 3.5, 'c3', solid=False, ground=False, top=False)
+    m.dome(x, y, 2.2, z + 4, 2.6, 'c4', half=False)
+
+
 def harborview():
     """Harborview Bank: a harbour city's old temple bank. Colonnade, pediment, copper dome on a drum, a grand flight."""
     m = Model('co_harborview')
@@ -776,8 +817,13 @@ def harborview():
     for i, q in enumerate((6, 22)):
         window(s, q, 20, 7, 44, 'c4', cols=1, rows=4, sill='c4', lintel='c4', glow='warm')
         window(s, q, 82, 7, 26, 'c4', cols=1, rows=2, sill='c4', lintel='c4', k=i)
-    parapet_box(m, 2, 114, 14, 84, 10, 10 + H, f, s, roof='s2', rim='c4', solid=False)
+    parapet_box(m, 2, 114, 14, 84, 10, 10 + H, f, s, roof=mix('c2', 's3', .5), rim='c4', solid=False)
     cornice(m, 2, 114, 14, 84, 62, 'c4', out=2.5)
+    for x0 in (8, 86):                         # the banking hall's two long lay lights, copper framed, lit from below at night
+        lay_light(m, x0, x0 + 22, 27, 78, 66)
+    for x in (4, 112):                         # stone urns where the parapet turns
+        for y in (16, 82):
+            urn(m, x, y, 70)
     doorway(m, 58, 10, 14, 15, 31)
     m.light(58, 4, 26, 30, 'warm', 1.7)
     # portico: six columns, a gilded date band, the name, the pediment
@@ -847,7 +893,6 @@ def harborview():
     flagpole(m, 106, 20, 70, 24, 'u1', 'white')
     lantern(m, 50, 34, 14, 'y0')
     lantern(m, 66, 34, 14, 'y0')
-    hvac(m, 90, 56, 66, 14, 18, 6)
     # clipped trees on the podium's corners
     for x in (13, 101):
         topiary(m, x, 3, 0, 19, 'c1')

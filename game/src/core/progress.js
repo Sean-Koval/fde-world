@@ -124,4 +124,11 @@ export function debriefSnapshot(sc, R) {
     ...(R.d2 && R.d2.done ? { d2: { k: cut(R.d2.k, 12), b: R.d2.before, a: R.d2.after } } : {}),
   };
 }
+// A closed round read further: what the player added since goes on the same line. The scores, the tier and the date never move.
+export function amendRound(sc, R) {
+  const h = R && R.awardId && PRO.hist.find(x => x && x.awardId === R.awardId); if (!h) return false;
+  const s = debriefSnapshot(sc, R), was = { take: h.take, dbf: h.dbf };
+  h.take = R.take || ''; h.dbf = { ...(h.dbf || s), ship: s.ship, ...(s.d2 ? { d2: s.d2 } : {}) };
+  if (store.set('pro', PRO)) return true; Object.assign(h, was); return false;
+}
 export const selfGradeDue = () => PRO.hist.length % 10 === 0;

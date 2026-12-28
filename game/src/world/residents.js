@@ -5,7 +5,7 @@ import STREET from '../data/street.json';
 export const RESIDENTS = STREET.residents;
 export const residentAt = i => RESIDENTS[((i % RESIDENTS.length) + RESIDENTS.length) % RESIDENTS.length];
 export const residentNames = RESIDENTS.map(r => r.name);
-export const status = { bench: 'Taking a break', meal: 'Having a bite', chat: 'Catching up', group: 'Catching up', fish: 'Fishing off the pier', look: 'Having a look' };
+export const status = { bench: 'Taking a break', meal: 'Having a bite', chat: 'Catching up', group: 'Catching up', fish: 'Fishing off the pier', look: 'Having a look', wait: 'Waiting for the tram' };
 
 // Lines come off a shuffled deck: nothing comes round again until the rest of its deck has been said, and the last one
 // said never opens the next shuffle. A deck lives as long as the page, so a tram ride doesn't start it over.
@@ -35,8 +35,8 @@ export function unsaid(make, tries = 6) {
 
 // What someone would like to do now. Their own habits come first, then what everybody does at that hour.
 const HOURS = {
-  morning: ['errand', 'look', 'chat', 'meal'], lunch: ['meal', 'bench', 'group', 'chat'], afternoon: ['bench', 'look', 'group', 'chat'],
-  evening: ['chat', 'group', 'meal', 'look'], night: ['home', 'chat', 'look', 'home'],
+  morning: ['errand', 'wait', 'look', 'chat', 'meal'], lunch: ['meal', 'bench', 'group', 'chat'], afternoon: ['bench', 'look', 'wait', 'group', 'chat'],
+  evening: ['chat', 'group', 'wait', 'meal', 'look'], night: ['home', 'chat', 'look', 'home'],
 };
 export const wishes = (r, period) => [r.day[period], ...(HOURS[period] || HOURS.afternoon)].filter(Boolean);
 // In the wet nobody sits down or stands about in a crowd. Those with an umbrella carry on, the rest look for a door.

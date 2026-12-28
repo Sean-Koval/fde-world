@@ -105,6 +105,23 @@ try {
   console.log(`ok   a neighbour came over ${news.secs.toFixed(1)} s after the round: "${news.text}"`);
   await shot('news');
 
+  // 4b. dogs keep to their person and the ground they walk on; neighbours take the tram and get off again
+  const town = await page.evaluate(() => {
+    const w = window.__world, c = w.city, P = c.peds; w.hud.speech.clear(); w.forceHour = 9; w.reducedMotion = true;
+    P.routines.clear(); P.nextActivity = 0; for (const q of P.list) q.cooldown = 0;
+    c.scene.pause(); let far = 0, sat = 0, off = 0, n = 0;
+    for (let i = 0; i < 60 * 240; i++) {
+      P.update(1 / 60, c.player); c.tram.update(1 / 60, c.player, P);
+      for (const d of P.dogs.dogs) if (d.s.visible && i > 60) { n++; const g = Math.hypot(d.x - d.p.s.x, d.y - d.p.s.y); if (g > 34) far++; if (/sit/.test(d.s.frame.name)) sat++; if (!c.grid.walkable(Math.floor(d.x / 16), Math.floor((d.y - 4) / 16))) off++; }
+      if (P.riders.off >= 1 && i > 60 * 90) break;
+    }
+    c.scene.resume(); w.reducedMotion = false;
+    return { dogs: P.dogs.dogs.length, far, sat, off: off / n, on: P.riders.on, got: P.riders.off, lost: P.list.filter(p => p.away && !p.visit && !P.riders.riding.some(r => r.p === p)).length };
+  });
+  assert.ok(town.dogs === 2 && town.far === 0 && town.sat > 0 && town.off < 0.08, JSON.stringify(town));
+  assert.ok(town.on >= 1 && town.got >= 1 && town.lost === 0, JSON.stringify(town));
+  console.log(`ok   two dogs keep to their people, and ${town.on} got on the tram, ${town.got} off`);
+
   // 5. a talk: short, on with a click on the bubble, gone with one step
   const start = () => page.evaluate(() => {
     const c = window.__world.city, P = c.peds; window.__world.hud.speech.clear(); c.conversation?.close();

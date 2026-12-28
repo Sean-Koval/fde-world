@@ -19,6 +19,8 @@ import { SKIRT, skirtTrees, skirtNear, skirtZoom } from '../world/skirt.js';
 import { treeFrameName } from '../world/trees.js';
 import { greenery } from '../world/greenery.js';
 import { startWind, blow, bendOf } from '../world/wind.js';
+import { Beasts } from '../world/beasts.js';
+import { Critters } from '../world/critters.js';
 import { world, chooseZoom, cssZoom, fitView } from '../world/state.js';
 import { held, onControl } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
@@ -41,7 +43,7 @@ import { zoneMiniBase, zoneMiniLater, zoneMiniExits, zoneMiniTitle, ZS } from '.
 import { currentSeason, isHoliday } from '../world/seasons.js';
 import { zoneGrid, zoneRects, wayTo } from '../world/zoneway.js';
 import { updateFlourishes, SolidIndex, cornerSlip, wallsAhead, frontDepth } from '../world/bld3d.js';
-import { ROOM_LAYOUTS, ROOM_GUIDE_KEYS } from './zone-rooms.js';
+import { ROOM_LAYOUTS, houseRoomOf, ROOM_GUIDE_KEYS } from './zone-rooms.js';
 import { legTo } from '../world/follow.js';
 import { DEADZONE, easeCamera } from '../world/camera.js';
 import { LIT, litScene, lightPeople } from '../world/lit.js';
@@ -63,12 +65,13 @@ export class ZoneScene extends Phaser.Scene {
   // data: { id, floor, room, from }. floor > 0 inside the Spire is a room per floor (zone-spire.js); room 'inside' is
   // the zone's business (zone-rooms.js); from says where you came from.
   init(data) {
-    this.zoneId = (data && data.id) || 'spire';
+    this.homeId = data && houseRoomOf(data.id) ? data.id : null;   // a home or shop of Harbor Park: a room with the park's street outside
+    this.zoneId = this.homeId ? 'park' : (data && data.id) || 'spire';
     this.floor = this.zoneId === 'spire' ? Math.max(0, Math.min(TOP, (data && data.floor) | 0)) : 0;
-    this.room = !this.floor && data && data.room && ROOM_LAYOUTS[this.zoneId] ? data.room : null;
+    this.room = this.homeId ? 'inside' : !this.floor && data && data.room && ROOM_LAYOUTS[this.zoneId] ? data.room : null;
     this.from = (data && data.from) || null;
     this.fromY = data && Number.isFinite(data.y) ? data.y : null; // where along the edge you came in (Docks from Harbor Park)
-    this.L = this.floor ? SPIRE_FLOOR_LAYOUT : this.room ? ROOM_LAYOUTS[this.zoneId] : (LAYOUTS[this.zoneId] || LAYOUTS.spire);
+    this.L = this.homeId ? houseRoomOf(this.homeId) : this.floor ? SPIRE_FLOOR_LAYOUT : this.room ? ROOM_LAYOUTS[this.zoneId] : (LAYOUTS[this.zoneId] || LAYOUTS.spire);
     this.W = (this.L.size && this.L.size.w) || ZW; this.H = (this.L.size && this.L.size.h) || ZH;
     this.tower = null; this.gate = null; this.master = null; this.resident = null; this.notes = null; this.piece = null; this.cheer = false;
   }
@@ -81,7 +84,7 @@ export class ZoneScene extends Phaser.Scene {
     world.closeUp = this.L.fit ? (w, h) => Math.max(cssZoom(w, h), Math.min(6, Math.floor(Math.min(w / ww, h / wh) / 2) * 2)) : null;
     fitView(this.game); this.events.once('shutdown', () => { world.closeUp = null; });
     this.colliders = []; this.lamps = []; this.groundArt = null; this.sea = null; this.spills = []; this.passingTram = null; this.fronts = [];
-    this.solids3d = []; this.solids = null; this.wayGrid = null; this.wayFor = null; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
+    this.solids3d = []; this.solids = null; this.wayGrid = null; this.wayFor = null; this.wildflowers = []; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     if (this.L.ground) { this.layer = null; this.L.ground(this); this.physics.world.setBounds(0, 0, this.W * T, this.H * T); }
     else { this.buildGround(); this.buildSkirt(); }
@@ -91,6 +94,7 @@ export class ZoneScene extends Phaser.Scene {
     this.L.guide(this);
     this.buildPlayer();
     this.flair = attachFlair(this, { mode: 'zone' });
+    this.buildBeasts();
     this.buildCamera();
     this.buildInput();
     const shade = this.skirt || { x: 0, y: 0, w: this.W * T, h: this.H * T };   // the skirt is shaded at night too
@@ -172,6 +176,14 @@ export class ZoneScene extends Phaser.Scene {
     this.add.image(-SKIRT.cols * T, -SKIRT.rows * T, forest).setOrigin(0, 0).setDepth(-4);
     this.skirt = { layer, x: -SKIRT.cols * T, y: -SKIRT.rows * T, w: cw * T, h: ch * T };
   }
+  // A cat, squirrels, rabbits, butterflies by day and fireflies by night on the lawns outside, as in the city (world/beasts.js, critters.js).
+  buildBeasts() {
+    this.beasts = null; this.critters = null; if (!this.ground || this.room || this.floor) return;
+    this.wayGrid ||= zoneGrid(zoneRects(this), this.W, this.H);
+    this.beasts = new Beasts(this, { map: { ground: this.ground, W: this.W, H: this.H }, grid: this.wayGrid, trees: this.props.filter(p => p.name.startsWith('tree_') && p.name !== 'tree_seat'), flowers: this.wildflowers, top: NIGHT_DEPTH, few: true,
+      walls: this.occ.list.map(o => ({ ...o.rect, h: o.front - o.rect.y })) });
+    this.critters = new Critters(this, { flowers: this.wildflowers, depth: NIGHT_DEPTH });
+  }
   addStatic(x, y, w, h) {
     const z = this.add.zone(x + w / 2, y + h / 2, w, h);
     this.physics.add.existing(z, true);
@@ -195,8 +207,7 @@ export class ZoneScene extends Phaser.Scene {
       if (p.name.startsWith('tree')) this.occ.add({ id: `${p.name}@${p.x},${p.y}`, kind: 'prop', rect: { x: left, y: top, w: m.w, h: m.h }, front: p.y, parts: [obj] });
       if (p.name === 'lamp') {
         const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
-        const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
-        glow.setTint(glowTint(moodAt(this.zoneId).lamp)); this.lamps.push({ obj, glow, pool });
+        glow.setTint(glowTint(moodAt(this.zoneId).lamp)); this.lamps.push({ obj, glow });
       }
     }
     // tall grass, ferns, reeds and wildflowers on the zone's own lawns (outdoors only); they block nobody
@@ -204,7 +215,8 @@ export class ZoneScene extends Phaser.Scene {
     if (!this.ground || this.room || this.floor) return;
     const t = this.terrain, t2 = this.tower, off = [...(this.colliders || [])].map((c) => ({ x: c.x - c.width / 2, y: c.y - c.height / 2, w: c.width, h: c.height }));
     const ok = (x, y) => !(t && t.kind[y][x] !== 'walk') && !(t2 && x * T + 16 > t2.left && x * T < t2.left + t2.w && y * T + 16 > t2.top && y * T < t2.top + t2.h) && !off.some((r) => x * T + 14 > r.x && x * T + 2 < r.x + r.w && y * T + 16 > r.y - 4 && y * T < r.y + r.h);
-    for (const p of greenery({ W: ZW, H: ZH, ground: this.ground, props: this.props, ok })) {
+    const wild = greenery({ W: ZW, H: ZH, ground: this.ground, props: this.props, ok }); this.wildflowers = wild.filter(p => p.name.startsWith('wild_flowers'));
+    for (const p of wild) {
       const f = frame('props', p.name); if (!f) continue;
       const [ox, oy] = originOf(f.meta); this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y).bend = bendOf(p.name);
     }
@@ -331,6 +343,7 @@ export class ZoneScene extends Phaser.Scene {
     this.arriveT = Math.max(0, this.arriveT - dt);
     if (!blocked) { this.checkTargets(); this.checkExit(); }
     this.L.update?.(this, dt);
+    this.beasts?.update(dt, [p]); this.critters?.update(dt, [p]);
     if (this.flourishes.length) updateFlourishes(this.flourishes, time, this.cameras.main.worldView, world.reducedMotion);
     this.zmapT = (this.zmapT || 0) - dt;
     if (this.zmapOn && this.zmapT <= 0) { this.zmapT = 0.1; this.drawZoneMap(time); }
@@ -402,6 +415,7 @@ export class ZoneScene extends Phaser.Scene {
   // Into a zone's business and back out (room null). The director does the iris.
   goRoom(room, from) {
     if (this.leaving) return;
+    if (this.homeId) { this.leave({ to: 'park', door: this.homeId }); return; }
     this.leaving = true; this.stopMoving();
     world.hud?.hidePrompt(); new Set(Object.values(GUIDE_KEYS)).forEach(k => world.hud?.hush(k));
     sfx('door', { vol: 0.5 });
@@ -411,8 +425,8 @@ export class ZoneScene extends Phaser.Scene {
     if (this.leaving) return;
     this.leaving = true; this.target = null;
     this.player.body.setVelocity(0, 0);
-    world.hud?.hidePrompt();
-    sfx('whoosh');
+    world.hud?.hidePrompt(); if (opts.door) new Set(Object.values(GUIDE_KEYS)).forEach(k => world.hud?.hush(k));
+    sfx(opts.door ? 'door' : 'whoosh', opts.door ? { vol: 0.5 } : undefined);
     bus.emit('zone:leave', { ...opts, id: this.zoneId });
   }
   updateHud() {
@@ -436,7 +450,7 @@ export class ZoneScene extends Phaser.Scene {
     const c = skyAt(dark, this.L.indoor ? undefined : world.sky), lit = litAt(dark);
     this.night.setAmbient(c, lit, dark).setVisible(dark > 0.01 && !this.L.ownLight); // a room with its own lamps lights itself (plan-room.js)
     const glowLit = this.L.indoor ? Math.max(0, Math.min(1, ((world.darkness || 0) - 0.22) / 0.35)) : lit;
-    for (const l of this.lamps) { if (l.sconce) { l.glow.setAlpha(0.25 + glowLit * 0.6); continue; } l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.1); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
+    for (const l of this.lamps) { if (l.sconce) { l.glow.setAlpha(0.25 + glowLit * 0.6); continue; } l.glow.setAlpha(lit * 0.95); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     this.winGlow?.setAlpha(0.3 + lit * 0.7);
     for (const o of this.litParts) o.setAlpha(lit);
   }
