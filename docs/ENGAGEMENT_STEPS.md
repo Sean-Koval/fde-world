@@ -34,6 +34,13 @@ Played on cc00938 in Larchmont (tier 2), Harborview (tier 3) and Tessellate (tie
   where and why in the customer's words.
 - **Evals.** The pile that finds the weak spot also says how the misses went (`results.miss` in the scenario's steps file),
   because a miss one way can cost far more than a miss the other way.
+  Each pile then has a switch: it goes live, or a person keeps it (`slice.out`). A call to ship or to label more is read on the piles
+  that would go live, a call to hold on the whole set (`supports`), so ship, more and hold can each be right. Labeling more is done, not
+  only said: ten more hours, once, on one pile (`moreResults`, `evals.extra`). `slice.ex` is the real case a pile has as its example.
+- **Sam's review.** One question about a piece on the player's board and one about their test set or the call, in their own words
+  (`core/samq.js`). Words that say nothing are never read back. What a question points at is worked out from its text (`probeAt`).
+- **The meeting.** The executive answers what was said before asking on, asks again once when an answer goes round the question, and
+  leaves with the player's own number or without it (`core/steps/talk.js`). None of it feeds a score.
 - **Bad news.** One follow-up about what the note left out, worded three ways (`SLIP` in `core/steps/meeting.js`).
 - **While a document covers the room** the world draws a few times a second (`world:hush`), so the board stays smooth.
 - **On a phone** arrow words with no clear spot become a number, with a key under the board.
@@ -76,9 +83,9 @@ R.work = {
   board:    see DESIGN_BOARD.md,
   runs:     [{ at, board: 'short hash', cases: [{ id, ok, at }] }]   (dry runs, up to three),
   claims:   { <case id>: { at: <piece id> } },
-  evals:    { slices: [{ t, n }], from: 'who labels, from where', grader: 'rules' | 'people' | 'model' | null, check: n, checkWho: 'text',
+  evals:    { slices: [{ t, n, out?: true, ex?: <case id> }], extra?: <pile index>, from: 'who labels, from where', grader: 'rules' | 'people' | 'model' | null, check: n, checkWho: 'text',
               read: 'score' | 'low' | null, reps: n, bar: { t, pct }, after: 'text', result: {...}, call: 'ship' | 'hold' | 'more' | null, why },
-  exec:     { turns: [{ ask, say }] },
+  exec:     { turns: [{ ask, say }], nods?: ['text'], bye?: 'text' },
   bad:      { ask, say },
   fix:      'the card the player would fix first'
 }

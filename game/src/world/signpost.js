@@ -18,7 +18,9 @@ export function signpost(T, key, label, color, { post = 14, snow = false } = {})
     for (const x of [3.5, w - 4.5]) { B('#97a5be', x, 5.5, 1, 1); B('#151722', x, 6.5, 1, 0.5); }
     drawText(ctx, label, 7, 5, 'rgba(0,0,0,0.45)'); drawText(ctx, label, 7, 4, '#fbf7ef');
     if (snow) { B('#f6f8fc', 1.5, 0.5, w - 3, 1.5); B('#cfd9ea', 1, 2, w - 2, 0.5); }
-    addArt(T, key, c);
+    addArt(T, key, c).customData.board = true;
   }
   return { w, h };
 }
+// After dark a lamp over each of these boards, just wide enough to read it by (world/light.js paints them with the others).
+export const signLights = (scene, color) => scene.children.list.filter((o) => o.type === 'Image' && o.texture?.customData?.board).map((o) => ({ x: o.x, y: o.y - o.height * o.originY + 8, rx: o.width * 0.62 + 12, ry: 17, a: 0.78, color }));

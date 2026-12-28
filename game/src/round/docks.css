@@ -2,6 +2,7 @@
    result, and First Crate. Notes, star lines, the log and the "why" questions come from side.css. */
 .rd { --us: #5fb0c9; --us-d: #2b6379; --them: #e2a55b; --them-d: #8a5626; --wait: #a596cf; --wait-d: #574a80; }
 .dk-level .cr-tag { margin-bottom: 2px; }
+@media (min-width: 900px) { .dk-pane .yd-games { grid-template-columns: 1fr 1fr; } }
 .dk-jobrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid #ffffff14; }
 .dk-jobrow.locked { opacity: .5; }
 .dk-jobt { display: flex; flex-direction: column; min-width: 0; }
@@ -15,7 +16,7 @@
 .dk-asks { margin: 0 0 10px; }
 .dk-asks > div:last-child:not(.sd-cap) { display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
 .dk-info { margin-bottom: 10px; } .rd .dk-info .sd-facts, .dk-info .dk-asks { margin-bottom: 0; } .dk-info.two { display: grid; gap: 10px; } .rd .dk-info .sd-facts { align-content: start; align-items: start; }
-.rd .dk-asks .btn { padding: 5px 9px; min-height: 32px; line-height: 1.3; text-align: left; white-space: normal; font-family: inherit; font-size: 13.5px; }
+.rd .dk-asks .btn { justify-content: flex-start; padding: 5px 9px; min-height: 32px; line-height: 1.3; text-align: left; white-space: normal; font-family: inherit; font-size: 13.5px; }
 
 /* the plan: the harbour, the days, and a row for each group of people */
 .dk-chart { border: 3px solid var(--line); background: var(--ui-well); --label: 92px; }
@@ -125,6 +126,43 @@
 .rd .dk-pick:hover:not(:disabled), .rd .dk-both:hover:not(:disabled) { filter: brightness(1.06); }
 .rd .dk-pick.right, .rd .dk-both.right { background-color: #bfe3c4; } .rd .dk-pick.wrong, .rd .dk-both.wrong { background-color: #eeb3a6; } .rd .dk-pick.dim, .rd .dk-both.dim { opacity: .55; }
 .rd .dk-because { background: var(--doc); color: var(--ink2); margin-top: 14px; }
+
+/* the cutting yard: one crate too big to sail whole, and the ways to saw it. A part is as wide as the days it takes */
+.dk-bigtag { padding: 3px 7px; border: 2px solid var(--gold); color: var(--gold); font-size: 12px; line-height: 1.2; white-space: nowrap; }
+.dk-yard { margin: 0 0 10px; padding: 8px 10px 10px; background: var(--ui-well); border: 3px solid var(--line); }
+.rd .dk-yard .sd-cap { margin-bottom: 2px; } .dk-yard > p { margin: 0 0 8px; font-size: 14px; line-height: 1.35; }
+.dk-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.dk-yard.shut { display: flex; align-items: center; gap: 12px; padding: 6px 10px; } .rd .dk-yard.shut .sd-cap { margin: 0; } .dk-yard.shut .dk-plank { flex: 1; }
+.dk-main:has(.dk-yard) .dk-scene { height: 72px; overflow: hidden; } .dk-main:has(.dk-yard) .dk-scene canvas { margin-top: -24px; }
+@media (min-width: 900px) { .rd .dk-main:has(.dk-yard) .sd-facts { grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); } }
+.rd .dk-way { appearance: none; display: block; padding: 5px 5px 4px; text-align: left; background: var(--ui-1); border: 2px solid var(--line); color: var(--ui-dim); font: inherit; cursor: pointer; }
+.rd .dk-way:hover { background: var(--ui-2); } .rd .dk-way[aria-pressed="true"] { border-color: var(--gold); background: var(--ui-3); color: #f4f1e8; }
+.dk-way small { display: block; margin: 4px 2px 0; font-size: 12.5px; line-height: 1.25; }
+.dk-plank { display: flex; height: 40px; }
+.dk-part { min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 6px; overflow: hidden; color: #20160c; border: 2px solid var(--ui-line); background: #ecc58d; background-image: linear-gradient(#ffffff55 0 2px, transparent 2px), repeating-linear-gradient(0deg, transparent 0 11px, #00000014 11px 13px); }
+.dk-part.second { background-color: #b99d7a; }
+.dk-part b { font-size: 12.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dk-part i { font-style: normal; font-size: 12px; line-height: 1.2; }
+.dk-sawn { flex: 0 0 7px; background: repeating-linear-gradient(180deg, var(--gold) 0 4px, transparent 4px 8px) center / 2px 100% no-repeat; }
+
+/* where the crates that don't sail go */
+.dk-places { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.dk-place { min-height: 66px; padding: 7px 9px 9px; border: 2px solid var(--line); border-top: 6px solid #8a5626; background: var(--ui-1); }
+.dk-place.blocked { border-top-color: #b8463a; } .dk-pn { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; font-size: 12.5px; line-height: 1.3; color: var(--ui-dim); } .dk-pn b { font-family: var(--pixel); font-weight: 400; font-size: 14px; color: #f4f1e8; }
+.dk-pc { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; font-size: 12.5px; } .dk-pc em { font-style: normal; color: var(--ui-dim); }
+.dk-pc span { padding: 2px 7px; background: #b99d7a; color: #20160c; border-left: 5px solid var(--us-d); } .dk-pc .them { border-color: var(--them-d); } .dk-pc .wait { border-color: var(--wait-d); }
+.dk-place.over, .dk-chart.over { outline: 3px solid var(--gold); outline-offset: 0; }
+.dk-cards .dk-c:not(.lock) { cursor: grab; } .dk-c.lifted { opacity: .45; }
+.rd .dk-ghost { position: fixed; z-index: 60; transform: translate(-50%, -60%) rotate(-3deg); pointer-events: none; padding: 9px 13px; font-weight: 700; font-size: 14px; color: #20160c; background: #ecc58d; border: 2px solid var(--ui-line); border-left: 7px solid var(--us-d); box-shadow: 0 9px 0 #0007; }
+.rd .dk-ghost.them { border-left-color: var(--them-d); } .rd .dk-ghost.wait { border-left-color: var(--wait-d); }
+
+/* days that bought nothing, and what a stronger split would have changed */
+.dk-lostbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 42px; padding: 6px 10px; border: 3px solid var(--line); border-top: 0; background: var(--ui-well); color: var(--ui-dim); font-size: 14px; }
+.dk-lostbar > b { font-family: var(--pixel); font-weight: 400; font-size: 21px; line-height: 1; color: var(--ok); } .dk-lostbar.on > b { color: var(--no); } .dk-lostbar.on > span { color: #f4f1e8; }
+.dk-lostbar i { font-style: normal; font-size: 12.5px; padding: 2px 7px; background: #e06e5a26; border-left: 4px solid var(--no); color: #f4f1e8; }
+.dk-better { margin-top: 14px; padding: 10px 12px; background: var(--ui-well); border: 2px solid var(--line); border-left: 4px solid var(--gold); }
+.dk-better p { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--ui-dim); } .dk-better ol { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 9px; }
+.dk-better li { display: grid; grid-template-columns: 58px 1fr; gap: 10px; font-size: 13.5px; line-height: 1.4; } .dk-better li b { font-weight: 500; } .dk-better .you { display: block; color: var(--ui-dim); } .dk-better em { display: block; font-style: normal; color: var(--ok); }
+.dk-day { align-self: start; padding: 4px 0; text-align: center; font-family: var(--pixel); font-size: 12px; background: #e06e5a33; color: #f4f1e8; } .dk-day.ok { background: var(--ok-d); color: #fff; }
 
 @media (min-width: 900px) {
   .rd-sheet[data-name="docks"] .pane.dk-wide { width: min(1200px, 100%); max-height: min(calc(94 * var(--vh)), 980px); }

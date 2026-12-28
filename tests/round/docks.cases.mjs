@@ -3,6 +3,9 @@ import './ls-mock.mjs';
 import { PUZZLES, LEVELS, DRILL_N, DOCKS, loadDocks, resetDocks, puzzleById, finishSail, markDefended, defendedFor, starsFor, totalStars,
   levelOpen, clearedCount, nextPuzzle, docksLine, drillSet, finishDrill, BOTH } from '../../game/src/core/docks.js';
 import { makeVoyage, bestPlan, bringNews, sail, judge, locked, crateIn, mustSail, toldFacts, answerTo, depsOf, factOf, changeSet, defendQs, RULES } from '../../game/src/core/docks-plan.js';
+import { cutVoyage, wellCut, cutRight, wayParts, wayDays, REST } from '../../game/src/core/docks-plan.js';
+import { CUTS } from '../../game/src/core/docks-cuts.js';
+import { stronger, lostDays, lostLine } from '../../game/src/core/docks-better.js';
 import { tell, starLines, verdict, wrongLine, chainLine, lastWord } from '../../game/src/core/docks-tell.js';
 import { BOTS, playBot, byChain } from '../../game/src/core/docks-bots.js';
 import { rng, shuffled } from '../../game/src/core/side.js';
@@ -136,6 +139,53 @@ export async function run(assert) {
     console.log(`  level 1: one crate moved to another spot costs the day ${Math.round(cost / moved * 100)}% of the time; a careful player makes it on ${careful} of ${voyages} voyages`);
     ok(cost / moved > 0.55 && careful === voyages, 'at level 1 the order matters, and a careful player still always makes the day');
     ok(mean.sorter < 2 && mean.latewaits < mean.strong - 0.5, 'sorting right without thinking about the order isn\'t enough');
+  }
+
+  /* ---------- the big crate ---------- */
+  {
+    const text = JSON.stringify(CUTS); ok(!BRANDS.test(text) && !/[\u2013\u2014]/.test(text), 'the big crates name no real product and have no dashes');
+    const needs = {}, dear = { whole: 0, layers: 0, n: 0 }, CUT = [1, 2, 3, 4, 5, 6].map(k => k * 7919 + 13);
+    for (const p of PUZZLES) {
+      const B = CUTS[p.id], core = p.crates.find(c => c.id === B?.crate);
+      ok(core && core.who === 'us' && core.bin === 'now' && !p.facts.some(f => f.set[B.crate]) && B.days >= core.days + 4, `${p.id}: the big crate stands for the job's own build, which nothing the customer says moves`);
+      ok([B.whole, B.rest, ...B.layers, ...B.slices.map(s => [s.short, s.label])].every(([s, l]) => s.length <= 16 && l.length <= 40) && B.slices.length === 2, `${p.id}: its parts fit on a crate`);
+      // the note doesn't name the slice it decides
+      ok(B.slices.every(s => { const said = s.says.toLowerCase().match(/[a-z]{5,}/g); const both = B.slices.map(x => x.short.toLowerCase().split(' ')); return !s.short.toLowerCase().split(' ').some(w => w.length > 4 && !both.every(b => b.includes(w)) && said.includes(w)); }), `${p.id}: what the customer says doesn't name the slice`);
+      for (const sd of CUT) {
+        const v0 = makeVoyage(p.id, sd, { cut: true }), t = `${p.id}/${sd}`; (needs[p.id] ??= new Set()).add(v0.big.need);
+        ok(v0.big.how === 'whole' && !cutRight(v0) && v0.deadline === wellCut(v0).deadline && !crateIn(v0, REST), `${t}: it comes uncut, and the sailing day counts on a good cut`);
+        const says = v0.asks.map((a, k) => answerTo(v0, k).says); ok(p.level === 4 ? v0.big.ask && says.filter(x => x === v0.big.note.says).length === 1 && v0.rules.asks === RULES[4].asks + 1 && v0.asks.length === v0.rules.asks + 2 : !v0.big.ask && !says.includes(v0.big.note.says), `${t}: only at level 4 you have to ask which part comes first`);
+        const play = how => { const v = cutVoyage(v0, how), bins = Object.fromEntries(v.crates.map(c => [c.id, c.bin === 'opt' ? 'later' : c.bin])), order = bestPlan(v).order; return { v, bins, order, o: judge(v, bins, sail(v, order)) }; };
+        const good = play(v0.big.need), other = play(1 - v0.big.need), lay = play('layers'), whole = play('whole');
+        ok(good.o.stars === 3 && good.o.cut.ok, `${t}: the part they need first earns three stars`);
+        for (const [k, x] of [['the other slice', other], ['layers', lay], ['whole', whole]]) ok(!x.o.cargo && x.o.stars <= 2 && !x.o.cut.ok, `${t}: ${k} loses the cargo star`);
+        dear.n++; dear.whole += whole.o.late > 0; dear.layers += lay.o.late > 0;
+        const lone = { ...other.bins, [REST]: 'later' }; ok(!judge(other.v, lone, sail(other.v, other.order.filter(x => x !== REST))).working, `${t}: the other slice by itself isn't a working release`);
+        ok(cutVoyage(cutVoyage(v0, 'layers'), v0.big.need).crates.length === good.v.crates.length && JSON.stringify(cutVoyage(cutVoyage(v0, 'layers'), 'whole').crates) === JSON.stringify(v0.crates), `${t}: it can be cut again, and put back`);
+        ok(lostDays(whole.v, sail(whole.v, whole.order)).cut === wayDays(v0).all - wayDays(v0).slice && lostDays(good.v, sail(good.v, good.order)).total === 0, `${t}: a bad cut shows as lost days, a good voyage has none`);
+      }
+    }
+    ok(Object.values(needs).every(s => s.size === 2), 'the same job needs another slice on another day');
+    ok(dear.whole === dear.n && dear.layers / dear.n > 0.85, `building all of it first is late (${dear.whole} and ${dear.layers} of ${dear.n})`);
+    const mean = (bot, opts) => { let s = 0, k = 0, two = 0; for (const p of PUZZLES) for (const sd of CUT) { const o = playBot(bot, p.id, sd, { cut: true, ...opts }); s += o.stars; two += o.stars >= 2; k++; } return [s / k, two / k]; };
+    ok(mean('strong', { how: 'need' })[0] > 2.85, 'a careful reader still comes home with three stars');
+    ok(mean('strong', { how: 'whole' })[1] === 0 && mean('strong', { how: 'layers', lazy: true })[1] === 0, 'never cutting, or cutting by layers, never clears a job');
+    ok(mean('strong', { how: 'guess', lazy: true })[0] < 2.2 && mean('strong', { how: 'last', lazy: true })[0] < 2.2, 'guessing the cut, or cutting as last time, costs about a star even when all the rest is right');
+    for (const b of ['copier', 'tapper', 'everything', 'random', 'plain', 'veteran']) ok(mean(b, { how: 'guess', lazy: true })[0] < 1, `${b}: with a guess at the cut, less than one star`);
+  }
+  /* ---------- what a stronger split changes ---------- */
+  {
+    const r = rng(9); let sea = 0, seaN = 0, n3 = 0, runs = 0, slow = 0, words = 0;
+    for (const p of PUZZLES) for (let s = 1; s <= 4; s++) {
+      let v = cutVoyage(makeVoyage(p.id, s * 577, { cut: true }), ['whole', 'layers', 0, 1][s - 1]), at = null, early = {}; const o = shuffled(r, v.crates.map(c => c.id)).slice(0, 5 + Math.floor(r() * 5));
+      if (v.change) { at = sail(v, o, { until: v.newsDay }); for (const id of locked(at)) early[id] = crateIn(v, id).bin; v = bringNews(v, at); }
+      const order = [...(at ? locked(at) : []), ...o.filter(id => !(at && locked(at).includes(id)))], bins = Object.fromEntries(v.crates.map(c => [c.id, order.includes(c.id) ? 'now' : 'later'])), S = sail(v, order, { from: at }), j = judge(v, bins, S, early);
+      const t0 = performance.now(), b = stronger({ v, bins, order, at, early }, 99); slow = Math.max(slow, performance.now() - t0); if (!at) { runs++; n3 += b.stars === 3; } else { seaN++; sea += b.stars > j.stars || j.stars === 3 ? 1 : 0; }
+      ok(b.stars >= j.stars && (j.stars === 3 || b.steps.length) && (!b.steps.length || (b.steps[0].from === j.end && b.steps.every((x, i) => !i || x.from === b.steps[i - 1].to))), `${p.id}/${s}: every step can be followed, and the end is no worse (${j.stars} to ${b.stars}, ${j.end}: ${b.steps.map(x => x.from + '>' + x.to)})`);
+      if (/undefined|null|NaN/.test(JSON.stringify(b.steps.map(x => [x.you, x.better])) + starLines(v, j).map(l => l.why).join() + S.log.map(e => tell(v, e)?.text || '').join() + lostLine(lostDays(v, S, 1e9, early)).map(x => x.text).join())) words++;
+    }
+    console.log(`  stronger: ${n3} of ${runs} random plans are talked up to three stars, ${sea} of ${seaN} do better after news; slowest ${slow.toFixed(0)} ms`);
+    ok(n3 / runs > 0.9, 'the steps lead a poor plan to a good one'); ok(words === 0, 'and they never say "undefined"');
   }
 
   /* ---------- progress ---------- */

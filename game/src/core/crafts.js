@@ -11,7 +11,20 @@ export const CRAFTS = [
   { id: 'c_evals', dim: 'evals', label: 'Honest evals', part: 'evals', for: 'You know whether it works before anyone has to take your word for it.' },
   { id: 'c_exec', dim: 'exec', label: 'Plain speaking', part: 'the executive talk', for: 'Busy people understand you, and can decide on what you say.' },
 ];
-export const isCraft = id => typeof id === 'string' && id.startsWith('c_');
+// Four more with the same three levels, for the side areas. Only results move them: three-star work, systems you get
+// right, floors you clear. at: how many each level takes; unit: what is counted.
+export const SIDES = [
+  { id: 's_works', x: 'stars3', at: [0, 1, 5, 10], label: 'Load tested', unit: 'three-star briefs', how: n => `three stars on ${n === 1 ? 'a Blueprint Works brief' : `${n} Blueprint Works briefs`}`, for: 'What you build at Blueprint Works stands up to a bad day.' },
+  { id: 's_docks', x: 'sails', at: [0, 1, 4, 8], label: 'Shipshape', unit: 'three-star voyages', how: n => `three stars on ${n === 1 ? 'a voyage' : `${n} voyages`} at the Decomposition Docks`, for: 'The right crates first, in the right order, and nobody left waiting.' },
+  { id: 's_yard', x: 'known', at: [0, 1, 4, 9], label: 'Knows the lines', unit: 'systems known', how: n => `know ${n === 1 ? 'one system' : `${n} systems`} at the Integration Yard, three right answers each`, for: 'You know where each system bites before it does.' },
+  { id: 's_spire', x: 'spire', at: [0, 3, 8, 12], label: 'High climber', unit: 'floors', how: n => `clear floor ${n} of the Spire`, for: 'Question after question, floor after floor, and still thinking.' },
+];
+export const isLevelled = id => typeof id === 'string' && /^[cs]_/.test(id);
+export function sideState(d, x = {}, floor = 0) {
+  const n = Math.max(0, x[d.x] | 0); let lv = Math.max(0, Math.min(3, floor)); while (lv < 3 && n >= d.at[lv + 1]) lv++;
+  const need = d.at[Math.min(3, lv + 1)]; return { lv, have: Math.min(n, need), need, got: lv ? true : null };
+}
+export const sideHow = (d, lv) => { const n = Math.min(3, lv + 1), s = d.how(d.at[n]); return `${['', 'Bronze', 'Silver', 'Gold'][n]}: ${s}.`; };
 
 // Where a craft stands: { lv, from: the round that reached it, have, need, best, at,
 // at the next level's mark: in (company ids that count) and short (the nearest that doesn't yet, { sid, v }) }. floor: a level already written

@@ -209,7 +209,7 @@ export const TIPS = {
     [/^\[data-g/, 'Rules are cheap and exact. People judge best. A model marker needs checking against people first.'],
     [/^#ev_(pct|bar)/, 'Set the bar before you see the score, at the level the customer could live with.'],
     [/^#evGo/, "Run it. Then read the low end of each range before you decide."],
-    [/^#(evCall|ev_why)/, 'Which kind of case is weakest? Let that one decide, and say so.'],
+    [/^#(evCall|ev_why)/, 'Look at the weakest kind first. Is it ready to go live, or does a person keep it for now? Say why.'],
     [/^#ev_after/, 'Name a person and how often they look. "The team" is nobody.'],
   ],
   review: [

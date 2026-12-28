@@ -9,7 +9,7 @@ import { serveFile } from '../serve.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { press, put, dockOn, until, goLive } from './steps-ui.mjs';
 
-const args = process.argv.slice(2).filter(a => a !== '-v'), V = process.argv.includes('-v');
+const args = process.argv.slice(2).filter(a => !a.startsWith('-')), V = process.argv.includes('-v');
 const ids = (args[0] || 'fs-onboard-01,gov-records-01,ins-service-01').split(','), SAID = args[1] || 'asdf', MIX = SAID === '@words';
 // '@words': two to four real work words at random in every box, which may not reach 2 on any card.
 const POOL = 'claims speed model people data queue review quality cases errors staff policy ticket report system customer rules approval risk cost timeline baseline workflow email document manager accuracy audit backlog launch pilot'.split(' ');

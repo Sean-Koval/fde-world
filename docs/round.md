@@ -25,7 +25,8 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
 | `game/src/core/progress.js` | tier ladder, history, company list for the city (contract API) |
 | `game/src/round/index.js` | controller: routing, events, save/resume, clock, keyboard, sheets |
 | `game/src/round/screens.js` | the round's screens, brief to debrief |
-| `game/src/round/pages.js` | calm company list, progress ladder, notebook, menu |
+| `game/src/round/notebook.js`, `core/steps/notes.js` | the notebook: filing answers, the sheet, the slips beside the problem card |
+| `game/src/round/pages.js` | calm company list, progress ladder, menu |
 | `game/src/round/dom.js`, `round.css` | UI art (9-slice from ART's ui.png, CSS fallback), portraits, typewriter, toasts |
 | `tools/compile_scenarios.py` | YAML to `data/scenarios.json`, keyword derivation, validation |
 | `tools/overrides/*.json` | hand-tuned data for Larchmont and Meridian; hand regexes for the auto scenarios |
@@ -40,8 +41,13 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
 2. **Discovery**: pick a stakeholder (chips, keys 1 to 9), ask one question (Enter). Each question costs one of the
    budget. A referee decides what the question earns: a fact, a follow-up (needs the fact first), a vague answer to a
    loosely related question, a red herring, a redirect to the right person, or a reaction to a pitch. Tier 1 and 2 flag
-   new findings and the notebook collects them; tier 3 and up flag nothing and the player pins answers. Discovery news
+   new findings and the notebook collects them; tier 3 and up flag nothing. Discovery news
    (shifts) arrive after the Nth question to a person. A hint costs a little (tier 1 and 2).
+   **The notebook** (`core/steps/notes.js`, `round/notebook.js`): under each answer the player files it under one of five
+   headings, the same at every company, and can add a line of their own. The walking list and the sheet show which headings
+   are still empty, counted from what was filed and never from the scenario. It is never scored. On the problem card each
+   part shows what was filed for it: the player's own lines, first guess and figures go in with a click, and what somebody
+   else said can be read there but not pasted. A dot on a name means unread news, never that a question landed.
 3. **Problem card**: problem, metric, baseline, target, guardrails, assumptions, scope. A problem statement that names
    technology is refused with a shake. Locking stamps the card; framing news may arrive.
 4. **Plan card**, in three numbered parts: where the first slice sits in their work, the slice and its test in words, then
@@ -165,7 +171,8 @@ answer).
   Three more kinds count as scraps, all read off the whole card: over half of it lifted from what they were told in runs of
   four words or more ("copied"), hardly a word that is this customer's or about work ("away"), and under 32 words naming
   nothing of theirs ("bare"). `tests/round/fresh.test.mjs` plays 250 whole rounds by blind writers (strong, middling, vague,
-  copied, nonsense): every strong one is hired, and next to none of the others' cards reach 2.
+  copied, nonsense): every strong one is hired, and next to none of the others' cards reach 2. Labels aren't scraps: figures,
+  commas and their words side by side show that somebody wrote them, so a terse expert keeps their score.
 - **What the game writes isn't graded.** Text composed from the board and the eval set was checked piece by piece, so the
   joins the game adds ("If it breaks:") never make a careful drawing read as shuffled words.
 - **Discovery** adds asking well (few questions, no early pitch, the hidden risks) to what was found, but only in full

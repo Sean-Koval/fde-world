@@ -3,12 +3,11 @@ import { useAI } from '../../core/ai.js';
 import { SET } from '../../core/settings.js';
 import { PRO } from '../../core/progress.js';
 import { lastTakeaway, samLine, returnLine } from '../../core/takeaway.js';
-import { firstName } from '../../core/text.js';
 import { workOf } from '../../core/steps/work.js';
-import { icon } from '../dom.js';
 import { grow, $, $$, sfx, esc } from './ui.js';
 import { placeOf } from '../floor.js';
 import * as S from '../screens.js';
+import './first.css';
 
 const sents = t => String(t || '').match(/[^.!?]+[.!?]+["”']?|[^.!?]+$/g) || [];
 // Every line of the brief that can carry a flag: { id, t, at }. The same ids each time, so flags survive a reload.
@@ -19,21 +18,24 @@ export function scrBrief(C) {
   // Your last takeaway comes back here, and the debrief checks it (core/takeaway.js). Fixed when the round starts.
   if (R.prevTake === undefined && !R.guided) { R.prevTake = lastTakeaway(PRO.hist); R.been = returnLine(PRO.hist, sc.id); C.save(); }
   const pt = R.prevTake, been = R.been, li = at => L.filter(l => l.at === at).map(l => `<button type="button" class="br-l${w.flags.includes(l.id) ? ' on' : ''}" data-fl="${l.id}" aria-pressed="${w.flags.includes(l.id)}">${esc(l.t)}</button>`).join(at === 'number' ? '' : ' ');
-  C.main.innerHTML = `<div class="wrap"><div class="frame br">
+  const decides = c => c.id === sc.executive.id || c.name === sc.executive.name;
+  C.main.innerHTML = `<div class="wrap br-page"><div class="frame br">
     <div class="tag">Customer brief · tier ${sc.tier} · ${esc(sc.vertical)}${R.practice ? ' · practice' : ''}</div>
     <h1>${esc(sc.company)}</h1>${been ? `<p class="mute">${esc(been)}</p>` : ''}<p>${esc(b.company)}</p>
-    <p class="br-how">Click a line to flag anything you'd want to check yourself. <span id="brN"></span></p>
-    <p class="br-t">${li('situation')}</p>
-    <h2>What they asked for</h2><blockquote class="br-t">${li('ask')}</blockquote>
-    <h2>What you know</h2><div class="nums br-nums">${li('number')}</div>
-    <div class="br-h"><label class="l" for="hunch">Your first guess at the real problem</label><textarea id="hunch" rows="2" maxlength="300" placeholder="You'll see how it held up at the end">${esc(w.hunch)}</textarea></div>
-    <h2>What you'll do</h2><p>Ask around first. Then write down the real problem, plan what ships first, draw how it works, and say how you'd test it.</p>
-    <p class="br-ex">${S.por(C, 'exec')}<span>At the end you explain it to <b>${esc(sc.executive.name)}</b>, ${esc(sc.executive.role)}. ${esc(firstName(sc.executive.name))} decides.</span></p>
-    <h2>Who you can talk to</h2><div class="who-list">${sc.cast.map(c => `<div class="p">${S.por(C, c.id)}<span><b>${esc(c.name)}</b>, ${esc(c.role)}<br><span class="mute" style="font-size:13px">${esc(placeOf(sc, c))}</span></span></div>`).join('')}</div>
-    <p class="mute" style="margin-top:12px">${b.question_budget} questions. About ${b.time_box_minutes} minutes in all. The clock runs only while you play.</p>
-    <div class="modeline">${icon('icon_star')}<span><b>Stakeholders: ${claude ? 'played by Claude' : 'scripted'}</b><br>${claude
+    <div class="br-two"><section class="br-case">
+      <h2>What they asked for</h2><blockquote class="br-t">${li('ask')}</blockquote>
+      <h2>What you know so far</h2><p class="br-t">${li('situation')}</p><div class="nums br-nums">${li('number')}</div>
+      <p class="br-how">Click any line you'd want to check yourself. <span id="brN"></span></p>
+      <div class="br-h"><label class="l" for="hunch">Your first guess at the real problem</label><textarea id="hunch" rows="2" maxlength="300" placeholder="A line is enough. You can start your problem card from it">${esc(w.hunch)}</textarea></div>
+    </section><section class="br-people">
+      <h2>Who you can talk to</h2><div class="who-list">${sc.cast.map(c => `<div class="p">${S.por(C, c.id)}<span><b>${esc(c.name)}</b><small>${esc(c.role)}</small><small>${esc(placeOf(sc, c))}${decides(c) ? '. Decides at the end' : ''}</small></span></div>`).join('')}</div>
+      ${sc.cast.some(decides) ? '' : `<h2>Who decides</h2><div class="who-list"><div class="p">${S.por(C, 'exec')}<span><b>${esc(sc.executive.name)}</b><small>${esc(sc.executive.role)}</small><small>You explain it to them at the end</small></span></div></div>`}
+      <h2>What you'll do</h2><p>Ask around first. Then write down the real problem, plan what ships first, draw how it works, and say how you'd test it.</p>
+      <p class="mute">${b.question_budget} questions. About ${b.time_box_minutes} minutes in all. The clock runs only while you play.</p>
+      <p class="mute br-mode"><b>${claude ? 'Stakeholders are played by Claude.' : 'Stakeholders are scripted.'}</b> ${claude
       ? 'People answer in their own words; a hidden referee decides what each question earns.'
-      : 'People answer from what they know. Ask about one thing at a time, in your own words.'}</span></div>
+      : 'They answer from what they know. Ask about one thing at a time, in your own words.'}</p>
+    </section></div>
     ${pt ? `<div class="dlg take-back">${S.por(C, 'teammate', 'talk')}<div><div class="np">Sam Reyes<small>Your teammate</small></div><p class="say">${esc(samLine(pt))}</p></div></div>` : ''}
   </div></div>`;
   const count = () => { const n = w.flags.length; $('#brN', C.main).textContent = n ? `${n} in your notebook.` : ''; }; count();

@@ -1069,7 +1069,8 @@ def make_checks(sc, samples):
     for f in flags:
         if f['label'] in hand.get('flags', {}):
             v = hand['flags'][f['label']]
-            f['re'], f['hand'], f['absent'], f['scope'] = (jsre(v) if v else ''), True, False, 'all'
+            gone = (v or '').startswith('^(?!')  # "nothing anywhere says this": read on the whole design, not clause by clause
+            f['re'], f['hand'], f['absent'], f['scope'] = (jsre(v) if v else ''), True, gone, 'design' if gone else 'all'
     missing = [m for m in must if not re.search(m['re'], strong, re.I)]
     if missing:
         samples['design_strong']['safety'] += ' Also: ' + '; '.join(m['label'] for m in missing) + '.'

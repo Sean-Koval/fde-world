@@ -57,7 +57,7 @@ export function scrReview(C) {
   // Hovering or focusing a question points at what it is about: the piece on the board, or the numbers in its own card.
   const cards = $$('.rv-c[data-q]', C.main), pieceOf = k => (at[k] ? at[k].node || null : pieceFor(b, R.probes[k])); let V = null;
   const show = k => { cards.forEach(q => q.classList.toggle('on', +q.dataset.q === k)); if (!V) return; const id = pieceOf(k); if (id) V.point(id); else V.clear(); };
-  if (has) V = mountBoard($('#rvb', C.main), { board: b, readOnly: true, maxScale: 1, maxH: () => { try { return Math.max(260, uiH() - 430); } catch (e) { return 400; } } });
+  if (has) V = mountBoard($('#rvb', C.main), { board: b, readOnly: true, maxScale: 1, maxH: () => { try { return Math.max(260, uiH() - 330); } catch (e) { return 400; } } });
   cards.forEach(q => { q.addEventListener('focusin', () => show(+q.dataset.q)); q.addEventListener('pointerenter', () => { if (!C.typingField()) show(+q.dataset.q); }); });
   if (!said) setTimeout(() => { if (R.scr === 'review' && cards[0] && cards[0].isConnected && !S.narrow() && !cards.some(q => q.classList.contains('on'))) show(0); }, 700);
   const intro = samOpens(R, !!jc), s0 = $('#say0', C.main);

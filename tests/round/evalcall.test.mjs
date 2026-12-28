@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { newRound } from '../../game/src/core/round-state.js';
 import { workOf, cleanWork, syncDesign } from '../../game/src/core/steps/work.js';
-import { results, range, supports, callOk, evalText, liveRows, keptBack, readEvals } from '../../game/src/core/steps/evalset.js';
+import { results, moreResults, MORE, range, supports, callOk, evalText, liveRows, keptBack, readEvals } from '../../game/src/core/steps/evalset.js';
 import { cleanHands } from '../../game/src/core/steps/sensework.js';
 import { moments } from '../../game/src/core/steps/replay.js';
 const S = JSON.parse(fs.readFileSync(new URL('../../game/src/data/scenarios.json', import.meta.url), 'utf8')).scenarios;
@@ -39,4 +39,13 @@ for (const sc of S) {
   const h = cleanHands(R, (t, at) => (/asdf/.test(t || '') ? '' : t)).work.evals; ok(h.slices.length === 2 && h.result.rows.length === 2 && liveRows(h, h.result.rows).length === 1 && liveRows(h, h.result.rows)[0].t === 'Everyday cases', `${sc.id}: taking a nonsense pile out leaves the switches in place`);
   const m = moments(sc, R).find(x => x.step === 'Evals'); ok(m && !/undefined/.test(JSON.stringify(m)), `${sc.id}: the debrief can tell it`);
 }
+// One more batch: the range narrows, the plan they set stays, the same choice always comes back the same, and only once.
+let settled = 0, open = 0;
+for (const sc of S) for (let k = 0; k < 8; k++) {
+  const { R, w, e } = make(sc, k, 90); e.slices[1].out = true; e.call = 'ship'; const was = supports(e, e.result), a = moreResults(sc, R, e, 0), b = moreResults(sc, R, e, 0), r0 = e.result.rows[0], r1 = a.rows[0]; ok(JSON.stringify(a) === JSON.stringify(b) && r1.n === r0.n + MORE && r1.ok >= r0.ok && a.rows[1] === e.result.rows[1], `${sc.id}: a batch goes to one pile`);
+  const wide = r => range(r.ok, r.n)[1] - range(r.ok, r.n)[0]; ok(wide(r1) <= wide(r0) + 1 && e.slices[0].n === 200, `${sc.id}: it narrows the range and leaves the plan alone`);
+  e.result = a; e.extra = 0; ok(moreResults(sc, R, e, 0) === null && moreResults(sc, R, e, 1) === null, `${sc.id}: once`); if (was.call === 'more') { open++; if (supports(e, a).call !== 'more') settled++; }
+  const c = cleanWork(JSON.parse(JSON.stringify(w))); ok(c.evals.extra === 0 && c.evals.result.rows[0].n === 400 && /Then 200 more of "Everyday cases"/.test(evalText(c.evals)), `${sc.id}: an upload keeps it`);
+}
+ok(settled > 0 && settled < open, `more cases settled ${settled} of ${open}`);
 console.log(`${n} checks, ${fails} failed. For the part that would go live: ship ${seen.ship}, label more ${seen.more}, hold ${seen.hold} of ${all}`); process.exit(fails ? 1 : 0);

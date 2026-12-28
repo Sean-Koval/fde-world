@@ -1,6 +1,6 @@
 /* The catch card and the harbor log (harbourcard.js). Tokens from ui/ui.css. */
 #harbor-card { z-index: 8; zoom: var(--k); padding: 24px; }
-.hb-win { width: 420px; max-width: 100%; max-height: calc(88 * var(--vh)); }
+.hb-win { outline: none; width: 420px; max-width: 100%; max-height: calc(88 * var(--vh)); }
 .hb-win:has(.log) { width: 620px; }
 .hb-body { display: grid; gap: var(--s4); align-content: start; }
 .hb-pic { display: block; width: 112px; height: 72px; image-rendering: pixelated; user-select: none; }

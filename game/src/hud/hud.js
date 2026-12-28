@@ -8,10 +8,13 @@ import { isoWeek, store } from '../world/util.js';
 import { isMuted, setMuted, isMusicOn, setMusic, sfx } from '../audio/audio.js';
 import { GameMenu } from './gamemenu.js';
 import { cityMiniLater, drawExits, drawWay, drawYou } from '../world/minimap.js';
+import { mapTint } from '../world/mood.js';
 import { speech, spriteAnchor, canvasBounds } from './speech.js';
 import { icon, glyph, readingTime } from '../ui/ui.js';
 import './hud.css';
 
+// the small map at this hour, before the marks and you go on top: by night it is not the brightest thing on the screen
+function hourOn(ctx, w, h) { const d = world.darkness || 0; if (d < 0.02) return; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${mapTint(d, world.sky)})`; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = 'source-over'; }
 // 'E / ENTER TO RIDE' and 'TAP TO RIDE' are both Ride
 const verbOf = (key) => { const v = String(key || '').replace(/^(E \/ ENTER|E|TAP)\b/, '').replace(/^ TO /, '').trim() || 'ENTER'; return v.charAt(0) + v.slice(1).toLowerCase(); };
 const ACT_ICON = { talk: 'chat', read: 'eye', look: 'eye', ride: 'tram', leave: 'exit', wire: 'plug', sort: 'cards', load: 'cards', pick: 'cards', draw: 'pad', write: 'pad', play: 'play', try: 'play', practice: 'play' };
@@ -278,7 +281,7 @@ export class Hud {
     if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
     const s = this.miniScale * (cw / this.miniBase.width), ctx = c.getContext('2d'), u = dpr; // u: one CSS pixel
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(this.miniLayerFor(cw, ch), 0, 0);
+    ctx.drawImage(this.miniLayerFor(cw, ch), 0, 0); hourOn(ctx, cw, ch);
     for (const m of markers) { // the buildings show the rest: only this week's door gets a mark, with a ring that blinks
       if (!m.weekly) continue;
       const x = Math.round(m.x * s), y = Math.round(m.y * s);
@@ -316,7 +319,7 @@ export class Hud {
     if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; this.zLayer = null; }
     const s = this.zScale * (cw / this.zBase.width) / 16, u = dpr;
     const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(this.zLayerFor(cw, ch), 0, 0);
+    ctx.drawImage(this.zLayerFor(cw, ch), 0, 0); hourOn(ctx, cw, ch);
     for (const m of markers) {
       const x = Math.round(m.x * s), y = Math.round(m.y * s);
       ctx.fillStyle = '#0b0c14'; ctx.fillRect(x - 3 * u, y - 3 * u, 6 * u, 6 * u);

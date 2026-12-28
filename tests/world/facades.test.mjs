@@ -14,7 +14,7 @@ import { BLD } from '../../game/src/world/bld3d-meta.js';
 import { unroll, paintHelix } from '../../game/src/world/helix.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const TINT = .66;
+const TINT = .60;
 let fails = 0, checks = 0;
 const check = (ok, msg) => { checks++; if (!ok) { fails++; console.error('FAIL', msg); } };
 
@@ -105,7 +105,7 @@ for (let i = 0; i < city.length; i++) for (let j = i + 1; j < city.length; j++) 
   if (k > tint[0]) tint = [k, `${city[i].id} and ${city[j].id}`];
   check(k < TINT, `${city[i].id} and ${city[j].id} are nearly the same colours (${k.toFixed(2)})`);
   if (v > same[0]) same = [v, `${city[i].id} and ${city[j].id}`];
-  check(v < .92, `${city[i].id} and ${city[j].id} have nearly the same outline (${v.toFixed(2)})`);
+  check(v < .90, `${city[i].id} and ${city[j].id} have nearly the same outline (${v.toFixed(2)})`);
 }
 if (process.argv.includes('--print')) { console.log(rows.sort((a, b) => b[1] - a[1]).map(r => r.join('  ')).join('\n')); console.log('closest outlines', same, 'closest colours', tint); }
 for (const c of city) {

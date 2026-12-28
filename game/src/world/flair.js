@@ -4,6 +4,7 @@
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { world } from './state.js';
+import { keysTaken } from './held.js';
 import { ensurePlayer, playerSheet, fitFeet } from './assets.js';
 import { actPerson, facingOf, setExpression } from './people.js';
 import { freshMedals, noticeLine } from '../core/medals.js';
@@ -45,7 +46,8 @@ export function startUnlockWatch() {
   if (unlockTimer || typeof window === 'undefined') return;
   const tick = () => {
     try {
-      if (!world.hud || world.paused) return;
+      // Under a menu nobody would see it, in a round it would cover the page, and a talk comes first: it waits for the street.
+      if (!world.hud || world.paused || keysTaken() || document.body.classList.contains('in-round') || document.querySelector('#speech .sp-bubble .go')) return;
       const md = freshMedals();
       if (md.items.length) { awardMoment(md.items); bus.emit('medal:earned', { ids: md.items.map(i => i.id) }); return; }
       if (awardShowing()) return; // the card says what it opened; its rewards after it

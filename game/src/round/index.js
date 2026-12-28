@@ -19,7 +19,8 @@ import { noteRound } from '../core/medals.js';
 import { startFaces } from './faces.js';
 import { onWardrobe } from '../core/cosmetics.js';
 import * as S from './screens.js';
-import { pageList, progressHTML, notebookHTML, menuHTML, menuTitle, bindMenu } from './pages.js';
+import { pageList, progressHTML, menuHTML, menuTitle, bindMenu } from './pages.js';
+import { notebookHTML, bindNotebook } from './notebook.js';
 import { offerDrill, openCareer, afterRound } from './career.js';
 import { openLearn, startGuided, offerGuide, offerNext } from './learn.js';
 import { mountGuide } from './coach.js';
@@ -634,7 +635,7 @@ function makeController(root) {
       if (!C.R) { C.progress(); return; }
       tab = tab || C.nbTab || (C.sc.tier <= 2 || C.R.pins.length ? 'findings' : 'log'); C.nbTab = tab;
       C.newNotes = 0; C.updateTop(); sfx('paper');
-      C.openSheet('notebook', 'Notebook', notebookHTML(C, tab), pane => $$('[data-tab]', pane).forEach(b => b.onclick = () => C.notebook(b.dataset.tab)));
+      C.openSheet('notebook', 'Notebook', notebookHTML(C, tab), pane => bindNotebook(C, pane, tab));
       { const at = step && $(`.rd-sheet .nb-w[data-step="${step}"]`, C.root); if (at) try { at.scrollIntoView({ block: 'start' }); } catch (err) { /* jsdom */ } }
     },
     menu() { C.openSheet('menu', menuTitle(C), menuHTML(C), pane => bindMenu(C, pane)); },

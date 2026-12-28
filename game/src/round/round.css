@@ -85,8 +85,6 @@
 .rd .who-list .p { display: flex; gap: 10px; align-items: center; }
 .rd .por { width: 48px; height: 48px; image-rendering: pixelated; border: 0; box-shadow: 0 0 0 2px var(--ui-line); background: #cfc3a8; flex: none; }
 .rd .por.lg { width: 96px; height: 96px; }
-.rd .modeline { display: flex; gap: 8px; align-items: center; margin-top: 12px; padding: 10px 12px; background: var(--doc-2); border-radius: 3px; font-size: 14px; }
-.rd .modeline b { font: 600 14px/1.4 var(--body); }
 
 /* ---------- discovery ---------- */
 .rd .budget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 10px; font: 400 var(--t-sm)/1.2 var(--pixel); }
@@ -529,7 +527,7 @@ body.in-round #round, body.look-calm #round { scroll-padding-top: 84px; scroll-p
 }
 @media (min-aspect-ratio: 5/4) and (min-width: 1180px) {
   body.in-round.rd-doc:not(.look-calm)[data-rd-sheet="notebook"] .rd-main .wrap,
-  body.in-round.rd-doc:not(.look-calm)[data-rd-sheet="notebook"] .rd-dock .row { margin-left: max(14px, calc((100 * var(--vw) - 380px - 840px) / 2)); margin-right: 380px; }
+  body.in-round.rd-doc:not(.look-calm)[data-rd-sheet="notebook"] .rd-dock .row { --nl: max(14px, calc((100 * var(--vw) - 380px - 840px) / 2)); width: calc(100% - 394px - var(--nl)); margin-left: var(--nl); margin-right: 380px; }
 }
 @media (min-aspect-ratio: 5/4) and (min-width: 820px) and (max-width: 1179px) {
   body.in-round.rd-doc:not(.look-calm) .rd-sheet[data-name="notebook"] { pointer-events: auto; background: #0b0c14b3; z-index: 40; }

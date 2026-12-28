@@ -35,7 +35,8 @@ export function mountBoard(el, o) {
   const height = () => { const low = Math.max(0, ...b.nodes.map(n => (n[Y] || 0) + NH)); return tall ? Math.max(430, low + 60) : Math.min(BH, Math.max(ro ? 200 : 430, low + (ro ? 28 : 70))); };
 
   /* ---- drawing ---- */
-  function fit() { if (dead) return; const w = scr.clientWidth || W, h = height(), byW = w / W, room = o.maxH && !tall ? o.maxH() : 1e6; scale = Math.max(tall ? 0.8 : 0.5, Math.min(o.maxScale || 1.35, byW, Math.max(0.55, room / h))); surf.style.width = W + 'px'; surf.style.height = h + 'px'; surf.style.transform = `scale(${scale})`; scr.style.height = Math.ceil(h * scale) + 'px'; surf.style.marginLeft = Math.max(0, (w - W * scale) / 2) + 'px'; }
+  // A board you draw on never shrinks its words past reading: a full one runs down the page a little instead.
+  function fit() { if (dead) return; const w = scr.clientWidth || W, h = height(), byW = w / W, room = o.maxH && !tall ? o.maxH() : 1e6; scale = Math.max(tall ? 0.8 : 0.5, Math.min(o.maxScale || 1.35, byW, Math.max(ro ? 0.55 : 0.82, room / h))); surf.style.width = W + 'px'; surf.style.height = h + 'px'; surf.style.transform = `scale(${scale})`; scr.style.height = Math.ceil(h * scale) + 'px'; surf.style.marginLeft = Math.max(0, (w - W * scale) / 2) + 'px'; }
   function draw() {
     if (call) quiet(); want = ro ? null : boardNext(b);
     nodesEl.innerHTML = b.nodes.map(n => { const t = String(n.t || '').trim(), extra = n.who === 'model' ? `${n.loop ? '<b class="bd-loop" title="Picks its own next look-up">loops</b>' : ''}` : '';
@@ -128,8 +129,10 @@ export function mountBoard(el, o) {
     const t = $('.bd-tip', el); if (!t) return; want = boardNext(b); t.classList.toggle('start', !b.nodes.length); t.hidden = !!asking; t.classList.toggle('todo', !join && !!want && want.k !== 'start');
     t.innerHTML = join ? '<b>Click where it goes next, or an empty spot for a new piece.</b> <button type="button" class="btn ghost sm" data-a="stop">Never mind</button>'
       : !b.nodes.length ? '<b>An empty board</b><span>Add what comes in first, then what happens to it. Say each step the way you would say it out loud.</span>'
-        : want ? `<button type="button" class="bd-want" data-a="want"><b>Next</b>${esc(want.t)}</button>`
+        : want && want.k === 'ask' ? `<span class="bd-want"><b>Next</b>${esc(want.t)}<button type="button" class="btn ghost sm" data-v="reads">Reads it</button><button type="button" class="btn ghost sm" data-v="writes">Changes it</button></span>`
+          : want ? `<button type="button" class="bd-want" data-a="want"><b>Next</b>${esc(want.t)}</button>`
           : `<span>Every piece is joined up.${touch() ? '' : ' Drag the dot on a piece for another arrow. Keys on a piece: C arrow, 1 to 6 next piece, Delete, Ctrl Z.'}</span>`;
+    $$('[data-v]', t).forEach(q => { q.onclick = () => { const e = b.edges.find(z => z.id === want.at); if (!e) return; snap(); e.v = q.dataset.v; sfx('click'); change('edit'); draw(); inspect(); say(`It ${e.v === 'reads' ? 'reads' : 'changes'} ${nodeOf(b, e.b).t || 'their system'}`); }; });
     const x = $('[data-a]', t); if (x) x.onclick = () => { if (x.dataset.a === 'want') { sfx('click'); if (want.at) { pick(want.at, 'force'); const y = $(`[data-id="${want.at}"]`, nodesEl); if (y && want.k !== 'words') { if (['loose', 'stop'].includes(want.k) && nodeOf(b, want.at).k !== 'sys' && want.k === 'stop') startJoin(want.at); y.focus({ preventScroll: true }); } } else { const p = $(`.bd-add[data-k="${want.k === 'in' ? 'in' : 'step'}"]`, el); if (p) p.focus(); } return; } join = null; el.classList.remove('joining'); inspect(); };
   }
   // A link let go on an empty spot: what goes there? One press makes the piece and the arrow together.

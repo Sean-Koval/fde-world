@@ -20,7 +20,8 @@ export function raster() { return RA || (RA = new Raster(FW, FH, FW / 2, FH - FO
 // Things in the hand are held like themselves: a cup in front, a tablet or drawings against the chest, a lantern up.
 // [which hand, side, up, forward, how much of the walk's swing is left]
 const CARRY = { cup: ['R', -1.6, -5.6, 7.4, 0.25], mug: ['R', -1.6, -5.6, 7.4, 0.25], tablet: ['L', -3.2, -6.6, 6.6, 0.12], folder: ['L', -3.2, -7.0, 6.2, 0.12], binder: ['L', -3.2, -7.0, 6.2, 0.12],
-  rolls: ['L', -2.6, -7.0, 5.4, 0.12], trophy: ['L', -3.8, -5.2, 7.6, 0.1], lantern: ['R', 2.4, -4.8, 7.8, 0.3] };
+  rolls: ['L', -2.6, -7.0, 5.4, 0.12], trophy: ['L', -3.8, -5.2, 7.6, 0.1], lantern: ['R', 2.4, -4.8, 7.8, 0.3],
+  notebook: ['L', -2.4, -5.4, 7.4, 0.1], checklist: ['L', -1.8, -5.6, 7.2, 0.12], magnifier: ['R', 1.6, -5.4, 8.2, 0.25] };
 const FREE = new Set(['idle', 'walk', 'run', 'listen', 'ride', 'rideidle', 'worry', 'tired']);
 function carrying(pose, spec, anim) {
   const id = (spec.worn && spec.worn.hand) || spec.hold, c = CARRY[id]; if (!c || pose.prop || !FREE.has(anim)) return pose;

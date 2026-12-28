@@ -4,9 +4,8 @@
 import { store } from './storage.js';
 import { badges, BADGES } from './career.js';
 import { PRO } from './progress.js';
-import { TOP as SPIRE_TOP } from './tower.js';
+import { SPIRE_FLOORS as SPIRE_TOP, YARD_SYSTEMS } from './side-facts.js';
 import { CRAFTS, craftHow, LEVEL_WORD } from './crafts.js';
-import { SYSTEMS } from './yard.js';
 import { medals, medalById, DISTRICT_MEDALS, onMedals, _forceMedals } from './medals.js';
 
 export const RARITY = {
@@ -112,14 +111,14 @@ export const EMOTES = ITEMS.filter(i => i.slot === 'emote');
 
 // What the game knows about your progress, read fresh each time (cheap). Tests pass their own.
 export function progressFacts() {
-  const b = badges(), all = medals(), m = all.filter(x => x.got && !x.craft).map(x => x.id); // crafts are badges: they never count as medals
+  const b = badges(), all = medals(), m = all.filter(x => x.got && !x.levelled).map(x => x.id); // badges with levels never count as medals
   const t = store.get('tower', null), y = store.get('yard', null);
   const known = y && y.sys && typeof y.sys === 'object' ? Object.values(y.sys).filter(v => v && (v.right | 0) >= 3).length : 0;
   return {
     got: b.filter(x => x.got).map(x => x.id), total: b.length,
     spire: t && Number.isFinite(+t.top) ? Math.max(0, Math.min(SPIRE_TOP, t.top | 0)) : 0, spireTop: SPIRE_TOP,
-    medals: m, medalTotal: all.length - CRAFTS.length, near: Object.fromEntries(all.map(x => [x.id, x])),
-    yard: known, yardAll: SYSTEMS.length,
+    medals: m, medalTotal: all.filter(x => !x.levelled).length, near: Object.fromEntries(all.map(x => [x.id, x])),
+    yard: known, yardAll: YARD_SYSTEMS,
     strongTier: Math.max(0, ...(PRO.hist || []).filter(h => h.avg >= 3.75 && !h.af).map(h => h.tier | 0)),
   };
 }
@@ -200,10 +199,8 @@ export function freshUnlocks(f) {
 export function unlockToast(r) {
   if (!r.items.length) return '';
   if (r.items.length === 1) { const it = r.items[0]; return `Unlocked: ${it.label} (${RARITY[it.rarity].label}). Try it in the Wardrobe.`; }
-  return r.first ? `You've unlocked ${r.items.length} rewards for your FDE. Open the Wardrobe in the menu.` : `Unlocked ${r.items.length} rewards: ${r.items.map(i => i.label).join(', ')}. Try them in the Wardrobe.`;
+  return r.first ? `You've unlocked ${r.items.length} rewards for your FDE. Open the Wardrobe in the menu.` : `Unlocked ${r.items.length} rewards: ${r.items.slice(0, 3).map(i => i.label).join(', ')}${r.items.length > 3 ? ` and ${r.items.length - 3} more` : ''}. Try them in the Wardrobe.`;
 }
-// What the badge list shows under each badge: the rewards it unlocks.
-export const rewardsForMedal = id => ITEMS.filter(i => i.req && i.req.t === 'medal' && i.req.id === id);
 /** What an award opens: a medal's rewards, or a craft badge's at exactly this level (every level without one). */
 export const rewardsForAward = (id, lv = 0) => ITEMS.filter(i => i.req && i.req.id === id && (i.req.t === 'medal' || (i.req.t === 'craft' && (!lv || i.req.lv === lv))));
 export function rewardsForBadge(id) { return ITEMS.filter(i => i.req && i.req.t === 'badge' && i.req.id === id); }

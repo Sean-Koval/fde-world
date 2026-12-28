@@ -24,7 +24,8 @@ export const MEDAL_ART = {
   works: { ribbon: ['denim', 'white'], metal: 'silver', pic: 'square' },
 };
 // Craft badges (badge-art.js) on a chest: their own colour over their level's metal. Level 3 is written c_plan3.
-const PIN = { c_discovery: ['teal', 'mint'], c_framing: ['coral', 'cream'], c_plan: ['royal', 'sky'], c_design: ['plum', 'lilac'], c_evals: ['green', 'cream'], c_exec: ['burgundy', 'pink'] };
+const PIN = { c_discovery: ['teal', 'mint'], c_framing: ['coral', 'cream'], c_plan: ['royal', 'sky'], c_design: ['plum', 'lilac'], c_evals: ['green', 'cream'], c_exec: ['burgundy', 'pink'],
+  s_works: ['denim', 'white'], s_docks: ['navy', 'sky'], s_yard: ['rust', 'mustard'], s_spire: ['slateblue', 'white'] };
 for (const [id, ribbon] of Object.entries(PIN)) ['bronze', 'silver', 'gold'].forEach((metal, i) => { MEDAL_ART[id + (i + 1)] = { ribbon, metal, star: i === 2, pic: 'star' }; });
 
 // ---- the display-case drawing: 32x44 art pixels, ribbon above, disc below -----------------------------------------

@@ -18,10 +18,10 @@ export { newSeed };
 export const DRILL_N = 8;
 export const PUZZLES = JOBS;
 export const LEVELS = [
-  { n: 1, name: 'Deckhand', blurb: 'Read what the customer told you, then sort the crates and put them in order. The chart shows who is waiting for what.' },
-  { n: 2, name: 'Loader', blurb: 'More crates and longer waits. Some voyages bring news once you are under way.' },
+  { n: 1, name: 'Deckhand', blurb: 'Read what the customer told you, then sort the crates and put them in order. The chart shows who is waiting for what. A job with two stars comes back with a big crate to cut.' },
+  { n: 2, name: 'Loader', blurb: 'One crate is too big to sail whole, so you cut it first. Longer waits, and now and then news once you are under way.' },
   { n: 3, name: 'Mate', blurb: 'The chart stops showing who has to wait, some facts only come out if you ask, and plans change at sea.' },
-  { n: 4, name: 'Harbour master', blurb: 'More to find out, more to load, and news at sea every time.' },
+  { n: 4, name: 'Harbour master', blurb: 'More to find out, more to load, and news at sea every time. Nobody tells you which part of the big crate they need first unless you ask.' },
 ];
 export const puzzleById = id => PUZZLES.find(p => p.id === id) || null;
 export const levelPuzzles = n => PUZZLES.filter(p => p.level === n);
@@ -54,6 +54,8 @@ export function levelOpen(n) {
   if (n <= 1) return true;
   return levelPuzzles(n - 1).filter(p => starsFor(p.id) >= 2).length >= 2;
 }
+// The big crate comes with every job from level 2 on, and at level 1 once you have cleared the job without it.
+export const hasBigCrate = p => !!p && (p.level >= 2 || starsFor(p.id) >= 2);
 export const puzzleOpen = p => !!p && levelOpen(p.level);
 export function docksLine() {
   const c = clearedCount();
@@ -75,7 +77,7 @@ export function finishSail(id, out) {
   DOCKS.best[id] = Math.max(before, out.stars);
   DOCKS.tries++;
   save();
-  const misses = [...out.wrong.map(w => `${w.want === 'now' ? 'missing' : w.got === 'now' ? 'decoy' : 'bin'}:${w.id}`), ...out.redo.map(x => `order:${x.id}`), ...out.harm.map(x => `order:${x.id}`), ...(out.late ? ['late:ship'] : [])];
+  const misses = [...(out.cut && !out.cut.ok ? [`cut:${out.cut.how === 'layers' || out.cut.how === 'whole' ? out.cut.how : 'slice'}`] : []), ...out.wrong.map(w => `${w.want === 'now' ? 'missing' : w.got === 'now' ? 'decoy' : 'bin'}:${w.id}`), ...out.redo.map(x => `order:${x.id}`), ...out.harm.map(x => `order:${x.id}`), ...(out.late ? ['late:ship'] : [])];
   recordDrill({ kind: 'decomp', seed: PUZZLES.indexOf(p) + 1 }, out.stars, 3, { misses });
   return { best: out.stars > before, cleared: out.stars >= 2, opened: LEVELS.filter((l, i) => !was[i] && levelOpen(l.n)).map(l => l.n) };
 }

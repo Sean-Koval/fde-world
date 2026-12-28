@@ -22,9 +22,10 @@ function makeRoom(T, key, keep = 1) {
 // Settles at once where there is none, and cityGround() paints it.
 export async function loadGround(T, place, season = currentSeason()) {
   const key = nameOf(place, season), b = baked(key); if (!b || T.exists(key)) return;
+  const deep = depths[key] ? null : bakedDepth(b); deep?.catch(() => {});
   if (!await picTexture(T, key, b.url)) return;
-  if (depths[key]) return;
-  setDensity(T.get(key), S / TILE); const d = bakedDepth(b); if (d) depths[key] = d;
+  setDensity(T.get(key), S / TILE); if (depths[key] || !deep) return;
+  try { const d = await deep; if (d) depths[key] = d; } catch (e) { console.warn('[world] no water depths; painting this ground here', key); T.remove(key); return; } // cityGround() paints both
   makeRoom(T, key, 2);
 }
 // Is this place's ground still to be fetched? Then wait for loadGround() before drawing.

@@ -30,13 +30,14 @@ export const HEADROOM = 72;                               // the camera may look
 const AT = M.TOWER_AT, t = M.SPIRE_TERRAIN, ADD = Phaser.BlendModes.ADD;
 
 export const KEEPER_LINES = [
-  'I keep the Spire. Sixty floors now. Each floor has a master with questions; get enough right and the stairs open.',
-  'Floors 1 to 12 are the old tower: four questions, three to pass. Basics, evals and stats, safety and judgment.',
+  'I keep the Spire. Sixty floors, and a master on each. Do well with them and the stairs open.',
+  'Not every floor is questions. Some masters sit you down with a customer, or hand you an agent\'s keys and open the gate.',
+  'Floors 1 to 12 are the old tower: four marks, three to pass. Basics, evals and stats, safety and judgment.',
   'Above that come the wings: scoping from 13, system design from 25, the cloud wing from 37 and the summit from 49.',
-  'It gets harder as you climb: more questions a floor, a higher bar, and from 37 up every floor mixes kinds.',
+  'It gets harder as you climb: more marks a floor, a higher bar, and from 37 up every floor mixes kinds.',
   'Every fourth floor is a landing with a boss who asks about everything below.',
   'There is a lift just inside. It goes to any floor you have reached, so you never climb twice.',
-  'Missed a floor? Talk to its master again. The questions change each time.',
+  'Missed a floor? Talk to its master again. The work changes each time.',
   'The stones on the way up carry the wings\' marks. Clear a wing and its mark turns gold.',
 ];
 

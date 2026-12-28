@@ -161,6 +161,15 @@ try {
     check(moment.opened, 'a click on the card opens the badge in the case');
     await page.screenshot({ path: path.join(OUT, 'charart_medals_desktop.png') });
   } else check(false, 'could not open the Wardrobe');
+  // earned under a sheet: nobody would see it there, so the card waits for the street, and then waits out a menu too
+  const wait1 = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), card = () => !!document.querySelector('.aw-card'), out = {}, R = window.__round;
+    window.__cosmetics._forceAll(false); if (!R.sheet) R.career('overview'); await wait(300);
+    localStorage.setItem('fdeg2.tower', JSON.stringify({ top: 4 })); await wait(4600); out.under = card() || !document.body.classList.contains('rd-sheet-open');
+    R.closeSheet(); for (let i = 0; i < 50 && !card(); i++) await wait(100); out.after = card(); out.text = document.querySelector('.aw-card')?.innerText || '';
+    window.__world.hud.gameMenu.open(); await wait(7200); out.kept = card(); window.__world.hud.gameMenu.close(); await wait(5200); out.gone = !card(); return out;
+  });
+  check(!wait1.under && wait1.after && wait1.kept && wait1.gone, `a badge earned under a menu waits until you can see it (${JSON.stringify(wait1)})`);
   // a company you can't take yet still shows its own executive, not a stranger with the same name
   await page.evaluate(() => window.__bus.emit('world:enter', { scenarioId: 'fs-wealth-01' }));
   await page.waitForFunction(() => window.__world.office?.execPerson?.name === 'Arthur Pellham', { timeout: 15000 }).catch(() => {});

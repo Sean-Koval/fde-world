@@ -43,7 +43,7 @@ export function nameForms(name, short, bw, size, { padX = 5, padY = 3, full = tr
   const forms = [], seen = new Set();
   const add = lines => { const k = lines.join('/'); if (seen.has(k)) return; seen.add(k); forms.push({ lines, w: Math.ceil(Math.max(...lines.map(l => textW(l, size)))) + padX * 2, h: lines.length * (size + 2) + padY * 2 }); };
   if (full) for (const m of [bw * 1.12, bw * 0.8, bw * 1.7, 9999]) add(wrapName(name, m, size));
-  add([short]); return forms;
+  add([short]); if (full && forms.length > 1 && short !== name) forms.at(-1).brief = true; return forms;
 }
 export const siteLabel = s => `${s.name}${s.district ? `, ${s.district}, tier ${s.tier}` : ''}${s.state ? `, ${STATE_TEXT[s.state].toLowerCase()}` : ''}${s.co?.verdict ? `, best result ${s.co.verdict}` : ''}`;
 
@@ -156,7 +156,9 @@ export class MapView {
       for (const d of DISTRICT_LIST) {
         const bs = sites.filter(([st]) => st.district === d.name).map(([, b]) => b); if (!bs.length) continue;
         const x0 = Math.min(...bs.map(b => b[0])), y0 = Math.min(...bs.map(b => b[1])), x1 = Math.max(...bs.map(b => b[0] + b[2])), y1 = Math.max(...bs.map(b => b[1] + b[3])), z = small ? 8 : 10;
-        items.push({ id: 'd:' + d.name, box: [x0, y0, x1 - x0, y1 - y0], prio: 50, must: !small, inside: true, district: d, forms: [{ lines: [d.name.toUpperCase()], w: Math.ceil(textW(d.name.toUpperCase(), z) + d.name.length * 0.8) + 12, h: z + 6 }] });
+        // over, under or on its own block, or out past the edge of town: anywhere else it would name the wrong streets
+        const r = regionById(sites.find(([st]) => st.district === d.name)[0].place), mid = (x0 + x1) / 2 - sx(r.x + r.w / 2), out = small ? Infinity : r.w * s * 0.12;
+        items.push({ id: 'd:' + d.name, box: [x0, y0, x1 - x0, y1 - y0], prio: 50, must: !small, inside: true, district: d, near: [x0 - (mid < -out ? 120 : 6), y0 - 34, x1 + (mid > out ? 120 : 6), y1 + 34], forms: [{ lines: [d.name.toUpperCase()], w: Math.ceil(textW(d.name.toUpperCase(), z) + d.name.length * 0.8) + 12, h: z + 6 }] });
       }
     }
     for (const [st, b] of sites) {
@@ -164,8 +166,7 @@ export class MapView {
       items.push({ id: st.id, box: b, site: st, prio: on ? 120 : st.co?.open ? 115 : st.state === 'weekly' ? 110 : st.state === 'hq' ? 85 : st.state === 'locked' ? 70 : 80, must: true, tight: close, forms: nameForms(st.name, st.short || st.name, b[2], fs, { full: !small || on || st.state === 'weekly' || !!st.co?.open }) });
     }
     const laid = layoutLabels(items, blocks, [3, 3, this.vw - 6, this.vh - 6], { gap: 2, pad: 2, far: !small }), { dropped } = laid, of = Object.fromEntries(items.map(i => [i.id, i]));
-    // a district's name on a small map only where it sits over, under or on its own block: further off it would name the wrong streets
-    const placed = laid.placed.filter(p => { const d = of[p.id].district && of[p.id].box; const x = p.x + p.w / 2, y = p.y + p.h / 2; return !small || !d || (x > d[0] - 6 && x < d[0] + d[2] + 6 && y > d[1] - 34 && y < d[1] + d[3] + 34); });
+    const placed = laid.placed;
     this.labels = placed; this.dropped = dropped; this.blocks = blocks;
     const at = Object.fromEntries(placed.map(p => [p.id, p]));
     const plate = (p, ox, oy, cls, col) => `<span class="mv-name ${cls}" style="left:${p.x - ox}px;top:${p.y - oy}px;width:${p.w}px;height:${p.h}px${col ? `;--c:${col}` : ''}">${of[p.id].forms[p.form].lines.map(l => `<span>${esc(l)}</span>`).join('')}</span>`;

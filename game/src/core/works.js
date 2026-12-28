@@ -414,7 +414,7 @@ export function traceOf(design, x) {
 export const sinceLast = (was, now) => ({ fixed: was.filter(w => !now.includes(w)), still: now.filter(w => was.includes(w)), fresh: now.filter(w => !was.includes(w)) });
 
 /* ---------- saved state ---------- */
-const fresh = () => ({ briefs: {}, breaks: { tries: 0, best: 0, clears: 0 }, days: {}, sealed: 0 });
+const fresh = () => ({ briefs: {}, breaks: { tries: 0, best: 0, clears: 0 }, days: {}, sealed: 0, drawings: {} });
 // The design review's part of a brief's record: its best result, the seal, and the questions asked last time.
 function cleanRv(r) {
   if (!r || typeof r !== 'object') return {};
@@ -431,11 +431,16 @@ export function loadWorks() {
     // Today's commission (core/works-daily.js): the last weeks' stamps, and how many days ended in one.
     if (s.days && typeof s.days === 'object') for (const [d, v] of Object.entries(s.days).slice(-35)) if (/^\d{4}-\d\d-\d\d$/.test(d) && v && briefById(v.id)) WORKS.days[d] = { id: v.id, lv: v.lv === 3 ? 3 : 2, stars: Math.max(0, Math.min(3, v.stars | 0)), runs: Math.max(0, v.runs | 0) };
     WORKS.sealed = Math.max(0, s.sealed | 0);
+    if (s.drawings && typeof s.drawings === 'object') for (const [id, d] of Object.entries(s.drawings)) { const c = briefById(id) && d && typeof d === 'object' ? cleanDesign(d) : null; if (c && partsOn(c) > 1) WORKS.drawings[id] = c; }
   }
   return WORKS;
 }
 const save = () => store.set('works', WORKS);
 export const saveWorks = save;
+// The last drawing of each brief, kept as it is drawn, so closing the game or coming back a week later loses nothing.
+const partsOn = d => d.path.filter(Boolean).length + d.side.filter(Boolean).length;
+export function keepDrawing(id, design) { const d = cleanDesign(design); if (!briefById(id) || partsOn(d) < 2) return; WORKS.drawings[id] = d; save(); }
+export const lastDrawing = id => (WORKS.drawings[id] ? cleanDesign(WORKS.drawings[id]) : null);
 export function resetWorks() { Object.assign(WORKS, fresh()); store.del('works'); }
 loadWorks();
 

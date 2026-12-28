@@ -198,6 +198,12 @@ def corranvale():
     s = side_face(y1 - y0, A3 - A2)
     curtain_wall(s, 0, 0, s.w, s.h, frame='w2', tone='smoke', cw=4, ch=22, seed=13)
     parapet_box(m, x0, x1, y0, y1, A2, A3, f, s, roof='s2', rim='s4', lip=2.5, seed=9)
+    lawn = top_face(x1 - x0 - 8, y1 - y0 - 8, 'g3')     # the partners' lawn: mown stripes inside a pale path
+    for q in range(0, lawn.w, 12):
+        lawn.rect(q, 0, 6, lawn.h, mix('g3', 'g2', .4))
+    pth = top_face(x1 - x0 - 4, y1 - y0 - 4, 'c3')
+    m.top(x0 + 2, x1 - 2, y0 + 2, y1 - 2, A3 - 2.4, pth, m.sid())
+    m.top(x0 + 4, x1 - 4, y0 + 4, y1 - 4, A3 - 2.3, lawn, m.sid())
     m.box(26, 48, 42, 58, A3 - 2, A3 + 5, front='s1', side='s0', top='s3', solid=False, ground=False)
     lv = front_face(22, 7, 's2')
     for q in range(1, lv.h, 3):
