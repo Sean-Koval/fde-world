@@ -1,7 +1,7 @@
 // The colour of the light (game/src/world/mood.js): evenings never pass through brown, no step in the change from day to
 // night, nights light enough to walk in, and every district's dark tells itself apart from its neighbour's.
 import assert from 'node:assert/strict';
-import { skyAt, litAt, lateBy, moodK, moodAt, moodMap, glowTint, MOODS, MOOD_SPAN } from '../../game/src/world/mood.js';
+import { skyAt, mapTint, litAt, lateBy, moodK, moodAt, moodMap, glowTint, MOODS, MOOD_SPAN } from '../../game/src/world/mood.js';
 
 const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const SEASONS = ['spring', 'summer', 'fall', 'winter'], WEATHERS = ['clear', 'rain', 'snow', 'fog'];
@@ -21,6 +21,8 @@ for (let d = 0; d <= 0.24; d += 0.02) { const lawn = hex('#6bab4e').map((v, i) =
 assert.equal(litAt(0), 0); assert.equal(litAt(0.78), 1); assert.equal(moodK(0), 0); assert.equal(moodK(0.78), 1);
 // the town lights up house by house, and every light is on by night
 const late = Array.from({ length: 60 }, (_, i) => lateBy(i * 137, i * 61)); assert.ok(Math.max(...late) - Math.min(...late) > 0.09 && late.every((l) => l >= 0 && litAt(0.7 - l) === 1), 'lights come on in turn');
+// the small map dims with the town, never past easy reading, and a clear noon leaves it alone
+assert.deepEqual(mapTint(0), [255, 255, 255]); assert.ok(lum(mapTint(0.78)) > 160 && lum(mapTint(0.78)) < 200, 'the small map at night');
 // neighbours differ
 const night = skyAt(0.78), of = (m) => MOODS[m].night.map((v, i) => v * night[i]), far = (a, b) => Math.hypot(...of(a).map((v, i) => v - of(b)[i]));
 for (const [a, b] of [['financial', 'civic'], ['civic', 'health'], ['financial', 'plaza'], ['plaza', 'health'], ['financial', 'insurance'], ['insurance', 'legal'], ['health', 'legal'], ['campus', 'park'], ['park', 'telecom'], ['telecom', 'power'], ['freight', 'retail'], ['retail', 'shore'], ['spire', 'yard'], ['yard', 'works']]) assert.ok(far(a, b) > 9, `${a} and ${b} look alike at night (${far(a, b).toFixed(1)})`);

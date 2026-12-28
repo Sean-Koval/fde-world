@@ -43,7 +43,8 @@ export function skyAt(dark, { season = 'summer', weather = 'clear', heavy = fals
   return c.map((v) => Math.min(255, v));
 }
 
-// night: the lean of the dark, round 1. lamp: the light its lamps throw. glass: what its lit windows are tinted with.
+// night: the lean of the dark, round 1; places with dark ground (grass, cinders, old stone) are lifted a little, so you can see where you walk.
+// lamp: the light its lamps throw. glass: what its lit windows are tinted with.
 const mood = (night, lamp, glass) => ({ night, lamp, glass });
 export const MOODS = {
   plaza: mood([1.2, 1.05, 0.96], [255, 204, 126], 0xffe6b4),        // the warm middle of town
@@ -53,17 +54,17 @@ export const MOODS = {
   insurance: mood([1.21, 1.03, 0.93], [255, 190, 112], 0xffdca0),    // brick and embers
   legal: mood([1.12, 0.94, 1.05], [255, 184, 104], 0xffd292),         // plum and brass
   avenue: mood([1.02, 1.02, 1.02], [255, 206, 132], 0xffe6b4),
-  park: mood([0.92, 1.12, 0.98], [255, 210, 138], 0xffe6b4),        // green dark under the trees
+  park: mood([0.97, 1.17, 1.02], [255, 210, 138], 0xffe6b4),        // green dark under the trees
   campus: mood([1.24, 1.0, 1.0], [255, 200, 124], 0xffdca0),
   telecom: mood([0.84, 1.05, 1.08], [214, 226, 224], 0xd6ecff),
-  power: mood([0.94, 1.16, 0.9], [250, 228, 160], 0xf8f6cc),
+  power: mood([0.98, 1.19, 0.94], [250, 228, 160], 0xf8f6cc),
   retail: mood([1.24, 0.97, 1.02], [255, 192, 140], 0xffdcc0),
   freight: mood([1.18, 1.05, 0.88], [255, 178, 92], 0xffd08c),
   shore: mood([0.92, 1.06, 1.02], [255, 200, 118], 0xffe0a4),
-  spire: mood([1.09, 0.99, 1.02], [246, 210, 178], 0xffe6b4),
-  yard: mood([1.1, 1.06, 0.9], [255, 186, 100], 0xffd69a),
-  docks: mood([0.9, 1.08, 1.0], [255, 184, 98], 0xffd898),
-  works: mood([0.92, 1.05, 1.05], [250, 222, 176], 0xf4f2e2),
+  spire: mood([1.28, 1.19, 1.14], [246, 210, 178], 0xffe6b4),
+  yard: mood([1.2, 1.16, 0.98], [255, 186, 100], 0xffd69a),
+  docks: mood([0.96, 1.15, 1.06], [255, 184, 98], 0xffd898),
+  works: mood([1.02, 1.16, 1.14], [250, 222, 176], 0xf4f2e2),
 };
 // Which mood a tile is in. Wider and simpler than the paving's districts (ground/index.js): light does not stop at a kerb.
 const PLACES = {
@@ -89,3 +90,5 @@ export function moodMap(place, W, H, { x0 = 0, y0 = 0, step = MOOD_STEP, reach =
 }
 // How a lamp's picture (drawn amber, assets.js fx_glow) is tinted to throw `lamp`.
 export const glowTint = (lamp) => { const k = [1, 255 / 214, 255 / 150], c = lamp.map((v, i) => Math.min(255, Math.round(v * k[i]))); return (c[0] << 16) | (c[1] << 8) | c[2]; };
+// A small map at this hour: the sky's colour at half strength, so the map is not the brightest thing in the night and its names stay easy to read.
+export const mapTint = (dark, sky) => skyAt(dark, sky).map((v) => Math.round(255 - (255 - v) * 0.5));
