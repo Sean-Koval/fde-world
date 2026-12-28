@@ -3,7 +3,7 @@
 // streets looked like a stretched picture), and that the ground is painted where the tiles say you walk.
 //   node tests/world/layout.test.mjs
 import { readFileSync } from 'node:fs';
-import { buildCity, lotBoxes, promTile, ROAD_ROWS } from '../../game/src/world/citymap.js';
+import { buildCity, lotBoxes, promTile, propBoxes, blockedTiles, isPedTile, SOLID_TILES, ROAD_ROWS } from '../../game/src/world/citymap.js';
 import { buildPark, shoreRow, boardwalkTop, WEST_GATE } from '../../game/src/world/parkmap.js';
 import { bakeCity } from '../../game/src/world/ground/index.js';
 
@@ -56,6 +56,34 @@ check(new Set([...Array(park.W - 2).keys()].map(shoreRow)).size >= 3, 'the quay 
 
 // 5. every tram stop has its rails beside it
 check(city.tramStops.length === 4 && city.tramStops.every((s) => city.tram.rails.some(([x, y]) => Math.abs(x * 16 + 8 - s.rail.x) <= 8 && Math.abs(y * 16 + 8 - s.rail.y) <= 8)), 'every tram stop has the rails beside it');
+
+// 6. the ways through the blocks, the garden court and the planted beds. Walked on the same tiles a tap walks on.
+{
+  const W = city.W, H = city.H, g = city.ground, shut = new Uint8Array(W * H);
+  for (const l of city.lots) { const b = lotBoxes(l); if (b) for (const r of b.solid || [b.base]) for (const [x, y] of blockedTiles(r)) shut[y * W + x] = 1; }
+  for (const p of city.props) { const b = propBoxes(p.name, p.x, p.y); if (b) for (const [x, y] of blockedTiles(b.base)) shut[y * W + x] = 1; }
+  const open = (x, y) => x >= 0 && y >= 0 && x < W && y < H && !shut[y * W + x] && isPedTile(g[y][x]);
+  const from = (sx, sy, ok = open) => { const d = new Map([[sy * W + sx, 0]]), q = [[sx, sy]]; for (const [x, y] of q) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b, k = ny * W + nx; if (ok(nx, ny) && !d.has(k)) { d.set(k, d.get(y * W + x) + 1); q.push([nx, ny]); } } return d; };
+  const door = (id) => { const l = city.lots.find((q) => q.style === id), b = lotBoxes(l); return [Math.floor((b.apron.x + b.apron.w / 2) / 16), l.at - 1]; };
+  // company to company on paving, in tiles: these pairs stand on two sides of one block, and used to be 45 to 47 apart
+  for (const [a, b, most] of [['co_halvorsen', 'co_ridgeview', 26], ['co_ridgeview', 'co_ashbykerr', 28], ['co_tessellate', 'co_pellham', 30]]) {
+    const [bx, by] = door(b), n = from(...door(a)).get(by * W + bx); check(n <= most, `${a} to ${b} is ${n} tiles on foot (at most ${most})`);
+  }
+  for (const c of city.courts) check(from(...door('hq').map((v, i) => i ? 30 : v)).has((c.y - 1) * W + c.x), `the garden court at ${c.x},${c.y} can't be reached`);
+  check(city.courts.length === 1, `${city.courts.length} garden courts`);
+  // a planted bed is never on a lane or in front of a door, and you can always step out of one, so no save is stuck in it
+  const lanes = new Set(city.promenades.flatMap((p) => { const o = []; for (let t = p.from; t <= p.to; t++) for (const k of p.lanes) o.push(promTile(p, t, k).join()); return o; }));
+  const ground = from(...door('co_pellham'), (x, y) => x >= 0 && y >= 0 && x < W && y < H && !shut[y * W + x] && !SOLID_TILES.has(g[y][x]));
+  const planted = [...city.borders, ...city.wideBeds]; check(planted.length > 60, `only ${planted.length} planted tiles`);
+  for (const [x, y] of planted) {
+    check(g[y][x].startsWith('grass') && !lanes.has(`${x},${y}`), `the bed at ${x},${y} is on ${g[y][x]}`);
+    check(shut[y * W + x] || ground.has(y * W + x), `nobody gets out of the bed at ${x},${y}`);
+  }
+  for (const l of city.lots) { const b = lotBoxes(l); if (b) for (const [x, y] of planted) check(!(x * 16 + 16 > b.apron.x && x * 16 < b.apron.x + b.apron.w && y * 16 + 16 > b.apron.y && y * 16 < b.apron.y + b.apron.h), `${l.id}: a bed in front of its door at ${x},${y}`); }
+  // every tile of the map, as a save: the nearest open tile within three steps (City.savedPosition) leads home
+  let far = 0; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { if (ground.has(y * W + x)) continue; let near = false; for (let r = 1; r <= 3 && !near; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const X = x + a, Y = y + b; if (X >= 0 && Y >= 0 && X < W && Y < H && !shut[Y * W + X] && !SOLID_TILES.has(g[Y][X])) near = near || ground.has(Y * W + X); } if (!near) far++; }
+  check(far < 40, `${far} tiles are more than three steps from open ground`);   // (deep inside a building: such a save starts at HQ)
+}
 
 if (bad) { console.error(`FAIL ${bad} problem(s) with the layout`); process.exit(1); }
 console.log(`ok   straight streets, uneven layout (${n} checks)`);

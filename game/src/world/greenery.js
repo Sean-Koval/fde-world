@@ -15,6 +15,7 @@ export function greenery(map) {
   for (const l of lots) { const b = lotBoxes(l); if (b) boxes.push(b.footprint, b.apron, { x: b.sprite.x, y: b.footprint.y, w: b.sprite.w, h: b.sprite.y + b.sprite.h - b.footprint.y }); }
   const clear = (x, y) => !boxes.some((b) => x > b.x - 7 && x < b.x + b.w + 7 && y > b.y - 3 && y < b.y + b.h + 9);
   const beds = new Set(); for (const p of map.promenades || []) for (const [a, b] of p.runs) for (let t = a; t <= b; t++) beds.add(promTile(p, t, 1).join());
+  for (const b of [...(map.borders || []), ...(map.wideBeds || [])]) beds.add(b.join());   // and so have the garden borders
   const add = (kind, x, y) => { if (clear(x, y)) out.push({ name: 'wild_' + kind, x: Math.round(x), y: Math.round(y) }); };
   // how far a lawn tile is from anything: wide open grass gets more growing in it, so no part of a green lies bare
   const lone = (x, y) => { for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (!lawn(tile(x + a, y + b))) return false; const px = x * T + 8, py = y * T + 8; return !boxes.some((b) => px > b.x - 26 && px < b.x + b.w + 26 && py > b.y - 26 && py < b.y + b.h + 26); };
