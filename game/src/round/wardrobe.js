@@ -45,6 +45,8 @@ function itemDetail(it, w, trying) {
     : it.ok ? (on ? `<button class="btn ghost" data-off="${it.slot}">Take off</button>` : `<button class="btn" data-wear="${it.id}">Wear it</button>`)
       : trying ? '<span class="wd-trynote">You are trying it on. It comes off when you leave.</span>' : ''}</div></div>`;
 }
+// Which companies count toward the next level, and the one that is nearest to counting.
+const craftProof = m => `${m.counted.length ? `Counted: ${m.counted.join(', ')}.` : 'None counted yet.'}${m.short && m.short.v >= 2 ? ` Nearest: ${m.short.name}, ${(Math.floor(m.short.v * 10) / 10).toFixed(1)}.` : ''}`;
 function medalDetail(m, pins, all) {
   if (!m) {
     const next = nextMedals(3, all);
@@ -54,8 +56,8 @@ function medalDetail(m, pins, all) {
   const on = pins.includes(m.id), gifts = rewardsForAward(m.id).filter(i => !m.craft || i.req.lv > m.lv).map(i => i.label), more = m.craft ? m.lv < 3 : !m.got;
   const from = m.from ? `${m.from.name ? `Earned at <b>${esc(m.from.name)}</b>` : 'Earned'}${m.from.date ? ` on ${esc(when(m.from.date))}` : ''}${m.from.verdict ? `, with ${/^[aeiou]/i.test(m.from.verdict) ? 'an' : 'a'} ${esc(m.from.verdict)} verdict` : ''}.` : 'Earned.';
   return `<div class="wd-det${m.got ? ' got' : ''}"><div class="wd-dh">${awardImg(m)}<div><b>${esc(m.label)}</b>
-      ${m.got ? `<p>${esc(m.for)}</p><p class="mute">${from}${m.note ? ` ${esc(m.note)}.` : ''}</p>` : ''}
-      ${more ? `<p class="lk">${m.craft ? '' : '<b>How to earn it.</b> '}${esc(m.how)}</p>${awardMeter(m)}<small class="mute">${esc(nearLine(m))}</small>` : ''}
+      ${m.got ? `<p>${esc(m.for)}</p>${m.craft && more ? '' : `<p class="mute">${from}${m.note ? ` ${esc(m.note)}.` : ''}</p>`}` : ''}
+      ${more ? `<p class="lk">${m.craft ? '' : '<b>How to earn it.</b> '}${esc(m.how)}</p>${awardMeter(m)}<small class="mute">${esc(m.craft && m.lv ? craftProof(m) : nearLine(m))}</small>` : ''}
       ${gifts.length ? `<p class="mute">${!m.craft && m.got ? 'It opened' : 'It opens'} ${esc(gifts.join(', '))}.</p>` : ''}</div></div>
     <div class="row">${m.got ? `<button class="btn${on ? ' ghost' : ''}" data-pin="${m.id}">${on ? 'Take off' : 'Pin it on'}</button>` : ''}<button class="btn ghost" data-msel="">Almost yours</button></div></div>`;
 }
@@ -91,7 +93,7 @@ export function wardrobeHTML(C) {
     <div class="wd-right">
       <div class="wd-sum"><b>${gotM} of ${meds.length}</b> badges and medals · <b>${got} of ${ITEMS.length}</b> rewards</div>
       <div class="wd-tabs" role="tablist">${tabs}</div>
-      <div class="wd-detail${(tab === 'medals' ? C.wdMedal : C.wdSel) ? ' held' : ''}" aria-live="polite">${detail}</div>
+      <div class="wd-detail${(tab === 'medals' ? C.wdMedal : C.wdSel) ? ' stay' : ''}" aria-live="polite">${detail}</div>
       ${body}
       ${goals.length ? `<div class="wd-goals"><div class="cr-tag">Closest to unlocking</div>${goals.map(g => `<button class="wd-goal" data-goal="${g.id}"><b>${esc(g.label)}</b> ${rar(g.rarity)}<small>${esc(g.how)}</small>${meter(g.have, g.need)}</button>`).join('')}</div>` : '<p class="sm">You have unlocked every reward. Legendary work.</p>'}
     </div>
