@@ -1,87 +1,8 @@
-// Blueprint Works' own art, drawn in code at 2x: the Drafting Hall, the Test Rig, the blueprint tables, the napkin board
+// Blueprint Works' own art, drawn in code at 2x: the Test Rig, the blueprint tables, the napkin board
 // and the bits around them. Light comes from the upper left; buildings are seen from the front and a little from the
 // right, so a front, a side and a roof all show. Each painter returns a Paint (art/paint.js); scenes/zone-works.js
 // places them.
 import { Paint, tone, textW, hash2 } from './paint.js';
-
-const BRICK = ['w2', 'w2', 'w2', 'r1', 'w3', 'w2', 'w1'];
-// Brick courses. u along, v down, in art pixels; k darkens a face that's out of the light.
-const brick = (dark = 0) => (u, v) => {
-  const c = Math.floor(v / 5), b = Math.floor((u + (c % 2 ? 5 : 0)) / 10), fu = (u + (c % 2 ? 5 : 0)) % 10, fv = v % 5;
-  if (fv >= 4 || fu >= 9) return dark ? 'w0' : 'w1';
-  const h = hash2(b + 7, c * 13) % 40, n = h < 2 ? 'w3' : h < 5 ? 'r1' : h < 7 ? 'w1' : 'w2';
-  if (dark) return n === 'w3' ? 'w2' : n === 'w2' ? (fv < 1 ? 'w1' : 'w1') : 'r0';
-  return fv < 1 && h > 18 ? 'w3' : n;
-};
-const stone = (dark = 0, bw = 18, bh = 9) => (u, v) => {
-  const c = Math.floor(v / bh), o = c % 2 ? bw / 2 : 0, fu = (u + o) % bw, fv = v % bh, h = hash2(Math.floor((u + o) / bw), c) % 10;
-  if (fv >= bh - 1 || fu >= bw - 1) return dark ? 'c0' : 'c1';
-  if (fv < 1 || fu < 1) return dark ? 'c1' : 'c4';
-  return dark ? (h < 5 ? 'c0' : 'c1') : h < 3 ? 'c2' : 'c3';
-};
-// Standing-seam slate: seams run up the slope.
-const slate = t => (u, v, x, y) => (u % 9 < 1 ? 's0' : u % 9 < 2 ? 's4' : v % 12 < 1 ? 's1' : hash2(Math.floor(u / 9), Math.floor(v / 12)) % 5 ? 's2' : 's3');
-const glassAt = (u, v, x, y, w, h) => { const d = (u / w + v / h); return d > 0.55 && d < 0.75 ? 'u4' : d > 0.8 && d < 0.88 ? 'u3' : tone('u', 0.32 + 0.3 * (1 - v / h), x, y, 0.35); };
-
-/* ---------- the Drafting Hall: 288 x 240 (144 x 120 in the world) ---------- */
-export const HALL_ART = { w: 292, h: 240,
-  // lit at night, in world units from the building's top left: [x, y, w, h]
-  windows: [[14, 70, 18, 32], [35, 70, 18, 32], [91, 70, 18, 32], [112, 70, 18, 32]], fan: [62, 79, 20, 8], gable: [0, 1, 2, 3].map(k => [11 + 30.5 * (k + 1), 14, 11, 32]), chimney: [7, 4] };
-export function paintHall() {
-  const p = new Paint(292, 240), X0 = 22, X1 = 266, YT = 104, YB = 235, E = [22, -40], TW = 61, RISE = 36;
-  // the side, out of the light
-  p.face([X1, YT], [E[0], E[1]], [0, YB - YT], (u, v) => (v > YB - YT - 16 ? stone(1)(u, v) : v < 7 ? 'c1' : brick(1)(u, v)));
-  p.face([X1 + 6, YT + 24], [10, -18], [0, 50], (u, v) => (u < 2 || v < 2 || v > 47 ? 'w0' : v % 16 < 2 ? 's0' : 'u1'));
-  // the roof, far tooth first: slates on the slope that faces the light, glass on the upright
-  for (let k = 3; k >= 0; k--) {
-    const x0 = X0 + TW * k, x1 = x0 + TW;
-    p.face([x0, YT], [TW, -RISE], E, (u, v, x, y) => { const L = Math.hypot(TW, RISE); if (v > 40) return 's4'; if (u > L - 3) return 's5'; if (u > 14 && u < 44 && v > 9 && v < 35) { const a = (u - 14) % 10, b = (v - 9) % 13; return a < 1.2 || b < 1.2 ? 's0' : glassAt(u - 14, v - 9, x, y, 30, 26); } return slate(0.52)(v * 1, u, x, y); });
-    p.face([x1, YT - RISE], E, [0, RISE], (u, v, x, y) => (v < 2 || v > RISE - 3 ? 's1' : u % 9 < 1.4 || Math.abs(v - RISE / 2) < 1 ? 's1' : tone('u', 0.42 + (u / 45) * 0.35, x, y, 0.3)));
-    // the brick gable under each tooth
-    p.poly([[x0, YT + 1], [x1, YT - RISE + 1], [x1, YT + 1]], (x, y) => { const t = (x - x0) / TW, top = YT - RISE * t; return y - top < 3 ? 'c3' : y - top < 4 ? 'c0' : brick()(x, y); });
-    p.disc(x1 - 13, YT - 11, 5, (x, y) => (x * x + y * y > 17 ? 'c3' : 'u1')); p.px(x1 - 15, YT - 13, 'u4'); p.px(x1 - 14, YT - 13, 'u4');
-  }
-  // the front
-  p.rect(X0, YT, X1 - X0, YB - YT, (i, j, x, y) => (j > 114 ? stone()(x, j - 114) : brick()(x, y)));
-  p.rect(X0 - 2, YT - 1, X1 - X0 + 2, 8, (i, j) => (j < 2 ? 'c4' : j < 5 ? (i % 12 < 1 ? 'c1' : 'c3') : j < 6 ? 'c1' : 'w0'));
-  p.rect(X0, YT + 7, X1 - X0, 3, ['ink', 0.25]);
-  for (const x of [X0, 100, 182, X1 - 9]) { p.rect(x, YT + 7, 9, 108, (i, j) => (i < 1 ? 'c4' : i > 7 ? 'c0' : j % 12 < 1 ? 'c1' : 'c2')); p.rect(x - 1, YT + 110, 11, 6, (i, j) => (j < 1 ? 'c4' : 'c2')); p.rect(x + 9, YT + 10, 2, 104, ['ink', 0.2]); }
-  // studio windows: arched, with a drafting desk and its lamp behind the glass
-  for (const [wx, wy] of HALL_ART.windows) {
-    const x = wx * 2, y = wy * 2, w = 36, h = 64;
-    const arch = (i, j, g) => { const cx = w / 2 - 0.5, r = w / 2 + g; const dx = i - cx; return j >= r ? (i >= -g && i < w + g) : dx * dx + (j - r + g) * (j - r + g) <= r * r; };
-    for (let j = -4; j < h + 5; j++) for (let i = -4; i < w + 4; i++) {
-      if (!arch(i, j, 4) && j < h) continue;
-      if (j >= h) { p.px(x + i, y + j, j < h + 1 ? 'c4' : j > h + 3 ? 'c0' : 'c3'); continue; }
-      if (!arch(i, j, 0) || j < 0) { p.px(x + i, y + j, (i + j) % 7 === 0 ? 'c1' : i < w / 2 ? 'c4' : 'c2'); continue; }
-      const mull = i === 11 || i === 12 || i === 23 || i === 24 || (j % 16 < 2 && j > 14);
-      p.px(x + i, y + j, mull ? 's0' : !arch(i, j, -2) ? 's1' : glassAt(i, j, x + i, y + j, w, h));
-    }
-    p.face([x + 5, y + h - 12], [24, -8], [0, 4], (u, v) => (v < 1 ? 'w4' : 'w1')); p.line(x + 10, y + h - 10, x + 7, y + h - 1, 'w1', 2); p.line(x + 24, y + h - 14, x + 28, y + h - 1, 'w1', 2);
-    p.line(x + 27, y + h - 20, x + 24, y + h - 32, 's0'); p.line(x + 24, y + h - 32, x + 16, y + h - 34, 's0'); p.poly([[x + 12, y + h - 30], [x + 15, y + h - 35], [x + 19, y + h - 34], [x + 19, y + h - 29]], 'y2');
-  }
-  // window boxes
-  for (const [wx, wy] of HALL_ART.windows) { const x = wx * 2, y = (wy + 32) * 2 + 4; p.rect(x + 1, y, 34, 7, (i, j) => (j < 1 ? 'w4' : i % 9 < 1 ? 'w1' : 'w3')); p.leaves(x + 9, y - 2, 8, 4, x, 'g', 'k0'); p.leaves(x + 25, y - 2, 9, 4, x + 3, 'g', 'y2'); }
-  // the porch: steps, a stone arch, blue double doors under a fanlight, a lamp each side
-  p.rect(112, 230, 64, 9, (i, j) => (j < 1 ? 'c4' : j < 4 ? 'c3' : j === 4 ? 'c0' : j === 5 ? 'c4' : 'c2'));
-  p.rect(116, 156, 56, 75, (i, j) => (i < 1 ? 'c4' : i > 53 ? 'c0' : j % 11 < 1 ? 'c1' : i < 6 || i > 49 ? 'c3' : 'c2'));
-  p.disc(144, 176, 23, (x, y) => (y > 0 ? null : x * x + y * y > 400 ? 'c4' : (Math.abs(x) < 1 || Math.abs(Math.abs(x) - Math.abs(y) * 0.9) < 1.1 || y > -2) ? 's0' : tone('u', 0.6 + y / 60, x + 40, y + 40, 0.3)));
-  p.rect(123, 177, 42, 53, (i, j) => { const l = i < 21 ? i : i - 21; if (i === 20 || i === 21) return 'u0'; if (l < 1 || j < 2) return 'u0'; const m = (l > 3 && l < 17) && ((j > 6 && j < 24) || (j > 29 && j < 48)); if (m) return j < 24 ? (l === 4 || j === 7 || l === 10 || j === 15 ? 'u0' : (l + j) % 9 < 3 ? 'u4' : 'u3') : (l === 4 || j === 30 ? 'u0' : l === 16 || j === 47 ? 'u3' : 'u1'); return l < 2 ? 'u3' : 'u2'; });
-  p.rect(139, 203, 3, 6, 'y2'); p.rect(146, 203, 3, 6, 'y2'); p.px(139, 203, 'y3'); p.px(146, 203, 'y3');
-  for (const x of [106, 176]) { p.rect(x + 1, 178, 6, 2, 's1'); p.rect(x, 180, 8, 12, (i, j) => (i < 1 || i > 6 || j < 1 || j > 10 ? 's0' : j < 6 ? 'y3' : 'y2')); p.rect(x + 2, 176, 4, 2, 's0'); }
-  // the name, on a drawn blueprint: grid, border, a dimension line under it
-  const name = 'DRAFTING HALL', tw = textW(name), bx = 144 - 64, by = 114;
-  p.rect(bx - 2, by - 2, 132, 30, 'w1'); p.rect(bx - 2, by - 2, 132, 1, 'w4'); p.rect(bx, by, 128, 26, (i, j) => (i % 8 === 0 || j % 8 === 0 ? 'u2' : 'u1')); p.frame(bx + 2, by + 2, 124, 22, 'u3');
-  p.text(name, 144 - tw / 2, by + 6, 'white', 2, 'u0'); p.line(144 - tw / 2, by + 20, 144 + tw / 2 - 1, by + 20, 'u4'); for (const s of [-1, 1]) p.line(144 + s * tw / 2 - (s > 0), by + 18, 144 + s * tw / 2 - (s > 0), by + 22, 'u4');
-  // the chimney breast on the left, with a trellis of roses at its foot
-  p.rect(5, 18, 17, 217, (i, j, x, y) => (j > 201 ? stone()(x, j - 201) : j < 5 ? (j < 1 ? 'c4' : 'c2') : i < 1 ? 'w3' : i > 14 ? 'w1' : brick()(x + 3, y))); p.rect(3, 16, 21, 5, (i, j) => (j < 1 ? 'c4' : j > 3 ? 'c0' : 'c2')); p.rect(8, 8, 4, 8, (i) => (i < 1 ? 'r3' : i > 2 ? 'r1' : 'r2')); p.rect(15, 10, 4, 6, (i) => (i < 1 ? 'r3' : i > 2 ? 'r1' : 'r2'));
-  p.leaves(12, 214, 12, 22, 5, 'g', 'k1'); p.leaves(15, 180, 8, 20, 8, 'g', 'k0'); p.leaves(8, 152, 5, 13, 9, 'g');
-  // ivy down the far corner, a drainpipe, vents on the roof
-  p.leaves(258, 128, 10, 20, 11); p.leaves(262, 160, 6, 16, 12); p.leaves(248, 114, 14, 7, 13);
-  p.rect(X1 - 13, YT + 8, 3, 122, (i, j) => (j % 40 < 2 ? 's0' : i < 1 ? 's3' : 's1'));
-  p.outline(); p.rect(0, 239, 288, 1, null);
-  return p;
-}
 
 /* ---------- the Test Rig: a wind tunnel for traffic. 336 x 184, its foot on the rig's front line ---------- */
 // tube: the glass the packets run through, and the fan's hub, in world units from the picture's top left.
@@ -169,6 +90,30 @@ export function paintNapkin() {
   p.rect(2, 4, 48, 46, (i, j) => (i < 1 || j < 1 ? 'w4' : i > 45 || j > 43 ? 'w0' : i < 4 || j < 4 || i > 43 || j > 41 ? 'w2' : (hash2(i, j) % 9 ? 'g0' : 't0')));
   p.text('30K', 9, 10, 'white'); p.text('X', 35, 10, 'white', 2); p.text('1.4', 9, 23, 'white'); p.rect(8, 35, 34, 1, 'white'); p.text('?', 34, 23, 'y2', 2); p.rect(10, 38, 14, 1, 's3'); p.rect(10, 40, 22, 1, 's2');
   p.rect(0, 50, 52, 4, (i, j) => (j < 1 ? 'w4' : 'w2')); p.rect(8, 48, 7, 2, 'white'); p.rect(18, 48, 5, 2, 'y2'); p.rect(34, 46, 10, 4, (i, j) => (j < 1 ? 'c4' : 'r2'));
+  p.outline(); return p;
+}
+// Today's commission, pinned to a tall easel by the hall door: the sheet, the day's stamp on it once it's earned, and a
+// pin for each of the last seven days along the tray.
+const PINS = ['s1', 'w3', 's4', 'y2'];
+export function paintToday(stars, week) {
+  const p = new Paint(68, 90);
+  p.rect(6, 84, 56, 5, ['ink', 0.22]);
+  p.line(34, 6, 34, 78, 'w0', 3); p.line(16, 48, 9, 86, 'w2', 4); p.line(52, 48, 58, 86, 'w1', 4); p.rect(13, 70, 42, 3, (i, j) => (j < 1 ? 'w3' : 'w1'));
+  p.rect(4, 4, 60, 54, (i, j) => (i < 1 || j < 1 ? 'w4' : i > 58 || j > 52 ? 'w0' : i < 4 || j < 4 || i > 55 || j > 49 ? 'w2' : 'w1'));
+  p.rect(9, 9, 50, 44, (i, j) => (i < 1 || j < 1 ? 'u4' : i > 48 || j > 42 ? 'u0' : i % 7 === 3 || j % 7 === 3 ? 'u2' : 'u1'));
+  p.text('TODAY', 14, 13, 'white', 2);
+  if (stars) { // the stamp, pressed on a little crooked
+    const c = ['', 'w3', 's4', 'y2'][stars], hi = ['', 'w4', 's5', 'y3'][stars], lo = ['', 'w1', 's2', 'y0'][stars];
+    p.disc(34, 38, 12, (x, y) => { const d = Math.hypot(x, y), a = Math.atan2(y, x); return d > 10.5 ? (Math.floor((a + 7) * 5) % 2 ? lo : c) : d > 8.5 ? (x + y < 0 ? hi : lo) : c; });
+    p.line(29, 38, 32, 42, 'ink', 2); p.line(32, 42, 39, 34, 'ink', 2);
+  } else { // three parts in a row, the last still to draw
+    for (const [x, c] of [[13, 't2'], [27, 'y1']]) p.rect(x, 33, 11, 11, (i, j) => (i < 1 || j < 1 ? 'white' : j > 9 ? 'ink2' : c));
+    p.rect(24, 38, 3, 1, 'u4'); p.rect(38, 38, 3, 1, 'u4'); p.rect(41, 33, 12, 11, (i, j) => ((i < 1 || j < 1 || i > 10 || j > 9) && (i + j) % 4 < 2 ? 'y3' : null));
+  }
+  for (const [x, y] of [[11, 10], [55, 10]]) p.rect(x, y, 3, 3, (i, j) => (i + j < 1 ? 'white' : 'r2'));
+  p.rect(2, 58, 64, 8, (i, j) => (j < 1 ? 'w4' : j > 6 ? 'w0' : 'w2'));
+  week.forEach((v, k) => p.rect(6 + k * 8, 60, 5, 4, (i, j) => (i < 1 && j < 1 ? 'white' : j > 2 ? 'ink2' : PINS[v])));
+  p.rect(20, 1, 28, 3, (i, j) => (j < 1 ? 'y3' : j > 1 ? 'y0' : 'y2')); p.rect(33, 3, 2, 2, 's1'); // a brass picture light
   p.outline(); return p;
 }
 export function paintRolls() {

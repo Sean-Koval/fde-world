@@ -13,13 +13,14 @@ import { artCanvas, addArt } from '../world/density.js';
 import { groundBase } from '../world/occlude.js';
 import { standInZone } from '../world/bld3d.js';
 import { LEVELS, BRIEFS, loadWorks, worksLine, levelOpen, starsOf, WORKS, BREAK_N } from '../core/works.js';
-import { WORKS_TERRAIN, PATH, HALL, RIG, WREN, TABLE_X, TABLE_ROW, WEIR, FALLS, STREAM, POND, NAPKIN, COMPASS, PLANTING, worksTile, worksProps } from '../world/worksmap.js';
+import { jobOf, weekOf, todaysJob } from '../core/works-daily.js';
+import { WORKS_TERRAIN, PATH, HALL, RIG, WREN, TABLE_X, TABLE_ROW, WEIR, FALLS, STREAM, POND, NAPKIN, TODAY, COMPASS, PLANTING, worksTile, worksProps } from '../world/worksmap.js';
 import { drawTerrain, puddlesOf } from '../world/terrain-draw.js';
 import { waterFx } from '../world/water-fx.js';
 import { SKIRT } from '../world/skirt.js';
 export { worksTile, worksProps };
 
-import { paintRig, RIG_ART, paintFan, paintTable, paintLantern, paintNapkin, paintRolls, paintInlay, INLAY, paintBed, paintReeds, paintBoulders, paintCompass, paintArc } from '../art/works-art.js';
+import { paintRig, RIG_ART, paintFan, paintTable, paintLantern, paintNapkin, paintToday, paintRolls, paintInlay, INLAY, paintBed, paintReeds, paintBoulders, paintCompass, paintArc } from '../art/works-art.js';
 import { LIT } from '../world/lit.js';
 const T = 16;
 const NIGHT_DEPTH = 9000;
@@ -27,7 +28,8 @@ const WREN_LINES = [
   'I\'m Wren. I run the drafting hall. Every brief in here is a real kind of deployment with the names filed off.',
   'Before you draw a box, ask who waits for the answer, how many of them, what it may change, and what data it touches.',
   'Draw the request path left to right, in the order a request meets each part. Order matters: redacting after the model is too late.',
-  'Some customers want to hear it from you. Briefs marked review go to their table first: say what each part buys them, or take it off.',
+  'Some customers want to hear it from you. Every brief goes to their table before it runs: say what each part buys them, or take it off.',
+  'A customer\'s brief comes back changed most mornings. It\'s on the easel by the door: three minutes, no review, and yesterday\'s drawing won\'t fit.',
   'If the steps never change, build a workflow. Save agents for when the model has to choose what to do next.',
   'Put the person in front of writes, not reads. The chat stays fast, and nothing changes without an OK.',
   'Customer text is data, never instructions. And if a teller can\'t open a file, the answer can\'t quote it.',
@@ -104,6 +106,17 @@ function drawNapkin(z) {
   const bottom = (NAPKIN.y + 1) * T, x = NAPKIN.x * T + 8;
   put(z, x, bottom - 1, art(z, 'works_napkin_board', paintNapkin)).setDepth(bottom);
   z.napkin = { door: { x, y: bottom + 4 }, top: bottom - 41 };
+}
+
+// Today's commission on its easel, east of the hall door. Drawn again when a stamp is earned or the day turns.
+function drawToday(z) {
+  const { x, y } = TODAY, stars = jobOf()?.stars || 0, week = weekOf().map(d => d.stars);
+  z.today?.img.destroy();
+  const img = put(z, x, y, art(z, `works_today_${stars}_${week.join('')}`, () => paintToday(stars, week))).setDepth(y);
+  // The sheet keeps a little light of its own after dark, more while the day is open.
+  z.lanternGlow.fillStyle(0x6db1dc, stars ? 0.1 : 0.2).fillRect(x - 12.5, y - 40.5, 25, 22); if (!stars) for (const r of [6, 11, 16, 21]) z.lanternGlow.fillStyle(0xffb050, 0.05).fillEllipse(x, y, r * 2.2, r);
+  if (!z.today) z.addStatic(x - 14, y - 7, 28, 7);
+  z.today = { img, door: { x, y: y + 2 }, top: y - 45 };
 }
 
 function drawWeirs(z) {
@@ -184,6 +197,7 @@ function drawTables(z) {
     if (open) { z.lanternGlow.fillStyle(0xffd890, 0.6).fillRect(x + 23, bottom - 26, 6, 6); for (const r of [4, 7, 10, 13]) z.lanternGlow.fillStyle(0xffb050, 0.08).fillCircle(x + 26, bottom - 23, r); for (const r of [6, 11, 16, 21]) z.lanternGlow.fillStyle(0xffb050, 0.045).fillEllipse(x + 24, bottom - 1, r * 2.2, r); z.lanternGlow.fillStyle(0x6db1dc, 0.12).fillRect(x - 14, bottom - 33, 29, 12); }
     z.tables.push({ n: L.n, img, lamp, open, door: { x, y: bottom + 2 }, top: bottom - 38 });
   });
+  drawToday(z);
   if (!z.tableBodies) { z.tableBodies = true; for (const t of z.tables) z.addStatic(t.door.x - 15, t.door.y - 14, 30, 10); }
 }
 
@@ -195,7 +209,7 @@ export const WORKS_LAYOUT = {
   setup(z) {
     loadWorks();
     // One scene serves every zone, so clear what a visit before this one left on it.
-    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.inlay = null; z.nightGlow = null; z.lanternGlow = null; z.water = null; z.napkin = null;
+    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.inlay = null; z.nightGlow = null; z.lanternGlow = null; z.water = null; z.napkin = null; z.today = null;
     z.terrain = null;
     const off = bus.on('works:progress', () => { if (z.sys.isActive()) { drawTables(z); drawBunting(z); } });
     z.events.once('shutdown', () => { off && off(); world.hud?.hush('works-wren'); });
@@ -214,13 +228,14 @@ export const WORKS_LAYOUT = {
   update: (z, dt) => { z.water?.update(dt); updateRig(z, dt); updateInlay(z, dt); updateGlow(z); },
   refresh(z) { drawTables(z); drawBunting(z); },
   hint: touch => touch ? 'Blueprint Works. Follow the paving to the Drafting Hall door and tap it to go in. The Test Rig is up the stairs. Walk off the right edge to go back.' : 'Blueprint Works. Follow the paving to the Drafting Hall door and press E to go in. The Test Rig is up the stairs. Walk off the right edge to go back.',
-  spots: z => [{ kind: 'hall', door: z.hall.door, top: z.hall.top + 40 }, { kind: 'rig', door: z.rig.door, top: z.rig.top + 4 }, ...(z.napkin ? [{ kind: 'napkin', door: z.napkin.door, top: z.napkin.top }] : []), { kind: 'wren', door: z.wren.door },
+  spots: z => [{ kind: 'hall', door: z.hall.door, top: z.hall.top + 40 }, { kind: 'rig', door: z.rig.door, top: z.rig.top + 4 }, ...(z.napkin ? [{ kind: 'napkin', door: z.napkin.door, top: z.napkin.top }] : []), { kind: 'wren', door: z.wren.door }, ...(z.today ? [{ kind: 'today', door: z.today.door, top: z.today.top }] : []),
     ...z.tables.map(t => ({ kind: 'table', n: t.n, door: t.door, top: t.top }))],
   info(z, spot) {
     const tap = world.touch;
     if (spot.kind === 'hall') return { title: 'Drafting Hall', status: worksLine(), cls: 'ok', key: tap ? 'TAP TO GO IN' : 'E TO GO IN' };
     if (spot.kind === 'rig') return { title: 'Test Rig', status: WORKS.breaks.tries ? `Find the Break · best ${WORKS.breaks.best} of ${BREAK_N}` : 'Find the Break: which part fails first?', cls: 'ok', key: tap ? 'TAP TO PLAY' : 'E TO PLAY' };
     if (spot.kind === 'napkin') return { title: 'Napkin math', status: 'Practice: price a month of model calls', cls: 'ok', key: tap ? 'TAP TO TRY' : 'E TO TRY' };
+    if (spot.kind === 'today') { const n = jobOf()?.stars || 0; return { title: 'Today\'s commission', status: n ? `${['', 'Bronze', 'Silver', 'Gold'][n]} stamp. A new one tomorrow.` : `${todaysJob().company}, about 3 minutes`, cls: 'ok', key: tap ? 'TAP TO DRAW' : 'E TO DRAW' }; }
     if (spot.kind === 'wren') return { title: 'Wren, chief draftsperson', status: 'Has notes on system design.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     const L = LEVELS.find(l => l.n === spot.n), open = levelOpen(spot.n);
     return { title: `Level ${L.n}: ${L.name}`, status: open ? `${levelStars(L.n)} of ${levelMax(L.n)} stars` : 'Locked', cls: open ? 'ok' : 'done', key: open ? (tap ? 'TAP TO DRAW' : 'E TO DRAW') : tap ? 'TAP TO LOOK' : 'E TO LOOK' };
@@ -230,6 +245,7 @@ export const WORKS_LAYOUT = {
     if (spot.kind === 'hall') { z.goRoom('inside', 'outside'); return; }
     if (spot.kind === 'rig') { sfx('click'); stop(); bus.emit('hud:works', { game: 'breaks' }); return; }
     if (spot.kind === 'napkin') { sfx('paper'); stop(); bus.emit('hud:works', { game: 'napkin' }); return; }
+    if (spot.kind === 'today') { sfx('paper'); stop(); bus.emit('hud:works', { game: 'today' }); return; }
     if (spot.kind === 'wren') { z.talk(z.wren, WREN_LINES, 'works-wren', 'Wren, chief draftsperson'); return; }
     const L = LEVELS.find(l => l.n === spot.n);
     if (levelOpen(spot.n)) { sfx('paper'); stop(); bus.emit('hud:works', { level: spot.n }); return; }
