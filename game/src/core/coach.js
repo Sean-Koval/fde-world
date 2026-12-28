@@ -170,3 +170,55 @@ export function coachFor(sc, R) {
   }
   return null;
 }
+
+/* ---------- one tip at a time ---------- */
+// The tip for the part you are on. Steps name their next empty part by where it is on the page (`at`, steps/ui.js nextUp),
+// so the tip moves on by itself when you fill it in. General craft only: nothing here comes from a company's hidden sheet.
+export const TIPS = {
+  brief: [[/./, "The ask is already a solution. Read for the problem behind it, and click any line you'd want to check yourself."]],
+  discovery: [[/./, 'Start with someone who does the work. Ask what happened with the last case, not what they think of AI.']],
+  framing: [
+    [/^#deckTop/, 'Is it solid or not? Solid means somebody counted it. If they only believe it, call it unchecked.'],
+    [/^#f_problem/, "Say what hurts, for whom and how much. Leave out anything you'd build."],
+    [/^#f_metric/, 'Pick the one number that moves only if the customer is better off.'],
+    [/^#f_base/, "Use a number somebody told you. If nobody did, say it's a guess and how you'd check it."],
+    [/^#f_target/, 'Choose a target you could defend: far enough to matter, near enough to reach.'],
+    [/^#f_g1/, 'What could get worse while your number gets better? That goes here.'],
+    [/^#tryIt/, "People will try to hit your number without helping anyone. Better you see how now than after launch."],
+    [/^#f_(ins|outs)/, "Name one thing you're leaving out. Saying no here saves you a fight later."],
+  ],
+  plan: [
+    [/^#stamps/, 'Read the news again, then mark only the cards it really stops.'],
+    [/^#pp/, 'Each card should leave something behind that someone could look at.'],
+    [/^#today/, 'Follow the work as it runs today. Pick the shortest stretch that would help on its own.'],
+    [/^#f_slice/, 'Who uses it, for which cases, and what happens differently on day one?'],
+    [/^#f_exit/, "Write what you'd need to see to carry on, and what would make you stop."],
+    [/^#kan/, 'Put gathering real past cases early. Everything after it leans on them.'],
+    [/^\[data-size/, 'Size it in days. A card you cannot size is usually two cards.'],
+  ],
+  design: [
+    [/^#bd/, 'Start with what comes in, then one piece for each thing that happens to it.'],
+    [/^\.bd-n/, 'Say what this piece does in a few words, and who does it: rules, a model or a person.'],
+    [/^#runTop/, 'Run it before you polish it. The case that breaks shows you the piece to fix.'],
+    [/^#nv/, 'Name the one thing it must never do, even when someone asks it to.'],
+    [/^#f_trade/, 'Every design gives something up. Say what, before Sam asks.'],
+  ],
+  evals: [
+    [/^#es/, 'Give the hard kind of case plenty of rows. An average hides it otherwise.'],
+    [/^#ev_from/, 'The right answers should come from people who do this work today.'],
+    [/^\[data-g/, 'Rules are cheap and exact. People judge best. A model marker needs checking against people first.'],
+    [/^#ev_(pct|bar)/, 'Set the bar before you see the score, at the level the customer could live with.'],
+    [/^#evGo/, "Run it. Then read the low end of each range before you decide."],
+    [/^#(evCall|ev_why)/, 'Which kind of case is weakest? Let that one decide, and say so.'],
+    [/^#ev_after/, 'Name a person and how often they look. "The team" is nobody.'],
+  ],
+  review: [
+    [/^#jca/, 'Count the failures that got past the judge, not how often everyone agreed.'],
+    [/./, 'Name the risk, what stops it, and how you would know it worked. Two sentences are plenty.'],
+  ],
+  exec: [[/./, 'Open with what changes for them and by when. Finish with the one thing you need from them.']],
+  golive: [[/./, 'When something goes wrong, look at the line of yours it quotes. That is where it was decided.']],
+  selfgrade: [[/./, 'Guess before you look. Knowing where your own work is thin is a skill they hire for.']],
+  debrief: [[/./, 'Open the lowest score first, and compare your card with the 4. Then write down one thing to do differently.']],
+};
+export function tipFor(scr, at = '') { const l = TIPS[scr]; if (!l) return ''; const hit = l.find(([re]) => re.test(at || ' ')); return (hit || l[l.length - 1])[1]; }

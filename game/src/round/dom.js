@@ -111,6 +111,8 @@ function nextToast() {
   const show = () => { toastT = setTimeout(() => { if (toastQ.length) nextToast(); else { toastEl && toastEl.classList.remove('on'); toastT = setTimeout(nextToast, 260); } }, toastQ.length ? 2200 : 3200); };
   show();
 }
+// A new step starts with a clean slate: notes about the last one don't pop up over it.
+export function dropToasts() { toastQ.length = 0; if (toastEl) toastEl.classList.remove('on'); clearTimeout(toastT); toastT = setTimeout(nextToast, 0); }
 export function whenToastsDone(fn) { if (!toastBusy && !toastQ.length) fn(); else toastIdle.push(fn); }
 
 // ---------- typewriter with per-character blips, tap to finish ----------
