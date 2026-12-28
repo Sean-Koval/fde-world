@@ -34,6 +34,7 @@ for (const r of W.residents) {
   for (const s of r.stories) { assert.ok(s.lines.length <= 2); topics[s.topic] = (topics[s.topic] || 0) + 1; }
 }
 for (const t of ['ask', 'scope', 'split', 'design', 'test', 'launch', 'exec']) assert.ok(topics[t] >= 4, `${t}: ${topics[t]}`);
+assert.ok(W.passing.length >= 12);
 console.log('ok   stories carry', JSON.stringify(topics));
 
 // nothing about a case: no company of the game is named, nobody on its staff, and no figure a player has to discover

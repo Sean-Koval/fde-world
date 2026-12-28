@@ -39,13 +39,15 @@ export function activitySpots(map, grid, mask) {
     ] });
   }
   // Three in a ring on an open square: two face each other and the third stands in front, with room to pass all round.
-  for (let y = 2; y < grid.h - 3; y += 2) for (let x = 2; x < grid.w - 3; x += 3) {
-    let clear = true;
+  const rings = [];
+  for (let y = 2; y < grid.h - 3; y++) for (let x = 2; x < grid.w - 3; x++) {
+    let clear = open(x, y) && !rings.some(r => Math.abs(r[0] - x) < 5 && Math.abs(r[1] - y) < 4);
     for (let ty = y - 1; ty <= y + 2 && clear; ty++) for (let tx = x - 1; tx <= x + 2; tx++) if (!open(tx, ty)) { clear = false; break; }
     if (!clear) continue;
     const a = place(x, y, 'right'), b = place(x + 1, y, 'left'), c = place(x, y + 1, 'up');
     if (!a || !b || !c) continue;
     c.x += 8; c.y -= 4;
+    rings.push([x, y]);
     spots.push({ kind: 'group', places: [a, b, c], passage: [
       ...[x - 1, x, x + 1, x + 2].map(tx => ({ tx, ty: y - 1 })), { tx: x - 1, ty: y }, { tx: x + 2, ty: y }, { tx: x + 1, ty: y + 1 },
     ] });
