@@ -2,17 +2,19 @@
 //   npm run build      game/dist/index.html, ONE self-contained file: tests, local play, the team server
 //   npm run build:web  game/dist-web/, a small index.html and its files: what is published. The page shows the street
 //                      first and loads the rest behind it.
-import { defineConfig } from 'vite';
+import { build, defineConfig, transformWithEsbuild } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { prebake } from '../tools/web/prebake.mjs';
 import { listing } from './src/core/packs.js';
 
 // FDE_PUBLIC=1 (npm run build:public): the page served by the team server and by local play with --server. Its
 // scenario data is the company listing only, with no facts, answer keys or samples; rounds get what they need from
 // the server as they go, and the full scenario only with the debrief.
+const here = path.dirname(new URL(import.meta.url).pathname);
 const PUBLIC = !!process.env.FDE_PUBLIC;
 const WEB = !!process.env.FDE_WEB && !PUBLIC;
 const publicData = () => ({
@@ -45,33 +47,44 @@ const smallArt = () => ({
 
 // Grounds painted ahead of time, a file each (game/src/world/prebaked.js), and how deep the water is, a file for each place
 // (the seasons share it). A visit needs one of each. Only the published page has them.
-let grounds = [];
+// The one-file build holds the two of the season it is built in, and paints the others when they are wanted.
+let grounds = [], building = false;
+const NOW = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'fall', 'fall', 'fall', 'winter'][new Date().getMonth()];
 const DEPTH = 'virtual:fde-depth/', deepName = (key) => key.replace('ground', 'depth').replace(/_[a-z]+$/, '');
 const prebaked = () => ({
   name: 'fde-prebaked',
+  configResolved(c) { building = c.command === 'build'; },
   resolveId: (src) => (src === 'virtual:fde-prebaked' ? '\0fde-prebaked' : src.startsWith(DEPTH) ? '\0' + src : null),
   load(id) {
     if (id.startsWith('\0' + DEPTH)) return `export default ${JSON.stringify(grounds.find((g) => g.key === id.slice(DEPTH.length + 1)).depth)};`;
     if (id !== '\0fde-prebaked') return null;
-    if (!WEB) return 'export default {};';
-    grounds = prebake().map((g) => ({ ...g, ref: this.emitFile({ type: 'asset', name: `${g.key}.${g.ext}`, source: g.data }) }));
+    if (!building || PUBLIC) return 'export default {};';
+    grounds = prebake().filter((g) => WEB || g.key.endsWith(NOW)).map((g) => ({ ...g, ref: WEB && this.emitFile({ type: 'asset', name: `${g.key}.${g.ext}`, source: g.data }) }));
     for (const g of grounds) if (g.depth) g.deep = grounds.find((h) => JSON.stringify(h.depth) === JSON.stringify(g.depth)).key;
-    return `export default { ${grounds.map((g) => `${g.key}: { url: import.meta.ROLLUP_FILE_URL_${g.ref}, w: ${g.w}, h: ${g.h}, depth: ${g.depth ? `() => import('${DEPTH}${g.deep}')` : 'null'} }`).join(', ')} };`;
+    return `export default { ${grounds.map((g) => `${g.key}: { url: ${WEB ? `import.meta.ROLLUP_FILE_URL_${g.ref}` : JSON.stringify(`data:image/${g.ext};base64,${g.data.toString('base64')}`)}, w: ${g.w}, h: ${g.h}, depth: ${g.depth ? `() => import('${DEPTH}${g.deep}')` : 'null'} }`).join(', ')} };`;
   },
 });
-// The maps are painted in a worker on the published page (game/src/world/painter.js); the one-file build paints them itself.
-const paintWorker = () => ({
-  name: 'fde-paint-worker',
-  resolveId: (src) => (src === 'virtual:fde-paintworker' ? '\0fde-paintworker' : null),
-  load: (id) => (id !== '\0fde-paintworker' ? null : WEB ? `import W from '/src/world/paintworker.js?worker'; export default () => new W();` : 'export default null;'),
+// The maps are painted in a worker (game/src/world/painter.js). On the published page a worker is a file; in the one-file build
+// its code is packed into the page and unzipped when it is first wanted (game/src/world/packedworker.js).
+const packed = async (file) => {
+  const out = await build({ root: here, configFile: false, logLevel: 'error', publicDir: false, plugins: [inWorker()], define: { __FDE_PUBLIC__: 'false' },
+    build: { write: false, target: 'es2020', reportCompressedSize: false, lib: { entry: path.join(here, file), formats: ['es'], fileName: 'worker' }, rollupOptions: { output: { inlineDynamicImports: true } } } });
+  const { code } = await transformWithEsbuild((Array.isArray(out) ? out[0] : out).output.find((f) => f.type === 'chunk').code, 'worker.js', { minify: true, target: 'es2020' });
+  return gzipSync(code, { level: 9 }).toString('base64');
+};
+const worker = (name, file) => ({
+  name, resolveId: (src) => (src === 'virtual:' + name ? '\0' + name : null),
+  async load(id) {
+    if (id !== '\0' + name) return null;
+    if (!building || PUBLIC) return 'export default null;';
+    if (WEB) return `import W from '${file}?worker'; export default () => new W();`;
+    return `import { packedWorker } from '/src/world/packedworker.js'; const code = '${await packed(file)}'; export default typeof DecompressionStream === 'undefined' ? null : () => packedWorker(code);`;
+  },
 });
+const paintWorker = () => worker('fde-paintworker', '/src/world/paintworker.js');
 // The scenes run once more in a worker, on an empty stage, to paint a place before you walk in (game/src/world/ahead). In
 // there Phaser is a stub, and there is no scenario text: nothing painted needs it.
-const sceneWorker = () => ({
-  name: 'fde-scene-worker',
-  resolveId: (src) => (src === 'virtual:fde-sceneworker' ? '\0fde-sceneworker' : null),
-  load: (id) => (id !== '\0fde-sceneworker' ? null : WEB ? `import W from '/src/world/ahead/sceneworker.js?worker'; export default () => new W();` : 'export default null;'),
-});
+const sceneWorker = () => worker('fde-sceneworker', '/src/world/ahead/sceneworker.js');
 const EMPTY = { prebaked: 'export default {};', none: 'export default null;', nothing: '', floors: 'export default {};' };
 const inWorker = () => ({
   name: 'fde-in-worker',
@@ -110,11 +123,24 @@ if(S.look!=='calm'&&/^http/.test(location.protocol)&&window.createImageBitmap){c
   },
 });
 
+// The one file is some eleven megabytes, nearly all of it one script. Put after the page's own content, the start picture is up
+// while it is still arriving; in the head, where the packer leaves it, nothing shows until all of it is here.
+const scriptLast = () => ({
+  name: 'fde-script-last',
+  enforce: 'post',
+  generateBundle(o, bundle) {
+    const page = bundle['index.html']; if (!page || WEB) return;
+    const s = String(page.source), a = s.indexOf('<script type="module"'), b = s.indexOf('</script>', a) + 9, end = s.lastIndexOf('</body>');
+    if (a < 0 || b > end) return;
+    page.source = s.slice(0, a) + s.slice(b, end) + s.slice(a, b) + '\n' + s.slice(end);
+  },
+});
+
 export default defineConfig({
   root: new URL('.', import.meta.url).pathname,
   base: './',
   publicDir: false,
-  plugins: [publicData(), smallArt(), prebaked(), paintWorker(), sceneWorker(), ...(WEB ? [firstFiles()] : [viteSingleFile()])],
+  plugins: [publicData(), smallArt(), prebaked(), paintWorker(), sceneWorker(), ...(WEB ? [firstFiles()] : [viteSingleFile(), scriptLast()])],
   define: { __FDE_PUBLIC__: JSON.stringify(PUBLIC) },
   build: {
     outDir: WEB ? 'dist-web' : PUBLIC ? 'dist-public' : 'dist',
