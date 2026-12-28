@@ -360,3 +360,121 @@ mount('cover_exchange', 144, 62, 1, (c) => { R(c, INK, 0, 50, 144, 11); R(c, P.w
 mount('cover_sheaf', 40, 46, 6, (c, o) => { ell(c, 23, 26, 19, 21, rgba(INK, 0.25)); ell(c, 20, 22, 20, 22, INK); ell(c, 20, 22, 19, 21, P.y1); ell(c, 20, 22, 17, 19, P.w0); ell(c, 20, 22, 16, 18, matOf(o.m || 'red').s); sheaf(c, 20, 29, 0.75); });
 // The old price board, now with trades on it.
 mount('cover_trades', 120, 48, 5, (c, o) => { board(c, 0, 0, 120, 48, 'walnut', P.ink2, { b: 3 }); R(c, P.y1, 5, 13, 110, 1); text(c, o.title || 'WHO WE COVER', 7, 6, P.y3); ['BAKERS', 'GARAGES', 'FLORISTS', 'BARBERS', 'CAFES', 'BOOKSHOPS'].forEach((s, i) => { const x = 7 + (i % 2) * 56, y = 17 + (i >> 1) * 9; R(c, INK, x - 1, y - 1, 52, 8); R(c, mix(P.ink2, P.s0, 0.7), x, y, 50, 6); text(c, s, x + 2, y + 1, P.c4); ell(c, x + 45, y + 3, 2, 2, [P.r3, P.y2, P.k1, P.u3, P.t2, P.g3][i]); }); });
+
+// ================================================================ more of the trades, second round
+// A little house for tables and models. k 0 whole, 1 tarp on the roof, 2 a hole in it.
+function toyhouse(c, x, y, w, wall, roof, k = 0) {
+  const h = 9, rh = 9; A(c, INK, 0.28, x + 2, y + 1, w, 3); R(c, INK, x, y - h, w, h + 1); R(c, wall, x + 1, y - h, w - 2, h); R(c, mix(wall, P.white, 0.35), x + 1, y - h, 1, h); R(c, mix(wall, INK, 0.25), x + w - 3, y - h, 2, h);
+  for (let i = 0; i < rh; i++) { const q = Math.max(0, 3 - i); R(c, INK, x - 2 + q, y - h - rh + i, w + 4 - 2 * q, 1); R(c, i === 0 ? mix(roof, P.white, 0.4) : i % 3 === 2 ? mix(roof, INK, 0.3) : roof, x - 1 + q, y - h - rh + i, w + 2 - 2 * q, 1); } R(c, INK, x - 2, y - h, w + 4, 1);
+  R(c, INK, x + 3, y - 6, 4, 6); R(c, P.w3, x + 4, y - 5, 2, 5); for (let q = x + 9; q < x + w - 5; q += 6) { R(c, INK, q, y - 7, 4, 4); R(c, P.u4, q + 1, y - 6, 2, 2); }
+  if (k === 1) { R(c, P.u1, x + (w >> 1) - 2, y - h - rh, (w >> 1) + 2, rh - 1); R(c, P.u2, x + (w >> 1) - 1, y - h - rh, (w >> 1), rh - 2); R(c, P.u3, x + (w >> 1) - 1, y - h - rh, (w >> 1), 1); }
+  if (k === 2) { R(c, INK, x + (w >> 1), y - h - rh + 2, 6, 4); R(c, P.w3, x + (w >> 1) + 2, y - h - rh + 3, 1, 3); }
+}
+const bush = (c, x, y, r) => { ell(c, x, y, r + 1, r + 1, P.g0); ell(c, x, y, r, r, (dx, dy) => (SH(dx, dy) < -0.5 ? P.g4 : SH(dx, dy) < 0.3 ? P.g3 : P.g2)); };
+const flag = (c, x, y, col) => { R(c, INK, x, y - 9, 1, 9); R(c, INK, x + 1, y - 10, 6, 5); R(c, col, x + 1, y - 9, 5, 3); };
+const tag = (c, x, y, col = P.y3) => { line(c, P.w3, x + 2, y - 3, x + 3, y); R(c, P.w1, x, y, 7, 5); R(c, col, x + 1, y + 1, 5, 3); };
+
+// Meridian: the counter where a claim begins. Navy front with a gold rail, a small house for a badge.
+add('cover_intake', 5, 1, 40, (c, w, d, o) => {
+  const m = matOf(o.m || 'navy'), s = slab(c, 0, d - 28, w, 24, 32, m, { top: o.top || 'honey', r: 6, seed: 5 });
+  for (let k = 0; k < 5; k++) if (k !== 2) { panel(c, 6 + k * 30, s.fy + 4, 27, s.fh - 8, m); R(c, m.h, 8 + k * 30, s.fy + 6, 23, 1); }
+  R(c, P.y0, 4, s.fy + s.fh - 3, w - 8, 3); R(c, P.y2, 4, s.fy + s.fh - 3, w - 8, 1); R(c, P.y2, 6, s.fy, w - 12, 1);
+  ell(c, 80, s.fy + 11, 12, 10, INK); ell(c, 80, s.fy + 11, 11, 9, (dx, dy) => (SH(dx, dy) < -0.5 ? P.y3 : SH(dx, dy) < 0.6 ? P.y2 : P.y1)); for (let i = 0; i < 5; i++) R(c, m.d, 80 - i - 1, s.fy + 5 + i, 2 * i + 2, 1); R(c, m.d, 76, s.fy + 10, 8, 6); R(c, P.y3, 79, s.fy + 12, 2, 4);
+  monitor(c, 14, s.ty - 14, { back: true }); R(c, INK, 44, s.ty + 5, 22, 13); R(c, P.s2, 45, s.ty + 6, 20, 11); for (let k = 0; k < 4; k++) paper(c, 47 + (k & 1), s.ty + 5 - k, 15, 11, { head: P.u2 });
+  ell(c, 77, s.ty + 14, 6, 3, INK); ell(c, 77, s.ty + 11, 5, 4, (dx, dy) => (SH(dx, dy) < -0.3 ? P.y3 : P.y1)); R(c, INK, 76, s.ty + 5, 2, 3);
+  snap(c, 90, s.ty + 3, 3, 17, 14); snap(c, 98, s.ty + 7, 0, 17, 14); R(c, P.u3, 118, s.ty + 16, 4, 2); R(c, P.u4, 119, s.ty + 16, 1, 1);
+  R(c, INK, 126, s.ty - 4, 14, 20); R(c, P.t1, 127, s.ty - 3, 12, 18); for (let k = 0; k < 3; k++) { R(c, P.white, 128 + k, s.ty - 7 + k * 5, 9, 7); R(c, [P.r2, P.u2, P.g2][k], 128 + k, s.ty - 7 + k * 5, 9, 2); }
+  R(c, INK, 146, s.ty + 2, 7, 9); R(c, P.s3, 147, s.ty + 3, 5, 7); line(c, P.r2, 148, s.ty - 4, 149, s.ty + 2); line(c, P.u2, 151, s.ty - 3, 150, s.ty + 2);
+});
+// Forms and leaflets on a wire rack.
+add('cover_formrack', 1, 1, 50, (c, w, d, o) => {
+  shadow(c, 3, d - 6, 26, 6); R(c, INK, 3, d - 72, 26, 68); R(c, P.s1, 4, d - 71, 24, 66); R(c, P.u1, 4, d - 71, 24, 9); R(c, P.u3, 4, d - 71, 24, 1); for (let i = 0; i < 4; i++) R(c, P.y2, 16 - i - 1, d - 69 + i, 2 * i + 2, 1); R(c, P.y2, 13, d - 65, 6, 2);
+  const cs = [P.r2, P.t2, P.y1, P.u2, P.g2, P.k0]; for (let j = 0; j < 4; j++) { const y = d - 58 + j * 13; for (let k = 0; k < 2; k++) { const x = 6 + k * 11, q = cs[(j * 2 + k + (o.seed || 0)) % 6]; R(c, P.white, x, y - 1, 9, 10); R(c, q, x, y - 1, 9, 4); R(c, mix(q, P.white, 0.4), x, y - 1, 9, 1); R(c, P.s3, x + 1, y + 5, 6, 1); } R(c, INK, 4, y + 7, 24, 3); R(c, P.s4, 4, y + 7, 24, 1); }
+});
+// Wet umbrellas, still dripping.
+add('cover_umbrellas', 1, 1, 26, (c, w, d) => {
+  ell(c, 16, d - 5, 15, 5, mix(P.u2, P.s2, 0.4)); ell(c, 14, d - 6, 10, 3, mix(P.u3, P.s4, 0.3));
+  [[8, P.r2, P.r3, P.r1], [14, P.y1, P.y3, P.y0], [20, P.t1, P.t3, P.t0], [25, P.u2, P.u3, P.u1]].forEach(([x, b, l, s], k) => { const y = d - 48 + (k * 5) % 7; R(c, INK, x - 1, y - 7, 5, 3); R(c, P.w3, x, y - 6, 3, 1); R(c, INK, x, y - 5, 2, 6); for (let i = 0; i < 20; i++) { const r = Math.min(4, 1 + (i >> 1)) - (i > 16 ? 1 : 0); R(c, INK, x - r, y + i, 2 * r + 1, 1); R(c, b, x - r + 1, y + i, 2 * r - 1, 1); R(c, l, x - r + 1, y + i, 1, 1); R(c, s, x + r - 1, y + i, 1, 1); } });
+  R(c, INK, 4, d - 28, 25, 22); R(c, P.s2, 5, d - 27, 23, 20); for (let x = 7; x < 27; x += 4) { R(c, P.s0, x, d - 25, 2, 16); R(c, P.s4, x - 1, d - 25, 1, 16); } R(c, P.s4, 5, d - 27, 23, 2); R(c, P.s1, 5, d - 10, 23, 3); R(c, P.u4, 11, d - 6, 2, 1); R(c, P.u4, 21, d - 5, 2, 1);
+});
+// One street on a table: which house was hit, which has a tarp, whose turn is next.
+add('cover_streetmodel', 5, 2, 26, (c, w, d) => {
+  const s = slab(c, 0, 6, w, d - 12, 22, 'ash', { top: 'green', flat: true, r: 3, seed: 3 }), y0 = s.ty, H = s.th; for (const x of [8, 82]) panel(c, x, s.fy + 1, 70, s.fh - 1, 'ash', { knob: P.y2 });
+  const r = mulberry32(5); for (let k = 0; k < 90; k++) R(c, r() < 0.5 ? P.g3 : P.g1, 4 + r() * (w - 9), y0 + 3 + r() * (H - 6), 2, 1);
+  const ry = y0 + 17; R(c, P.s1, 2, ry - 1, w - 4, 13); R(c, P.s2, 2, ry, w - 4, 11); for (let x = 6; x < w - 8; x += 12) R(c, P.y3, x, ry + 5, 6, 1); R(c, P.s4, 2, ry - 2, w - 4, 1); R(c, P.s4, 2, ry + 11, w - 4, 1);
+  [[6, P.c4, P.r2, 0], [35, P.t3, P.s2, 1], [66, P.c3, P.r1, 2], [98, P.y3, P.u1, 0], [128, P.white, P.r2, 1]].forEach(([x, a, b, k]) => toyhouse(c, x, ry - 4, 23, a, b, k));
+  [[14, P.white, P.s1, 2], [50, P.y3, P.r1, 0], [112, P.c4, P.t1, 1]].forEach(([x, a, b, k]) => toyhouse(c, x, ry + 32, 24, a, b, k));
+  bush(c, 45, ry + 30, 3); bush(c, 146, ry + 18, 4); bush(c, 7, ry + 26, 3); bush(c, 101, ry + 32, 3); bush(c, 95, ry - 7, 3);
+  line(c, INK, 84, ry + 31, 99, ry + 5, 3); line(c, P.w3, 85, ry + 31, 99, ry + 6, 1); bush(c, 100, ry + 4, 6); bush(c, 95, ry + 9, 4); R(c, P.w1, 82, ry + 30, 6, 3);
+  R(c, INK, 24, ry + 3, 14, 7); R(c, P.white, 25, ry + 4, 12, 4); R(c, P.y2, 25, ry + 6, 12, 1); R(c, P.u3, 33, ry + 4, 3, 2); R(c, INK, 26, ry + 9, 3, 2); R(c, INK, 33, ry + 9, 3, 2);
+  flag(c, 78, ry - 16, P.r3); flag(c, 26, ry + 24, P.r3); flag(c, 49, ry - 15, P.y2); flag(c, 140, ry - 15, P.y2); flag(c, 127, ry + 22, P.y2); R(c, P.white, 146, ry + 26, 8, 6); R(c, P.r2, 146, ry + 26, 8, 2);
+}, { solid: [0, 0.1, 5, 1.7] });
+// What the storm brought in: things with tags on, drying on steel shelves.
+add('cover_salvage', 3, 1, 58, (c, w, d, o) => {
+  shadow(c, 2, d - 6, w - 4, 7); const y0 = d - 84; R(c, INK, 1, y0, w - 2, 80); R(c, mix(P.s1, P.u1, 0.3), 5, y0 + 2, w - 10, 76);
+  const lv = [y0 + 25, y0 + 50, y0 + 74]; for (const y of lv) { R(c, INK, 1, y - 1, w - 2, 6); R(c, P.s4, 2, y, w - 4, 2); R(c, P.s2, 2, y + 2, w - 4, 2); } for (const x of [1, w - 6]) { R(c, INK, x, y0 - 2, 5, 83); R(c, P.s3, x + 1, y0 - 1, 2, 81); for (let y = y0 + 3; y < y0 + 78; y += 6) R(c, P.s0, x + 2, y, 1, 2); }
+  { const y = lv[0]; ell(c, 17, y - 7, 6, 7, P.w0); ell(c, 17, y - 7, 5, 6, P.w3); ell(c, 17, y - 16, 5, 5, P.w0); ell(c, 17, y - 16, 4, 4, P.w3); R(c, P.w0, 11, y - 21, 4, 4); R(c, P.w0, 19, y - 21, 4, 4); R(c, P.w3, 12, y - 20, 2, 2); R(c, P.w3, 20, y - 20, 2, 2); R(c, INK, 15, y - 17, 1, 1); R(c, INK, 18, y - 17, 1, 1); R(c, P.w4, 16, y - 15, 2, 2); tag(c, 20, y - 7); R(c, P.u4, 13, y + 5, 1, 3);
+    R(c, INK, 32, y - 18, 25, 17); R(c, P.w2, 33, y - 17, 23, 15); R(c, INK, 35, y - 15, 14, 11); R(c, P.u2, 36, y - 14, 12, 9); line(c, P.white, 38, y - 13, 45, y - 6); line(c, P.white, 42, y - 10, 47, y - 13); R(c, P.y2, 52, y - 13, 2, 2); R(c, P.s4, 52, y - 9, 2, 2); tag(c, 49, y - 5, P.white);
+    ell(c, 74, y - 9, 9, 9, INK); ell(c, 74, y - 9, 8, 8, P.r2); ell(c, 74, y - 9, 6, 6, P.white); line(c, INK, 74, y - 9, 74, y - 13); line(c, INK, 74, y - 9, 77, y - 7); A(c, P.y1, 0.35, 69, y - 7, 8, 4); tag(c, 80, y - 6); }
+  { const y = lv[1]; for (let i = 0; i < 34; i++) { const q = y - 12 - Math.sin(i / 34 * 3.1) * 6 | 0; R(c, INK, 8 + i, q - 1, 1, 7); R(c, P.y0, 8 + i, q, 1, 5); R(c, P.y2, 8 + i, q + 1, 1, 1); } R(c, INK, 22, y - 19, 7, 8); R(c, P.u3, 24, y - 17, 3, 5); R(c, INK, 6, y - 12, 4, 11); R(c, INK, 40, y - 12, 4, 11); R(c, P.y1, 7, y - 11, 2, 10); R(c, P.y1, 41, y - 11, 2, 10); tag(c, 31, y - 8);
+    for (let k = 0; k < 4; k++) { R(c, INK, 50 + k, y - 5 - k * 4, 35, 5); R(c, k & 1 ? P.w3 : P.w4, 51 + k, y - 4 - k * 4, 33, 3); R(c, P.w1, 58 + k * 6, y - 3 - k * 4, 7, 1); } tag(c, 74, y - 10, P.white); }
+  { const y = lv[2]; R(c, INK, 8, y - 14, 24, 13); R(c, P.u2, 9, y - 13, 22, 11); R(c, P.u3, 9, y - 13, 22, 3); R(c, P.white, 14, y - 8, 11, 4); R(c, INK, 36, y - 16, 22, 15); R(c, P.y1, 37, y - 15, 20, 13); R(c, P.y2, 37, y - 15, 20, 3); R(c, P.white, 41, y - 10, 11, 4); ell(c, 74, y - 8, 9, 8, INK); ell(c, 74, y - 8, 8, 7, P.t2); ell(c, 74, y - 8, 4, 3, P.t0); R(c, P.t3, 68, y - 13, 5, 2); }
+}, {});
+// Years of closed files on cartridges, with the arm that fetches them.
+add('cover_tapes', 4, 1, 62, (c, w, d, o) => {
+  const s = slab(c, 0, d - 30, w, 26, 62, 'iron', { flat: true, r: 2 }), y = s.fy + 1, H = s.fh - 2; R(c, INK, 4, y, w - 32, H); R(c, mix(INK, P.u0, 0.6), 5, y + 1, w - 34, H - 2);
+  const r = mulberry32((o.seed || 1) * 91), cs = [P.t2, P.u2, P.y1, P.r2, P.s3]; for (let j = 0; j < 4; j++) { const yy = y + 3 + j * 13, col = cs[(j + (o.seed || 0)) % 5]; R(c, P.s1, 5, yy + 10, w - 34, 2); for (let x = 8; x < w - 34; x += 4) { if (r() < 0.12) continue; const q = r() < 0.75 ? col : cs[r() * 5 | 0]; R(c, q, x, yy, 3, 10); R(c, mix(q, P.white, 0.45), x, yy, 1, 10); R(c, P.white, x, yy + 6, 3, 2); } }
+  const ax = 58; R(c, INK, ax, y, 5, H); R(c, P.y2, ax + 1, y, 2, H); R(c, P.y0, ax + 3, y, 1, H); R(c, INK, ax - 7, y + 18, 19, 13); R(c, P.y2, ax - 6, y + 19, 17, 11); R(c, P.y3, ax - 6, y + 19, 17, 2); R(c, INK, ax - 3, y + 23, 11, 5); R(c, P.t3, ax - 2, y + 24, 9, 3);
+  A(c, P.white, 0.12, 14, y + 1, 6, H - 2); A(c, P.white, 0.08, 24, y + 1, 3, H - 2); const px = w - 25; R(c, P.s0, px, y, 21, H); R(c, P.s2, px, y, 1, H); R(c, INK, px + 3, y + 4, 15, 11); R(c, P.t1, px + 4, y + 5, 13, 9); for (let k = 0; k < 3; k++) R(c, P.t3, px + 5, y + 6 + k * 3, 6 + (k * 3 % 5), 1); for (let k = 0; k < 6; k++) R(c, [P.g4, P.g4, P.y2, P.g4, P.s1, P.g4][k], px + 4 + (k % 3) * 5, y + 19 + (k / 3 | 0) * 5, 2, 2); R(c, INK, px + 4, y + 32, 13, 4); R(c, P.s3, px + 5, y + 33, 11, 1);
+});
+// A laptop on wheels, for reading a machine that has no screen.
+add('cover_crashcart', 1, 1, 34, (c, w, d) => {
+  shadow(c, 4, d - 6, 24, 6); for (const x of [6, 25]) wheel(c, x, d - 5, 3); R(c, INK, 4, d - 34, 24, 4); R(c, INK, 5, d - 34, 3, 27); R(c, INK, 24, d - 34, 3, 27); R(c, P.s3, 6, d - 33, 1, 25); R(c, P.s3, 25, d - 33, 1, 25); R(c, INK, 4, d - 14, 24, 5); R(c, P.s3, 5, d - 13, 22, 2); R(c, INK, 9, d - 21, 14, 7); R(c, P.u1, 10, d - 20, 12, 5); R(c, P.u3, 10, d - 20, 12, 1);
+  R(c, INK, 2, d - 39, 28, 7); R(c, P.s4, 3, d - 38, 26, 4); R(c, P.s1, 6, d - 37, 18, 2); R(c, INK, 5, d - 56, 22, 17); R(c, P.s2, 6, d - 55, 20, 15); R(c, P.u0, 7, d - 54, 18, 12); for (let k = 0; k < 4; k++) R(c, k & 1 ? P.t3 : P.g4, 8, d - 52 + k * 3, 6 + (k * 5) % 9, 1); line(c, P.y1, 28, d - 34, 30, d - 16);
+});
+// What to look at on a house, from the chimney down.
+mount('cover_housecut', 112, 52, 4, (c) => {
+  board(c, 0, 0, 112, 52, 'walnut', mix(P.u4, P.white, 0.45), { b: 2 }); R(c, P.g2, 4, 43, 104, 5); R(c, P.g3, 4, 43, 104, 1); R(c, P.w2, 4, 46, 104, 2);
+  for (let i = 0; i < 16; i++) { R(c, INK, 54 - i * 2 - 2, 8 + i, i * 4 + 4, 1); R(c, i % 4 === 3 ? P.r1 : P.r2, 54 - i * 2 - 1, 8 + i, i * 4 + 2, 1); } R(c, INK, 70, 7, 7, 11); R(c, P.r1, 71, 8, 5, 9);
+  R(c, INK, 27, 24, 56, 20); R(c, P.c4, 28, 24, 54, 19); R(c, P.w3, 54, 24, 1, 19); R(c, P.w3, 28, 33, 54, 1); R(c, P.k1, 28, 24, 26, 9); R(c, P.t3, 55, 34, 27, 9); R(c, P.y3, 55, 24, 27, 9); R(c, P.u2, 32, 29, 11, 4); R(c, P.white, 32, 28, 4, 2); R(c, P.white, 60, 38, 8, 5); R(c, P.s3, 60, 38, 8, 1); R(c, P.y0, 74, 24, 2, 19); R(c, P.y2, 74, 24, 1, 19); R(c, P.w2, 33, 38, 10, 2); R(c, P.w2, 34, 40, 1, 3); R(c, P.w2, 41, 40, 1, 3); R(c, P.s4, 25, 24, 60, 2);
+  for (const [x, y, a, b, col] of [[56, 14, 90, 12, P.r3], [75, 28, 94, 26, P.y1], [84, 25, 94, 38, P.u2], [38, 14, 18, 12, P.t1], [30, 36, 16, 30, P.r3]]) { line(c, P.s1, x, y, a, b); const X = a > 50 ? a : a - 12; R(c, P.white, X, b - 3, 13, 7); R(c, col, X, b - 3, 2, 7); R(c, P.s3, X + 4, b - 1, 7, 1); R(c, P.s3, X + 4, b + 1, 5, 1); }
+});
+
+// Bayline: a big seaside jigsaw, a good way along, on the table in the sun room.
+add('cover_jigsaw', 3, 2, 10, (c, w, d, o) => {
+  const m = matOf(o.m || 'white'); shadow(c, 6, d - 8, w - 12, 7); for (const x of [8, w - 13]) { R(c, INK, x, d - 26, 5, 20); R(c, m.b, x + 1, d - 26, 2, 19); } const s = slab(c, 0, 14, w, d - 26, 8, m, { r: 5, seed: 7 }), X = 20, Y = s.ty + 5;
+  R(c, INK, X - 1, Y - 1, 50, 26); const pic = (i, j) => { const y = j; return y < 9 ? (Math.hypot(i - 38, y - 6) < 4 ? P.y2 : y < 3 ? P.u4 : mix(P.u4, P.white, 0.4)) : y < 17 ? ((i + (y & 1) * 3) % 9 < 2 ? P.u4 : y < 12 ? P.t3 : P.u3) : y === 17 ? P.white : P.y3; };
+  for (let j = 0; j < 24; j++) for (let i = 0; i < 48; i++) { const cx = i >> 3, cy = j >> 3; if ((cx === 4 && cy === 1) || (cx === 5 && cy > 0) || (cx === 3 && cy === 2)) { R(c, m.b, X + i, Y + j); continue; } R(c, (i % 8 === 7 || j % 8 === 7) ? mix(pic(i, j), INK, 0.22) : pic(i, j), X + i, Y + j); }
+  for (let i = 0; i < 8; i++) R(c, P.r3, X + 12 - (i >> 1), Y + 5 + i, 1 + (i >> 1), 1); R(c, P.w2, X + 8, Y + 13, 10, 2); R(c, P.white, X + 14, Y + 6, 3, 7);
+  for (const [x, y, k] of [[6, 6, P.u3], [11, 13, P.y3], [5, 21, P.t3], [12, 26, P.u4], [74, 8, P.r3], [82, 14, P.u3], [76, 20, P.y3], [85, 24, P.t3], [58, 25, P.u4]]) { A(c, INK, 0.25, x + 1, s.ty + y + 1, 6, 6); R(c, mix(k, INK, 0.3), x, s.ty + y, 6, 6); R(c, k, x, s.ty + y, 5, 5); R(c, k, x + 5, s.ty + y + 2, 2, 2); } mug(c, 80, s.ty, 'coral');
+}, { solid: [0, 0.3, 3, 1.35] });
+// Old paper made readable: a hooded reader with a letter under the light, and the pile still to do.
+add('cover_reader', 3, 1, 46, (c, w, d, o) => {
+  const m = matOf(o.m || 'mint'), s = slab(c, 0, d - 30, w, 26, 22, m, { top: 'white', seed: 8 }); panel(c, 5, s.fy + 1, 28, s.fh - 1, m, { knob: P.y2 }); R(c, INK, 36, s.fy, 32, s.fh + 1); panel(c, 70, s.fy + 1, 21, s.fh - 1, m, { knob: P.y2 });
+  const x = 30, y = s.ty - 30; rr(c, INK, x, y, 38, 40, 4); rr(c, P.s3, x + 1, y + 1, 36, 38, 3); R(c, P.s5, x + 4, y + 1, 30, 1); R(c, P.s1, x + 33, y + 6, 3, 30); R(c, INK, x + 4, y + 5, 28, 21); R(c, mix(P.y3, P.white, 0.45), x + 5, y + 6, 26, 19); for (let k = 0; k < 6; k++) R(c, k ? P.w3 : P.r2, x + 8, y + 8 + k * 3, 19 - (k * 5) % 9, 1); R(c, INK, x + 4, y + 29, 28, 8); R(c, P.u1, x + 5, y + 30, 26, 6); R(c, P.white, x + 9, y + 31, 16, 4); ell(c, x + 35, y + 12, 2, 2, P.r3); A(c, P.y3, 0.35, x + 2, s.ty + 11, 34, 6);
+  for (let k = 0; k < 6; k++) { R(c, P.c1, 5 + (k & 1) * 2, s.ty + 13 - k * 3, 20, 4); R(c, k % 3 ? P.c4 : P.white, 5 + (k & 1) * 2, s.ty + 12 - k * 3, 20, 3); } R(c, P.r2, 13, s.ty - 4, 2, 19); R(c, INK, 74, s.ty + 4, 17, 12); R(c, P.t2, 75, s.ty + 5, 15, 10); paper(c, 77, s.ty + 2, 11, 10, { head: P.t2 });
+});
+// The board a careful desk fills in by hand: envelopes, stamps and two bits of string.
+add('cover_caseboard', 3, 1, 62, (c, w, d, o) => {
+  shadow(c, 8, d - 7, w - 16, 5); for (const x of [10, w - 13]) { R(c, INK, x, d - 60, 4, 55); R(c, P.s3, x + 1, d - 60, 1, 54); R(c, INK, x - 5, d - 7, 14, 4); }
+  board(c, 1, d - 84, w - 2, 60, 'white', mix(P.w4, P.c3, 0.35), { shadow: false }); const r = mulberry32(3); for (let k = 0; k < 40; k++) R(c, P.w3, 5 + r() * 85, d - 80 + r() * 50, 1, 1);
+  const L = [[7, 78, 0], [34, 80, 1], [63, 77, 2], [9, 57, 1], [36, 55, 2], [64, 54, 0], [22, 39, 0], [58, 38, 1]]; for (const [x, y, k] of L) { if (k === 0) letter(c, x, d - y, 19, 12, P.white, P.r3); else if (k === 1) paper(c, x, d - y, 16, 14, { head: P.t2 }); else { R(c, INK, x, d - y, 19, 14); R(c, P.u4, x + 1, d - y + 1, 17, 8); R(c, P.t2, x + 1, d - y + 7, 17, 4); R(c, P.white, x + 1, d - y + 11, 17, 2); R(c, P.y2, x + 12, d - y + 2, 3, 3); } R(c, P.r3, x + 8, d - y - 1, 2, 2); }
+  line(c, P.r2, 16, d - 78, 42, d - 80); line(c, P.r2, 43, d - 80, 45, d - 55); line(c, P.y1, 72, d - 54, 45, d - 55);
+}, { front: true });
+// Old fire marks: the lead plates insurers once nailed to the houses they covered.
+mount('cover_firemarks', 96, 40, 6, (c) => {
+  board(c, 0, 0, 96, 40, 'walnut', mix(P.r0, P.u0, 0.35), { b: 2 }); R(c, P.y1, 4, 4, 88, 1); R(c, P.y0, 4, 35, 88, 1);
+  const tone = (a, b, d) => (dx, dy) => (SH(dx, dy) < -0.5 ? a : SH(dx, dy) < 0.6 ? b : d);
+  ell(c, 18, 19, 11, 12, INK); ell(c, 18, 19, 10, 11, tone(P.y3, P.y2, P.y0)); for (let i = 0; i < 6; i++) R(c, P.r1, 18 - i, 12 + i, 2 * i + 1, 1); R(c, P.r1, 14, 18, 9, 6); R(c, P.y3, 17, 20, 3, 4);
+  for (let i = 0; i < 24; i++) { const h = i < 14 ? 10 : 10 - (i - 13); R(c, INK, 48 - h - 1, 7 + i, 2 * h + 2, 1); R(c, i < 2 ? P.s5 : P.s3, 48 - h, 7 + i, 2 * h, 1); R(c, P.s5, 48 - h, 7 + i, 1, 1); R(c, P.s1, 48 + h - 2, 7 + i, 2, 1); } R(c, P.u1, 41, 11, 14, 3); ell(c, 48, 20, 4, 4, tone(P.u4, P.u2, P.u1)); R(c, P.s1, 47, 25, 3, 3);
+  ell(c, 78, 19, 11, 12, INK); ell(c, 78, 19, 10, 11, tone(P.w4, P.w3, P.w1)); for (let k = 0; k < 8; k++) line(c, P.y2, 78, 19, 78 + Math.cos(k * 0.785) * 8, 19 + Math.sin(k * 0.785) * 8); ell(c, 78, 19, 4, 4, tone(P.y3, P.y2, P.y1));
+  for (const x of [13, 43, 73]) { R(c, P.y2, x, 32, 11, 2); R(c, P.y3, x, 32, 11, 1); }
+});
+// Bayline: the card trolley. Everyone signs, and somebody posts them.
+add('cover_cardcart', 2, 1, 40, (c, w, d) => {
+  shadow(c, 5, d - 6, w - 10, 6); for (const x of [10, w - 11]) wheel(c, x, d - 5, 3); for (const x of [6, w - 9]) { R(c, INK, x, d - 44, 4, 37); R(c, P.s4, x + 1, d - 44, 1, 36); }
+  const m = matOf('white'); slab(c, 4, d - 32, w - 8, 14, 1, m, { flat: true, shadow: false, r: 2, lip: 2 }); R(c, INK, 5, d - 15, w - 10, 6); R(c, P.t3, 6, d - 14, w - 12, 2); R(c, P.t1, 6, d - 12, w - 12, 2);
+  for (let k = 0; k < 4; k++) { const x = 11 + k * 11, q = [P.r3, P.u3, P.y3, P.t2][k]; R(c, INK, x - 1, d - 27, 11, 13); R(c, P.white, x, d - 26, 9, 11); R(c, q, x, d - 26, 9, 5); R(c, P.s3, x + 1, d - 19, 7, 1); }
+  for (let k = 0; k < 3; k++) { const x = 8 + k * 12, q = [P.k1, P.u4, P.y3][k], y = d - 46 + (k & 1) * 3; R(c, INK, x, y, 12, 15); R(c, P.white, x + 1, y + 1, 10, 13); R(c, q, x + 1, y + 1, 10, 8); ell(c, x + 6, y + 5, 2.4, 2.4, k === 1 ? P.white : P.r3); R(c, P.s3, x + 3, y + 11, 6, 1); }
+  R(c, INK, 45, d - 42, 11, 13); R(c, P.u2, 46, d - 41, 9, 11); R(c, P.u4, 46, d - 41, 2, 11); for (const [x, y, q] of [[44, 50, P.r3], [50, 54, P.y3], [56, 49, P.k1], [48, 47, P.white], [53, 46, P.r3]]) { line(c, P.g2, 50, d - 42, x, d - y); ell(c, x, d - y, 3.4, 3.2, INK); ell(c, x, d - y, 2.6, 2.4, q); R(c, P.y1, x, d - y, 1, 1); } R(c, P.g3, 45, d - 44, 4, 2); R(c, P.g3, 52, d - 43, 4, 2);
+});
