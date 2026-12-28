@@ -15,6 +15,11 @@
 .rd .nf-h.on, .rd .nf-open.on { background: var(--doc-ink); border-color: var(--doc-ink); color: var(--doc); } .rd .nf-h.on i { color: inherit; }
 .rd input.nf-t { flex: 1 1 240px; width: 100%; min-width: 0; min-height: 30px; padding: 5px 9px; font-size: 14px; line-height: 1.35; border-width: 1px; background: #fff8dd; }
 
+@media (min-aspect-ratio: 5/4) and (min-width: 820px) and (max-height: 700px) {
+  body.in-round.rd-talk:not(.look-calm) #dlgbox > .nf.live { margin: 0; padding-top: 5px; } body.in-round.rd-talk:not(.look-calm) #dlgbox { row-gap: 4px; }
+  body.in-round.rd-talk:not(.look-calm) #dlgbox:has(> .nf.live) > .dlg { max-height: max(112px, calc(var(--dlg-h) - 152px)); }
+}
+
 /* the five headings while you walk round */
 .rd .nb-mini { appearance: none; display: grid; gap: 2px; width: 100%; margin: 8px 0 0; padding: 8px 9px; text-align: left; border: 1px solid var(--ui-3); border-radius: 0; background: var(--ui-well); color: var(--ui-dim); cursor: pointer; font: 12.5px/1.35 var(--body); }
 .rd .nb-mini:hover { background: var(--ui-2); }
