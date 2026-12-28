@@ -10,6 +10,7 @@ import { buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
 import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
 import { addTurbineBlades } from '../world/park-art.js';
+import { ensurePierArt } from '../world/pier-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
 import { cullOffscreen } from '../world/cull.js';
 import { doorSwing } from '../world/doorswing.js';
@@ -27,6 +28,7 @@ import { Tram } from '../world/tram.js';
 import { cityGround, groundAhead, loadGround, groundWaits } from '../world/ground/layer.js';
 import { Harbour } from '../world/harbour.js';
 import { signpost } from '../world/signpost.js';
+import { STREET_TALL } from '../world/streetset.js';
 import { Critters } from '../world/critters.js';
 import { movingWater } from '../world/water.js';
 import { nightLight, spillFrom, LIGHT } from '../world/light.js';
@@ -51,7 +53,7 @@ import { LIT, litScene, lightPeople } from '../world/lit.js';
 import { skyAt, litAt, moodAt, glowTint } from '../world/mood.js';
 
 const NIGHT_DEPTH = 9000;
-const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'statue', 'turbine', 'truck_v', 'truck_h']); // props you can stand behind
+const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'statue', 'turbine', 'truck_v', 'truck_h', 'pier_light', ...STREET_TALL]); // props you can stand behind
 const WALK = 74, RUN = 128;
 const LEARN_COLOR = '#8fd694';
 const POS_KEY = 'fdeg2.world.pos';
@@ -62,7 +64,7 @@ const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' 
 // What glows besides the street lamps: a pool of light at each of these after dark.
 const GLOWS = {
   fountain_lg: { rx: 70, ry: 46, a: 0.7, y: -8, color: LIGHT.cool }, fountain: { rx: 40, ry: 26, a: 0.6, color: LIGHT.cool }, statue: { rx: 52, ry: 56, a: 1, y: -18, color: LIGHT.shop },
-  kiosk: { rx: 46, ry: 30, a: 0.75, y: 4, color: LIGHT.shop }, coffee_cart: { rx: 40, ry: 26, a: 0.7, y: 4, color: LIGHT.lamp }, bus_stop: { rx: 40, ry: 24, a: 0.6, color: LIGHT.cool }, tram_stop: { rx: 44, ry: 26, a: 0.65, color: LIGHT.shop },
+  pier_light: { rx: 92, ry: 48, a: 0.9, x: -14, y: 6, color: LIGHT.lamp }, kiosk: { rx: 46, ry: 30, a: 0.75, y: 4, color: LIGHT.shop }, coffee_cart: { rx: 40, ry: 26, a: 0.7, y: 4, color: LIGHT.lamp }, bus_stop: { rx: 40, ry: 24, a: 0.6, color: LIGHT.cool }, tram_stop: { rx: 44, ry: 26, a: 0.65, color: LIGHT.shop },
 };
 export class CityScene extends Phaser.Scene {
   constructor() { super('City'); }
@@ -79,6 +81,7 @@ export class CityScene extends Phaser.Scene {
     this.city = this.place === 'park' ? buildPark(this.companies) : buildCity(this.companies);
     W = this.city.W; H = this.city.H;
     world.place = this.place;
+    if (this.place === 'park') ensurePierArt(this, currentSeason());
     this.fronts = []; this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = []; this.tramSpots = [];
     this.active = null; this.weekly = null; this.weeklyCo = null; this.weeklyAway = null; this.path = null; this.riding = false;
     // the scene object outlives a restart: nothing from the other place may carry over
@@ -139,7 +142,7 @@ export class CityScene extends Phaser.Scene {
     const here = this.place === 'park' ? 'Harbor Park' : 'the city';
     const msg = a.tram ? `Welcome to ${here}. ${this.place === 'park' ? 'Five districts round the green; the tram back to the city waits at this stop.' : 'This is Harbor Junction, where the Harbor Park line meets the city loop. Any city stop rides back to Harbor Park.'}`
       : a.zone && this.place === 'park' ? 'Harbor Park. Five districts round the green; the tram on the green runs back to the city.' : '';
-    if (msg) world.hud?.toast(msg, 3600);
+    if (msg && !world.journey) world.hud?.toast(msg, 3600);
   }
 
   // ------------------------------------------------------------------ build
@@ -701,6 +704,7 @@ export class CityScene extends Phaser.Scene {
     // another season's street is a picture to fetch first; everything changes together once it is here
     if (this.groundSeason !== season && groundWaits(this.textures, this.place, season)) { loadGround(this.textures, this.place, season).then(() => { if (this.sys.isActive() || this.sys.isSleeping()) this.refreshWeather(); }); return; }
     applySeasonArt(season, isHoliday(season));
+    if (this.place === 'park') ensurePierArt(this, season);
     if (this.groundSeason !== season) { this.buildStreetArt(); if (this.night) this.buildWater(); }
     const wx = currentWeather(season);
     for (const lot of this.lots) for (const p of lot.snowParts || []) p.setVisible(season === 'winter');

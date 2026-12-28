@@ -39,7 +39,7 @@ for (const size of SIZES) {
   }
   if (GAMES.includes('logs')) {
     await start('logs'); await shot('logs-start');
-    for (let k = 0; k < 3; k++) { const L = await p.evaluate(() => { const y = window.__round.yard, x = window.__yard.logCase(y.seed, y.lv)[y.i]; return { c: x.culprit, f: x.fix }; }); await tap(`[data-line="${k === 1 ? L.c - 1 : L.c}"]`); if (!k) await shot('logs-line'); await tap(`[data-fix="${L.f}"]`); await tap('#ydCheck'); await shot(`logs-told-${k + 1}`); await tap('#ydNext'); }
+    for (let k = 0; k < 3; k++) { const L = await p.evaluate(() => { const y = window.__round.yard, x = window.__yard.logCase(y.seed, y.lv)[y.i]; return { c: x.culprit, f: x.fix }; }); await tap(`[data-line="${k === 1 ? L.c - 1 : L.c}"]`); if (!k) await shot('logs-line'); await tap(`[data-fix="${L.f}"]`); await tap('#ydCheck'); await sleep(1100); await shot(`logs-told-${k + 1}`); await tap('#ydNext'); }
     await defend('logs'); await sleep(150); await shot('logs-done');
   }
   await p.close();

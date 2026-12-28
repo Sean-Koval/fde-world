@@ -3,7 +3,7 @@
 // you've picked up: the values seen so far, and how it should be treated on the way across. Rules: core/yard-map.js.
 import { rectOf, pointOf } from '../ui/scale.js';
 import { esc } from '../core/text.js';
-import { SYSTEMS, rankOf, finishRound, setDefended, roundSystem } from '../core/yard.js';
+import { SYSTEMS, rankOf, finishRound, secondRun, setDefended, roundSystem } from '../core/yard.js';
 import { mapBoard, runMap, applyOne, TREATS, START_ROWS, PULL, BIG, mapDefence, mapPattern, dryRun, seenBefore } from '../core/yard-map.js';
 import { newSeed, defendSet, defended, plural } from '../core/side.js';
 import { factsHTML, feedHTML, runFeed, scoreHTML, defendHTML, bindDefend, refocus, still } from './side.js';
@@ -95,7 +95,7 @@ export function mapHTML(st) {
   if (st.phase === 'broke') {
     const b = st.run.lines.filter(l => !l.ok);
     return `${head}<div class="ym-work ran"><div class="cr-card ym-broke"><div class="cr-title">${plural(b.length, 'cable')} didn't hold</div>${b.map(l => failHTML(st, B, l)).join('')}
-      <div class="row"><button class="btn" data-rewire>Rewire and run it again</button><button class="btn ghost" data-take>Leave it there</button></div><p class="mute sm">A second run can earn two stars at most.</p></div>${boardHTML(st, B)}</div>`;
+      <div class="row"><button class="btn" data-rewire>Rewire and run it again</button><button class="btn ghost" data-take>Leave it there</button></div><p class="mute sm">A second run earns one star less than it would have the first time.</p></div>${boardHTML(st, B)}</div>`;
   }
   return `${head}${goal}<div class="ym-work">${factsHTML(B.facts.map(x => ({ who: '', says: x })), B.stale ? `${S.ask.who}'s note, a year old. One line of it is no longer true` : `The note that came with it. ${S.ask.who}`)}${boardHTML(st, B)}${benchHTML(st, B)}</div>`;
 }
@@ -150,7 +150,7 @@ export function bindMap(C, pane, { open, foot, rankLine, progress }) {
   const paint = extra => drawCables(pane, st, B, extra); paint();
   if (window.ResizeObserver) { pane.__ro?.disconnect(); let was = ''; pane.__ro = new ResizeObserver(() => { const b = $('.ym-board', pane); if (!b) { pane.__ro.disconnect(); return; } const now = `${b.offsetWidth}x${b.offsetHeight}`; if (was && now !== was) { paint(); pane.__wagons?.(); } was = now; }); pane.__ro.observe($('.ym-board', pane)); }
   $$('[data-flip]', pane).forEach(b => { b.onclick = () => { st.rec = (st.rec + +b.dataset.flip + st.rows) % st.rows; sfx('paper'); redraw(`[data-flip="${b.dataset.flip}"]`); }; });
-  const end = () => { st.out = finishRound('maps', st.sys, st.seed, Math.min(st.run.stars, st.tries > 1 ? 2 : 3)); st.rankLine = rankLine(st.out); progress(); st.def = { qs: defendSet(st.seed, mapDefence(B)), picks: [], i: 0 }; st.phase = 'why'; open(C); pane.scrollTop = 0; refocus('[data-why="0"]'); };
+  const end = () => { st.out = finishRound('maps', st.sys, st.seed, st.tries > 1 ? secondRun(st.first.stars, st.run.stars) : st.run.stars, B.fields.find(f => !st.first.lines.find(l => l.target === f.target).ok)?.kind); st.rankLine = rankLine(st.out); progress(); st.def = { qs: defendSet(st.seed, mapDefence(B)), picks: [], i: 0 }; st.phase = 'why'; open(C); pane.scrollTop = 0; refocus('[data-why="0"]'); };
   if (st.phase === 'broke') {
     $('[data-rewire]', pane).onclick = () => { sfx('paper'); st.phase = 'wire'; st.pick = null; redraw('.ym-tgt.no'); };
     $('[data-take]', pane).onclick = end; return;

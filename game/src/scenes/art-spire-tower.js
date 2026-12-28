@@ -23,6 +23,42 @@ export function towerWindows() {
   });
   return out;
 }
+// Sixty little lanterns, one a floor: a wing's twelve hang in a row under the balcony at its head (the summit's under the
+// eaves), left to right as you climb. Painted dark here; zone-spire-out.js drawHeight lights the ones you have cleared.
+const RINGS = [1, 2, 3, 4].map(i => ({ hw: STAGES[i][0] + 10, y: STAGES[i][1] + 8, band: { hw: STAGES[i][0], y: STAGES[i][1] + 17, h: 4 } })).concat({ hw: 41, y: 71, band: { hw: 41, y: 67, h: 3 } });
+export function floorLamps() {
+  return RINGS.flatMap((r, w) => Array.from({ length: 12 }, (_, i) => { const x = -r.hw + 3 + i * (r.hw * 2 - 6) / 11; return { n: w * 12 + i + 1, x: Math.round(CX + x) - 1, y: Math.round(r.y + ringY(r.hw, x)), w: 3, h: 4 }; }));
+}
+// The coloured band under each balcony, in the pieces that show between the windows: it lights once the wing is cleared.
+export function wingBands() {
+  const wins = towerWindows().flatMap(w => [w, w.side]);
+  return RINGS.map(({ band: { hw, y, h } }) => {
+    const f = Math.round(hw * FRONT), at = x => y + ringY(hw, x), quads = [];
+    for (const [x0, x1, plane] of [[-hw, -f, 0], [-f, f, 1], [f, hw, 2]]) for (let x = x0, from = null; x <= x1; x++) {
+      const free = x < x1 && !wins.some(w => CX + x >= w.x - 3 && CX + x < w.x + w.w + 3 && at(x) + h > w.y - 3 && at(x) < w.y + w.h + 4);
+      if (free && from == null) from = x;
+      if (!free && from != null) { quads.push({ plane, q: [[CX + from, at(from)], [CX + x, at(x)], [CX + x, at(x) + h], [CX + from, at(from) + h]] }); from = null; }
+    }
+    return quads;
+  });
+}
+// Where the pennant flies for a height of n floors: a wing is a stage, so its mast climbs the tower's east edge.
+export function pennantAt(n) {
+  const w = Math.max(0, Math.min(4, Math.ceil(n / 12) - 1)), [hw, y0, y1] = STAGES[w], k = Math.max(0, Math.min(1, (n - w * 12) / 12)), lo = Math.min(y0, 322) - 16, hi = y1 + 26;
+  return { x: CX + hw - 1, y: Math.round(lo + (Math.min(hi, lo) - lo) * k - hw * LIFT) };
+}
+// The pennant with its number, and the brass height board by the door (its pips are lit by drawHeight).
+export const pennantTex = (z, n) => tex(z, `spire_pennant_${n}`, 40, 24, b => {
+  b.r(INK, 0, 0, 40, 4); b.r('#c07f34', 0, 1, 39, 2); b.r('#fbe9a6', 0, 1, 39, 1); b.r(INK, 6, 4, 26, 18); b.r('#b2463f', 7, 4, 24, 17); b.r('#dc6b4e', 7, 4, 24, 2); b.r('#7f2e38', 7, 19, 24, 2); b.r('#f2c14e', 7, 17, 24, 1);
+  const s = String(n); b.text(s, Math.round(19 - textWidth(s)), 6, '#fff6c4', 2);
+});
+export const BOARD = { w: 48, h: 66, pip: (n) => { const i = (n - 1) % 12, w = Math.floor((n - 1) / 12); return { x: 7 + i * 3, y: 41 - w * 5, w: 2, h: 3 }; } };
+export const boardTex = z => tex(z, 'spire_height_board', BOARD.w, BOARD.h, b => {
+  for (const x of [9, 35]) { b.r(INK, x - 1, 46, 6, 20); b.r('#8a5a34', x, 46, 4, 18); b.r('#b37548', x, 46, 1, 18); }
+  b.r(INK, 0, 2, 48, 48); b.r('#c07f34', 1, 3, 46, 46); b.r('#fbe9a6', 1, 3, 46, 1); b.r('#f2c14e', 1, 3, 1, 46); b.r('#f2c14e', 2, 4, 44, 1); b.r('#8a5a34', 1, 48, 46, 1); b.r('#23243a', 3, 5, 42, 42);
+  for (let n = 1; n <= 60; n++) { const p = BOARD.pip(n); b.r('#454a6a', p.x, p.y, p.w, p.h); }
+  for (const [x, y] of [[2, 4], [44, 4], [2, 46], [44, 46]]) b.r('#fff6c4', x, y, 1, 1);
+});
 const PLANES = [['#cfcade', '#bdb7cf', '#aaa4bf'], ['#aaa5be', '#9a94b0', '#8983a0'], ['#716a8b', '#645d7e', '#565070']];
 const JOINT = ['#948eac', '#767090', '#474161'];
 const SLATE = [['#9a88dc', '#8573c8', '#6c5bb0'], ['#6f5fb0', '#61519f', '#52448a'], ['#463a74', '#3b3163', '#2f2752']];
@@ -53,7 +89,7 @@ function ringBand(b, hw, y, h, cols) {                      // a band that follo
   b.poly(cols[1], [[CX - f, y], [CX + f, y], [CX + f, y + h], [CX - f, y + h]]);
   b.poly(cols[2], [[CX + f, y], [CX + hw, y - l], [CX + hw, y + h - l], [CX + f, y + h]]);
 }
-const ringY = (hw, x) => { const f = hw * FRONT, d = Math.max(0, Math.abs(x) - f) / (hw - f); return -d * hw * LIFT; };
+function ringY(hw, x) { const f = hw * FRONT, d = Math.max(0, Math.abs(x) - f) / (hw - f); return -d * hw * LIFT; }
 function balcony(b, hw, y, band) {
   const o = hw + 11, winterless = 0;
   // its shade on the wall below, the corbels that carry it
@@ -110,6 +146,7 @@ export function paintTower(b, season) {
     for (const x of [-o + 1, -o * FRONT, 0, o * FRONT, o - 1]) { const X = Math.round(cx + x), Y = Math.round(y + ringY(o, x)); b.r(INK, X - 3, Y - 13, 6, 16); b.poly(INK, [[X - 4, Y - 12], [X + 4, Y - 12], [X, Y - 24]]); b.r(x > 5 ? '#c07f34' : '#f2c14e', X - 2, Y - 12, 4, 14); b.poly(x > 5 ? '#d99a40' : '#fbe9a6', [[X - 3, Y - 12], [X + 3, Y - 12], [X, Y - 21]]); b.r('#fff6c4', X - 1, Y - 14, 1, 8); b.r('#b2463f', X - 1, Y - 5, 2, 3); }
   }
   wins.forEach((w, i) => { windowAt(b, Math.round(w.x), w.y, w.w, w.h, 1); windowAt(b, w.side.x, w.side.y, w.side.w, w.side.h, i % 2 ? 2 : 0); });
+  for (const l of floorLamps()) { b.r(INK, l.x - 1, l.y - 1, l.w + 2, l.h + 2); b.r('#4a4d6b', l.x, l.y, l.w, l.h); b.r('#767ba0', l.x, l.y + 1, 1, 1); }
   if (winter) for (let i = 1; i < 5; i++) ringBand(b, STAGES[i][0] + 11, STAGES[i][1] - 15, 2, [SNOW, SNOW, '#c9d2df']);
 
   // ---- the hall round its foot

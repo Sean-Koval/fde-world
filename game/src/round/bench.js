@@ -5,12 +5,13 @@ import './bench.css';
 import { esc } from '../core/text.js';
 import { glyph, icon } from '../ui/ui.js';
 import { LEARN, markDid } from '../core/lessons.js';
-import { makeBench, benchOf, sortCheck, runCut, partsOf, cutTalk, weakSay, nextMonth, barRun, barTalk, barGood } from '../core/bench.js';
+import { makeBench, benchOf, sortCheck, runCut, partsOf, cutTalk, weakSay, nextMonth, barRun, barTalk, barGood, buildCheck, orderCheck, pileRun, pileTalk, worse, prizeTalk, trimCheck } from '../core/bench.js';
 import { $, $$, sfx, fx } from './dom.js';
 
-export const ICON = { sort: 'notes', cut: 'calendar', weak: 'target', bar: 'chart' };
+export const ICON = { sort: 'notes', cut: 'calendar', weak: 'target', bar: 'chart', build: 'cards', order: 'flag', pile: 'folder', prize: 'clock', trim: 'chat' };
 const VIEW = {}, ACT = {};
-const start = { sort: () => ({ at: {}, hand: 0, go: 0 }), cut: () => ({ cuts: [], runs: [] }), weak: () => ({ i: 0, miss: {}, hit: false, fix: null, tried: [], first: 0 }), bar: () => ({ bar: 60, read: [], turn: 0, res: null }) };
+const start = { sort: () => ({ at: {}, hand: 0, go: 0 }), cut: () => ({ cuts: [], runs: [] }), weak: () => ({ i: 0, miss: {}, hit: false, fix: null, tried: [], first: 0 }), bar: () => ({ bar: 60, read: [], turn: 0, res: null }),
+  build: () => ({ pick: {}, go: 0 }), order: () => ({ seq: [] }), pile: () => ({ on: [], turn: 0 }), prize: () => ({ told: 0, tried: [] }), trim: () => ({ out: [] }) };
 const newOne = id => { const b = makeBench(id, (Date.now() ^ (Math.random() * 1e9)) >>> 0, (LEARN.did[id] && LEARN.did[id].last) || []); return { id, b, st: start[b.kind](), done: false }; };
 
 // again: the player came in from outside (list, link, next lesson), so a finished exercise makes way for a new one.
@@ -19,7 +20,7 @@ export function bindBench(C, l, pane, again) {
   if (!C.bench || C.bench.id !== l.id || (again && C.bench.done)) C.bench = newOne(l.id);
   const draw = () => {
     const x = C.bench, k = x.b.kind;
-    box.innerHTML = `<div class="bn-h">${icon(ICON[k])}<b class="bn-t">${esc(x.b.verb)}</b>${x.b.scene ? `<span class="bn-s">${esc(x.b.scene)}</span>` : ''}</div><p class="bn-ask">${esc(x.b.ask)}</p>
+    box.innerHTML = `<div class="bn-h">${icon(x.b.ic || ICON[k])}<b class="bn-t">${esc(x.b.verb)}</b>${x.b.scene ? `<span class="bn-s">${esc(x.b.scene)}</span>` : ''}</div><p class="bn-ask">${esc(x.b.ask)}</p>
       <div class="bn-${k}">${VIEW[k](x.b, x.st, x)}</div>
       ${x.done ? `<div class="bn-end"><p><b>What people get wrong here.</b> ${esc(l.mistake)}</p><button type="button" class="btn sm" data-new="1">${glyph('dice')} Another one</button></div>` : ''}`;
   };
@@ -33,10 +34,11 @@ export function bindBench(C, l, pane, again) {
     const same = $(`[data-${name}="${val}"]:not([disabled])`, box) || (C.bench.done && $('[data-new]', box)) || $('[data-main]:not([disabled])', box) || $('button:not([disabled])', box); if (same) same.focus({ preventScroll: true });
     const s = $('[role=status]', box); if (s && ['main', 'box', 'fix'].includes(name)) s.scrollIntoView({ block: 'nearest' });
   };
-  const NAMES = ['new', 'bin', 'back', 'cut', 'main', 'show', 'box', 'fix', 'read'];
+  const NAMES = ['new', 'bin', 'back', 'cut', 'main', 'show', 'box', 'fix', 'read', 'opt', 'step', 'tool', 'guess', 'line'];
   box.onclick = e => { const el = e.target.closest('button'); if (!el || !box.contains(el)) return; const n = NAMES.find(k => el.dataset[k] !== undefined); if (n) act(el, n, el.dataset[n]); };
   // the bar slides without a redraw, so the mouse never loses it
-  box.oninput = e => { if (e.target.id !== 'bnBar') return; C.bench.st.bar = +e.target.value; slide(box, C.bench.b, C.bench.st); };
+  box.oninput = e => { if (e.target.id === 'bnTell') { C.bench.st.told = +e.target.value; $('#bnTold', box).textContent = e.target.value; $('[data-main]', box).disabled = !C.bench.st.told; return; }
+    if (e.target.id !== 'bnBar') return; C.bench.st.bar = +e.target.value; slide(box, C.bench.b, C.bench.st); };
   box.ondragstart = e => { const s = e.target.closest('[data-note]'); if (s) e.dataTransfer.setData('text/plain', s.dataset.note); };
   box.ondragover = e => { if (e.target.closest('.bn-bin')) e.preventDefault(); };
   box.ondrop = e => { const t = e.target.closest('.bn-bin'); if (!t) return; e.preventDefault(); const x = C.bench; if (x.b.kind !== 'sort') return; const id = e.dataTransfer.getData('text/plain'); if (x.b.items.some(i => i.id === id) && !x.st.res) { x.st.at[id] = t.dataset.b; sfx('paper'); draw(); } };
@@ -127,5 +129,79 @@ function slide(box, b, st) { $('.bn-line', box).style.left = `calc(150px + (100%
 ACT.bar = (b, st, name, val, finish) => {
   if (name === 'read') { st.read = st.read.includes(val) ? st.read.filter(k => k !== val) : st.read.concat(val); sfx('click'); }
   if (name === 'main' && val === 'run') { const rows = nextMonth(b, st.turn++), res = barRun(rows, st, b.cap); st.res = { ...res, rows, talk: barTalk(b, st, res), good: barGood(b, res) }; if (st.res.good) finish(st.turn === 1 ? 3 : st.turn === 2 ? 2 : 1, 3); else sfx('fail'); }
+  if (name === 'main' && val === 'again') { st.res = null; sfx('click'); }
+};
+
+/* ---------- build ---------- */
+VIEW.build = (b, st) => {
+  const r = st.res, all = b.slots.every(s => st.pick[s.id] != null);
+  return `<div class="bn-card">${b.slots.map(s => { const p = st.pick[s.id], o = p != null && s.opts[p], row = r && r.rows.find(x => x.id === s.id), good = row && row.v === 2;
+    return `<section class="${row ? good ? 'ok' : 'no' : ''}"><h4>${esc(s.label)}</h4><div class="bn-pick">${o ? esc(o.t) : '<span>Choose one</span>'}</div>${row ? `<p class="bn-quote">${glyph(good ? 'check' : 'close')} ${esc(row.say)}</p>` : ''}
+      <div class="bn-opts">${r || (st.held && st.held.includes(s.id)) ? '' : s.opts.map((q, k) => `<button type="button" data-opt="${s.id}:${k}" aria-pressed="${p === k}"${(st.no || []).includes(s.id + ':' + k) ? ' disabled' : ''}>${esc(q.t)}</button>`).join('')}</div></section>`; }).join('')}</div>
+    ${r ? `<div class="bn-say ${r.right === r.of ? 'ok' : 'no'}" role="status"><b>${r.right === r.of ? 'All four hold up' : `${r.right} of ${r.of} hold up`}</b>${r.right === r.of ? '' : '<button type="button" class="btn sm" data-main="again">Change the rest</button>'}</div>`
+      : `<div class="bn-act"><button type="button" class="btn" data-main="check"${all ? '' : ' disabled'}>${b.reader === 'Four weeks later' ? 'Run the month' : 'Hand it over'}</button></div>`}`;
+};
+ACT.build = (b, st, name, val, finish) => {
+  if (name === 'opt') { const [s, k] = val.split(':'); st.pick[s] = +k; sfx('paper'); }
+  if (name === 'main' && val === 'check') { st.res = buildCheck(b, st.pick); if (st.first == null) st.first = st.res.right; if (st.res.right === st.res.of) finish(st.first, st.res.of); else sfx('fail'); }
+  if (name === 'main' && val === 'again') { st.held = st.res.rows.filter(r => r.v === 2).map(r => r.id); st.res.rows.forEach(r => { if (r.v < 2) { st.no = (st.no || []).concat(r.id + ':' + st.pick[r.id]); delete st.pick[r.id]; } }); st.res = null; sfx('click'); }
+};
+
+/* ---------- order ---------- */
+VIEW.order = (b, st) => {
+  const r = st.res, T = k => b.steps.find(s => s.id === k).t, left = b.steps.filter(s => !st.seq.includes(s.id));
+  return `<div class="bn-two"><div><h4>Still to place</h4><div class="bn-pool">${left.map(s => `<button type="button" data-step="${s.id}">${esc(s.t)}</button>`).join('') || '<p class="bn-hint">All placed.</p>'}</div></div>
+    <div><h4>Your order</h4><ol class="bn-seq">${b.steps.map((_, k) => { const id = st.seq[k], bad = r && id && r.bad.find(x => x.after === id); return `<li class="${id ? bad ? 'no' : r ? 'ok' : '' : 'gap'}"><em>${k + 1}</em>${id ? `<span>${esc(T(id))}${bad ? `<small>${esc(bad.why)}</small>` : ''}</span>${r ? '' : `<button type="button" class="bn-undo" data-back="${id}" aria-label="Take it back">${glyph('close')}</button>`}` : ''}</li>`; }).join('')}</ol></div></div>
+    ${r ? `<div class="bn-say ${r.ok ? 'ok' : 'no'}" role="status"><b>${r.ok ? 'That order works. Nothing has to be done twice.' : `${(n => (n === 1 ? 'One step comes' : n + ' steps come'))(new Set(r.bad.map(x => x.after)).size)} too early`}</b>${r.ok ? '' : '<button type="button" class="btn sm" data-main="again">Rearrange from there</button>'}</div>` : `<div class="bn-act"><button type="button" class="btn" data-main="check"${left.length ? ' disabled' : ''}>Run the weeks</button></div>`}`;
+};
+ACT.order = (b, st, name, val, finish) => {
+  if (name === 'step' && !st.seq.includes(val)) { st.seq.push(val); sfx('paper'); }
+  if (name === 'back') { st.seq = st.seq.filter(k => k !== val); sfx('click'); }
+  if (name === 'main' && val === 'check') { st.res = orderCheck(b, st.seq); st.go = (st.go || 0) + 1; if (st.res.ok) finish(Math.max(1, 4 - st.go), 3); else sfx('fail'); }
+  if (name === 'main' && val === 'again') { st.seq = st.seq.slice(0, st.res.bad[0].at); st.res = null; sfx('click'); }
+};
+
+/* ---------- pile ---------- */
+VIEW.pile = (b, st) => {
+  const J = b.job, t = st.res, r = t ? t.r : pileRun(J, []), used = J.tools.filter(x => st.on.includes(x[0])).reduce((n, x) => n + x[3], 0), top = Math.max(...J.groups.map(g => g[2]));
+  const bars = `<div class="bn-piles">${r.groups.map(g => `<div class="bn-pg"><b>${esc(g.label)}</b><i class="bn-pbar" style="--w:${g.n / top * 100}%">${g.by.map(x => `<i class="${x.kind}" style="flex:${x.n}" title="${x.n}">${x.n / top > 0.07 ? x.n : ''}</i>`).join('')}${g.left ? `<i class="hand" style="flex:${g.left}">${g.left / top > 0.05 ? g.left : ''}</i>` : ''}</i></div>`).join('')}
+    <p class="bn-key"><i class="hand"></i> by hand <i class="rule"></i> a rule or a form, nobody checks <i class="model"></i> a model, somebody checks</p></div>`;
+  return `<div class="bn-two wide"><div><h4>What to build<span>${used} of ${b.weeks} weeks</span></h4><div class="bn-tools">${J.tools.map(([k, tx, kind, w]) => { const on = st.on.includes(k); return `<button type="button" class="${kind}" data-tool="${k}" aria-pressed="${on}"${t || (!on && used + w > b.weeks) ? ' disabled' : ''}><b>${esc(tx)}</b><small>${{ rule: 'Rule', form: 'Form', model: 'Model' }[kind]}, ${w} week${w === 1 ? '' : 's'}</small></button>`; }).join('')}</div></div>
+    <div><h4>One week of work<span>${t ? `${r.was} hours became ${r.hours}` : `${r.was} hours`}</span></h4>${bars}</div></div>
+    ${t ? `<div class="bn-say ${t.good ? 'ok' : 'no'}" role="status"><div><b>${r.hands} hours by hand, ${r.read} hours checking</b>${t.say.map(x => `<p>${esc(x)}</p>`).join('')}</div>${t.good ? '' : '<button type="button" class="btn sm" data-main="again">Build something else</button>'}</div>` : `<div class="bn-act"><button type="button" class="btn" data-main="run">Build it and look at the week</button></div>`}`;
+};
+ACT.pile = (b, st, name, val, finish) => {
+  if (name === 'tool') { st.on = st.on.includes(val) ? st.on.filter(k => k !== val) : st.on.concat(val); sfx('click'); }
+  if (name === 'main' && val === 'run') { st.res = pileTalk(b, st.on); st.turn++; if (st.res.good) finish(Math.max(1, 4 - st.turn), 3); else sfx('fail'); }
+  if (name === 'main' && val === 'again') { st.res = null; sfx('click'); }
+};
+
+/* ---------- prize ---------- */
+VIEW.prize = (b, st) => {
+  const q = b.q, all = Math.round(q.n * q.old / 60), t = st.res, W = t && worse(q), one = (h, c, l, from = 0) => `<div class="bn-wf"><span>${l}</span><i><i class="${c}" style="left:${Math.max(0, from) / all * 100}%;width:${Math.max(0, h) / all * 100}%"></i></i><b>${h.toLocaleString('en-US')}</b></div>`;
+  return `<div class="bn-facts"><span><b>${q.n.toLocaleString('en-US')}</b> ${esc(b.thing)} a month</span><span><b>${q.old} min</b> to write one today</span><span><b>${q.read} min</b> to read a draft</span><span><b>${Math.round(q.ok * 100)} in 100</b> are right first time</span><span><b>${q.fix} min</b> to fix one that isn't</span></div>
+    ${t ? `<div class="bn-fall">${one(all, 'was', 'Hours spent today')}${one(t.read, 'less', 'Reading drafts', all - t.read)}${one(t.fix, 'less', 'Fixing the wrong ones', all - t.read - t.fix)}${one(t.s, 'won', 'Hours really saved')}${one(st.told, 'told', 'What you told them')}</div>
+      <div class="bn-say ${t.ok ? 'ok' : 'no'}" role="status"><p><b>You said ${st.told.toLocaleString('en-US')} hours, and it comes to ${t.s.toLocaleString('en-US')}.</b> ${esc(t.say)}</p></div>
+      <h4>None of this has been timed yet. Which guess would you check first?</h4>
+      <div class="bn-fixes">${W.slice().sort((x, y) => (x.id < y.id ? -1 : 1)).map(g => { const on = st.tried.includes(g.id), best = g.id === W[0].id; return `<button type="button" class="bn-fix${on ? best ? ' ok' : ' no' : ''}" data-guess="${g.id}"${on || st.tried.includes(W[0].id) ? ' disabled' : ''}>What if: ${esc(g.t.charAt(0).toLowerCase() + g.t.slice(1))}${on ? `<small>Then it saves ${g.h.toLocaleString('en-US')} hours, ${(t.s - g.h).toLocaleString('en-US')} fewer.</small>` : ''}</button>`; }).join('')}</div>
+      ${st.tried.length ? `<div class="bn-say ${st.tried.includes(W[0].id) ? 'ok' : 'no'}" role="status"><p>${st.tried.includes(W[0].id) ? 'This is the one that moves the answer most. Time it with ten real ones in week one, before anyone puts the saving in a budget.' : 'It moves the answer, and another guess moves it more. Look at what each one is multiplied by.'}</p></div>` : ''}`
+    : `<div class="bn-tell"><label for="bnTell">What do you tell them it saves?</label><input type="range" id="bnTell" min="0" max="${all}" step="5" value="${st.told}"><p><b id="bnTold">${st.told}</b> hours a month</p></div><div class="bn-act"><button type="button" class="btn" data-main="tell"${st.told ? '' : ' disabled'}>Tell them</button></div>`}`;
+};
+ACT.prize = (b, st, name, val, finish) => {
+  if (name === 'main') { st.res = prizeTalk(b, st.told); sfx(st.res.ok ? 'success' : 'fail'); }
+  if (name === 'guess') { st.tried.push(val); if (val === worse(b.q)[0].id) finish((st.res.ok ? 2 : 1) + (st.tried.length === 1 ? 1 : 0), 3); else sfx('fail'); }
+};
+
+/* ---------- trim ---------- */
+VIEW.trim = (b, st) => {
+  const t = trimCheck(b, st.out), r = st.res;
+  return `<div class="bn-note bn-speech">${b.lines.map(l => { const cut = st.out.includes(l.id), row = r && r.rows.find(x => x.id === l.id); return `<button type="button" class="bn-lineb${cut ? ' cut' : ''}${row ? ' no' : ''}" data-line="${l.id}" aria-pressed="${cut}"${r ? ' disabled' : ''}>${esc(l.t)}</button>`; }).join(' ')}</div>
+    <div class="bn-count"><span class="${t.fits ? '' : 'over'}"><b>${t.words}</b> words, and you have time for ${b.limit}</span></div>
+    ${r ? `<div class="bn-say ${r.ok ? 'ok' : 'no'}" role="status"><div><b>${r.ok ? `That lands. ${esc(b.reader.charAt(0).toUpperCase() + b.reader.slice(1))} could repeat it to somebody else.` : `It fits. ${r.rows.length === 1 ? 'One line' : r.rows.length + ' lines'} to think about`}</b>${r.rows.map(x => `<p><b>${x.cut ? 'You cut' : 'You kept'}:</b> "${esc(x.t)}" ${esc(x.why)}</p>`).join('')}</div>${r.ok ? '' : '<button type="button" class="btn sm" data-main="again">Edit it</button>'}</div>`
+      : `<div class="bn-act"><button type="button" class="btn" data-main="say"${t.fits && t.words ? '' : ' disabled'}>Say it</button></div>`}`;
+};
+ACT.trim = (b, st, name, val, finish) => {
+  if (name === 'line') { st.out = st.out.includes(val) ? st.out.filter(k => k !== val) : st.out.concat(val); sfx('click'); }
+  if (name === 'main' && val === 'say') { st.res = trimCheck(b, st.out); if (st.first == null) st.first = st.res.right; if (st.res.ok) finish(st.first, st.res.of); else sfx('fail'); }
   if (name === 'main' && val === 'again') { st.res = null; sfx('click'); }
 };

@@ -9,7 +9,7 @@ import { isMuted, setMuted, isMusicOn, setMusic, sfx } from '../audio/audio.js';
 import { GameMenu } from './gamemenu.js';
 import { cityMiniLater, drawExits, drawYou } from '../world/minimap.js';
 import { speech, spriteAnchor, canvasBounds } from './speech.js';
-import { icon } from '../ui/ui.js';
+import { icon, glyph, readingTime } from '../ui/ui.js';
 import './hud.css';
 
 // 'E / ENTER TO RIDE' and 'TAP TO RIDE' are both Ride
@@ -31,6 +31,8 @@ function asButton(d, label) {
   d.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); d.click(); } });
 }
 
+// a small picture that says what kind of message it is, before it is read
+const TOAST_ICON = [[/^Walking /, 'walk'], [/^(Game saved|Saved)/, 'good'], [/is locked|opens at tier|still covered/, 'lock'], [/^Can't|not allowed|blocks saving|can't be saved/i, 'warn'], [/town is happier/, 'sun']];
 const IRIS_SHUT = 70, IRIS_OPEN = 130; // the wipe between places, in ms: long enough to see, too short to wait for
 export class Hud {
   constructor(root) {
@@ -49,7 +51,7 @@ export class Hud {
     const row = el('div', 'row');
     this.clock = el('div', 'clock', `<span class="sky"></span><span class="t">--:--</span><em class="season"></em>`);
     this.bNotes = this.button('Notebook', 'notes', () => bus.emit('hud:notes', {}), 'Notebook (N)');
-    this.bMenu = this.button('Game menu', 'gear', () => this.gameMenu.toggle(), 'Menu (Esc)');
+    this.bMenu = this.button('Game menu', 'menu', () => this.gameMenu.toggle(), 'Menu (Esc)');
     this.bSound = this.button('Sound', 'sound', () => this.toggleSound());
     this.bMusic = this.button('Music', 'music', () => this.toggleMusic());
     this.bMap = this.button('Small map', 'map', () => this.toggleMap());
@@ -101,9 +103,9 @@ export class Hud {
     this.miniLabels = [];
   }
   button(title, ic, fn, tip = title) {
-    const b = el('button', 'btn hud-hit', icon(ic));
+    const b = el('button', 'btn hud-hit', icon(ic) || glyph(ic, { size: 24 }));
     b.type = 'button'; b.setAttribute('aria-label', title); b.dataset.tip = tip;
-    b.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); fn(); b.blur(); });
+    b.addEventListener('click', (e) => { e.stopPropagation(); sfx('click'); fn(); if (e.detail) b.blur(); }); // after a click the keys walk again; from the keyboard the button keeps its place
     b.addEventListener('pointerdown', (e) => e.stopPropagation());
     return b;
   }
@@ -123,7 +125,7 @@ export class Hud {
   }
   toggleSound() { setMuted(!isMuted()); world.muted = isMuted(); this.syncButtons(); bus.emit('hud:sound', { on: !isMuted() }); }
   toggleMusic() { setMusic(!isMusicOn()); world.music = isMusicOn(); this.syncButtons(); bus.emit('hud:music', { on: isMusicOn() }); }
-  setMap(on) { world.minimap = on; store.set('fdeg2.world.minimap', on); this.mini.classList.toggle('hidden', !on); this.zmini?.classList.toggle('hidden', !on); this.bMap.classList.toggle('off', !on); this.bMap.setAttribute('aria-pressed', String(!!on)); }
+  setMap(on) { world.minimap = on; store.set('fdeg2.world.minimap', on); this.mini.classList.toggle('hidden', !on); this.zmini?.classList.toggle('hidden', !on); this.bMap.classList.toggle('off', !on); this.bMap.setAttribute('aria-pressed', String(!!on)); this.bMap.dataset.tip = `Small map is ${on ? 'on' : 'off'}`; }
   toggleMap() { this.setMap(!world.minimap); }
   toggleFull() {
     try {
@@ -200,15 +202,16 @@ export class Hud {
   }
   // A line someone in the world says: a speech bubble beside them (scene, sprite), not the bottom toast. The bottom
   // is for game information only.
-  say(scene, sprite, { key, name, text, ms, topPad, tone } = {}) {
-    return this.speech.say({ key: key || name, name, text, ms, tone, speaker: key, reduced: !!world.reducedMotion,
+  say(scene, sprite, { key, name, text, ms, topPad, tone, near } = {}) {
+    return this.speech.say({ key: key || name, name, text, ms, tone, near, speaker: key, reduced: !!world.reducedMotion,
       anchor: spriteAnchor(scene, sprite), bounds: canvasBounds(scene, topPad ?? (document.body.classList.contains('in-round') ? 0 : 52)) });
   }
   get speech() { return speech(); }
   hush(key) { if (this.speech) { if (key) this.speech.close(key, true); else this.speech.clear(); } }
   toast(text, ms = 2600) {
-    this.toastEl.textContent = text; this.toastEl.classList.add('show');
-    clearTimeout(this._tt); this._tt = setTimeout(() => this.toastEl.classList.remove('show'), ms);
+    const ic = TOAST_ICON.find(([re]) => re.test(text))?.[1];
+    this.toastEl.innerHTML = `${ic ? icon(ic) || glyph(ic) : ''}<span>${esc(text)}</span>`; this.toastEl.classList.add('show');
+    clearTimeout(this._tt); this._tt = setTimeout(() => this.toastEl.classList.remove('show'), Math.max(ms, readingTime(text)));
   }
   hint(text, ms = 5000) {
     this.hintEl.textContent = text; this.hintEl.classList.add('show');

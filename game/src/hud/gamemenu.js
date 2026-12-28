@@ -17,6 +17,7 @@ import { titleOf, nextUnlock } from '../core/career.js';
 import { readDraft } from '../core/storage.js';
 import index from '../data/index.json';
 import { destinations, includesQuery, navigate } from '../world/destinations.js';
+import { startJourney } from '../world/journey.js';
 import './gamemenu.css';
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -286,7 +287,7 @@ export class GameMenu {
     // the painted map, held to this place (world/mapview.js). Looking at something, here or in the list, draws the way there.
     const here = park ? 'park' : 'city', r = regionById(here);
     this.map = new MapView(left.querySelector('.wm-map'), { here, focus: here, lock: here, list: listCompanies(), title: park ? 'Companies in Harbor Park' : 'Companies in the city',
-      onPick: (site) => site.id && this.go(site.id), onHover: (id) => { selected = null; peek(id ? byId.get(id) || { id } : null); },
+      onPick: (site) => { if (site.id) this.go(site.id); else if (site.stop) { this.close(); startJourney(site); } }, onHover: (id) => { selected = null; peek(id ? byId.get(id) || { id } : null); },
       onGround: (x, y) => { this.close(); world.city?.tapMove?.((x - r.x) * 16, (y - r.y) * 16); } });
     if (selected) { const s0 = selected; selected = null; peek(s0); selected = s0; }
   }
@@ -294,8 +295,6 @@ export class GameMenu {
   go(id) {
     sfx('click');
     this.close();
-    const ok = world.city?.walkToLot?.(id);
-    const l = (this.hud.miniLabels || []).find(x => x.id === id);
-    if (ok === true && l) this.hud.toast(`Walking to ${l.name}.`);
+    startJourney({ id });
   }
 }

@@ -9,3 +9,5 @@
 .rd .pa li p { margin: 3px 0 0; }
 .rd .pa-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
 .rd .pa-zone { display: inline-flex; align-items: center; gap: 8px; } .rd .pa-zone b { display: block; font-size: 13px; } .rd .pa-zone small { color: var(--ui-dim); }
+.rd .cr .pa-risk { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 14px; background: var(--ui-well); border-left: 4px solid var(--no); }
+.rd .pa-now .btn + .btn { margin-left: -4px; }

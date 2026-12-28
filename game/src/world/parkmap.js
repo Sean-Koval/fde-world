@@ -12,7 +12,7 @@
 //   |                  ===== south walk (rows 30-31) ====           |   (a turbine on the point)
 //   | Freight Yard [frt] yard [cus] || Retail Row [gear] [cat] ||    |   buildings face the boardwalk
 //   |~~~~~~~~ boardwalk (curves south toward the east point) ~~~~~~~~~|
-//   |~~~~~~~~~~~~~~~~ the harbour, boats, a marina pier ~~~~~~~~~~~~~~|
+//   |~~~~~~~~~~~ the harbour, boats, a pier with a light at its end ~~~~~~~|
 //   +---------------------------------------------------------------+
 //   The boardwalk runs out of the west edge (rows 39-41) to the Docks' quay (its rows 12-14).
 //
@@ -20,6 +20,7 @@
 // the park, in the district for its vertical (PARK_DISTRICTS below). Adding a vertical later is one more district
 // row with its slots. tests/world/park.test.mjs checks the walks, doors, connections and props.
 // Pure: no Phaser, so the tests can build it.
+import { dressLawns } from './streetset.js';
 import { hash2 } from './util.js';
 import { railEnds } from './edges.js';
 import { hamletLots } from './hamlet.js';
@@ -54,7 +55,12 @@ export const PARK_PROP_META = {
   turbine: { w: 40, h: 132, a: [0.5, 0.97], c: [14, 120, 12, 10] },
   pallets: { w: 22, h: 16, a: [0.5, 0.94], c: [1, 6, 20, 9] },
 };
-Object.assign(PROP_META, PARK_PROP_META);
+// what stands at the end of the pier (drawn in pier-art.js, brought to life in pier.js)
+export const PIER_PROP_META = {
+  pier_light: { w: 32, h: 92, a: [0.5, 0.96], c: [7, 78, 19, 10] },
+  pier_scope: { w: 14, h: 24, a: [0.5, 0.92], c: [4, 18, 6, 4] },
+};
+Object.assign(PROP_META, PARK_PROP_META, PIER_PROP_META);
 
 // Districts: one per vertical, two slots each. A slot is [the building's centre column, its bottom row, its style,
 // how many tiles it is set back from its walk: so a row of them never stands level].
@@ -80,19 +86,27 @@ const step = (list, x) => { let n = 0; for (const [from, by] of list) if (x >= f
 export const shoreRow = (x) => 42 + step(SHORE, x);
 export const boardwalkTop = (x) => 39 + step(LANDWARD, x);
 
-// The harbour's boats (world/harbour.js draws them): where each one's hull sits, so tests can check that every
-// boat floats. x is the hull's middle, y its waterline (the image's bottom edge), w/hull its hull width and height in
-// px. The motorboat moors east of the marina pier, two rows clear of the curving shore and the boardwalk above it.
+// The harbour's boats (harbour.js draws them): where each one's hull sits, so tests can check that every boat floats.
+// x is the hull's middle, y its waterline (the image's bottom edge), w/hull its hull width and height in px.
+// run: [from, to] for a boat under way, the xs its middle goes between: a loop (the way it faces, and round again from the
+// other side) or, with back, there and back. tie: ropes to the quay, each [from the hull's middle, up from the water, x, y].
 export function harbourBoats(park) {
-  const m = park.marina, pierY0 = (park.H - 3) * T, mx = m.x1 + 2;
+  const d = park.pierHead, L = d.x0 * T, R = (d.x1 + 1) * T, y0 = d.y0 * T;
   return [
-    { kind: 'trawler', art: 'boat_trawler', x: (m.x0 - 2) * T + 2, y: pierY0 - 8, w: 54, hull: 12 },
-    { kind: 'motor', art: 'boat_motor', flip: true, x: mx * T + 10, y: (shoreRow(mx) + 2) * T + 10, w: 36, hull: 8 },
-    // sails east the whole width, on the row below the marina pier's end (row 47), so it never sails through the pier
-    { kind: 'cruiser', art: 'boat_sail', x: 18 * T, y: 48 * T + 14, w: 38, hull: 9, sails: true },
-    { kind: 'row', art: 'boat_row', x: 24 * T, y: (shoreRow(24) + 1) * T + 8, w: 32, hull: 8 },
+    // tied up at the pier's end: the workboat outside, a motorboat across from it, a skiff in the corner behind
+    { kind: 'trawler', art: 'boat_trawler', x: L - 35, y: y0 + 32, w: 54, hull: 12, tie: [[25, 11, L + 2, y0 + 20]] },
+    { kind: 'motor', art: 'boat_motor', flip: true, x: R + 25, y: y0 + 30, w: 36, hull: 8, tie: [[-14, 8, R - 2, y0 + 20]] },
+    { kind: 'dinghy', art: 'boat_dinghy', x: 44 * T, y: (shoreRow(44) + 1) * T + 6, w: 28, hull: 7, tie: [[13, 7, 45 * T + 11, shoreRow(45) * T]] },
+    { kind: 'skiff', art: 'boat_skiff', x: L + 10, y: y0 - 12, w: 26, hull: 7, tie: [[12, 7, d.sx0 * T + 2, y0 - 14]] },
+    { kind: 'row', art: 'boat_row', x: 24 * T, y: (shoreRow(24) + 1) * T + 8, w: 32, hull: 8, tie: [[13, 7, 25 * T + 11, shoreRow(24) * T]] },
+    // under way: one sail far out, clear of the pier's end; one that tacks to and fro inside; somebody rowing
+    { kind: 'cruiser', art: 'boat_sail', x: 18 * T, y: 48 * T + 15, w: 38, hull: 9, run: [-40, park.W * T + 40], speed: 9 },
+    { kind: 'tacker', art: 'boat_sail', x: 36 * T, y: 47 * T + 6, w: 38, hull: 9, run: [3 * T, L - 100], back: true, speed: 7, flip: true },
+    { kind: 'rower', art: 'boat_rower_0', art2: 'boat_rower_1', x: 30 * T, y: 45 * T + 6, w: 32, hull: 8, run: [5 * T, L - 110], back: true, speed: 6, flip: true },
     { kind: 'buoy', art: 'buoy', x: 11 * T + 8, y: (shoreRow(11) + 3) * T, w: 8, hull: 5 },
     { kind: 'buoy', art: 'buoy', x: 40 * T + 8, y: (shoreRow(40) + 3) * T, w: 8, hull: 5 },
+    // the channel past the pier: red to one side of it, green to the other
+    { kind: 'buoy', art: 'buoy', x: L - 58, y: 49 * T + 12, w: 8, hull: 5 }, { kind: 'buoy', art: 'buoy_green', x: R + 50, y: 49 * T + 12, w: 8, hull: 5 },
   ];
 }
 
@@ -101,6 +115,9 @@ export const GREEN = { x0: 22, x1: 41, y0: 16, y1: 29 };   // the rails run roun
 const STOP = { from: 25, to: 34, row: GREEN.y1 - 1, shelter: 27 }; // the platform, just inside the south rails
 const POND = { x0: 6, x1: 12, y0: 20, y1: 24 };
 const MARINA = { x0: 52, x1: 53 };                          // a pier south from the boardwalk
+// and the deck it opens into: a light, a telescope, a seat with the whole harbour in front of it. gap: the px along its
+// front edge with no railing, where a line can be cast or a boat come alongside.
+export const PIER_HEAD = { x0: 50, x1: 55, y0: 45, y1: 47, sx0: MARINA.x0, sx1: MARINA.x1, gap: [51 * T, 53 * T] };
 const TRUCK_YARD = { x0: 10, x1: 13, y0: 33, y1: 38 };      // paved bay between the two warehouses
 
 export function buildPark(companies) {
@@ -152,6 +169,7 @@ export function buildPark(companies) {
   }
   // the marina pier
   fill(MARINA.x0, shoreRow(MARINA.x0), MARINA.x1, H - 3, 'floor_wood');
+  fill(PIER_HEAD.x0, PIER_HEAD.y0, PIER_HEAD.x1, PIER_HEAD.y1, 'floor_wood');
 
   // ---------------- walks (paved, kept clear: nothing ever stands on them)
   const lanes = new Set();
@@ -171,6 +189,7 @@ export function buildPark(companies) {
   // the boardwalk's two landward rows are a walking lane too (the row by the railing takes lamps and benches)
   for (let x = 0; x <= W - 3; x++) for (const y of [boardwalkTop(x), boardwalkTop(x) + 1]) lanes.add(y * W + x);
   for (let y = shoreRow(MARINA.x0); y <= H - 3; y++) for (let x = MARINA.x0; x <= MARINA.x1; x++) lanes.add(y * W + x);
+  for (let x = PIER_HEAD.x0; x < PIER_HEAD.x1; x++) lanes.add(PIER_HEAD.y1 * W + x); // along the deck's front, all but the telescope's corner
 
   // the green: lawn inside a ring of rails; gravel paths from the middle to each side; a paved round in the middle
   const rails = [];
@@ -302,6 +321,11 @@ export function buildPark(companies) {
   // bikes park at the tram stop, where people change to the tram (racks only ever serve a stop, a door or a gate)
   P('bike_rack', STOP.to - 1, STOP.row, {}, [[-4, 0], [-6, 0], [-4, 2]]);
   for (const [x, y] of [[26, 32.4], [41, 32.4]]) at('bush', x * T + 8, y * T + 12);
+  // the end of the pier: the light on its east side, a seat facing out on the west, the telescope in the corner
+  { const { x0, x1, y0, y1 } = PIER_HEAD, still = [[0, 0]];
+    at('pier_light', (x1 - 1) * T + 14, y0 * T + 21, { pier: true }, still);
+    at('bench', (x0 + 1) * T + 1, y0 * T + 30, {}, still);
+    at('pier_scope', x1 * T + 9, y1 * T + 15, {}, still); }
   // the boardwalk: lamps and benches by the railing, bollards along the edge, a few posts on the marina pier
   const doorCols = lots.filter(l => l.street === 'shore').map(l => { const b = lotBoxes(l); return Math.floor((b.apron.x + b.apron.w / 2) / T); });
   const nearDoor = (x) => doorCols.some(d => Math.abs(d - x) <= 2);
@@ -328,10 +352,12 @@ export function buildPark(companies) {
     }
   }
 
+  dressLawns(pl, { ground: g, W, H, busy: lots.map(lotBoxes).filter(Boolean).map(b => b.sprite) }); // rocks, a log, a bird bath, picnics (world/streetset.js)
+
   // where the boardwalk runs off the map: west to the Docks
   const ends = [{ dir: 'west', zone: 'docks', x: 1.6, y: (WEST_GATE.y0 + WEST_GATE.y1) / 2 + 0.5, y0: WEST_GATE.y0, y1: WEST_GATE.y1 }];
   const districts = PARK_DISTRICTS.map(({ name, vertical, color, x, y }) => ({ name, vertical, color, x, y }));
-  return { place: 'park', W, H, T, ground: g, lots, props: pl.props, dropped: pl.dropped, promenades: [], squares: [], walkways: [], tram, tramStops, ends, districts, lanes: [...lanes], green: GREEN, marina: MARINA };
+  return { place: 'park', W, H, T, ground: g, lots, props: pl.props, dropped: pl.dropped, promenades: [], squares: [], walkways: [], tram, tramStops, ends, districts, lanes: [...lanes], green: GREEN, marina: MARINA, pierHead: PIER_HEAD };
 }
 
 // A small version of the city's placer: a prop goes where its base clears every building, door front, walk, rail

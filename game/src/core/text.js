@@ -126,3 +126,5 @@ export function gnums(t) {
   }
   return out;
 }
+// "Dec 26" from a stored YYYY-MM-DD date; an odd date gives nothing.
+export const shortDate = s => { const [y, m, d] = String(s || '').split('-').map(Number); return d ? new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : ''; };

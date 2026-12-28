@@ -2,12 +2,13 @@
 // home, and watch the night: how many records are through, hour by hour, and what the job did each time it met trouble.
 // Rules: core/yard-night.js.
 import { esc } from '../core/text.js';
-import { SYSTEMS, rankOf, finishRound, setDefended, roundSystem } from '../core/yard.js';
+import { SYSTEMS, rankOf, finishRound, secondRun, setDefended, roundSystem } from '../core/yard.js';
 import { nightJob, runNight, nightDefence, nightWhy, nightPattern, jobDials, dialById, optOf, RISKS, RISKS_SHORT, START, END, clock, count } from '../core/yard-night.js';
 import { newSeed, defendSet, defended } from '../core/side.js';
 import { factsHTML, feedHTML, runFeed, scoreHTML, defendHTML, bindDefend, refocus, still } from './side.js';
 import { $, $$, sfx } from './dom.js';
 import { earning } from './sidekit.js';
+import { spotOf } from '../core/yard-spot.js';
 
 const sys = id => SYSTEMS.find(s => s.id === id), ORDER = ['load', 'speed', 'slow', 'twice', 'bad', 'save', 'tell'];
 let lastSys = null;
@@ -28,7 +29,7 @@ const risksHTML = job => `<div class="yn-risks"><span>What has gone wrong here b
 function trackHTML(st, job) {
   const S = stations(job), live = st.phase === 'set', at = live ? st.at || S[0].id : null;
   return `<div class="yn-track${live ? '' : ' ran'}" role="group" aria-label="The job, step by step">${S.map(d => { const v = st.plan[d.id], k = v ? d.opts.findIndex(o => o.id === v) : -1;
-    return `<button class="yn-stop${at === d.id ? ' on' : ''}${v ? ' set' : ''}" data-dial="${d.id}" aria-pressed="${at === d.id}"${live ? '' : ' disabled'}><span class="yn-lever p${k}" aria-hidden="true"><i></i></span><b data-tiny="${esc(d.tiny)}"><span>${esc(d.name)}</span></b><span class="yn-now">${v ? esc(d.opts[k].short) : 'not set'}</span></button>`; }).join('')}</div>`;
+    return `<button class="yn-stop${at === d.id ? ' on' : ''}${v ? ' set' : ''}" data-dial="${d.id}" aria-pressed="${at === d.id}"${live ? '' : ' disabled'}><span class="yn-lever p${k}" aria-hidden="true"><i></i><u></u></span><b data-tiny="${esc(d.tiny)}"><span>${esc(d.name)}</span></b><span class="yn-now">${v ? esc(d.opts[k].short) : 'not set'}</span></button>`; }).join('')}</div>`;
 }
 function dialHTML(st, job) {
   const d = dialById(st.at || stations(job)[0].id), v = st.plan[d.id], all = ready(st, job);
@@ -56,9 +57,9 @@ export function nightHTML(st) {
   const job = jobOf(st), S = sys(st.sys);
   if (st.phase === 'done') return resultHTML(st, job, S);
   if (st.phase === 'why') return `${headHTML(st, job)}${defendHTML(st.def, `${job.who} asks`)}`;
-  if (st.phase === 'run') return `${headHTML(st, job)}<div class="yn-night">${chartHTML(st, job, START)}</div>${feedHTML('The night')}${trackHTML(st, job)}`;
+  if (st.phase === 'run') return `${headHTML(st, job)}<div class="yn-night">${chartHTML(st, job, START)}</div>${trackHTML(st, job)}${feedHTML('The night')}`;
   if (st.phase === 'broke') return `${headHTML(st, job)}<div class="cr-card ym-broke"><div class="cr-title">${st.run.faults.length === 1 ? 'One thing' : `${st.run.faults.length} things`} went wrong</div>${st.run.faults.map(f => `<div class="ym-fail"><p>${esc(f.text)}</p></div>`).join('')}
-      <div class="row"><button class="btn" data-rewire>Change the levers and run it again</button><button class="btn ghost" data-take>Leave it there</button></div><p class="mute sm">The same night again. A second run can earn two stars at most.</p></div><div class="yn-night">${chartHTML(st, job)}</div>`;
+      <div class="row"><button class="btn" data-rewire>Change the levers and run it again</button><button class="btn ghost" data-take>Leave it there</button></div><p class="mute sm">The same night again. A second run earns one star less than it would have the first time.</p></div><div class="yn-night">${chartHTML(st, job)}</div>`;
   return `${headHTML(st, job)}<p class="yd-goal">Set the levers, then go home. The job has to be done by ${clock(job.due)} with nobody watching it.</p>${risksHTML(job)}${factsHTML(job.facts, 'What they told you')}<div class="yn-deck">${trackHTML(st, job)}${dialHTML(st, job)}</div>`;
 }
 const AREA = { speed: 0, slow: 0, load: 1, twice: 1, bad: 1, save: 1, tell: 2 };
@@ -68,8 +69,9 @@ function resultHTML(st, job, S) {
   const order = [0, 1, 2].sort((a, b) => hit.has(a) - hit.has(b)); for (let k = 0; k < o.stars; k++) lines.push({ on: true, label: good[order[k]][0], why: good[order[k]][1] });
   R.faults.slice(0, 3 - lines.length).forEach(f => lines.push({ on: false, label: `${dialById(f.dial).name}.`, why: f.text }));
   if (lines.length < 3) lines.push({ on: false, label: 'It took two nights.', why: 'The first one left them with something to clean up.' });
-  const rows = stations(job).map(d => { const mine = st.plan[d.id], best = job.best[d.id], hurt = R.faults.find(f => f.dial === d.id), same = mine === best;
-    return `<details class="ym-why${same || !hurt ? '' : ' no'}"${hurt ? ' open' : ''}><summary><b>${esc(d.name)}</b> ${esc(optOf(d.id, mine).short)}${same ? '' : hurt ? '' : ' · got away with it'}</summary>${same ? '' : `<p><b>Fits this job:</b> ${esc(optOf(d.id, best).say)}</p>`}<p>${esc(nightWhy(job, d.id))}</p></details>`; }).join('');
+  // open: whatever hurt, tonight or on the first night
+  const hurtBy = (R, d) => R.faults.find(f => f.dial === d.id), rows = stations(job).map(d => ({ d, now: hurtBy(R, d), was: hurtBy(st.first || R, d) })).sort((a, b) => !!b.was - !!a.was).map(({ d, now, was }) => { const mine = st.plan[d.id], best = job.best[d.id], same = mine === best;
+    return `<details class="ym-why${now ? ' no' : ''}"${now || was ? ' open' : ''}><summary><b>${esc(d.name)}</b> ${esc(optOf(d.id, mine).short)}${same ? '' : now ? '' : ' · got away with it'}</summary><div class="ym-wg">${now || was ? `<p><b>What broke:</b> ${esc((now || was).text)}</p>` : ''}<p><b>Why:</b> ${esc(nightWhy(job, d.id))}</p>${same ? '' : `<p><b>Fits this job:</b> ${esc(optOf(d.id, best).say)}</p>`}<p class="ym-spot"><b>At a customer:</b> ${esc(spotOf('night', d.id))}</p></div></details>`; }).join('');
   return `${scoreHTML({ title: o.stars === 3 ? 'A quiet night' : o.stars ? 'They got by' : 'A bad night', lines, best: o.best, defended: defended(st.def.qs, st.def.picks) })}${st.rankLine || ''}
     <div class="yn-night">${chartHTML(st, job)}</div><div class="ym-whys">${rows}</div><div class="yd-take"><b>Take this with you</b><p>${esc(nightPattern(job, (st.first || st.run).faults).text)}</p></div>
     <div class="row yd-foot"><button class="btn" data-again>Another night</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
@@ -83,7 +85,7 @@ export function bindNight(C, pane, { open, foot, rankLine, progress }) {
     const keys = bindDefend(pane, st.def, redraw, () => { st.phase = 'done'; if (defended(st.def.qs, st.def.picks)) earning(() => setDefended(st.sys)); progress(); open(C); pane.scrollTop = 0; refocus('[data-again]'); });
     pane.onkeydown = e => { keys(e); }; return;
   }
-  const end = () => { st.out = finishRound('nights', st.sys, st.seed, Math.min(st.run.stars, st.tries > 1 ? 2 : 3)); st.rankLine = rankLine(st.out); progress(); st.def = { qs: defendSet(st.seed, nightDefence(job)), picks: [], i: 0 }; st.phase = 'why'; open(C); pane.scrollTop = 0; refocus('[data-why="0"]'); };
+  const end = () => { st.out = finishRound('nights', st.sys, st.seed, st.tries > 1 ? secondRun(st.first.stars, st.run.stars) : st.run.stars, st.first.faults[0]?.dial); st.rankLine = rankLine(st.out); progress(); st.def = { qs: defendSet(st.seed, nightDefence(job)), picks: [], i: 0 }; st.phase = 'why'; open(C); pane.scrollTop = 0; refocus('[data-why="0"]'); };
   if (st.phase === 'broke') {
     $('[data-rewire]', pane).onclick = () => { sfx('paper'); st.phase = 'set'; redraw(`[data-dial="${st.at || S[0].id}"]`); };
     $('[data-take]', pane).onclick = end; return;
@@ -104,10 +106,15 @@ export function bindNight(C, pane, { open, foot, rankLine, progress }) {
     else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(k + (e.key === 'ArrowRight' ? 1 : -1)); }
   };
 }
-// The clock moves on to each thing that happens; the line on the chart follows it.
+// The clock moves on to each thing that happens; the line on the chart follows it. On the track, the point that had to
+// deal with it lights up: green if it coped, red with its lever down if it made things worse.
+function lamps(pane, R) {
+  const L = R.log.filter(l => l.dial && (l.role === 'event' || l.role === 'flaw')); let k = 0;
+  return m => { for (; k < L.length && L[k].m <= m; k++) { const l = L[k], b = $(`[data-dial="${l.dial}"]`, pane); if (!b) continue; const bad = l.role === 'flaw' || l.good === false; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); b.classList.toggle('bad', bad || b.classList.contains('bad')); } };
+}
 function playNight(pane, st, job, done) {
   const box = $('.yn-night', pane); let head = START, raf = 0;
   const to = m => { cancelAnimationFrame(raf); const from = head, t0 = performance.now(), D = 260 + Math.min(900, (m - from) * 4);
     const tick = t => { if (!box.isConnected) return; const k = Math.min(1, (t - t0) / D); head = from + (m - from) * k; box.innerHTML = chartHTML(st, job, head); if (k < 1) raf = requestAnimationFrame(tick); }; if (still()) { head = m; box.innerHTML = chartHTML(st, job, m); } else raf = requestAnimationFrame(tick); };
-  const F = st.run.feed; runFeed(pane, F.map((f, k) => ({ ...f, hold: Math.max(320, 200 + Math.min(320, ((F[k + 1]?.m ?? f.m) - f.m) * 1.5)) + (f.tone === 'bad' ? 260 : 0) })), { onStep: (k, e) => to(e.m), onDone: () => { if (still()) done(); else setTimeout(() => { if (box.isConnected) done(); }, 900); } });
+  const F = st.run.feed, light = lamps(pane, st.run); runFeed(pane, F.map((f, k) => ({ ...f, hold: Math.max(320, 200 + Math.min(320, ((F[k + 1]?.m ?? f.m) - f.m) * 1.5)) + (f.tone === 'bad' ? 260 : 0) })), { onStep: (k, e) => { to(e.m); light(e.m); }, onDone: () => { if (still()) done(); else setTimeout(() => { if (box.isConnected) done(); }, 900); } });
 }

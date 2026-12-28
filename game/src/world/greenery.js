@@ -13,16 +13,25 @@ export function greenery(map) {
   const tile = (x, y) => g[Math.max(0, Math.min(H - 1, y))][Math.max(0, Math.min(W - 1, x))];
   const boxes = props.map((p) => { const m = PROP_META[p.name]; if (!m) return { x: p.x - 10, y: p.y - 10, w: 20, h: 12 }; return { x: p.x - m.a[0] * m.w + m.c[0], y: p.y - m.a[1] * m.h + m.c[1], w: m.c[2], h: m.c[3] }; });
   for (const l of lots) { const b = lotBoxes(l); if (b) boxes.push(b.footprint, b.apron, { x: b.sprite.x, y: b.footprint.y, w: b.sprite.w, h: b.sprite.y + b.sprite.h - b.footprint.y }); }
-  const clear = (x, y) => !boxes.some((b) => x > b.x - 7 && x < b.x + b.w + 7 && y > b.y - 3 && y < b.y + b.h + 9);
+  const clear = (x, y, near) => !boxes.some((b) => x > b.x - (near ? 5 : 7) && x < b.x + b.w + (near ? 5 : 7) && y > b.y - (near ? 0 : 3) && y < b.y + b.h + (near ? 2 : 9));
   const beds = new Set(); for (const p of map.promenades || []) for (const [a, b] of p.runs) for (let t = a; t <= b; t++) beds.add(promTile(p, t, 1).join());
   for (const b of [...(map.borders || []), ...(map.wideBeds || [])]) beds.add(b.join());   // and so have the garden borders
-  const add = (kind, x, y) => { if (clear(x, y)) out.push({ name: 'wild_' + kind, x: Math.round(x), y: Math.round(y) }); };
+  const add = (kind, x, y, near) => { if (clear(x, y, near)) out.push({ name: 'wild_' + kind, x: Math.round(x), y: Math.round(y) }); };
   // how far a lawn tile is from anything: wide open grass gets more growing in it, so no part of a green lies bare
   const lone = (x, y) => { for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (!lawn(tile(x + a, y + b))) return false; const px = x * T + 8, py = y * T + 8; return !boxes.some((b) => px > b.x - 26 && px < b.x + b.w + 26 && py > b.y - 26 && py < b.y + b.h + 26); };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const n = tile(x, y), r = (k) => rnd(x, y, 300 + k), px = x * T, py = y * T;
     if (ok && !ok(x, y)) continue;
-    if (beds.has(`${x},${y}`)) continue;                       // the planting strips have their own planting
+    if (beds.has(`${x},${y}`)) {                               // the planting strips: a border of low flowers, one kind to a bed
+      if (!lawn(n)) continue;
+      const kind = 'border_' + 'abc'[Math.floor(rnd(x >> 3, y >> 2, 8) * 3)];
+      const bed = (a, b) => beds.has(`${x + a},${y + b}`), [w, e, u, d] = [bed(-1, 0), bed(1, 0), bed(0, -1), bed(0, 1)]; // a bed narrows to its ends: stay off the kerb there
+      for (const [k, dx, dy] of [[0, 4, 8], [1, 12, 11], [2, 7, 14]]) {
+        const x0 = w ? 0 : 6, x1 = e ? 16 : 10, y0 = u ? 2 : 6, y1 = d ? 16 : 14;
+        if (r(40 + k) < 0.88) add(kind, px + x0 + (x1 - x0) * dx / 16 + r(43 + k) * 2 - 1, py + y0 + (y1 - y0) * dy / 16 + r(46 + k) * 2 - 1, 1);
+      }
+      continue;
+    }
     const wet = [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([a, b]) => tile(x + a, y + b).startsWith('water'));
     if (n.startsWith('grass_dark')) { if (r(1) < 0.55) add(r(2) < 0.65 ? 'fern' : 'grass', px + 3 + r(3) * 10, py + 6 + r(4) * 9); continue; }
     if (!lawn(n)) continue;
@@ -46,7 +55,7 @@ export function forest(map) {
   const { W, H, ground: g } = map, out = [], dark = (x, y) => (g[Math.max(0, Math.min(H - 1, y))]?.[x] || 'grass_dark').startsWith('grass_dark');
   const open = (x, y, d) => { for (let a = -d; a <= d; a++) for (let b = -1; b <= 3; b++) { const X = x + a, Y = y + b; if (X >= 0 && X < W && Y >= 0 && Y < H && !dark(X, Y) && (X < 2 || Y < 2 || X > W - 3 || Y > H - 3)) return true; } return false; };
   const put = (x, y, k) => { if (!open(Math.floor(x), Math.floor(Math.min(H - 1, y)), 2)) out.push({ name: rnd(Math.round(x * 3), Math.round(y * 3), k) < 0.5 ? 'tree_pine' : 'tree_round', x: Math.round(x * T), y: Math.round(y * T) }); };
-  for (let x = 0; x <= W; x += 1.5) if (dark(Math.floor(x), 0)) put(x + rnd(x * 2, 1, 5) * 0.8, 0.55 + rnd(x * 2, 2, 5) * 0.5, 9);
+  for (let x = 0; x <= W; x += 1.15) if (dark(Math.min(W - 1, Math.floor(x)), 0)) put(x + rnd(x * 20, 1, 5) * 0.6, (Math.round(x / 1.15) % 2 ? 0.35 : 0.95) + rnd(x * 20, 2, 5) * 0.4, 9);
   for (let y = 2; y < H + 1; y += 1.6) { if (dark(0, Math.floor(Math.min(H - 1, y)))) put(0.1 + rnd(1, y * 5, 5) * 0.4, y, 10); if (dark(W - 1, Math.floor(Math.min(H - 1, y)))) put(W - 0.2 - rnd(2, y * 5, 5) * 0.4, y, 11); }
   if (dark(4, H - 1)) for (let x = 0.6; x <= W; x += 1.7) if (dark(Math.min(W - 1, Math.floor(x)), H - 1)) put(x + rnd(x * 2, 3, 5) * 0.7, H + 0.35 + rnd(x * 2, 4, 5) * 0.4, 12);
   return out;

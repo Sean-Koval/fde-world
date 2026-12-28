@@ -9,7 +9,7 @@ import { PROFILE, specOf, DEFAULT_LOOK } from '../core/profile.js';
 import { RARITY, SLOTS, SLOT_LABELS, ITEMS, itemById, catalog, worn, equip, unequip, setWorn, nextGoals, SPRITE_SLOTS, rewardsForAward } from '../core/cosmetics.js';
 import { medals, pinned, pinnedLook, togglePin, nextMedals, PIN_MAX } from '../core/medals.js';
 import { wornSpec, iconCanvas } from '../art/cosmetics.js';
-import { awardImg, awardMeter } from './award.js';
+import { awardImg, awardMeter, nearLine, nextName } from './award.js';
 import { $, $$, sfx, People } from './dom.js';
 import { glyph } from '../ui/ui.js';
 import { mountStage, frameOf } from './stage.js';
@@ -45,11 +45,10 @@ function itemDetail(it, w, trying) {
     : it.ok ? (on ? `<button class="btn ghost" data-off="${it.slot}">Take off</button>` : `<button class="btn" data-wear="${it.id}">Wear it</button>`)
       : trying ? '<span class="wd-trynote">You are trying it on. It comes off when you leave.</span>' : ''}</div></div>`;
 }
-const nearLine = m => (m.near ? m.near : m.craft && m.lv ? `${m.have} of ${m.need} companies` : m.need > 1 ? `${m.have} of ${m.need}` : '');
 function medalDetail(m, pins, all) {
   if (!m) {
     const next = nextMedals(3, all);
-    return next.length ? `<div class="wd-det wd-near"><b class="wd-nh">Almost yours</b>${next.map(n => `<button class="wd-nr" data-msel="${n.id}">${awardImg(n, 'aw-s')}<span><b>${esc(n.craft ? `${n.name}, ${['bronze', 'silver', 'gold'][n.lv]}` : n.label)}</b>${awardMeter(n)}<small>${esc(nearLine(n) || n.how)}</small></span></button>`).join('')}</div>`
+    return next.length ? `<div class="wd-det wd-near"><b class="wd-nh">Almost yours</b>${next.map(n => `<button class="wd-nr" data-msel="${n.id}">${awardImg(n, 'aw-s')}<span><b>${esc(nextName(n))}</b>${awardMeter(n)}<small>${esc(nearLine(n) || n.how)}</small></span></button>`).join('')}</div>`
       : '<div class="wd-det"><p>Every badge and medal is yours.</p></div>';
   }
   const on = pins.includes(m.id), gifts = rewardsForAward(m.id).filter(i => !m.craft || i.req.lv > m.lv).map(i => i.label), more = m.craft ? m.lv < 3 : !m.got;
@@ -92,7 +91,7 @@ export function wardrobeHTML(C) {
     <div class="wd-right">
       <div class="wd-sum"><b>${gotM} of ${meds.length}</b> badges and medals · <b>${got} of ${ITEMS.length}</b> rewards</div>
       <div class="wd-tabs" role="tablist">${tabs}</div>
-      <div class="wd-detail" aria-live="polite">${detail}</div>
+      <div class="wd-detail${(tab === 'medals' ? C.wdMedal : C.wdSel) ? ' held' : ''}" aria-live="polite">${detail}</div>
       ${body}
       ${goals.length ? `<div class="wd-goals"><div class="cr-tag">Closest to unlocking</div>${goals.map(g => `<button class="wd-goal" data-goal="${g.id}"><b>${esc(g.label)}</b> ${rar(g.rarity)}<small>${esc(g.how)}</small>${meter(g.have, g.need)}</button>`).join('')}</div>` : '<p class="sm">You have unlocked every reward. Legendary work.</p>'}
     </div>

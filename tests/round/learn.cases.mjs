@@ -2,7 +2,7 @@
 // debrief can show maps to a lesson, Sam has something for every screen of a guided round, and a player who only
 // follows Sam's suggested questions finds every key fact at the guided company.
 import './ls-mock.mjs';
-import { LESSONS, LESSON_BY, LESSON_FOR_DIM, LESSON_FOR_WEAK, lessonsForRound, LEARN, reloadLearn, markRead, answerCheck, clearCheck, setGuide, progressLine } from '../../game/src/core/lessons.js';
+import { LESSONS, LESSON_BY, LESSON_FOR_DIM, LESSON_FOR_WEAK, lessonsForRound, LEARN, reloadLearn, markRead, checksOf, answerCheck, clearCheck, setGuide, progressLine } from '../../game/src/core/lessons.js';
 import { coachFor, suggestion, GUIDE_SID, lastAnswerNote } from '../../game/src/core/coach.js';
 import { DRILL_KINDS } from '../../game/src/core/drills.js';
 import { DIMS, WEAK, score } from '../../game/src/core/scoring.js';
@@ -48,6 +48,15 @@ export async function run(assert) {
   setGuide('offered'); reloadLearn();
   ok(LEARN.read.discovery && LEARN.check.discovery.ok && LEARN.guide === 'offered', 'lesson progress and guide state survive a reload');
   clearCheck('scoping'); reloadLearn(); ok(!LEARN.check.scoping, 'a check can be retried');
+
+  /* more than one question a lesson, and a pass stays a pass */
+  let long = 0, all = 0;
+  for (const l of LESSONS) { const qs = checksOf(l.id); ok(qs.length >= 3 && new Set(qs.map(q => q.q)).size === qs.length, `${l.id}: three different check questions`);
+    for (const q of qs) { all++; ok(q.options.length === 3 && q.options[q.correct] && q.why.length > 30 && !/[—–]/.test([q.q, ...q.options, q.why].join(' ')), `${l.id}: "${q.q.slice(0, 40)}" is complete`); if (q.options.every((o, k) => k === q.correct || o.length < q.options[q.correct].length)) long++; } }
+  ok(long < all * 0.4, `the right answer isn't usually the longest (${long} of ${all})`);
+  const miss1 = answerCheck('discovery', (checksOf('discovery')[1].correct + 1) % 3, 1);
+  ok(miss1 && !miss1.ok && LEARN.check.discovery.ok && LEARN.check.discovery.q === 1, 'a miss on a later question does not take a pass away');
+  ok(answerCheck('discovery', 0, 9) === null, 'an unknown question is ignored');
 
   /* Sam in a guided round */
   const sc = getScenario(GUIDE_SID); ok(sc, 'guided company exists');

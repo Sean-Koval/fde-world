@@ -459,6 +459,9 @@ def build():
     import transit    # tram stops, cafe tables, trucks, pallets, the wind turbine (2x)
     for n, (cv, a, c) in transit.build().items():
         add(n, cv, a, dict(zip('xywh', c)) if c else None)
+    import street     # shrubs, borders, stalls, tubs, lawn things and small animals (2x)
+    for n, (cv, a, c) in street.build().items():
+        add(n, cv, a, dict(zip('xywh', c)) if c else None)
     bus_stop()
     for f in range(3):
         fountain(f)

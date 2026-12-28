@@ -49,6 +49,7 @@ export async function run(assert) {
   ok(!check(itemById('trailhat').req, cr(2)).ok && check(itemById('trailhat').req, cr(3)).ok && check(itemById('notebook').req, cr(2)).ok && !check(itemById('notebook').req, cr(1)).ok, 'a craft opens one piece in silver and a grander one in gold');
   ok(/silver.*3\.5.*three/.test(check(itemById('notebook').req, fresh).how) && check(itemById('notebook').req, cr(1)).close === 0.75, 'and says what it takes and how near you are');
   ok(!check(itemById('masterrobe').req, cr(2)).ok && check(itemById('masterrobe').req, cr(3)).ok && check(itemById('scooter').req, cr(2)).ok, 'all six crafts together open the scooter, then the Master\'s coat');
+  PRO.hist = [{ sid: 'hc-refill-01', date: '2026-12-01', tier: 2, avg: 3.3, af: 0, fin: { discovery: 4, plan: 4, design: 4 }, weak: {} }]; ok(progressFacts().medals.length === 0 && progressFacts().near.c_plan.lv === 1, 'craft badges never count as medals, so the big prizes cost what they did'); PRO.hist = [];
   for (const c of MEDALS.filter(m => m.craft)) ok([2, 3].every(lv => rewardsForAward(c.id, lv).length === 1), `${c.id} opens something in silver and in gold`);
   ok(goals.length === 3 && goals.every(g => !g.ok), 'next goals are three locked rewards');
   // wearing: only unlocked things, one per slot, saved
