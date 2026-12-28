@@ -15,6 +15,7 @@ import { rng } from './drills.js';
 import { recordDrill } from './career.js';
 import { cleanDefended, subSeed } from './side.js';
 import { nightLog } from './yard-night.js';
+import { spotOf } from './yard-spot.js';
 
 export const WIRE_N = 4; // the old quiz: the patch panel still reads its best
 export const LOG_N = 3, LOG_CLEAR = 2, LOG_MADE = 2, ROUND_STARS = 3;
@@ -482,15 +483,16 @@ function pickN(r, n) { return shuffleIdx(r, SYSTEMS.length).slice(0, n).map(i =>
 // `wire` is the old quiz's record: nothing writes it any more, and an old save keeps it.
 const tally = () => ({ tries: 0, best: 0, clears: 0, stars: 0 });
 const GAMES = { maps: ROUND_STARS, nights: ROUND_STARS, logs: LOG_N * 3, wire: 4 };
-const fresh = () => ({ sys: {}, wire: tally(), maps: tally(), nights: tally(), logs: tally(), dv: {} });
+const fresh = () => ({ sys: {}, wire: tally(), maps: tally(), nights: tally(), logs: tally(), dv: {}, red: {}, v: 2 });
 export const YARD = fresh();
 export function loadYard() {
   const s = store.get('yard', null);
   Object.assign(YARD, fresh());
   if (s && typeof s === 'object') {
-    if (s.sys && typeof s.sys === 'object') for (const [id, v] of Object.entries(s.sys)) if (systemById(id) && v && typeof v === 'object') YARD.sys[id] = { seen: Math.max(0, v.seen | 0), right: Math.max(0, v.right | 0) };
+    if (s.sys && typeof s.sys === 'object') for (const [id, v] of Object.entries(s.sys)) if (systemById(id) && v && typeof v === 'object') { const q = YARD.sys[id] = { seen: Math.max(0, v.seen | 0), right: Math.max(0, v.right | 0) }; if (v.old || (s.v !== 2 && q.seen)) q.old = 1; }
     for (const [g, max] of Object.entries(GAMES)) if (s[g] && typeof s[g] === 'object') YARD[g] = { tries: Math.max(0, s[g].tries | 0), best: Math.max(0, s[g].best | 0), clears: Math.max(0, s[g].clears | 0), stars: Math.max(0, Math.min(max, s[g].stars | 0)) };
     YARD.dv = cleanDefended(s.dv, id => !!systemById(id));
+    if (s.red && typeof s.red === 'object') for (const [id, c] of Object.entries(s.red)) if (systemById(id) && c && spotOf(c.g, c.k)) YARD.red[id] = { g: c.g, k: c.k };
   }
   return YARD;
 }
@@ -503,20 +505,28 @@ function note(id, ok) { const v = YARD.sys[id] || (YARD.sys[id] = { seen: 0, rig
 export function levelOf(id) { const v = YARD.sys[id]; if (!v || !v.seen) return 0; return v.right >= EXPERT ? 4 : v.right >= KNOWN ? 3 : v.right >= USED ? 2 : 1; }
 export function serviceLog() { return SYSTEMS.map(s => ({ ...s, level: levelOf(s.id), seen: YARD.sys[s.id]?.seen || 0, right: YARD.sys[s.id]?.right || 0 })); }
 export const metCount = () => SYSTEMS.filter(s => levelOf(s.id) > 0).length;
-// Yard rank: the sum of your service-log levels. Each rank says what it takes, in what you know, not how long you played.
+// Red cards: a system you got wrong carries one until you get it right. g: which game ('map', 'night' or 'log'), k: what
+// broke there, so the card can say how to spot it (yard-spot.js).
+const redCard = (id, ok, g, k) => { if (ok) delete YARD.red[id]; else if (spotOf(g, k)) YARD.red[id] = { g, k }; };
+export const redOf = id => YARD.red[id] || null;
+export const reds = () => SYSTEMS.filter(s => YARD.red[s.id]);
+// Yard rank: the sum of what you know of each system. Meeting one is worth nothing yet: a round you guessed your way
+// through shouldn't move you up. (Points for systems met before that rule, `old`, stay.)
+export const pointsOf = id => { const l = levelOf(id); return l === 1 ? (YARD.sys[id].old ? 1 : 0) : l; };
+// The sum of your service-log levels. Each rank says what it takes, in what you know, not how long you played.
 export const RANKS = [
-  { name: 'Yard hand', at: 0, says: 'New to the yard. Meet the systems.' },
-  { name: 'Coupler', at: 6, says: 'You have met a few systems and wired some of them right.' },
-  { name: 'Signal tech', at: 14, says: 'You know where several systems bite before they do.' },
-  { name: 'Yard lead', at: 24, says: 'Most systems are known to you. Others ask you first.' },
-  { name: 'Yard master', at: 32, says: 'Nearly every system at expert. Nothing here surprises you.' },
+  { name: 'Yard hand', at: 0, says: 'New to the yard. Meet the systems.', work: 'Four fields to join, short logs, and three things that go wrong in a night.' },
+  { name: 'Coupler', at: 6, says: 'You have met a few systems and wired some of them right.', work: 'Five fields. Longer logs, with trouble in them that the job handled well.' },
+  { name: 'Signal tech', at: 14, says: 'You know where several systems bite before they do.', work: 'Some traps only show in records you have to pull first.' },
+  { name: 'Yard lead', at: 24, says: 'Most systems are known to you. Others ask you first.', work: 'Six fields, and one line of the customer\'s note is out of date.' },
+  { name: 'Yard master', at: 32, says: 'Nearly every system at expert. Nothing here surprises you.', work: 'One look fewer, the longest logs, and five things that go wrong in a night.' },
 ];
 export const MAX_POINTS = SYSTEMS.length * 4;
-export const yardPoints = () => SYSTEMS.reduce((n, s) => n + levelOf(s.id), 0);
+export const yardPoints = () => SYSTEMS.reduce((n, s) => n + pointsOf(s.id), 0);
 export function rankOf(p = yardPoints()) {
   let i = 0; RANKS.forEach((r, k) => { if (p >= r.at) i = k; });
   const r = RANKS[i], nx = RANKS[i + 1] || null;
-  return { i, name: r.name, says: r.says, points: p, next: nx ? nx.name : null, need: nx ? nx.at - p : 0, pct: nx ? (p - r.at) / (nx.at - r.at) : 1 };
+  return { i, name: r.name, says: r.says, work: r.work, nextWork: nx ? nx.work : '', points: p, next: nx ? nx.name : null, need: nx ? nx.at - p : 0, pct: nx ? (p - r.at) / (nx.at - r.at) : 1 };
 }
 // Rank before and after a game, for the result screen.
 function rankMove(before) {
@@ -530,15 +540,20 @@ export function yardLine() { const m = metCount(); return m ? `${m} of ${SYSTEMS
 // Which system tonight: any of the nine, but not the one you just had.
 export function roundSystem(seed, last = null) { const r = rng(subSeed(seed, 41)), pool = SYSTEMS.filter(s => s.id !== last); return pool[Math.floor(r() * pool.length)].id; }
 // One round on one system. Two stars show you can use it; three count double. `slot` is 'maps' or 'nights'.
-export function finishRound(slot, sysId, seed, stars) {
+// `miss`: what broke first, for the red card.
+export function finishRound(slot, sysId, seed, stars, miss = '') {
   const before = rankOf(), t = YARD[slot], ok = stars >= 2;
   note(sysId, ok); if (stars >= 3) note(sysId, true);
+  redCard(sysId, ok, slot === 'maps' ? 'map' : 'night', miss);
   const best = stars > t.stars;
   t.tries++; t.best = Math.max(t.best, stars); t.stars = Math.max(t.stars, stars); if (ok) t.clears++;
   save();
   recordDrill({ kind: 'integration', seed }, stars, ROUND_STARS, { misses: ok ? [] : [sysId] });
   return { stars, maxStars: ROUND_STARS, cleared: ok, best, ...rankMove(before) };
 }
+// What a second run is worth: one star less than the same run would have earned the first time, and never less than you
+// already had. Trying again blind doesn't pay; reading what broke does.
+export const secondRun = (first, now) => Math.max(first, now - 1);
 // You could say why: kept per system, for the seal in the service log.
 export function setDefended(sysId) { if (!systemById(sysId)) return; YARD.dv[sysId] = 1; save(); }
 
@@ -578,7 +593,7 @@ export function finishLogs(seed, answers, secs = 0, lv = 0) {
   const res = items.map((it, i) => { const j = judgeLog(it, answers[i]?.line, answers[i]?.fix); return { id: it.id, name: it.name, ...j, hint: !!answers[i]?.hint, stars: logStars(j, answers[i]?.hint) }; });
   const right = res.filter(x => x.ok).length, cleared = right >= LOG_CLEAR, stars = res.reduce((n, x) => n + x.stars, 0);
   const before = rankOf();
-  res.forEach(x => note(x.id, x.ok));
+  res.forEach((x, i) => { note(x.id, x.ok); redCard(x.id, x.ok, 'log', items[i].made || x.id); });
   const best = stars > YARD.logs.stars;
   YARD.logs.tries++; YARD.logs.best = Math.max(YARD.logs.best, right); YARD.logs.stars = Math.max(YARD.logs.stars, stars); if (cleared) YARD.logs.clears++;
   save();
