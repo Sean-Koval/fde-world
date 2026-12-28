@@ -42,3 +42,24 @@ export function joinFor(sc, R, live = true) {
   }
 }
 export const joinLine = j => (j ? `${j.made} ${j.feeds}` : '');
+
+/* ---------- your work so far ---------- */
+// What you wrote on each step you have locked, as { step, rows: [[label, text]] }, for the notebook. Only your own words.
+const PIECE = { in: 'Comes in', out: 'Goes out', sys: 'Their system' }, WHO = { rules: 'Rules or code', model: 'Model', person: 'Person' };
+const CALLED = { ship: 'Ship it', more: 'Label more first', hold: 'Hold it back' };
+export function workSoFar(R, live = true) {
+  if (!R || !R.scr || !R.plan) return [];
+  const w = workOf(R), order = stepsFor(live).map(s => s[0]), now = stepAt(R.scr, live).n, p = R.problem || {}, pl = R.plan, b = w.board || {}, e = w.evals || {};
+  const t = v => String(v || '').trim(), join = l => l.map(t).filter(Boolean).join('; '), out = [];
+  const add = (step, rows) => { const r = rows.map(([l, v]) => [l, t(v)]).filter(x => x[1]); if (r.length && order.indexOf(step) + 1 < now) out.push({ step, rows: r }); };
+  add('Brief', [['Your first guess', (w.brief || {}).hunch]]);
+  const num = t(p.metric) + (t(p.base) ? `, from ${t(p.base)}` : '') + (t(p.target) ? ` to ${t(p.target)}` : '');
+  add('Problem', [['The problem', p.problem], ['The number', t(p.metric) ? num : ''], ['Must not get worse', join([p.g1, p.g2])], ['Goes in', p.ins], ['Waits', p.outs]]);
+  const lane = s => join((pl.parts || []).filter((x, k) => (pl.st || [])[k] === s));
+  add('Plan', [['First slice', pl.slice], ['You keep going if', pl.exit], ['Now', lane('Now')], ['Blocked', lane('Blocked')], ['Later', lane('Later')]]);
+  add('Design', [...(b.nodes || []).map(n => [PIECE[n.k] || WHO[n.who] || 'Step', n.t]), ['Must never', join(b.never || [])], ['You gave up', b.trade]]);
+  const bar = e.bar || {};
+  add('Evals', [['The bar', bar.pct ? `${t(bar.t)} at least ${bar.pct}% of the time` : ''], ['Your call', CALLED[e.call] ? `${CALLED[e.call]}. ${t(e.why)}` : ''], ['After launch', e.after]]);
+  add('Review', (R.probes || []).map((q, k) => [q, (R.probeAns || [])[k]]));
+  return out;
+}

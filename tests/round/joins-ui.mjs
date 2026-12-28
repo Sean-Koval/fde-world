@@ -47,6 +47,11 @@ async function run(label, vp, hist) {
   await press(p, '[data-fill="strong"]'); await sleep(80); await lockProblem(p); await sleep(400);
   check(/The problem is agreed\./.test(await t('#join')) && await clear() && (!first || (await has('#join #coachT') && !(await has('#coachTip')))), `${label}: the plan opens with what it builds on, tips still away`);
   await shot('plan');
+  await press(p, '.rd-steps [data-step="Problem"]'); await sleep(250);
+  const mine = await t('.rd-sheet .nb-w[data-step="Problem"] dd'), wrote = await p.evaluate(() => window.__round.R.problem.problem);
+  check(mine && mine === wrote.trim() && !(await has('.rd-sheet .nb-w[data-step="Plan"]')), `${label}: click a finished step to read what you wrote`); await shot('work');
+  check(await p.evaluate(() => document.querySelector('#round #card').getBoundingClientRect().right <= document.querySelector('.rd-sheet .pane').getBoundingClientRect().left + 1), `${label}: the notebook sits beside the card, not on it`);
+  await p.keyboard.press('Escape'); await sleep(150); check(!(await has('.rd-sheet')) && await p.evaluate(() => window.__round.R.scr) === 'plan', `${label}: and Escape is back at the plan`);
   await p.reload(); await ready(); await sleep(500);
   const card = await t('.rd-pill'); check(/Plan, step 4 of 10\. Last done: the problem\./.test(card), `${label}: after a reload the offer says where you were (${card.replace(/\s+/g, ' ').trim().slice(0, 90)})`);
   await shot('back'); await p.evaluate(() => document.querySelector('.rd-pill [data-a="go"]').click()); await until(p, 'plan'); await sleep(500);

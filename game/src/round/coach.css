@@ -31,4 +31,11 @@ body.in-round:not(.rd-talk):not(.rd-walk) #hud .toast { bottom: 104px; }
 @media (min-aspect-ratio: 5/4) and (min-width: 1180px) { body.in-round.rd-doc[data-rd-sheet="notebook"] .gd-join, body.in-round.rd-doc[data-rd-sheet="notebook"] .gd-tip { margin-left: 12px; width: calc(100% - 404px); } }
 /* The step bar: point at a step to read what it is. */
 .rd-steps .st { cursor: default; } .rd-steps .st:hover > span { color: var(--ui-ink); }
-@media (prefers-reduced-motion: reduce) { .gd-w p.in { animation: none; } } body.ui-still .gd-w p.in { animation: none; }
+.rd-steps button.st { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; } .rd-steps button.st:hover i { background: var(--ok); } .rd-steps button.st:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.rd-steps.moved .st.now i { animation: gd-fill .32s steps(8) both; } @keyframes gd-fill { from { clip-path: inset(-2px 100% -2px -2px); } to { clip-path: inset(-2px -2px -2px -2px); } } body.ui-still .rd-steps.moved .st.now i { animation: none; }
+/* Your own cards in the notebook. */
+.rd-sheet .nb-w { scroll-margin-top: 118px; background: var(--doc); color: var(--doc-ink); padding: 10px 14px 12px; margin: 0 0 10px; box-shadow: 0 1px 0 var(--doc-line-2); } .rd-sheet .nb-w h2 { margin: 0 0 6px; font: 650 15px/1.3 var(--body); color: var(--doc-ink); }
+.nb-w dl { margin: 0; } .nb-w dl > div { display: grid; grid-template-columns: 104px 1fr; gap: 2px 12px; padding: 5px 0; border-top: 1px solid var(--doc-line); font: 400 14px/1.4 var(--body); } .nb-w dt { font-weight: 600; font-size: 13px; color: var(--doc-dim); overflow-wrap: anywhere; } .nb-w dd { margin: 0; overflow-wrap: anywhere; } .nb-w[data-step="Review"] dl > div { grid-template-columns: 1fr; }
+@media (prefers-reduced-motion: reduce) { .gd-w p.in, .rd-steps.moved .st.now i { animation: none; } } body.ui-still .gd-w p.in { animation: none; }
+/* With the notebook beside it, the document gives up the room, so nothing is hidden under the notebook. */
+@media (min-aspect-ratio: 5/4) and (min-width: 1180px) { body.in-round.rd-doc.rd-wide:not(.look-calm)[data-rd-sheet="notebook"] .rd-main.rd-main .wrap { width: calc(100% - 384px); margin-right: 0; } }

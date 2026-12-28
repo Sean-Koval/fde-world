@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { STEPS, stepsFor, stepAt, joinFor, joinLine } from '../../game/src/core/joins.js';
+import { STEPS, stepsFor, stepAt, joinFor, joinLine, workSoFar } from '../../game/src/core/joins.js';
 import { newRound } from '../../game/src/core/round-state.js';
 import { workOf } from '../../game/src/core/steps/work.js';
 
@@ -28,6 +28,18 @@ const live = new Set(scrs.map(scr => { const R = newRound(all[0]); R.scr = scr; 
 check(live.size === scrs.length, 'no two steps open with the same line');
 check(stepAt('plan', true).n === 4 && stepAt('plan', true).of === 10 && stepAt('debrief', false).of === 9 && stepAt('exec', true).last === "Sam's review", 'step numbers count go-live only where a company has it');
 check(stepsFor(true).every(s => s[2] && words(s[2]) <= 16), 'every step says what it is in a line');
+
+// Your work so far: your own words from the steps behind you, nothing else.
+{
+  const sc = all.find(s => s.id === 'fs-onboard-01'), R = newRound(sc); R.scr = 'design'; check(!workSoFar(R).length, 'an empty round has nothing to read back');
+  Object.assign(R.problem, { problem: 'P1', metric: 'M1', base: '5', target: '2', g1: 'G1' });
+  Object.assign(R.plan, { slice: 'S1', exit: 'X1', parts: ['A', 'B', '', '', ''], st: ['Now', 'Later', 'Now', 'Now', 'Now'] });
+  workOf(R).board = { v: 1, nodes: [{ id: 'a', k: 'in', t: 'N1' }], edges: [], never: ['V1'], n: 2 };
+  const seen = JSON.stringify(workSoFar(R)); check(['P1', 'M1, from 5 to 2', 'G1', 'S1', 'X1', '"A"', '"B"'].every(x => seen.includes(x)) && !/N1|V1/.test(seen), 'it reads back the problem and the plan, and not the step still open');
+  R.scr = 'evals'; check(/N1.*V1/.test(JSON.stringify(workSoFar(R))), 'the design joins them once it is locked');
+  const facts = sc.facts.map(f => f.short).filter(Boolean); check(!facts.some(f => JSON.stringify(workSoFar(R)).includes(f)), 'no finding is in it that you did not write');
+  check(!workSoFar(null).length && !workSoFar({ scr: 'plan' }).length, 'an old or empty save is fine');
+}
 
 // A tip for each part the steps point at, read off the steps themselves: a new part without a tip fails here.
 for (const [scr, f] of [['framing', 'framing'], ['plan', 'plan'], ['design', 'design'], ['evals', 'evals']]) {
