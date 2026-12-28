@@ -1,5 +1,8 @@
 // Brookhollow Unified School District: a school. One long corridor of lockers with a classroom, the English staff
 // room, the library and the front office off it, and an assessment office where the exam boxes stay sealed.
+// what the pupils wear: a few plain school looks, none of them grown up
+const PUPILS = [['ponytail', 'copper', 'hoodie', 'teal'], ['crop', 'black', 'tee', 'red'], ['braids', 'black', 'sweater', 'mustard'], ['curly', 'darkbrown', 'varsity', 'navy'], ['bob', 'blonde', 'hoodie', 'plum'], ['afropuff', 'black', 'tee', 'sky'], ['shag', 'brown', 'hoodie', 'forest'], ['wavy', 'auburn', 'cardigan', 'sage'], ['twists', 'black', 'varsity', 'burgundy'], ['sidepart', 'sand', 'hoodie', 'navy']]
+  .map(([hair, hairColor, outfit, top], i) => ({ hair, hairColor, outfit, top, skin: [1, 4, 5, 3, 0, 6, 2, 1, 5, 2][i], tall: 0.86, age: 'young', beard: null, hat: null, acc: [], bottom: 'denim', shoes: 'white', back: null, hold: null }));
 export default {
   id: 'ed-grading-01',
   outside: { wall: 'brick', ground: 'steel' },
@@ -37,17 +40,17 @@ export default {
     ['chalk', 1.6, 0, { lines: ['ESSAY 4', 'CLAIM', 'EVIDENCE', 'WHY IT MATTERS'], id: 'lesson' }], ['chalk', 4.4, 0, { lines: ['THURSDAY', 'DRAFT', 'SWAP', 'REVISE'] }], ['window_wide', 7.8, 0, { seed: 3 }], ['window_wide', 11, 0, { seed: 6 }], ['clock', 13.9, 0],
     ['law_hang', 21.1, 0, { kind: 'pigeon', y: 8, id: 'pigeon' }], ['window_wide', 23.6, 0, { seed: 4 }],
     ['window_wide', 33.4, 0, { seed: 8, drape: 'green' }], ['window_wide', 38.6, 2, { seed: 2 }], ['law_hang', 41.4, 2, { kind: 'pennants', y: 14 }],
-    ['sign', 9.6, 10, { text: 'ROOM 12', m: 'red' }], ['sign', 16.6, 10, { text: 'ENGLISH' }], ['notice', 13.5, 10, { m: 'gold' }], ['law_hang', 22, 10, { kind: 'clubs', seed: 2, y: 8 }], ['sign', 29.2, 10, { text: 'LIBRARY', m: 'green' }], ['sign', 41.4, 10, { text: 'DISTRICT OFFICE' }],
+    ['sign', 9.6, 10, { text: 'ROOM 12', m: 'red' }], ['sign', 16.6, 10, { text: 'ENGLISH' }], ['law_packs', 13.1, 10, { seed: 2, y: 12 }], ['law_hang', 22, 10, { kind: 'clubs', seed: 2, y: 8 }], ['sign', 29.2, 10, { text: 'LIBRARY', m: 'green' }], ['sign', 41.4, 10, { text: 'DISTRICT OFFICE' }],
     ['board', 3.6, 16, { seed: 4, id: 'agreement' }], ['cert', 1.2, 16], ['cert', 2, 16, { m: 'walnut' }], ['clock', 2.8, 16], ['calendar', 9.4, 16],
     ['corkboard', 19.7, 16], ['map', 24.4, 16, { seed: 3 }], ['picture', 27.2, 16, { seed: 1 }], ['extinguisher', 31.2, 16],
     ['tv', 36.6, 16, { id: 'flows', title: 'DATA FLOWS', art: 'map', seed: 6 }], ['keys', 39.4, 16], ['law_hang', 41.2, 16, { kind: 'cables', y: 2 }],
   ],
   items: [
     ['desk', 9.2, 3.1, { m: 'oak', seed: 1, plant: 1 }], ['chair', 10.2, 2.1, { dir: 'down', m: 'red' }], ['shelf_low', 12, 2, { on: 'trophy', seed: 2 }],
-    ...[1.5, 3.2, 4.9, 6.6, 8.3].flatMap((x, i) => [4.7, 6.2, 7.7].map((y, j) => ['law_sdesk', x, y, { seed: i * 3 + j + 1, m: (i + j) % 2 ? 'blue' : 'navy' }])), ['rug', 10.4, 5, { w: 4.4, h: 3.2, m: 'blue', m2: 'gold' }], ['table_round', 11.6, 5.4, { on: 'coffee', m: 'oak', seed: 4 }], ['stool', 10.7, 6.7, { m: 'gold' }], ['stool', 13.4, 6.7, { m: 'gold' }], ['bin', 9.9, 4.6], ['plant', 13.9, 8.4],
+    ...[1.5, 3.2, 4.9, 6.6, 8.3].flatMap((x, i) => [4.7, 6.2, 7.7].flatMap((y, j) => ['law_pdesk', 'law_pchair'].map(n => [n, x, y, { seed: i * 3 + j + 1, m: (i + j) % 2 ? 'blue' : 'navy' }]))), ['rug', 10.4, 5, { w: 4.4, h: 3.2, m: 'blue', m2: 'gold' }], ['table_round', 11.6, 5.4, { on: 'coffee', m: 'oak', seed: 4 }], ['stool', 10.7, 6.7, { m: 'gold' }], ['stool', 13.4, 6.7, { m: 'gold' }], ['bin', 9.9, 4.6], ['law_globe', 13.8, 8.8],
     ['counter', 16.1, 2, { m: 'cream' }], ['fridge', 20, 2.1, { id: 'fridge' }], ['table_round', 16.4, 5.2, { on: 'coffee' }], ['stool', 16, 7, { m: 'blue' }], ['stool', 18.2, 6.6, { m: 'red' }], ['sofa', 21.4, 8.6, { m: 'navy' }], ['rug', 20.2, 4.6, { w: 5.8, h: 3, m: 'navy', m2: 'cream' }], ['coat_rack', 16, 8.2], ['bin', 24.4, 6.6],
     ['desk', 21.7, 5, { m: 'honey', seed: 2, bare: 1 }], ['chair', 22.7, 4, { dir: 'down', m: 'red' }], ['law_piles', 21.7, 5.02, { seed: 7, n: 9, up: 27, band: false }], ['law_piles', 23.6, 5.02, { seed: 8, n: 6, up: 26, m: 'teal' }], ['law_piles', 20.5, 5.1, { seed: 1, n: 12, id: 'essays' }], ['law_piles', 24.8, 5, { seed: 2, n: 10 }], ['law_piles', 24.9, 3.6, { seed: 3, n: 7, m: 'teal' }], ['law_piles', 20.7, 3.9, { seed: 5, n: 5, m: 'gold' }],
-    ['bookshelf', 27, 2, { m: 'oak', seed: 2 }], ['bookshelf', 30, 2, { m: 'oak', seed: 5 }], ['shelf_low', 33.8, 2, { m: 'oak', on: 'plant' }], ['law_reading', 28, 4.8, { w: 5, m: 'honey', seed: 2 }], ['chair', 28.6, 6.8, { m: 'gold' }], ['chair', 31.2, 6.8, { m: 'gold' }], ['armchair', 34.9, 4.4, { m: 'gold' }], ['law_counter', 34, 7.6, { w: 3, m: 'oak', seed: 2, text: 'RETURNS' }], ['law_sealed', 27, 8.6, { kind: 'files', seed: 4 }],
+    ['bookshelf', 27, 2, { m: 'oak', seed: 2 }], ['bookshelf', 30, 2, { m: 'oak', seed: 5 }], ['shelf_low', 33.8, 2, { m: 'oak', on: 'plant' }], ['law_reading', 28, 4.8, { w: 5, m: 'honey', seed: 2 }], ['chair', 28.6, 6.8, { m: 'gold' }], ['chair', 31.2, 6.8, { m: 'gold' }], ['armchair', 34.9, 4.4, { m: 'gold' }], ['law_globe', 33.4, 4.2, { m: 'oak' }], ['law_counter', 34, 7.6, { w: 3, m: 'oak', seed: 2, text: 'RETURNS' }], ['law_sealed', 27, 8.6, { kind: 'files', seed: 4 }],
     ['rug', 39, 5.6, { w: 5, h: 3, m: 'navy' }], ['desk', 40, 6.4, { m: 'walnut', lamp: 1, seed: 3 }], ['chair', 41, 5.4, { dir: 'down', m: 'navy' }], ['shelf_low', 41.9, 4, { on: 'trophy', m: 'walnut', id: 'scores' }], ['plant_tall', 38, 4.2, { m: 'gold' }], ['armchair', 42.8, 8.6, { m: 'gold' }],
     ['law_lockers', 1, 12, { w: 8, m: 'blue', m2: 'gold', seed: 1 }], ['bench', 13.2, 12.2, { m: 'gold' }], ['law_lockers', 20.3, 12, { w: 1.5, m: 'blue', on: 'none' }], ['law_trophy', 25.4, 12, { id: 'trophies' }], ['law_lockers', 34.2, 12, { w: 4.5, m: 'blue', m2: 'gold', seed: 4 }], ['cooler', 43.8, 12.1], ['bench', 27.6, 14.9, { m: 'blue' }], ['plant', 26.4, 14.9, { m: 'gold', seed: 5 }], ['bin', 30.8, 14.9], ['bench', 2, 14.9, { m: 'gold' }], ['plant', 5.2, 14.9, { m: 'gold', seed: 7 }], ['planter', 36.6, 14.9, { m: 'oak' }],
     ['law_counter', 12.2, 20.4, { w: 3, m: 'blue', top: 'honey', text: 'VISITORS', seed: 1 }], ['rug', 13, 22, { w: 5, h: 2.6, m: 'navy', m2: 'gold' }], ['bench', 16, 19.2, { m: 'blue' }], ['plant_tall', 18, 24.3, { seed: 2 }], ['planter', 12, 24.4], ['mat', 14.5, 24.6, {}],
@@ -66,5 +69,12 @@ export default {
     { id: 'staff5', x: 13.6, y: 20.5, face: 'down', work: 'type' },
     { id: 'staff6', x: 19.4, y: 8.8, face: 'up', walk: [[19.4, 8.8, 'up', 3200], [19.4, 4.4, 'up', 4200], [19.6, 14.6, 'left', 1200], [32.3, 8.6, 'up', 3200]] },
     { id: 'staff7', x: 17, y: 19.9, face: 'down', sit: 1 },
+  ],
+  extras: [
+    ...[[1.5, 4.7], [3.2, 4.7], [6.6, 4.7], [1.5, 6.2], [4.9, 6.2], [8.3, 6.2], [3.2, 7.7], [6.6, 7.7]].map(([x, y], i) => ({ x: x + 0.5, y: y + 0.86, face: 'up', do: i % 3 ? 'type' : 'sit', role: 'pupil', look: PUPILS[i], z: y + 0.7 })),
+    [11.2, 7.5, 'up', 'sit', 'pupil', PUPILS[4]], [13.9, 7.5, 'left', 'sittalk', 'teacher', { hat: null }],
+    [18.7, 7.4, 'left', 'eat', 'teacher', { hat: null }], { x: 22.6, y: 9.5, face: 'down', do: 'sit', role: 'teacher', z: 9.8 },
+    [31.7, 7.7, 'up', 'sit', 'pupil', PUPILS[8]], [14.2, 13.1, 'down', 'sit', 'pupil', PUPILS[2]], [15.4, 13.1, 'down', 'sittalk', 'pupil', PUPILS[9]], [28.8, 15.8, 'down', 'sit', 'pupil', PUPILS[6]],
+    [36.4, 13.7, 'up', 'talk', 'pupil', PUPILS[3]], [37.6, 13.7, 'left', 'listen', 'pupil', PUPILS[7]], [5.8, 22.8, 'up', 'sit', 'examiner'],
   ],
 };

@@ -10,7 +10,7 @@ import { uiK } from '../ui/scale.js';
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { A, frame, ensurePerson, ensurePlayer } from '../world/assets.js';
-import { playPerson, actPerson, personOf, setExpression, stepPerson, dir8 } from '../world/people.js';
+import { playPerson, actPerson, personOf, setExpression, stepPerson, dir8, bystander, isDrawn } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { floorOf, planFor, standFor } from '../floors/index.js';
 import { Outside, VIEW, surroundings, plantRound, weathered } from '../floors/outside.js';
@@ -38,6 +38,7 @@ const WALK = 80, RUN = 136, STAFF = 34, GUIDED = 150;
 const SAYS = { talk: ['talk', 3], think: ['think', 1], lean_in: ['nod', 2, 'happy'], new_fact: ['talk', 4, 'content'], vague: ['shrug', 1, 'skeptical'], pitched: ['cross', 1, 'annoyed'], redirect: ['shake', 1] };
 // Staff with nothing to type at pass the time in their own way.
 const HABITS = ['idle', 'read', 'idle', 'phone', 'write', 'idle', 'cross'];
+const SEATED = new Set(['sit', 'sittalk', 'type', 'eat']);
 const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 const lookOf = (id, role, more) => { try { return A.people.lookFor(id, role || '', more); } catch (e) { return A.people.lookFor('x', ''); } };
 const personKey = (id, look) => 'ppl_o_' + slug(id) + '_' + (hashStr(JSON.stringify(look)) % 99999);
@@ -60,7 +61,7 @@ export class OfficeScene extends Phaser.Scene {
     this.people = new Map(); this.staff = []; this.fades = []; this.glows = [];
     this.mode = 'desk'; this.modeId = null; this.near = null; this.path = null; this.used = 0; this.leaving = false;
     world.closeUp = closeUp; fitView(this.game); this.events.once('shutdown', () => { world.closeUp = null; });
-    this.buildFloor(); this.buildPieces(); this.buildCast(d); this.buildStaff(); this.buildLight(); this.buildMarks();
+    this.buildFloor(); this.buildPieces(); this.buildCast(d); this.buildStaff(); this.buildExtras(); this.buildLight(); this.buildMarks();
     this.flair = attachFlair(this, { mode: 'office', keys: false });
     this.buildCamera(); this.buildInput();
     const off = [];
@@ -131,7 +132,7 @@ export class OfficeScene extends Phaser.Scene {
       const img = this.add.image(x * U + q.dx / 2, y * U + q.dy / 2, key, sig).setOrigin(0).setScale(0.5).setDepth((y + (s ? s[1] + s[3] : p.fd - 0.05)) * U);
       img.piece = n; if (id) img.itemId = id; this.blockers.push(img);
       if (p.rise > 40 || p.front) this.fades.push(img);
-      if (p.glow) this.glows.push([x * U + p.glow[0] / 2, (y + p.fd) * U + p.glow[1] / 2 - 8, p.glow[2]]);
+      if (p.glow) this.glows.push([x * U + p.glow[0] / 2, p.glow[1] > 0 ? y * U + p.glow[1] : (y + p.fd) * U + p.glow[1] / 2 - 8, p.glow[2], img.depth]);
       if (p.blink) this.blinkers = [...(this.blinkers || []), [x * U + 4, y * U - 18]];
       if (p.sway && !world.reducedMotion) { img.sway = Math.random() * 6; }
     }
@@ -145,10 +146,17 @@ export class OfficeScene extends Phaser.Scene {
       ...this.info.screens.map(([x, y, w, h]) => [x + w / 2, y + h / 2 + 8, w * 0.95, 0.42 * dark, 'cool', h * 1.4])];
     // the ceiling lights are on where people still are: a pool in each room, two or three in a long one
     for (const r of this.roomBoxes()) { if (this.plan.rooms[r.k]?.out) continue; const n = Math.max(1, Math.round(r.w / 190)), m = Math.max(1, Math.round(r.h / 170)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = r.cx + ((i + 0.5) / n - 0.5) * r.w, y = r.cy + ((j + 0.5) / m - 0.5) * r.h; if (this.f.g.at(Math.floor(x / U), Math.floor(y / U)) === r.k) lamps.push([x, y, Math.min(130, r.w / n * 0.72), 0.2 * dark + 0.05, 'room', Math.min(110, r.h / m * 0.72)]); } }
+    // whoever is still at work where none of that reaches gets a little light of their own
+    const lit = (x, y) => lamps.reduce((s, [a, b, r, k, , ry = r]) => { const d = Math.hypot((x - a) / r, (y - b) / ry); return d < 1 && this.f.roomAt(a, b) === this.f.roomAt(x, y) ? s + k * (1 - d) ** 2 : s; }, 0);
+    for (const p of [...Object.values(this.plan.people || {}), ...(this.plan.staff || []).filter(p => p.work && !p.walk), ...(this.plan.extras || []).map(p => (Array.isArray(p) ? { x: p[0], y: p[1] } : p))]) { const x = p.x * U, y = p.y * U - 8; if (lit(x, y) < 0.07 * dark && !this.plan.rooms[this.f.g.at(Math.floor(x / U), Math.floor(y / U))]?.out) lamps.push([x, y, 58, 0.17 * dark, 'room', 44]); }
     const q = nightLight(this.f.g, { dark, lamps, out: k => !!this.plan.rooms[k]?.out });
     this.textures.addCanvas('night_shade', q.shade); this.textures.addCanvas('night_glow', q.glow);
     this.add.image(q.x, q.y, 'night_shade').setOrigin(0).setScale(q.shadeScale).setDepth(9000).setBlendMode(Phaser.BlendModes.MULTIPLY);
-    this.add.image(q.x, q.y, 'night_glow').setOrigin(0).setScale(q.glowScale).setDepth(9001).setBlendMode(Phaser.BlendModes.ADD);
+    // The light lies on the floor and the walls, under everyone: people stand in front of it. A fainter coat over the room
+    // keeps the furniture and their clothes in the same light without washing out a face.
+    const glow = (depth, a) => this.add.image(q.x, q.y, 'night_glow').setOrigin(0).setScale(q.glowScale).setDepth(depth).setBlendMode(Phaser.BlendModes.ADD).setAlpha(a);
+    glow(-6, 0.8); glow(9001, 0.5);
+    for (const [x, y, s, z] of this.glows) this.add.image(x, y + 5, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0xffc478).setScale(s * 0.36).setAlpha(0.5 + dark * 0.3).setDepth(z + 0.1); // the lamp itself, behind whoever passes
   }
   roomBoxes() {
     if (this._rooms) return this._rooms; const g = this.f.g, m = {};
@@ -233,6 +241,32 @@ export class OfficeScene extends Phaser.Scene {
       const p = this.addPerson('st_' + q.id, info.name, info.role, this.spec(this.plan.id + q.id, info.role || q.role), q.x * U, q.y * U, q.face || 'down', [], { staffId: q.id, sit: q.sit, work: q.work, info });
       if (q.walk && q.walk.length > 1) { p.walk = q.walk.map(([x, y, face, ms]) => ({ x: x * U, y: y * U, face, ms })); p.leg = 0; p.wait = 800 + Math.random() * 2500; p.x = p.s.x; p.y = p.s.y; }
       p.stand = standFor(this.f, q); this.staff.push(p);
+    }
+  }
+  // Colleagues who are simply at work: typing, on the phone, reading, waiting. They have nothing to say and nothing about
+  // them can be used. The room never waits for them: each one comes in once their movement has been drawn, a moment later.
+  static extrasIn(plan) {
+    return (plan.extras || []).map((q) => (Array.isArray(q) ? { x: q[0], y: q[1], face: q[2], do: q[3], role: q[4], look: q[5] } : q)).map((q, i) => {
+      const id = `${plan.id}_x${i}`, anim = q.do || 'type', dir = q.face || 'up', key = 'ppl_x_' + slug(id);
+      return { q, key, anim, dir, rest: anim === 'type' ? 'sit' : null, sit: SEATED.has(anim), spec: () => ({ ...lookOf(id, q.role), ...(q.look || {}) }), t: 3 + (hashStr(key) % 90) / 10 };
+    });
+  }
+  // At the door (world/ahead/scout.js): draw the next of them. False once all are drawn.
+  static meetExtras(scene, id) { return OfficeScene.extrasIn(floorOf(id).plan).some((e) => !bystander(scene, e.key, e.spec, e.anim, e.dir, e.rest)); }
+  buildExtras() { this.extras = OfficeScene.extrasIn(this.plan); this.extraT = 0; }
+  moveExtras(dt) {
+    this.extraT += dt;
+    for (const e of this.extras) {
+      if (!e.s) {
+        // whoever wasn't drawn at the door waits until the room has opened
+        if (this.extraT < 0.2 && !isDrawn(e.key, e.anim, e.dir)) continue; const tex = bystander(this, e.key, e.spec, e.anim, e.dir, e.rest); if (!tex) continue; const { x, y, z } = e.q, h = { x: x * U, y: y * U, facing: e.dir }, seat = e.sit ? this.seatAt(h) : null;
+        const sx = seat?.x ?? h.x, sy = seat ? seat.y : e.sit ? h.y + (e.dir === 'up' ? 1 : 3) : h.y; e.s = this.add.sprite(sx, sy, tex, 0).setOrigin(0.5, 1).setDepth(z != null ? z * U : seat ? seat.depth : e.sit ? h.y - 6 : h.y);
+        if (!e.sit) this.add.image(sx, sy - 1, 'fx_glow').setTint(0x1b1726).setAlpha(0.35).setScale(0.26, 0.09).setDepth(-5);
+        playPerson(e.s, e.anim, e.dir); if (e.s.anims.currentAnim) e.s.anims.setProgress((hashStr(e.key) % 97) / 97); if (world.reducedMotion) e.s.anims.pause(); else { e.s.setAlpha(0); this.tweens.add({ targets: e.s, alpha: 1, duration: 120 }); }
+        continue;
+      }
+      // now and then someone at a keyboard stops to think
+      if (e.anim !== 'type' || world.reducedMotion || (e.t -= dt) > 0) continue; e.idle = !e.idle; e.t = e.idle ? 1.5 + Math.random() * 3 : 5 + Math.random() * 9; if (isDrawn(e.key, 'sit', e.dir)) playPerson(e.s, e.idle ? 'sit' : 'type', e.dir);
     }
   }
   // Someone's face for the talk panel, as they look in the room.
@@ -481,7 +515,7 @@ export class OfficeScene extends Phaser.Scene {
     // out of the front door
     if (this.py > this.f.door.y + 5 && !this.walkIn && !this.leaving && this.mode === 'walk') { this.leaving = true; bus.emit('floor:use', { kind: 'door', id: 'door' }); }
     if (walkMode && !this.leaving) this.checkNear(); else if (this.shown) { this.shown = null; this.near = null; bus.emit('floor:near', null); }
-    this.moveStaff(dt, delta); this.fadeFront(dt); this.updateViews(dt);
+    this.moveStaff(dt, delta); this.moveExtras(dt); this.fadeFront(dt); this.updateViews(dt);
     const calm = world.reducedMotion; for (const m of this.spark) { m.y = m.base - (m.t.kind === 'look' ? 0 : calm ? 0 : Math.abs(Math.sin(time / 260 + m.k)) * 3); if (m.t.kind === 'look') m.setAlpha(calm ? 0.9 : 0.35 + 0.65 * Math.abs(Math.sin(time / 420 + m.k))).setScale(calm ? 1 : 0.8 + 0.5 * Math.abs(Math.sin(time / 420 + m.k))); if (m.t.p) { m.x = m.t.p.s.x; } }
     this.marks.setVisible(this.mode === 'walk');
     for (const q of [...new Set(this.people.values())]) if (q.s._emote) q.s._emote.setPosition(q.s.x, q.s.y - 34);

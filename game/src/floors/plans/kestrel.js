@@ -1,5 +1,6 @@
 // Kestrel Ridge Power, a line depot: the truck bay opens onto a gravel pole yard; crews muster under the big pole map,
 // the engineers draw next door, and inspection paper lands on the desk between the reels.
+const VEST = { outfit: 'hivis' }, HARD = { outfit: 'hivis', hat: 'hardhat' }, CHIEF = { outfit: 'hivis', hat: 'helmet' };
 export default {
   id: 'en-field-01',
   outside: { wall: 'steel', ground: 'steel', pat: 'corr' }, doors: 'walnut',
@@ -37,7 +38,7 @@ export default {
     ['grid_roller', 1.4, 0, { text: 'BAY 1' }], ['grid_roller', 5.9, 0, { text: 'BAY 2' }], ['extinguisher', 10.2, 0], ['window_wide', 14, 0, { m: 'steel', seed: 3 }],
     ['window_wide', 18.6, 0, { m: 'iron', seed: 5 }], ['board', 21.4, 0, { seed: 3, id: 'tally' }], ['window_wide', 24.6, 0, { m: 'iron', seed: 8 }], ['clock', 27.6, 0],
     ['tv', 33.4, 0, { title: 'ASSET MAP', art: 'map', art2: 'bars', id: 'inbox' }], ['window_tall', 37.4, 0, { m: 'gold', drape: 'navy', seed: 2 }], ['picture', 39.1, 0, { seed: 4, m: 'gold' }], ['window_tall', 40.9, 0, { m: 'gold', drape: 'navy', seed: 6 }],
-    ['grid_map', 16.6, 10, { id: 'map', seed: 4 }], ['sign_big', 24.5, 10, { text: 'KESTREL RIDGE' }], ['calendar', 28.9, 10], ['corkboard', 29.9, 10, { id: 'notices', m: 'walnut' }], ['picture', 34.4, 10, { seed: 1 }],
+    ['grid_map', 16.6, 10, { id: 'map', seed: 4 }], ['grid_jobs', 24.3, 10, { seed: 3 }], ['calendar', 28.9, 10], ['corkboard', 29.9, 10, { id: 'notices', m: 'walnut' }], ['sign_big', 34.9, 10, { text: 'KESTREL RIDGE', y: 2 }],
     ['notice', 14.7, 18, { m: 'red' }], ['grid_hang', 18.1, 18, {}], ['board', 31.4, 18, { seed: 1, id: 'hours' }], ['clock', 34.7, 18],
   ],
   items: [
@@ -47,15 +48,21 @@ export default {
     ['grid_plans', 18.6, 4, { seed: 2 }], ['grid_plans', 24.2, 5.4, { seed: 5, kind: 'bare', m: 'cream' }], ['shelf_low', 25.4, 2, { on: 'plant', m: 'oak' }], ['stool', 24.4, 7.6, { m: 'navy' }], ['files3', 18.2, 8.4, { m: 'navy', id: 'binder' }], ['plant_tall', 28, 8.6],
     ['grid_rack', 30.2, 2.6, { kind: 'cold', w: 2, seed: 4 }], ['chair', 32, 4.35, { dir: 'down', m: 'blue' }], ['desk', 31, 5.6, { dual: 1, m: 'ash', seed: 2 }], ['rug', 30.4, 4.8, { w: 5, h: 3, m: 'sky' }], ['table', 30, 8.2, { on: 'books', m: 'ash' }], ['plant', 35, 8.5, { seed: 3 }], ['files', 35, 2],
     ['rug', 37.5, 4.6, { w: 5, h: 3.4, m: 'navy', m2: 'gold' }], ['chair', 39.5, 3.55, { dir: 'down', m: 'gold' }], ['desk', 38.5, 4.8, { m: 'walnut', lamp: 1, seed: 3 }], ['armchair', 37, 7.9, { m: 'navy', id: 'audit' }], ['armchair', 41, 7.9, { m: 'navy' }],
-    ['grid_plans', 17.2, 13.8, { seed: 9, m: 'honey', id: 'log' }], ['stool', 16, 14.8, { m: 'navy' }], ['bench', 18, 16.7, { m: 'navy' }], ['cooler', 38.1, 12], ['counter', 34, 12, { m: 'navy', top: 'ash' }], ['fridge', 41.9, 12],
-    ['table_round', 39, 14.6, { on: 'coffee' }], ['stool', 38, 15.4], ['stool', 41, 15.4], ['table_round', 32.6, 14.8, { on: 'coffee', seed: 4 }], ['stool', 31.6, 15.6], ['stool', 34.6, 15.6], ['bin', 41.8, 16.8], ['plant_tall', 33, 12], ['plant', 21, 12, { seed: 6 }],
-    ['reception', 22.3, 20.4, { m: 'navy', top: 'ash', sign: 'SIGN IN HERE' }], ['mat', 25.5, 24.8, {}], ['bench', 22.2, 24.4, { m: 'gold' }], ['grid_chairs', 24.6, 13.8, { w: 5, m: 'navy' }], ['grid_chairs', 24.6, 15.4, { w: 5, m: 'navy', bills: 1 }], ['planter', 25.6, 17.4], ['coat_rack', 29, 24.6],
-    ['bench', 17.9, 20.7, { m: 'gold' }], ['table', 18.8, 22.6, { m: 'steel', on: 'coffee' }], ['grid_shelf', 14.2, 24.6, { seed: 7 }], ['boxes', 18.6, 24.6], ['coat_rack', 14, 20.4],
+    ['grid_plans', 17.2, 13.8, { seed: 9, m: 'honey', id: 'log' }], ['stool', 16, 14.8, { m: 'navy' }], ['grid_radios', 19.2, 16.95, {}], ['bench', 38.4, 16.9, { m: 'navy' }], ['cooler', 38.1, 12], ['counter', 34, 12, { m: 'navy', top: 'ash' }], ['fridge', 41.9, 12],
+    ['table_round', 39, 14.6, { on: 'coffee' }], ['stool', 38, 15.4], ['stool', 41, 15.4], ['table_round', 34.2, 14, { on: 'coffee', seed: 4 }], ['stool', 33.2, 14.6], ['stool', 36.2, 14.8], ['bin', 42, 16.8], ['plant_tall', 33, 12], ['plant', 21, 12, { seed: 6 }],
+    ['reception', 22.3, 20.4, { m: 'navy', top: 'ash', sign: 'SIGN IN HERE' }], ['mat', 25.5, 24.8, {}], ['bench', 22.2, 24.4, { m: 'gold' }], ['grid_chairs', 24.4, 13.9, { w: 4, m: 'navy' }], ['grid_chairs', 24.8, 15.5, { w: 5, m: 'navy', bills: 1 }], ['grid_relics', 30, 16.9, {}], ['coat_rack', 29, 24.6],
+    ['bench', 17.9, 20.2, { m: 'gold' }], ['grid_glove', 17, 22.6, {}], ['grid_lockers', 14, 24.8, { w: 3, m: 'navy', seed: 1 }], ['boxes', 19, 24.95], ['coat_rack', 14, 20.4],
     ['whiteboard', 39.6, 20, { id: 'desk', seed: 3 }], ['rug', 31.6, 21.2, { w: 7.6, h: 3.8, m: 'blue', kind: 'stripe' }], ['table_long', 32.4, 21.8, { m: 'ash', kind: 'trestle', on: 'plans' }], ['plant_tall', 31, 24.8], ['files', 41.9, 24.6, { on: 'plant' }],
   ],
   people: { tomas: { x: 12.9, y: 6.6, face: 'down', sit: 1 }, priya: { x: 20.9, y: 4.1, face: 'down' }, ben: { x: 32.5, y: 5.7, face: 'down', sit: 1 }, gail: { x: 40, y: 4.9, face: 'down', sit: 1 } },
   exec: { x: 40.8, y: 24.4, face: 'left' }, teammate: { x: 33, y: 25.2, face: 'right' }, desk: { x: 39.9, y: 22.2, face: 'up' },
   meet: [[33.8, 21.9, 'down'], [36.8, 21.9, 'down'], [39.2, 23.6, 'left'], [35.4, 25, 'up']],
+  extras: [
+    [26.6, 13.1, 'down', 'talk', 'line chief', CHIEF], [24.9, 14.8, 'up', 'sit', 'line worker', VEST], [25.9, 14.8, 'up', 'sit', 'line worker'], [27.9, 14.8, 'up', 'sit', 'line worker', HARD],
+    [26.3, 16.4, 'up', 'sit', 'line worker'], [27.3, 16.4, 'up', 'sit', 'line worker', VEST], [29.3, 16.4, 'up', 'sit', 'clerk'], [33.7, 15.5, 'right', 'eat', 'line worker'],
+    [5.6, 7.6, 'left', 'write', 'line worker', VEST], [19.2, 24.2, 'up', 'write', 'technician'], [23.2, 24.9, 'down', 'sit', ''],
+    { x: 11.4, y: 13.1, face: 'up', do: 'think', role: 'line worker', look: HARD, z: 14.8 }, [8.9, 14.8, 'right', 'point', 'line chief', CHIEF], [35.5, 6.2, 'left', 'read', 'data analyst'],
+  ],
   staff: [
     { id: 'staff1', x: 24.4, y: 20.4, face: 'down', work: 'type' },
     { id: 'staff2', x: 26.4, y: 8.3, face: 'up' },

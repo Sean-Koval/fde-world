@@ -47,7 +47,7 @@ export default {
     // the plant
     ['money_lane', 1, 4.7, { w: 23, h: 1.6, open: 'y', walk: 1 }], ['money_lane', 24, 6.3, { w: 3, h: 3.5, dash: 1 }],
     ['money_press', 1.6, 2], ['money_press', 8, 2, { m: 'coral', t: 'teal' }], ['money_kiln', 12.2, 2], ['money_vending', 17.7, 2, { m: 'red' }], ['money_vending', 18.75, 2, { m: 'blue' }], ['table_round', 21, 2.3, { on: 'coffee', m: 'white' }], ['stool', 20.3, 2.9, { m: 'teal' }], ['stool', 23, 2.9, { m: 'teal' }],
-    ['money_booth', 25.2, 3.5], ['money_conveyor', 2.4, 6.7, { w: 17 }], ['money_pallet', 20.4, 6.6, { m: 'teal' }], ['money_pallet', 20.4, 8, { m: 'coral', n: 3 }], ['money_pallet', 24.5, 7, { m: 'gold', n: 3 }], ['money_pallet', 24.5, 8.5, { m: 'coral' }], ['bin', 1, 8.8],
+    ['money_booth', 25.2, 3.5], ['money_conveyor', 2.4, 6.7, { w: 17 }], ['money_pallet', 20.4, 6.6, { m: 'teal' }], ['money_pallet', 20.4, 8, { m: 'coral', n: 3 }], ['money_pallet', 24.5, 7, { m: 'gold', n: 3 }], ['money_pallet', 24.5, 8.5, { m: 'coral' }], ['bin', 1, 8.8], ['money_tilecar', 5.4, 2.4, { t: 'teal', seed: 1 }], ['money_glaze', 13.2, 8.9], ['money_tilecar', 17.6, 8.8, { seed: 3 }],
     // goods-in and the yard
     ['money_yard', 36, 11, { w: 10, h: 16 }], ['money_lane', 38.4, 11, { w: 5.2, h: 8, white: 1, open: 'x' }], ['money_lane', 37, 21, { w: 8, h: 4, hatch: 1, white: 1 }], ['money_lane', 38.8, 8.3, { w: 4.4, h: 1.7, hatch: 1 }],
     ['money_lorry', 39, 10.95], ['money_rack', 33, 2, { seed: 1 }], ['money_rack', 37.05, 2, { seed: 5 }], ['money_forklift', 34.6, 4.6], ['money_pallet', 38.4, 5.6, { m: 'teal', n: 3 }], ['table', 43, 5.2, { id: 'deliveries', on: 'print', m: 'steel' }], ['money_pallet', 43, 7.6, { m: 'gold' }], ['money_pallet', 36.2, 8.4, { n: 2 }],
@@ -55,7 +55,7 @@ export default {
     ['money_glassv', 8, 11], ['desk', 2.4, 13.6, { m: 'white', dual: 1, plant: 1, seed: 3 }], ['chair', 3.4, 12.6, { dir: 'down', m: 'teal' }], ['shelf_low', 5, 12, { id: 'binders', m: 'white', on: 'none' }], ['files', 1, 12, { m: 'teal' }], ['plant', 1, 14.8, { m: 'white' }],
     ['money_bench4', 9.7, 14, { a: 'teal', seed: 2 }], ['money_bench4', 16.3, 14, { a: 'coral', seed: 5, plant: 1 }],
     ...[[10.7, 16], [13.7, 16], [17.3, 16], [20.3, 16]].map(([x, y]) => ['chair', x, y, { m: 'teal' }]), ...[[10.7, 13], [13.7, 13], [17.3, 13], [20.3, 13]].map(([x, y]) => ['chair', x, y, { m: 'teal', dir: 'down' }]),
-    ['desk', 23.2, 14, { m: 'honey', dual: 1, lamp: 1, seed: 1 }], ['chair', 24.2, 13, { dir: 'down', m: 'coral' }], ['printer', 22.2, 11.8, { id: 'report' }], ['table', 24.9, 11.7, { id: 'tray', on: 'print' }], ['boxes', 24, 16.8], ['bin', 26, 16.8],
+    ['desk', 23.2, 14, { m: 'honey', dual: 1, lamp: 1, seed: 1 }], ['chair', 24.2, 13, { dir: 'down', m: 'coral' }], ['printer', 22.2, 11.8, { id: 'report' }], ['table', 24.9, 11.7, { id: 'tray', on: 'print' }], ['money_invoices', 22.8, 16.9], ['bin', 26, 16.8], ['boxes', 9.4, 17],
     // mailroom
     ['money_pigeon', 30, 12, { id: 'inbox' }], ['money_mailcart', 32.8, 16.4], ['boxes', 30.1, 16.7],
     // the CFO
@@ -77,5 +77,16 @@ export default {
     { id: 'staff5', x: 11, y: 8.6, face: 'up', walk: [[11, 8.4, 'up', 6400], [4.6, 8.4, 'up', 5200], [3.2, 5.2, 'up', 4200], [14, 5.2, 'up', 4600]] },
     { id: 'staff6', x: 42, y: 6.6, face: 'up', walk: [[42.2, 6.2, 'right', 4600], [40.8, 7.8, 'down', 5200], [37.4, 7.2, 'left', 2600], [36, 4.1, 'up', 4200]] },
     { id: 'staff7', x: 15.5, y: 21.5, face: 'down', work: 'type' },
+  ],
+  extras: [
+    // the works: a press, the glaze bench, the belt, a break
+    [9.2, 4.6, 'up', 'think', 'line worker', { outfit: 'coverall', top: 'teal', bottom: 'teal', legs: undefined }], [15, 8.8, 'down', 'write', 'line worker', { outfit: 'apron', top: 'coral' }], [18.2, 6.5, 'down', 'read', 'line worker'], [20.8, 3.8, 'right', 'eat', 'line worker'], [23.5, 3.8, 'left', 'sittalk', 'line worker'],
+    // goods-in
+    [37.8, 5.2, 'right', 'write', 'dock hand'],
+    // accounts payable
+    [14.2, 16.9, 'up', 'type', ''], [11.2, 13.8, 'down', 'sittalk', ''], [20.8, 13.8, 'down', 'type', ''], [24.5, 16.8, 'down', 'write', 'clerk'], [33.6, 15.4, 'left', 'read', 'clerk'],
+    // the front office, and someone waiting for the CFO
+    { x: 2.3, y: 24.8, face: 'down', do: 'sit', role: 'manager', z: 25.1 },
+    [11.3, 25.5, 'down', 'sit', ''], [33.5, 21.6, 'up', 'think', 'engineer'],
   ],
 };

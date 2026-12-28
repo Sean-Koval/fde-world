@@ -37,7 +37,7 @@ export default {
     ['health_trialboard', 26.2, 0, { id: 'board' }], ['window', 30.4, 0, { seed: 9 }], ['tv', 31.75, 0, { id: 'enrolment', title: 'ENROLLMENT', art: 'bars', art2: 'chart' }],
     ['sconce', 42.1, 0], ['window', 42.8, 0, { seed: 13, drape: 'plum' }],
     ['gauges', 5.15, 13], ['sign', 7.22, 13, { text: 'COLD STORE', m: 'blue' }],
-    ['health_vitals', 12.4, 13], ['health_gloves', 14, 13], ['health_eyechart', 18.6, 13],
+    ['health_vitals', 12.4, 13], ['health_gloves', 14, 13], ['health_eyechart', 18.6, 13], ['health_anatomy', 19.7, 13],
     ['sign_big', 21.3, 13, { text: 'HALVORSEN', m: 'plum' }], ['notice', 24.8, 13, { m: 'plum' }], ['picture', 25.7, 13, { seed: 4, m: 'white' }],
     ['corkboard', 36.4, 13, { seed: 3 }],
     ['clock', 43.6, 13],
@@ -62,5 +62,13 @@ export default {
     { id: 'staff5', x: 13.4, y: 7.9, face: 'up', walk: [[13.4, 7.9, 'up', 5200], [11, 3.9, 'up', 4600], [8.7, 17.4, 'left', 900], [4.4, 17.2, 'up', 4200], [10.6, 12.2, 'up', 900], [17.8, 7.9, 'up', 5000]] },
     { id: 'staff6', x: 21.4, y: 11.9, face: 'up', work: 'type' },
     { id: 'staff7', x: 27.4, y: 7.8, face: 'up', walk: [[27.2, 3.4, 'up', 5200], [27, 8.6, 'down', 900], [26.6, 12.2, 'up', 3000], [27.6, 17.4, 'left', 2400], [28, 12.6, 'up', 800], [31.8, 3.9, 'up', 4600]] },
+  ],
+  // colleagues, patients and callers: they are busy and never speak
+  extras: [
+    { x: 13.2, y: 17.35, face: 'down', do: 'sit', role: 'volunteer', z: 18.1 }, { x: 13.2, y: 21.35, face: 'down', do: 'sittalk', role: 'volunteer', z: 22.1 }, [15.9, 18.9, 'left', 'write', 'study nurse'], [19.2, 18.5, 'down', 'idle', 'volunteer'],
+    [19.6, 4.2, 'down', 'read', 'lab scientist'], [21.8, 7.9, 'up', 'write', 'lab scientist'], [16.1, 12.3, 'up', 'sit', 'lab technician'],
+    [29.9, 9, 'down', 'type', 'coordinator'], [32.9, 12.1, 'up', 'type', 'coordinator'], [35.1, 6.9, 'up', 'type', 'data analyst'],
+    { x: 27.35, y: 19.9, face: 'down', do: 'sit', role: 'volunteer', z: 20.2 }, { x: 29.3, y: 19.9, face: 'down', do: 'sittalk', role: 'volunteer', z: 20.2 }, [22.1, 18.5, 'up', 'type', 'study monitor'],
+    [7.6, 18.2, 'left', 'write', 'lab technician'], { x: 43.7, y: 23.4, face: 'left', do: 'eat', role: 'lab technician', z: 23.8 }, { x: 42.1, y: 22.6, face: 'right', do: 'eat', role: 'study nurse', z: 23.0 },
   ],
 };

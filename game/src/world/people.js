@@ -123,7 +123,17 @@ function tick() {
 }
 
 const CARD = ['down', 'left', 'right', 'up'];
-/** Make a person. opts.warm: which movements to get ready in spare moments ('walk' and 'idle' in 4 directions by default). */
+/** Someone in the background who only ever does one thing: nothing is drawn for them but that movement (and `rest`, when
+ *  there is time). Returns the texture once it is ready to show, null until then: ask again next frame. */
+export function bystander(scene, key, spec, anim, dir, rest = null) {
+  hook(scene.sys.game); let p = who.get(key); const tk = texKey(key, anim, dir);
+  if (p && strips.get(tk)?.tex && !scene.textures.exists(tk)) { forget(key); p = null; }
+  if (!p) { p = { key, spec: spec(), tm: scene.textures, at: ++met }; who.set(key, p); warm(p, [anim], [dir], true); if (rest) warm(p, [rest], [dir]); }
+  return strips.get(tk)?.tex ? tk : null;
+}
+export const isDrawn = (key, anim, dir) => !!strips.get(texKey(key, anim, dir))?.tex;
+/** Make a person. opts.warm: which movements to get ready in spare moments ('walk' and 'idle' in 4 directions by
+ *  default). */
 export function ensurePerson(scene, key, spec, opts = null) {
   const game = scene.sys.game; hook(game);
   let p = who.get(key);
