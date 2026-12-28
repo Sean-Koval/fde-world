@@ -23,3 +23,8 @@
 .rd .rs-go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .rd .rs-go .mute { font-size: 13px; }
 .rd.calm-motion .rs-one { transition: none; } @media (prefers-reduced-motion: reduce) { .rd .rs-one { transition: none; } }
+@media (min-width: 940px) and (max-height: 700px) {
+  .rd .rs-top > .frame { padding: 14px 20px; } .rd .rs-one h1 { margin-bottom: 6px; } .rd .rs-two > div { padding: 8px 12px; font-size: 14px; line-height: 1.45; } .rd .rs-two small { margin-top: 5px; } .rd .rs-go { margin-top: 8px; }
+}
+/* A part that has just been opened starts clear of Sam's line under the top bar. */
+.rd-main:has(#lamps) .sec { scroll-margin-top: 36px; }

@@ -27,6 +27,7 @@ import { loadWorks } from '../core/works.js';
 import { loadDocks } from '../core/docks.js';
 import { reloadLearn } from '../core/lessons.js';
 import { PARK_DISTRICTS } from '../world/parkmap.js';
+import { debriefOf } from '../core/debriefs.js';
 import { pathHTML, bindPath } from './path.js';
 import { glanceHTML, bindGlance, bar, move, tone } from './glance.js';
 import { scoreline, notesOn, FIVE, wayOf } from '../core/scoreline.js';
@@ -235,7 +236,7 @@ function histDetailHTML(x, i) {
     ${b.xn ? `<h2>Your explanation</h2><p class="mute sm">${esc(b.xn)}</p>` : ''}
     ${b.d2 ? `<h2>Second draft</h2><p class="sm">You rewrote the ${esc(String(b.d2.k))} card: ${fmt(b.d2.b)} to ${fmt(b.d2.a)} on the scripted checks.</p>` : ''}
     ${!x.dbf ? '<p class="mute sm">This round was played before debriefs were saved, so only the scores are kept.</p>' : ''}</div>
-    <div class="row" style="margin-top:14px"><button class="btn sm" data-replay="${esc(x.sid)}">Play ${esc(histName(x))} again</button><p class="mute sm">You've read these answers, so a replay counts for less and never moves your title.</p></div>`;
+    <div class="row" style="margin-top:14px">${debriefOf(x.awardId) ? `<button class="btn sm" data-reopen="${esc(x.awardId)}">${x.take ? 'Read the whole debrief' : 'Finish the debrief'}</button>` : ''}<button class="btn sm${debriefOf(x.awardId) ? ' ghost' : ''}" data-replay="${esc(x.sid)}">Play ${esc(histName(x))} again</button><p class="mute sm">You've read these answers, so a replay counts for less and never moves your title.</p></div>`;
 }
 function bindHistory(C, pane) {
   $$('[data-h]', pane).forEach(b => b.onclick = () => openRound(C, pane, +b.dataset.h));
@@ -243,6 +244,7 @@ function bindHistory(C, pane) {
   $$('[data-hskill]', pane).forEach(b => b.onclick = () => { const k = b.dataset.hskill; showSkill(C, pane, k); const again = $$('[data-hskill]', pane).find(x => x.dataset.hskill === k); if (again) again.focus({ preventScroll: true }); });
   const al = $('[data-hall]', pane); if (al) al.onclick = () => { sfx('click'); C.histAll = true; openCareer(C, 'history'); };
   const fr = $('[data-first]', pane); if (fr) fr.onclick = () => { const { now } = standing(); C.closeSheet(true); if (!(now.kind === 'round' && C.R && C.R.sid === now.id)) C.enter(now.id); };
+  const ro = $('[data-reopen]', pane); if (ro) ro.onclick = () => C.reopen(ro.dataset.reopen);
   const bk = $('[data-back]', pane); if (bk) bk.onclick = () => { C.histSel = null; openCareer(C, 'history'); };
   const rp = $('[data-replay]', pane); if (rp) rp.onclick = () => { const id = rp.dataset.replay; C.histSel = null; C.closeSheet(true); C.enter(id); };
 }

@@ -127,6 +127,7 @@ const steps = [
   ['random work words in the real page stay under 2 on every card', 'node tests/round/nonsense-ui.mjs hc-refill-01,lg-dispatch-01 @words'],
   ['playtest, what you typed survives: the executive meeting and your questions', 'node tests/round/playtest-ui.mjs --only=774,774b,766,765'],
   ['playtest, evals over the hours, the letter, the two boards in the debrief', 'node tests/round/playtest-ui.mjs --only=762,763,773,777,779,780,781'],
+  ['the end of a round: the one thing first, closing at any point keeps everything, and the card leads on', 'node tests/round/results-ui.mjs'],
   ['go-live: eight weeks after a strong and a weak design', 'node tests/round/golive-ui.mjs'],
   ['engagements under way: several at once, damage, two computers, a copy loaded elsewhere', 'node tests/round/visits.test.mjs'],
   ['leaving from every step, visiting another company and coming back; two tabs; a full house; a damaged save', 'node tests/round/visits.mjs'],

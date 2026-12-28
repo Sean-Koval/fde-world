@@ -80,7 +80,13 @@ quote the answer key or name a fact the player hasn't found (`tests/round/reacti
    scored under 3.5, the player can rewrite the weakest one once, with a three-minute clock, before seeing a 4. The
    scripted checks score it before and after; the committee's score, tier and record don't change. Then
    facts found and missed, a strong question path, mid-round changes, the player's cards beside a 4, the ship
-   question, and a takeaway (required to close). Closing records the round, moves the tier, emits `round:closed`.
+   question, and a takeaway. The verdict stands beside **the one thing to work on** (`core/onething.js`, `round/results.js`): the
+   lowest part, the player's own words, what a stronger answer adds, and the rewrite or the lesson that acts on it. It shows
+   nothing from a 4's card before "Compare with a 4". The round can be closed at any point: closing records it, moves the
+   tier and emits `round:closed` at once, and the whole debrief is kept (`core/debriefs.js`, the latest twelve) to finish
+   from the closing card or Career, History. A round opened again that way has `R.shut`: `C.save` writes it to its own
+   place, and the takeaway, ship answer or second draft join its line in the history (`amendRound`), never a score, the
+   tier or the date. The closing card's buttons come from `core/standing.js`: the next company or drill.
    The ship question's options are written per scenario at about the same length, and show in an order seeded by the
    company and the round's start (`R.shipOrder`, so a resume keeps it). `tests/round/mcq-bias.test.mjs` checks that
    no multiple choice in the game (ship questions, lesson checks, drills) can be answered by picking the longest.
