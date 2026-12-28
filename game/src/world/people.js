@@ -25,7 +25,10 @@ const WALK_PACE = 74, RUN_PACE = 128;           // world units a second those ra
 const who = new Map();          // person key -> { key, spec, tm, look }
 const strips = new Map();       // texture key -> { person, anim, dir, next, n, canvas, ctx, img, tex }
 const queue = [];               // strips to finish in spare moments
-let hooked = null, ticking = false;
+let hooked = null, ticking = false, blank = false, turn_ = 0;
+// In the worker that gets places ready (world/ahead) nobody is looked at: people are named there, not drawn.
+export const namesOnly = () => { blank = true; };
+export const everybody = () => [...who.values()];
 
 const baseKey = k => k.split('!')[0];
 const texKey = (key, anim, dir) => (anim === 'idle' && dir === 'down' ? key : `${key}~${anim}~${dir}`);
@@ -43,6 +46,7 @@ function strip(p, anim, dir) {
   return s;
 }
 function drawNext(s) {
+  if (blank) { s.next++; return; }
   s.img.data.fill(0);
   try { drawFrame(s.img.data, FW, 0, 0, s.p.spec, s.dir, s.anim, s.next); } catch (e) { console.warn('[people] could not draw', s.tk, e); }
   s.ctx.putImageData(s.img, s.next * FW, 0);
@@ -63,6 +67,7 @@ function finish(s) {
 // street full of people is up at once and everyone starts to breathe a moment later.
 function first(s) {
   if (s.tex) return s.tex;
+  if (blank) return finish(s);
   drawNext(s); const n = s.next, img = s.img;
   for (let i = n; i < s.n; i++) s.ctx.drawImage(s.canvas, 0, 0, FW, FH, i * FW, 0, FW, FH);
   s.next = s.n; finish(s); s.next = n;
@@ -99,6 +104,7 @@ function makeAnim(am, p, anim, dir, k) {
 
 // Spare moments: a few milliseconds a frame until every strip that was asked for is drawn.
 function warm(p, anims, dirs, front = false) {
+  if (blank) return;
   for (const an of anims) for (const d of dirs) { const s = strip(p, an, d); if (!s.tex && !queue.includes(s)) { if (front) queue.unshift(s); else queue.push(s); } }
   if (!ticking && queue.length) { ticking = true; tick(); }
 }
@@ -128,6 +134,7 @@ export function ensurePerson(scene, key, spec, opts = null) {
     who.set(key, p);
     first(strip(p, 'idle', 'down'));
   }
+  p.at = ++turn_;
   const o = opts && typeof opts === 'object' ? opts : {};
   if (o.soft) p.soft = true;
   warm(p, o.warm || ['walk', 'idle'], o.dirs || CARD);
@@ -153,6 +160,13 @@ export function forget(key) {
   for (const [tk, s] of strips) if (s.p === p) { strips.delete(tk); if (s.tex && p.tm.exists(tk)) p.tm.remove(tk); }
   const am = hooked && hooked.anims;
   if (am) for (const a of ANIM_NAMES) for (const d of DIR8) { const k = `${key}_${a}_${d}`; if (am.anims.has(k)) am.remove(k); }
+}
+/** Let go of people met inside companies, but for the `keep` met last and anyone still on a stage. Answers how many went. */
+export function forgetMet(game, prefix = 'ppl_o_', keep = 30) {
+  const shown = new Set(game.scene.scenes.flatMap(sc => (sc.children ? sc.children.list : [])).map(o => o.texture && baseKey(o.texture.key.split('~')[0])));
+  const old = everybody().filter(p => p.key.startsWith(prefix) && !p.key.includes('!')).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(keep).filter(p => !shown.has(p.key));
+  for (const p of old) for (const k of [...who.keys()]) if (baseKey(k) === p.key) forget(k);
+  return old.length;
 }
 export const personOf = key => who.get(key) || null;
 

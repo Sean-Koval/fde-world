@@ -20,6 +20,30 @@ P.addCanvas = function (key, source, skipCache) {
   try { return add.call(this, key, source, skipCache); } finally { delete c.getImageData; }
 };
 
+// Phaser makes seven pictures the size of the window for masks and effects, and makes them again whenever the canvas changes
+// size: some 90 MB on a 2560-wide screen, and a wait at every door on a slow computer. Nothing here uses a bitmap mask or an
+// effect, so they start as one pixel each and only get their size the first time something draws into one.
+const RT = Phaser.Renderer.WebGL.RenderTarget.prototype, size = RT.init, use = RT.bind, R3 = Phaser.Renderer.WebGL.WebGLRenderer.prototype, boot = R3.boot;
+let starting = false;
+RT.init = function (w, h) { this.spare = starting; return size.call(this, starting ? 1 : w, starting ? 1 : h); };
+RT.bind = function (...a) {
+  if (this.spare) { this.spare = false; this.setAutoResize(true); this.resize(Math.ceil(this.renderer.width * this.scale), Math.ceil(this.renderer.height * this.scale)); }
+  return use.apply(this, a);
+};
+R3.boot = function () {
+  starting = true; try { boot.call(this); } finally { starting = false; }
+  for (const t of spares(this)) t.setAutoResize(false);
+};
+export const spares = (r) => [r.renderTarget, r.maskTarget, r.maskSource, ...Object.values(r.pipelines.pipelines.entries).flatMap((p) => p.renderTargets || [])].filter((t) => t && t.spare);
+
+// As it loads, Phaser draws two tiny pictures to find out whether a canvas can multiply colours, and on a busy start reading
+// the answer back can take 200 ms. Every browser that runs this game can, so it is told so.
+const Pool = Phaser.Display.Canvas.CanvasPool, create2D = Pool.create2D;
+Pool.create2D = function (parent, ...a) {
+  if (!(parent instanceof HTMLImageElement)) return create2D.call(this, parent, ...a);
+  return { getContext: () => ({ drawImage() {}, getImageData: () => ({ data: [255, 0, 0, 255] }) }) };
+};
+
 // One compiled program for each kind of shader. Phaser compiles it again for every quad that uses it (the night and the water
 // of each place you walk into), which stops the picture for a moment each time.
 const S = Phaser.GameObjects.Shader.prototype, W = Phaser.Renderer.WebGL.WebGLRenderer.prototype, set = S.setShader, make = W.createProgram, drop = W.deleteProgram;

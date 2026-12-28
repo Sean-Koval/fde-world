@@ -21,7 +21,7 @@ function start() {
   w.onerror = (e) => { e.preventDefault?.(); quit(e.message || 'the worker did not start'); };
   w.onmessage = ({ data }) => {
     clearTimeout(timer); const p = busy; busy = null; if (!p || p.id !== data.id) return next();
-    if (data.error) { console.warn('[world] could not get ready:', p.name, data.error); p.state = 'done'; p.pictures = []; p.ready(false); } else { p.state = 'done'; p.pictures = data.pictures; p.notes = data.notes; p.ms = data.ms; p.ready(true); }
+    if (data.error) { console.warn('[world] could not get ready:', p.name, data.error); p.state = 'done'; p.pictures = []; p.ready(false); } else { p.state = 'done'; p.pictures = data.pictures; p.people = data.people || []; p.notes = data.notes; p.ms = data.ms; p.ready(true); }
     next();
   };
   w.postMessage({ art: Object.fromEntries(artFiles().map(([k, url]) => [k, new URL(url, location.href).href])), store: saved() });
@@ -48,17 +48,27 @@ export function ahead(scene, data, want = 1) {
   for (const q of inside.slice(0, Math.max(0, inside.length - KEEP))) if (q !== p && q.state === 'done') drop(q);
   next(); return p.promise;
 }
-const drop = (p) => { places.delete(p.name); for (const x of p.pictures || []) if (!x.used) x.map.close(); };
-// Put a place's pictures up, just before its scene starts. Answers how many there were.
+// A picture goes to the graphics card once: at the door (warmAhead, a few steps before it) or else as you walk in.
+const put = (T, x) => {
+  if (T.exists(x.key)) return false;
+  const t = T.addImage(x.key, x.map); if (!t) return false;
+  if (x.density > 1) setDensity(t, x.density); Object.assign(t.customData, x.custom, x.density > 1 ? { density: x.density } : null);
+  for (const [name, fx, fy, fw, fh] of x.frames) t.add(name, 0, fx, fy, fw, fh);
+  return true;
+};
+const drop = (p) => { places.delete(p.name); for (const x of p.pictures || []) if (!x.used) { if (x.up && x.up.manager && x.up === x.T.get(x.key)) x.T.remove(x.key); x.map.close(); } };
+// You are standing at a door: hand over one more of that place's pictures, or draw one more of its people. Answers false
+// when there is nothing left to do (or nothing to be done yet).
+export function warmAhead(scene, kind, data, meet) {
+  const T = scene.textures, p = places.get(nameOf(kind, data)); if (!p || p.state !== 'done' || p.season !== currentSeason()) return false;
+  const x = p.pictures.find((q) => !q.used && !T.exists(q.key)); if (x) { if (put(T, x)) { x.T = T; x.up = T.get(x.key); } else x.used = true; return true; }
+  const who = p.people?.find(([key]) => !T.exists(key)); if (who) { meet(scene, who[0], who[1], { warm: ['idle'], dirs: ['down'] }); return true; }
+  return false;
+}
+// Put a place's pictures up, just before its scene starts. Answers how many it has.
 export function takeAhead(T, scene, data) {
   const p = places.get(nameOf(scene, data)); if (!p || p.state !== 'done' || p.season !== currentSeason()) return 0;
-  let k = 0;
-  for (const x of p.pictures) {
-    if (T.exists(x.key)) continue;
-    const t = T.addImage(x.key, x.map); if (!t) continue; x.used = true; k++;
-    if (x.density > 1) setDensity(t, x.density); Object.assign(t.customData, x.custom, x.density > 1 ? { density: x.density } : null);
-    for (const [name, fx, fy, fw, fh] of x.frames) t.add(name, 0, fx, fy, fw, fh);
-  }
+  let k = 0; for (const x of p.pictures) if (put(T, x) || x.up) { x.used = true; k++; }
   if (p.notes) takeNotes(p.notes);
   return k;
 }
