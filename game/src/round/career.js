@@ -17,6 +17,9 @@ import { hasProfile, PROFILE, DEFAULT_LOOK } from '../core/profile.js';
 import { serviceLogHTML } from './yard.js';
 import { wardrobeHTML, bindWardrobe } from './wardrobe.js';
 import { rewardsForBadge, reloadWardrobe } from '../core/cosmetics.js';
+import { crafts } from '../core/medals.js';
+import { awardImg, awardMeter, nearLine } from './award.js';
+import { badgeImg } from '../art/people/badge-art.js';
 import { SIDE_LABELS } from '../core/sidesave.js';
 import { loadTower } from '../core/tower.js';
 import { loadYard } from '../core/yard.js';
@@ -34,7 +37,6 @@ import { standing } from '../core/standing.js';
 export const TABS = [['overview', 'Career'], ['team', 'Team'], ['profile', 'Profile'], ['wardrobe', 'Wardrobe'], ['skills', 'Skills'], ['systems', 'Systems'], ['history', 'Rounds'], ['drills', 'Drills'], ['save', 'Save']];
 const TAB_ICON = { overview: 'brief', team: 'team_board', profile: 'person', wardrobe: 'shirt', skills: 'target', systems: 'plug', history: 'scroll', drills: 'cards', save: 'save' };
 const DRILL_ICON = { judge: 'chart', stats: 'target', injection: 'warn', framing: 'chat' };
-const BADGE_ICON = { first: 'flag', hire: 'good', strong: 'trophy', clean3: 'star', curve: 'bolt', judged: 'chart', inject: 'warn', verticals: 'world', drill5: 'cards', perfect: 'target', alldrills: 'medal', streak7: 'calendar' };
 const VERT = [['financial services', 'Finance row'], ['healthcare', 'Health quarter'], ['insurance', 'Insurance square'], ['legal', 'Legal lane'], ['public sector', 'Civic center']];
 // Harbor Park's districts, in the order they stand round the green (parkmap.js)
 const PARK_VERT = PARK_DISTRICTS.map(d => [d.vertical, d.name]);
@@ -60,12 +62,13 @@ export function startDrill(C, kind, seed) {
 /* ---------- open ---------- */
 export function openCareer(C, tab) {
   C.drillNow = kind => startDrill(C, kind);
-  tab = tab || C.crTab || 'overview'; C.crTab = tab;
+  tab = tab || C.crTab || 'overview'; const other = C.crTab !== tab; C.crTab = tab;
   loadDrills();
   const body = `<div class="cr-tabs" role="tablist" aria-label="Career pages">${TABS.map(([t, l]) => `<button type="button" role="tab" aria-selected="${t === tab}" tabindex="${t === tab ? 0 : -1}" class="ui-tab${t === tab ? ' on' : ''}" data-crtab="${t}">${icon(TAB_ICON[t])}<span>${l}</span></button>`).join('')}</div><div class="cr" id="crBody" role="tabpanel">${tabHTML(C, tab)}</div>`;
   C.openSheet('career', 'Career', body, pane => {
     $$('[data-crtab]', pane).forEach(b => b.onclick = () => { sfx('click'); C.histSel = null; pane.scrollTop = 0; openCareer(C, b.dataset.crtab); });
     bindTab(C, tab, pane);
+    if (other) pane.scrollTop = 0; // another page starts at its top
   });
   // The team board fills in and changes live; redraw just the tab body while it is showing.
   if (C.tmOff) { C.tmOff(); C.tmOff = null; }
@@ -123,7 +126,8 @@ function overviewHTML(C) {
       <div>${icon('run')}<b>${pd.recent}</b><span>Practice days of the last 14</span></div>
     </div>
     <h2>Companies</h2>${cityMapHTML(C)}
-    <h2>Badges, ${got} of ${bd.length}</h2><div class="cr-badges">${bd.map(b => `<div class="cr-badge${b.got ? ' got' : ''}">${icon(BADGE_ICON[b.id] || 'medal', { size: 48, cls: b.got ? '' : 'off' })}<div><b>${esc(b.label)}</b><small>${b.got ? 'Earned. ' : ''}${esc(b.how)}</small>${rewardLine(b.id)}</div></div>`).join('')}</div>`;
+    <h2>Craft</h2><div class="cr-crafts">${crafts().map(m => `<button type="button" class="cr-craft${m.got ? ' got' : ''}" data-craft="${m.id}">${awardImg(m)}<b>${esc(m.label)}</b>${awardMeter(m)}<small>${esc(m.lv === 3 ? 'Gold. The best there is.' : nearLine(m) || m.how)}</small></button>`).join('')}</div>
+    <h2>Badges, ${got} of ${bd.length}</h2><div class="cr-badges">${bd.map(b => `<div class="cr-badge${b.got ? ' got' : ''}"><img class="aw-img aw-b" alt="" src="${badgeImg(b.id, { locked: !b.got })}"><div><b>${esc(b.label)}</b><small>${b.got ? 'Earned. ' : ''}${esc(b.how)}</small>${rewardLine(b.id)}</div></div>`).join('')}</div>`;
 }
 const rewardLine = id => { const r = rewardsForBadge(id); return r.length ? `<span class="cr-rw">Unlocks: ${r.map(i => esc(i.label)).join(', ')}</span>` : ''; };
 function cityMapHTML(C) {
@@ -151,6 +155,7 @@ function lotDetail(C, sel) {
 function bindOverview(C, pane) {
   bindPath(C, pane, { drill: id => startDrill(C, id) });
   bindGlance(pane, i => openRound(C, pane, i));
+  $$('[data-craft]', pane).forEach(b => b.onclick = () => { sfx('click'); C.wdTab = 'medals'; C.wdMedal = b.dataset.craft; openCareer(C, 'wardrobe'); });
   $$('[data-crgo]', pane).forEach(b => b.onclick = () => { sfx('click'); openCareer(C, b.dataset.crgo); });
   $$('[data-drill]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.drill));
   $$('[data-co]', pane).forEach(b => b.onclick = () => { sfx('blip'); C.mapSel = C.mapSel === b.dataset.co ? null : b.dataset.co; openCareer(C, 'overview'); setTimeout(() => { const s = $('.cr-sel', pane.ownerDocument); if (s) try { s.scrollIntoView({ block: 'nearest' }); } catch (e) { /* jsdom */ } }, 20); });
