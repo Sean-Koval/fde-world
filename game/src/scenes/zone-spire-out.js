@@ -130,7 +130,8 @@ export function buildTower(z) {
   // the height board on the court, across the steps from the keeper: you read it at the door, where the top is out of sight
   const bx = AT.x - 39, by = AT.y + 8; shadowAt(z, bx + 2, by - 1, 24, 7);
   z.heightBoard = { x: bx - BOARD.w / D / 2, y: by - BOARD.h / D, g: z.add.graphics().setDepth(by + 0.1), glow: z.add.graphics().setDepth(NIGHT + 1).setBlendMode(LIT) };
-  img(z, boardTex(z), bx, by).setDepth(by); z.addStatic(bx - 10, by - 5, 20, 5);
+  const bi = img(z, boardTex(z), bx, by).setDepth(by); z.addStatic(bx - 10, by - 5, 20, 5);
+  z.occ.add({ id: 'height-board', kind: 'prop', rect: { x: bx - 12, y: by - 32, w: 24, h: 24 }, front: by, parts: [bi, z.heightBoard.g] });
   z.lampGlow = z.add.graphics().setDepth(NIGHT + 1).setBlendMode(LIT); z.nightLit.push([z.lampGlow, 1], [z.heightBoard.glow, 1]);
   z.pennant = z.add.image(0, 0, pennantTex(z, 1)).setOrigin(0, 0).setDepth(AT.y - 5.4).setVisible(false); z.pennantTail = z.add.graphics().setDepth(AT.y - 5.45);
   drawWindows(z);
