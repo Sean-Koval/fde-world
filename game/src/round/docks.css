@@ -2,6 +2,7 @@
    result, and First Crate. Notes, star lines, the log and the "why" questions come from side.css. */
 .rd { --us: #5fb0c9; --us-d: #2b6379; --them: #e2a55b; --them-d: #8a5626; --wait: #a596cf; --wait-d: #574a80; }
 .dk-level .cr-tag { margin-bottom: 2px; }
+@media (min-width: 900px) { .dk-pane .yd-games { grid-template-columns: 1fr 1fr; } }
 .dk-jobrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid #ffffff14; }
 .dk-jobrow.locked { opacity: .5; }
 .dk-jobt { display: flex; flex-direction: column; min-width: 0; }

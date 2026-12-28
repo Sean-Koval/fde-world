@@ -154,6 +154,7 @@ export async function run(assert) {
       for (const sd of CUT) {
         const v0 = makeVoyage(p.id, sd, { cut: true }), t = `${p.id}/${sd}`; (needs[p.id] ??= new Set()).add(v0.big.need);
         ok(v0.big.how === 'whole' && !cutRight(v0) && v0.deadline === wellCut(v0).deadline && !crateIn(v0, REST), `${t}: it comes uncut, and the sailing day counts on a good cut`);
+        const says = v0.asks.map((a, k) => answerTo(v0, k).says); ok(p.level === 4 ? v0.big.ask && says.filter(x => x === v0.big.note.says).length === 1 && v0.rules.asks === RULES[4].asks + 1 && v0.asks.length === v0.rules.asks + 2 : !v0.big.ask && !says.includes(v0.big.note.says), `${t}: only at level 4 you have to ask which part comes first`);
         const play = how => { const v = cutVoyage(v0, how), bins = Object.fromEntries(v.crates.map(c => [c.id, c.bin === 'opt' ? 'later' : c.bin])), order = bestPlan(v).order; return { v, bins, order, o: judge(v, bins, sail(v, order)) }; };
         const good = play(v0.big.need), other = play(1 - v0.big.need), lay = play('layers'), whole = play('whole');
         ok(good.o.stars === 3 && good.o.cut.ok, `${t}: the part they need first earns three stars`);

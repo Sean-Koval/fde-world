@@ -342,7 +342,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   await press('#round [data-back]');
   await waitDom(() => !document.querySelector('#round [data-job="priorauth"]')?.disabled);
   await openJob('priorauth', 31);
-  check(await page.evaluate(() => document.querySelectorAll('#round [data-ask]').length === 5 && window.__round.docks.v.rules.asks === 3), 'a level 4 job offers five questions, and you may ask three');
+  check(await page.evaluate(() => document.querySelectorAll('#round [data-ask]').length === 6 && window.__round.docks.v.rules.asks === 4 && /Ask before you cut/.test(document.querySelector('#round .dk-yard').textContent)), 'a level 4 job offers six questions, you may ask four, and one of them says where to cut');
   const keep = await page.evaluate(() => document.querySelector('#round [data-crate]').dataset.crate);
   await bin(keep, 'later'); await closeSheet(); await sleep(150);
   await page.evaluate(() => window.__bus.emit('hud:docks', { view: 'jobs' }));

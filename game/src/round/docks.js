@@ -48,7 +48,7 @@ function menuHTML() {
   const d = DOCKS.drill;
   return `<p class="sm">Every customer job is too big to ship in one go. Cut what is too big, decide what the first release needs, what has to wait for somebody's yes, and what can come later. Then plan the days. ${esc(docksLine())}</p>
     <div class="yd-games">
-      <div class="cr-card"><div class="cr-tag">Load the Ship · about 4 min a job</div><p class="sm" style="margin:4px 0">Read what the customer told you, sort the crates, put them in order and set sail. What they tell you is different every time. ${PUZZLES.length} jobs in ${LEVELS.length} levels, up to three stars each.</p>
+      <div class="cr-card"><div class="cr-tag">Load the Ship · about 4 min a job</div><p class="sm" style="margin:4px 0">Read what the customer told you, cut the big one, sort the rest, put them in order and set sail. What they tell you is different every time. ${PUZZLES.length} jobs in ${LEVELS.length} levels, up to three stars each.</p>
         <div class="row"><button class="btn sm" data-go="jobs">Choose a job</button><span class="mute sm">${starRow(Math.round(totalStars() / maxStars() * 5), 5)} ${totalStars()} of ${maxStars()} stars</span></div></div>
       <div class="cr-card"><div class="cr-tag">First Crate · about 2 min</div><p class="sm" style="margin:4px 0">Quick calls: two crates and one thing the customer said. Which goes first, or can both start at once? ${DRILL_N} in a row, each with the reason.</p>
         <div class="row"><button class="btn sm" data-go="drill">Start</button><span class="mute sm">${d.tries ? `Best ${d.best} of ${DRILL_N}` : 'Not tried yet'}</span></div></div>
@@ -140,7 +140,7 @@ function headHTML(st) {
 }
 function notesHTML(st) {
   const v = st.v, got = toldFacts(v), left = v.rules.asks - st.asked.length, ans = st.asked.map(k => ({ k, ...answerTo(v, k) }));
-  const facts = [...(v.big ? [v.big.note] : []), ...got.map(f => ({ who: f.who, says: f.says })), ...ans.map(a => ({ who: a.who, says: a.says, fresh: a.k === st.asked[st.asked.length - 1] }))];
+  const facts = [...(v.big && !v.big.ask ? [v.big.note] : []), ...got.map(f => ({ who: f.who, says: f.says })), ...ans.map(a => ({ who: a.who, says: a.says, fresh: a.k === st.asked[st.asked.length - 1] }))];
   const asks = v.rules.asks && st.stage === 'plan' ? `<div class="dk-asks"><div class="sd-cap">${left ? `${plural(left, 'question')} left to ask` : 'No questions left'}</div>${left ? `<div>${v.asks.map((a, k) => (st.asked.includes(k) ? '' : `<button class="btn ghost sm" data-ask="${k}">${esc(a.q)}</button>`)).join('')}</div>` : ''}</div>` : '';
   return `<div class="dk-info${asks && left ? ' two' : ''}">${factsHTML(facts)}${asks}</div>`;
 }
@@ -150,7 +150,7 @@ function yardHTML(st) {
   const v = st.v, whole = wayParts(v, 'whole')[0], opts = [...v.big.ways, 'whole'];   // once cut, the yard folds to one line
   const bar = how => wayParts(v, how).map((p, i) => `<span class="dk-part${i ? ' second' : ''}" style="flex:${p.days}"><b>${esc(p.short)}</b><i>${plural(p.days, 'day')}</i></span>`).join('<em class="dk-sawn" aria-hidden="true"></em>');
   if (st.sawn) return `<div class="dk-yard shut"><div class="sd-cap">The cutting yard</div><span class="dk-plank">${bar(v.big.how)}</span><button class="btn ghost sm" data-recut>Cut it another way</button></div>`;
-  return `<div class="dk-yard" role="group" aria-label="The cutting yard"><div class="sd-cap">The cutting yard</div><p>"${esc(whole.label)}" is ${plural(whole.days, 'day')} of work. Which part could somebody use first?</p>
+  return `<div class="dk-yard" role="group" aria-label="The cutting yard"><div class="sd-cap">The cutting yard</div><p>"${esc(whole.label)}" is ${plural(whole.days, 'day')} of work. ${v.big.ask && !st.asked.some(k => v.asks[k].cut) ? 'Nobody has said which part they need first. Ask before you cut.' : 'Which part could somebody use first?'}</p>
     <div class="dk-ways">${opts.map(how => `<button class="dk-way" data-cut="${how}" aria-pressed="${v.big.how === how}" aria-label="${how === 'whole' ? 'Leave it whole' : `Cut: ${wayParts(v, how).map(p => `${esc(p.label)}, ${plural(p.days, 'day')}`).join('. Then: ')}`}"><span class="dk-plank">${bar(how)}</span><small>${how === 'whole' ? 'Leave it whole' : esc(wayParts(v, how)[0].label) + ' first'}</small></button>`).join('')}</div></div>`;
 }
 // Where the crates that don't sail go: drop one here, or on the plan.
