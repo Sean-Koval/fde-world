@@ -4,7 +4,7 @@
 import { world } from './state.js';
 import { frame } from './assets.js';
 import { harbourBoats, shoreRow } from './parkmap.js';
-import { PierLight } from './pier.js';
+import { PierLight, PierLife } from './pier.js';
 import { LIT } from './lit.js';
 
 const T = 16;
@@ -128,7 +128,7 @@ export class Harbour {
     const g = this.rail = scene.add.graphics().setDepth(-9.4);
     quayside(park, (c, x, y, w, h, a = 1) => g.fillStyle(c, a).fillRect(x, y, w, h));
     this.gulls = new Gulls(scene, { depth: nightDepth - 1 });
-    this.light = new PierLight(scene, park, { nightDepth });
+    this.light = new PierLight(scene, park, { nightDepth }); this.life = new PierLife(scene, park);
     for (const f of this.floats) if (f.rope) this.moor(f, 0);
   }
   // Ropes hang in a curve from the hull to the quay and lift with the boat.
@@ -153,7 +153,7 @@ export class Harbour {
     for (const f of this.floats) if (f.trip) this.sail(f, dt);
     const v = this.scene.cameras.main.worldView;
     for (const b of this.floats) if (b.y > v.y - 40 && b.y < v.bottom + 70 && Math.abs(b.x - v.centerX) < v.width / 2 + 70) { b.update(this.t); if (b.rope) this.moor(b, b.hull.y - b.y); }
-    this.gulls.update(dt);
+    this.gulls.update(dt); if (v.bottom > this.park.pierHead.y0 * T - 60 && v.right > this.park.pierHead.x0 * T - 60) this.life.update(dt, this.scene.player);
   }
-  parts() { return [...this.floats.flatMap((b) => b.parts()), ...this.floats.map((b) => b.rope).filter(Boolean), ...this.light.parts(), ...this.gulls.list]; }
+  parts() { return [...this.floats.flatMap((b) => b.parts()), ...this.floats.map((b) => b.rope).filter(Boolean), ...this.light.parts(), ...this.life.parts(), ...this.gulls.list]; }
 }

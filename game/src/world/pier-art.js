@@ -1,6 +1,6 @@
 // What stands at the end of Harbor Park's pier, and the small craft tied up beside it, drawn in the browser at two art
 // pixels per unit (docs/ART_CONTRACT.md): the pier light, a coin telescope, a dinghy with its sail furled, a skiff, someone
-// rowing, the green twin of the red buoy. One texture, 'pier_art'; its frames join the props atlas (assets.js A.frames).
+// rowing, the green twin of the red buoy, gulls at rest, a seal. One texture, 'pier_art'; its frames join the props atlas (assets.js A.frames).
 import { A, frame } from './assets.js';
 import { artCanvas, addArt, refreshArt, framePixels } from './density.js';
 import { PIER_PROP_META } from './parkmap.js';
@@ -82,6 +82,17 @@ const DRAW = {
     P(20, h - 24, 4, 3, '#f58a3c'); P(20, h - 24, 1, 3, '#ffc07a');
   },
 };
+// a gull at rest, looking right: one asleep on its feet, one with its head up; a seal's head, and the same going under
+const GULL = (P, up) => {
+  P(6, 17, 1, 3, BRASS[2]); P(9, 17, 1, 3, BRASS[1]);
+  for (const [x, y, w, c] of [[2, 11, 4, IRON[2]], [3, 12, 10, IRON[4]], [4, 11, 8, IRON[4]], [4, 13, 11, '#c9d2de'], [5, 14, 10, WHITE[3]], [6, 15, 8, WHITE[2]], [7, 16, 5, WHITE[1]], [0, 12, 4, IRON[0]]]) P(x, y, w, 1, c);
+  const y = up ? 4 : 7; P(11, y + 2, 4, 6 - (up ? 0 : 2), WHITE[3]); P(11, y, 5, 4, WHITE[4]); P(12, y + 4, 4, 1, WHITE[2]); P(14, y + 1, 1, 1, INK); P(16, y + 2, 3, 1, BRASS[2]); P(16, y + 3, 2, 1, BRASS[1]);
+};
+const SEAL = (P, sink) => {
+  const y = sink; for (const [dx, dy, w, c] of [[11, 3, 6, '#6b748b'], [9, 4, 10, '#5b6378'], [8, 5, 12, '#5b6378'], [7, 6, 14, '#4c5468'], [6, 7, 16, '#4c5468'], [6, 8, 17, '#444b5e'], [5, 9, 18, '#444b5e'], [5, 10, 17, '#3b4152'], [4, 11, 17, '#3b4152'], [4, 12, 17, '#333848'], [3, 13, 19, '#333848']]) if (dy + y < 14) P(dx, dy + y, w, 1, c);
+  if (y < 7) { P(11, 3 + y, 4, 1, '#8b95ad'); P(8, 5 + y, 4, 1, '#7a849b'); P(16, 6 + y, 2, 2, INK); P(16, 6 + y, 1, 1, '#ffffff'); P(21, 7 + y, 2, 1, INK); P(20, 9 + y, 3, 1, '#a8b1c4'); }
+};
+Object.assign(DRAW, { perched_0: (P) => GULL(P, false), perched_1: (P) => GULL(P, true), seal_0: (P) => SEAL(P, 0), seal_1: (P) => SEAL(P, 5) });
 function hull(P, x0, x1, top, wl, R, rake, stripe) { // like the boats of the atlas (tools/art/boats.py): bow to the right
   for (let x = x0; x <= x1; x++) {
     const f = (x - x0) / (x1 - x0), yt = top + Math.round(3 * (1 - (2 * f - 0.9) ** 2));
@@ -96,7 +107,7 @@ function rower(P, dx, dy, k) {
   const hx = k ? x - 1 : x - 7; for (const s of [0, 1]) { P(Math.min(hx, x), y - 9 + s * 3, Math.abs(x - hx) + 2, 2, s ? '#c98a5e' : '#e8b088'); }
   const ox = k ? 14 : -10; line(P, hx, y - 7, hx + ox + 14, y + 9, OAK[4]); line(P, hx, y - 6, hx + ox + 14, y + 10, OAK[2]); P(hx + ox + 12, y + 9, 5, 2, OAK[4]);
 }
-const SIZES = { pier_light: [32, 92], pier_light_lit: [32, 92], pier_scope: [14, 24], boat_dinghy: [32, 40], boat_skiff: [30, 14], boat_rower_0: [36, 24], boat_rower_1: [36, 24], buoy_green: [10, 18] };
+const SIZES = { pier_light: [32, 92], pier_light_lit: [32, 92], pier_scope: [14, 24], boat_dinghy: [32, 40], boat_skiff: [30, 14], boat_rower_0: [36, 24], boat_rower_1: [36, 24], buoy_green: [10, 18], perched_0: [10, 10], perched_1: [10, 10], seal_0: [13, 7], seal_1: [13, 7] };
 let sheet = null; // { c, ctx, frames, snow }
 function paint(snow, T) {
   const { ctx } = sheet; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, sheet.c.width, sheet.c.height);
@@ -105,8 +116,8 @@ function paint(snow, T) {
     if (DRAW[name]) DRAW[name](P, w, h, snow);
     const from = (n, dy = 0) => { const a = frame('props', n); if (!a) return; const q = framePixels(T.getFrame(a.key, a.frame)); g.imageSmoothingEnabled = false; g.drawImage(q.img, q.x, q.y, q.w, q.h, 0, dy, q.w, q.h); };
     if (name.startsWith('boat_rower')) { from('boat_row', h - 32); rower(P, 0, h - 14, +name.at(-1)); }
-    else if (name === 'buoy_green') { from('buoy'); const im = g.getImageData(0, 0, w, h), d = im.data; for (let i = 0; i < d.length; i += 4) if (d[i] > d[i + 1] * 1.5) { const r = d[i]; d[i] = d[i + 1] * 0.7; d[i + 1] = r * 0.82; d[i + 2] = r * 0.5; } g.putImageData(im, 0, 0); }
-    else if (!name.endsWith('_lit')) edge(g, w, h);
+    else if (name === 'buoy_green') { from('buoy'); const im = g.getImageData(0, 0, w, h), d = im.data; for (let i = 0; i < d.length; i += 4) if (d[i] > d[i + 1] * 1.25 && d[i + 2] > 34) { const r = d[i]; d[i] = d[i + 1] * 0.7; d[i + 1] = r * 0.82; d[i + 2] = r * 0.5; } g.putImageData(im, 0, 0); }
+    else if (!name.endsWith('_lit') && !name.startsWith('seal')) edge(g, w, h);
     ctx.drawImage(c, f.x * 2, f.y * 2);
   }
   sheet.snow = snow;
@@ -115,7 +126,7 @@ function paint(snow, T) {
 export function ensurePierArt(scene, season = 'summer') {
   const T = scene.textures, snow = season === 'winter';
   if (sheet && T.exists('pier_art')) { if (sheet.snow !== snow) { paint(snow, T); refreshArt(T.get('pier_art')); } return; }
-  const [c, ctx] = artCanvas(256, 94); sheet = { c, ctx, frames: {} };
+  const [c, ctx] = artCanvas(310, 94); sheet = { c, ctx, frames: {} };
   let x = 0; for (const [n, [w, h]] of Object.entries(SIZES)) { sheet.frames[n] = { x, y: 0, w, h }; x += w + 1; }
   paint(snow, T);
   const tex = addArt(T, 'pier_art', c);
