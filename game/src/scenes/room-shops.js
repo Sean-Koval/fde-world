@@ -135,7 +135,7 @@ const FLOWERS = {
   walls: [['window_wide', 1.6, 0, { m: 'white', seed: 3 }], ['goods_vines', 4.3, 0], ['window_wide', 6.3, 0, { m: 'white', seed: 6 }], ['shop_board', 8.8, 0, { head: 'WHO IS IT FOR', lines: [['SORRY', '3'], ['THANK YOU', '3'], ['JUST BECAUSE', '2'], ['ME', '2']], id: 'board' }], ['window_wide', 15.4, 0, { m: 'white', seed: 9 }], ['window', 18.2, 0, { m: 'white', seed: 2 }]],
   items: [
     ['pond_stand', 1.1, 2.3, { seed: 1 }], ['pond_stand', 11.8, 2.3, { seed: 4 }], ['pond_buckets', 3.6, 2.6, { seed: 0 }], ['pond_buckets', 7.8, 2.6, { seed: 3 }],
-    ['pond_bench', 4.8, 5.2], ['pond_buckets', 1.2, 8, { seed: 2, id: 'buckets' }], ['pond_buckets', 9.8, 8, { seed: 5 }], ['pond_stand', 1.1, 10.4, { seed: 2 }], ['pond_stand', 11.8, 10.4, { seed: 5 }], ['cover_stack', 11.6, 5.4], ['mat', 6.5, 11.1, { m: 'green' }],
+    ['pond_bench', 4.8, 5.2], ['pond_buckets', 1.2, 8, { seed: 2, id: 'buckets' }], ['pond_buckets', 9.8, 8, { seed: 5 }], ['pond_stand', 1.1, 10.4, { seed: 2 }], ['pond_stand', 11.8, 10.4, { seed: 5 }], ['plant_tall', 12.2, 5.6, { m: 'coral' }], ['mat', 6.5, 11.1, { m: 'green' }],
     ['plant_tall', 15.2, 2.6, { m: 'white' }], ['plant_tall', 18.8, 2.6, { m: 'coral' }], ['health_bed', 16.2, 7.8], ['plant_tall', 15.2, 8.4, { m: 'gold' }], ['planter', 16.6, 4.2, { m: 'honey' }],
   ],
   host: { x: 7.3, y: 5.2, face: 'down' },

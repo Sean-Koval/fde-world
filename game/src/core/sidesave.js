@@ -6,8 +6,8 @@
 // strings survive, to a fixed depth and size. Each game's own loader then drops ids and values it doesn't know.
 import { store } from './storage.js';
 
-export const SIDE_KEYS = ['tower', 'yard', 'works', 'docks', 'learn', 'wardrobe'];
-export const SIDE_LABELS = { tower: 'the Spire', yard: 'the Integration Yard', works: 'Blueprint Works', docks: 'the Docks', learn: 'lessons', wardrobe: 'outfit' };
+export const SIDE_KEYS = ['tower', 'yard', 'works', 'docks', 'learn', 'wardrobe', 'houses'];
+export const SIDE_LABELS = { tower: 'the Spire', yard: 'the Integration Yard', works: 'Blueprint Works', docks: 'the Docks', learn: 'lessons', wardrobe: 'outfit', houses: 'keepsakes' };
 const ID = /^[\w-]{1,40}$/, BAD = new Set(['__proto__', 'constructor', 'prototype']);
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 
