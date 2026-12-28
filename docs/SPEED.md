@@ -12,8 +12,11 @@ second, an answer to every key and click within 50 ms, a door or a map edge with
 | `npm run build:web` | `game/dist-web/`, a small `index.html` and about 45 files | what is published |
 | `npm run build:public` | `game/dist-public/index.html` | the team server (no answers) |
 
-Same source, same game. Only the web build has files to fetch in the background, so only it has the worker, the painted-ahead
-streets and the late parts. Everywhere else the same calls answer "not here" and the page does the work itself, as before.
+Same source, same game. The one-file build carries what it can of the same help inside it: the workers' code, zipped
+(`world/packedworker.js`), the two streets of the season it is built in, and its script after the page's own content, so that the
+start picture shows while the rest is still arriving. It still has to arrive and be read whole before you can walk: the web build
+opens about twice as fast. The team server's page has none of it: there the same calls answer "not here" and the page does the
+work itself.
 
 ## How a visit goes
 
