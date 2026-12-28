@@ -22,7 +22,7 @@ export function draw(name, list, rnd = Math.random) {
   d.last = d.left.pop();
   return list[d.last];
 }
-export const reshuffle = () => decks.clear();
+export const reshuffle = () => { decks.clear(); told.clear(); };
 
 // For lines made elsewhere (core/town.js, core/medals.js): of a few tries, the one that was said longest ago.
 const lately = [];
@@ -49,7 +49,7 @@ export function indoors(period, sky) { return Math.min(0.55, (period === 'night'
 export const skyOf = now => (/rain/.test(now) ? 'rain' : /snow/.test(now) ? 'snow' : /fog/.test(now) ? 'fog' : 'clear');
 
 // A few lines from someone you stop to talk to. met: how many times you have talked before.
-export function residentLines(p, { period = 'afternoon', sky = 'clear', met = 0, rnd = Math.random } = {}) {
+export function residentLines(p, { period = 'afternoon', sky = 'clear', met = 0, need = null, rnd = Math.random } = {}) {
   const r = residentAt(p.index + (p.from || 0)), plan = p.activity?.phase === 'active' ? p.activity : null;
   const doing = plan && STREET.doing[plan.spot.kind];
   // what they are doing first, then stories; every third time only a word about the day
@@ -58,7 +58,17 @@ export function residentLines(p, { period = 'afternoon', sky = 'clear', met = 0,
     const small = sky !== 'clear' && rnd() < 0.6 ? STREET.small[sky] : STREET.small[period];
     return [draw(`small:${small === STREET.small[sky] ? sky : period}`, small, rnd)];
   }
+  // the skill your last rounds were weakest in comes first, once, if this neighbour's work has something to say about it
+  const apt = need && !told.has(r.name + need) && r.stories.findIndex(s => s.topic === TOPIC[need]);
+  if (apt === 0 || apt > 0) { told.add(r.name + need); return pull(`story:${r.name}`, r.stories, apt, rnd).lines; }
   return draw(`story:${r.name}`, r.stories, rnd).lines;
+}
+// The five graded skills (core/scoreline.js) and the kind of story that goes with each.
+const TOPIC = { discovery: 'ask', problem: 'scope', plan: 'split', design: 'design', evals: 'test' }, told = new Set();
+// Take one card out of a deck by name, wherever it lies.
+function pull(name, list, i, rnd) {
+  let d = decks.get(name); if (!d) { draw(name, list, rnd); d = decks.get(name); d.left = list.map((_, k) => k); }
+  d.left = d.left.filter(k => k !== i); d.last = i; return list[i];
 }
 export const hello = (rnd) => draw('again', STREET.again, rnd);
 // Two or three people already talking. They say theirs, and you can join in.

@@ -58,6 +58,18 @@ for (let k = 0; k < 16; k++) {
     assert.ok(got && got !== last, `${k} repeats "${got}"`); last = got;
   }
 }
+// the skill you need comes up first, once, from whoever has a story about it, and still nothing repeats
+S.reshuffle();
+for (const [need, topic] of [['discovery', 'ask'], ['problem', 'scope'], ['plan', 'split'], ['design', 'design'], ['evals', 'test']]) {
+  let hit = 0;
+  for (let k = 0; k < 16; k++) {
+    const r = S.residentAt(k), has = r.stories.find(s => s.topic === topic), got = S.residentLines({ index: k }, { met: 0, need, rnd });
+    if (has) { hit++; assert.deepEqual(got, has.lines, r.name + ' ' + need); }
+    assert.notDeepEqual(S.residentLines({ index: k }, { met: 1, need, rnd }), got);
+  }
+  assert.ok(hit >= 4, need + ' ' + hit);
+}
+console.log('ok   neighbours lean toward the skill your scores say you need');
 let prev = null; for (let i = 0; i < 60; i++) { const c = S.exchange({ period: 'afternoon', sky: 'clear' }, rnd); assert.notEqual(c, prev); prev = c; assert.ok(c.lines.length >= 2 && c.reply.length === 2); }
 let n = 0, was = ''; for (let i = 0; i < 80; i++) { const t = S.unsaid(() => ({ text: 'uvwxyz'[Math.floor(rnd() * 6)] })).text; if (t === was) n++; was = t; }
 assert.ok(n <= 2, `${n} repeats in 80 from a pool of six`);

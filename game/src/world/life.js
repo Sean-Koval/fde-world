@@ -13,18 +13,22 @@ import { A, ensurePerson } from './assets.js';
 import { astar, simplify } from './pathfind.js';
 import { mulberry32 } from './util.js';
 import { frontDepth } from './solid.js';
+import { scoreline, HIRE } from '../core/scoreline.js';
 
 const T = 16;
 const dirName = (dx, dy) => (Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
 export const CLEAR = 13.5;     // how much room a walker leaves round someone standing
 const CLOSEST = 10;            // and the nearest they ever step to them
+const weakest = () => { try { const w = scoreline().weakest; return w && w.now < HIRE ? w.k : null; } catch (e) { return null; } };
 const met = new Map();         // name -> how often you have talked, for as long as the page is open
 
 export class Pedestrians {
   constructor(scene, city, grid, pedMask, count = 11) {
     this.scene = scene; this.grid = grid; this.mask = pedMask; this.list = [];
     this.docks = city.place === 'docks';
-    this.spots = activitySpots(city, grid, pedMask);
+    // a spot behind a building's picture is a poor place to meet: nobody would see them
+    const behind = a => (city.lots || []).some(l => l.left != null && a.x > l.left - 6 && a.x < l.left + l.w + 6 && a.y > l.top && a.y - 12 < l.bottom);
+    this.spots = activitySpots(city, grid, pedMask).filter(s => !s.places.some(behind));
     this.routines = new Reservations();
     this.turn = 0; this.nextActivity = this.docks ? 100 : 1100; this.clock = 0;
     this.brollies = new Brollies(scene);
@@ -143,7 +147,7 @@ export class Pedestrians {
     if (!p.activity) this.idle(p, dirName(pl.x - p.s.x, pl.y - p.s.y));
     met.set(p.name, n + 1);
     p.wait = Math.max(p.wait, 1500);
-    converse(this.scene, p, residentLines(p, { period, sky, met: n, rnd: this.rnd }), 'town-resident', `${p.name}, ${p.job}`, { period, sky });
+    converse(this.scene, p, residentLines(p, { period, sky, met: n, need: weakest(), rnd: this.rnd }), 'town-resident', `${p.name}, ${p.job}`, { period, sky });
   }
   // Pick somewhere to walk to. Targets stay away from the player and from where other people are
   // standing or heading, so people spread out instead of gathering round someone who stands still.
@@ -356,7 +360,7 @@ export class Pedestrians {
     } else if (d < 40 && !p.seen && !p.path && !p.activity && pace < 100) {
       p.seen = true; p.dir = dirName(dx, dy);
       p.wait = Math.max(p.wait, 1600);
-      if (met.has(p.name)) { emote(this.scene, p.s, 'note'); if (!world.reducedMotion) { actPerson(p.s, 'wave', { dir: p.dir, times: 3 }); return; } }
+      if (met.has(p.name)) { emote(this.scene, p.s, 'note'); this.news.again(p); if (!world.reducedMotion) { actPerson(p.s, 'wave', { dir: p.dir, times: 3 }); return; } }
       this.idle(p, p.dir);
     }
   }

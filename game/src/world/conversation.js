@@ -65,7 +65,7 @@ export function converse(scene, person, lines, key, name, town = null) {
     }
     function line(i) {
       if (!script) return; // script() draws once before returning the handle
-      speaker = i % people.length;
+      speaker = !partner ? 0 : i % 2 ? (invite ? 1 : people.length - 1) : 0; // the one who asks also hears your answer
       const el = script.el;
       if (partner) {
         const label = people[speaker].name, role = el.querySelector('.sp-role');
