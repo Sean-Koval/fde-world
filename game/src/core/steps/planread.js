@@ -24,7 +24,7 @@ export function readSlice(sc, w) {
 // Which cards a surprise really stops, against the ones the player stamped. Two rules read them: steps.news names the
 // kind of card this news stops (and what spares one), and curveball.blocked_re names a way round the news that it rules
 // out. Both go by wording, so only a card they surely know is held against the player: a stamp on any other card may
-// well be right, and nothing says otherwise. Some news stops no card at all, it only adds work.
+// well be right, and nothing says otherwise. Stamping every card there is says nothing about which one, so it earns 0.6. Some news stops no card at all, it only adds work.
 export function stopsCard(sc, t) {
   const s = String(t || '').trim(), n = (sc.steps && sc.steps.news) || {}, b = (sc.curveball || {}).blocked_re;
   return !!s && ((!!n.stops_re && rx(n.stops_re).test(s) && !(n.spare_re && rx(n.spare_re).test(s))) || (!!b && rx(b).test(s)));
@@ -33,7 +33,7 @@ export function readHit(sc, R, w) {
   if (!R.curve || !sc.curveball) return null;
   const was = (R.planBefore || R.plan).parts, cards = was.map((t, k) => (String(t || '').trim() ? k : -1)).filter(k => k >= 0), real = cards.filter(k => stopsCard(sc, was[k])), hit = w.plan.hit || [], b = sc.curveball.blocked_re;
   const now = b ? R.plan.parts.filter((t, k) => R.plan.st[k] === 'Now' && String(t || '').trim() && rx(b).test(t)).length : 0;
-  const all = cards.length > 1 && cards.every(k => hit.includes(k)), right = real.length ? real.filter(k => hit.includes(k)).length / real.length : all ? 0.6 : 1;
+  const all = cards.length > 1 && cards.every(k => hit.includes(k)), right = all && real.length < cards.length ? 0.6 : real.length ? real.filter(k => hit.includes(k)).length / real.length : 1;
   const moved = JSON.stringify([R.plan.parts, R.plan.st, R.plan.slice]) !== JSON.stringify([(R.planBefore || {}).parts, (R.planBefore || {}).st, (R.planBefore || {}).slice]);
   return { real, all: all && real.length < cards.length, right, still: now, moved, score: now ? 0 : 0.5 * right + 0.5 * (moved || !real.length ? 1 : 0.2) };
 }

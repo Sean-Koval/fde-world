@@ -156,6 +156,12 @@ answer).
   Discovery with nothing asked, only words dropped on people, stays under 2 too. `tests/round/scraps.test.mjs` holds the
   other side: no strong, middling, casual, terse or plain-worded answer may be called scraps
   (`tests/round/answers/evalsteps.json`: the evals step by 100 players who saw only the case facts).
+  Three more kinds count as scraps, all read off the whole card: over half of it lifted from what they were told in runs of
+  four words or more ("copied"), hardly a word that is this customer's or about work ("away"), and under 32 words naming
+  nothing of theirs ("bare"). `tests/round/fresh.test.mjs` plays 250 whole rounds by blind writers (strong, middling, vague,
+  copied, nonsense): every strong one is hired, and next to none of the others' cards reach 2.
+- **What the game writes isn't graded.** Text composed from the board and the eval set was checked piece by piece, so the
+  joins the game adds ("If it breaks:") never make a careful drawing read as shuffled words.
 - **Discovery** adds asking well (few questions, no early pitch, the hidden risks) to what was found, but only in full
   from about three key facts. One lucky question scores under 2.
 - **A low ship bar** (75% or less, set by hand on the evals step) earns half for the bar and little for a "ship" call,
