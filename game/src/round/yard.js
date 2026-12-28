@@ -148,6 +148,7 @@ function logsHTML(st) {
       ${away >= 5 ? `<p class="yd-away"><b>${spell(away)}</b> went by before anyone could see it.</p>` : ''}
       <p class="sm"><b>Line ${j.culprit + 1}, where it broke:</b> ${esc(j.why)}</p>
       ${j.trap !== j.culprit ? `<p class="sm"><b>Line ${j.trap + 1} is a symptom:</b> ${esc(j.trapWhy)}</p>` : ''}
+      ${j.fixOk ? '' : `<p class="sm"><b>Your fix:</b> try it out on line ${j.culprit + 1}. With it in place, the job could still do the same thing there.</p>`}
       <p class="sm yd-card"><b>Pattern:</b> ${esc(j.card)}</p>
       <p class="sm"><b>At a customer:</b> ${esc(spotOf('log', it.made || it.id))}</p></div>` : '';
   const foot = done ? `<button class="btn" id="ydNext">${i + 1 < items.length ? 'Next log' : 'See how you did'}</button>`

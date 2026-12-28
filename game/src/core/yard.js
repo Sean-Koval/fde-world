@@ -17,7 +17,6 @@ import { cleanDefended, subSeed } from './side.js';
 import { nightLog } from './yard-night.js';
 import { spotOf } from './yard-spot.js';
 
-export const WIRE_N = 4; // the old quiz: the patch panel still reads its best
 export const LOG_N = 3, LOG_CLEAR = 2, LOG_MADE = 2, ROUND_STARS = 3;
 export const LEVEL_NAMES = ['Not met', 'Seen', 'Used', 'Known', 'Expert'];
 const USED = 1, KNOWN = 3, EXPERT = 6;

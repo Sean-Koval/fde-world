@@ -51,7 +51,7 @@ function boardHTML(st, B) {
 function dryHTML(st, B, f, w) {
   if (!w.treat) return '';
   if (f.rows) return '<p class="ym-tip dim">None of the records so far repeats. What a repeat means is something only they can tell you.</p>';
-  return `<div class="ym-dry"><div class="ym-dh"><span>Comes in</span><span>Goes out</span></div>${dryRun(B, f.target, w, st.rows).map(x => `<button data-rec="${x.k}" class="${x.k === st.rec ? 'on' : ''}" title="Record ${x.k + 1}"><span>${cell(x.in)}</span><i aria-hidden="true"></i><span>${cell(x.out)}</span></button>`).join('')}</div>`;
+  return `<div class="ym-dry"><div class="ym-dh"><span>Comes in</span><i></i><span>Goes out</span></div>${dryRun(B, f.target, w, st.rows).map(x => `<button data-rec="${x.k}" class="${x.k === st.rec ? 'on' : ''}" title="Record ${x.k + 1}"><span>${cell(x.in)}</span><i aria-hidden="true"></i><span>${cell(x.out)}</span></button>`).join('')}</div>`;
 }
 // The bench: whatever you've picked up.
 function benchHTML(st, B) {
@@ -78,10 +78,10 @@ function benchHTML(st, B) {
 
 // What broke, on which record, and whether the records you had looked at could have told you.
 function failHTML(st, B, l) {
-  const f = B.fields.find(x => x.target === l.target), w = st.wires[l.target], eg = l.bad.filter(x => 'got' in x).slice(0, 2), k = f.rows ? -1 : seenBefore(B, l.target, w, st.rows);
+  const f = B.fields.find(x => x.target === l.target), w = st.wires[l.target], eg = l.bad.filter(x => 'got' in x).slice(0, 2), k = f.rows ? -1 : seenBefore(B, l.target, w, B.sample.length);
   return `<div class="ym-fail"><b class="mono">${esc(l.target)}</b><span>${l.wrong} of ${l.of} wrong</span>
     ${eg.length ? `<table class="ym-eg"><tr><th>Came in</th><th>Went out</th><th>Should be</th></tr>${eg.map(x => `<tr><td>${cell(x.cell)}</td><td class="no">${cell(x.got)}</td><td class="ok">${cell(x.want)}</td></tr>`).join('')}</table>` : l.bad.slice(0, 1).map(x => `<p>${esc(x.text)}</p>`).join('')}
-    <p class="ym-could">${f.rows ? 'No small sample shows this. A repeat turns up once in a while, so it has to be asked.' : k >= 0 ? `Record ${k + 1}, which you had looked at, already showed it.` : `None of the ${st.rows} records you looked at showed it. The first bad one was number ${l.first + 1}.`}</p></div>`;
+    <p class="ym-could">${f.rows ? 'No small sample shows this. A repeat turns up once in a while, so it has to be asked.' : k < 0 ? 'None of the records you could look at shows it. The note tells you, or the customer does if you ask.' : k < st.rows ? `Record ${k + 1}, which you had looked at, already showed it.` : `The ${st.rows} records you looked at don't show it. ${st.rows < 7 && k >= 7 ? 'Pulling more, twice,' : 'Pulling more'} would have.`}</p></div>`;
 }
 
 /* ---------- screens ---------- */
