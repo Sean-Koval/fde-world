@@ -9,7 +9,8 @@ import { placeOf } from '../floor.js';
 import * as S from '../screens.js';
 import './first.css';
 
-const sents = t => String(t || '').match(/[^.!?]+[.!?]+["”']?|[^.!?]+$/g) || [];
+// A full stop ends a line only before a space, so "2.1 million" stays whole.
+const sents = t => String(t || '').match(/\S.*?[.!?]+["”']?(?=\s|$)|\S.*$/gs) || [];
 // Every line of the brief that can carry a flag: { id, t, at }. The same ids each time, so flags survive a reload.
 export function briefLines(sc) { const b = sc.brief; return [...sents(b.situation).map((t, i) => ({ id: 's' + i, t: t.trim(), at: 'situation' })), ...sents(b.stated_ask).map((t, i) => ({ id: 'a' + i, t: t.trim(), at: 'ask' })), ...b.public_numbers.map((t, i) => ({ id: 'n' + i, t, at: 'number' }))]; }
 export const flagged = (sc, R) => { const f = workOf(R).brief.flags; return briefLines(sc).filter(l => f.includes(l.id)); };
