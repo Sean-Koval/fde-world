@@ -204,6 +204,8 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
     trace: [...el.querySelectorAll('.wk-mini')].map(x => x.textContent + (x.classList.contains('stop') ? '!' : '')).join('>'), first: document.querySelector('#round .wk-first b')?.textContent || '', stamp: st.opacity === '1' && el.querySelector('.wk-stamp').textContent }; });
   check(why.marks === why.n && why.on === 'llm' && why.trace === 'USERS>SEARCH>MODEL!', `the drawing marks the part that gave way, and the event shows how far requests got (${why.trace}, mark ${why.marks})`);
   check(why.stamp === 'Breaks' && /Dropped at the spike/.test(why.first), 'the stamp shows, and it says what to fix first');
+  const spend = await page.evaluate(() => [...document.querySelectorAll('#round .wk-spend')].map(x => x.textContent).join(' | '));
+  check(/Where the time goes.*LLM call.*Where the money goes.*LLM call.*a month/s.test(spend), `under the drawing: where the time and the money go (${spend.slice(0, 80)})`);
   await press('#round [data-replay]'); await sleep(450);
   check(await page.evaluate(() => !!document.querySelector('#round .wk-runwrap .hit')), 'a break can be watched again');
   await press('#round [data-edit]');
