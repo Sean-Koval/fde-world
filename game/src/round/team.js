@@ -124,12 +124,16 @@ function stateNote() {
 }
 // With nobody else to compare with, the page is about your own points: where they came from and what would add the most.
 function ownHTML(b) {
-  const gains = nextGains(b), dr = DRILL_KINDS.filter(k => k.id in b.dr);
+  const gains = gainsHTML(b), dr = DRILL_KINDS.filter(k => k.id in b.dr);
   return `<h2>Your points, ${b.total}</h2>
     ${b.best.length ? b.best.slice(0, 5).map(x => `<div class="tm-dl"><span>${esc(x.name || x.sid)} <small class="mute">tier ${x.tier}</small></span><span>${x.avg.toFixed(2)}, ${esc(x.verdict)}${x.af ? ', auto-fail' : ''}</span><b>${x.pts}</b></div>`).join('') + (b.best.length > 5 ? `<div class="tm-dl"><span>${b.best.length - 5} more</span><span></span><b>${b.best.slice(5).reduce((s, x) => s + x.pts, 0)}</b></div>` : '')
     : '<p class="sm mute">Your best round at each company adds points here, up to 80 at tier 2 and more higher up.</p>'}
     <div class="tm-dl"><span>Drills</span><span class="mute sm">${dr.map(k => `${esc(k.label)} ${b.dr[k.id]}`).join(', ')}, of ${DRILL_MAX} each</span><b>${b.drills}</b></div>
-    ${gains.length ? `<h2>What would add the most</h2>${gains.map(g => `<div class="tm-gain">${icon(g.kind === 'drill' ? 'cards' : 'door')}<span><b>${esc(g.label)}</b><small>${esc(g.why)}</small></span><b class="tm-plus">+${g.add}</b><button type="button" class="btn ghost sm" data-tmgo="${g.kind}:${esc(g.id)}" aria-label="${g.kind === 'drill' ? 'Start the drill' : 'Go to'} ${esc(g.label)}">${g.kind === 'drill' ? 'Start' : 'Go there'}</button></div>`).join('')}` : ''}`;
+    ${gains ? `<h2>What would add the most</h2>${gains}` : ''}`;
+}
+// What adds the most from here: companies to do well at, a drill to get right.
+function gainsHTML(b) {
+  return nextGains(b).map(g => `<div class="tm-gain">${icon(g.kind === 'drill' ? 'cards' : 'door')}<span><b>${esc(g.label)}</b><small>${esc(g.why)}</small></span><b class="tm-plus">+${g.add}</b><button type="button" class="btn ghost sm" data-tmgo="${g.kind}:${esc(g.id)}" aria-label="${g.kind === 'drill' ? 'Start the drill' : 'Go to'} ${esc(g.label)}">${g.kind === 'drill' ? 'Start' : 'Go there'}</button></div>`).join('');
 }
 export function teamHTML(C) {
   const mode = C.tmMode || 'all', p = PROFILE.p, b = myBoard();
@@ -148,12 +152,14 @@ export function teamHTML(C) {
       ${open ? `<div class="tm-det">${r.best.length ? r.best.map(x => `<div class="tm-dl"><span>${esc(x.name || x.sid)} <small class="mute">tier ${x.tier}</small></span><span>${x.avg.toFixed(2)}, ${esc(x.verdict)}${x.af ? ', auto-fail' : ''}</span><b>${x.pts}</b></div>`).join('') : '<div class="mute sm">No rounds yet.</div>'}
         <div class="tm-dl"><span>Drills</span><span class="mute sm">${Object.entries(r.dr).map(([k, v]) => `${esc(DLABEL[k] || k)} ${v}`).join(', ')}</span><b>${r.drills}</b></div></div>` : ''}`;
   }).join('') : (TEAM.state === 'on' && TEAM.loaded ? `<div class="ui-empty">${icon('team_board', { size: 48 })}<b>${mode === 'week' ? 'No one has scored this week yet' : 'No one is on the board yet'}</b><p>Finish a round to put up the first score.</p></div>` : '');
-  const alone = rows.filter(r => r.id !== TEAM.me).length === 0;
+  const alone = rows.filter(r => r.id !== TEAM.me).length === 0, me = rows.find(r => r.id === TEAM.me), up = me && rows.filter(r => r.rank < me.rank).pop();
+  // where you stand among them, and the shortest way up; the points are the board's own
+  const gap = up && up.pts - me.pts, climb = !alone && p && p.board && me && mode === 'all' ? `<h2>${up ? (gap ? `${gap} point${gap === 1 ? '' : 's'} behind ${esc(up.name)}` : `Level with ${esc(up.name)} on points`) : 'Top of the board'}</h2>${gainsHTML(b)}` : '';
   return `${meLine}
     ${note ? `<p class="sm tm-note" role="status">${esc(note)}</p>` : ''}
     ${rows.length || TEAM.state === 'on' ? `<div class="tabs tm-mode" role="tablist"><button role="tab" class="${mode === 'all' ? 'on' : ''}" aria-selected="${mode === 'all'}" data-tmmode="all">All time</button><button role="tab" class="${mode === 'week' ? 'on' : ''}" aria-selected="${mode === 'week'}" data-tmmode="week">This week</button></div>
     <div class="tm-list">${list}</div>` : ''}
-    ${alone ? ownHTML(b) : ''}
+    ${alone ? ownHTML(b) : climb}
     <details class="tm-how"><summary>How points work</summary>
       <ul class="sm">
         <li>Quality, not volume: each company counts once, at your best round there. A worse replay never lowers it.</li>

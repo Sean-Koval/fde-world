@@ -171,6 +171,23 @@ try {
   check((await ls(po, 'pro')).hist.length >= 2, 'and nothing in it was lost');
   await po.close();
 
+  /* a long save: 64 rounds over fifteen months */
+  const LONG = Array.from({ length: 64 }, (_, i) => ({ ...HIST[0], date: new Date(Date.UTC(2025, 9, 1 + i * 7)).toISOString().slice(0, 10), at: Date.UTC(2025, 9, 1 + i * 7), avg: 2 + (i % 5) / 4, rep: i > 60 || undefined }));
+  const pl = await openPage(browser, { label: 'career-long', viewport: DESK, settings: { look: 'calm', mode: 'scripted', fast: true, sound: false }, storage: { 'fdeg2.pro': { tier: 2, hist: LONG, seen: true, up: [], down: 0 } } });
+  await click(pl, '#goProg');
+  check(await count(pl, '[data-sclround]') === 10 && (await text(pl, '.scl-top')).includes('All 64 rounds'), 'a long save shows the last ten rounds and says how many there are');
+  await click(pl, '[data-sclby="month"]');
+  check(await count(pl, '[data-sclmonth]') === 12 && (await text(pl, '.scl-x')).includes('Dec'), 'or the last twelve months');
+  await click(pl, '[data-sclmonth="2026-01"]');
+  const seen = await pl.$eval('[data-month="2026-01"]', h => { const p = h.closest('.pane').getBoundingClientRect(), r = h.getBoundingClientRect(); return r.top >= p.top && r.bottom <= p.bottom; });
+  check(seen && (await text(pl, '[data-month="2026-01"]')).includes('Jan 2026'), 'a month opens the Rounds page at that month');
+  await click(pl, '[data-crtab="history"]'); check(await count(pl, '.cr-hist') === 20 && !!(await pl.$('[data-hall]')), 'the Rounds page starts with the newest twenty');
+  await click(pl, '[data-hskill="plan"]'); await click(pl, '[data-lesson]');
+  check((await text(pl, '[data-ui-back]')).includes('Career'), 'a lesson opened here has a way back');
+  await click(pl, '[data-ui-back]'); check((await text(pl, '.cr-pick [aria-checked="true"]')) === 'Decomposition', 'to the page you left');
+  check(await pl.evaluate(() => { const p = document.querySelector('.rd-sheet .pane'); return p.scrollWidth <= p.clientWidth + 1; }), 'and nothing scrolls sideways');
+  await pl.close();
+
   /* desktop, pixel city: menu -> drills */
   const p2 = await openPage(browser, { viewport: DESK, label: 'career-pixel', settings: { look: 'pixel', mode: 'scripted', fast: true, sound: false } });
   await p2.evaluate(() => window.__world.hud.gameMenu.open());

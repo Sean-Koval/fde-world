@@ -610,16 +610,17 @@ function makeController(root) {
       if (!sh.dataset.f) { sh.dataset.f = 1; try { const p = $('.pane', sh); p.tabIndex = -1; (touchUI() ? p : $('#shX', sh)).focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
     },
     // The window bar: the sheet's icon and name, Back when it was opened from the game menu, and Close, always top right.
-    sheetBar(name, title) { return winBar(title, { ic: SHEET_ICON[name] || '', back: C.sheetBack ? 'Menu' : '', closeId: 'shX' }); },
+    sheetBar(name, title) { return winBar(title, { ic: SHEET_ICON[name] || '', back: C.sheetFrom ? C.sheetFrom.label : C.sheetBack ? 'Menu' : '', closeId: 'shX' }); },
     bindBar(pane) {
       $('#shX', pane).onclick = () => { sfx('click'); C.closeSheet(); };
-      const b = $('[data-ui-back]', pane); if (b) b.onclick = () => { sfx('click'); C.closeSheet(); bus.emit('hud:gamemenu', {}); };
+      const b = $('[data-ui-back]', pane); if (b) b.onclick = () => { sfx('click'); if (C.sheetFrom) { C.sheetFrom.go(); return; } C.closeSheet(); bus.emit('hud:gamemenu', {}); };
     },
+    // sheetFrom {label, go}: this sheet was opened from another one (a lesson from the Career pages), and Back goes there.
     // from: opened by the game menu, so the bar offers one step back to it.
     fromMenu(on) { C.sheetBack = !!on; },
     closeSheet(silent) {
       if (C.freeFocus) { const f = C.freeFocus; C.freeFocus = null; setTimeout(f, 0); }
-      C.sheetBack = false;
+      C.sheetBack = false; C.sheetFrom = null;
       const sh = $('.rd-sheet', C.root); if (sh) sh.remove();
       const fl = $('.rd-float', C.root); if (fl && !$('.rd-pill', fl)) fl.remove();
       const was = C.sheet; C.sheet = null; document.body.classList.remove('rd-sheet-open'); delete document.body.dataset.rdSheet;
