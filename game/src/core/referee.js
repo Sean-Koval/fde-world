@@ -6,6 +6,7 @@ import { withTimeout } from './ai.js';
 import { overlapMatch, isFollow, bareFollow, expand, numberContext, briefWord, stems, leadFor } from './understand.js';
 import { rankFacts } from './nearest.js';
 import { rankAsked, ownQuestion } from './asked.js';
+import { onceMore } from './oncemore.js';
 import { introScore } from './intro.js';
 import { senseOf, offTopic, steerQ, ASKING } from './sense.js';
 
@@ -354,12 +355,26 @@ const INTRO_LINES = [
 ];
 const introText = (sc, c) => INTRO_LINES[sc.cast.findIndex(x => x.id === c.id) % INTRO_LINES.length](String(c.role || '').replace(/\s*\([^)]*\)\s*$/, ''));
 
+// The whole of a question they have answered, with something around it (core/oncemore.js). Asked again it is free, however it is put.
+// Anything asked on top of it, or about a narrower case, is a new question: it gets what it asks about, or the detail behind the
+// answer, and costs what a question costs.
+function wholeAgain(sc, R, q, who, r) {
+  if (ownQuestion(sc, q, who) || r.kind === 'pitch') return null;
+  for (const l of [...(R.log || [])].reverse()) {
+    if (l.to !== who || l.kind !== 'fact' || !l.id || !l.q || !R.found.includes(l.id)) continue;
+    const o = onceMore(q, l.q) || onceMore(q, firstQ(l.q)), f = o && factOf(sc, l.id); if (!f) continue;
+    if (o.kind === 'same') return { kind: 'fact', id: f.id, hits: [f.id] };
+    const x = o.ask ? readRef(sc, R, o.ask + '?', who) : r; if (x.kind === 'fact' && !R.found.includes(x.id)) return x;
+    return hasNewFollow(f, R) ? followRef(f) : null;
+  }
+  return null;
+}
 export function scriptedRef(sc, R, q, who) {
   const r = readRef(sc, R, q, who);
   if (['nonsense', 'list', 'elab'].includes(r.kind)) return r;
   // Their own way of saying who they are (a small answer about just that) is better than the introduction. Nothing else is.
   if (!ownQuestion(sc, q, who) && isIntro(q, sc, r.kind) && !(knowOf(sc.cast.find(c => c.id === who), r.id)?.sample_questions || []).some(x => isIntro(x, sc))) return { kind: 'aside', id: 'A_role', aside: 'role', hits: [] };
-  return (sc.asked && heardRef(sc, R, q, who, r)) || r;
+  return (sc.asked && (wholeAgain(sc, R, q, who, r) || heardRef(sc, R, q, who, r))) || r;
 }
 function readRef(sc, R, q, who) {
   const again = sameAgain(R, q, who); if (again) return again;
