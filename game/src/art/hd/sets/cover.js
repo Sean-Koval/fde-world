@@ -461,3 +461,20 @@ add('cover_caseboard', 3, 1, 62, (c, w, d, o) => {
   const L = [[7, 78, 0], [34, 80, 1], [63, 77, 2], [9, 57, 1], [36, 55, 2], [64, 54, 0], [22, 39, 0], [58, 38, 1]]; for (const [x, y, k] of L) { if (k === 0) letter(c, x, d - y, 19, 12, P.white, P.r3); else if (k === 1) paper(c, x, d - y, 16, 14, { head: P.t2 }); else { R(c, INK, x, d - y, 19, 14); R(c, P.u4, x + 1, d - y + 1, 17, 8); R(c, P.t2, x + 1, d - y + 7, 17, 4); R(c, P.white, x + 1, d - y + 11, 17, 2); R(c, P.y2, x + 12, d - y + 2, 3, 3); } R(c, P.r3, x + 8, d - y - 1, 2, 2); }
   line(c, P.r2, 16, d - 78, 42, d - 80); line(c, P.r2, 43, d - 80, 45, d - 55); line(c, P.y1, 72, d - 54, 45, d - 55);
 }, { front: true });
+// Old fire marks: the lead plates insurers once nailed to the houses they covered.
+mount('cover_firemarks', 96, 40, 6, (c) => {
+  board(c, 0, 0, 96, 40, 'walnut', mix(P.r0, P.u0, 0.35), { b: 2 }); R(c, P.y1, 4, 4, 88, 1); R(c, P.y0, 4, 35, 88, 1);
+  const tone = (a, b, d) => (dx, dy) => (SH(dx, dy) < -0.5 ? a : SH(dx, dy) < 0.6 ? b : d);
+  ell(c, 18, 19, 11, 12, INK); ell(c, 18, 19, 10, 11, tone(P.y3, P.y2, P.y0)); for (let i = 0; i < 6; i++) R(c, P.r1, 18 - i, 12 + i, 2 * i + 1, 1); R(c, P.r1, 14, 18, 9, 6); R(c, P.y3, 17, 20, 3, 4);
+  for (let i = 0; i < 24; i++) { const h = i < 14 ? 10 : 10 - (i - 13); R(c, INK, 48 - h - 1, 7 + i, 2 * h + 2, 1); R(c, i < 2 ? P.s5 : P.s3, 48 - h, 7 + i, 2 * h, 1); R(c, P.s5, 48 - h, 7 + i, 1, 1); R(c, P.s1, 48 + h - 2, 7 + i, 2, 1); } R(c, P.u1, 41, 11, 14, 3); ell(c, 48, 20, 4, 4, tone(P.u4, P.u2, P.u1)); R(c, P.s1, 47, 25, 3, 3);
+  ell(c, 78, 19, 11, 12, INK); ell(c, 78, 19, 10, 11, tone(P.w4, P.w3, P.w1)); for (let k = 0; k < 8; k++) line(c, P.y2, 78, 19, 78 + Math.cos(k * 0.785) * 8, 19 + Math.sin(k * 0.785) * 8); ell(c, 78, 19, 4, 4, tone(P.y3, P.y2, P.y1));
+  for (const x of [13, 43, 73]) { R(c, P.y2, x, 32, 11, 2); R(c, P.y3, x, 32, 11, 1); }
+});
+// Bayline: the card trolley. Everyone signs, and somebody posts them.
+add('cover_cardcart', 2, 1, 40, (c, w, d) => {
+  shadow(c, 5, d - 6, w - 10, 6); for (const x of [10, w - 11]) wheel(c, x, d - 5, 3); for (const x of [6, w - 9]) { R(c, INK, x, d - 44, 4, 37); R(c, P.s4, x + 1, d - 44, 1, 36); }
+  const m = matOf('white'); slab(c, 4, d - 32, w - 8, 14, 1, m, { flat: true, shadow: false, r: 2, lip: 2 }); R(c, INK, 5, d - 15, w - 10, 6); R(c, P.t3, 6, d - 14, w - 12, 2); R(c, P.t1, 6, d - 12, w - 12, 2);
+  for (let k = 0; k < 4; k++) { const x = 11 + k * 11, q = [P.r3, P.u3, P.y3, P.t2][k]; R(c, INK, x - 1, d - 27, 11, 13); R(c, P.white, x, d - 26, 9, 11); R(c, q, x, d - 26, 9, 5); R(c, P.s3, x + 1, d - 19, 7, 1); }
+  for (let k = 0; k < 3; k++) { const x = 8 + k * 12, q = [P.k1, P.u4, P.y3][k], y = d - 46 + (k & 1) * 3; R(c, INK, x, y, 12, 15); R(c, P.white, x + 1, y + 1, 10, 13); R(c, q, x + 1, y + 1, 10, 8); ell(c, x + 6, y + 5, 2.4, 2.4, k === 1 ? P.white : P.r3); R(c, P.s3, x + 3, y + 11, 6, 1); }
+  R(c, INK, 45, d - 42, 11, 13); R(c, P.u2, 46, d - 41, 9, 11); R(c, P.u4, 46, d - 41, 2, 11); for (const [x, y, q] of [[44, 50, P.r3], [50, 54, P.y3], [56, 49, P.k1], [48, 47, P.white], [53, 46, P.r3]]) { line(c, P.g2, 50, d - 42, x, d - y); ell(c, x, d - y, 3.4, 3.2, INK); ell(c, x, d - y, 2.6, 2.4, q); R(c, P.y1, x, d - y, 1, 1); } R(c, P.g3, 45, d - 44, 4, 2); R(c, P.g3, 52, d - 43, 4, 2);
+});
