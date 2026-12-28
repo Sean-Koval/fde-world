@@ -33,6 +33,7 @@ import { STREET_TALL } from '../world/streetset.js';
 import { Beasts } from '../world/beasts.js';
 import { Critters } from '../world/critters.js';
 import { movingWater } from '../world/water.js';
+import { PondLife } from '../world/pond-life.js';
 import { nightLight, spillFrom, LIGHT } from '../world/light.js';
 import { converse } from '../world/conversation.js';
 import { PLAQUE } from '../data/plaque.js';
@@ -89,7 +90,7 @@ export class CityScene extends Phaser.Scene {
     this.fronts = []; this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = []; this.tramSpots = [];
     this.active = null; this.weekly = null; this.weeklyCo = null; this.weeklyAway = null; this.path = null; this.riding = false;
     // the scene object outlives a restart: nothing from the other place may carry over
-    this.groundArt = null; this.sea = null; this.critters = null; this.beasts = null; this.night = null; this.harbour = null; this.turbines = []; this.statue = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
+    this.groundArt = null; this.sea = null; this.pondLife = null; this.critters = null; this.beasts = null; this.night = null; this.harbour = null; this.turbines = []; this.statue = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
     this.zoneExit = null; this.edgeCool = 0; this._dark = null; this.miniSeason = null; this.birdsFlying = false;
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     this.buildGround();
@@ -191,6 +192,7 @@ export class CityScene extends Phaser.Scene {
   buildWater() {
     this.sea?.destroy();
     this.sea = movingWater(this, this.groundArt, { season: this.groundSeason, night: this.night });
+    this.pondLife?.destroy(); this.pondLife = new PondLife(this, this.groundArt, this.sea);
   }
   paintNight() {
     const lights = [], spills = [];
@@ -857,7 +859,7 @@ export class CityScene extends Phaser.Scene {
       world.hud?.toast(`The town is happier: ${m.label} (${m.score} of 100). Listen to people coming out of the businesses you helped.`, 4200);
     }
     this.tram.update(dt, p, this.peds);
-    this.harbour?.update(dt);
+    this.harbour?.update(dt); this.pondLife?.update(dt, p);
     { const near = [this.player, ...this.peds.list.map(p => ({ x: p.s.x, y: p.s.y, gentle: true }))]; this.critters?.update(dt, near); this.beasts?.update(dt, near); }
     updateFlourishes(this.flourishes, time, this.cameras.main.worldView, world.reducedMotion);
     this.updateAmbience(time, delta);
