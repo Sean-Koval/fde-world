@@ -33,8 +33,23 @@ export function winBar(title, { ic = '', back = '', closeId = '', closeLabel = '
 export const readingTime = text => Math.min(7000, 1000 + 65 * String(text).length);
 
 const FOCUS = 'button:not([disabled]), a[href], input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
-const shown = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+const shown = e => !!e.getClientRects().length && (!e.checkVisibility || e.checkVisibility()); // what sits in a closed <details> has a size too
 export const focusables = el => [...el.querySelectorAll(FOCUS)].filter(shown);
+// The next thing to press that way on the screen, from where the keyboard is (an arrow key without the word Arrow).
+export function nearest(root, at, dir) {
+  const mid = x => { const r = rectOf(x); return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2]; };
+  const [x, y, hw, hh] = mid(at); let best = null, bd = Infinity;
+  for (const b of focusables(root)) {
+    if (b === at || b.contains(at) || b.type === 'range') continue;
+    const [bx, by, bw, bh] = mid(b), dx = bx - x, dy = by - y, flat = /Left|Right/.test(dir);
+    const f = dir === 'Left' ? -dx : dir === 'Right' ? dx : dir === 'Up' ? -dy : dy; if (f < 6 || f < (flat ? hw + bw : hh + bh) * .5) continue; // beside it, not over or under it
+    // how far aside it lies once the two overlap: a wide row straight below is straight below, wherever its middle is
+    const side = flat ? (Math.abs(dy) < hh + bh ? 0 : Math.abs(dy) - hh - bh + 60) + Math.abs(dy) * .3 : Math.max(0, Math.abs(dx) - hw - bw) + Math.abs(dx) * .1;
+    const gap = Math.max(0, f - (flat ? hw + bw : hh + bh)), d = gap + f * .2 + side * 2.2; if (flat && Math.abs(dy) > hh + bh + 220) continue;
+    if (d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
 // while(): skip the hold for a panel that sits beside the page (the docked notebook).
 export function holdFocus(el, { while: active = () => true } = {}) {
   const was = document.activeElement;
@@ -96,6 +111,11 @@ export function installUI() {
     if (!/^Arrow|^Home$|^End$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
     const b = e.target.closest && e.target.closest('[role=tab], [role=radio]'); if (!b) return;
     const list = b.closest('[role=tablist], [role=radiogroup]'); if (!list) return;
+    // Tabs in a column take Up and Down, tabs in a row Left and Right; the other two leave for the page beside them.
+    if (b.getAttribute('role') === 'tab' && /^Arrow/.test(e.key)) {
+      const t = [...list.querySelectorAll('[role=tab]')].filter(shown).map(rectOf), column = t.length > 1 && t.every(r => Math.abs(r.left - t[0].left) < 2);
+      if (column === /Left|Right/.test(e.key)) return;
+    }
     // In a page of switches (data-rows) Up and Down go to the next switch; only Left and Right change one.
     const page = /^Arrow(Up|Down)$/.test(e.key) && list.closest('[data-rows]');
     if (page) {
@@ -112,4 +132,13 @@ export function installUI() {
     // Picking redraws most sheets: find the same choice again and keep the keyboard on it.
     if (!pick.isConnected && id) { const again = document.querySelector(id); if (again) again.focus(); }
   }, true);
+  // Everywhere else in a window the arrows go to the nearest button that way. What a window does with them itself comes
+  // first, and with nothing in sight that way the page scrolls as it always did.
+  window.addEventListener('keydown', e => {
+    if (e.defaultPrevented || !/^Arrow/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const at = document.activeElement, box = at?.closest?.('.rd-sheet .pane, .rd-over, .ui-back'); if (!box || !at.matches('button, a[href], summary, [role=button]')) return;
+    const to = nearest(box, at, e.key.slice(5)); if (!to) return;
+    const r = rectOf(to), b = rectOf(box.closest('.pane') || box); if (r.top > b.bottom + 40 || r.bottom < b.top - 40) return;
+    e.preventDefault(); to.focus({ preventScroll: true }); to.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
 }
