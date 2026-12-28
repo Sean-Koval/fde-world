@@ -71,6 +71,7 @@ const steps = [
   ['painted ground: every pixel, every season, and it agrees with where you can walk', 'node tests/world/ground.test.mjs'],
   ['the ground round every company is its own street, stone for stone, and lorries stand on paving', 'node tests/world/surroundings.test.mjs'],
   ['wild plants, the forest edge and the wind', 'node tests/world/greenery.test.mjs'],
+  ['stalls, tubs and lawn things; shrubs, benches and tables that differ by place', 'node tests/world/streetset.test.mjs'],
   ['art density: square, even art pixels on every screen, 1x and 2x art side by side', 'node tests/world/density.test.mjs'],
   ['walkways: clear lanes, open doors, crossable squares, one network, walkable rails', 'node tests/world/walkways.test.mjs'],
   ['streets drawn straight, buildings at different depths, painted where you walk', 'node tests/world/layout.test.mjs'],

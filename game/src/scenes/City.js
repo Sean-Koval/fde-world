@@ -27,6 +27,7 @@ import { Tram } from '../world/tram.js';
 import { cityGround, groundAhead, loadGround, groundWaits } from '../world/ground/layer.js';
 import { Harbour } from '../world/harbour.js';
 import { signpost } from '../world/signpost.js';
+import { STREET_TALL } from '../world/streetset.js';
 import { Critters } from '../world/critters.js';
 import { movingWater } from '../world/water.js';
 import { nightLight, spillFrom, LIGHT } from '../world/light.js';
@@ -51,7 +52,7 @@ import { LIT, litScene, lightPeople } from '../world/lit.js';
 import { skyAt, litAt, moodAt, glowTint } from '../world/mood.js';
 
 const NIGHT_DEPTH = 9000;
-const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'statue', 'turbine', 'truck_v', 'truck_h']); // props you can stand behind
+const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'statue', 'turbine', 'truck_v', 'truck_h', ...STREET_TALL]); // props you can stand behind
 const WALK = 74, RUN = 128;
 const LEARN_COLOR = '#8fd694';
 const POS_KEY = 'fdeg2.world.pos';

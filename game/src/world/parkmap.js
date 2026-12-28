@@ -20,6 +20,7 @@
 // the park, in the district for its vertical (PARK_DISTRICTS below). Adding a vertical later is one more district
 // row with its slots. tests/world/park.test.mjs checks the walks, doors, connections and props.
 // Pure: no Phaser, so the tests can build it.
+import { dressLawns } from './streetset.js';
 import { hash2 } from './util.js';
 import { railEnds } from './edges.js';
 import { hamletLots } from './hamlet.js';
@@ -327,6 +328,8 @@ export function buildPark(companies) {
       pl.place('bush', x, yb, [[0, 0], [0, -8]], {}, true);
     }
   }
+
+  dressLawns(pl, { ground: g, W, H, busy: lots.map(lotBoxes).filter(Boolean).map(b => b.sprite) }); // rocks, a log, a bird bath, picnics (world/streetset.js)
 
   // where the boardwalk runs off the map: west to the Docks
   const ends = [{ dir: 'west', zone: 'docks', x: 1.6, y: (WEST_GATE.y0 + WEST_GATE.y1) / 2 + 0.5, y0: WEST_GATE.y0, y1: WEST_GATE.y1 }];

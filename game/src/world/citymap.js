@@ -28,6 +28,7 @@
 // Walking: paved mid-block walks cut between twin buildings, the park paths join the walking lanes at both ends,
 // and the plaza opens to the promenades on all four sides, so any door reaches any other on foot.
 // tests/world/walkways.test.mjs checks the walking lanes, crossings, squares, doors and rails.
+import { STREET_META, dressStreets, dressLawns } from './streetset.js';
 import { hash2 } from './util.js';
 import { groundBase } from './occlude.js';
 import { cityWalk, railEnds, RAILS } from './edges.js';
@@ -621,6 +622,8 @@ export function buildCity(companies) {
     if (shut('west')) place(hash2(1, y) % 2 ? 'tree_round' : 'tree_pine', 1 * T, y * T + 14, [[0, 0]]);
     if (shut('east')) place(hash2(70, y) % 2 ? 'tree_round' : 'tree_pine', 70 * T + 16, y * T + 14, [[0, 0]]);
   }
+  const fronts = lots.map(lotBoxes).filter(Boolean).map(b => b.sprite);
+  dressStreets(pl, { ground: g, W, H, proms, stops: tramStops.map(s => s.platform), tileOf: xy, districtAt, fronts }); dressLawns(pl, { ground: g, W, H, busy: fronts }); // world/streetset.js
   const props = pl.props;
 
   // District paving (docs/CITY_DESIGN.md, "Districts"; painted by world/paving.js): each district's own setts where a
@@ -702,6 +705,7 @@ export const PROP_META = {
   dbollard: { w: 10, h: 15, a: [0.5, 0.9333], c: [2, 10, 6, 3] },
   flagpole: { w: 20, h: 60, a: [0.5, 0.9667], c: [4, 53, 8, 4] },
   tree_seat: { w: 44, h: 52, a: [0.5, 0.9808], c: [3, 36, 38, 14] },
+  ...STREET_META, // stalls, tubs and lawn things (world/streetset.js)
 };
 export const LAMPS = new Set(['lamp', 'lamp_iron', 'lamp_basket', 'lamp_banner']);
 // Which way a seat faces (the way its sitter looks), and what a bike rack is. tests/world/props.test.mjs checks
