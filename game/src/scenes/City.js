@@ -494,8 +494,7 @@ export class CityScene extends Phaser.Scene {
       if (m.collide) this.addStatic(left + m.collide.x, top + m.collide.y, m.collide.w, m.collide.h);
       if (p.lamp) {
         const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0).setTint(glowTint(moodAt(this.place, p.x / T, p.y / T).lamp));
-        const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
-        this.lamps.push({ obj, glow, pool, lit: frame('props', p.name + '_lit', 'lamp_lit'), off: frame('props', p.name, 'lamp') });
+        this.lamps.push({ obj, glow, lit: frame('props', p.name + '_lit', 'lamp_lit'), off: frame('props', p.name, 'lamp') });
       }
       if (p.name === 'tree_seat') { this.addSeatTree(p, obj, top); continue; }
       if (p.name.startsWith('tree')) this.trees.push({ x: p.x, y: top + 10, pine: p.name === 'tree_pine' });
@@ -1239,7 +1238,7 @@ export class CityScene extends Phaser.Scene {
     this.sunShade?.update(this.hourNow(), dark);
     for (const t of this.turbines || []) t.light.setAlpha(lit * 0.9);
     for (const l of this.lamps) {
-      const k = litAt(dark - lateBy(l.obj.x, l.obj.y, 0.04)); l.glow.setAlpha(k * 0.95); l.pool.setAlpha(k * 0.1);
+      const k = litAt(dark - lateBy(l.obj.x, l.obj.y, 0.04)); l.glow.setAlpha(k * 0.95);
       if (l.lit) { const on = k > 0.2; const ff = on ? l.lit : (l.off || frame('props', 'lamp')); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     }
   }

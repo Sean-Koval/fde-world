@@ -77,7 +77,13 @@ export const topLevel = () => (levelOpen(3) ? 3 : 2);
 // Every second day steers clear of the answers on either side of it, so yesterday's drawing is never today's.
 export function jobFor(day = today(), levels = topLevel()) { const job = deal(day, levels, nth(day) % 2 ? [-1, 1].map(k => key(deal(step(day, k), levels).answer)) : []); return { ...job, day, levels }; }
 // Today's job stays the one you opened, even when a new level opens during the day.
-export function todaysJob(day = today()) { const v = WORKS.days[day]; return jobFor(day, v ? v.lv : topLevel()); }
+// Kept while the day and the level stay the same, since the sign over the easel asks for it as you stand there.
+let kept = null;
+export function todaysJob(day = today()) {
+  const lv = WORKS.days[day]?.lv || topLevel();
+  if (!kept || kept.day !== day || kept.levels !== lv) kept = jobFor(day, lv);
+  return kept;
+}
 
 export const jobOf = (day = today()) => WORKS.days[day] || null;
 export const jobsDone = () => WORKS.sealed;
