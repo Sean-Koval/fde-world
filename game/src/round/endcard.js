@@ -11,9 +11,9 @@ import { freshMedals } from '../core/medals.js';
 import { freshUnlocks, RARITY } from '../core/cosmetics.js';
 import { badges, titleOf } from '../core/career.js';
 import { standing } from '../core/standing.js';
-import { drawMedal, MEDAL_W, MEDAL_H } from '../art/people/medal-art.js';
+import { awardImg } from './award.js';
 import { lookPortrait } from './team.js';
-import { $, $$, sfx } from './dom.js';
+import { $, sfx } from './dom.js';
 
 const tone = v => (/hire/i.test(v) && !/lean/i.test(v) ? 'good' : /no/i.test(v) ? 'bad' : 'mid');
 // This round against your earlier ones at the same company.
@@ -36,7 +36,7 @@ function cardHTML({ sc, res, moved, open }, w, st) {
   const tier = moved === 'up' ? `<p class="ec-up"><b>Promoted to tier ${PRO.tier}</b>${esc(titleOf(PRO.tier))}</p>`
     : moved === 'down' ? `<p class="ec-down">Back to tier ${PRO.tier} for now. Two strong rounds move you up again.</p>` : '';
   const doors = moved === 'up' && open.length ? `<section><b>${open.length} new compan${open.length === 1 ? 'y' : 'ies'} open</b><p>${some(open, 6, 'more')}</p></section>` : '';
-  const medals = w.medals.length ? `<div class="ec-med">${w.medals.slice(0, 6).map(m => `<span><canvas width="${MEDAL_W}" height="${MEDAL_H}" data-m="${m.id}"></canvas><small>${esc(m.label)}</small></span>`).join('')}</div>${w.medals.length > 6 ? `<p><span class="ec-more">and ${w.medals.length - 6} more medal${w.medals.length === 7 ? '' : 's'}</span></p>` : ''}` : '';
+  const medals = w.medals.length ? `<div class="ec-med">${w.medals.slice(0, 6).map(m => `<span>${awardImg(m)}<small>${esc(m.label)}</small></span>`).join('')}</div>${w.medals.length > 6 ? `<p><span class="ec-more">and ${w.medals.length - 6} more</span></p>` : ''}` : '';
   const wear = w.wear.length ? `<p class="ec-wear">${some(w.wear, 3, 'more')}<button type="button" class="ui-btn sm" data-wear>Try ${w.wear.length === 1 ? 'it' : 'them'} on</button></p>` : '';
   const earned = medals || wear || w.badges.length ? `<section class="ec-got"><b>You earned</b>${medals}${w.badges.length ? `<p>${some(w.badges, 3, w.badges.length === 4 ? 'more badge' : 'more badges')}</p>` : ''}${wear}</section>` : '';
   return `<div class="promo-card"><div class="promo-badge ui-doc"><p class="promo-k">${esc(sc.company)}</p>
@@ -53,7 +53,6 @@ export function endCard(C, { sc, res, moved, badgesBefore = [], open = [], onClo
   const ov = document.createElement('div'); ov.className = `rd-promo ec${calmMotion() ? ' still' : ''}`;
   ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'promoT');
   ov.innerHTML = cardHTML({ sc, res, moved, open }, w, standing());
-  $$('[data-m]', ov).forEach(cv => { try { drawMedal(cv.getContext('2d'), cv.dataset.m); } catch (e) { /* the label is enough */ } });
   wrap.append(ov);
   const prev = document.activeElement;
   const close = (then = onClose) => {

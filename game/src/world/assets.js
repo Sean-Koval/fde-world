@@ -4,7 +4,7 @@ import { placeholderTiles, placeholderProps, placeholderBuildings, placeholderUI
 import { hash2, makeCanvas } from './util.js';
 import { PROFILE, playerSpec, lookKey } from '../core/profile.js';
 import { worn as wornItems, wornKey } from '../core/cosmetics.js';
-import { pinned } from '../core/medals.js';
+import { pinnedLook } from '../core/medals.js';
 import { wornSpec } from '../art/cosmetics.js';
 import { ensurePerson as ensureFigure, ensurePlayerPerson, fitFeet, PERSON_DIRS as DIRS } from './people.js';
 import { initSeasons } from './seasons.js';
@@ -180,7 +180,7 @@ export function playerLook(w) {
   const spec = playerSpec(A.people.PLAYER_SPEC);
   const key = PROFILE.p ? 'ppl_player_' + lookKey(PROFILE.p.look) : 'ppl_player';
   if (!w) { try { w = wornItems(); } catch (e) { w = {}; } }
-  if (!w.medals) { try { w = { ...w, medals: pinned() }; } catch (e) { /* no medals yet */ } }
+  if (!w.medals) { try { w = { ...w, medals: pinnedLook() }; } catch (e) { /* no medals yet */ } }
   const wk = wornKey(w);
   return wk ? { key: key + '__' + wk.replace(/[~!]/g, ''), spec: wornSpec(spec, w) } : { key, spec };
 }
