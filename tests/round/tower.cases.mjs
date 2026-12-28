@@ -167,19 +167,19 @@ export async function run(assert) {
   ok(a !== b, 'a new try gets new questions');
 
   // floors above 12: 3 of 5 fails, 4 of 5 clears; they don't touch the skill map; stars need all five
-  TOWER.top = 12; const h13 = DRILLS.hist.length;
-  startFloor(13);
+  TOWER.top = 14; const h13 = DRILLS.hist.length;
+  startFloor(15);
   for (let i = 0; i < 5; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], i < 3)); last = nextQuestion(); }
-  ok(last && last.total === 5 && last.ok === 3 && !last.cleared && TOWER.top === 12, '3 of 5 does not clear floor 13');
+  ok(last && last.total === 5 && last.ok === 3 && !last.cleared && TOWER.top === 14, '3 of 5 does not clear floor 15');
   leaveRun();
-  startFloor(13);
+  startFloor(15);
   for (let i = 0; i < 5; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], i !== 2)); last = nextQuestion(); }
-  ok(last.cleared && last.ok === 4 && TOWER.top === 13 && DRILLS.hist.length === h13, '4 of 5 clears floor 13 without touching the skill map');
-  ok(starsOf(13) === 1, 'four of five is a clear but not the perfect-run star');
+  ok(last.cleared && last.ok === 4 && TOWER.top === 15 && DRILLS.hist.length === h13, '4 of 5 clears floor 15 without touching the skill map');
+  ok(starsOf(15) === 1, 'four of five is a clear but not the perfect-run star');
   leaveRun();
-  startFloor(13);
+  startFloor(15);
   for (let i = 0; i < 5; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], true)); last = nextQuestion(); }
-  ok(TOWER.best[13] === 5 && starsOf(13) === 2, 'five of five earns the star');
+  ok(TOWER.best[15] === 5 && starsOf(15) === 2, 'five of five earns the star');
   leaveRun();
   TOWER.top = 59;
   startFloor(60);
