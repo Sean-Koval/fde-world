@@ -133,6 +133,9 @@ try {
     const thumbs = await page.evaluate(() => [...document.querySelectorAll('.wd-thumb')].filter(cv => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return true; return false; }).length);
     check(thumbs >= 8 && thumbs === total, `every Wardrobe thumbnail drawn (${thumbs} of ${total})`);
     await page.screenshot({ path: path.join(OUT, 'charart_wardrobe_desktop.png') });
+    const same = await page.evaluate(() => { const C = window.__cosmetics, sum = w => { const c = C.playerSheet({ ...w, medals: [] }), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] * 3 + d[i + 1] * 5 + d[i + 2] * 7 + d[i + 3]) >>> 0; return h; }, plain = sum({}), seen = new Map([[plain, 'nothing']]), out = [];
+      for (const it of C.items().filter(i => !['aura', 'trail'].includes(i.slot))) { const h = sum({ [it.slot]: it.id }); if (seen.has(h)) out.push(`${it.id} = ${seen.get(h)}`); seen.set(h, it.id); } return out; });
+    check(!same.length, `every piece shows on the walking body, and no two look alike (${same.join(', ') || 'all differ'})`);
     await page.click('[data-m="walk"]'); await sleep(150);
     check(await page.evaluate(() => document.querySelector('[data-m="walk"]').getAttribute('aria-pressed') === 'true'), 'the preview walks when asked');
     const dirs = await page.evaluate(async () => { const s = new Set(); for (let i = 0; i < 8; i++) { document.querySelector('.ch-turn.r').click(); s.add(document.getElementById('wdPreview').toDataURL()); } return s.size; });

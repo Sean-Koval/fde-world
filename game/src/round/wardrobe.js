@@ -76,7 +76,7 @@ export function wardrobeHTML(C) {
     body = `<div class="wd-case">${case1(meds.filter(m => m.craft), 'Craft', 'craft')}${case1(meds.filter(m => !m.craft && !m.district), 'Skill')}${case1(meds.filter(m => m.district), 'Districts')}</div>`;
     detail = medalDetail(sel, pins, meds);
   } else {
-    const items = cat.filter(i => i.slot === tab), sel = items.find(i => i.id === (tryIt ? tryIt.id : C.wdSel)) || items.find(i => w[tab] === i.id) || null;
+    const items = cat.filter(i => i.slot === tab).sort((a, b) => RARITY[a.rarity].rank - RARITY[b.rarity].rank), sel = items.find(i => i.id === (tryIt ? tryIt.id : C.wdSel)) || items.find(i => w[tab] === i.id) || null;
     body = `<div class="wd-grid">${tab === 'emote' ? '' : `<button class="wd-item none${w[tab] || tryIt ? '' : ' on'}" data-off="${tab}" aria-pressed="${!w[tab]}"><canvas class="wd-thumb" data-thumb="" data-slot="${tab}" width="48" height="80"></canvas><b>${tab === 'top' ? 'Your own clothes' : 'Nothing'}</b></button>`}
       ${items.map((i) => { const on = w[tab] === i.id, tr = !!tryIt && tryIt.id === i.id; return `<button class="wd-item r-${i.rarity}${i.ok ? '' : ' locked'}${on ? ' on' : ''}${tr ? ' trying' : ''}" data-item="${i.id}" ${i.ok ? (tab === 'emote' ? `data-pose="${i.id}"` : on ? `data-off="${tab}"` : `data-wear="${i.id}"`) : `data-try="${i.id}"`} aria-pressed="${on || tr}" title="${esc(i.ok ? i.desc : i.how)}">
         <canvas class="wd-thumb" data-thumb="${i.id}" data-slot="${tab}" width="48" height="80"></canvas><b>${esc(i.label)}</b>${on ? '<span class="wd-worn">On</span>' : i.ok ? '' : `<span class="wd-lock" aria-hidden="true">${glyph('lock')}</span>${i.need > 1 ? `<small>${i.have} of ${i.need}</small>` : ''}`}</button>`; }).join('')}</div>`;

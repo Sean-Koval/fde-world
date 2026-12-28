@@ -245,6 +245,24 @@ export function drawHeadwear(R, spec, J, pose) {
       R.cup(at([0, 4.2, -0.6]), at([0, 5.0, -0.6]), 13, 12.6, b, HAT, { side: M[0], sz: 1.06 });
       R.cup(at([0, 4.8, -0.6]), at([0, 12.6, -0.6]), 9.4, 7.6, b, HAT, { side: M[0], sz: 1.05, paint: (x, y, z, p, H) => { if (!H.cap && y < 2.2) { p.m = band; p.b = 0; } if (H.cap && Math.abs(x) < 1.6) p.b -= 1; } }); return;
     }
+    case 'tophat': {
+      const b = mat('topper', 'black', 'shine'), band = mat('band', 'burgundy');
+      R.cup(at([0, 4.4, -0.6]), at([0, 5.3, -0.6]), 12.2, 11.8, b, HAT, { side: M[0], sz: 1.05 });
+      R.cup(at([0, 5.0, -0.6]), at([0, 15.2, -0.6]), 8.8, 9.3, b, HAT, { side: M[0], sz: 1.02, paint: (x, y, z, p, H) => { if (H.cap) { p.b -= 0.5; return; } if (y < 2.9) { p.m = band; p.b = 0; } else if (x > 3.2 && x < 5 && z > 0) p.b += 1; } }); return;
+    }
+    case 'captain': {
+      const w = mat('capw', 'white'), k = mat('capk', 'navy'), g = R.m('gold');
+      R.cup(at([0, 3.4, -0.6]), at([0, 6.6, -0.6]), 9.5, 9.7, k, HAT, { side: M[0], paint: (x, y, z, p) => { if (y > 2.3) { p.m = g; p.b = 0; } } });
+      R.ell(at([0, 8.4, -0.9]), [11.8, 3.5, 11.4], M, w, HAT, { paint: (x, y, z, p) => { if (y < -0.45) p.b -= 1; } });
+      R.ell(at([0, 3.7, 8.2]), [6.9, 1.0, 5.2], M, R.m('ink'), HAT, { paint: (x, y, z) => z > -0.35 });
+      R.ell(at([0, 6.6, 9.3]), [1.9, 2.2, 1.0], M, g, HAT, { bias: 0.5 }); return;
+    }
+    case 'trailhat': {
+      const b = mat('trail', 'olive'), band = mat('band', 'orange'), f = mat('feather', 'red');
+      R.ell(at([0, 4.8, -0.6]), [14.4, 1.5, 13.4], M, b, HAT, { paint: (x, y, z, p) => { if (y < 0) p.b -= 1; else if (Math.abs(x) > 0.82) p.b += 1; } });
+      R.cup(at([0, 5.0, -0.6]), at([0, 12.4, -0.6]), 9.2, 7.4, b, HAT, { side: M[0], sz: 1.04, paint: (x, y, z, p, H) => { if (!H.cap && y < 1.9) { p.m = band; p.b = 0; } if (H.cap && Math.abs(x) < 1.5) p.b -= 1; } });
+      R.cone(at([8.4, 6.2, 0.4]), add(at([10.6, 15.0, -2.6]), lag(0.4)), 1.5, 0.6, f, HAT, { paint: (x, y, z, p) => { if (Math.abs(x) < 0.3) p.b += 1; } }); return;
+    }
     case 'scrubcap': {
       const b = mat('scap', spec.top || 'teal');
       R.ell(at([0, 2.2, -0.9]), [9.5, 9.0, 9.6], M, b, HAT, { paint: (x, y, z, p) => { if (z > 0.1 ? y < 0.24 : y < -0.2) return false; if (z > 0.1 && y < 0.36) p.b += 0.5; if (sin(x * 9) * sin(y * 9 + z * 6) > 0.72) p.m = R.m('white'); } }); return;

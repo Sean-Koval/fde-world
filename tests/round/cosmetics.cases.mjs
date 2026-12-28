@@ -1,7 +1,7 @@
 // Badge rewards (no DOM): the ladder, unlock checks, what is worn, and new-unlock toasts. Run by cosmetics.test.mjs.
 import './ls-mock.mjs';
 import { RARITY, SLOTS, ITEMS, EMOTES, itemById, check, catalog, worn, equip, unequip, setWorn, reloadWardrobe, wornKey,
-  freshUnlocks, unlockToast, rewardsForBadge, nextGoals, progressFacts, _forceAll, onWardrobe } from '../../game/src/core/cosmetics.js';
+  freshUnlocks, unlockToast, rewardsForBadge, rewardsForAward, nextGoals, progressFacts, _forceAll, onWardrobe } from '../../game/src/core/cosmetics.js';
 import { BADGES, badges } from '../../game/src/core/career.js';
 import { MEDALS, medals, medalIds, pinned, togglePin, freshMedals, nextMedals, pinnedLook, crafts, noteRound, noticeLine, companiesIn, DISTRICT_MEDALS, PIN_MAX, _forceMedals } from '../../game/src/core/medals.js';
 import { MEDAL_ART } from '../../game/src/art/people/medal-art.js';
@@ -35,7 +35,7 @@ export async function run(assert) {
   ok(check(itemById('beanie').req, one).ok, 'the first badge unlocks the beanie');
   ok(!check(itemById('cape').req, one).ok, 'the cape needs more than a first round');
   for (const i of ITEMS.filter(x => x.rarity === 'legendary')) ok(!check(i.req, { ...fresh, got: BADGES.slice(0, 6).map(b => b.id), spire: 6, yard: 4, strongTier: 3 }).ok, `${i.id} stays locked half way`);
-  const all = { got: BADGES.map(b => b.id), total: BADGES.length, spire: 12, spireTop: 12, yard: 9, yardAll: 9, strongTier: 5, medals: MEDALS.map(m => m.id) };
+  const all = { got: BADGES.map(b => b.id), total: BADGES.length, spire: 12, spireTop: 12, yard: 9, yardAll: 9, strongTier: 5, medals: MEDALS.map(m => m.id), near: Object.fromEntries(MEDALS.map(m => [m.id, { lv: 3, close: 1 }])) };
   ok(catalog(all).every(i => i.ok), 'everything unlocks once you have done everything');
   // requirement sentences and progress
   const c = check(itemById('rainbow').req, { ...fresh, got: ['first', 'hire', 'strong'] });
@@ -45,6 +45,11 @@ export async function run(assert) {
   ok(check(itemById('backflip').req, { ...fresh, strongTier: 4 }).ok && !check(itemById('backflip').req, { ...fresh, strongTier: 3 }).ok, 'the backflip needs a Strong hire at tier 4');
   ok(rewardsForBadge('strong').some(i => i.id === 'cape'), 'the Strong hire badge lists the cape');
   const goals = nextGoals(3, one);
+  const cr = lv => ({ ...fresh, near: Object.fromEntries(MEDALS.filter(m => m.craft).map(m => [m.id, { lv, close: 0.5 }])) });
+  ok(!check(itemById('trailhat').req, cr(2)).ok && check(itemById('trailhat').req, cr(3)).ok && check(itemById('notebook').req, cr(2)).ok && !check(itemById('notebook').req, cr(1)).ok, 'a craft opens one piece in silver and a grander one in gold');
+  ok(/silver.*3\.5.*three/.test(check(itemById('notebook').req, fresh).how) && check(itemById('notebook').req, cr(1)).close === 0.75, 'and says what it takes and how near you are');
+  ok(!check(itemById('masterrobe').req, cr(2)).ok && check(itemById('masterrobe').req, cr(3)).ok && check(itemById('scooter').req, cr(2)).ok, 'all six crafts together open the scooter, then the Master\'s coat');
+  for (const c of MEDALS.filter(m => m.craft)) ok([2, 3].every(lv => rewardsForAward(c.id, lv).length === 1), `${c.id} opens something in silver and in gold`);
   ok(goals.length === 3 && goals.every(g => !g.ok), 'next goals are three locked rewards');
   // wearing: only unlocked things, one per slot, saved
   store.del('wardrobe'); reloadWardrobe();
