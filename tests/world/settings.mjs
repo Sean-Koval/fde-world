@@ -53,6 +53,19 @@ await page.keyboard.press('ArrowLeft'); await sleep(200);
 check(await page.evaluate(() => window.__world.minimap === true), 'and Left brings the small map back');
 await page.keyboard.press('Escape'); await sleep(150);
 check(await page.evaluate(() => !window.__round.sheet), 'Esc closes Settings');
+// inside an office the same window is the menu: the round first, then places on number keys
+await page.evaluate(() => window.__bus.emit('world:enter', { scenarioId: 'fs-onboard-01' }));
+await page.waitForFunction(() => window.__round.R || document.querySelector('#round .rd-dock .btn'), { timeout: 15000 });
+await page.evaluate(() => { if (!window.__round.R) document.querySelector('#round .rd-dock .btn').click(); }); await sleep(900);
+await page.keyboard.press('Escape'); await sleep(250);
+check((await at()).k === 'mBack', 'in a round, Esc opens the menu with the keyboard on Back to the round');
+for (const [k, want] of [['1', 'notebook'], ['2', 'career'], ['3', 'learn']]) {
+  await page.keyboard.press(k); await sleep(300);
+  const got = await page.evaluate(() => window.__round.sheet); check(got === want, `and ${k} opens ${want} (${got})`);
+  await page.evaluate(() => { window.__round.closeSheet(); window.__round.menu(); }); await sleep(200);
+}
+await page.keyboard.press('Enter'); await sleep(200);
+check(await page.evaluate(() => !window.__round.sheet && !!window.__round.R), 'Enter goes back to the round');
 check(errors.length === 0, `no page errors ${errors.slice(0, 2).join(' | ')}`);
 await browser.close(); await site.close();
 console.log(fails ? `${fails} failed` : 'all passed');
