@@ -30,7 +30,7 @@ import { Tram } from '../world/tram.js';
 import { cityGround, groundAhead, loadGround, groundWaits } from '../world/ground/layer.js';
 import { Harbour } from '../world/harbour.js';
 import { PierLine } from '../world/pierline.js';
-import { signpost } from '../world/signpost.js';
+import { signpost, signLights } from '../world/signpost.js';
 import { STREET_TALL } from '../world/streetset.js';
 import { Beasts } from '../world/beasts.js';
 import { Critters } from '../world/critters.js';
@@ -208,7 +208,7 @@ export class CityScene extends Phaser.Scene {
       const row = spillFrom({ ...px, h: Math.min(px.h, base * k) }, w, Math.min(h, base)); if (row) spills.push({ x: lot.lit.x, y: lot.lit.y + base - 2, w, h: 52, row });
       if (lot.door) lights.push({ x: lot.door.x, y: Math.max(lot.door.y, lot.lit.y + base) + 6, rx: 30, ry: 20, a: 0.6, color: LIGHT.shop });
     }
-    this.night.paint(lights, spills);
+    this.night.paint([...lights, ...signLights(this)], spills);
   }
   // paving with paving all round it: where a flock of birds may land
   openSquare(i) { const x = i % W, y = (i / W) | 0, g = this.city.ground; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const n = g[y + b]?.[x + a]; if (!n || n.startsWith('grass') || n.startsWith('water') || n.startsWith('rail')) return false; } return true; }
