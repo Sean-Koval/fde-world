@@ -31,6 +31,7 @@ export async function run(assert) {
   store.set('works', { briefs: Object.fromEntries(BRIEFS.map(b => [b.id, { stars: 2, tries: 1 }])), breaks: { tries: 3, best: 2, clears: 1 } });
   store.set('docks', { best: Object.fromEntries(PUZZLES.map(p => [p.id, 3])), tries: 5, drill: { tries: 1, best: 2 } });
   solved('shop_cafe', VISITS.shop_cafe.cases[1].id); solved('shop_flowers', VISITS.shop_flowers.cases[0].id);
+  store.set('harbour', { got: { dab: 2, n3: 1 } });
   reload();
   for (const l of LESSONS) markRead(l.id);
   answerCheck(LESSONS[0].id, LESSONS[0].check.correct); setGuide('done');

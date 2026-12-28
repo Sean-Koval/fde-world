@@ -1,13 +1,13 @@
 // The save file's side-game part (no UI, no imports but storage): the Spire, the Integration Yard, Blueprint Works, the
-// Decomposition Docks, the Learning Center and the wardrobe. Cloud saves carry the same keys; the save file is how a
+// Decomposition Docks, the Learning Center, the wardrobe and the log of what bit at the end of the pier. Cloud saves carry the same keys; the save file is how a
 // player with no team server moves to another device, so it has to carry them too.
 //
 // A save file can be pasted from anywhere, so nothing in it is trusted: only plain numbers, booleans and short id-like
 // strings survive, to a fixed depth and size. Each game's own loader then drops ids and values it doesn't know.
 import { store } from './storage.js';
 
-export const SIDE_KEYS = ['tower', 'yard', 'works', 'docks', 'learn', 'wardrobe', 'houses'];
-export const SIDE_LABELS = { tower: 'the Spire', yard: 'the Integration Yard', works: 'Blueprint Works', docks: 'the Docks', learn: 'lessons', wardrobe: 'outfit', houses: 'keepsakes' };
+export const SIDE_KEYS = ['tower', 'yard', 'works', 'docks', 'learn', 'wardrobe', 'houses', 'harbour'];
+export const SIDE_LABELS = { tower: 'the Spire', yard: 'the Integration Yard', works: 'Blueprint Works', docks: 'the Docks', learn: 'lessons', wardrobe: 'outfit', houses: 'keepsakes', harbour: 'harbor log' };
 const ID = /^[\w-]{1,40}$/, BAD = new Set(['__proto__', 'constructor', 'prototype']);
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 
