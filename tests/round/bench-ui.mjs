@@ -58,6 +58,12 @@ for (const [label, vp] of sizes([['laptop', { width: 1280, height: 800 }], ['des
   await p.evaluate(() => window.__round.learn('plan')); check((await ask()) !== q1, 'the next visit asks another question');
   await p.evaluate(() => document.querySelector('.lc-opt[data-o="0"]').click()); check((await pass()) && /Not quite/.test(await p.evaluate(() => document.querySelector('.lc-why').textContent)), 'a miss there leaves the lesson passed');
   await p.evaluate(() => window.__round.learn()); await shot('list');
+  // the room: a station for every lesson, drawn, ticked when done, and pressing one opens its lesson
+  const room = await p.evaluate(() => { const c = document.querySelector('.lr canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = new Set(); for (let i = 0; i < d.length; i += 404) seen.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]);
+    const s = [...document.querySelectorAll('.lr-spot')], box = s.map(e => e.getBoundingClientRect()), t = s.filter((e, k) => { const r = box[k], h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h && h.closest('.lr-spot') === e; }).length;
+    return { colours: seen.size, n: s.length, ok: s.filter(e => e.classList.contains('ok')).length, reach: t }; });
+  check(room.colours > 40 && room.n === 13 && room.ok === 13 && room.reach === 13, `the room has 13 stations, all lit and all within reach ${JSON.stringify(room)}`);
+  await p.evaluate(() => document.querySelector('.lr-spot[data-l="design"]').click()); check(/System design/.test(await p.evaluate(() => document.querySelector('.lc-title').textContent)), 'pressing a station opens its lesson'); await p.evaluate(() => window.__round.learn());
   const keep = await p.evaluate(() => ({ pro: JSON.parse(localStorage.getItem('fdeg2.pro') || '{}').hist, drills: JSON.parse(localStorage.getItem('fdeg2.drills') || '{}').hist, did: Object.keys(JSON.parse(localStorage.getItem('fdeg2.learn')).did).length }));
   check(!(keep.pro || []).length && !(keep.drills || []).length && keep.did === Object.keys(B.BENCH).length, 'nothing reaches the record');
   check(!errs.length, `no page errors ${errs.join(' | ')}`); await p.close();

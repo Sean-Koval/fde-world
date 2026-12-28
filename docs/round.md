@@ -306,3 +306,21 @@ of 445 (21%) to 333 (75%), and facts given away stayed at 25 (`tests/round/leads
   (d) v1 migration and resume; (e) calm look; (f) a template round shows the grounding cap. Part (b) plays one Claude
   round with the old grader reply and one with the new (a wrong quote on design must be ignored). Screenshots:
   `tests/out/round-*.png`.
+
+## The Learning Center
+
+Thirteen lessons. Each opens on its **bench**: an exercise that answers the player's own choice. Practice only: it saves
+a mark in `learn.did` (times finished, last result, which words it used) and nothing reads that for scores, tier or medals.
+
+| Piece | Where |
+|---|---|
+| Lessons, what is read and passed | `core/lessons.js`; more check questions in `core/lesson-checks.js` |
+| Exercise rules, no page code, dealt from a seed | `core/bench.js` |
+| Every word in the exercises | `core/bench-bank.js` |
+| The bench on the page | `round/bench.js`, `bench.css` |
+| The room over the lesson list | `round/learnroom.js`, drawn with the offices' furniture |
+| Checks | `tests/round/bench.test.mjs` (fair, solvable, not by luck), `tests/round/bench-ui.mjs` (plays all 13) |
+
+To add material, add a set or a job to the lesson in `bench-bank.js`. The test holds it to the same rules: one place for
+each note and a reason for each wrong one, a best answer that random pressing doesn't find, a right choice that isn't
+usually the longest, and nothing from a company in the game.
