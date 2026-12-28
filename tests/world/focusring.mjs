@@ -66,7 +66,9 @@ check(tabbed[0] === tabbed[1] && tabbed[0] !== 'overview' && await page.evaluate
 await page.evaluate(() => { window.__round.closeSheet(); window.__bus.emit('world:enter', { scenarioId: 'fs-onboard-01' }); });
 await page.waitForFunction(() => window.__round.R || document.querySelector('#round .rd-dock .btn'), { timeout: 15000 });
 await page.evaluate(() => { if (!window.__round.R) document.querySelector('#round .rd-dock .btn').click(); }); await sleep(700);
-for (const scr of ['brief', 'discovery', 'framing', 'plan', 'design', 'evals', 'review', 'exec']) { await page.evaluate(s => window.__round.go(s), scr); await probe('round, ' + scr, 4); }
+for (const scr of ['brief', 'discovery', 'framing', 'plan', 'design', 'evals', 'review', 'exec']) { await page.evaluate(s => window.__round.go(s), scr);
+  await probe('round, ' + scr, 4);
+  if (scr !== 'review') { await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press('Tab'); check(await page.evaluate(() => !!document.activeElement.closest('#round .rd-main')), `round, ${scr}: the first Tab lands on the page`); } }
 check(errors.length === 0, `no page errors ${errors.slice(0, 2).join(' | ')}`);
 await browser.close(); await site.close();
 console.log(fails ? `${fails} failed` : 'all passed');

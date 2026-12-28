@@ -132,6 +132,15 @@ export function installUI() {
     // Picking redraws most sheets: find the same choice again and keep the keyboard on it.
     if (!pick.isConnected && id) { const again = document.querySelector(id); if (again) again.focus(); }
   }, true);
+  // A new step of a round starts with the keyboard nowhere. The first Tab goes to the first thing on the page, not through
+  // the bar above it (Shift+Tab goes there). After a click in the page Tab goes on from where you clicked, as always.
+  let clicked = null;
+  document.addEventListener('pointerdown', e => { clicked = e.target; }, { capture: true, passive: true });
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || e.shiftKey || e.defaultPrevented || document.activeElement !== document.body || document.querySelector('.rd-sheet, .rd-over, .ui-back:not(.hidden)')) return;
+    const main = document.querySelector('#round .rd-main'); if (!main || (clicked?.isConnected && main.contains(clicked))) return;
+    const to = focusables(main)[0]; if (to) { e.preventDefault(); to.focus(); }
+  });
   // Everywhere else in a window the arrows go to the nearest button that way. What a window does with them itself comes
   // first, and with nothing in sight that way the page scrolls as it always did.
   window.addEventListener('keydown', e => {
