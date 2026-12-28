@@ -7,10 +7,10 @@ import { esc } from '../core/text.js';
 import { SET } from '../core/settings.js';
 import { PRO } from '../core/progress.js';
 import { getScenario } from '../core/scenarios.js';
-import { LESSONS, lessonOf, LEARN, markRead, answerCheck, clearCheck, revealCheck, setGuide, progressLine } from '../core/lessons.js';
+import { LESSONS, lessonOf, LEARN, markRead, checksOf, answerCheck, clearCheck, revealCheck, setGuide, progressLine } from '../core/lessons.js';
 import { freshOrder, isOrder } from '../core/shuffle.js';
 import { GUIDE_SID } from '../core/coach.js';
-import { kindOf } from '../core/drills.js';
+import { DRILL_KINDS, kindOf } from '../core/drills.js';
 import { $, $$, sfx, fx, offerCard } from './dom.js';
 import { startDrill } from './career.js';
 import { benchOf } from '../core/bench.js';
@@ -21,18 +21,23 @@ const guideCo = () => getScenario(GUIDE_SID);
 // Each lesson check shows its options in a fresh order every time it is asked (opened unanswered, or tried again), and
 // keeps that order while the answer is on screen. Buttons keep the option's own index as data-o.
 const ORDER = {};
-function checkOrder(l, ans) {
-  const n = l.check.options.length;
+function checkOrder(l, c, ans) {
+  const n = c.options.length;
   if (!ans || !isOrder(ORDER[l.id], n)) ORDER[l.id] = freshOrder(n, ORDER[l.id]);
   return ORDER[l.id];
 }
+// Which question is on the page. A lesson already passed asks its next question on each visit; that answer is only
+// shown, because the pass is saved.
+const ASK = {};
+function askNext(id) { const c = LEARN.check[id]; ASK[id] = { q: (((c && c.q) || 0) + 1) % checksOf(id).length, ans: null }; }
+const asking = id => { const s = LEARN.check[id], a = ASK[id] || { q: (s && s.q) || 0, ans: s || null }; return { c: checksOf(id)[a.q] || checksOf(id)[0], q: a.q, ans: a.ans }; };
 const tick = id => LEARN.did[id] && LEARN.check[id]?.ok ? 'Done' : LEARN.did[id] ? 'Tried it' : LEARN.check[id] ? (LEARN.check[id].ok ? 'Check passed' : 'Check missed') : LEARN.read[id] ? 'Read' : 'New';
 
 /* ---------- the Learning Center sheet ---------- */
 // stay: a redraw of the lesson already open (its check was answered), so the bench and the place on the page stay put.
 export function openLearn(C, id, stay) {
   const l = id && lessonOf(id);
-  if (l) markRead(l.id);
+  if (l) { markRead(l.id); if (!stay) { delete ASK[l.id]; if (LEARN.check[l.id]?.ok) askNext(l.id); } }
   C.openSheet('learn', 'Learning Center', l ? lessonHTML(C, l) : listHTML(C), pane => (l ? bindLesson(C, l, pane, !stay) : bindList(C, pane)));
   const pane = typeof document !== 'undefined' && document.querySelector('.rd-sheet .pane'); if (pane && !stay) pane.scrollTop = 0;
 }
@@ -47,11 +52,14 @@ function listHTML(C) {
   return `<div class="lc">${guideCard(C)}
     <h2>Lessons <span class="mute sm">${esc(progressLine())}</span></h2>
     <p class="sm mute">A few minutes each. You do something first, then read as much as you want. Nothing here is scored.</p>
-    <div class="lc-list">${LESSONS.map((l, k) => { const w = benchOf(l.id), ok = LEARN.check[l.id]?.ok; return `<button class="lc-item" data-l="${l.id}"><span class="lc-n">${w ? icon(ICON[w.kind]) : k + 1}</span><span><b>${esc(l.title)}</b><br><span class="sm mute">${w ? `<em>${esc(w.verb)}.</em> ` : ''}${esc(l.short)}</span></span><span class="lc-st ${ok ? 'ok' : LEARN.read[l.id] ? 'read' : ''}">${tick(l.id)}</span></button>`; }).join('')}</div>
+    <div class="lc-list">${LESSONS.map((l, k) => { const w = benchOf(l.id), ok = LEARN.check[l.id]?.ok; return `<button class="lc-item" data-l="${l.id}"><span class="lc-n">${w ? icon(w.ic || ICON[w.kind]) : k + 1}</span><span><b>${esc(l.title)}</b><br><span class="sm mute">${w ? `<em>${esc(w.verb)}.</em> ` : ''}${esc(l.short)}</span></span><span class="lc-st ${ok ? 'ok' : LEARN.read[l.id] ? 'read' : ''}">${tick(l.id)}</span></button>`; }).join('')}</div>
+    <h2>Five-minute drills</h2><p class="sm mute">Four quick questions with new numbers each time. Drills keep their own list on the career page.</p>
+    <div class="lc-drills">${DRILL_KINDS.map(d => `<button type="button" class="btn ghost sm" data-dr="${d.id}" data-tip="${esc(d.blurb)}">${esc(d.label)}</button>`).join('')}</div>
     <p class="foot">Written for this game from public descriptions of forward deployed engineer interviews. Companies in the examples are made up.</p></div>`;
 }
 function bindList(C, pane) {
   $$('[data-l]', pane).forEach(b => b.onclick = () => { sfx('paper'); openLearn(C, b.dataset.l); });
+  $$('[data-dr]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.dr));
   bindGuide(C, pane);
 }
 function bindGuide(C, pane) {
@@ -64,7 +72,7 @@ function bindGuide(C, pane) {
   };
 }
 function lessonHTML(C, l) {
-  const k = LESSONS.indexOf(l), next = LESSONS[k + 1], ans = LEARN.check[l.id], dk = l.drill && kindOf(l.drill);
+  const k = LESSONS.indexOf(l), next = LESSONS[k + 1], { c, ans } = asking(l.id), dk = l.drill && kindOf(l.drill);
   return `<div class="lc"><div class="lc-top"><button class="btn ghost sm" id="lcBack">All lessons</button>
     <div><div class="lc-tag">Lesson ${k + 1} of ${LESSONS.length}</div><h2 class="lc-title">${esc(l.title)}</h2><p class="sm mute">${esc(l.short)}</p></div></div>
     ${benchOf(l.id) ? '<div id="lcBench"></div>' : ''}
@@ -75,9 +83,9 @@ function lessonHTML(C, l) {
       <div class="lc-ex strong"><span class="lc-tag">Strong</span>${esc(l.example.strong)}</div>
       <p class="sm mute">${esc(l.example.why)}</p>
     <p class="sm"><b>Common mistake.</b> ${esc(l.mistake)}</p></details>
-    <h2>Check yourself</h2><div class="lc-card" id="lcCheck"><p>${esc(l.check.q)}</p>
-      <div class="lc-opts">${checkOrder(l, ans).map(i => `<button class="lc-opt${ans ? (i === l.check.correct && (ans.ok || ans.shown) ? ' right' : i === ans.k ? ' pick' : '') : ''}" data-o="${i}"${ans ? ' disabled' : ''}>${esc(l.check.options[i])}</button>`).join('')}</div>
-      ${!ans ? '' : ans.ok || ans.shown ? `<p class="lc-why ${ans.ok ? 'ok' : 'no'}">${ans.ok ? 'Right.' : 'Not quite.'} ${esc(l.check.why)}</p><button class="btn ghost sm" id="lcRetry">Try it again</button>`
+    <h2>Check yourself</h2><div class="lc-card" id="lcCheck"><p>${esc(c.q)}</p>
+      <div class="lc-opts">${checkOrder(l, c, ans).map(i => `<button class="lc-opt${ans ? (i === c.correct && (ans.ok || ans.shown) ? ' right' : i === ans.k ? ' pick' : '') : ''}" data-o="${i}"${ans ? ' disabled' : ''}>${esc(c.options[i])}</button>`).join('')}</div>
+      ${!ans ? '' : ans.ok || ans.shown ? `<p class="lc-why ${ans.ok ? 'ok' : 'no'}">${ans.ok ? 'Right.' : 'Not quite.'} ${esc(c.why)}</p><button class="btn ghost sm" id="lcRetry">${ans.ok ? 'Another question' : 'Try it again'}</button>`
         : `<p class="lc-why no">Not quite. Have another go, or see the answer.</p><div class="row"><button class="btn ghost sm" id="lcRetry">Try it again</button><button class="btn ghost sm" id="lcShow">Show the answer</button></div>`}</div>
     ${dk ? `<div class="lc-card"><div class="lc-tag">Practice it</div><p class="sm"><b>${esc(dk.label)} drill:</b> ${esc(dk.blurb)}</p><button class="btn ghost sm" id="lcDrill">Start a 5-minute drill</button></div>` : ''}
     <div class="row" style="margin-top:12px">${next ? `<button class="btn" id="lcNext">Next: ${esc(next.title)}</button>` : ''}<button class="btn ghost" id="lcBack2">All lessons</button></div>
@@ -87,9 +95,9 @@ function bindLesson(C, l, pane, fresh) {
   bindBench(C, l, pane, fresh);
   const back = () => { sfx('click'); openLearn(C); };
   $('#lcBack', pane).onclick = back; $('#lcBack2', pane).onclick = back;
-  $$('[data-o]', pane).forEach(b => b.onclick = () => { const r = answerCheck(l.id, +b.dataset.o); if (!r) return; sfx(r.ok ? 'success' : 'fail'); if (r.ok) fx('confetti'); openLearn(C, l.id, true); });
-  const rt = $('#lcRetry', pane); if (rt) rt.onclick = () => { clearCheck(l.id); sfx('click'); openLearn(C, l.id, true); };
-  const sh = $('#lcShow', pane); if (sh) sh.onclick = () => { revealCheck(l.id); sfx('paper'); openLearn(C, l.id, true); };
+  $$('[data-o]', pane).forEach(b => b.onclick = () => { const a = ASK[l.id], r = answerCheck(l.id, +b.dataset.o, asking(l.id).q); if (!r) return; if (a) a.ans = { k: +b.dataset.o, ok: r.ok }; sfx(r.ok ? 'success' : 'fail'); if (r.ok) fx('confetti'); openLearn(C, l.id, true); });
+  const rt = $('#lcRetry', pane); if (rt) rt.onclick = () => { const { ans } = asking(l.id); if (ans && ans.ok) askNext(l.id); else if (ASK[l.id]) ASK[l.id].ans = null; else clearCheck(l.id); sfx('click'); openLearn(C, l.id, true); };
+  const sh = $('#lcShow', pane); if (sh) sh.onclick = () => { if (ASK[l.id]) ASK[l.id].ans.shown = true; else revealCheck(l.id); sfx('paper'); openLearn(C, l.id, true); };
   const n = $('#lcNext', pane); if (n) n.onclick = () => { sfx('paper'); openLearn(C, LESSONS[LESSONS.indexOf(l) + 1].id); };
   const d = $('#lcDrill', pane); if (d) d.onclick = () => startDrill(C, l.drill);
   bindGuide(C, pane);

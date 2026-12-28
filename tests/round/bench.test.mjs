@@ -12,7 +12,7 @@ const text = v => { if (typeof v === 'string') words.push(v); else if (v && type
 
 for (const [id, D] of Object.entries(B.BENCH)) {
   ok(lessonOf(id), `${id}: belongs to a lesson`); ok(D.verb && D.ask, `${id}: says what to do`); text(D);
-  const list = D.sets || D.jobs; ok(list.length >= 3 || D.kind === 'build', `${id}: enough material for a third visit`);
+  const list = D.sets || D.jobs; ok(list.length >= 3 , `${id}: enough material for a third visit`);
   ok(new Set(list.map(s => s.id)).size === list.length && list.every(s => /^[\w-]{1,40}$/.test(s.id)), `${id}: plain, unique ids`);
   ok(JSON.stringify(B.makeBench(id, 5)) === JSON.stringify(B.makeBench(id, 5)), `${id}: a seed always deals the same`);
   for (const s of seeds) { const a = B.makeBench(id, s), b = B.makeBench(id, s + 1, a.ids); ok(!b.ids.some(x => a.ids.includes(x)), `${id}: the next visit is a different one`); }
@@ -24,6 +24,7 @@ for (const [id, D] of Object.entries(B.BENCH).filter(([, d]) => d.kind === 'sort
     ok(D.bins.some(b => b.id === bin) && t && why, `${id}/${S.id}/${k}: a heading and a reason`);
     ok(Object.keys(no || {}).length && Object.keys(no).every(x => x !== bin && D.bins.some(b => b.id === x)), `${id}/${S.id}/${k}: answers a likely wrong choice`);
   }
+  ok(D.bins.every(b => b.not && b.not.length > 40), `${id}: every heading can say why something doesn't belong`);
   let luck = 0;
   for (const s of seeds) {
     const b = B.makeBench(id, s), r = rng(s + 5), right = Object.fromEntries(b.items.map(i => [i.id, i.bin])), any = Object.fromEntries(b.items.map(i => [i.id, b.bins[Math.floor(r() * b.bins.length)].id]));
@@ -57,6 +58,34 @@ for (const s of seeds) for (const turn of [0, 1]) {
   ok(B.barTalk(b, { bar: 60, read: [] }, B.barRun(m, { bar: 60, read: [] }, b.cap)).length, 'says what slipped');
 }
 ok(solved / N > 0.97, `nearly every month can be passed (${solved} of ${N})`); ok(alone === 0, 'no bar passes by itself');
+
+/* build: one choice per gap that holds up, a reply to each, and the good one isn't always the longest */
+for (const [id, D] of Object.entries(B.BENCH).filter(([, d]) => d.kind === 'build')) for (const s of seeds.slice(0, 12)) {
+  const b = B.makeBench(id, s), pick = f => Object.fromEntries(b.slots.map(q => [q.id, q.opts.findIndex(f)]));
+  ok(b.slots.every(q => q.opts.filter(o => o.v === 2).length === 1 && q.opts.every(o => o.say.length > 8)), `${id}: one that holds in every gap`);
+  ok(B.buildCheck(b, pick(o => o.v === 2)).right === b.slots.length && B.buildCheck(b, pick(o => o.v < 2)).right === 0, `${id}: right and wrong are told apart`);
+}
+{ const G = [...Object.values(B.BENCH).filter(d => d.kind === 'build').flatMap(d => d.sets.flatMap(q => q.slots.map(x => x.opts.map(o => [o[0], o[1] === 2])))), ...B.BENCH.design.sets.map(q => q.fixes)];
+  const long = G.filter(o => { const g = o.find(x => x[1])[0].length; return o.every(x => x[1] || x[0].length < g); }).length; ok(long <= G.length * 0.45, `the right choice isn't given away by its length (longest in ${long} of ${G.length})`); }
+/* order: solvable, never dealt solved, seldom lucky */
+for (const s of seeds) {
+  const b = B.makeBench('engagement', s), ids = b.steps.map(x => x.id); ok(!B.orderCheck(b, ids).ok, 'not dealt in order');
+  ok(b.rules.every(([x, y, why]) => ids.includes(x) && ids.includes(y) && why), 'rules name real steps');
+  const r = rng(s); let luck = 0; for (let i = 0; i < 100; i++) { const q = ids.map(k => [r(), k]).sort((x, y) => x[0] - y[0]).map(x => x[1]); if (B.orderCheck(b, q).ok) luck++; }
+  ok(luck < 14, `few orders work by luck (${luck} in 100)`);
+}
+for (const S of B.BENCH.engagement.sets) ok(B.orderCheck(S, S.steps.map(x => x[0])).ok, `${S.id}: the order it is written in works`);
+/* pile: a plain thing is always part of the best answer, the everything model never passes, and each go gets a reason */
+for (const job of B.BENCH.simpler.jobs) {
+  const b = { job, weeks: B.BENCH.simpler.weeks }, best = B.bestPile(b), big = job.tools.reduce((m, t) => (t[3] > m[3] ? t : m));
+  ok(best.ids.some(k => job.tools.find(t => t[0] === k)[2] !== 'model'), `${job.id}: plain things win`); ok(!B.pileTalk(b, [big[0]]).good, `${job.id}: one model for everything doesn't`);
+  let pass = 0, all = 0; for (let m = 0; m < 16; m++) { const on = job.tools.filter((_, k) => m >> k & 1).map(t => t[0]), t = B.pileTalk(b, on); if (t.r.weeks > b.weeks) continue; all++; if (t.good) pass++; ok(t.say.length, `${job.id}: a reason`); ok(t.r.groups.every(g => g.left >= 0 && g.left + g.by.reduce((n, x) => n + x.n, 0) === g.n), `${job.id}: nothing lost or made up`); }
+  ok(pass >= 1 && pass <= 2, `${job.id}: ${pass} of ${all} choices pass`);
+}
+/* prize: the sum is right, claiming every hour is not, and one guess matters most */
+for (const s of seeds) { const b = B.makeBench('prize', s), v = B.saved(b.q), w = B.worse(b.q); ok(v > 0 && B.prizeTalk(b, v).ok && !B.prizeTalk(b, Math.round(b.q.n * b.q.old / 60)).ok, 'the honest sum passes and the hopeful one does not'); const t = B.prizeTalk(b, v); ok(Math.abs(t.all - t.read - t.fix - t.s) <= 2, 'the parts add up'); ok(w[1].h - w[0].h >= 12, 'one guess matters most'); }
+/* trim: the lines worth keeping fit, everything doesn't */
+for (const s of seeds) { const b = B.makeBench('explain', s), cut = b.lines.filter(l => !l.keep).map(l => l.id), t = B.trimCheck(b, cut); ok(t.ok && t.fits, 'the good version fits'); ok(!B.trimCheck(b, []).fits, 'all of it does not'); ok(B.trimCheck(b, b.lines.filter(l => l.keep).map(l => l.id)).rows.every(x => x.why), 'a reason for every line'); }
 
 for (const w of words) ok(!/[—–]/.test(w), `no dashes: ${w.slice(0, 40)}`);
 /* the save: a mark on the lesson, nothing else; old saves keep theirs; a save file carries it */
