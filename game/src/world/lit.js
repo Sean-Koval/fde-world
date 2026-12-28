@@ -14,7 +14,7 @@
 import { hiddenBehind } from './occlude.js';
 
 export const LIT = 40, BODY = 41, FACE = 42;     // past Phaser's own blend modes
-const MOON = [0.075, 0.095, 0.15];      // what anybody outdoors gets from the sky after dark, on top of the lamplight: dark coats don't sink into dark paving
+const MOON = [0.3, 0.3, 0.32];      // what anybody outdoors gets from the sky after dark, on top of the lamplight: dark coats don't sink into dark paving
 const covered = (scene, p) => (scene.occ?.list || []).some(b => b.front > p.depth && hiddenBehind(b, p.x, p.y)); // behind a building
 const PERSON = /^ppl/;                 // every person's sheet is called ppl_something (world/people.js)
 
