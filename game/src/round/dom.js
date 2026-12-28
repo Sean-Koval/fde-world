@@ -3,7 +3,7 @@
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
-import { icon as uiIcon, glyph, hasIcon } from '../ui/ui.js';
+import { icon as uiIcon, glyph, hasIcon, readingTime } from '../ui/ui.js';
 export { glyph };
 // A card that floats over the street and asks one thing: carry on with a round, meet Sam, try a drill. [data-a=go] / [data-a=x].
 export function offerCard({ ic, img, title, text = '', yes, no = 'Later', cls = '', label = '' }) {
@@ -108,7 +108,7 @@ function nextToast() {
   toastBusy = true;
   if (!toastEl || !toastEl.isConnected || (t.root && !t.root.contains(toastEl))) { if (toastEl) toastEl.remove(); toastEl = document.createElement('div'); toastEl.className = 'rd-toast'; toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); (t.root || document.body).appendChild(toastEl); }
   toastEl.textContent = t.msg; toastEl.className = 'rd-toast on ' + t.kind;
-  const show = () => { toastT = setTimeout(() => { if (toastQ.length) nextToast(); else { toastEl && toastEl.classList.remove('on'); toastT = setTimeout(nextToast, 260); } }, toastQ.length ? 2200 : 3200); };
+  const show = () => { toastT = setTimeout(() => { if (toastQ.length) nextToast(); else { toastEl && toastEl.classList.remove('on'); toastT = setTimeout(nextToast, 260); } }, toastQ.length ? 2200 : Math.min(5000, Math.max(3200, readingTime(t.msg)))); };
   show();
 }
 // A new step starts with a clean slate: notes about the last one don't pop up over it.

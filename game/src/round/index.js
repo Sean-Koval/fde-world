@@ -470,7 +470,7 @@ function makeController(root) {
         ${canRoam(C) && !C.roaming ? `<button class="ib txt" id="tRoam" aria-label="Walk around" title="Walk around">${glyph('walk')}<span>Walk around</span></button>` : ''}${C.R && C.R.scr !== 'judging' ? `<button class="ib txt" id="tOut" aria-label="Step out to the city" title="Step out">${uiIcon('exit')}<span>Step out</span></button>` : ''}
         <button class="ib snd" id="tSound" aria-pressed="${!!SET.sound}" aria-label="Sound" data-tip="Sound is ${SET.sound ? 'on' : 'off'}">${icon(SET.sound ? 'sound' : 'mute')}</button>
         <button class="ib" id="tNotes" data-tip="Notebook (N)" aria-label="Notebook${n ? ', ' + n + ' new' : ''}">${icon('icon_notes') || 'N'}${n ? `<span class="badge">${n}</span>` : ''}</button>
-        <button class="ib" id="tMenu" data-tip="Menu (Esc)" aria-label="Menu">${icon('icon_menu') || '='}</button>`;
+        <button class="ib" id="tMenu" data-tip="Menu (Esc)" aria-label="Menu">${glyph('menu', { size: 24 })}</button>`;
       { const w = $('#tRoam', bar), o = $('#tOut', bar); if (w) w.onclick = () => roam(C, true); if (o) o.onclick = () => stepOut(C); }
       const issue = $('#draftIssue', bar); if (issue) issue.onclick = () => C.saveProblem();
       $('#tNotes', bar).onclick = () => C.notebook();

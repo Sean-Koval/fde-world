@@ -53,6 +53,20 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   const box = await page.evaluate(() => { const r = window.__world.hud.mini.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
   await page.screenshot({ path: path.join(OUT, `gm-minimap-zoom-${vp.name}.png`), clip: { x: box[0], y: box[1], width: box[2], height: box[3] } });
 
+  if (vp.name === 'desktop') {
+    const long = await page.evaluate(async () => { const h = window.__world.hud, keep = window.__world.city.weeklyCo, out = [];
+      for (const c of window.__world.city.lots.filter(l => l.company).map(l => l.company).concat({ company: 'Tamarack Valley Electric Cooperative' })) { h.setWeekly(c); const b = h.week.querySelector('b'); if (b.scrollWidth > b.clientWidth) out.push(c.company); }
+      h.setWeekly(keep); return out; });
+    check(!long.length, `the week's client shows its whole name (${long.join(', ') || 'none cut'})`);
+    const msg = await page.evaluate(() => { const h = window.__world.hud; h.toast('Walking to Larchmont.'); const a = h.toastEl; const r = { text: a.textContent, pic: !!a.querySelector('.ui-gl, .ui-ic') }; h.toast('A plain line.'); r.plain = !a.querySelector('.ui-gl, .ui-ic'); a.classList.remove('show'); return r; });
+    check(msg.text === 'Walking to Larchmont.' && msg.pic && msg.plain, 'a short message has a picture only when it has a kind, and its words are unchanged');
+    await page.focus('#hud .btn[aria-label="Small map"]'); await page.keyboard.press('Enter'); await sleep(60);
+    const f = await page.evaluate(() => ({ at: document.activeElement.getAttribute('aria-label'), map: window.__world.minimap }));
+    await page.keyboard.press('Enter'); await sleep(60);
+    check(f.at === 'Small map' && f.map === false && await page.evaluate(() => window.__world.minimap === true), 'a button on the street pressed from the keyboard keeps its place, so a second press undoes it');
+    await page.evaluate(() => document.activeElement.blur());
+  }
+
   // menu by Esc (desktop) or the HUD button (phone)
   if (vp.name === 'desktop') await page.keyboard.press('Escape');
   else await page.evaluate(() => window.__world.hud.bMenu.click());
