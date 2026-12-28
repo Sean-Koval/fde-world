@@ -1,0 +1,10 @@
+/* The telescope at the end of the long pier (scopecard.js). It opens in the harbor card's window. */
+.hb-win:has(.sc-lens) { width: 452px; }
+.sc-lens { position: relative; justify-self: center; width: 384px; height: 384px; border-radius: 50%; overflow: hidden; background: #0b0c14; box-shadow: 0 0 0 4px #1b1726, 0 0 0 10px #6e4a30, 0 0 0 12px #dba36a, 0 0 0 16px #1b1726; margin: 16px; cursor: grab; touch-action: none; }
+.sc-lens:active { cursor: grabbing; }
+.sc-lens canvas { display: block; width: 384px; height: 384px; image-rendering: pixelated; }
+.sc-lens::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 6px #0b0c1466, inset 14px 14px 0 -4px #ffffff14; pointer-events: none; }
+.sc-say { min-height: 66px; margin: 0; text-align: center; font: 400 15px/1.45 var(--body); color: var(--ui-dim); text-wrap: balance; }
+.sc-say b { display: block; font: 400 17px/1.3 var(--pixel-face); color: var(--ui-ink); }
+.sc-seen { margin-right: auto; color: var(--ui-dim); }
+@media (max-height: 760px) { .sc-lens, .sc-lens canvas { width: 288px; height: 288px; } .hb-win:has(.sc-lens) { width: 400px; } }
