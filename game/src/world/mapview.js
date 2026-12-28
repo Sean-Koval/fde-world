@@ -161,16 +161,22 @@ export class MapView {
         items.push({ id: 'd:' + d.name, box: [x0, y0, x1 - x0, y1 - y0], prio: 50, must: !small, inside: true, district: d, near: [x0 - (mid < -out ? 120 : 6), y0 - 34, x1 + (mid > out ? 120 : 6), y1 + 34], forms: [{ lines: [d.name.toUpperCase()], w: Math.ceil(textW(d.name.toUpperCase(), z) + d.name.length * 0.8) + 12, h: z + 6 }] });
       }
     }
+    // the squares' names, as cut into their stone, where there is room to spare
+    if (close && !small) for (const r of REGIONS) for (const q of this.P[r.id].raw?.squares || []) {
+      const b = box([r.x + q.x0, r.y + q.y0, q.x1 - q.x0 + 1, q.y1 - q.y0 + 1]); if (!q.name || !inView(b)) continue;
+      items.push({ id: 'q:' + q.name, box: b, prio: 10, inside: true, square: true, near: [b[0], b[1], b[0] + b[2], b[1] + b[3]], forms: [q.name, q.name.replace(' ', '\n')].map(t => t.split('\n')).map(lines => ({ lines, w: Math.ceil(Math.max(...lines.map(l => textW(l, 10)))) + 8, h: lines.length * 11 + 3 })) });
+    }
     for (const [st, b] of sites) {
       const on = this.sel === st.id; if (!st.name || !(on || (close ? st.kind !== 'mark' || !small : st.state === 'weekly' || st.co?.open))) continue;
       items.push({ id: st.id, box: b, site: st, prio: on ? 120 : st.co?.open ? 115 : st.state === 'weekly' ? 110 : st.state === 'hq' ? 85 : st.state === 'locked' ? 70 : 80, must: true, tight: close, forms: nameForms(st.name, st.short || st.name, b[2], fs, { full: !small || on || st.state === 'weekly' || !!st.co?.open }) });
     }
     const laid = layoutLabels(items, blocks, [3, 3, this.vw - 6, this.vh - 6], { gap: 2, pad: 2, far: !small }), { dropped } = laid, of = Object.fromEntries(items.map(i => [i.id, i]));
     const placed = laid.placed;
-    this.labels = placed; this.dropped = dropped; this.blocks = blocks;
+    this.labels = placed; this.dropped = dropped.filter(i => !of[i].square); this.blocks = blocks;
     const at = Object.fromEntries(placed.map(p => [p.id, p]));
     const plate = (p, ox, oy, cls, col) => `<span class="mv-name ${cls}" style="left:${p.x - ox}px;top:${p.y - oy}px;width:${p.w}px;height:${p.h}px${col ? `;--c:${col}` : ''}">${of[p.id].forms[p.form].lines.map(l => `<span>${esc(l)}</span>`).join('')}</span>`;
     const px = v => v.toFixed(1), html = [], reach = !close && sites.length && sites.find(([st]) => st.kind === 'company')?.[1][2] >= 28;
+    for (const p of placed) if (of[p.id].square) html.push(plate(p, 0, 0, 'sq'));
     for (const p of placed) if (of[p.id].district) html.push(plate(p, 0, 0, 'dist', of[p.id].district.color));
     for (const r of REGIONS) { const p = at['r:' + r.id]; if (p) html.push(`<button type="button" class="wm-place${this.sel === 'r:' + r.id ? ' sel' : ''}${r.id === this.here ? ' here' : ''}" data-key="r:${r.id}" data-region="${r.id}" aria-label="${esc(r.name)}${r.id === this.here ? ', you are here' : ''}: show what's here" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;--fs:${ps}px">${of[p.id].forms[p.form].lines.map(l => `<span>${esc(l)}</span>`).join('')}${this.done?.[r.id] ? `<i class="wm-bar-i" style="--p:${Math.round(100 * this.done[r.id][0] / this.done[r.id][1])}%"></i>` : ''}</button>`); }
     for (const [st, b] of sites) {

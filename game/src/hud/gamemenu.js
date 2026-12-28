@@ -9,7 +9,7 @@ import { bus } from '../bus.js';
 import { world } from '../world/state.js';
 import { store } from '../world/util.js';
 import { sfx, isMuted, isMusicOn } from '../audio/audio.js';
-import { icon, glyph, holdFocus, focusables } from '../ui/ui.js';
+import { icon, glyph, holdFocus, focusables, nearest } from '../ui/ui.js';
 import { PLAYER_SPEC, portraitURL } from '../art/people.js';
 import { PROFILE, playerSpec } from '../core/profile.js';
 import { PRO, listCompanies, weekMonday } from '../core/progress.js';
@@ -83,18 +83,8 @@ export class GameMenu {
   }
   // Arrow keys go to the nearest button that way, so the tiles work like a game menu.
   move(dir) {
-    const all = focusables(this.back), at = document.activeElement;
-    if (!all.includes(at)) { all[0]?.focus(); return; }
-    const mid = (x) => { const r = x.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-    const [x, y] = mid(at); let best = null, bd = Infinity;
-    for (const b of all) {
-      if (b === at) continue;
-      const [bx, by] = mid(b), dx = bx - x, dy = by - y;
-      const [f, side] = dir === 'Left' ? [-dx, dy] : dir === 'Right' ? [dx, dy] : dir === 'Up' ? [-dy, dx] : [dy, dx];
-      if (f < 6) continue;
-      const d = f + Math.abs(side) * 2.2; if (d < bd) { bd = d; best = b; }
-    }
-    best?.focus();
+    const at = document.activeElement;
+    (this.back.contains(at) && at !== this.back.firstElementChild ? nearest(this.back, at, dir) : focusables(this.back)[0])?.focus();
   }
   // Your face on the badge is the one slow thing in the menu: drawn in a spare moment, so the first Esc answers at once.
   warm() { try { portraitURL(playerSpec(PLAYER_SPEC), 'happy'); } catch (e) { /* drawn when the menu opens */ } }

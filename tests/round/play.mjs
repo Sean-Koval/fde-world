@@ -26,7 +26,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = path.join(ROOT, 'tests/out');
 // Own build directory, so a build by another owner (game/dist) can't race with this test.
 // (one directory per run, so the parts can run side by side; removed at the end)
-const DIST_DIR = path.join(os.tmpdir(), process.argv.includes('--no-build') ? 'fde-round-dist' : `fde-round-dist-${process.pid}`);
+const DIST_DIR = process.argv.includes('--no-build') ? path.join(ROOT, 'game/dist') : path.join(os.tmpdir(), `fde-round-dist-${process.pid}`);
 process.on('exit', () => { if (!process.argv.includes('--no-build')) rmSync(DIST_DIR, { recursive: true, force: true }); });
 const DIST = path.join(DIST_DIR, 'index.html');
 mkdirSync(OUT, { recursive: true });

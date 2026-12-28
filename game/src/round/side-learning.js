@@ -24,7 +24,7 @@ function mount(pane, id, key, defaults, view, act) {
     if (!box.isConnected) return;
     state.open = box.open; save();
   };
-  box.onkeydown = e => { if (e.key !== 'Escape') e.stopPropagation(); }; // The host game may use arrows or Enter for its own answer.
+  box.onkeydown = e => { if (e.key !== 'Escape' && !(/^Arrow/.test(e.key) && e.target.closest('summary'))) e.stopPropagation(); }; // The host game may use arrows or Enter for its own answer.
   body.onclick = e => {
     const target = e.target.closest('button');
     if (!target) return;

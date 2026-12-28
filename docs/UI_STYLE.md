@@ -72,6 +72,8 @@ and run it. 24x24, body inside 20x20, light from the upper left, the ink outline
 ## How menus behave
 
 - Close is always top right and always says "Close" to a screen reader. Back is top left, only when there is somewhere to go back to.
+- Arrow keys go to the nearest button that way in every window (`nearest()` in `ui.js`), unless the window uses them itself. Tabs in a column take Up and Down, tabs in a row Left and Right.
+- On a new step of a round the first Tab goes to the first thing on the page, past the bar above it.
 - Backspace takes the Back button (`[data-ui-back]`), except while typing.
 - Escape closes the top layer, one at a time. A tap outside does the same, unless something would be lost.
 - Opening a window moves focus in, Tab stays in, closing puts focus back.

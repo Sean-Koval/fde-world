@@ -3,7 +3,7 @@
 import { bus } from '../bus.js';
 import { world } from './state.js';
 import { actPerson, dir4, dir8 } from './people.js';
-import { newsKind, newsLine, runLine } from './residents.js';
+import { hello, newsKind, newsLine, runLine } from './residents.js';
 
 // One page, one piece of news: it waits here while the city sleeps or is built again.
 let news = null, clapped = 0;
@@ -67,12 +67,17 @@ export class StreetNews {
     if (P.visits) P.visits.lastSaid = P.visits.clock; // nobody talks over them
     world.hud.say(P.scene, p.s, { near: () => p.s.active && Math.hypot(p.s.x - P.scene.player.x, p.s.y - P.scene.player.y) < 130, key: 'town-news', name: p.name, text, tone: good ? 'good' : n.kind === 'low' ? '' : '' });
   }
+  // Someone you have talked to before says hello, if nobody has spoken for a while.
+  again(p) {
+    if (this.quiet > 0 || news || this.teller || this.peds.scene.conversation || !world.hud?.say || world.mode === 'transition' || this.peds.rnd() > 0.5) return;
+    this.quiet = 20000;
+    world.hud.say(this.peds.scene, p.s, { near: () => p.s.active && !p.talking, key: 'town-gossip', name: p.name, text: hello(this.peds.rnd), ms: 2600 });
+  }
   // You brushed past at a run. Not every time.
   ranPast(p) {
     if (this.quiet > 0 || p.activity || this.peds.scene.conversation || this.peds.rnd() > 0.45 || !world.hud?.say || world.mode === 'transition') return;
     this.quiet = 25000;
     world.hud.say(this.peds.scene, p.s, { key: 'town-gossip', name: p.name, text: runLine(this.peds.rnd), ms: 2600 });
   }
-  static pending() { return news; }
   static hear(what) { hear(what); }
 }

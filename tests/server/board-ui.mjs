@@ -23,11 +23,11 @@ import { BOILER } from '../round/grading.cases.mjs';
 import { lockProblem } from '../round/steps-ui.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const DIST_DIR = path.join(os.tmpdir(), 'fde-board-dist');
+const DIST_DIR = process.argv.includes('--no-build') ? path.join(ROOT, 'game/dist') : path.join(os.tmpdir(), 'fde-board-dist');
 const DIST = path.join(DIST_DIR, 'index.html');
 const PUB_DIR = path.join(os.tmpdir(), 'fde-board-dist-public'), PUB = path.join(PUB_DIR, 'index.html');
 if (!process.argv.includes('--no-build') || !existsSync(DIST)) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
-if (!process.argv.includes('--no-build') || !existsSync(PUB)) execSync(`npx vite build game --outDir ${JSON.stringify(PUB_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit', env: Object.assign({}, process.env, { FDE_PUBLIC: '1' }) });
+execSync(`npx vite build game --outDir ${JSON.stringify(PUB_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit', env: Object.assign({}, process.env, { FDE_PUBLIC: '1' }) });
 
 let failed = false;
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failed = true; };

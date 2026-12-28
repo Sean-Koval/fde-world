@@ -1,4 +1,4 @@
-// Asks the worker (world/paintworker.js) for a painted map. Where there is no worker (the one-file build, an old browser) or
+// Asks the worker (world/paintworker.js) for a painted map. Where there is no worker (the team server's page, an old browser) or
 // it failed, paintLater() answers null and whoever asked paints the map here, as it always did.
 import makeWorker from 'virtual:fde-paintworker';
 import { SHEETS } from './bld3d.js';

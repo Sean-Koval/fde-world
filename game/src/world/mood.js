@@ -20,7 +20,7 @@ const SKIES = {
 };
 // Seasons lean the same skies: autumn evenings glow, a snowy night is deeper and bluer so the snow keeps its shape and the
 // lamps have something to light up.
-const SEASON = { spring: [[1, 1, 1], [1, 1.02, 1.02]], summer: [[1, 1, 1], [1, 1, 1]], fall: [[1, 0.985, 0.94], [1.02, 1.0, 0.97]], winter: [[0.975, 0.985, 1], [0.88, 0.95, 0.97]] };
+const SEASON = { spring: [[1, 1, 1], [1, 1.02, 1.02]], summer: [[1, 1, 1], [1, 1, 1]], fall: [[1, 0.985, 0.94], [1.02, 1.0, 0.97]], winter: [[0.95, 0.965, 1.1], [0.88, 0.95, 0.97]] };
 const mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
 function along(stops, d) {

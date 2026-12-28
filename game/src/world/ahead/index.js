@@ -1,6 +1,6 @@
 // Getting the next place ready while you are still in this one. A worker (sceneworker.js) paints the inside or side area you
 // are likely to enter; its pictures wait here, and walking in puts them up (takeAhead) instead of painting them then.
-// Where there is no worker (the one-file build, an old browser) or it failed, the scene paints its own, as it always did.
+// Where there is no worker (the team server's page, an old browser) or it failed, the scene paints its own, as it always did.
 import makeWorker from 'virtual:fde-sceneworker';
 import { artFiles } from '../assets.js';
 import { setDensity } from '../density.js';

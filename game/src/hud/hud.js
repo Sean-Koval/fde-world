@@ -85,7 +85,7 @@ export class Hud {
     // prompt, arrow, joystick, action button, toast, iris, tag, hint
     this.prompt = el('div', 'prompt hidden hud-hit city-only');
     this.prompt.addEventListener('pointerdown', (e) => { e.stopPropagation(); bus.emit('hud:interact', {}); });
-    this.arrow = el('div', 'arrow hidden city-only', '<div class="a"></div>');
+    this.arrow = el('div', 'arrow hidden city-only', '<div class="a"></div>'); this.arrowName = el('b', 'arrow-n hidden city-only');
     this.joy = el('div', 'joy hidden hud-hit city-only', '<i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><div class="knob"></div>');
     this.act = el('button', 'act hud-hit city-only', `${icon('door')}<span>Enter</span>`); this.act.type = 'button';
     this.act.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); bus.emit('hud:interact', {}); });
@@ -93,7 +93,7 @@ export class Hud {
     this.irisEl = el('div', 'iris');
     this.tagEl = el('div', 'tag canvas-only', '');
     this.hintEl = el('div', 'hint city-only', '');
-    root.append(this.tl, this.tr, this.prompt, this.arrow, this.joy, this.act, this.toastEl, this.tagEl, this.hintEl, this.irisEl);
+    root.append(this.tl, this.tr, this.prompt, this.arrow, this.arrowName, this.joy, this.act, this.toastEl, this.tagEl, this.hintEl, this.irisEl);
     this.joyState = { x: 0, y: 0, mag: 0, active: false };
     if (world.touch) this.setupJoystick();
     this.syncButtons();
@@ -188,14 +188,15 @@ export class Hud {
     this.setAct(verbOf(key));
   }
   hidePrompt() { this.prompt.classList.add('hidden'); this.act.classList.remove('show'); }
-  // Where the HUD's own boxes are on the screen, looked up a few times a second.
+  // Where the HUD's own boxes, and the round's offers at the foot of the street, are on the screen, looked up a few times a second.
   panelBoxes() {
     const t = performance.now(); if (this._boxes && t - this._boxT < 300) return this._boxes;
     this._boxT = t;
-    return (this._boxes = [...this.root.querySelectorAll('.hud-panel, .btn, .minimap, .zmini')].map(rectOf).filter(r => r.width && r.height));
+    return (this._boxes = [...this.root.querySelectorAll('.hud-panel, .btn, .minimap, .zmini'), ...document.querySelectorAll('#round .rd-float > *')].map(rectOf).filter(r => r.width && r.height));
   }
-  setArrow(x, y, angle) {
-    if (x == null) { this.arrow.classList.add('hidden'); return; }
+  // name: what it points at, on a small plate on the inner side of it (left out where that would lie on something)
+  setArrow(x, y, angle, name = '') {
+    if (x == null) { this.arrow.classList.add('hidden'); this.arrowName.classList.add('hidden'); return; }
     this.arrow.classList.remove('hidden'); x /= uiK(); y /= uiK();
     // never on top of a panel, a button, the small map or the door bubble: it slides in along its own line until clear
     const boxes = this.prompt.classList.contains('hidden') ? this.panelBoxes() : [...this.panelBoxes(), rectOf(this.prompt)];
@@ -203,6 +204,10 @@ export class Hud {
     for (let i = 0; i < 90 && on(); i++) { x -= Math.cos(angle) * 5; y -= Math.sin(angle) * 5; }
     this.arrow.style.left = Math.round(x) + 'px'; this.arrow.style.top = Math.round(y) + 'px';
     this.arrow.style.transform = `rotate(${angle + Math.PI / 2}rad)`;
+    const n = this.arrowName, c = Math.cos(angle), beside = Math.abs(c) > 0.5; if (this.arrowText !== name) { this.arrowText = name; n.textContent = name; this.arrowW = 0; }
+    n.classList.toggle('hidden', !name); if (!name) return;
+    this.arrowW ||= n.offsetWidth; const w = this.arrowW / 2, nx = x - (beside ? Math.sign(c) * (w + 19) : 0), ny = y - (beside ? 0 : Math.sign(Math.sin(angle)) * 27);
+    n.style.transform = `translate(${Math.round(nx - w)}px, ${Math.round(ny - 11)}px)`; n.classList.toggle('off', boxes.some(b => nx + w > b.left - 4 && nx - w < b.right + 4 && ny + 11 > b.top - 4 && ny - 11 < b.bottom + 4));
   }
   // A line someone in the world says: a speech bubble beside them (scene, sprite), not the bottom toast. The bottom
   // is for game information only.

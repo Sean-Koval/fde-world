@@ -20,7 +20,7 @@ import os from 'node:os';
 import { firstName } from '../../game/src/core/text.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const DIST_DIR = path.join(os.tmpdir(), 'fde-interface-dist'), DIST = path.join(DIST_DIR, 'index.html');
+const DIST_DIR = process.argv.includes('--no-build') ? path.join(ROOT, 'game/dist') : path.join(os.tmpdir(), 'fde-interface-dist'), DIST = path.join(DIST_DIR, 'index.html');
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
 const URL = pathToFileURL(DIST).href;

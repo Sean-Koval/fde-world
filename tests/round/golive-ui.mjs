@@ -16,7 +16,7 @@ import path from 'node:path';
 import os from 'node:os';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), OUT = path.join(ROOT, 'tests/out');
-const DIST_DIR = path.join(os.tmpdir(), 'fde-round-dist');
+const DIST_DIR = process.argv.includes('--no-build') ? path.join(ROOT, 'game/dist') : path.join(os.tmpdir(), 'fde-round-dist');
 mkdirSync(OUT, { recursive: true });
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 const SITE = await serveFile(path.join(DIST_DIR, 'index.html'));

@@ -97,6 +97,8 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
     await page.keyboard.press('Escape'); await sleep(60);
     const walk = []; for (const k of ['s', 'd', 's', 'a', 'w', 'w']) { await page.keyboard.press(k); walk.push(await page.evaluate(() => { const f = document.activeElement; return `${f.dataset.a}${f.matches(':focus-visible') && getComputedStyle(f).outlineStyle !== 'none' ? '' : ' (no ring)'}`; })); }
     check(new Set(walk).size >= 4 && !walk.some(x => /undefined|no ring/.test(x)), `WASD moves between buttons and the ring shows where you are (${walk.join(', ')})`);
+    await page.focus('.gm-panel [data-a="hq"]'); await page.keyboard.press('ArrowLeft');
+    check(await page.evaluate(() => document.activeElement.dataset.a === 'character'), 'Left from the places goes to your badge beside them, not to the row below');
     await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: '9', repeat: true, bubbles: true }))); await sleep(60);
     check(await page.evaluate(() => window.__world.hud.gameMenu.view === 'menu'), 'a key still held from the street picks nothing');
     const ms = await page.evaluate(async () => { const g = window.__world.hud.gameMenu, t = []; for (let i = 0; i < 9; i++) { g.close(); const a = performance.now(); g.open(); document.querySelector('.gm-panel').offsetHeight; t.push(performance.now() - a); } return t.sort((a, b) => a - b)[4]; });
