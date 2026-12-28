@@ -1,6 +1,7 @@
 """Health Row: pale walls, mint joints. A family clinic, a health plan, a research institute and the hospital."""
 from core import *
 from kit import *
+from faces import head
 
 
 # ------------------------------------------------------------- shared helpers
@@ -87,14 +88,14 @@ def tree(m, x, y, z=0, h=16, r=8, base='g2', seed=0, flowers=False, trunk='w1'):
     m.dome(x + r * .55, y - r * .4, r * .58, z + h + r * .1, r * .5, f, half=False, leafy=True, cast=False)
 
 
-def rail_slope(m, x0, x1, y, z0, z1, h=9, c='t1', top='t2', pitch=5):
+def rail_slope(m, x0, x1, y, z0, z1, h=9, c='t1', top='t2', pitch=8):
     """A handrail across the view that climbs with a ramp."""
     n = max(2, int((x1 - x0) / pitch) + 1)
     for i in range(n):
         t = i / (n - 1)
         x, z = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
         m.front(x - .5, z, y, Face(2, h * S, c))
-    for k, cc, th in ((h - 1, top, 1.4), (h * .5, c, .8)):
+    for k, cc, th in ((h - 1, top, 1.4),):
         m.poly([(x0 - .5, y, z0 + k), (x1 + .5, y, z1 + k), (x1 + .5, y, z1 + k + th), (x0 - .5, y, z0 + k + th)], cc, (0, -1, 0))
     m.boxes.append((x0, x1, y - .3, y + .3, (z0 + z1) / 2 + h - 1.5, (z0 + z1) / 2 + h - .4))
     m.solid.append((x0, x1, y - 1, y + 1.5, (z0 + z1) / 2))
@@ -130,9 +131,9 @@ def shrub(m, *a, **k):
 
 def person_px(f, x, y, coat, hair='w0', skin='w4', h=22):
     """A figure painted on a pane: x is the left, y the crown, in art px (8 wide)."""
-    f.rect(x + 1, y, 6, 4, hair)
-    f.rect(x + 2, y + 2, 4, 5, skin)
     f.rect(x, y + 8, 8, h - 8, coat)
+    head(f, x, y - 1, hair)
+    f.hline(x + 1, y + 9, 6, lt(coat, .25))
     f.vline(x + 7, y + 8, h - 8, dk(coat, .25))
 
 
@@ -269,7 +270,7 @@ def brightwater():
     # beds between ramp and pharmacy
     lawn(m, 4, 35, 5, 14, seed=4)
     for i in range(5):
-        bush(m, 8 + i * 6, 10, 1.2, 3.1 + (i % 2) * .5, seed=20 + i, flowers=i % 2 == 0)
+        bush(m, 8 + i * 6, 10, 1.2, 3.1 + (i % 2) * .5, seed=20 + i, base='g1')
     # ---- the canopy on timber posts; it carries the name
     m.begin_layer('canopy', -11)
     ct = 39
