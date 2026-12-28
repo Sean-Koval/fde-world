@@ -19,7 +19,7 @@ async function work() {
     try {
       await page.evaluate((id, n) => { const w = window.__world; w.forceNight = n; w.darkness = n; w.forceHour = n ? 21 : 10; window.__round.enter(id); }, id, NIGHT);
       await page.waitForFunction(id => window.__world.mode === 'office' && window.__world.office?.sys.isActive() && window.__round.sc?.id === id && !window.__world.hud.irisClosed, { timeout: 30000 }, id);
-      await page.evaluate(() => window.__round.go('discovery')); await page.waitForFunction(() => window.__world.office.mode === 'walk', { timeout: 9000 }); await page.waitForFunction(() => (window.__world.office.extras || []).every(e => e.s && e.s.alpha === 1), { timeout: 15000 }); await new Promise(r => setTimeout(r, 1200));
+      await page.evaluate(() => window.__round.go('discovery')); await page.waitForFunction(() => window.__world.office.mode === 'walk', { timeout: 20000 }); await page.waitForFunction(() => (window.__world.office.extras || []).every(e => e.s && e.s.alpha === 1), { timeout: 15000 }); await new Promise(r => setTimeout(r, 1200));
       await page.evaluate(() => { const o = window.__world.office, c = o.cameras.main; o.aim = () => { c.setZoom(2 * (window.__world.px || 1)); c.centerOn(o.f.W / 2, o.f.H / 2); }; o.layout = () => {}; o.aim(); document.querySelectorAll('body > *').forEach(e => { if (!e.querySelector('canvas')) e.style.visibility = 'hidden'; }); document.querySelectorAll('#round, #hud, .hud').forEach(e => (e.style.visibility = 'hidden')); });
       await new Promise(r => setTimeout(r, 700)); await page.screenshot({ path: path.join(OUT, id + '.png') }); console.log('saved', id);
     } catch (e) { console.log('no picture of', id, e.message); }
