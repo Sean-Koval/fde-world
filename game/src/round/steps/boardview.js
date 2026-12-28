@@ -156,11 +156,14 @@ export function mountBoard(el, o) {
     if (f && f.k === 'sys') { const e = b.edges.find(q => q.b === f.id); f = e && nodeOf(b, e.a); } if (!f) f = b.nodes.filter(q => q !== n && !['sys', 'out'].includes(q.k) && !goes(q)).pop();
     if (f && f !== n && f.k !== 'out') addEdge(b, f.id, n.id);
   }
-  function add(k, w, at) {
+  // The arrow under a spot, for a step let go on it. An arrow into a system isn't part of the way through.
+  const lineAt = (x, y) => { let best = null; for (const e of b.edges) { if (nodeOf(b, e.b).k === 'sys') continue; const g = geom(e); for (let t = 0; t <= 1; t += 0.05) { const [u, v] = g.at(t), d = Math.hypot(u - x, v - y); if (d < 24 && (!best || d < best.d)) best = { d, id: e.id }; } } return best && best.id; };
+  const glow = id => $$('.bd-e', lines).forEach(g => g.classList.toggle('lit', !!id && g.dataset.e === id));
+  function add(k, w, at, onto) {
     shut(); if (b.nodes.length >= MAX_NODES) { sfx('fail'); say('The board is full.'); if (o.onFull) o.onFull(); return; } snap();
     const from = last && nodeOf(b, last) ? last : (b.nodes.filter(n => n.k !== 'sys').slice(-1)[0] || {}).id, spot = at ? { [X]: at[0], [Y]: at[1] } : tall ? tallSpot(b, from) : {}, n = addNode(b, k, { after: from, ...(w ? { who: w } : {}), ...spot });
     if (o.chain && !at) chain(n);
-    if (at && !tall) { const c = [n.x + NW / 2, n.y + NH / 2], e = b.edges.find(q => nodeOf(b, q.b).k !== 'sys' && [0.25, 0.35, 0.45, 0.5, 0.55, 0.65, 0.75].some(t => { const [x, y] = geom(q).at(t); return Math.hypot(x - c[0], y - c[1]) < 26; })); if (e && splitEdge(b, e.id, n.id)) say('It goes between the two pieces.'); Object.assign(n, clearSpot(b, n.id, n.x, n.y, { h: height() })); }
+    if (at && !tall) { const e = onto && b.edges.find(q => q.id === onto); if (e && splitEdge(b, e.id, n.id)) say('It goes between the two pieces.'); Object.assign(n, clearSpot(b, n.id, n.x, n.y, { h: height() })); }
     sfx('pop'); change('add'); say(`${label(n)} added`); pick(n.id, true); const x = $(`[data-id="${n.id}"]`, nodesEl); if (x) { if (!calmMotion()) x.classList.add('pop'); if (!tall) try { x.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* jsdom */ } }
   }
 
@@ -171,8 +174,8 @@ export function mountBoard(el, o) {
     $$('.bd-add', el).forEach(p => {
       p.onclick = () => { if (p.dataset.dragged) { delete p.dataset.dragged; return; } add(p.dataset.k, p.dataset.w); };
       p.onpointerdown = e => { if (e.pointerType === 'touch') return; const sx = e.clientX, sy = e.clientY; let g = null;
-        const mv = q => { if (!g && Math.hypot(q.clientX - sx, q.clientY - sy) > 8) { g = p.cloneNode(true); g.classList.add('ghosting'); document.body.appendChild(g); p.dataset.dragged = 1; } if (g) { [g.style.left, g.style.top] = pointOf(q).map(v => v + 'px'); } };
-        const up = q => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!g) return; g.remove(); const r = scr.getBoundingClientRect(); if (q.clientX > r.left && q.clientX < r.right && q.clientY > r.top && q.clientY < r.bottom) { const [x, y] = at(q); { const s = settleAt(b, null, x - NW / 2, y - NH / 2, { X, Y, w: W, h: height(), free: q.altKey }); add(p.dataset.k, p.dataset.w, [s.x, s.y]); } } setTimeout(() => { delete p.dataset.dragged; }, 0); };
+        const mv = q => { if (!g && Math.hypot(q.clientX - sx, q.clientY - sy) > 8) { g = p.cloneNode(true); g.classList.add('ghosting'); document.body.appendChild(g); p.dataset.dragged = 1; } if (g) { [g.style.left, g.style.top] = pointOf(q).map(v => v + 'px'); if (p.dataset.k === 'step') glow(lineAt(...at(q))); } };
+        const up = q => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!g) return; g.remove(); glow(null); const r = scr.getBoundingClientRect(); if (q.clientX > r.left && q.clientX < r.right && q.clientY > r.top && q.clientY < r.bottom) { const [x, y] = at(q); { const s = settleAt(b, null, x - NW / 2, y - NH / 2, { X, Y, w: W, h: height(), free: q.altKey }); add(p.dataset.k, p.dataset.w, [s.x, s.y], p.dataset.k === 'step' && lineAt(x, y)); } } setTimeout(() => { delete p.dataset.dragged; }, 0); };
         addEventListener('pointermove', mv); addEventListener('pointerup', up); };
     });
     $$('.bd-t', el).forEach(t => { t.onclick = () => { if (t.dataset.t === 'undo') undoOne(); else if (t.dataset.t === 'redo') redoOne(); else { snap(); tidy(b, tall); sfx('whoosh'); change('tidy'); draw(); } }; });
