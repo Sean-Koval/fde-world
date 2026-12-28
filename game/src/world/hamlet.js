@@ -1,13 +1,13 @@
-// The Hill and its neighbours in Harbor Park: homes and small shops nobody hires you for. You can knock or look in; each
-// has a few lines, one per visit. (Their buildings are in tools/art/vol/m_side.py, their lots in parkmap.js.)
+// The Hill and its neighbours in Harbor Park: homes and small shops nobody hires you for. Four shops and
+// Number 4, which is your own home, can be walked into (world/housedoor.js); at the others you knock, and get a line a visit. (Their buildings are in tools/art/vol/m_side.py, their lots in parkmap.js.)
 // [style (and id), x of its middle in tiles, the row its front stands on (its bottom edge), name, what it is, lines]
 export const HAMLET = [
   ['shop_bakery', 24.2, 14, 'The Hill Bakery', 'Rye, buns and one very good pretzel.', [
     'The baker slides you the end of a rye loaf. "The first slice is always the test slice."',
     '"I make forty a day. I used to make sixty and throw out twenty. Count what you throw out."',
     '"People say they want more kinds. What they buy is the same three."']],
-  ['home_b', 28.9, 14, 'Number 4, the Hill', 'A brick townhouse with a polished knocker.', [
-    'You knock. Someone is practising the cello, badly and happily.', 'A note on the door: "Parcels to the bakery, please. We are always at the bakery."', 'A cat watches you from the upstairs window and does not let you in.']],
+  ['home_b', 28.9, 14, 'Your place', 'Number 4, the Hill. Your key fits.', [
+    'The knocker is polished. That was you, last spring.']],
   ['shop_books', 37.2, 14, 'Second Edition', 'Used books, sorted by who would like them.', [
     '"That shelf is books people meant to finish," says the bookseller. "It is our biggest section."',
     '"Tell me the last book you put down, not the last one you loved. I learn more."',

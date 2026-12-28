@@ -6,6 +6,7 @@ import { ahead, warmAhead } from './index.js';
 import { ensurePerson } from '../people.js';
 import { fetchScene, whenIdle } from '../parts.js';
 import { zoneMiniLater } from '../zonemini.js';
+import { HOUSES } from '../housedoor.js';
 
 const NEAR = 15 * 16;                                   // world units: a few seconds' walk
 const ZONES = ['spire', 'docks', 'works', 'yard'], ROOMS = new Set(['docks', 'works', 'yard']);
@@ -29,6 +30,7 @@ export function look() {
     atDoor(c, p).catch(() => { /* the room is put up as you enter */ });
     const to = c.path && c.pathLot; if (to?.company?.unlocked) door(to.id, 4);
     c.lots.filter((l) => l.company?.unlocked && l.door).map((l) => [Math.hypot(l.door.x - p.x, l.door.y - p.y), l]).filter(([d]) => d < NEAR).sort((a, b) => a[0] - b[0]).slice(0, 2).forEach(([, l], i) => door(l.id, 3 - i / 2));
+    const h = c.pathLot && HOUSES.has(c.pathLot.id) ? c.pathLot : c.lots.find((l) => HOUSES.has(l.id) && l.door && Math.hypot(l.door.x - p.x, l.door.y - p.y) < NEAR * 0.6); if (h) ahead('Zone', { id: h.id }, 2);
     for (const e of c.edgeEnds || []) { const z = c.zoneOfEnd(e); if (z?.open && Math.hypot(e.x * 16 - p.x, e.y * 16 - p.y) < NEAR * 1.4) { ahead('Zone', { id: z.id }, 3); zoneMiniLater(z.id); } }
   } else if (world.mode === 'zone') {
     const z = world.zone; if (!z) return;
