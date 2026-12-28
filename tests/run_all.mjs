@@ -185,6 +185,7 @@ const steps = [
   ['never stuck walking one way: lost key releases and joystick let-go', 'node tests/world/heldkeys.mjs --no-build'],
   ['menu toggles never freeze the game', 'node tests/world/toggles.mjs --no-build'],
   ['outdoors: moving water, light at night, birds, the statue', 'node tests/world/outdoors.mjs --no-build'],
+  ['pond life: ducks stay on the water, come to look, make off, sleep, stand on the ice', 'node tests/world/pondlife.mjs --no-build'],
   ['light stays behind people: doors, windows and lamps in every place', 'node tests/world/litpeople.mjs --no-build'],
   ['light stays behind people without WebGL', 'node tests/world/litpeople.mjs --no-build --canvas --only=city,docks'],
   ['at night you stand out from the ground', 'node tests/world/nightfigures.mjs --no-build'],
