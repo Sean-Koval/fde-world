@@ -28,6 +28,6 @@ export function blow(time) {
   const w = currentWeather(currentSeason())?.kind;
   force += ((w === 'rain' ? 1.8 : w === 'snow' ? 1.2 : 1) - force) * 0.02;
 }
-export const BEND = { tree_round: 1.7, tree_pine: 1.2, bush: 0.7, flower_bed: 0.5, planter: 0.4, wild_grass: 2.4, wild_fern: 1.4, wild_reed: 2.6, wild_flowers: 1.8, wild_flowers_b: 1.8, wild_flowers_c: 1.8 };
+export const BEND = { tree_round: 1.7, tree_pine: 1.2, bush: 0.7, flower_bed: 0.5, planter: 0.4, wild_grass: 2.4, wild_fern: 1.4, wild_reed: 2.6, wild_flowers: 1.8, wild_flowers_b: 1.8, wild_flowers_c: 1.8, wild_border_a: 0.8, wild_border_b: 0.8, wild_border_c: 0.8, tub_olive: 0.8, tub_ball: 0.3 };
 // how bendy a frame or prop name is (0: not at all)
 export const bendOf = (name) => BEND[name] ?? (name.startsWith('tree_round') ? BEND.tree_round : name.startsWith('tree_pine') ? BEND.tree_pine : 0);
