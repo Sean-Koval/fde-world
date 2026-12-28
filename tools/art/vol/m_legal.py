@@ -67,6 +67,10 @@ def bronze(w, h, seed=0, side=False):
 
 
 # ------------------------------------------------------------ Corran & Vale
+# bronze-tinted glass for two of the three boxes, so this one is not a blue tower like Summit
+GLASS['smoke'] = ('ink2', mix('ink2', 'w1', .5), mix('s1', 'w2', .5), mix('s3', 'c1', .5), 'c3')
+
+
 def corranvale():
     """Corran & Vale: three glass boxes slid out of line, a bronze blade from pavement to sky, gardens on the ledges, a tall lit lobby."""
     m = Model('co_corranvale')
@@ -178,21 +182,21 @@ def corranvale():
         s = side_face(y1 - y0, z1 - z0)
         curtain_wall(s, 0, 0, s.w, s.h, frame=frame, tone=tone, cw=7, ch=ch, seed=seed + 1, spandrel=sp, on=on)
         parapet_box(m, x0, x1, y0, y1, z0, z1, f, s, roof='s2', rim='s4', lip=2.5, seed=seed)
-    block(2, 72, 20, 74, P, A1, 'blue', 's1', 's0', 14, 20, 3)
+    block(2, 72, 20, 74, P, A1, 'smoke', 's1', 's0', 14, 20, 3)
     # ---- box two: slid forward and right, paler, white bands, hanging over the garden
     block(24, 93, 11, 68, A1, A2, 'sky', 's4', 'white', 20, 20, 7)
     m.box(23, 94, 10, 69, A1 - 2, A1, front='s5', side='s3', top='s4', solid=False, ground=False)
     # ---- box three: slid back left, close bronze ribs
     x0, x1, y0, y1 = 13, 60, 30, 66
     f = front_face(x1 - x0, A3 - A2)
-    curtain_wall(f, 0, 0, f.w, f.h, frame='u0', tone='blue', cw=6, ch=22, seed=12, on=.75)
+    curtain_wall(f, 0, 0, f.w, f.h, frame='ink2', tone='smoke', cw=6, ch=22, seed=12, on=.75)
     for x in range(0, f.w, 6):
         f.vline(x, 0, f.h, 'y1')
         f.vline(x + 1, 0, f.h, 'w2')
     f.rect(0, 0, f.w, 3, 'y0')
     f.hline(0, 0, f.w, 'y2')
     s = side_face(y1 - y0, A3 - A2)
-    curtain_wall(s, 0, 0, s.w, s.h, frame='w2', tone='blue', cw=4, ch=22, seed=13)
+    curtain_wall(s, 0, 0, s.w, s.h, frame='w2', tone='smoke', cw=4, ch=22, seed=13)
     parapet_box(m, x0, x1, y0, y1, A2, A3, f, s, roof='s2', rim='s4', lip=2.5, seed=9)
     m.box(26, 48, 42, 58, A3 - 2, A3 + 5, front='s1', side='s0', top='s3', solid=False, ground=False)
     lv = front_face(22, 7, 's2')

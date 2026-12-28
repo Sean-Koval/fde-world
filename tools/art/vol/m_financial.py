@@ -496,9 +496,10 @@ def pellham():
 
 # ------------------------------------------------------------------------ Tessellate
 def tri_wall(f, x, y, w, h, cw=24, ch=24, seed=0, on=.42, frame='s1', solid_teal=.34):
-    """Triangular panes in blue and teal: every cell is cut corner to corner, neighbours mirrored, with one broad sky
+    """Triangular panes in iris, teal and a little amber: every cell is cut corner to corner, neighbours mirrored, with one broad sky
     reflection across the whole wall. Lit panes glow by triangle."""
-    pal = ('u1', 'u2', mix('u1', 'u2', .5), 'u2', mix('u2', 'u3', .45))
+    iris = mix('p1', 'u2', .42)
+    pal = (mix('p0', 'u1', .5), iris, dk(iris, .16), lt(iris, .14), mix(iris, 'u4', .3), 'y2')
     teal = ('t1', mix('t1', 't2', .5), 't0', 't2')
     for j, yy in enumerate(range(y, y + h, ch)):
         for i, xx in enumerate(range(x, x + w, cw)):
@@ -507,7 +508,7 @@ def tri_wall(f, x, y, w, h, cw=24, ch=24, seed=0, on=.42, frame='s1', solid_teal
             for k in (0, 1):
                 r = hash2(i * 2 + k, j, seed)
                 q = hash2(i * 2 + k + 50, j + 9, seed)
-                cs.append((teal[int(q * 4)] if r < solid_teal else pal[int(q * 5)], hash2(i * 2 + k, j + 77, seed) < on, q))
+                cs.append((teal[int(q * 4)] if r < solid_teal else pal[min(5, int(q * 5.42))], hash2(i * 2 + k, j + 77, seed) < on, q))
             for b in range(min(ch, y + h - yy)):
                 runs = {0: [], 1: []}
                 for a in range(min(cw, x + w - xx)):
@@ -660,7 +661,7 @@ def tessellate():
     def crown(u, d, x, y, z):
         i, j = np.floor((y - TY) / 14), np.floor((z - zs) / 12)
         d_ = np.where((i + j) % 2 == 0, (y - TY) / 14 - i - ((z - zs) / 12 - j), (y - TY) / 14 - i + (z - zs) / 12 - j - 1)
-        o = np.where((d_ > 0)[..., None], np.array(RGB['u2'], float), np.array(RGB['t1'], float))
+        o = np.where((d_ > 0)[..., None], np.array(mix('p1', 'u2', .42), float), np.array(RGB['t1'], float))
         return np.where((np.abs(d_) < .07)[..., None] | (((z - zs) / 12 - j) < .06)[..., None], ed, o)
     m.poly([(T1, TY, zs), (T1, TB, zs), (T1, TB, zt), (T1, TY + run, zt)], crown, (1, 0, 0), sd)
     # steel edges of the fold
