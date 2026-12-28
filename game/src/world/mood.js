@@ -4,6 +4,7 @@
 //
 //   skyAt(dark, { season, weather, heavy, morning }) -> [r, g, b]   what the scene is multiplied by, 0..255
 //   litAt(dark)      how far the lamps and windows are up, 0..1
+//   lateBy(x, y)     how much darker it has to be before the light at x, y comes on
 //   moodK(dark)      how much of a place's own mood shows: none by day, all of it by night
 //   moodAt(place, tx, ty) -> { night: [r, g, b] multipliers round 1, lamp: [r, g, b], glass: 0xrrggbb }
 //   moodMap(place, W, H) -> { w, h, data } a tiny picture of the moods, blended where two meet (light.js reads it)
@@ -12,7 +13,7 @@
 // goes gold, rose, violet, blue: never through brown, which is where warm light plus grey takes every colour at once.
 const NIGHT = [74, 93, 160], DEEP = [66, 85, 150];
 const SKIES = {
-  evening: [[0, 255, 255, 255], [0.1, 255, 241, 212], [0.24, 255, 216, 168], [0.36, 250, 192, 156], [0.48, 198, 154, 168], [0.6, 126, 126, 172], [0.78, ...NIGHT], [0.85, ...DEEP]],
+  evening: [[0, 255, 255, 255], [0.1, 255, 241, 212], [0.22, 255, 222, 180], [0.34, 246, 194, 172], [0.46, 200, 156, 178], [0.6, 126, 126, 172], [0.78, ...NIGHT], [0.85, ...DEEP]],
   morning: [[0, 255, 255, 255], [0.1, 255, 246, 226], [0.24, 255, 224, 198], [0.36, 236, 192, 194], [0.48, 184, 160, 200], [0.6, 128, 128, 188], [0.78, ...NIGHT], [0.85, ...DEEP]],
   fog: [[0, 240, 243, 246], [0.12, 232, 232, 232], [0.3, 222, 200, 196], [0.46, 178, 160, 178], [0.6, 130, 126, 172], [0.78, 80, 96, 152], [0.85, 72, 88, 142]],
   rain: [[0, 206, 218, 230], [0.12, 184, 200, 220], [0.3, 176, 184, 208], [0.48, 138, 140, 184], [0.6, 108, 114, 172], [0.78, 72, 90, 158], [0.85, 64, 84, 150]],
@@ -28,7 +29,9 @@ function along(stops, d) {
   return [1, 2, 3].map((n) => mix(a[n], b[n], k));
 }
 export const litAt = (dark) => clamp((dark - 0.22) / 0.35);
-export const moodK = (dark) => smooth(0.3, 0.74, dark);
+// How much later than the first one this light comes on: nobody switches a whole town on at once. All are on long before night.
+export const lateBy = (x, y, most = 0.13) => { const h = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return (h - Math.floor(h)) * most; };
+export const moodK = (dark) => smooth(0.2, 0.7, dark);
 export function skyAt(dark, { season = 'summer', weather = 'clear', heavy = false, morning = false } = {}) {
   const d = clamp(dark, 0, 0.85), eve = along(SKIES[weather === 'rain' || weather === 'fog' ? weather : morning ? 'morning' : 'evening'], d), k = smooth(0.1, 0.6, d), lean = SEASON[season] || SEASON.summer;
   // season by day only shows with the light getting low (a clear noon stays untouched, and costs nothing to draw)
