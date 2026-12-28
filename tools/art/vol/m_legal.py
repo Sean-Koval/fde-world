@@ -312,14 +312,15 @@ def ashbykerr():
     # ---- slate mansard with dormers
     R0, R1 = H + 1.5, H + 20
     rf = Face((X1 - 0 + 2) * 2, m.slope_px(12, R1 - R0))
-    shingles(rf, 's1', course=5, seed=4)
+    PLUM = mix('s1', 'p0', .42)             # plum slates over brownstone
+    shingles(rf, PLUM, course=5, seed=4)
     for r in range(8, 18):                  # a paler band of fish-scale slates
         for c in range(rf.w):
             if (c + (r // 5 % 2) * 3) % 6 < 3 and r % 5 < 3:
-                rf.set(c, r, 's2')
-    rf.rect(0, rf.h - 2, rf.w, 2, 's0')
+                rf.set(c, r, lt(PLUM, .2))
+    rf.rect(0, rf.h - 2, rf.w, 2, dk(PLUM, .4))
     m.roof_front(0, X1 + 2, Y - 2, Y + 10, R0, R1, rf, 0, 9)
-    m.poly([(X1 + 2, Y - 2, R0), (X1 + 2, YB, R0), (X1 - 7, YB - 8, R1), (X1 - 7, Y + 10, R1)], roof_tex('slate', 's1', seed=3), (R1 - R0, 0, 9))
+    m.poly([(X1 + 2, Y - 2, R0), (X1 + 2, YB, R0), (X1 - 7, YB - 8, R1), (X1 - 7, Y + 10, R1)], roof_tex('slate', PLUM, seed=3), (R1 - R0, 0, 9))
     tp = top_face(X1 - 7, YB - 8 - Y - 10, 's2')
     for q in range(0, tp.w, 16):
         tp.vline(q, 0, tp.h, 's1')
@@ -334,7 +335,7 @@ def ashbykerr():
         m.box(x, x + 13, Y + 1, Y + 14, R0 + 1, R0 + 14, front=d, side='s0', top=False, solid=False, ground=False)
         g = front_face(13, 6, BSL)
         g.ellipse(13, 8, 2.5, 2.5, dk(BSL, .4))
-        gable(m, x, x + 13, Y + 1, Y + 16, R0 + 14, 6, 's0', over=1.5, wall=g, wallside=lt(BSL, .25))
+        gable(m, x, x + 13, Y + 1, Y + 16, R0 + 14, 6, PLUM, over=1.5, wall=g, wallside=lt(BSL, .25))
     chimney(m, 30, 44, R1, R1 + 15, 12, 7, 'r1', pots=3, smoke=True)
     chimney(m, 66, 52, R1, R1 + 13, 9, 7, 'r1', pots=2)
     # skylight
@@ -396,13 +397,13 @@ def ashbykerr():
         if i:
             m.cylinder(TX, TY, r + 1.2, z0 - .8, z0 + 1, BSL, top=lt(BSL, .2), solid=False, ground=False, cast=False)
     m.cylinder(TX, TY, r + 1.4, 99, 101.5, BSL, top='s0', solid=False, ground=False)
-    ct = Face(56, 72, 's1')
+    ct = Face(56, 72, PLUM)
     q = Rng(6)
     for y in range(0, 72, 5):
-        ct.hline(0, y + 4, 56, 's0')
-        ct.hline(0, y, 56, mix('s1', 's2', .7))
+        ct.hline(0, y + 4, 56, dk(PLUM, .4))
+        ct.hline(0, y, 56, lt(PLUM, .18))
         for x in range((y // 5 % 2) * 3, 56, 6):
-            ct.vline(x, y, 4, 's0')
+            ct.vline(x, y, 4, dk(PLUM, .35))
             if q.next() < .22:
                 ct.rect(x + 1, y + 1, 4, 3, 's2')
     for y in (30, 50):
