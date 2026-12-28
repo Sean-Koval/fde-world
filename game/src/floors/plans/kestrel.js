@@ -51,7 +51,7 @@ export default {
     ['grid_plans', 17.2, 13.8, { seed: 9, m: 'honey', id: 'log' }], ['stool', 16, 14.8, { m: 'navy' }], ['grid_radios', 19.2, 16.95, {}], ['bench', 38.4, 16.9, { m: 'navy' }], ['cooler', 38.1, 12], ['counter', 34, 12, { m: 'navy', top: 'ash' }], ['fridge', 41.9, 12],
     ['table_round', 39, 14.6, { on: 'coffee' }], ['stool', 38, 15.4], ['stool', 41, 15.4], ['table_round', 34.2, 14, { on: 'coffee', seed: 4 }], ['stool', 33.2, 14.6], ['stool', 36.2, 14.8], ['bin', 42, 16.8], ['plant_tall', 33, 12], ['plant', 21, 12, { seed: 6 }],
     ['reception', 22.3, 20.4, { m: 'navy', top: 'ash', sign: 'SIGN IN HERE' }], ['mat', 25.5, 24.8, {}], ['bench', 22.2, 24.4, { m: 'gold' }], ['grid_chairs', 24.4, 13.9, { w: 4, m: 'navy' }], ['grid_chairs', 24.8, 15.5, { w: 5, m: 'navy', bills: 1 }], ['grid_relics', 30, 16.9, {}], ['coat_rack', 29, 24.6],
-    ['bench', 17.9, 20.7, { m: 'gold' }], ['grid_glove', 17, 22.6, {}], ['grid_lockers', 14, 24.8, { w: 3, m: 'navy', seed: 1 }], ['boxes', 18.8, 24.7], ['coat_rack', 14, 20.4],
+    ['bench', 17.9, 20.2, { m: 'gold' }], ['grid_glove', 17, 22.6, {}], ['grid_lockers', 14, 24.8, { w: 3, m: 'navy', seed: 1 }], ['boxes', 19, 24.95], ['coat_rack', 14, 20.4],
     ['whiteboard', 39.6, 20, { id: 'desk', seed: 3 }], ['rug', 31.6, 21.2, { w: 7.6, h: 3.8, m: 'blue', kind: 'stripe' }], ['table_long', 32.4, 21.8, { m: 'ash', kind: 'trestle', on: 'plans' }], ['plant_tall', 31, 24.8], ['files', 41.9, 24.6, { on: 'plant' }],
   ],
   people: { tomas: { x: 12.9, y: 6.6, face: 'down', sit: 1 }, priya: { x: 20.9, y: 4.1, face: 'down' }, ben: { x: 32.5, y: 5.7, face: 'down', sit: 1 }, gail: { x: 40, y: 4.9, face: 'down', sit: 1 } },
