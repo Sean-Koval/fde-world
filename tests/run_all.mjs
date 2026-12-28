@@ -163,6 +163,7 @@ const steps = [
   ['tap to walk lands where you tapped, 6 to 60 frames a second', 'node tests/world/tapwalk.mjs --no-build'],
   ['game menu, map and save', 'node tests/world/gamemenu.mjs --no-build'],
   ['settings: every switch in sight, all by keyboard', 'node tests/world/settings.mjs --no-build'],
+  ['the notebook beside the page never covers it', 'node tests/round/notebook.mjs --no-build'],
   ['the keyboard is always in sight: every button in every window and step shows it', 'node tests/world/focusring.mjs --no-build'],
   ['never stuck inside a business', 'node tests/world/stuck.mjs --no-build'],
   ['side zones: the World Map, the Spire, edges and the way back', 'node tests/world/zone.mjs --no-build'],
