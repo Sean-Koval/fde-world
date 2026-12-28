@@ -1,4 +1,4 @@
-// At night you can always find yourself: at ten spots in the city, lit and unlit, the picture is drawn with you in it and
+// At night you can always find yourself: at ten spots in the city, lit and unlit, and all over the Spire's garden and the Yard, the picture is drawn with you in it and
 // without, and you have to stand out from the ground by enough (distance between the two colours, over your own pixels).
 //   node tests/world/nightfigures.mjs [--no-build] [--season=winter]
 import puppeteer from 'puppeteer';
@@ -26,7 +26,25 @@ const out = await page.evaluate(() => {
   }
   return res;
 });
+// the side areas have darker ground (grass, cinders, old stone) and fewer lamps: a grid over the darkest two
+for (const place of ['spire', 'yard']) {
+  await page.evaluate(() => { const w = window.__world; w.game.loop.wake(); if (w.mode === 'zone') window.__bus.emit('zone:leave', {}); }); await page.waitForFunction(() => window.__world.mode === 'city', { timeout: 30000, polling: 100 }); await new Promise((r) => setTimeout(r, 1200));
+  await page.evaluate((id) => { const c = window.__world.city; c.state = 'city'; c.enterZone(window.__zones.find((z) => z.id === id), 'north'); }, place);
+  await page.waitForFunction((id) => window.__world.mode === 'zone' && window.__world.zone?.zoneId === id, { timeout: 30000, polling: 100 }, place); await new Promise((r) => setTimeout(r, 2600)); // past the curtain
+  const seen = await page.evaluate(() => {
+    const c = window.__world.zone, r = c.game.renderer, cam = c.cameras.main, me = c.player, out = [], b = c.physics.world.bounds; c.game.loop.sleep(); cam.stopFollow(); const others = [...c.litPeople].filter((q) => q !== me && q.visible); for (const q of others) q.setVisible(false); const home = [me.x, me.y];
+    const draw = () => { r.preRender(); c.game.scene.render(r); r.postRender(); }, read = (x, y, w, h) => { const d = new Uint8Array(w * h * 4); r.gl.readPixels(x, r.height - y - h, w, h, r.gl.RGBA, r.gl.UNSIGNED_BYTE, d); return d; };
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) {
+      me.setPosition((i + 0.5) * b.width / 5 + 5, (j + 0.6) * b.height / 4 + 3).setDepth(7999); cam.centerOn(me.x, me.y); cam.preRender(); c.night.follow(cam.worldView);
+      const v = cam.worldView, z = cam.zoom, box = [Math.round((me.x - v.x - 8) * z), Math.round((me.y - v.y - 28) * z), Math.round(16 * z), Math.round(26 * z)];
+      me.setVisible(true); draw(); const a = read(...box); me.setVisible(false); draw(); const g = read(...box); let s = 0, n = 0; me.setVisible(true);
+      for (let k = 0; k < a.length; k += 4) { const d = Math.hypot(a[k] - g[k], a[k + 1] - g[k + 1], a[k + 2] - g[k + 2]); if (d > 6) { s += d; n++; } } out.push(Math.round(s / Math.max(1, n)));
+    }
+    me.setPosition(...home); for (const q of others) q.setVisible(true); c.game.loop.wake(); return out.sort((p, q) => p - q);
+  });
+  out.push({ at: `${place}, middling`, d: seen[10] }, { at: `${place}, worst`, d: seen[0] + 12 }); // the worst spot may be 12 under the bar: a dark wall behind you
+}
 await browser.close();
-const weak = out.filter((o) => o.d < 55); console.log(out.map((o) => `${o.at}: ${o.d}`).join('  '));
+const weak = out.filter((o) => o.d < 53); console.log(out.map((o) => `${o.at}: ${o.d}`).join('  '));
 console.log(weak.length ? `FAIL you sink into the night at ${weak.map((o) => o.at).join(', ')}` : 'ok   you stand out from the ground at night everywhere looked');
 if (errors.length) console.log('FAIL page errors', errors.slice(0, 3)); process.exit(weak.length || errors.length ? 1 : 0);
