@@ -74,4 +74,11 @@ export default {
     { id: 'staff6', x: 18, y: 8, face: 'left', walk: [[13.6, 8.4, 'down', 4200], [11.4, 7.6, 'up', 3600], [18.9, 9, 'down', 900], [19, 17, 'right', 3200], [8.4, 16.9, 'up', 4800]] },
     { id: 'staff7', x: 37, y: 13.2, face: 'up', walk: [[38.6, 7.6, 'right', 4200], [36.9, 9, 'down', 900], [33, 12.9, 'up', 4600], [41.2, 16.9, 'down', 2600], [42.2, 7.8, 'down', 3800]] },
   ],
+  extras: [
+    // clients and the people who look after them
+    { x: 2.55, y: 15.35, face: 'right', do: 'sittalk', role: 'account manager', z: 15.65 }, { x: 5.65, y: 15.35, face: 'left', do: 'sit', role: '', z: 15.65 }, { x: 11.85, y: 15.05, face: 'left', do: 'sittalk', role: '', z: 15.35 }, { x: 20.45, y: 14.75, face: 'right', do: 'sit', role: '', z: 15.05 }, { x: 16.1, y: 20.4, face: 'down', do: 'sit', role: '', z: 20.7 },
+    // advisors, the court at elevenses, operations
+    [3.8, 4, 'down', 'type', 'account manager'], { x: 6, y: 9.4, face: 'down', do: 'sittalk', role: '', z: 9.7 }, [28.2, 6.1, 'down', 'sit', ''], [26.9, 8.4, 'right', 'eat', ''],
+    [33.1, 4.2, 'down', 'sittalk', ''], [36.1, 4.2, 'down', 'type', ''], [39.4, 3.6, 'up', 'read', 'clerk'], [38.8, 17.6, 'up', 'read', 'auditor'],
+  ],
 };

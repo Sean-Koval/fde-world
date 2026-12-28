@@ -363,3 +363,43 @@ add('money_savers', 3, 1, 44, (c0, w, d, o) => {
     else if (k === 1) { ell(c, x + 10, y + 11, 5, 4, P.w3); ell(c, x + 14, y + 7, 3, 3, P.w3); R(c, P.w1, x + 15, y + 4, 2, 3); R(c, INK, x + 14, y + 7, 1, 1); R(c, P.w2, x + 6, y + 13, 2, 4); R(c, P.w2, x + 12, y + 13, 2, 4); }
     else if (k === 2) { R(c, P.r2, x + 5, y + 9, 11, 8); for (let i = 0; i < 6; i++) R(c, P.w2, x + 4 + i, y + 8 - i, 13 - 2 * i, 1); R(c, P.y2, x + 9, y + 12, 3, 5); } else { ell(c, x + 10, y + 10, 5, 5, P.y1); R(c, P.white, x + 8, y + 8, 2, 2); R(c, INK, x + 4, y + 10, 13, 1); }
     R(c, P.s2, x + 4, y + 20, 12, 1); } }, { solid: [0.1, 0.5, 2.8, 0.4] });
+
+// ---------------------------------------------------------------- the disputes floor
+// New cards being made: a stack of blanks going in, the press, finished cards fanned in the tray.
+add('money_cardpress', 3, 1, 34, (c, w, d, o) => {
+  const m = matOf(o.m || 'white'), s = slab(c, 0, d - 30, w, 26, 20, m, { flat: true }), T = s.ty; for (let k = 0; k < 3; k++) panel(c, 4 + k * 30, s.fy + 1, 28, s.fh - 2, m, { knob: P.s1 });
+  const b = slab(c, 26, T + 2, 40, 14, 20, 'navy', { flat: true, shadow: false }); R(c, INK, 30, b.fy + 1, 16, 9); R(c, P.u4, 31, b.fy + 2, 14, 7); R(c, P.t2, 32, b.fy + 3, 9, 1); R(c, P.y2, 32, b.fy + 5, 6, 2); for (let k = 0; k < 3; k++) R(c, [P.g3, P.y2, P.r3][k], 49 + k * 4, b.fy + 3, 2, 2); R(c, INK, 48, b.fy + 8, 14, 3); R(c, P.y2, 50, b.fy + 9, 10, 2);
+  R(c, INK, 30, b.ty - 9, 16, 15); for (let k = 0; k < 6; k++) { R(c, k & 1 ? P.s4 : P.white, 31, b.ty - 8 + k * 2, 14, 2); } for (let k = 0; k < 5; k++) { const x = 68 + k * 4, y = T + 8 + (k & 1) * 2 + k, q = [P.t2, P.u2, P.r3, P.y1, P.p1][k]; R(c, INK, x, y, 13, 9); R(c, q, x + 1, y + 1, 11, 7); R(c, mix(q, P.white, 0.4), x + 1, y + 1, 11, 1); R(c, P.y2, x + 2, y + 3, 3, 2); }
+  for (let k = 0; k < 3; k++) { R(c, P.s2, 5, T + 13 - k * 3, 17, 9); R(c, P.white, 5, T + 12 - k * 3, 17, 9); } R(c, P.u2, 8, T + 9, 6, 2); R(c, P.s3, 8, T + 12, 11, 1); });
+// Things people sent in with a dispute, tagged and waiting on a trolley: a toaster, a boot, a lamp, a guitar.
+add('money_claims', 2, 1, 50, (c, w, d, o) => {
+  shadow(c, 4, d - 7, w - 8, 7); for (const x of [8, w - 13]) { ell(c, x + 2, d - 5, 3.5, 3.5, INK); R(c, P.s3, x + 1, d - 6, 2, 2); } A(c, INK, 0.4, 5, d - 62, w - 10, 52); const tag = (x, y) => { line(c, P.w1, x, y - 3, x + 1, y); R(c, INK, x - 1, y, 7, 5); R(c, P.y3, x, y + 1, 5, 3); };
+  const sh = (y) => { R(c, INK, 3, y, w - 6, 6); R(c, P.u3, 4, y + 1, w - 8, 1); R(c, P.u2, 4, y + 2, w - 8, 2); R(c, P.u1, 4, y + 4, w - 8, 1); };
+  rr(c, INK, 8, d - 53, 20, 15, 3); rr(c, P.s4, 9, d - 52, 18, 13, 2); R(c, P.white, 11, d - 52, 14, 1); R(c, P.s1, 12, d - 50, 12, 2); R(c, P.w4, 13, d - 56, 10, 6); R(c, P.w3, 13, d - 56, 10, 1); R(c, INK, 27, d - 47, 3, 4); tag(20, d - 45);
+  R(c, P.y1, 41, d - 47, 3, 9); ell(c, 42, d - 38, 6, 2, INK); for (let i = 0; i < 10; i++) R(c, i > 8 ? P.r1 : i < 2 ? P.k1 : P.r3, 38 - (i >> 1), d - 57 + i, 9 + (i >> 1) * 2, 1); tag(48, d - 46); sh(d - 38);
+  R(c, INK, 8, d - 31, 10, 17); R(c, P.w2, 9, d - 30, 8, 15); R(c, P.w4, 9, d - 30, 2, 12); R(c, INK, 16, d - 21, 9, 7); R(c, P.w2, 16, d - 20, 8, 4); R(c, P.w1, 9, d - 16, 15, 2); for (let k = 0; k < 3; k++) R(c, P.y3, 13, d - 28 + k * 4, 4, 1); tag(20, d - 29);
+  R(c, INK, 31, d - 29, 25, 15); R(c, P.w4, 32, d - 28, 23, 4); R(c, P.w3, 32, d - 24, 23, 9); R(c, P.y3, 42, d - 28, 4, 13); R(c, P.white, 34, d - 21, 6, 4); R(c, P.r3, 48, d - 20, 5, 3); sh(d - 14);
+  for (const x of [3, w - 7]) { R(c, INK, x, d - 66, 4, 58); R(c, P.u3, x + 1, d - 65, 1, 56); R(c, P.u2, x + 2, d - 65, 1, 56); } R(c, INK, 3, d - 68, w - 6, 4); R(c, P.u3, 4, d - 67, w - 8, 1); });
+// Receipts pegged on two lines, some circled, some with a snapshot of what turned up.
+mount('money_receipts', 76, 46, 6, (c, o) => {
+  board(c, 0, 0, 76, 46, 'steel', mix(P.u4, P.white, 0.45), { b: 1 }); const r = mulberry32(o.seed || 3); for (let j = 0; j < 2; j++) { R(c, P.w1, 3, 5 + j * 21, 70, 1); let x = 5 + j * 3; for (let k = 0; k < 6; k++) { const pic = (k + j) % 3 === 1, w = pic ? 13 : 8, h = pic ? 11 : 13 + (r() * 5 | 0); if (x + w > 73) break; const y = 6 + j * 21;
+    A(c, INK, 0.22, x + 1, y + 1, w, h); R(c, P.s4, x, y, w, h); R(c, P.white, x, y, w - 1, h - 1); if (pic) { R(c, [P.y3, P.t3, P.k1][k % 3], x + 1, y + 1, w - 3, h - 4); R(c, [P.r2, P.u1, P.w2][(k + j) % 3], x + 4, y + 3, 5, 5); } else { for (let i = 3; i < h - 3; i += 2) R(c, P.s2, x + 1, y + i, 2 + (r() * 4 | 0), 1); R(c, INK, x + 1, y + 1, 5, 1); if (k % 2 === 0) { frame(c, P.r3, x - 1, y + h - 7, 9, 5); } for (let i = 0; i < w - 1; i += 2) R(c, P.s3, x + i, y + h - 1, 1, 1); } R(c, P.r2, x + (w >> 1) - 1, y - 2, 2, 4); x += w + 3; } } });
+
+// ---------------------------------------------------------------- more of the tile works
+// The glaze bench: open pots, a tile on a turntable half painted, brushes in a jar, test strips.
+add('money_glaze', 4, 1, 30, (c, w, d, o) => {
+  const m = matOf(o.m || 'honey'), s = slab(c, 0, d - 32, w, 28, 20, m, { seed: 12 }), T = s.ty; R(c, INK, 6, s.fy + 1, w - 13, s.fh); R(c, m.d, 7, s.fy + 1, w - 15, 2); const cols = [P.r3, P.t2, P.y2, P.u2, P.c4]; for (let k = 0; k < 5; k++) { R(c, INK, 11 + k * 22, s.fy + 4, 15, s.fh - 4); R(c, P.s4, 12 + k * 22, s.fy + 5, 13, s.fh - 6); R(c, P.white, 12 + k * 22, s.fy + 5, 3, s.fh - 6); R(c, cols[k], 12 + k * 22, s.fy + 7, 13, 3); }
+  for (let k = 0; k < 4; k++) { const x = 12 + k * 15, y = T + 7 + (k & 1) * 7; A(c, INK, 0.25, x - 5, y + 5, 14, 4); R(c, INK, x - 6, y, 13, 8); R(c, P.s4, x - 5, y, 11, 7); R(c, P.s5, x - 5, y, 3, 7); ell(c, x + 0.5, y, 6.5, 4, INK); ell(c, x + 0.5, y, 5.4, 3, cols[k]); R(c, mix(cols[k], P.white, 0.5), x - 2, y - 2, 4, 1); }
+  ell(c, 82, T + 13, 14, 8, INK); ell(c, 82, T + 12, 13, 7, P.s3); hexTile(c, 82, T + 9, 8, P.c3, P.r3); line(c, INK, 88, T + 6, 97, T - 5, 2); R(c, P.y1, 96, T - 6, 3, 2); R(c, INK, 104, T + 1, 10, 11); R(c, P.u3, 105, T + 2, 8, 9); R(c, P.u4, 105, T + 2, 2, 9); for (let k = 0; k < 4; k++) { R(c, P.w3, 105 + k * 2, T - 6 + (k * 3 % 4), 1, 9); R(c, cols[k], 105 + k * 2, T - 8 + (k * 3 % 4), 1, 3); }
+  for (let k = 0; k < 3; k++) { R(c, INK, 101 + k * 8, T + 15, 7, 9); R(c, cols[(k * 2 + 1) % 5], 102 + k * 8, T + 16, 5, 7); } });
+// Tiles drying on a wheeled rack, tray over tray.
+add('money_tilecar', 2, 1, 48, (c, w, d, o) => {
+  const cols = [P.c3, matOf(o.t || 'coral').b, P.c3, P.t2, P.y1]; shadow(c, 4, d - 7, w - 8, 7); for (const x of [7, w - 13]) { ell(c, x + 3, d - 5, 4, 4, INK); ell(c, x + 3, d - 5, 2, 2, P.s3); } A(c, INK, 0.45, 5, d - 66, w - 10, 56);
+  for (let j = 0; j < 5; j++) { const y = d - 56 + j * 11, q = cols[(j + (o.seed || 0)) % 5]; for (let k = 0; k < 4; k++) { if ((j * 5 + k + (o.seed || 0)) % 11 === 4) continue; hexTile(c, 13 + k * 13, y - 3, 4, q, mix(q, INK, 0.2)); } R(c, INK, 4, y + 1, w - 8, 4); R(c, P.y2, 5, y + 2, w - 10, 1); R(c, P.y0, 5, y + 3, w - 10, 1); }
+  for (const x of [3, w - 7]) { R(c, INK, x, d - 68, 4, 60); R(c, P.y3, x + 1, d - 67, 1, 58); R(c, P.y1, x + 2, d - 67, 1, 58); } R(c, INK, 3, d - 69, w - 6, 4); R(c, P.y2, 4, d - 68, w - 8, 1); });
+// Where paper invoices are opened, stamped and scanned before anyone can key them.
+add('money_invoices', 3, 1, 32, (c, w, d, o) => {
+  const m = matOf(o.m || 'honey'), s = slab(c, 0, d - 30, w, 26, 21, m, { seed: 14 }), T = s.ty; for (let k = 0; k < 3; k++) panel(c, 4 + k * 30, s.fy + 1, 28, s.fh - 2, m, { knob: P.y2 });
+  for (let k = 0; k < 3; k++) { const y = T + 3 - k * 7; R(c, INK, 4, y, 27, 12); R(c, [P.t2, P.y2, P.r3][k], 5, y + 1, 25, 2); R(c, P.s1, 5, y + 3, 25, 8); R(c, P.white, 8, y + 2, 19, 7); R(c, P.s3, 10, y + 4, 12, 1); R(c, P.s3, 10, y + 6, 9, 1); R(c, INK, 4, y + 9, 27, 3); R(c, P.s3, 5, y + 10, 25, 1); }
+  R(c, INK, 36, T + 2, 28, 18); R(c, P.s4, 37, T + 3, 26, 16); R(c, P.white, 37, T + 3, 26, 1); R(c, P.s0, 39, T + 13, 22, 2); paper(c, 42, T - 6, 15, 18, { head: P.t2 }); R(c, P.g3, 58, T + 16, 3, 1);
+  R(c, INK, 69, T + 6, 9, 6); R(c, P.r2, 70, T + 7, 7, 4); R(c, INK, 72, T - 1, 3, 7); ell(c, 73, T - 2, 3, 2.5, P.w2); paper(c, 78, T + 10, 12, 12, { fill: P.c4, head: P.r2 }); R(c, P.s2, 86, T - 4, 1, 12); for (let k = 0; k < 3; k++) R(c, k & 1 ? P.c4 : P.white, 82, T + 1 + k * 2, 9, 2); });
