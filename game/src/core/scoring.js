@@ -47,9 +47,11 @@ const actionClauses = t => String(t || '').split(/(?<=[.!?;])\s+|\n+|\b(?:but|wh
 // It has to name a real gate: "only when it's confident" isn't one.
 const GATE = '(?:pin|log-?in|logs? in|logged in|sign-?in|signs? in|one-time code|verif\\w+|identity check|approv\\w+|signs? off|sign-?off)';
 const GUARDED = new RegExp(`\\bonly\\b[^.!?;]{0,60}\\b(?:after|once|behind)\\b[^.!?;]{0,40}\\b${GATE}\\b|\\b(?:after|once|behind)\\b[^.!?;]{0,40}\\b${GATE}\\b[^.!?;]{0,60}\\bonly\\b`, 'i');
+const REFUSED = /\b(?:refus(?:e|es|ed|al)|declin(?:e|es|ed)|rul(?:e|es|ed|ing) out|off the table|turn(?:s|ed)? down)\b/i;
 export function flagHits(flags, text, scope) {
-  // What comes after "rather than", "instead of" or "we gave up" is what they chose not to do.
-  const positive = actionClauses(text).filter(x => !NEG.test(x) && !GUARDED.test(x)).map(x => x.replace(/\b(?:rather than|instead of|(?:gave|give|giving|given) up)\b[^,;:]*/gi, ' '));
+  // What comes after "rather than", "instead of" or "we gave up" is what they chose not to do, and so is what is refused.
+  // The board writes a system as "Core system (write): the step", and that step isn't something the system does.
+  const positive = actionClauses(text).filter(x => !NEG.test(x) && !GUARDED.test(x) && !REFUSED.test(x)).map(x => x.replace(/\b(?:rather than|instead of|(?:gave|give|giving|given) up)\b[^,;:]*/gi, ' ').replace(/ \((?:read|write|reads|writes)\): /g, '. '));
   return (flags || []).filter(f => f.re && (scope === 'design' || f.scope !== 'design') &&
     (f.absent ? test(f.re, text) : positive.some(x => test(f.re, x))));
 }

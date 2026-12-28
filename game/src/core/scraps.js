@@ -17,7 +17,7 @@ function told(sc) {
   let t = TOLD.get(sc); if (t) return t; const b = sc.brief || {};
   t = ' ' + [b.situation, b.stated_ask, ...[].concat(b.public_numbers || []), ...(sc.facts || []).flatMap(f => [f.say, f.follow_up && f.follow_up.text])].flatMap(tok).join(' ') + ' '; TOLD.set(sc, t); return t;
 }
-// The smallest words of all, and figures. In thirty words anybody writes four or more, down to the tersest labels; words picked
+// The smallest words of all, and figures. In thirty words most people write four or more; words picked
 // out of a list hold next to none, however many "that"s and "when"s are among them.
 const TINY = new Set('the a an to of and or in is are be for on it its by at as we our no not if so do has was i me my you your they he she us'.split(' '));
 const HANG = new Set('the a an of and or but than because while our their your its into every each when if my who with from about which would could into been were have when they where'.split(' '));
@@ -31,11 +31,14 @@ export function scraps(sc, boxes, join, { low = 0.26 } = {}) {
   const long = own.filter(w => w.length >= 4), n = long.reduce((a, w) => a + w.length, 0);
   // Fewer small words than anybody writes with; or few of them, and one box in ten or more stops on one ("claims review the").
   const rate = n ? long.reduce((a, w) => a + ties(w), 0) / n : 1, hang = own.filter(w => HANG.has(w[w.length - 1])).length;
-  // Labels are short of small words too ("Automatic status replies"), but they put this customer's words side by side the way
-  // people here do. Words dropped in at random almost never do.
+  // Somebody who knows what they're doing can write in labels ("Refills, 46% of inbox, bury urgent messages"), as short of small
+  // words as a random list. What gives them away is the rest: figures, commas and colons where they belong, and this customer's
+  // words side by side the way people here put them. Words dropped in at random have none of it.
   const pairs = own.reduce((a, w) => a + w.slice(1).filter((x, i) => !join.has(x) && !join.has(w[i]) && T.includes(` ${w[i]} ${x} `)).length, 0);
-  if (long.length >= 3 && pairs < 2 && (rate < low || (rate < 0.36 && hang * 10 >= own.length && hang))) return { why: 'loose', held };
-  const all = b.flat(); if (all.length >= 30 && all.filter(x => TINY.has(x) || /\d/.test(x)).length < all.length * 0.1) return { why: 'loose', held };
+  const all = b.flat(), figs = all.filter(x => /\d/.test(x)).length, tiny = all.filter(x => TINY.has(x)).length, marks = boxes.reduce((a, t) => a + (String(t || '').replace(/\d[.,:]\d/g, '').replace(/\.\s*$/, '').match(/[,;:()/&+=<>"]|\. |\w-\w/g) || []).length, 0);
+  const some = Math.max(1, all.length / 60), written = pairs >= 2 * some || (pairs + figs + (marks <= 0.35 * all.length ? marks : 0) >= 3 * some && pairs + figs + tiny >= some); // twice as much in twice the words
+  if (long.length >= 3 && !written && (rate < low || (rate < 0.36 && hang * 10 >= own.length && hang))) return { why: 'loose', held };
+  if (all.length >= 30 && !written && tiny + figs < all.length * 0.1) return { why: 'loose', held };
   return { why: held ? '' : 'few', held, rate };
 }
 // Everything the player can read or hear in a round, as runs of four words and as word stems.

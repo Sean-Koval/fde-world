@@ -1,0 +1,5 @@
+{
+ "flags": {
+  "no validation method": "^(?![\\s\\S]*(valid|elusion|sampl|recall|richness|test set|spot.?check|re-?check|double.?check))"
+ }
+}
