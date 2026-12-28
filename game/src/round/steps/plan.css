@@ -9,6 +9,7 @@
 .rd .stp .pl-c textarea { min-height: 26px; padding-right: 24px; }
 .pl-c.bare .pl-m, .pl-c.bare .pl-nd, .pl-c.bare .pl-w { display: none; } .pl-c.bare { padding-top: 11px; padding-bottom: 11px; }
 .rd .pl-x { appearance: none; position: absolute; right: 2px; top: 2px; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; background: none; color: var(--doc-dim); font: 650 13px var(--body); cursor: pointer; opacity: 0; } .pl-c:hover .pl-x, .pl-x:focus-visible { opacity: 1; } .rd .pl-x:hover { color: #b4322c; } .pl-c.hit .pl-x { top: auto; bottom: 2px; }
+.rd .stp .pl-c.hit textarea { padding-right: 92px; }
 .pl-bar { display: block; height: 6px; margin: 1px 0 9px; background: #e9973b; }
 .pl-today.picking .pl-st { cursor: pointer; } .rd .pl-st.maybe { background: #fff6c8; box-shadow: 0 0 0 2px #e9973b99; }
 @media (pointer: coarse) { .rd .pl-x { opacity: 1; } }
