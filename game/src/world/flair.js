@@ -14,7 +14,7 @@ import { makeCanvas } from './util.js';
 import { sfx } from '../audio/audio.js';
 
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
-export const RIDE_SPEED = { skateboard: 1.25, hoverboard: 1.45 };
+export const RIDE_SPEED = { skateboard: 1.25, scooter: 1.35, hoverboard: 1.45 };
 // The emote on each number key, in ladder order.
 export const EMOTE_KEYS = EMOTES.map(e => e.id);
 
@@ -135,7 +135,7 @@ export function attachFlair(scene, opts = {}) {
     F.nextGlint = time + 2600 + Math.random() * 1400;
     const id = ids[Math.floor(Math.random() * ids.length)];
     const [ox, oy] = GLINT_AT[id], flip = p.flipX ? -1 : 1;
-    const g = scene.add.image(p.x + ox * flip, p.y + oy - (id === 'hoverboard' ? 0 : ({ skateboard: 3, hoverboard: 6 }[w.ride] || 0)), 'fx_sparkle').setTint(0xfff3c4).setDepth(p.depth + 0.7).setScale(0.2).setAlpha(1);
+    const g = scene.add.image(p.x + ox * flip, p.y + oy - (id === 'hoverboard' ? 0 : ({ skateboard: 3, scooter: 3, hoverboard: 6 }[w.ride] || 0)), 'fx_sparkle').setTint(0xfff3c4).setDepth(p.depth + 0.7).setScale(0.2).setAlpha(1);
     scene.tweens.add({ targets: g, scale: 1.1, angle: 45, duration: 220, yoyo: true, ease: 'Sine.easeOut', onComplete: () => g.destroy() });
   };
 

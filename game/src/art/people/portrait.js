@@ -41,7 +41,7 @@ function face(R, spec, J, e, eyes, mouth, pose) {
   const lipU = spec.lips ? mixc(sk[1], hexRgb(LIPS[spec.lips] || LIPS.rose), 0.75) : mixc(sk[1], [150, 62, 62], 0.34), lipL = spec.lips ? mixc(sk[2], hexRgb(LIPS[spec.lips] || LIPS.rose), 0.6) : mixc(sk[2], [196, 92, 86], 0.26);
   const inside = [92, 30, 40], tongue = [196, 96, 98], blush = mixc(sk[2], [226, 98, 92], 0.34);
   const lid = eyes === 'shut' ? 0 : eyes === 'half' ? min(0.45, e.lid * 0.5) : e.lid, EX = 3.55 * F.w, EY = -0.35;
-  const beard = spec.beard || ((spec.acc || []).includes('beard') ? 'full' : null), shades = spec.worn && spec.worn.face === 'shades', mono = spec.worn && spec.worn.face === 'monocle', specs = shades || mono || (spec.acc || []).includes('glasses');
+  const beard = spec.beard || ((spec.acc || []).includes('beard') ? 'full' : null), shades = spec.worn && spec.worn.face === 'shades', mono = spec.worn && spec.worn.face === 'monocle', specs = shades || (spec.worn && spec.worn.face === 'goggles') || mono || (spec.acc || []).includes('glasses');
   const gx = (pose.gaze[0] || 0) * 0.55, gy = (pose.gaze[1] || 0) * 0.35, eyeW = (spec.eyeSize || 1) * 1.92, H = 1.62 * (spec.eyeSize || 1);
   const MY = -5.15 - F.chin * 0.4, set = (i, col) => { R.over[i] = ((col[0] << 16) | (col[1] << 8) | col[2]) + 1; };
   const mw = 2.1 * (spec.mouthW || 1);
@@ -126,6 +126,13 @@ function beardAt(kind, X, Y, Z, base, hr, t, MY) {
   }
 }
 function glasses(spec, shades, mono, X, Y, Z, ax, s, EX, EY, base, col) {
+  if (spec.worn && spec.worn.face === 'goggles') { // brass rims, amber glass, a leather strap back over the ears
+    const x = ax - EX + 0.1, y = Y - EY, d = sqrt(x * x + y * y) - 2.75;
+    if (abs(d) < 0.5) return x + y < -0.6 ? [122, 74, 34] : x + y > 1.8 ? [253, 234, 160] : [217, 161, 58];
+    if (d < 0) return x + y * 0.9 > 1.0 && x + y * 0.9 < 1.7 ? [255, 243, 205] : y < -0.5 ? [214, 116, 48] : [244, 168, 68];
+    if (abs(y) < 0.95 && (ax > EX || ax < 0.95)) return ax < EX ? [192, 128, 48] : abs(y) > 0.65 ? [77, 44, 39] : [122, 70, 53];
+    return null;
+  }
   const fr = hexRgb(shades ? '#1b1726' : mono ? '#c08030' : GLASS[spec.glasses] || GLASS.dark), kind = spec.glasses;
   if (mono && s < 0) return null;
   const x = ax - EX - 0.05, y = Y - EY - 0.05, rw = 2.7, rh = kind === 'half' ? 1.9 : 2.25;

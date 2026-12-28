@@ -121,13 +121,13 @@ function beardStamp(R, spec, J, rel, facing, dab, hair) {
   }
 }
 function glassesStamp(R, spec, J, rel, facing, turn) {
-  const worn = spec.worn || {}, shades = worn.face === 'shades', mono = worn.face === 'monocle', fr = hexRgb(mono ? '#d9a13a' : GLASS[spec.glasses] || (shades ? '#1b1726' : '#2e2738'));
+  const worn = spec.worn || {}, gog = worn.face === 'goggles', shades = worn.face === 'shades' || gog, mono = worn.face === 'monocle', fr = hexRgb(gog ? '#c08030' : mono ? '#d9a13a' : GLASS[spec.glasses] || (shades ? '#1b1726' : '#2e2738'));
   const fw = J.face.w, H = [1, 2], lens = [70, 78, 112], shine = [190, 225, 245];
   for (const s of [1, -1]) {
     if (mono && s < 0) continue;
     const f = facing([s * 0.40, 0, 0.92]); if (f < 0.3) continue;
     const [x, y] = rel([s * 3.45 * fw, -0.4, 7.4]), side = abs(turn) > 0.9, w = side ? 1 : f < 0.62 ? 1 : 2, l = side ? x - 1 : x - w, r = side ? x + 2 : x + w;
-    if (shades) { for (let j = -1; j <= 2; j++) for (let i = l; i <= r; i++) { if (j === 2 && (i === l || i === r)) continue; R.dab(i, y + j, j === -1 ? fr : j === 0 && i === l + 1 ? shine : [40, 34, 56], H); } } else {
+    if (shades) { for (let j = -1; j <= 2; j++) for (let i = l; i <= r; i++) { if (j === 2 && (i === l || i === r)) continue; R.dab(i, y + j, j === -1 ? fr : j === 0 && i === l + 1 ? (gog ? [255, 240, 190] : shine) : gog ? (j > 0 ? [217, 120, 50] : [245, 170, 70]) : [40, 34, 56], H); } if (gog) { R.dab(l - 1, y, fr, H); R.dab(r + 1, y, fr, H); for (let i = l; i <= r; i++) R.dab(i, y + 2, fr, H); } } else {
       for (let i = l; i <= r; i++) { R.dab(i, y - 2, fr, H); if (spec.glasses !== 'half') R.dab(i, y + 2, i === l || i === r ? null || fr : fr, H); }
       for (let j = -1; j <= 1; j++) { R.dab(l, y + j, fr, H); R.dab(r, y + j, fr, H); }
       if (spec.glasses === 'round' || mono) for (const [i, j] of [[l, -2], [r, -2], [l, 2], [r, 2]]) { const k = (y + j) * R.w + i; if (k >= 0 && k < R.over.length) R.over[k] = 0; }
