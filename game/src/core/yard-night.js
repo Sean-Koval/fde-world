@@ -5,7 +5,7 @@
 // before. What is right depends on the job: a payment batch that must balance, notes that each stand alone, a screen
 // that refreshes every ten minutes. No one setting is right for all of them.
 // The same simulator writes Log Detective's logs: a run with one setting wrong. Pure: no DOM.
-import { rng, shuffled, pick, subSeed, plural } from './side.js';
+import { rng, shuffled, pick, subSeed } from './side.js';
 
 export const DIALS = [
   { id: 'speed', name: 'Speed', tiny: 'Speed', ask: 'How fast does it go?', opts: [
