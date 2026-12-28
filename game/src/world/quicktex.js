@@ -23,9 +23,10 @@ P.addCanvas = function (key, source, skipCache) {
 // Phaser makes seven pictures the size of the window for masks and effects, and makes them again whenever the canvas changes
 // size: some 90 MB on a 2560-wide screen, and a wait at every door on a slow computer. Nothing here uses a bitmap mask or an
 // effect, so they start as one pixel each and only get their size the first time something draws into one.
-const RT = Phaser.Renderer.WebGL.RenderTarget.prototype, size = RT.init, use = RT.bind, R3 = Phaser.Renderer.WebGL.WebGLRenderer.prototype, boot = R3.boot;
+const RT = Phaser.Renderer.WebGL.RenderTarget.prototype, size = RT.init, use = RT.bind, grow = RT.resize, R3 = Phaser.Renderer.WebGL.WebGLRenderer.prototype, boot = R3.boot;
 let starting = false;
 RT.init = function (w, h) { this.spare = starting; return size.call(this, starting ? 1 : w, starting ? 1 : h); };
+RT.resize = function (w, h) { return this.spare ? this : grow.call(this, w, h); };
 RT.bind = function (...a) {
   if (this.spare) { this.spare = false; this.setAutoResize(true); this.resize(Math.ceil(this.renderer.width * this.scale), Math.ceil(this.renderer.height * this.scale)); }
   return use.apply(this, a);

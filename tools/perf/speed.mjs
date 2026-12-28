@@ -85,7 +85,7 @@ export async function timeActions(page) {
   // into three companies and out again
   const doors = await page.evaluate(() => { const c = window.__world.city; return c.lots.filter(l => l.company && l.company.unlocked).map(l => l.id).slice(0, 3); });
   for (const [i, id] of doors.entries()) {
-    await page.evaluate((id) => { const c = window.__world.city, l = c.lots.find(x => x.id === id); c.player.body.reset(l.stand.x, l.stand.y); c.facing = 'up'; }, id); await rest(700);
+    await page.evaluate((id) => { const c = window.__world.city, l = c.lots.find(x => x.id === id); c.player.body.reset(l.stand.x, l.stand.y); c.facing = 'up'; }, id); await rest(2000); // you walked there, and looked at the sign
     const n = i ? ` (another, ${i + 1})` : '';
     await act(`enter a company${n}`, key('e'), "window.__world.mode === 'office' && window.__world.office?.sys?.isActive() && !window.__world.hud.irisClosed && !window.__world.hud.irisEl.classList.contains('on') && document.querySelector('#round .rd-main')?.textContent.length > 80", 100);
     if (!i) {

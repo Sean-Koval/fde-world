@@ -4,17 +4,22 @@
 import { world } from '../state.js';
 import { ahead, warmAhead } from './index.js';
 import { ensurePerson } from '../people.js';
-import { whenIdle } from '../parts.js';
+import { fetchScene, whenIdle } from '../parts.js';
 import { zoneMiniLater } from '../zonemini.js';
 
 const NEAR = 15 * 16;                                   // world units: a few seconds' walk
 const ZONES = ['spire', 'docks', 'works', 'yard'], ROOMS = new Set(['docks', 'works', 'yard']);
 // Standing still at a door: its room goes to the graphics card now, a picture at a time in spare moments, not as you enter.
 const AT = 3.5 * 16; let still = 0, was = [0, 0], warming = false;
+// ... and one of the people in there is drawn, if they aren't all.
+async function meet(c, id) {
+  const next = (await fetchScene('Office')).peopleIn(id).find(([key]) => !c.textures.exists(key)); if (!next) return false;
+  ensurePerson(c, ...next, { warm: ['idle'], dirs: ['down'] }); return true;
+}
 async function atDoor(c, p) {
   const moved = Math.hypot(p.x - was[0], p.y - was[1]) > 1; was = [p.x, p.y]; still = moved ? 0 : still + 1; if (!still || warming) return;
   const l = c.lots.find((q) => q.company?.unlocked && q.door && Math.hypot(q.door.x - p.x, q.door.y - p.y) < AT); if (!l) return;
-  warming = true; try { do await whenIdle(200); while (world.mode === 'city' && Math.hypot(p.x - was[0], p.y - was[1]) < 2 && warmAhead(c, 'Office', { scenarioId: l.id }, ensurePerson)); } finally { warming = false; }
+  warming = true; try { do await whenIdle(200); while (world.mode === 'city' && Math.hypot(p.x - was[0], p.y - was[1]) < 2 && (warmAhead(c.textures, 'Office', { scenarioId: l.id }) || await meet(c, l.id))); } finally { warming = false; }
 }
 const door = (id, want) => ahead('Office', { scenarioId: id }, want);
 export function look() {

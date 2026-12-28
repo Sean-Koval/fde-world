@@ -3,7 +3,7 @@
 // them. Nothing here has to be kept in step with the scenes: what they paint is what comes back.
 //   in:  { art: { key: url }, store }                              once: the sheets, and the page's saved values
 //        { id, scene: 'Office' | 'Zone', data, store, world }  world: the season, the weather, the hour (ahead/index.js);
-//   out: { id, pictures: [{ key, map, density, frames, custom }], people: [[key, look]], notes, ms } or { id, error }
+//   out: { id, pictures: [{ key, map, density, frames, custom }], notes, ms } or { id, error }
 import './plain.js';
 import { hole, FakeTextures, rehearse } from './stage.js';
 import Phaser from 'phaser';
@@ -28,7 +28,7 @@ async function init({ art, store }) {
     Promise.all(Object.entries(art).map(async ([key, url]) => { const r = await fetch(url); if (!r.ok) throw new Error(url); return [key, await createImageBitmap(await r.blob())]; })),
     import('../density.js'), import('../assets.js'), import('../seasons.js'), import('../state.js'), import('../notes.js'), import('../../scenes/Office.js'), import('../../scenes/Zone.js'), import('../people.js')]);
   people.namesOnly();
-  M = { ...density, ...seasons, world: state.world, everybody: people.everybody, ...note, Office: office.OfficeScene, Zone: zone.ZoneScene };
+  M = { ...density, ...seasons, world: state.world, ...note, Office: office.OfficeScene, Zone: zone.ZoneScene };
   T = new FakeTextures(); for (const [k, p] of pics) T.addImage(k, p);
   assets.buildTextures({ textures: T }); base = new Set(T.getTextureKeys());
 }
@@ -49,8 +49,7 @@ self.onmessage = async ({ data: m }) => {
       pictures.push({ key: k, map: await createImageBitmap(c, { premultiplyAlpha: 'premultiply' }), density, frames: t.added, custom: extra });
     }
     const notes = {}; for (const [n, o] of Object.entries(M.allNotes())) { const l = Object.entries(o).filter(([k]) => !old[n]?.has(k) || pictures.some((p) => p.key === k)); if (l.length) notes[n] = Object.fromEntries(l); }
-    const people = M.everybody().filter((p) => p.key.startsWith('ppl_o_') && T.exists(p.key)).map((p) => [p.key, p.spec]);
     for (const k of T.getTextureKeys()) if (!base.has(k)) T.remove(k);
-    self.postMessage({ id: m.id, pictures, people, notes, ms: Math.round(performance.now() - t0) }, pictures.map((p) => p.map));
+    self.postMessage({ id: m.id, pictures, notes, ms: Math.round(performance.now() - t0) }, pictures.map((p) => p.map));
   } catch (e) { self.postMessage({ id: m.id, error: String((e && e.stack) || e) }); }
 };

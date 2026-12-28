@@ -25,10 +25,9 @@ const WALK_PACE = 74, RUN_PACE = 128;           // world units a second those ra
 const who = new Map();          // person key -> { key, spec, tm, look }
 const strips = new Map();       // texture key -> { person, anim, dir, next, n, canvas, ctx, img, tex }
 const queue = [];               // strips to finish in spare moments
-let hooked = null, ticking = false, blank = false, turn_ = 0;
+let hooked = null, ticking = false, blank = false, met = 0;
 // In the worker that gets places ready (world/ahead) nobody is looked at: people are named there, not drawn.
 export const namesOnly = () => { blank = true; };
-export const everybody = () => [...who.values()];
 
 const baseKey = k => k.split('!')[0];
 const texKey = (key, anim, dir) => (anim === 'idle' && dir === 'down' ? key : `${key}~${anim}~${dir}`);
@@ -134,7 +133,7 @@ export function ensurePerson(scene, key, spec, opts = null) {
     who.set(key, p);
     first(strip(p, 'idle', 'down'));
   }
-  p.at = ++turn_;
+  p.at = ++met;
   const o = opts && typeof opts === 'object' ? opts : {};
   if (o.soft) p.soft = true;
   warm(p, o.warm || ['walk', 'idle'], o.dirs || CARD);
@@ -164,7 +163,7 @@ export function forget(key) {
 /** Let go of people met inside companies, but for the `keep` met last and anyone still on a stage. Answers how many went. */
 export function forgetMet(game, prefix = 'ppl_o_', keep = 30) {
   const shown = new Set(game.scene.scenes.flatMap(sc => (sc.children ? sc.children.list : [])).map(o => o.texture && baseKey(o.texture.key.split('~')[0])));
-  const old = everybody().filter(p => p.key.startsWith(prefix) && !p.key.includes('!')).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(keep).filter(p => !shown.has(p.key));
+  const old = [...who.values()].filter(p => p.key.startsWith(prefix) && !p.key.includes('!')).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(keep).filter(p => !shown.has(p.key));
   for (const p of old) for (const k of [...who.keys()]) if (baseKey(k) === p.key) forget(k);
   return old.length;
 }

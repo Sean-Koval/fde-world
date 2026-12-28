@@ -21,7 +21,7 @@ function start() {
   w.onerror = (e) => { e.preventDefault?.(); quit(e.message || 'the worker did not start'); };
   w.onmessage = ({ data }) => {
     clearTimeout(timer); const p = busy; busy = null; if (!p || p.id !== data.id) return next();
-    if (data.error) { console.warn('[world] could not get ready:', p.name, data.error); p.state = 'done'; p.pictures = []; p.ready(false); } else { p.state = 'done'; p.pictures = data.pictures; p.people = data.people || []; p.notes = data.notes; p.ms = data.ms; p.ready(true); }
+    if (data.error) { console.warn('[world] could not get ready:', p.name, data.error); p.state = 'done'; p.pictures = []; p.ready(false); } else { p.state = 'done'; p.pictures = data.pictures; p.notes = data.notes; p.ms = data.ms; p.ready(true); }
     next();
   };
   w.postMessage({ art: Object.fromEntries(artFiles().map(([k, url]) => [k, new URL(url, location.href).href])), store: saved() });
@@ -57,12 +57,11 @@ const put = (T, x) => {
   return true;
 };
 const drop = (p) => { places.delete(p.name); for (const x of p.pictures || []) if (!x.used) { if (x.up && x.up.manager && x.up === x.T.get(x.key)) x.T.remove(x.key); x.map.close(); } };
-// You are standing at a door: hand over one more of that place's pictures, or draw one more of its people. Answers false
-// when there is nothing left to do (or nothing to be done yet).
-export function warmAhead(scene, kind, data, meet) {
-  const T = scene.textures, p = places.get(nameOf(kind, data)); if (!p || p.state !== 'done' || p.season !== currentSeason()) return false;
+// You are standing at a door: hand over one more of that place's pictures. Answers false when there is nothing left to do (or
+// nothing to be done yet).
+export function warmAhead(T, kind, data) {
+  const p = places.get(nameOf(kind, data)); if (!p || p.state !== 'done' || p.season !== currentSeason()) return false;
   const x = p.pictures.find((q) => !q.used && !T.exists(q.key)); if (x) { if (put(T, x)) { x.T = T; x.up = T.get(x.key); } else x.used = true; return true; }
-  const who = p.people?.find(([key]) => !T.exists(key)); if (who) { meet(scene, who[0], who[1], { warm: ['idle'], dirs: ['down'] }); return true; }
   return false;
 }
 // Put a place's pictures up, just before its scene starts. Answers how many it has.
