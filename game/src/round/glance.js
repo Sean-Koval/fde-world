@@ -24,10 +24,10 @@ export function glanceHTML(s = scoreline(), by = '') {
   const cells = f => `<div class="scl-bars" aria-hidden="true">${rs.map(r => bar(f(r), r.rep)).join('')}</div>`;
   const named = (label, key) => (key ? `<button type="button" class="scl-b" data-sclskill="${key}" data-tip="Every note your debriefs left on it">${esc(label)}</button>` : `<b>${esc(label)}</b>`);
   const row = (label, f, c, cls = '', tag = '', key = '') => `<div class="scl-r ${cls}"><div class="scl-l">${named(label, key)}${tag}</div>${cells(f)}<b class="scl-n">${c.now == null ? '-' : f1(c.now)}</b>${move(c.way, c.change)}</div>`;
-  const say = r => m ? `${r.label}: ${r.n} round${r.n === 1 ? '' : 's'}, average ${f2(r.avg)}${r.rep ? ', all replays' : ''}` : `${r.name},${shortDate(r.date)}: ${f2(r.avg)}${r.verdict ? `, ${r.verdict}` : ''}${r.af ? ', auto-fail' : ''}${r.rep ? ', replay' : ''}`;
+  const say = r => m ? `${r.label}: ${r.n} round${r.n === 1 ? '' : 's'}, average ${f2(r.avg)}${r.rep ? ', all replays' : ''}` : `${r.name}, ${shortDate(r.date)}: ${f2(r.avg)}${r.verdict ? `, ${r.verdict}` : ''}${r.af ? ', auto-fail' : ''}${r.rep ? ', replay' : ''}`;
   return `<section class="cr-card scl" aria-label="Your scores over time" style="--n:${Math.max(n, 5)}">${top}
     <div class="scl-grid">${row('Round score', r => r.avg, s.all, 'all', '<small>Hire at the line</small>')}
-      ${s.skills.map(k => row(k.label, r => r.fin[k.k], k, w && k.k === w.k && s.counted ? 'weak' : '', w && k.k === w.k ? '<span class="scl-tag">Weakest</span>' : '', k.k)).join('')}
+      ${s.skills.map(k => row(k.label, r => r.fin[k.k], k, s.weak && k.k === w.k ? 'weak' : '', !w || k.k !== w.k ? '' : s.weak ? '<span class="scl-tag">Weakest</span>' : s.level ? '' : '<small>Lowest</small>', k.k)).join('')}
       <div class="scl-cols">${rs.map(r => `<button type="button" ${m ? `data-sclmonth="${r.key}"` : `data-sclround="${r.i}"`} data-tip="${esc(say(r))}" aria-label="${esc(say(r))}. Open its ${m ? 'rounds' : 'lessons'}"></button>`).join('')}</div>
       <div class="scl-x">${m ? rs.map(r => `<span>${esc(r.label.split(' ')[0])}</span>`).join('') : `<span>${esc(shortDate(rs[0].date))}</span>${n > 1 ? `<span class="end" style="grid-column:${n}">${esc(shortDate(rs[n - 1].date))}</span>` : ''}`}</div>
     </div>

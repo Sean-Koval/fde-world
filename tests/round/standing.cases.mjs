@@ -62,7 +62,8 @@ export async function run(assert) {
 
   /* the suggestion names the weakest on the chart, and says when a title is at risk */
   for (const k of FIVE) { const fin = { ...Object.fromEntries(FIVE.map(f => [f.k, 3.1])), exec: 3.1, [k.k]: 2 }; set([row('fs-onboard-01', '2026-12-10', fin), row('tc-billing-01', '2026-12-12', fin)]); c = standing(); eq([scoreline().weakest.k, c.now.skill, c.todo[0].id, c.now.lesson], [k.k, k.skill, k.skill, k.lesson], `${k.label}: chart, suggestion and list agree`); ok(c.now.why.startsWith(`${k.label} is your weakest skill, at 2.0 of 4`), c.now.why); ok(!c.strong.some(q => q.id === k.skill), 'and it is not listed as a strength'); }
-  { const fin = { discovery: 3.6, problem: 3.6, plan: 3.6, design: 3.6, evals: 3.6, exec: 3.6 }; set([row('fs-onboard-01', '2026-12-10', fin)]); c = standing(); ok(!/is your weakest/.test(c.now.why), 'all five at Hire: no skill is called weak: ' + c.now.why); }
+  { const fin = { discovery: 3.6, problem: 3.6, plan: 3.6, design: 3.6, evals: 3.6, exec: 3.6 }; set([row('fs-onboard-01', '2026-12-10', fin)]); c = standing(); ok(!/is your weakest/.test(c.now.why), 'all five at Hire: no skill is called weak: ' + c.now.why); eq([scoreline().weak, scoreline().level], [false, true], 'on the chart either');
+    eq([scoreline(run([2])).weak, scoreline([]).weak], [true, false], 'below it one is, and with no rounds nothing is'); }
   set([row('fs-onboard-01', '2026-12-10', FIN)]); eq(standing().risk, '', 'no title at risk at the lowest tier');
   store.set('pro', { tier: 3, hist: [row('fs-onboard-01', '2026-12-10', FIN)], up: [], down: 1 }); _reload(); ok(/takes you back to FDE/.test(standing().risk), 'a second weak first visit is warned about: ' + standing().risk);
 
