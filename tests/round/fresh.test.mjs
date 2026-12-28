@@ -1,6 +1,7 @@
 // Is the score fair to people nobody tuned it on? 250 whole rounds, hands and all, by writers who saw only the case: strong,
 // middling, vague, copied and nonsense at every company. The rules were set on answers/fresh.json; answers/fresh2.json was
-// measured once before anything was changed for it. Read its totals, not its answers: write a new set to measure again.
+// measured once before anything was changed for it. answers/fresh3.json is 125 more in other voices: a terse expert, one who
+// quotes the customer a lot, one full of typos (all three right), a fluent bluffer, and one who fills half the boxes. Read its totals, not its answers: write a new set to measure again.
 //   node tests/round/fresh.test.mjs [-v]
 import fs from 'node:fs';
 import { score, blend } from '../../game/src/core/scoring.js';
@@ -35,5 +36,12 @@ for (const [name, set] of [['fresh', read('./answers/fresh.json')], ['fresh2', r
   if (tier === 'middling') check(called <= 2, `${name}: ${called} middling cards called empty`);
   const least = { strong: 2.9, middling: 1.85 }[tier]; if (least) for (const k of CARDS) check(mean(H[k]) >= least, `${name} ${tier}: ${k} averages ${mean(H[k]).toFixed(2)}`);
 }
+{ const set = read('./answers/fresh3.json'), least = { terse: [2, 14], quoter: [2, 22], typist: [2, 18], half: [0, 0], bluffer: [0, 0] }; // [no round under this verdict, this many hired]
+  for (const [who, [low, hired]] of Object.entries(least)) {
+    const H = {}, verdicts = {}, right = low > 0; let hires = 0;
+    for (const sc of nd) { const s = score(sc, freshRound(sc, set[sc.id][who], right ? 'strong' : 'middling')), b = blend(s, null, sc), v = RANK.indexOf(b.verdict); verdicts[b.verdict] = (verdicts[b.verdict] || 0) + 1; if (v >= 3) hires++; for (const k of CARDS) (H[k] ??= []).push(b.fin[k]);
+      check(v >= low, `fresh3 ${sc.id} ${who}: ${b.verdict} (${s.af.concat(b.failed).join('; ')})`); check(!Object.keys(s.sense.scraps).length || who === 'bluffer', `fresh3 ${sc.id} ${who}: called ${JSON.stringify(s.sense.scraps)}`); if (who === 'bluffer') check(v <= 1, `fresh3 ${sc.id}: a bluffer gets ${b.verdict}`); if (who === 'half') check(v <= 2, `fresh3 ${sc.id}: half a round gets ${b.verdict}`); }
+    check(hires >= hired, `fresh3 ${who}: ${hires} of 25 hired`); if (V) console.log(`fresh3 ${who.padEnd(9)}`, CARDS.map(k => `${k} ${mean(H[k]).toFixed(2)}`).join('  '), JSON.stringify(verdicts));
+  } }
 check(mean(gain) >= 0.08, `stamping the right cards is worth ${mean(gain).toFixed(2)} more than stamping them all`);
 console.log(fails ? `FAIL fresh: ${fails}` : 'ok   fresh'); process.exit(fails ? 1 : 0);

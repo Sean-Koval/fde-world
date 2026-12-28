@@ -171,7 +171,8 @@ answer).
   Three more kinds count as scraps, all read off the whole card: over half of it lifted from what they were told in runs of
   four words or more ("copied"), hardly a word that is this customer's or about work ("away"), and under 32 words naming
   nothing of theirs ("bare"). `tests/round/fresh.test.mjs` plays 250 whole rounds by blind writers (strong, middling, vague,
-  copied, nonsense): every strong one is hired, and next to none of the others' cards reach 2.
+  copied, nonsense): every strong one is hired, and next to none of the others' cards reach 2. Labels aren't scraps: figures,
+  commas and their words side by side show that somebody wrote them, so a terse expert keeps their score.
 - **What the game writes isn't graded.** Text composed from the board and the eval set was checked piece by piece, so the
   joins the game adds ("If it breaks:") never make a careful drawing read as shuffled words.
 - **Discovery** adds asking well (few questions, no early pitch, the hidden risks) to what was found, but only in full

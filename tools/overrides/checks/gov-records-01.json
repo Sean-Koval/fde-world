@@ -1,0 +1,6 @@
+{
+ "flags": {
+  "sending records to a commercial endpoint": "\\bcommercial\\b[^.!?\\n]{0,30}\\b(endpoint|api|cloud|model|service)|\\b(public|outside|ordinary) (api|endpoint|cloud|model)\\b",
+  "one model call per request over the whole archive": "\\b(one|a|single) (big |giant |huge )?(model )?(call|prompt)\\b[^.!?\\n]{0,60}\\b(whole|entire|all|every|everything|40,000|210,000)\\b|\\b(whole|entire|all|every|everything|40,000|210,000)\\b[^.!?\\n]{0,60}\\b(in|into|with|as) (one|a single) (big |giant |huge )?(model )?(call|prompt)\\b"
+ }
+}
