@@ -36,7 +36,13 @@ const DISTRICT = {
   civic: { lane: m('slabBig', '#e6e2d6', '#b6b0a8', { dark: '#5a5668', light: '#ffffff' }), deck: m('checkerBig', '#dfe1e0', '#a6abb4', { dark: '#4f5a78', light: '#ffffff' }), band: '#5b87bd' },
   main: { lane: m('slab', '#e6d1a8', '#bb9f78', { dark: '#66484a', light: '#fff8da' }), deck: m('herring', '#cd9a6e', '#9b6a4c', { dark: '#6b3a34', light: '#ffe0ae', step: 0.13 }), band: '#96613f' },
   avenue: { lane: m('slabBig', '#cfc9c2', '#a19a96', { dark: '#544c58', light: '#fffaf0' }), deck: m('ashlarS', '#bcb0a6', '#8c807b', { dark: '#4b4352', light: '#fff3e2' }), band: '#7f737a' },
-  square: { lane: m('slabBig', '#d3cbc0', '#a69c93', { dark: '#544c58', light: '#fffaf0' }), deck: m('ashlarS', '#cdbd9f', '#9e8b74', {}), band: '#7f737a' },
+  // the city's six squares, one look each, so you know which crossing you are on by what is underfoot (north row first)
+  square0: { lane: m('hexes', '#cfcdc6', '#9c9aa0', COOL), band: '#6f7488' },
+  square1: { lane: m('basket', '#dcc7a2', '#b1936f', {}), band: '#a0703f' },
+  square2: { lane: m('checkerBig', '#cfd0d2', '#9a9eac', COOL), band: '#4f7192' },
+  square3: { lane: m('settsS', '#cdc8ab', '#9a9678', { dark: '#4c5a4a', step: 0.13 }), band: '#5f7f52' },
+  square4: { lane: m('herring', '#d9b596', '#a87c62', { dark: '#6b3a34', step: 0.1 }), band: '#6a5a92' },
+  square5: { lane: m('ashlarS', '#c4b7b0', '#94858a', { dark: '#40364a', light: '#fff2dc' }), band: '#8a5a3c' },
   plaza: { lane: m('slab', '#e8d3aa', '#bda17a', { dark: '#66484a', light: '#fff8da' }), deck: m('ashlarS', '#dfc698', '#ad9169', { dark: '#66484a', light: '#fff3cf' }), band: '#7a6a72' },
   park: { lane: m('slab', '#ddd0b4', '#b3a286', {}), deck: m('settsS', '#bfae93', '#8f7e69', { step: 0.14 }), band: '#8f7f68' },
   // Harbor Park's streets, one look to a neighbourhood
@@ -52,7 +58,7 @@ const DISTRICT = {
 };
 // Paving a place can lay on single tiles (`paving2` in its spec).
 const EXTRA = { concrete: m('panels', '#bcbcb8', '#8b8a8a', { dark: '#4d4c58', light: '#ffffff', step: 0.09 }), quaysetts: m('setts', '#9c958f', '#6a6466', { step: 0.14 }) };
-DISTRICT.square.deck = DISTRICT.square.lane;                                                // the medallion fills it
+for (const k of [0, 1, 2, 3, 4, 5]) DISTRICT['square' + k].deck = DISTRICT['square' + k].lane;                                                // the medallion fills it
 const TRIM = m('settsS', '#8f93a6', '#5f637a', { ...COOL, step: 0.15 });
 const BED = m('setts', '#a79c93', '#766b68', { step: 0.14 });                       // the tram's bed
 const SNOWY = { dark: '#7f93b8', light: '#ffffff' };
