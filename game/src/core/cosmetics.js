@@ -7,7 +7,7 @@ import { PRO } from './progress.js';
 import { TOP as SPIRE_TOP } from './tower.js';
 import { CRAFTS, craftHow, LEVEL_WORD } from './crafts.js';
 import { SYSTEMS } from './yard.js';
-import { medals, medalById, DISTRICT_MEDALS, MEDALS, onMedals, _forceMedals } from './medals.js';
+import { medals, medalById, DISTRICT_MEDALS, onMedals, _forceMedals } from './medals.js';
 
 export const RARITY = {
   common: { label: 'Common', color: '#d6d3c8', rank: 0 },
@@ -112,13 +112,13 @@ export const EMOTES = ITEMS.filter(i => i.slot === 'emote');
 
 // What the game knows about your progress, read fresh each time (cheap). Tests pass their own.
 export function progressFacts() {
-  const b = badges(), all = medals(), m = all.filter(x => x.got).map(x => x.id);
+  const b = badges(), all = medals(), m = all.filter(x => x.got && !x.craft).map(x => x.id); // crafts are badges: they never count as medals
   const t = store.get('tower', null), y = store.get('yard', null);
   const known = y && y.sys && typeof y.sys === 'object' ? Object.values(y.sys).filter(v => v && (v.right | 0) >= 3).length : 0;
   return {
     got: b.filter(x => x.got).map(x => x.id), total: b.length,
     spire: t && Number.isFinite(+t.top) ? Math.max(0, Math.min(SPIRE_TOP, t.top | 0)) : 0, spireTop: SPIRE_TOP,
-    medals: m, medalTotal: MEDALS.length, near: Object.fromEntries(all.map(x => [x.id, x])),
+    medals: m, medalTotal: all.length - CRAFTS.length, near: Object.fromEntries(all.map(x => [x.id, x])),
     yard: known, yardAll: SYSTEMS.length,
     strongTier: Math.max(0, ...(PRO.hist || []).filter(h => h.avg >= 3.75 && !h.af).map(h => h.tier | 0)),
   };
@@ -132,8 +132,8 @@ export function check(req, f = progressFacts()) {
   if (req.t === 'badge') return { ok: f.got.includes(req.id), how: `Earn the ${badgeLabel(req.id)} badge.`, have: f.got.includes(req.id) ? 1 : 0, need: 1 };
   if (req.t === 'badges') return { ok: f.got.length >= req.n, how: `Earn any ${req.n} badges.`, have: Math.min(f.got.length, req.n), need: req.n };
   if (req.t === 'allbadges') return { ok: f.got.length >= f.total, how: `Earn every badge (${f.total}).`, have: f.got.length, need: f.total };
-  if (req.t === 'medal') { const m = medalById(req.id), ok = (f.medals || []).includes(req.id); return { ok, how: `Earn the ${m ? m.label : req.id} medal. ${m ? m.how : ''}`.trim(), have: ok ? 1 : 0, need: 1, close: near(req.id) }; }
-  if (req.t === 'craft') { const x = (f.near || {})[req.id] || {}, m = medalById(req.id), ok = (x.lv | 0) >= req.lv; return { ok, how: `Earn ${m.label} in ${LEVEL_WORD[req.lv]}. ${craftHow(m.part, 0, req.lv)}`, have: Math.min(x.lv | 0, req.lv), need: req.lv, close: ok ? 1 : Math.min(0.99, ((x.lv | 0) + (x.close || 0)) / req.lv) }; }
+  if (req.t === 'medal') { const m = medalById(req.id), ok = (f.medals || []).includes(req.id); return { ok, how: m ? `Earn the medal "${m.label}". ${m.how}` : 'Not available yet.', have: ok ? 1 : 0, need: 1, close: near(req.id) }; }
+  if (req.t === 'craft') { const x = (f.near || {})[req.id] || {}, m = medalById(req.id), ok = (x.lv | 0) >= req.lv; return { ok, how: `Earn ${m.label} in ${LEVEL_WORD[req.lv]}. ${craftHow(m.part, 0, req.lv).replace(/^\w+: s/, 'S')}`, have: Math.min(x.lv | 0, req.lv), need: req.lv, close: ok ? 1 : Math.min(0.99, ((x.lv | 0) + (x.close || 0)) / req.lv) }; }
   if (req.t === 'crafts') { const n = CRAFTS.filter(c => (((f.near || {})[c.id] || {}).lv | 0) >= req.lv).length; return { ok: n >= req.n, how: `Earn ${req.n >= CRAFTS.length ? 'all six' : `any ${req.n}`} craft badges in ${LEVEL_WORD[req.lv]}${req.lv < 3 ? ' or better' : ''}.`, have: Math.min(n, req.n), need: req.n }; }
   if (req.t === 'medals') { const n = (f.medals || []).length; return { ok: n >= req.n, how: req.n === 1 ? 'Earn any medal.' : `Earn any ${req.n} medals.`, have: Math.min(n, req.n), need: req.n }; }
   if (req.t === 'districts') { const n = DISTRICT_MEDALS.filter(d => (f.medals || []).includes(d.id)).length, all = DISTRICT_MEDALS.length; return { ok: n >= all, how: `Earn the medal for every district (${all}).`, have: n, need: all }; }

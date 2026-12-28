@@ -21,6 +21,10 @@ export function awardMeter(m) {
   return `<div class="aw-seg bar ${next}" role="img" aria-label="${Math.round(m.close * 100)}% of the way"><i class="on" style="flex:${m.close}"></i><i style="flex:${1 - m.close}"></i></div>`;
 }
 
+/** What the bar means in words, and the name of what you'd earn next. */
+export const nearLine = m => (m.near ? m.near : m.craft && m.lv ? `${m.have} of ${m.need} companies` : m.need > 1 ? `${m.have} of ${m.need}` : '');
+export const nextName = m => (m.craft ? `${m.name}, ${['bronze', 'silver', 'gold'][m.lv] || 'gold'}` : m.label);
+
 let box = null, timer = null;
 const queue = [];
 function gone() { clearTimeout(timer); if (!box) return; const b = box; box = null; b.classList.remove('in'); setTimeout(() => { b.remove(); show(); }, calmMotion() ? 0 : 200); }
