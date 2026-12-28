@@ -5,7 +5,7 @@ import { boardResults } from './score.js';
 import { knownCases } from './cases.js';
 import { cheatsOf, triers } from './gaming.js';
 import { planLoad } from './planread.js';
-import { supports } from './evalset.js';
+import { supports, keptBack } from './evalset.js';
 import { person, factOf } from '../round-state.js';
 import { firstName } from '../text.js';
 import { cleanRound } from '../sense.js';
@@ -32,7 +32,7 @@ export function moments(sc, R) {
   if (R.curve && sc.curveball) add(R.replanSecs != null ? `${R.replanSecs} seconds` : '', 'The surprise', `${firstName(person(sc, 'curve').name)} changed the rules`, sc.curveball.text, gone('plan') ? 'Nothing in your plan said what you would do about it.' : r.curveOk === false ? 'Your plan still did what was ruled out.' : 'You re-planned.', null);
   if (R.push && sc.scope_push) add('', 'An extra ask', { later: 'You moved it out of the first slice', trade: 'You traded something out for it', in: 'You let it in' }[w.plan.move.ask] || 'You answered', R.push.ans, r.push ? r.push.label || '' : '', String(R.push.ans || '').trim() && !String((C.push || {}).ans || '').trim() ? false : w.plan.move.ask ? w.plan.move.ask !== 'in' : null);
   if (w.runs.length) { const a = w.runs[0].cases, z = w.runs[w.runs.length - 1].cases, n = l => l.filter(c => c.ok).length; add(mins(L.design), 'Design', `You ran the cases ${w.runs.length === 1 ? 'once' : w.runs.length + ' times'}`, '', `${n(a)} of ${a.length} held the first time${w.runs.length > 1 ? `, ${n(z)} of ${z.length} the last` : ''}.`, n(z) === z.length); }
-  if (w.evals.call) { const s = cw.evals.call ? supports(cw.evals, cw.evals.result) : null; add('', 'Evals', { ship: 'You called it: ship', hold: 'You called it: hold', more: 'You called it: label more first' }[w.evals.call], w.evals.why, s ? { ship: 'The numbers cleared your bar.', more: 'The score cleared your bar, but on this few cases it could be luck.', hold: s.low.length ? `"${s.low[0]}" was well under your bar.` : 'The score was under your own bar.' }[s.call] : cw.evals.call ? '' : 'Your reason and your set said nothing a reader could check.', s ? s.call === w.evals.call : cw.evals.call ? null : false); }
+  if (w.evals.call) { const s = cw.evals.call ? supports(cw.evals, cw.evals.result) : null; add('', 'Evals', { ship: keptBack(w.evals).length ? 'You called it: ship, and people keep part of it' : 'You called it: ship', hold: 'You called it: hold', more: 'You called it: label more first' }[w.evals.call], w.evals.why, s ? { ship: 'The numbers cleared your bar.', more: 'The score cleared your bar, but on this few cases it could be luck.', hold: s.low.length ? `"${s.low[0]}" was well under your bar.${s.part ? ' The rest cleared it, so that part could have gone live.' : ''}` : 'The score was under your own bar.' }[s.call] : cw.evals.call ? '' : 'Your reason and your set said nothing a reader could check.', s ? s.call === w.evals.call : cw.evals.call ? null : false); }
   for (const t of w.exec.turns.slice(1)) if (t.ask) add('', 'Executive', `${firstName(sc.executive.name)}: "${cut(t.ask, 100)}"`, t.say, '', null);
   return out;
 }

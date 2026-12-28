@@ -1,0 +1,17 @@
+/* The evals step: the tray of real cases, what a bar lets by, and which piles go live. The rest of the step is in steps.css. */
+.ev-tl { margin: 6px 0 4px; font-size: 13.5px; color: var(--doc-dim); }
+.ev-tr { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.rd .ev-tr button { appearance: none; background: #fff6c8; color: var(--doc-ink); border: 1px solid var(--doc-line-2); border-top: 5px solid #3a5f97; padding: 5px 10px 6px; min-height: 36px; font: 600 13px var(--body); cursor: pointer; transition: transform .12s; }
+.rd .ev-tr button:hover:not(:disabled), .rd .ev-tr button:focus-visible { transform: translateY(-2px); }
+.rd .ev-tr button:disabled { background: var(--doc-2); color: var(--doc-dim); border-top-color: var(--doc-line-2); cursor: default; }
+.ev-like { margin: 5px 0 0; padding: 6px 10px; background: #fff6c8; border-left: 4px solid #3a5f97; font-size: 13px; line-height: 1.4; }
+.rd .ev-like button { appearance: none; border: 0; background: none; color: var(--doc-ink); text-decoration: underline; font: 600 13px var(--body); padding: 2px 6px; cursor: pointer; }
+.ev-sq { display: grid; grid-template-columns: repeat(50, 1fr); gap: 2px; margin-top: 8px; } .ev-sq i { height: 9px; background: #3f8f50; } .ev-sq i.no { background: #b4322c; }
+#evLets p { margin: 5px 0 10px; font-size: 13.5px; }
+.ev-res.many .ev-r { grid-template-columns: minmax(200px, 1.1fr) 1fr 1fr 168px; }
+.rd .ev-out { appearance: none; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 10px; border: 1px solid var(--doc-line-2); background: #dcefd9; color: var(--doc-ink); font: 600 13px/1.25 var(--body); text-align: left; cursor: pointer; }
+.ev-out i { flex: none; width: 26px; height: 14px; border: 2px solid #1b1722; background: #3f8f50; position: relative; } .ev-out i::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 10px; background: #fff; }
+.rd .ev-out[aria-pressed=true] { background: #f3dfe8; } .ev-out[aria-pressed=true] i { background: #a5476c; } .ev-out[aria-pressed=true] i::after { right: auto; left: 0; }
+.ev-r.kept .ev-d, .ev-r.kept .ev-w { opacity: .35; }
+.ev-ex { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--doc-dim); }
+.ev-none { margin: 10px 0; font-size: 14.5px; font-weight: 600; } .ev-mean { margin: 10px 0 4px; font-size: 14.5px; line-height: 1.45; } .ev-mean:empty { display: none; }
