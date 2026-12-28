@@ -3,7 +3,7 @@ import './ls-mock.mjs';
 import { PRO, _reload, isUnlocked } from '../../game/src/core/progress.js';
 import { DRILLS, loadDrills } from '../../game/src/core/career.js';
 import { standing, companyFor } from '../../game/src/core/standing.js';
-import { scoreline, verdictLine, FIVE } from '../../game/src/core/scoreline.js';
+import { scoreline, verdictLine, notesOn, FIVE } from '../../game/src/core/scoreline.js';
 import { computeBoard, nextGains, roundPoints } from '../../game/src/core/points.js';
 import { store } from '../../game/src/core/storage.js';
 import IDX from '../../game/src/data/index.json';
@@ -49,6 +49,8 @@ export async function run(assert) {
   { const old = run([2, 2.2]).map(h => { const { evals, ...fin } = h.fin; return { ...h, fin }; }); const r = scoreline(old); eq([r.skills.find(k => k.k === 'evals').now, r.skills.find(k => k.k === 'evals').way], [null, 'new'], 'rounds from before evals were scored leave a gap, not a zero'); eq(r.weakest.k, 'plan', 'and evals is not blamed'); }
   for (const odd of [[null], [{ sid: 'x' }], [{ sid: 'x', avg: 2 }], [{ sid: 'x', avg: 'NaN', fin: 7 }], [{ sid: 'x', avg: 2.2, fin: { plan: null, evals: '' } }]]) { const r = scoreline(odd); ok(!/NaN|undefined/.test(JSON.stringify(r.all) + verdictLine(r).text), 'an odd old save is read without holes'); }
   eq(FIVE.length, 5, 'five skills');
+  { const h = run([2, 3]); h[0].dbf = { gap: { plan: ' First ' } }; h[1].dbf = { gap: { plan: 7 } }; h.push(null, { sid: 'x', avg: 2 }); eq(notesOn('plan', h).map(x => [x.i, x.v, x.note]), [[1, 2.5, ''], [0, 1.5, 'First']], 'notes on a skill, newest first, odd ones left out'); }
+  { const a = row('fs-onboard-01', '2026-12-10', FIN), b = row('fs-onboard-01', '2026-12-14', { ...FIN, plan: 3.9, discovery: 4 }, {}, { rep: true }); set([a, b]); c = standing(); ok(/One score so far: 1\.8/.test(c.todo[0].why), 'a replay is not the proof of a skill: ' + c.todo[0].why); ok(!c.strong.some(q => q.why.includes('4.0 of 4')), 'nor of a strength'); }
 
   /* the suggestion names the weakest on the chart, and says when a title is at risk */
   for (const k of FIVE) { const fin = { ...Object.fromEntries(FIVE.map(f => [f.k, 3.1])), exec: 3.1, [k.k]: 2 }; set([row('fs-onboard-01', '2026-12-10', fin), row('tc-billing-01', '2026-12-12', fin)]); c = standing(); eq([scoreline().weakest.k, c.now.skill, c.todo[0].id, c.now.lesson], [k.k, k.skill, k.skill, k.lesson], `${k.label}: chart, suggestion and list agree`); ok(c.now.why.startsWith(`${k.label} is your weakest skill, at 2.0 of 4`), c.now.why); ok(!c.strong.some(q => q.id === k.skill), 'and it is not listed as a strength'); }
