@@ -1,7 +1,7 @@
 // Furniture, wall pieces and finishes for the health companies: Summit (insurer), Brightwater (clinic), Ridgeview
 // (hospital billing), Halvorsen (clinical research). Same rules as furniture.js, mounts.js and grounds.js.
 import { P, INK, R, A, mix, line, frame, ell, rr, slab, panel, board, shadow, grain, monitor, keyboard, paper, mug, potted, books, screenArt, text, centerText, textW, matOf, mulberry32, hash2 } from '../kit.js';
-import { add } from '../furniture.js';
+import { add, PIECES } from '../furniture.js';
 import { mount } from '../mounts.js';
 import { FLOORS, WALLS } from '../grounds.js';
 
@@ -276,6 +276,83 @@ add('health_drip', 1, 1, 70, (c, w, d) => {      // a drip stand with a pump
 add('health_binders', 4, 1, 62, (c, w, d, o) => { // study folders, one colour to a trial
   const m = matOf(o.m || 'ash'), y0 = d - 88; shadow(c, 1, d - 5, w - 2, 7); R(c, m.o, 0, y0, w, 84); R(c, m.l, 1, y0 + 1, w - 2, 8); R(c, m.h, 1, y0 + 1, w - 2, 1); grain(c, 3, y0 + 2, w - 6, 5, m, 4); R(c, m.b, 1, y0 + 9, w - 2, 74); const cols = ['r2', 'y1', 'g2', 'u2', 'p1', 't2', 'k0', 'w3', 'u3'], n = Math.floor((w - 10) / 9);
   for (let j = 0; j < 3; j++) { const y = y0 + 12 + j * 24; R(c, m.d, 4, y, w - 8, 21); for (let i = 0; i < n; i++) { const q = P[cols[((i / 3 | 0) + j * 4 + (o.seed || 0)) % cols.length]], x = 5 + i * 9; if ((i * 7 + j * 5) % 13 === 0) { line(c, INK, x + 2, y + 20, x + 7, y + 3, 3); line(c, q, x + 3, y + 19, x + 7, y + 4, 2); continue; } R(c, INK, x, y + 2, 9, 19); R(c, q, x + 1, y + 3, 7, 18); R(c, mix(q, P.white, 0.4), x + 1, y + 3, 1, 18); R(c, P.white, x + 2, y + 5, 5, 7); R(c, P.s2, x + 3, y + 7, 3, 1); ell(c, x + 4.5, y + 17, 1.5, 1.5, INK); } R(c, m.h, 3, y + 21, w - 6, 1); }
+});
+
+// ---------------------------------------------------------------- people being looked after, and the paper it makes
+// Someone lying down, head to the left on the pillow at x, y (its middle), a blanket over them to `len` along the bed.
+const SKINS = [['#f0c4a0', '#d49a78'], ['#c98f63', '#a26c47'], ['#8d5a3c', '#6c412b'], ['#e3ab80', '#c2855d']], HAIRS = [P.w0, P.s4, INK, P.y0];
+const lying = (c, x, y, len, o = {}) => {
+  const [sk, sd] = SKINS[(o.who || 1) % 4], hr = HAIRS[(o.hair ?? o.who ?? 0) % 4], hl = mix(hr, P.white, 0.25), m = matOf(o.blanket || 'sky');
+  A(c, INK, 0.18, x - 7, y + 6, 15, 3); ell(c, x - 1, y, 8, 7, INK); ell(c, x - 2, y, 6.5, 6, (dx, dy) => (dy < -0.4 ? hl : hr)); ell(c, x + 1.5, y + 0.5, 5.5, 5.5, (dx, dy) => (dx + dy > 0.75 ? sd : sk));          // hair spread on the pillow, face up
+  R(c, INK, x + 1, y - 1, 2, 1); R(c, INK, x + 1, y + 3, 2, 1); R(c, sd, x + 4, y + 1, 2, 1); R(c, mix(P.r3, sk, 0.5), x + 5, y + 3, 1, 2);
+  R(c, INK, x + 7, y - 6, 9, 14); R(c, P.white, x + 8, y - 5, 8, 12); R(c, P.u4, x + 8, y + 3, 8, 4); R(c, P.u3, x + 11, y - 3, 1, 2); R(c, P.u3, x + 13, y, 1, 2);                                              // gown
+  const X = x + 15, W = len - 15, prof = k => { const t = k / W; return Math.round(t < 0.45 ? 2 * Math.sin(t * 3.5) : t < 0.62 ? 4 * Math.sin((t - 0.38) * 9) : t > 0.86 ? 4 * Math.sin((t - 0.86) * 20) : 1); };
+  for (let k = 0; k < W; k++) { const h = Math.max(0, prof(k)), top = y - 7 - h; R(c, m.o, X + k, top - 1, 1, 18 + h + 2); R(c, k < 5 ? P.white : m.l, X + k, top, 1, 9 + h); R(c, k < 5 ? P.s5 : m.b, X + k, top + 9 + h, 1, 5); R(c, k < 5 ? P.s4 : m.s, X + k, top + 14 + h, 1, 4); R(c, k < 5 ? P.white : m.h, X + k, top, 1, 1); }
+  R(c, m.o, X - 1, y - 7, 1, 18); R(c, m.o, X + W, y - 8, 1, 18); for (let k = 14; k < W - 4; k += 12) { R(c, m.b, X + k, y - 5, 1, 10); R(c, m.h, X + k + 1, y - 5, 1, 7); }
+  R(c, INK, X + 5, y + 1, 10, 6); R(c, sk, X + 5, y + 2, 9, 4); R(c, sd, X + 5, y + 5, 9, 1);                                                                                                                            // an arm out on top
+};
+for (const [base, dx, dy, len] of [['health_exam', 14, -30, 68], ['health_gurney', 18, -44, 70]]) {   // the same bed with someone in it
+  const p = PIECES[base]; add(base + '_in', p.fw, p.fd, p.rise, (c, w, d, o) => { p.draw(c, w, d, o); lying(c, dx, d + dy, len, o); }, {});
+}
+// A privacy curtain on its own wheeled frame, half drawn.
+add('health_curtain', 2, 1, 58, (c, w, d, o) => {
+  const m = matOf(o.m || 'mint'), y0 = d - 84; shadow(c, 3, d - 7, w - 6, 5, 0.2); wheels(c, [5, w - 6], d - 6);
+  for (const x of [3, w - 7]) { R(c, INK, x, y0, 4, 78); R(c, P.s5, x + 1, y0 + 1, 1, 76); R(c, P.s3, x + 2, y0 + 1, 1, 76); R(c, INK, x - 3, d - 9, 10, 3); R(c, P.s4, x - 2, d - 8, 8, 1); }
+  R(c, INK, 2, y0 - 2, w - 4, 4); R(c, P.s5, 3, y0 - 1, w - 6, 1); R(c, P.s3, 3, y0, w - 6, 1);
+  const L = 7, W = (o.w2 || 44), H = 66; for (let k = 0; k < W; k++) { const t = Math.sin(k * 0.9 + Math.sin(k * 0.21) * 1.4), h = H + Math.round(Math.sin(k * 0.45) * 1.5), q = t > 0.55 ? m.h : t > 0 ? m.l : t > -0.6 ? m.b : m.s; R(c, m.o, L + k, y0 + 3, 1, h + 2); R(c, q, L + k, y0 + 4, 1, h); R(c, P.white, L + k, y0 + 4, 1, 6); if ((k + 1) % 3) R(c, P.s4, L + k, y0 + 9, 1, 1); R(c, m.s, L + k, y0 + 2 + h, 1, 2); }
+  for (let k = 2; k < W; k += 7) { R(c, INK, L + k, y0 + 1, 2, 4); R(c, P.y2, L + k, y0 + 2, 1, 2); } R(c, m.o, L - 1, y0 + 4, 1, H); R(c, m.o, L + W, y0 + 4, 1, H);
+  if (o.dots !== 0) for (let j = 0; j < 5; j++) for (let k = 0; k < 4; k++) { const x = L + 5 + k * 11 + (j & 1) * 5; if (x < L + W - 3) { R(c, P.white, x, y0 + 17 + j * 10, 2, 2); R(c, m.s, x, y0 + 19 + j * 10, 2, 1); } }
+}, { solid: [0.05, 0.55, 1.9, 0.35] });
+// Where refills are put together: amber bottles waiting in trays, paper bags with slips, a label printer.
+add('health_refills', 3, 1, 34, (c, w, d, o) => {
+  const m = matOf(o.m || 'teal'), s = slab(c, 0, d - 28, w, 24, 28, m, { top: o.top || 'honey', r: 4 }), n = 3; for (let k = 0; k < n; k++) panel(c, 5 + k * 30, s.fy + 3, 27, s.fh - 5, m, { knob: P.y2 }); R(c, m.h, 2, s.fy + 1, w - 4, 1);
+  R(c, INK, 4, s.ty - 15, 40, 26); R(c, P.s4, 5, s.ty - 14, 38, 24); R(c, P.s2, 5, s.ty - 3, 38, 2); R(c, P.s2, 5, s.ty + 8, 38, 2); R(c, P.white, 5, s.ty - 14, 38, 1);                               // a two-shelf rack of bottles
+  for (let j = 0; j < 2; j++) for (let k = 0; k < 6; k++) { if ((k + j * 4) % 7 === 5) continue; const x = 6 + k * 6, y = s.ty - 3 + j * 11; R(c, INK, x, y - 9, 6, 9); R(c, P.y0, x + 1, y - 7, 4, 7); R(c, P.y1, x + 1, y - 7, 2, 7); R(c, P.white, x + 1, y - 5, 4, 3); R(c, P.s5, x + 1, y - 9, 4, 2); R(c, (k + j) % 3 ? P.t2 : P.r3, x + 2, y - 4, 2, 1); }
+  for (const [x, q] of [[48, 'r3'], [58, 't2'], [67, 'u2']]) { const y = s.ty + (x % 3) * 2; R(c, INK, x, y - 8, 11, 17); R(c, P.w4, x + 1, y - 7, 9, 15); R(c, P.c4, x + 1, y - 7, 9, 3); R(c, P.w3, x + 9, y - 4, 1, 12); R(c, P.white, x + 3, y - 2, 6, 7); R(c, P[q], x + 3, y - 2, 6, 2); R(c, P.s3, x + 4, y + 2, 4, 1); }      // bags with slips
+  rr(c, INK, w - 18, s.ty - 4, 16, 14, 2); rr(c, P.s1, w - 17, s.ty - 3, 14, 12, 2); R(c, P.s3, w - 15, s.ty - 3, 10, 1); R(c, INK, w - 15, s.ty + 3, 10, 2); R(c, P.white, w - 14, s.ty + 4, 8, 7); R(c, P.t2, w - 14, s.ty + 5, 8, 1); R(c, P.s3, w - 13, s.ty + 7, 5, 1); R(c, P.g3, w - 6, s.ty, 2, 2);
+});
+// Open shelving for case files: end tabs in runs of colour, a few pulled out, a marker where one is missing.
+add('health_records', 4, 1, 52, (c, w, d, o) => {
+  const m = matOf(o.m || 'ash'), y0 = d - 78, r = mulberry32((o.seed || 1) * 37), cols = o.cols || ['r3', 'y2', 'g3', 'u3', 'k1', 'c3', 't2']; shadow(c, 1, d - 5, w - 2, 7);
+  R(c, m.o, 0, y0, w, 74); R(c, m.l, 1, y0 + 1, w - 2, 8); R(c, m.h, 1, y0 + 1, w - 2, 1); grain(c, 3, y0 + 2, w - 6, 5, m, o.seed || 3); R(c, m.b, 1, y0 + 9, w - 2, 64);
+  const bays = Math.max(1, Math.round(w / 64)), bw = (w - 4) / bays;
+  for (let b = 0; b < bays; b++) for (let j = 0; j < 3; j++) {
+    const X = Math.round(3 + b * bw), W = Math.round(bw) - 3, y = y0 + 11 + j * 20; R(c, m.d, X, y, W, 18); A(c, INK, 0.35, X, y, W, 3); let x = X + 1, run = 0, q = cols[(b * 3 + j * 2) % cols.length];
+    while (x < X + W - 4) { if (run-- <= 0) { run = 2 + (r() * 5 | 0); q = cols[r() * cols.length | 0]; } if (r() < 0.07) { x += 5; continue; } const up = r() < 0.07 ? 3 : 0, ww = 3, h = 13 + (r() * 2 | 0); R(c, INK, x, y + 17 - h - up, ww + 1, h + 1); R(c, P.c3, x, y + 18 - h - up, ww, h - 1); R(c, P.white, x, y + 18 - h - up, 1, h - 1); R(c, P[q], x, y + 20 - h - up, ww, 4); R(c, P[cols[(x * 7) % cols.length]], x, y + 26 - h - up, ww, 2); x += ww; }
+    R(c, m.h, X - 1, y + 18, W + 2, 1); R(c, m.s, X - 1, y + 19, W + 2, 1);
+  }
+  const bx = w - 30; R(c, INK, bx, y0 - 9, 22, 14); R(c, P.w3, bx + 1, y0 - 8, 20, 12); R(c, P.w4, bx + 1, y0 - 8, 20, 3); R(c, P.w1, bx + 7, y0 - 2, 8, 2); if (o.plant) potted(c, 8, y0 - 9);
+}, { stretch: true });
+// Post tubs: two stacked crates of envelopes on a low trolley, one still full.
+add('health_mailtubs', 2, 1, 20, (c, w, d, o) => {
+  shadow(c, 5, d - 7, w - 10, 6); wheels(c, [10, w - 11], d - 6); R(c, INK, 3, d - 13, w - 6, 6); R(c, P.s3, 4, d - 12, w - 8, 2); R(c, P.s1, 4, d - 10, w - 8, 2);
+  const tub = (x, y, W, q, full) => { const m = matOf(q); if (full) for (let k = 0; k < W - 6; k += 3) { const h = 6 + (k * 5 % 4); R(c, INK, x + 3 + k, y - h, 4, h + 2); R(c, k % 9 === 3 ? P.c3 : k % 12 === 6 ? P.u4 : P.white, x + 3 + k, y - h + 1, 3, h); R(c, P.s4, x + 5 + k, y - h + 1, 1, h); } R(c, m.o, x, y, W, 16); R(c, m.b, x + 1, y + 1, W - 2, 14); R(c, m.h, x + 1, y + 1, W - 2, 2); R(c, m.s, x + 1, y + 12, W - 2, 3); for (let k = 5; k < W - 4; k += 6) R(c, m.s, x + k, y + 4, 1, 8); rr(c, m.o, x + (W >> 1) - 7, y + 5, 14, 5, 2); R(c, P.white, x + 4, y + 6, 5, 4); };
+  tub(5, d - 29, w - 10, o.m || 'sky', !o.stack); if (o.stack) { tub(7, d - 44, w - 16, o.m2 || 'white', true); }
+});
+// The doctors' light table: films and scans lit from below, a magnifier on an arm.
+add('health_lighttable', 3, 1, 30, (c, w, d, o) => {
+  const m = matOf(o.m || 'steel'), s = slab(c, 0, d - 30, w, 26, 24, m, { flat: true }); panel(c, 4, s.fy + 1, 26, s.fh - 2, m, { knob: P.s0 }); panel(c, w - 30, s.fy + 1, 26, s.fh - 2, m, { knob: P.s0 }); R(c, m.d, 32, s.fy, w - 64, s.fh + 1); R(c, INK, 33, s.fy + 1, w - 66, s.fh);
+  R(c, INK, 4, s.ty + 2, w - 8, 20); R(c, P.u4, 5, s.ty + 3, w - 10, 18); R(c, P.white, 6, s.ty + 4, w - 12, 15);
+  const film = (x, y, W, H, k) => { R(c, INK, x, y, W, H); R(c, P.u0, x + 1, y + 1, W - 2, H - 2); if (k === 0) { R(c, P.u4, x + (W >> 1), y + 2, 1, H - 4); for (let q = 0; q < 4; q++) { R(c, P.u3, x + 3, y + 3 + q * 2, (W >> 1) - 4, 1); R(c, P.u3, x + (W >> 1) + 2, y + 3 + q * 2, (W >> 1) - 5, 1); } } else if (k === 1) { ell(c, x + W / 2, y + H / 2, W / 2 - 3, H / 2 - 2, P.u2); ell(c, x + W / 2, y + H / 2, W / 2 - 5, H / 2 - 4, P.u4); R(c, P.u1, x + (W >> 1), y + 3, 1, H - 6); } else { line(c, P.u4, x + 3, y + H - 4, x + W - 6, y + 3, 2); ell(c, x + W - 5, y + 4, 2.5, 2.5, P.white); ell(c, x + 4, y + H - 4, 2.5, 2.5, P.white); } };
+  film(9, s.ty + 4, 20, 15, 0); film(32, s.ty + 5, 16, 14, 1); film(51, s.ty + 4, 17, 14, 2); paper(c, w - 24, s.ty + 5, 11, 13, { head: P.t1 }); A(c, P.u4, 0.35, 4, s.ty - 3, w - 8, 5);
+  line(c, INK, w - 8, s.ty + 2, w - 14, s.ty - 17, 3); line(c, P.s4, w - 7, s.ty + 2, w - 13, s.ty - 17, 1); line(c, INK, w - 14, s.ty - 17, w - 32, s.ty - 12, 3); line(c, P.s4, w - 14, s.ty - 16, w - 32, s.ty - 11, 1); ell(c, w - 37, s.ty - 9, 8, 6, INK); ell(c, w - 37, s.ty - 9, 7, 5, P.s4); ell(c, w - 37, s.ty - 9, 5, 3.5, P.u4); R(c, P.white, w - 40, s.ty - 11, 3, 1);
+}, { glow: [48, -10, 0.6] });
+// The statement machine: folds the page, feeds the envelope, drops it in the tray.
+add('health_inserter', 4, 1, 34, (c, w, d, o) => {
+  const s = slab(c, 0, d - 28, w, 24, 24, 'white', { flat: true, top: 'steel' }); for (let k = 0; k < 4; k++) panel(c, 4 + k * 31, s.fy + 1, 28, s.fh - 2, 'white', { knob: P.s1 });
+  rr(c, INK, 5, s.ty - 16, 40, 30, 3); rr(c, P.s4, 6, s.ty - 15, 38, 28, 2); R(c, P.white, 7, s.ty - 15, 36, 1); R(c, P.u2, 6, s.ty + 6, 38, 3); R(c, P.s2, 6, s.ty + 9, 38, 4); for (let k = 0; k < 6; k++) R(c, k & 1 ? P.s4 : P.white, 11 + (k & 1), s.ty - 17 - k * 2, 24, 2); R(c, INK, 10, s.ty - 16, 28, 2); R(c, P.t0, 11, s.ty - 9, 14, 7); R(c, P.t3, 12, s.ty - 8, 8, 1); R(c, P.t3, 12, s.ty - 6, 5, 1); R(c, P.g3, 30, s.ty - 8, 3, 3); R(c, P.r3, 35, s.ty - 8, 3, 3);
+  R(c, INK, 45, s.ty + 1, 46, 13); R(c, P.s0, 46, s.ty + 2, 44, 11); for (let x = 48; x < 90; x += 5) R(c, P.s2, x, s.ty + 2, 1, 11); for (const x of [49, 64, 78]) { R(c, INK, x, s.ty + 2, 13, 9); R(c, P.white, x + 1, s.ty + 3, 11, 7); line(c, P.s3, x + 1, s.ty + 3, x + 6, s.ty + 6); line(c, P.s3, x + 6, s.ty + 6, x + 11, s.ty + 3); }     // envelopes on the belt
+  R(c, INK, 91, s.ty - 4, 32, 21); R(c, P.u1, 92, s.ty - 3, 30, 19); R(c, P.u3, 92, s.ty - 3, 30, 1); R(c, P.u0, 94, s.ty - 1, 26, 9); for (let k = 0; k < 8; k++) { R(c, INK, 95 + k * 3, s.ty - 9 + (k * 5 % 3), 3, 15); R(c, k === 5 ? P.y3 : P.white, 95 + k * 3, s.ty - 8 + (k * 5 % 3), 2, 14); } R(c, P.white, 100, s.ty + 10, 14, 4);
+});
+// ---- on the walls: the muscles-and-bones chart, a rack of leaflets
+mount('health_anatomy', 34, 46, 5, (c) => {
+  A(c, INK, 0.22, 3, 4, 34, 46); R(c, INK, 0, 2, 34, 42); R(c, P.c4, 1, 3, 32, 40); R(c, P.w1, 0, 0, 34, 4); R(c, P.w3, 1, 1, 32, 1); R(c, P.w1, 0, 42, 34, 4); R(c, P.w3, 1, 43, 32, 1);
+  const red = P.r2, lt = P.r3, dk = P.r1; ell(c, 17, 10, 3.5, 4, dk); ell(c, 16.5, 9.5, 2.5, 3, lt); R(c, red, 15, 13, 4, 2); rr(c, dk, 11, 15, 12, 11, 3); R(c, lt, 12, 16, 4, 4); R(c, lt, 18, 16, 4, 4); R(c, red, 14, 21, 6, 5); R(c, P.c4, 17, 16, 1, 10); for (const [a, b] of [[8, 0], [24, 1]]) { R(c, dk, a, 16, 3, 13); R(c, lt, a + b, 17, 1, 5); R(c, red, a, 24, 2, 5); } for (const x of [12, 18]) { R(c, dk, x, 26, 4, 14); R(c, lt, x + 1, 27, 1, 6); R(c, red, x + 1, 34, 2, 5); }
+  for (const [x, y, w] of [[2, 12, 5], [27, 14, 5], [2, 24, 5], [27, 28, 5], [2, 35, 7], [25, 36, 7]]) { R(c, P.s2, x, y, w, 1); R(c, P.s3, x, y + 2, w - 2, 1); }
+});
+mount('health_leaflets', 44, 40, 10, (c) => {
+  A(c, INK, 0.24, 3, 3, 44, 40); R(c, INK, 0, 0, 44, 40); R(c, P.w3, 1, 1, 42, 38); R(c, P.w4, 1, 1, 42, 2); R(c, P.w2, 1, 37, 42, 2); const q = ['t2', 'r3', 'u3', 'y2', 'g3', 'k1', 'u2', 'y3', 't3', 'p1', 'r3', 'g4'];
+  for (let j = 0; j < 3; j++) { for (let k = 0; k < 4; k++) { const x = 3 + k * 10, y = 4 + j * 12; if ((j * 4 + k) === 6) { R(c, P.w1, x, y, 9, 9); continue; } R(c, INK, x, y - 1, 9, 11); R(c, P[q[j * 4 + k]], x + 1, y, 7, 9); R(c, P.white, x + 2, y + 1, 5, 2); ell(c, x + 4.5, y + 6, 2, 1.8, P.white); } R(c, P.w1, 2, 11 + j * 12, 40, 3); R(c, P.w4, 2, 11 + j * 12, 40, 1); }
 });
 
 // ---------------------------------------------------------------- on the walls
