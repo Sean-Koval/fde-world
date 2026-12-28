@@ -17,8 +17,10 @@ const WEIGHT = { decomp: 1.25, framing: 1.2, design: 1.2, discovery: 1.15, const
 const TAG = { constraint: 'decomposition_under_constraint', injection: 'injection', judge: 'judge_trust', stats: 'eval_stats', framing: 'framing' };
 const ZONE = { yard: ['Integration Yard', 'east'], works: ['Blueprint Works', 'west'], docks: ['Decomposition Docks', 'south'] };
 
-export function whyOf(s, ev) {
-  const last = ev.slice(-3), m = last.reduce((a, e) => a + e.v, 0) / Math.max(1, last.length), latest = ev[ev.length - 1];
+// A replay says more about memory than skill, so the sentences leave replays out when there is a first visit or a drill to go by.
+const fair = ev => { const first = ev.filter(e => !e.rep); return first.length ? first : ev; };
+export function whyOf(s, all) {
+  const ev = fair(all), last = ev.slice(-3), m = last.reduce((a, e) => a + e.v, 0) / Math.max(1, last.length), latest = ev[ev.length - 1];
   if (!ev.length) return 'No round or drill has shown this one yet.';
   if (ev.length === 1) return `One score so far: ${f1(latest.v)} of 4 ${at(latest)}.`;
   const how = s.trend < -0.2 ? ', and slipping' : s.trend > 0.2 ? ', and rising' : '';
@@ -35,7 +37,7 @@ export function companyFor(skill, hist = PRO.hist, not = []) {
 export function standing(hist = PRO.hist, drills = DRILLS.hist) {
   const map = skillMap(hist, drills).map(s => ({ ...s, ev: evidence(SKILLS.find(k => k.id === s.id), hist, drills) })), rounds = hist.length, seen = map.filter(s => s.level);
   const strong = seen.filter(s => s.mean >= 2.75).sort((a, b) => b.mean - a.mean || b.n - a.n).slice(0, 3).map(s => {
-    const best = s.ev.reduce((a, e) => (e.v >= a.v ? e : a), s.ev[0]); return { id: s.id, label: s.label, level: s.level, levelName: LEVELS[s.level], why: `Best ${f1(best.v)} of 4 ${at(best)}${s.rusty ? '. Not practiced for a month' : ''}.` };
+    const ev = fair(s.ev), best = ev.reduce((a, e) => (e.v >= a.v ? e : a), ev[0]); return { id: s.id, label: s.label, level: s.level, levelName: LEVELS[s.level], why: `Best ${f1(best.v)} of 4 ${at(best)}${s.rusty ? '. Not practiced for a month' : ''}.` };
   });
   // how much each skill wants work: low scores, a slide, rust, or (once you've played a little) nothing to show for it
   const want = s => { const w = WEIGHT[s.id] || 1; if (!s.level) return rounds >= 2 ? 1.1 * w : 0.4 * w; return ((4 - s.mean) + (s.trend < -0.2 ? 0.5 : 0) + (s.rusty ? 0.6 : 0)) * w; };

@@ -35,6 +35,13 @@ export function scoreline(hist = PRO.hist) {
   const weakest = seen.length ? seen.reduce((a, s) => (s.now < a.now || (s.now === a.now && (s.change ?? 0) < (a.change ?? 0)) ? s : a)) : null;
   return { rounds, counted: count.length, replays: rounds.length - first.length, all: { ...all, way: wayOf(all.change) }, skills, weakest };
 }
+// What your debriefs said about one skill, newest first: the note that keeps coming back is the one to fix.
+export function notesOn(k, hist = PRO.hist) {
+  return (hist || []).map((h, i) => ({ h, i })).filter(({ h }) => h && h.fin && real(h.fin[k])).reverse().map(({ h, i }) => {
+    const gap = h.dbf && h.dbf.gap && h.dbf.gap[k];
+    return { i, sid: h.sid, name: h.name || '', date: h.date || '', v: +h.fin[k], rep: !!h.rep, note: typeof gap === 'string' ? gap.trim() : '' };
+  });
+}
 const f2 = v => v.toFixed(2);
 // The answer to "am I getting better?", in a few words and one sentence with its numbers.
 export function verdictLine(s = scoreline()) {

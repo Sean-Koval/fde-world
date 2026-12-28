@@ -19,14 +19,18 @@ export function glanceHTML(s = scoreline()) {
   const top = `<div class="scl-top"><div><h2 class="scl-h ${n ? HEAD[s.all.way] : 'new'}">${esc(v.head)}</h2><p class="sm">${esc(v.text)}</p></div>${s.rounds.length > 1 ? `<button type="button" class="btn ghost sm" data-crgo="history">${s.rounds.length > SHOW ? `All ${s.rounds.length} rounds` : 'Rounds'}</button>` : ''}</div>`;
   if (!n) return `<section class="cr-card scl" aria-label="Your scores over time">${top}<ul class="scl-five">${s.skills.map(k => `<li><b>${esc(k.label)}</b><span>${esc(k.what)}</span></li>`).join('')}</ul><p class="sm mute">Every round is scored from 1 to 4 on these five, and on how you explain it. A Hire is 3.25 on average.</p></section>`;
   const cells = f => `<div class="scl-bars" aria-hidden="true">${rs.map(r => bar(f(r), r.rep)).join('')}</div>`;
-  const row = (label, f, c, cls = '', tag = '') => `<div class="scl-r ${cls}"><div class="scl-l"><b>${esc(label)}</b>${tag}</div>${cells(f)}<b class="scl-n">${c.now == null ? '-' : f1(c.now)}</b>${move(c.way, c.change)}</div>`;
+  const named = (label, key) => (key ? `<button type="button" class="scl-b" data-sclskill="${key}" data-tip="Every note your debriefs left on it">${esc(label)}</button>` : `<b>${esc(label)}</b>`);
+  const row = (label, f, c, cls = '', tag = '', key = '') => `<div class="scl-r ${cls}"><div class="scl-l">${named(label, key)}${tag}</div>${cells(f)}<b class="scl-n">${c.now == null ? '-' : f1(c.now)}</b>${move(c.way, c.change)}</div>`;
   const say = r => `${r.name}, ${shortDate(r.date)}: ${f2(r.avg)}${r.verdict ? `, ${r.verdict}` : ''}${r.af ? ', auto-fail' : ''}${r.rep ? ', replay' : ''}`;
   return `<section class="cr-card scl" aria-label="Your scores over time" style="--n:${Math.max(n, 5)}">${top}
     <div class="scl-grid">${row('Round score', r => r.avg, s.all, 'all', '<small>Hire at the line</small>')}
-      ${s.skills.map(k => row(k.label, r => r.fin[k.k], k, w && k.k === w.k && s.counted ? 'weak' : '', w && k.k === w.k ? '<span class="scl-tag">Weakest</span>' : '')).join('')}
+      ${s.skills.map(k => row(k.label, r => r.fin[k.k], k, w && k.k === w.k && s.counted ? 'weak' : '', w && k.k === w.k ? '<span class="scl-tag">Weakest</span>' : '', k.k)).join('')}
       <div class="scl-cols">${rs.map(r => `<button type="button" data-sclround="${r.i}" data-tip="${esc(say(r))}" aria-label="${esc(say(r))}. Open its lessons"></button>`).join('')}</div>
       <div class="scl-x"><span>${esc(shortDate(rs[0].date))}</span>${n > 1 ? `<span>${esc(shortDate(rs[n - 1].date))}</span>` : ''}</div>
     </div>
-    <p class="sm mute scl-key">${icon('scroll')}<span>Click a column to read that round's lessons again.${rs.some(r => r.rep) ? ' Outlined columns are replays, which stay out of the averages.' : ''}</span></p></section>`;
+    <p class="sm mute scl-key">${icon('scroll')}<span>Click a column for that round's lessons, or a skill for every note on it.${rs.some(r => r.rep) ? ' Outlined columns are replays, which stay out of the averages.' : ''}</span></p></section>`;
 }
-export function bindGlance(pane, open) { $$('[data-sclround]', pane).forEach(b => b.onclick = () => open(+b.dataset.sclround)); }
+export function bindGlance(pane, open, skill) {
+  $$('[data-sclround]', pane).forEach(b => b.onclick = () => open(+b.dataset.sclround));
+  $$('[data-sclskill]', pane).forEach(b => b.onclick = () => skill(b.dataset.sclskill));
+}

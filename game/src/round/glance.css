@@ -31,3 +31,8 @@
 .rd .cr-doc .cr-cl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; align-items: center; padding: 8px 0; } .rd .cr-cl + .cr-cl { border-top: 1px solid var(--doc-line); } .rd .cr-cl p { grid-column: 1; font-size: 14px; line-height: 1.5; } .rd .cr-cl .btn { grid-column: 2; grid-row: 1 / span 2; }
 .rd .cr-pv { display: inline-flex; align-items: center; gap: 12px; } .rd .cr-doc .scl-mv { font: 500 13px/1 var(--body); color: var(--doc-dim); } .rd .cr-doc .scl-mv.up { color: var(--ok-d); } .rd .cr-doc .scl-mv.down { color: var(--no-d); }
 .rd .cr-hist .cr-avg { width: 38px; text-align: right; }
+.rd .scl-b { appearance: none; padding: 3px 0; border: 0; background: none; color: inherit; font: 600 13px/1.25 var(--body); text-align: left; cursor: pointer; } .rd .scl-b:hover { color: var(--gold); } .rd .scl-b:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* the Rounds page: one skill across every round */
+.rd .cr-pick { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 2px 12px; } .rd .cr-pick button[aria-checked="true"] { background: var(--gold); color: var(--gold-ink); }
+.rd .cr-note > b { flex: none; width: 34px; font: 400 var(--t-lg)/1 var(--pixel); color: var(--ok); } .rd .cr-note > b.mid { color: var(--gold); } .rd .cr-note > b.low { color: var(--no); }
+.rd .cr-note .cr-say { display: block; font-size: 14px; line-height: 1.5; } .rd .cr-note .cr-hn small { display: block; margin-top: 2px; }

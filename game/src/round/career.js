@@ -28,8 +28,8 @@ import { loadDocks } from '../core/docks.js';
 import { reloadLearn } from '../core/lessons.js';
 import { PARK_DISTRICTS } from '../world/parkmap.js';
 import { pathHTML, bindPath } from './path.js';
-import { glanceHTML, bindGlance, bar, move } from './glance.js';
-import { scoreline, FIVE, wayOf } from '../core/scoreline.js';
+import { glanceHTML, bindGlance, bar, move, tone } from './glance.js';
+import { scoreline, notesOn, FIVE, wayOf } from '../core/scoreline.js';
 import { LESSON_FOR_DIM } from '../core/lessons.js';
 import { placeOf } from '../world/places.js';
 import { standing } from '../core/standing.js';
@@ -66,7 +66,7 @@ export function openCareer(C, tab) {
   loadDrills();
   const body = `<div class="cr-tabs" role="tablist" aria-label="Career pages">${TABS.map(([t, l]) => `<button type="button" role="tab" aria-selected="${t === tab}" tabindex="${t === tab ? 0 : -1}" class="ui-tab${t === tab ? ' on' : ''}" data-crtab="${t}">${icon(TAB_ICON[t])}<span>${l}</span></button>`).join('')}</div><div class="cr" id="crBody" role="tabpanel">${tabHTML(C, tab)}</div>`;
   C.openSheet('career', 'Career', body, pane => {
-    $$('[data-crtab]', pane).forEach(b => b.onclick = () => { sfx('click'); C.histSel = null; pane.scrollTop = 0; openCareer(C, b.dataset.crtab); });
+    $$('[data-crtab]', pane).forEach(b => b.onclick = () => { sfx('click'); C.histSel = null; C.histSkill = ''; pane.scrollTop = 0; openCareer(C, b.dataset.crtab); });
     bindTab(C, tab, pane);
     if (other) pane.scrollTop = 0; // another page starts at its top
   });
@@ -154,9 +154,9 @@ function lotDetail(C, sel) {
 }
 function bindOverview(C, pane) {
   bindPath(C, pane, { drill: id => startDrill(C, id) });
-  bindGlance(pane, i => openRound(C, pane, i));
-  $$('[data-craft]', pane).forEach(b => b.onclick = () => { sfx('click'); C.wdTab = 'medals'; C.wdMedal = b.dataset.craft; openCareer(C, 'wardrobe'); });
-  $$('[data-crgo]', pane).forEach(b => b.onclick = () => { sfx('click'); openCareer(C, b.dataset.crgo); });
+  bindGlance(pane, i => openRound(C, pane, i), k => showSkill(C, pane, k));
+  $$('[data-craft]', pane).forEach(b => b.onclick = () => { sfx('click'); C.wdTab = 'medals'; C.wdMedal = b.dataset.craft; pane.scrollTop = 0; openCareer(C, 'wardrobe'); });
+  $$('[data-crgo]', pane).forEach(b => b.onclick = () => { sfx('click'); C.histSel = null; C.histSkill = ''; pane.scrollTop = 0; openCareer(C, b.dataset.crgo); });
   $$('[data-drill]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.drill));
   $$('[data-co]', pane).forEach(b => b.onclick = () => { sfx('blip'); C.mapSel = C.mapSel === b.dataset.co ? null : b.dataset.co; openCareer(C, 'overview'); setTimeout(() => { const s = $('.cr-sel', pane.ownerDocument); if (s) try { s.scrollIntoView({ block: 'nearest' }); } catch (e) { /* jsdom */ } }, 20); });
   const en = $('[data-enter]', pane); if (en) en.onclick = () => { const id = en.dataset.enter; C.mapSel = null; C.closeSheet(true); C.enter(id); };
@@ -165,6 +165,8 @@ function bindOverview(C, pane) {
 
 // One past round's lessons, from the chart or the Rounds page. It opens at its top.
 function openRound(C, pane, i) { sfx('paper'); C.histSel = i; pane.scrollTop = 0; openCareer(C, 'history'); }
+// The Rounds page for one skill, or for all of them when k is empty.
+function showSkill(C, pane, k) { sfx('paper'); C.histSkill = k; C.histSel = null; C.histAll = false; pane.scrollTop = 0; openCareer(C, 'history'); }
 
 /* ---------- skills ---------- */
 const WHERE = { yard: ['plug', "Practice at the Integration Yard, past the east end of the city's roads."], works: ['pad', "Practice at Blueprint Works, past the west end of the city's roads."], docks: ['cards', "Practice at the Decomposition Docks, past the south end of the city's roads."] };
@@ -191,11 +193,23 @@ function historyHTML(C) {
   if (C.histSel != null && h[C.histSel]) return histDetailHTML(h[C.histSel], C.histSel);
   if (!h.length) return `<div class="ui-empty">${icon('scroll', { size: 48 })}<b>No rounds yet</b><p>Every round you finish is kept here with its scores, what you missed and the note you wrote to yourself, so you can read it before the next one.</p><button type="button" class="btn" data-first="1">Go to your first company</button></div>`;
   const dr = DRILLS.hist.slice(-12).reverse(), all = h.map((x, i) => [x, i]).reverse(), list = C.histAll ? all : all.slice(0, HIST_SHOW);
-  return `<p class="mute sm">Pick a round to read its lessons again. The bars are ${FIVE.map(f => f.label.toLowerCase()).join(', ')}.</p>${list.map(([x, i]) => `<button type="button" class="cr-hist" data-h="${i}"><span class="cr-v ${vcls(x.verdict)}">${esc(x.verdict)}</span><span class="cr-hn"><b>${esc(histName(x))}</b><small>${[esc(shortDate(x.date) || x.date || ''), x.tier ? 'tier ' + x.tier : '', x.mode === 'claude' ? 'with Claude' : '', x.af ? 'auto-fail' : '', x.rep ? 'replay' : ''].filter(Boolean).join(', ')}</small></span><span class="scl-mini five" aria-hidden="true">${FIVE.map(f => bar((x.fin || {})[f.k], x.rep)).join('')}</span><span class="cr-avg">${fmt(x.avg)}</span>${glyph('next')}</button>`).join('')}
+  const on = FIVE.find(f => f.k === C.histSkill), chip = (k, label) => { const y = k === (on ? on.k : ''); return `<button type="button" role="radio" aria-checked="${y}" tabindex="${y ? 0 : -1}" class="btn ghost sm" data-hskill="${k}">${esc(label)}</button>`; };
+  const pick = `<div class="cr-pick" role="radiogroup" aria-label="Show">${chip('', 'All rounds')}${FIVE.map(f => chip(f.k, f.label)).join('')}</div>`;
+  if (on) return pick + skillNotesHTML(C, on);
+  return `${pick}<p class="mute sm">Pick a round to read its lessons again. The bars are ${FIVE.map(f => f.label.toLowerCase()).join(', ')}.</p>${list.map(([x, i]) => `<button type="button" class="cr-hist" data-h="${i}"><span class="cr-v ${vcls(x.verdict)}">${esc(x.verdict)}</span><span class="cr-hn"><b>${esc(histName(x))}</b><small>${[esc(shortDate(x.date) || x.date || ''), x.tier ? 'tier ' + x.tier : '', x.mode === 'claude' ? 'with Claude' : '', x.af ? 'auto-fail' : '', x.rep ? 'replay' : ''].filter(Boolean).join(', ')}</small></span><span class="scl-mini five" aria-hidden="true">${FIVE.map(f => bar((x.fin || {})[f.k], x.rep)).join('')}</span><span class="cr-avg">${fmt(x.avg)}</span>${glyph('next')}</button>`).join('')}
     ${list.length < all.length ? `<div class="row" style="margin-top:10px"><button type="button" class="btn ghost sm" data-hall="1">Show the ${all.length - list.length} older ones</button></div>` : ''}
     ${dr.length ? `<h2>Recent drills</h2>${dr.map(d => `<div class="cr-line">${icon(DRILL_ICON[d.kind] || 'cards')}<span>${esc((kindOf(d.kind) || {}).label || d.kind)}<small>${esc(d.date)}</small></span><b>${d.correct} of ${d.total}</b></div>`).join('')}` : ''}`;
 }
 const HIST_SHOW = 20;
+// One skill across every round: the score, and what the debrief said about it.
+function skillNotesHTML(C, f) {
+  const all = notesOn(f.k), list = C.histAll ? all : all.slice(0, HIST_SHOW), c = scoreline().skills.find(s => s.k === f.k);
+  if (!all.length || c.now == null) return `<div class="ui-empty">${icon('scroll', { size: 48 })}<b>No ${esc(f.label.toLowerCase())} scores yet</b><p>${esc(f.what)}. The next round you finish puts its note here.</p></div>`;
+  const row = x => `<button type="button" class="cr-hist cr-note" data-h="${x.i}"><b class="${tone(x.v)}">${x.v.toFixed(1)}</b><span class="cr-hn"><span class="cr-say${x.note ? '' : ' mute'}">${esc(x.note || 'No note was kept for this round.')}</span><small>${[esc(histName(x)), esc(shortDate(x.date)), x.rep ? 'replay' : ''].filter(Boolean).join(', ')}</small></span>${glyph('next')}</button>`;
+  return `<div class="cr-row cr-card"><div><b>${esc(f.label)}, ${c.now.toFixed(1)} of 4 lately</b><p class="sm">What each debrief said about it, newest first. The note that keeps coming back is the one to fix.</p></div><button type="button" class="btn sm" data-lesson="${f.lesson}">Read the lesson</button></div>
+    ${list.map(row).join('')}
+    ${list.length < all.length ? `<div class="row" style="margin-top:10px"><button type="button" class="btn ghost sm" data-hall="1">Show the ${all.length - list.length} older ones</button></div>` : ''}`;
+}
 const histName = x => x.name || (index.scenarios.find(s => s.id === x.sid) || {}).company || 'Round';
 // The lowest two phases of a round, with what its debrief said to do about each: the part worth reading before the next one.
 function carryHTML(x, b) {
@@ -226,6 +240,7 @@ function histDetailHTML(x, i) {
 function bindHistory(C, pane) {
   $$('[data-h]', pane).forEach(b => b.onclick = () => openRound(C, pane, +b.dataset.h));
   $$('[data-lesson]', pane).forEach(b => b.onclick = () => C.learn(b.dataset.lesson));
+  $$('[data-hskill]', pane).forEach(b => b.onclick = () => { const k = b.dataset.hskill; showSkill(C, pane, k); const again = $$('[data-hskill]', pane).find(x => x.dataset.hskill === k); if (again) again.focus({ preventScroll: true }); });
   const al = $('[data-hall]', pane); if (al) al.onclick = () => { sfx('click'); C.histAll = true; openCareer(C, 'history'); };
   const fr = $('[data-first]', pane); if (fr) fr.onclick = () => { const { now } = standing(); C.closeSheet(true); if (!(now.kind === 'round' && C.R && C.R.sid === now.id)) C.enter(now.id); };
   const bk = $('[data-back]', pane); if (bk) bk.onclick = () => { C.histSel = null; openCareer(C, 'history'); };
