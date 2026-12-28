@@ -1,0 +1,18 @@
+/* The brief on one screen, and the parts of the problem card that come from the notebook. */
+.rd .br-page .br > h1 { margin-bottom: 2px; } .rd .br-page .br > h1 + p, .rd .br-page .br > .mute + p { margin: 4px 0 0; }
+.rd .br-two h2 { margin: 16px 0 6px; } .rd .br-two .br-how { margin: 8px 0 0; } .rd .br-people .who-list { gap: 9px; } .rd .br-people .p { align-items: flex-start; } .rd .br-people small { display: block; font-size: 13px; line-height: 1.35; color: var(--doc-dim); } .rd .br-people b { font-weight: 650; }
+.rd .br-people p { margin: 6px 0 0; font-size: 14px; line-height: 1.45; } .rd .br-people .br-mode b { font-weight: 600; }
+.rd .br-nums .br-l { padding: 6px 10px; } .rd .br-t { line-height: 1.55; margin: 0 0 8px; }
+@media (min-aspect-ratio: 5/4) and (min-width: 1100px) {
+  body.in-round.rd-doc:not(.look-calm):not([data-rd-sheet="notebook"]) .rd .wrap.br-page { max-width: 1160px; }
+  body:not([data-rd-sheet="notebook"]) .br-two { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 0 34px; }
+  body:not([data-rd-sheet="notebook"]) .rd .br-people { border-left: 1px solid var(--doc-line); padding-left: 28px; }
+  body.in-round:not(.look-calm):not([data-rd-sheet="notebook"]):has(.br-page) .rd-dock .row { max-width: 1160px; }
+}
+
+/* the evidence wall stays beside what you write, and a long pile scrolls inside it */
+@media (min-aspect-ratio: 5/4) and (min-width: 1001px) {
+  .fr-wall { position: sticky; top: calc(var(--top-h, 54px) + 10px); max-height: calc(100 * var(--vh) - var(--top-h, 54px) - 96px); overflow-y: auto; scrollbar-width: thin; }
+}
+.rd p.fr-own { color: #6d5414; font-size: 13px; } .fr-hd { display: inline-block; white-space: nowrap; font-style: normal; font-weight: 600; margin-left: 8px; padding: 0 6px; background: #f0e2b4; color: #4d3b0c; border-radius: 2px; }
+.rd [data-slips] { margin-bottom: 4px; }

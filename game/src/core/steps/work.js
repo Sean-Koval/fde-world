@@ -3,12 +3,13 @@
 import { alsoShapes, cleanBoard, emptyBoard, boardText, drawn, tidy, addNode, setWho, addEdge } from './board.js';
 import { evalText } from './evalset.js';
 import { flowMap } from '../flowmap.js';
+import { cleanNotes } from './notes.js';
 
 export const RUNS = 3; // dry runs of the cases before the design locks, and one more after a new requirement
 const clone = v => JSON.parse(JSON.stringify(v));
 const S = (v, n = 600) => (typeof v === 'string' ? v.slice(0, n) : ''), L = (v, n) => (Array.isArray(v) ? v.slice(0, n) : []), O = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 export const newWork = () => ({
-  v: 1, done: {}, brief: { flags: [], hunch: '' }, evidence: { bins: {}, pins: [] }, metric: { cheat: '', caught0: null, caught: null, tries: 0, seen: [] },
+  v: 1, done: {}, brief: { flags: [], hunch: '' }, notes: { items: {}, asks: [], ok: [] }, evidence: { bins: {}, pins: [] }, metric: { cheat: '', caught0: null, caught: null, tries: 0, seen: [] },
   plan: { size: [], wait: [], from: null, to: null, hit: [], move: { ask: null, out: null }, stamped: false }, shown: [0, 1], board: emptyBoard(), runs: [], claims: {},
   evals: { slices: [], from: '', grader: null, check: 0, checkWho: '', read: null, reps: 0, bar: { t: '', pct: null }, after: '', result: null, call: null, why: '' },
   exec: { turns: [], ask: null }, bad: { ask: '', say: '' }, fix: null,
@@ -23,7 +24,7 @@ export function workOf(R) {
 export function cleanWork(w) {
   if (!w || typeof w !== 'object') return undefined; const n = newWork(), e = O(w.evidence), m = O(w.metric), p = O(w.plan), v = O(w.evals), num = (x, hi) => { const y = Math.round(+x); return Number.isFinite(y) ? Math.max(0, Math.min(hi, y)) : 0; };
   n.done = Object.fromEntries(Object.entries(O(w.done)).slice(0, 10).map(([k, x]) => [k.slice(0, 12), !!x]));
-  n.brief = { flags: L(O(w.brief).flags, 12).map(x => S(x, 12)), hunch: S(O(w.brief).hunch, 300) };
+  n.brief = { flags: L(O(w.brief).flags, 12).map(x => S(x, 12)), hunch: S(O(w.brief).hunch, 300) }; n.notes = cleanNotes(w.notes);
   const binsOf = o => Object.fromEntries(Object.entries(O(o)).slice(0, 40).filter(([, x]) => ['solid', 'unchecked', 'beside'].includes(x)).map(([k, x]) => [k.slice(0, 12), x]));
   n.evidence = { bins: binsOf(e.bins), ...(e.first ? { first: binsOf(e.first) } : {}), pins: L(e.pins, 3).map(x => S(x, 12)) };
   n.metric = { cheat: S(m.cheat), caught0: Array.isArray(m.caught0) ? L(m.caught0, 5).map(x => S(x, 12)) : null, caught: Array.isArray(m.caught) ? L(m.caught, 5).map(x => S(x, 12)) : null, tries: num(m.tries, 9), ...(m.card ? { card: String(m.card).slice(0, 1200) } : {}), seen: [] };

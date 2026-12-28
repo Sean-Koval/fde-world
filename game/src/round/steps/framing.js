@@ -8,7 +8,10 @@ import { workOf } from '../../core/steps/work.js';
 import { evidenceCards, BINS } from '../../core/steps/evidence.js';
 import { guardText, triers } from '../../core/steps/gaming.js';
 import { line, stepCall, quickRead, face, nameOf, scrollTo, grow, nextUp, lockAsIs, $, $$, sfx, esc } from './ui.js';
+import { headName, noteFor, figures, logKey } from '../../core/steps/notes.js';
+import { slipsHTML, bindSlips } from '../notebook.js';
 import * as S from '../screens.js';
+import './first.css';
 
 const F = (p, k, label, ph = '', rows = 1, cls = '') => `<div class="fr-f ${cls}">${S.fieldHTML(p, k, label, ph, rows)}</div>`;
 // The card opens a part at a time: the statement, the number, the cheats, the scope. A shut part opens when the one before
@@ -25,21 +28,38 @@ export function scrFraming(C) {
     <p class="stp-why">Agree with ${esc(sc.company)} what is going wrong and how you'd both know it's fixed. Sort what people told you, then write the card from what holds up.</p>
     <div class="fr-two"><section class="fr-wall" aria-label="Evidence wall"><div id="wall"></div></section>
     <section class="fr-card"><div class="stp-h"><h2>Write the problem card</h2></div><div id="pins" class="fr-pins"></div>
-      ${F(p, 'problem', 'Problem statement', `What ${sc.company} needs, in their words, with a number.`, 3)}
+      ${F(p, 'problem', 'Problem statement', `What ${sc.company} needs, in their words, with a number.`, 3)}<div data-slips="problem"></div>
       ${part('num', 'The number that says it worked', `<div class="fr-num"><div class="fr-gauge" id="gauge" aria-hidden="true"></div>
-        <div class="fr-line">${F(p, 'metric', 'The number that says it worked', '', 2)}${F(p, 'base', 'Today', '', 2)}${F(p, 'target', 'Where it should get to', '', 2)}${F(p, 'how', 'How it is counted', '', 2)}</div><div id="numNote" class="fr-nn" role="status"></div></div>`)}
+        <div class="fr-line">${F(p, 'metric', 'The number that says it worked', '', 2)}${F(p, 'base', 'Today', '', 2)}${F(p, 'target', 'Where it should get to', '', 2)}${F(p, 'how', 'How it is counted', '', 2)}</div><div id="numNote" class="fr-nn" role="status"></div><div data-slips="num"></div></div>`)}
       ${part('game', 'Can someone cheat it?', `<div class="fr-game"><h2>Can someone cheat it?</h2>
         <div class="fr-line two">${F(p, 'g1', 'What must not get worse', '', 2)}${F(p, 'g2', 'And what else', '', 2)}</div>
         ${F(p, 'assume', 'How could somebody hit this number and help nobody?', '', 2)}
-        <div id="cheats"></div></div>`)}
-      ${part('scope', 'What goes in, and what waits', `<div class="fr-line two">${F(p, 'ins', 'In', '', 2, 'in')}${F(p, 'outs', 'Not this time', '', 2, 'out')}</div>`)}
+        <div data-slips="game"></div><div id="cheats"></div></div>`)}
+      ${part('scope', 'What goes in, and what waits', `<div class="fr-line two">${F(p, 'ins', 'In', '', 2, 'in')}${F(p, 'outs', 'Not this time', '', 2, 'out')}</div><div data-slips="scope"></div>`)}
       <div id="perr"></div>${S.testingRow(C)}</section></div></div></div>`;
   S.bindFields(C, p, () => { next(C); gauge(C); numNote(C); w.metric.cheat = String(p.assume || '').trim(); parts(C); cheats(C); });
-  $$('.fr-card textarea', C.main).forEach(grow);
+  $$('.fr-card textarea', C.main).forEach(grow); last = ''; $$('.fr-card [data-k]', C.main).forEach(f => { f.onfocus = () => { last = f.dataset.k; }; });
   S.bindFill(C, k => fillFraming(C, k));
   parts(C, true); $$('[data-open]', C.main).forEach(b => { b.onclick = () => { openPart(C, b.dataset.open); const t = $(`[data-part="${b.dataset.open}"] textarea`, C.main); if (t) t.focus({ preventScroll: true }); }; });
-  wall(C); pins(C); gauge(C); numNote(C); cheats(C);
+  wall(C); pins(C); slips(C); gauge(C); numNote(C); cheats(C); C.onNotes = () => { if (C.R === R && R.scr === 'framing') slips(C); };
   C.dock([{ label: 'Lock the problem card', fn: () => lock(C) }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }]); next(C);
+}
+// What the notebook holds for each part, beside its boxes. A click puts the player's own line, or a figure somebody said,
+// into the box they were last in, or the first empty one.
+const SLIPS = { problem: { heads: ['wrong'], boxes: ['problem'] }, num: { heads: ['number'], boxes: ['metric', 'base', 'target', 'how'], figs: ['base', 'target'] }, game: { heads: ['limit'], boxes: ['g1', 'g2', 'assume'] }, scope: { heads: ['work', 'way'], boxes: ['ins', 'outs'] } };
+let last = '';
+function into(C, boxes, t, whole) {
+  const p = C.R.problem, k = boxes.includes(last) ? last : boxes.find(b => !String(p[b] || '').trim()) || boxes[0], f = $(`#f_${k}`, C.main); if (!f) return; const was = f.value.trim();
+  if (was.includes(t)) { f.focus({ preventScroll: true }); return; } const join = /[.!?]$/.test(was) ? ' ' : '. ';
+  f.value = whole || !was ? t : was + join + t; f.dispatchEvent(new Event('input', { bubbles: true })); sfx('stamp', { pitch: 1.2 }); f.classList.remove('got'); void f.offsetWidth; f.classList.add('got');
+}
+function slips(C) {
+  const hunch = workOf(C.R).brief.hunch.trim();
+  $$('[data-slips]', C.main).forEach(el => {
+    const k = el.dataset.slips, o = SLIPS[k], guess = k === 'problem' && hunch ? `<div class="nb-slip"><small>Your first guess, before you asked anyone</small><button type="button" class="own" data-own="${esc(hunch)}"><span>${esc(hunch)}</span><i>Start from this</i></button></div>` : '';
+    el.innerHTML = slipsHTML(C, o.heads, { nums: k === 'num', more: guess });
+    bindSlips(C, el, { line: t => into(C, o.boxes, t), fig: t => into(C, o.figs || o.boxes, t, true) });
+  });
 }
 // What's left on the card, in the order the page asks for it. Filled is all it checks.
 function needs(C) {
@@ -56,7 +76,9 @@ export function fillFraming(C, k) {
 
 /* ---- the evidence wall ---- */
 const by = (C, c) => (c.who ? nameOf(C, c.who) : 'The brief');
-const cardHTML = (C, c, big) => `${c.who ? face(C, c.who, 'neutral', 'sm') : '<i class="fr-doc" aria-hidden="true"></i>'}<div><small>${esc(by(C, c))}</small><p>${esc(c.t)}</p></div>${big ? '' : ''}`;
+const cardHTML = (C, c, big) => `${c.who ? face(C, c.who, 'neutral', 'sm') : '<i class="fr-doc" aria-hidden="true"></i>'}<div><small>${esc(by(C, c))}${big ? mine(C, c) : ''}</small><p>${esc(c.t)}</p>${big && noteOn(C, c)?.t ? `<p class="fr-own">You wrote: ${esc(noteOn(C, c).t)}</p>` : ''}</div>`;
+const noteOn = (C, c) => (c.i === undefined ? null : noteFor(C.R, logKey(c.i)));
+const mine = (C, c) => { const it = noteOn(C, c); return it ? `<i class="fr-hd">${esc(headName(it.h))}</i>` : ''; };
 function wall(C, fresh) {
   const el = $('#wall', C.main), R = C.R, e = workOf(R).evidence, all = evidenceCards(C.sc, R), deck = all.filter(c => !e.bins[c.id]), top = deck[0]; if (!el) return;
   el.innerHTML = `<div class="fr-top stp-h"><h2>Sort what you heard</h2><span>${deck.length ? `${deck.length} to sort` : 'All sorted'}</span></div>
@@ -85,13 +107,10 @@ async function sorted(C) {
 function pins(C) {
   const el = $('#pins', C.main), e = workOf(C.R).evidence, all = evidenceCards(C.sc, C.R); if (!el) return; const l = e.pins.map(id => all.find(c => c.id === id)).filter(Boolean);
   const shown = c => (c.t.length > 110 ? c.t.slice(0, 108).replace(/\s+\S*$/, '') + '…' : c.t);
-  el.innerHTML = l.map(c => `<div class="fr-note"><i aria-hidden="true"></i><small>${esc(by(C, c))}</small>${esc(shown(c))}<div>${numsIn(shown(c)).map(n => `<button type="button" class="fr-use" data-use="${esc(n)}" aria-label="Use ${esc(n)} as where it is today">${esc(n)}</button>`).join('')}</div></div>`).join('') + Array.from({ length: 3 - l.length }, () => '<div class="fr-note none">Click a sorted card to pin it here</div>').join('');
-  if (l.some(c => numsIn(shown(c)).length)) el.insertAdjacentHTML('beforeend', '<p class="fr-uh">Click a number to put it under Today.</p>');
+  el.innerHTML = l.map(c => `<div class="fr-note"><i aria-hidden="true"></i><small>${esc(by(C, c))}</small>${esc(shown(c))}<div>${figures(c.t).map(n => `<button type="button" class="fr-use" data-use="${esc(n)}" aria-label="Use ${esc(n)} as where it is today">${esc(n)}</button>`).join('')}</div></div>`).join('') + Array.from({ length: 3 - l.length }, () => '<div class="fr-note none">Click a sorted card to pin it here</div>').join('');
+  if (l.some(c => figures(c.t).length)) el.insertAdjacentHTML('beforeend', '<p class="fr-uh">Click a number to put it under Today.</p>');
   $$('[data-use]', el).forEach(b => { b.onclick = () => { const f = $('#f_base', C.main); if (!f) return; f.value = b.dataset.use; f.dispatchEvent(new Event('input', { bubbles: true })); sfx('stamp', { pitch: 1.2 }); f.classList.remove('got'); void f.offsetWidth; f.classList.add('got'); }; });
 }
-
-const NUMS = /\$\d[\d,.]*\d ?(?:k|m|million|thousand)?\b|\b\d[\d,.]*(?: to \d[\d,.]*)? ?(?:%|percent\b|(?:business |working )?(?:days?|hours?|minutes?|weeks?|months?|seconds?)\b)/gi;
-const numsIn = t => [...new Set((String(t).match(NUMS) || []).map(x => x.trim()))].slice(0, 3);
 
 /* ---- the number, drawn ---- */
 const first = t => measured(t).v;

@@ -456,7 +456,7 @@ try {
     // A refused grant falls back to scripted answers and says so.
     const p2 = await openPage(browser, { label: 'b-refused', claude: 'refuse', settings: { mode: 'claude', fast: true } });
     await p2.evaluate(() => window.__bus.emit('world:enter', { scenarioId: 'ins-claims-00' })); await waitScr(p2, 'brief'); await sleep(100);
-    const lab = await p2.evaluate(() => ({ chip: document.querySelector('#round .rd-top .mode').textContent, line: document.querySelector('#round .modeline').textContent }));
+    const lab = await p2.evaluate(() => ({ chip: document.querySelector('#round .rd-top .mode').textContent, line: document.querySelector('#round .br-mode').textContent }));
     check(lab.chip === 'Scripted' && /scripted/i.test(lab.line), `refused grant shows scripted stakeholders (${lab.chip})`);
     await p2.close();
   }
