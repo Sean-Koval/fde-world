@@ -18,8 +18,10 @@ body.rd-full .gd-join, body.rd-full .gd-tip { max-width: 976px; } body.rd-full .
 .gd-tip.off { width: max-content; margin-right: max(12px, calc(50% - 420px)); padding: 0 4px 0 0; } body.rd-wide .gd-tip.off { margin-right: max(12px, calc(50% - 738px)); } .rd .gd-tip.off .por { width: 28px; height: 28px; } .gd-tip.off .gd-t { display: flex; align-items: center; gap: 8px; padding: 2px 6px 2px 2px; }
 .gd-more { flex: 1 0 100%; max-height: calc(38 * var(--vh)); overflow: auto; padding: 8px 8px 6px 52px; border-top: 2px solid #3c6a4a; font: 400 14px/1.45 var(--body); } .gd-more[hidden] { display: none; }
 .gd-more p { margin: 0 0 8px; max-width: 90ch; } .gd-more ul { margin: 0 0 8px; padding-left: 18px; } .gd-more li { margin: 3px 0; max-width: 90ch; } .gd-ls { display: flex; flex-wrap: wrap; gap: 8px; }
-/* A note from the city waits above the buttons, never on them. */
-body.in-round:not(.rd-talk):not(.rd-walk) #hud .toast { bottom: 104px; }
+/* A note from the city goes where the round's own notes go: top right, off the fields and the buttons. */
+@media (min-aspect-ratio: 5/4) and (min-width: 820px) { body.in-round:not(.look-calm) #hud .toast { top: calc(var(--top-h, 54px) + 56px); bottom: auto; left: auto; right: 14px; max-width: min(320px, calc(40 * var(--vw))); transform: none; } }
+/* One "next" at a time: the work cards ask for theirs once the slice above them is written. */
+.rd:is([data-part="#today"], [data-part^="#f_"]) #kanNext:not(.whole) { visibility: hidden; } .rd:is([data-part="#today"], [data-part^="#f_"]) .pl-c.ask { outline: 0; border-color: var(--doc-line-2); box-shadow: none; }
 /* In the room: the bar tops the conversation tray, and folds into the list of people while you walk. */
 .gd-tip.talk, .gd-tip.walk { position: static; width: auto; max-width: none; margin: 0; z-index: auto; }
 .gd-tip.talk p { max-height: 4.2em; overflow: auto; }
