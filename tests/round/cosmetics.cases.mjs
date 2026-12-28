@@ -138,6 +138,7 @@ export async function run(assert) {
   ok(st([rd({ fin: { discovery: 3 } })]).lv === 1 && /bronze$/.test(st([rd({ fin: { discovery: 3 } })]).label), 'one good discovery is bronze');
   ok(st(Array.from({ length: 30 }, () => rd({ fin: { discovery: 4 } }))).lv === 1 && st(CO.map(at(3.4))).lv === 1, 'the same company thirty times, or seven middling ones, stay bronze');
   ok(st(CO.slice(0, 3).map(at(3.5))).lv === 2 && st(CO.slice(0, 2).map(at(3.5))).have === 2, 'three companies at 3.5 is silver');
+  { const m = st([...CO.slice(0, 2).map(at(3.6)), at(3.2)('rt-returns-01', 3)]); ok(m.lv === 1 && m.counted.length === 2 && m.short.v === 3.2 && m.short.name, 'and names the companies that count and the one nearest to'); }
   ok(st(CO.map(at(4))).lv === 2 && st(CO.map(at(4))).have === 5 && st([...CO.map(at(4)), at(3.6, { tier: 4 })('hc-trials-01', 7)]).lv === 3, 'gold needs six, one of them hard');
   ok(st(CO.map(at(4, { rep: true }))).lv === 0 && st(CO.map(at(4, { af: 1 }))).lv === 0 && got(Array.from({ length: 60 }, () => rd({ avg: 1.1, fin: six(1.4) }))).length === 0, 'replays, unsafe rounds and sixty rounds of nonsense earn nothing');
   ok(crafts(medals([], { held: {}, works: 0, spire: 0 })).length === 6 && nextMedals(3, medals([], { held: {}, works: 0, spire: 0 })).every(m => m.craft), 'a new player aims at the crafts');

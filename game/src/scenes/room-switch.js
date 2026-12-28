@@ -1,7 +1,7 @@
 // Inside the Switch House (Integration Yard), scenes/room-kit.js: a railway signal cabin. You come in on the slate floor
 // of the relay room; at the back two flights of steps go up to the operating floor, where a long frame of coloured levers
 // stands under windows that look out on the yard, and a train goes by now and then. Between the windows hangs the track
-// diagram: the real roads of the Yard (world/yardmap.js) with a lamp for every wagon, lit once you have met its system.
+// diagram: the real roads of the Yard (world/yardmap.js) with a lamp for every wagon, lit once you have met its system, red while it carries a red card.
 // Cables run from the console under steel plates in the floor to everything else. Stations: Juno Okafor at her post, the
 // console (the Yard and your rank), the patch panel (Map the Fields), the big night clock (Night Run), the log printer
 // (Log Detective) and the service log cabinet.
@@ -10,7 +10,7 @@ import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { shade } from '../world/util.js';
 import { textWidth } from '../world/pixelfont.js';
-import { SYSTEMS, YARD, loadYard, yardLine, rankOf, metCount, levelOf, ROUND_STARS, LOG_N } from '../core/yard.js';
+import { SYSTEMS, YARD, loadYard, yardLine, rankOf, metCount, levelOf, redOf, reds, ROUND_STARS, LOG_N } from '../core/yard.js';
 import { ROADS, roadY, wagonAt, WAGON_X } from '../world/yardmap.js';
 import { vboards, boards, bricks } from './side-art.js';
 import { shunterTex, parkedTex, smallTex } from './art-yard.js';
@@ -123,7 +123,7 @@ const drawDiagram = (a, w, h) => {
   a.oval(MX(8), MY(7), 9, 8, '#c9d2de').oval(MX(8), MY(7), 7, 6, '#16212f').px('#c9d2de', MX(8) - 8, MY(7) - 1, 16, 2); for (let i = 0; i < 5; i++) a.px('#7d8aa0', MX(4.2) + i * 7, MY(3) - 1, 5, 6);
   for (const [id, x0, x1, c] of [['siding', ROADS.siding[0][0], 38.6, '#7d8aa0'], ['top', 10.4, 39.6, '#e9d9a0'], ['loop', 17.4, 38.6, '#7d8aa0'], ['bottom', 13.8, 39.6, '#e9d9a0']]) for (let x = MX(x0); x < MX(x1); x++) { const X = 3 + (x - 8) / 4.55; const y = MY(roadY(id, X)), gap = Math.floor(x) % 23 === 0; a.px('#05070c', x, y - 1, 1, 5).px(gap ? '#05070c' : c, x, y, 1, 3); }
   a.px('#f08a4b', MX(20), MY(13), 24, 7).px('#5a2f1c', MX(20) + 1, MY(13) + 1, 22, 5).text('HERE', MX(20) + 5, MY(13) + 1, '#ffe2a0'); a.px('#7d8aa0', MX(35), MY(19), 3, 13).px('#7d8aa0', MX(37.4), MY(19), 3, 13);
-  let i = 0; WAGON_X.forEach((row, r) => row.forEach(c => { const s = SYSTEMS[i++]; if (!s) return; const p = wagonAt(r, c), on = levelOf(s.id) > 0, x = MX(p.x / 16), y = MY(roadY(r ? 'bottom' : 'top', p.x / 16)) - 5; a.px('#05070c', x - 5, y - 5, 11, 8).px(on ? '#e09a2c' : '#4b5b7a', x - 4, y - 4, 9, 6).px(on ? '#ffd76a' : '#263248', x - 3, y - 3, 7, 4); if (on) a.px('#fff7d6', x - 3, y - 3, 3, 2); }));
+  let i = 0; WAGON_X.forEach((row, r) => row.forEach(c => { const s = SYSTEMS[i++]; if (!s) return; const p = wagonAt(r, c), on = levelOf(s.id) > 0, bad = !!redOf(s.id), x = MX(p.x / 16), y = MY(roadY(r ? 'bottom' : 'top', p.x / 16)) - 5; a.px('#05070c', x - 5, y - 5, 11, 8).px(bad ? '#a8331f' : on ? '#e09a2c' : '#4b5b7a', x - 4, y - 4, 9, 6).px(bad ? '#f0604e' : on ? '#ffd76a' : '#263248', x - 3, y - 3, 7, 4); if (on) a.px('#fff7d6', x - 3, y - 3, 3, 2); }));
 };
 const drawClock = (a, w) => {                                // the night clock: noon to noon, the dark hours marked in blue
   const c = w / 2; a.oval(c + 3, c + 4, c - 4, c - 4, 'rgba(16,12,20,0.4)').oval(c, c, c - 2, c - 2, '#1d1f2a').oval(c, c, c - 3, c - 3, '#4a4e5e').oval(c - 1, c - 1, c - 5, c - 5, '#8c93a6').oval(c, c, c - 7, c - 7, '#23252f').oval(c, c, c - 9, c - 9, (x, y) => { const r = Math.hypot(x - c, y - c), an = Math.atan2(y - c, x - c); return r > c - 15 ? (an > -2.7 && an < 0 ? '#2c4d86' : '#dfd6bc') : '#f8f2dc'; });
@@ -199,7 +199,7 @@ function furnish(z) {
   lamp(z, 65, 37, { floor: [70, 108, 1] }); lamp(z, 36, 64, { s: 1, col: 0xfff0c8, a: 0.75, floor: [38, 124, 1.2] }); lamp(z, 193, 33, { s: 1, col: 0xbfd8ff, a: 0.4, floor: [193, 110, 1.6] }); lamp(z, 329, 104, { s: 0.01, floor: [300, 112, 1] }); lamp(z, 155, 120, { col: 0x8cf0b8, a: 0.5, s: 0.5, floor: [155, 158, 0.9] });
   lamp(z, 118, 178, { floor: [122, 206, 1.4], s: 0.45, a: 0.6 }); lamp(z, 372, 34, { floor: [372, 118, 1.4], s: 0.7 }); lamp(z, 25, 168, { col: 0xff9a4a, floor: [32, 186, 1.2], s: 0.6 }); lamp(z, 208, 236, { s: 1.3, a: 0.2 });
 }
-function boardsOf(z) { const P = z.room3, old = P.diagram; if (old) { old.img.destroy(); z.roomParts.splice(z.roomParts.indexOf(old), 1); } P.diagram = piece(z, 'sh_diagram', DIAG.w, DIAG.h, drawDiagram, DIAG.x, DIAG.y, { depth: -9, state: SYSTEMS.map(s => (levelOf(s.id) ? 1 : 0)).join('') }); }
+function boardsOf(z) { const P = z.room3, old = P.diagram; if (old) { old.img.destroy(); z.roomParts.splice(z.roomParts.indexOf(old), 1); } P.diagram = piece(z, 'sh_diagram', DIAG.w, DIAG.h, drawDiagram, DIAG.x, DIAG.y, { depth: -9, state: SYSTEMS.map(s => (redOf(s.id) ? 2 : levelOf(s.id) ? 1 : 0)).join('') }); }
 function tint(z) { const h = hour(), c = h === 'day' ? 0xffffff : h === 'dusk' ? 0xe0a8a4 : 0x8492c0; for (const s of z.shTrain || []) s.setTint(c); }
 function move(z, dt) {                                        // the train: in from the east behind the glass, and away west
   const t = z.shT; if (!t.on) { if ((t.wait -= dt) <= 0) { t.on = true; t.x = 420; } } else { t.x -= dt * 34; if (t.x < -120) { t.on = false; t.wait = 16; } }
@@ -229,8 +229,9 @@ function draw(z, t) {
 
 /* ------------------------------------------------------------------ what you can do here */
 function switchLines() {
-  const r = rankOf();
+  const r = rankOf(), bad = reds();
   return [
+    ...(bad.length ? [`${bad.length === 1 ? `${bad[0].name} is` : `${bad[0].name} and ${bad.length === 2 ? bad[1].name : `${bad.length - 1} more`} are`} red on my diagram. The last round there went wrong. Read the card on the wagon, or open the console, and try again.`] : []),
     'Switch House. Every system in the Yard is wired through this room, and every one of them has a quirk.',
     'The patch panel is Map the Fields: two systems that both hold the same records, and names that lie. Look at the values before you join anything.',
     'The night clock is Night Run. Set how a job behaves when things go wrong, then go home. You find out in the morning.',
@@ -261,7 +262,7 @@ export const SWITCH_ROOM = roomOf({
   info(z, spot) {
     const tap = world.touch, best = (w, name, none) => (w.tries ? `${name}, best ${w.stars} of ${ROUND_STARS} stars` : none);
     if (spot.kind === 'operator') return { title: NAME, status: 'Keeps every circuit in the Yard switched right.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
-    if (spot.kind === 'console') { const r = rankOf(); return { title: 'Switch console', status: `Yard rank: ${r.name}. ${yardLine()}`, cls: 'ok', key: tap ? 'TAP TO OPEN' : 'E TO OPEN' }; }
+    if (spot.kind === 'console') { const r = rankOf(); return { title: 'Switch console', status: `Yard rank: ${r.name}. ${reds().length ? `${reds().length} red card${reds().length === 1 ? '' : 's'} to clear.` : yardLine()}`, cls: 'ok', key: tap ? 'TAP TO OPEN' : 'E TO OPEN' }; }
     if (spot.kind === 'patch') return { title: 'Patch panel', status: best(YARD.maps, 'Map the Fields', 'Map the Fields: join two systems that disagree.'), cls: 'ok', key: tap ? 'TAP TO WIRE' : 'E TO WIRE' };
     if (spot.kind === 'clock') return { title: 'Night clock', status: best(YARD.nights, 'Night Run', 'Night Run: set the job, then go home.'), cls: 'ok', key: tap ? 'TAP TO PLAY' : 'E TO PLAY' };
     if (spot.kind === 'printer') { const l = YARD.logs; return { title: 'Log printer', status: l.tries ? `Log Detective, best ${l.best} of ${LOG_N}` : 'Log Detective: where did the job first break?', cls: 'ok', key: tap ? 'TAP TO READ' : 'E TO READ' }; }

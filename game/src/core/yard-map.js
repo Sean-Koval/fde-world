@@ -51,6 +51,7 @@ export const TREATS = {
 // x is one record: { r, i, tell, rare } plus values the kinds share. `tell`: this record gives the trap away.
 // `note` is what the customer says about it; `about` what they say about any one field. `see`: records can show it.
 const dayOf = (x, tell) => { const mo = 1 + Math.floor(x.r() * 12), d = tell ? 13 + Math.floor(x.r() * 15) : 1 + Math.floor(x.r() * 12); return { mo, d, y: 2026 }; };
+const an = w => `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`, An = w => an(w).replace(/^a/, 'A');
 const V = (r, list, fixed) => { const v = fixed != null ? fixed % list.length : Math.floor(r() * list.length); return { ...list[v], v }; };
 const KINDS = {
   key(p, r, v) {
@@ -182,8 +183,8 @@ const KINDS = {
     const id = { name: p.id, gen: x => p.tag + (2000 + x.ent), about: `Each ${p.of} has its own.` }, soft = { name: p.soft, gen: x => p.names[x.ent % p.names.length], about: p.softIs };
     return { ...base, ...V(r, [
       { src: p.id, treat: 'newest', cols: [id, { ...soft }], mode: 'newest', note: `The same ${p.of} is in there more than once. The last one saved is the live one.`, why: `The same ${p.of} was saved again and again, and the last one is live. ${p.soft} repeats across different ones, so it can't tell them apart.` },
-      { src: p.id, treat: 'first', cols: [id, { ...soft }], mode: 'first', note: `If a ${p.of} is in there twice, the first is the signed one. Later copies are for reading only.`, why: `The first one was the signed one. The later copies looked fresher and counted for nothing.` },
-      { src: p.id, treat: 'all', cols: [{ ...id, about: `Repeats on purpose: a ${p.of} can come in several parts.` }, { ...soft }], mode: 'all', note: `A ${p.of} can come in parts, one line each. We need every line.`, why: `The repeats were real: one ${p.of}, several parts. Merging them threw work away.` },
+      { src: p.id, treat: 'first', cols: [id, { ...soft }], mode: 'first', note: `If ${an(p.of)} is in there twice, the first is the signed one. Later copies are for reading only.`, why: `The first one was the signed one. The later copies looked fresher and counted for nothing.` },
+      { src: p.id, treat: 'all', cols: [{ ...id, about: `Repeats on purpose: ${an(p.of)} can come in several parts.` }, { ...soft }], mode: 'all', note: `${An(p.of)} can come in parts, one line each. We need every line.`, why: `The repeats were real: one ${p.of}, several parts. Merging them threw work away.` },
     ], v) };
   },
 };

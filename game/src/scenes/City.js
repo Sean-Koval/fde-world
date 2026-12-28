@@ -6,7 +6,7 @@ import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { listCompanies, onProgress } from '../core/progress.js';
 import { townMood } from '../core/town.js';
-import { buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
+import { lotBoxes, propBoxes, buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
 import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
 import { addTurbineBlades } from '../world/park-art.js';
@@ -30,6 +30,7 @@ import { cityGround, groundAhead, loadGround, groundWaits } from '../world/groun
 import { Harbour } from '../world/harbour.js';
 import { signpost } from '../world/signpost.js';
 import { STREET_TALL } from '../world/streetset.js';
+import { Beasts } from '../world/beasts.js';
 import { Critters } from '../world/critters.js';
 import { movingWater } from '../world/water.js';
 import { nightLight, spillFrom, LIGHT } from '../world/light.js';
@@ -51,7 +52,7 @@ import { minimapColour, minimapFleck, roofSnow, ROOF_SNOW } from '../world/minim
 import { legTo } from '../world/follow.js';
 import { REST, DEADZONE, easeCamera } from '../world/camera.js';
 import { LIT, litScene, lightPeople } from '../world/lit.js';
-import { skyAt, litAt, moodAt, glowTint } from '../world/mood.js';
+import { skyAt, litAt, lateBy, moodAt, glowTint } from '../world/mood.js';
 
 const NIGHT_DEPTH = 9000;
 const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'statue', 'turbine', 'truck_v', 'truck_h', 'pier_light', 'kit_containers', 'kit_stand', 'kit_class', ...STREET_TALL]); // props you can stand behind
@@ -88,7 +89,7 @@ export class CityScene extends Phaser.Scene {
     this.fronts = []; this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = []; this.tramSpots = [];
     this.active = null; this.weekly = null; this.weeklyCo = null; this.weeklyAway = null; this.path = null; this.riding = false;
     // the scene object outlives a restart: nothing from the other place may carry over
-    this.groundArt = null; this.sea = null; this.critters = null; this.night = null; this.harbour = null; this.turbines = []; this.statue = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
+    this.groundArt = null; this.sea = null; this.critters = null; this.beasts = null; this.night = null; this.harbour = null; this.turbines = []; this.statue = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
     this.zoneExit = null; this.edgeCool = 0; this._dark = null; this.miniSeason = null; this.birdsFlying = false;
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     this.buildGround();
@@ -113,6 +114,8 @@ export class CityScene extends Phaser.Scene {
     if (this.arriveBy?.tram) this.tram.standAt(PLACES[this.place].tramStop, 2.6); // arrived() runs it in along the line
     if (this.place === 'park') this.harbour = new Harbour(this, this.city, { nightDepth: NIGHT_DEPTH });
     this.critters = new Critters(this, { tiles: this.peds.tiles.filter(i => this.openSquare(i)).map(i => [i % W, (i / W) | 0]), flowers: this.wildflowers, depth: NIGHT_DEPTH });
+    this.beasts = new Beasts(this, { map: this.city, grid: this.grid, trees: this.city.props.filter(p => p.name.startsWith('tree_') && p.name !== 'tree_seat'), flowers: this.wildflowers, top: NIGHT_DEPTH,
+      walls: [...this.city.lots.map(lotBoxes), ...this.city.props.map(p => propBoxes(p.name, p.x, p.y))].filter(Boolean).map(b => { const f = b.footprint || b.base; return { ...b.sprite, h: f.y + f.h - b.sprite.y }; }), near: this.lots.find(l => l.kind === 'hq')?.stand });
     { const other = this.place === 'park' ? 'city' : 'park'; groundAhead(this, other, () => (other === 'park' ? buildPark(this.companies) : buildCity(this.companies))); }
     this.buildMinimap();
     this.refreshProgress();
@@ -855,7 +858,7 @@ export class CityScene extends Phaser.Scene {
     }
     this.tram.update(dt, p, this.peds);
     this.harbour?.update(dt);
-    this.critters?.update(dt, [this.player, ...this.peds.list.map(p => ({ x: p.s.x, y: p.s.y, gentle: true }))]);
+    { const near = [this.player, ...this.peds.list.map(p => ({ x: p.s.x, y: p.s.y, gentle: true }))]; this.critters?.update(dt, near); this.beasts?.update(dt, near); }
     updateFlourishes(this.flourishes, time, this.cameras.main.worldView, world.reducedMotion);
     this.updateAmbience(time, delta);
     this.updateHud(time, delta);
@@ -1229,13 +1232,13 @@ export class CityScene extends Phaser.Scene {
     world.sky = { season: this.season, weather: this.rainOn ? 'rain' : this.snowOn ? 'snow' : this.fogOn ? 'fog' : 'clear', heavy, morning: this.hourNow() < 12 };
     const c = skyAt(dark, world.sky), lit = litAt(dark);
     this.night.setAmbient(c, lit, dark, this.rainOn ? (heavy ? 1 : 0.85) : 0).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
-    for (const lot of this.lots) { if (lot.lit) lot.lit.setAlpha(lit * 0.9); for (const p of lot.litParts || []) p.setAlpha(lit); }
+    for (const lot of this.lots) { const k = litAt(dark - lateBy(lot.cx, lot.bottom)); if (lot.lit) lot.lit.setAlpha(k * 0.9); for (const p of lot.litParts || []) p.setAlpha(k); } // the town lights up house by house
     for (const p of this.stopLit) p.setAlpha(lit);
     this.sunShade?.update(this.hourNow(), dark);
     for (const t of this.turbines || []) t.light.setAlpha(lit * 0.9);
     for (const l of this.lamps) {
-      l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.1);
-      if (l.lit) { const on = lit > 0.2; const ff = on ? l.lit : (l.off || frame('props', 'lamp')); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
+      const k = litAt(dark - lateBy(l.obj.x, l.obj.y, 0.04)); l.glow.setAlpha(k * 0.95); l.pool.setAlpha(k * 0.1);
+      if (l.lit) { const on = k > 0.2; const ff = on ? l.lit : (l.off || frame('props', 'lamp')); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     }
   }
   updateAmbience(time, delta) {

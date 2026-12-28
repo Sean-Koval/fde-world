@@ -48,6 +48,8 @@ layout, always in whole tiles:
   forecourt, so the street is wider there. A door never faces lawn.
 - The buildings of a block stand a few px aside (`ASIDE`), so a walk or an alley runs through every block but one row: from
   Halvorsen to Ridgeview is 25 tiles on foot, not 45.
+- Each square has its own paving, medallion shape and name (`city.squares[].name`, cut into the stone): Tree Ring, Sun Cross, Tide
+  Cross, Clover Cross, Gear Cross, Diamond Cross.
 - Garden borders (`city.borders`: dug beds with a stone edging, painted by `ground/bake.js`) mark the plaza's corners, each
   a different shape, the place under each district's sign and the lawns along the main street. The way to the Spire is a
   planted avenue; the west street ends in a garden court with a pool.
@@ -141,7 +143,7 @@ engineering and an FDE's view, then two cross-reviews) replaced them. What every
 - **Arrive with a view.** You come in where you can see what the zone is for (the Yard's knoll looks down on the
   Switch House and both tracks; the Works' way in faces the Test Rig's packets), and the paving or a ramp leads on.
 - **Loops, not dead ends.** Each map has two ways round between its levels, so you never walk back the way you came.
-- **Progress in the world.** Yard: wagon lamps per system met, a signal mast with a lamp per Yard rank. Works:
+- **Progress in the world.** Yard: wagon lamps per system met, a red card on a wagon whose last round went wrong (off once you get it right), a signal mast with a lamp per Yard rank. Works:
   pinned sheets and a lantern per open level at the tables, pennants over the Test Rig for your best Find the Break.
 - **Woods are solid**, drawn dense; only the path in reaches the edge you leave by. Faces that meet a map edge carry
   on past it, and the tracks run off the Yard's east edge.

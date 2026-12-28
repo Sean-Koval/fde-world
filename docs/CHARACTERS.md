@@ -93,6 +93,11 @@ known character.
 
 `core/medals.js` decides who has earned what from the rounds in the save. A medal marks a skill shown in play, never time
 spent. To add one: a rule there, a picture in `medal-art.js`, and a test in `tests/round/cosmetics.cases.mjs`.
+Six **craft badges** (`core/crafts.js`, ids `c_...`) climb from bronze to silver to gold on a part's score at different
+companies; `medals()` gives them with `lv`, `have`, `need` and `near`. They and the career badges are drawn by `badge-art.js`
+(shape and colour say which, metal and pips how far). `round/award.js` has the picture (`awardImg`), the progress marks
+(`awardMeter`, `nearLine`) and the card that shows when one is earned (`awardMoment`, on `medal:earned`). When a badge starts
+asking for more, give it `was:` with the old rule: `core/badge-keep.js` keeps what a save already had.
 `pinned()` lists the three worn. `onMedals(fn)` and the bus event `medal:earned` tell you about new ones.
 `noticeLine({ worn: worn(), chance })` gives a line someone might say about a medal or an outfit, or null: use it for a
 client's greeting or small talk, now and then. `drawMedal(ctx, id)` paints one at 32 x 44, for a wall or a cabinet.
