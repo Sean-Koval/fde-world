@@ -57,6 +57,7 @@ import { legTo } from '../world/follow.js';
 import { REST, DEADZONE, easeCamera } from '../world/camera.js';
 import { LIT, litScene, lightPeople } from '../world/lit.js';
 import { skyAt, litAt, lateBy, moodAt, glowTint } from '../world/mood.js';
+import { cloudShadows } from '../world/clouds.js';
 
 const NIGHT_DEPTH = 9000;
 const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'statue', 'turbine', 'truck_v', 'truck_h', 'pier_light', 'kit_containers', 'kit_stand', 'kit_class', ...STREET_TALL]); // props you can stand behind
@@ -682,6 +683,7 @@ export class CityScene extends Phaser.Scene {
   }
   buildAmbience() {
     this.night = nightLight(this, NIGHT_DEPTH, { x: 0, y: 0, w: W * T, h: H * T, place: this.place }); lightPeople(this, this.night);
+    this.clouds = cloudShadows(this, W * T, H * T, NIGHT_DEPTH - 1);
     this.paintNight();
     this.buildWater();
     this.rainZone = new Phaser.Geom.Rectangle(0, 0, 100, 10);
