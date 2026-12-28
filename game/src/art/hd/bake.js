@@ -119,7 +119,7 @@ function dayLight(g, plan, room, o) {
     const p = PIECES[n]; if (!p || p.flat) continue; const w = (q.w || p.fw) * TP, base = (y + (q.h || p.fd)) * TP;
     if (DESK.test(n) && !at.some(([a, b]) => Math.abs(a - x * TP - w / 2) < w / 2 + 40 && Math.abs(b - base) < 70)) pool(x * TP + w / 2, base - 8, (w >> 1) + 50, 62, WORK, 1, 3);
     // lamps: a small warm pool on the floor round them, by day too
-    const lit = p.glow ? [x * TP + p.glow[0], base - 6, p.glow[2]] : q.lamp ? [x * TP + w - 28, base - 2, 0.8] : null;
+    const lit = p.glow ? [x * TP + p.glow[0], p.glow[1] > 0 ? y * TP + 2 * p.glow[1] : base - 6, p.glow[2]] : q.lamp ? [x * TP + w - 28, base - 2, 0.8] : null;
     if (lit) { const [X, Y, k] = lit; pool(X, Y, Math.round(56 * k), Math.round(34 * k), WARM, 1); pool(X, Y, Math.round(34 * k), Math.round(20 * k), WARM, 2); }
   }
   for (const [n, x, y] of plan.walls || []) { const m = MOUNTS[n]; if (!m?.lamp) continue; const X = x * TP + m.w / 2, Y = (y + 2) * TP + 2; pool(X, Y, 40, 26, WARM, 1); pool(X, Y, 24, 15, WARM, 2); }
@@ -264,7 +264,8 @@ export function doorHeadArt(w, m0 = 'oak') {
   A(c, INK, 0.3, 7, CAP_H + 11, W - 14, 5);
   return cv;
 }
+const BARE = { law_column: 3, law_tree: 10, goods_boots: 3, grid_gen: 3, money_stack: 3 }; // drawn without a shadow where they touch the floor
 export function pieceCanvas(name, o = {}) {
   const p = PIECES[name]; if (!p) return null; const w = (o.w || p.fw) * TP, d = (o.h || p.fd) * TP, pad = 8, [cv, c] = makeCanvas(w + 2 * pad, d + p.rise + 12 + pad);
-  c.translate(pad, p.rise + 12); p.draw(c, w, d, o); return { canvas: cv, dx: -pad, dy: -(p.rise + 12), w: w + 2 * pad, h: d + p.rise + 12 + pad };
+  c.translate(pad, p.rise + 12); if (BARE[name]) shadow(c, BARE[name], d - 6, w - 2 * BARE[name] - 1, 7); p.draw(c, w, d, o); return { canvas: cv, dx: -pad, dy: -(p.rise + 12), w: w + 2 * pad, h: d + p.rise + 12 + pad };
 }

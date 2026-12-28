@@ -130,7 +130,7 @@ export class OfficeScene extends Phaser.Scene {
       const img = this.add.image(x * U + q.dx / 2, y * U + q.dy / 2, key, sig).setOrigin(0).setScale(0.5).setDepth((y + (s ? s[1] + s[3] : p.fd - 0.05)) * U);
       img.piece = n; if (id) img.itemId = id; this.blockers.push(img);
       if (p.rise > 40 || p.front) this.fades.push(img);
-      if (p.glow) this.glows.push([x * U + p.glow[0] / 2, (y + p.fd) * U + p.glow[1] / 2 - 8, p.glow[2]]);
+      if (p.glow) this.glows.push([x * U + p.glow[0] / 2, p.glow[1] > 0 ? y * U + p.glow[1] : (y + p.fd) * U + p.glow[1] / 2 - 8, p.glow[2], img.depth]);
       if (p.blink) this.blinkers = [...(this.blinkers || []), [x * U + 4, y * U - 18]];
       if (p.sway && !world.reducedMotion) { img.sway = Math.random() * 6; }
     }
@@ -154,6 +154,7 @@ export class OfficeScene extends Phaser.Scene {
     // keeps the furniture and their clothes in the same light without washing out a face.
     const glow = (depth, a) => this.add.image(q.x, q.y, 'night_glow').setOrigin(0).setScale(q.glowScale).setDepth(depth).setBlendMode(Phaser.BlendModes.ADD).setAlpha(a);
     glow(-6, 0.8); glow(9001, 0.5);
+    for (const [x, y, s, z] of this.glows) this.add.image(x, y + 5, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0xffc478).setScale(s * 0.36).setAlpha(0.5 + dark * 0.3).setDepth(z + 0.1); // the lamp itself, behind whoever passes
   }
   roomBoxes() {
     if (this._rooms) return this._rooms; const g = this.f.g, m = {};
