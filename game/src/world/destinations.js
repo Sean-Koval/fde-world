@@ -1,6 +1,7 @@
 // One public directory for the local walking map and the regional atlas.
 // Remote destinations point to a transfer, never an inaccessible coordinate.
 import { store } from '../core/storage.js';
+import { startJourney } from './journey.js';
 import { ZONES } from './zones.js';
 import { districtOf, TRAM_NETWORK } from './places.js';
 
@@ -43,21 +44,5 @@ export function destinations(city, labels) {
   return result;
 }
 
-export function navigate(city, item, hud) {
-  if (item.point) {
-    const { x, y } = item.point;
-    city.tapMove(x, y);
-    if (city.path) hud.toast(item.state === 'area'
-      ? `Walking to the ${item.direction} exit. Keep going to reach ${item.name}.`
-      : `Walking to ${item.name} station.`);
-    return;
-  }
-  if (item.state === 'area' || item.state === 'tram' || (item.away && item.id === 'learn')) {
-    const stop = city.tramSpots.find(t => t.ride);
-    if (!stop) { hud.toast('Open the world map for directions.'); return; }
-    city.tapMove(stop.stand.x, stop.stand.y);
-    hud.toast(`Walking to the tram. Transfer at ${city.place === 'park' ? 'Harbor Junction' : 'Harbor Park'} for ${item.name}.`);
-    return;
-  }
-  if (city.walkToLot(item.id) === true) hud.toast(`Walking to ${item.name}.`);
-}
+// All the way there on one press: walk, tram and walk (journey.js).
+export const navigate = (city, item) => startJourney(item.state === 'tram' ? { stop: item.id.replace(/^tram_/, ''), region: item.region } : item.state === 'area' ? { region: item.id } : { id: item.id });
