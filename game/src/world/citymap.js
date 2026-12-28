@@ -586,8 +586,7 @@ export function buildCity(companies) {
   place('bush', 10 * T, 18 * T + 10, around); place('bush', 17 * T + 4, 19 * T + 14, around);
   // Health Row park (C2): pond garden west of the walk, a small grove and a flower bed east of it
   for (const [x, y] of [[52, 20.6], [64, 18.5], [68, 18.6], [66, 21.2], [69, 21.5]]) place('tree_round', x * T + 8, y * T + 14, around);
-  place('bench', 63 * T + 8, 21 * T + 12, around);
-  place('flower_bed', 66 * T, 19 * T + 12, around);
+  place('bench_n', 54 * T + 8, 23 * T, around); // looking north over the gravel to the pond
   // foundation planting: a shrub on the lawn at each front corner of a building, where the lawn has room
   for (const lot of lots) {
     const b = lotBoxes(lot); if (!b) continue;
