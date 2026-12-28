@@ -923,21 +923,11 @@ export class CityScene extends Phaser.Scene {
     this.path = [...simplify(raw).map(([x, y]) => [x * T + 8, y * T + 11]).slice(0, -1), end];
     return true;
   }
-  // Walk to a company or HQ by id (the full map's list and buildings use this). One in the other place: walk to
-  // the tram stop that goes there and say so (returns 'tram').
+  // Walk to a company or HQ by id that stands in this place; world/journey.js takes you further.
   walkToLot(id) {
     if (this.state !== 'city') return false;
     const lot = this.lots?.find(l => l.id === id || (id === 'hq' && l.kind === 'hq'));
-    if (!lot) {
-      const co = id === 'hq' ? { company: 'HQ', vertical: 'financial services' } : this.companies.find(c => c.id === id);
-      const p = this.player, near = (t) => Math.hypot(t.door.x - p.x, t.door.y - p.y);
-      const spot = this.tramSpots.filter(t => t.ride || t.through).sort((u, v) => near(u) - near(v))[0]; // the nearest stop that rides there
-      if (!co || !spot) return false;
-      const there = PLACES[otherPlace(this.place)].name;
-      this.tapMove(spot.door.x, spot.door.y + 6);
-      world.hud?.toast(id === 'hq' ? `HQ is in the city. Walking to the tram: ride it back from here.` : `${co.company} is in ${there}. Walking to the tram that goes there.`, 3600);
-      return 'tram';
-    }
+    if (!lot) return false;
     this.tapMove(lot.stand.x, lot.stand.y, lot);
     return !!this.path || Math.hypot(this.player.x - lot.stand.x, this.player.y - lot.stand.y) < 24;
   }

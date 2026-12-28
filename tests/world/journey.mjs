@@ -38,6 +38,10 @@ const skip = async page => { await page.evaluate(() => document.querySelector('#
 
 const one = async () => {
   const page = await open(), park = await page.evaluate(() => window.__world.city.awayLabels().find(l => l.state === 'open').id);
+  // the way is dotted on the small map while you walk, and gone when you stand
+  const dots = () => page.evaluate(() => { const h = window.__world.hud, c = window.__world.city, m = h.miniCanvas, end = c.path?.at(-1), k = m.width / (c.city.W * 16), u = m.width / m.clientWidth; if (!end) return null; const d = m.getContext('2d').getImageData(Math.round(end[0] * k + 3 * u), Math.round(end[1] * k - 7.5 * u), 1, 1).data; return [...d].slice(0, 3).join(); });
+  await page.evaluate(() => { const c = window.__world.city, p = c.player; c.walkToLot(c.lots.filter(l => l.kind === 'company').sort((a, b) => Math.hypot(b.door.x - p.x, b.door.y - p.y) - Math.hypot(a.door.x - p.x, a.door.y - p.y))[0].id); });
+  await sleep(500); check(await dots() === '255,122,89', `the small map shows the way you walk, with a flag at its end (${await dots()})`);
   let s = await go(page, { id: park }); check(s.on && /On the way to/.test(s.bar), `one press sets off for the park (${s.bar})`);
   s = await over(page); check(s.place === 'park' && s.at === park && s.d < 24 && !s.bar, `and ends at the door with nothing else pressed (${s.at}, ${s.d} px)`);
   await go(page, { region: 'docks' }); s = await over(page); check(s.mode === 'zone' && s.zone === 'docks', `on foot along the quay into the Docks (${s.zone})`);
