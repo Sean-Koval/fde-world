@@ -208,7 +208,7 @@ function furnish(z) {
   tint(z);
   // the lamps
   lamp(z, 145.5, 58, { floor: [145, 102, 1.1] }); lamp(z, 353.5, 43, { s: 0.35 });
-  { const [x, y] = [105, 118]; lamp(z, x, y, { floor: [132, 148, 1.5], s: 0.6 }); } lamp(z, 290, 128, { floor: [312, 166, 1.6], s: 0.6 }); lamp(z, 372, 84, { col: 0xff9a4a, floor: [366, 122, 1.5], s: 0.7 });
+  { const [x, y] = [111, 124]; lamp(z, x, y, { floor: [132, 148, 1.5], s: 0.6 }); } lamp(z, 290, 128, { floor: [312, 166, 1.6], s: 0.6 }); lamp(z, 372, 84, { col: 0xff9a4a, floor: [366, 122, 1.5], s: 0.7 });
   lamp(z, 208, 236, { s: 1.3, a: 0.2 });
 }
 // Things outside take the hour's colour too.

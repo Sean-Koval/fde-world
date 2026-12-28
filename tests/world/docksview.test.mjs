@@ -8,7 +8,7 @@ import { docksLean, docksViewTop, MAP_H, MAP_W, SCENE_TOP, FOOTROOM, T } from '.
 import { PACE } from '../../game/src/world/camera.js';
 import { SKIRT, skirtZoom } from '../../game/src/world/skirt.js';
 import { cssZoom } from '../../game/src/world/state.js';
-import { QUAY, SHIP, OFFICE, HAND, DOCKS_TERRAIN, BODIES, docksProps, docksSolids } from '../../game/src/world/docksmap.js';
+import { QUAY, SHIP, OFFICE, HAND, YARD, DOCKS_TERRAIN, BODIES, docksProps, docksSolids } from '../../game/src/world/docksmap.js';
 
 let fails = 0;
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
@@ -42,5 +42,6 @@ for (const [name, [x0, y0, x1, y1]] of Object.entries(lanes)) {
 const onQuay = props.filter(p => p.ty >= QUAY.y0 && p.ty <= QUAY.y1 && DOCKS_TERRAIN.style[p.ty][p.tx] === 'quay');
 check(onQuay.length <= 16, `the quay holds a few groups, not a scatter (${onQuay.length} things, 16 at most)`);
 check(HAND.y > 14 * T, 'Marlo stands by the pier, out of the lane');
+check(YARD.y - BODIES.cutyard[1] > 14 * T && YARD.x - BODIES.cutyard[0] / 2 - (HAND.x + 5) >= 12, 'the cutting yard keeps out of the lane, with room to walk between it and Marlo');
 if (fails) { console.error(`${fails} failed`); process.exit(1); }
 console.log('all docks view checks passed');
