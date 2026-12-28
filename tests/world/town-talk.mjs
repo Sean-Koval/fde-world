@@ -30,7 +30,7 @@ try {
       backDisabled: el.querySelector('.prev')?.disabled,
     }));
     let line = await read();
-    assert.match(line.text, /Marlo.*1 of 7/s);
+    assert.match(line.text, /Marlo.*1 of 9/s);
     assert.ok(line.portrait && line.action === 'Next' && line.backDisabled);
     assert.ok(line.right <= await page.evaluate(() => innerWidth));
     if (!touch) {
@@ -45,20 +45,20 @@ try {
     }
     if (touch) await page.tap(bubble + ' .go');
     else await page.keyboard.press('e');
-    assert.match((await read()).text, /2 of 7/);
+    assert.match((await read()).text, /2 of 9/);
     if (touch) await page.tap(bubble + ' .prev');
     else await page.keyboard.press('q');
-    assert.match((await read()).text, /1 of 7/);
+    assert.match((await read()).text, /1 of 9/);
     if (touch) await page.tap(bubble + ' .sp-x');
     else await page.keyboard.press('Escape');
     assert.equal(await page.$(bubble), null);
     assert.ok(await page.evaluate(() => !window.__world.paused && !window.__world.zone.conversation));
     await page.waitForFunction(() => !window.__world.hud.prompt.classList.contains('hidden'));
     await talk();
-    for (let i = 1; i <= 7; i++) {
+    for (let i = 1; i <= 9; i++) {
       line = await read();
-      assert.match(line.text, new RegExp(i + ' of 7'));
-      assert.equal(line.action, i === 7 ? 'Done' : 'Next');
+      assert.match(line.text, new RegExp(i + ' of 9'));
+      assert.equal(line.action, i === 9 ? 'Done' : 'Next');
       if (touch) await page.tap(bubble + ' .go');
       else await page.keyboard.press('Enter');
     }
