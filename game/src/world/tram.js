@@ -6,7 +6,7 @@
 // (city.tram.branch) past the map's edge; in the other place it comes in along that place's end of the line.
 // The rails, the platforms' edges and the squares' artwork are part of the ground (world/ground/artwork.js).
 import { makeCanvas } from './util.js';
-import { setDensity } from './density.js';
+import { setDensity, artCanvas, addArt } from './density.js';
 import { TRAM, STOP_META } from './tram-meta.js';
 import { doorPhase } from './street-detail.js';
 import { world } from './state.js';
@@ -17,6 +17,7 @@ const T = 16;
 const CAR = 40, GAP = 2;          // car length along the rails and the gap between the two cars (px)
 const VMAX = 38, ACC = 16, DEC = 34; // px/s, px/s^2
 const DWELL = 4.2;                // seconds at a stop
+const HOLD = 14;                  // how much longer it waits for you on the platform
 const BODY = CAR * 2 + GAP;       // the whole tram, front to back
 const LATERAL = 12;               // how close to the rails' middle counts as "on the rails" (px)
 
@@ -63,6 +64,43 @@ function dressCar(c, at, phase, dark) {
   const l = m.f.lit || m.f.day; // the gangway end of a car has nothing that shines
   c.lit.setPosition(x + m.x0 + l[4] / 2, y - m.u1 + l[5] / 2).setAlpha(m.f.lit && dark > 0.25 ? Math.min(0.95, dark * 1.2) : 0);
   c.s.setDepth(at.y + 6 + (CAR / 2 - 6) * at.up);
+}
+
+// ------------------------------------------------------------------ its light after dark
+// The windows throw a warm patch each on the paving, the leading lamp a beam along the rails ahead, and the last car
+// carries a red tail lamp. Flat steps of light, like the lamps' pools (world/light.js), never a smooth blur.
+const STEPS = [[1, 0.16], [0.74, 0.14], [0.46, 0.12]];
+function lightTextures(T) {
+  if (T.exists('tram_spill')) return;
+  const make = (key, w, h, draw) => { const [c, x] = artCanvas(w, h); draw(x, w * 2, h * 2); addArt(T, key, c); };
+  // seen from the south the light falls towards you: brightest by the car, gone a few steps out
+  const fall = (k, i, n) => { const g = i / n; return `rgba(255,178,88,${(STEPS[k][1] * (1 - Math.floor(g * 5) / 5) ** 1.3).toFixed(3)})`; };
+  make('tram_spill', 48, 17, (x, w, h) => { for (const px of [16, 48, 80]) STEPS.forEach(([k], n) => { for (let y = 0; y < h; y += 2) { const half = (9 + (y / h) * 7) * k; x.fillStyle = fall(n, y, h); x.fillRect(Math.round((px - half) / 2) * 2, y, Math.round(half) * 2, 2); } }); });
+  make('tram_spill_v', 17, 42, (x, w, h) => { for (const py of [14, 42, 70]) STEPS.forEach(([k], n) => { for (let i = 0; i < w; i += 2) { const half = (8 + (i / w) * 6) * k; x.fillStyle = fall(n, i, w); x.fillRect(i, Math.round((py - half) / 2) * 2, 2, Math.round(half) * 2); } }); });
+  make('tram_beam', 74, 40, (x, w, h) => { for (const [k, a] of [[1, 0.1], [0.78, 0.12], [0.52, 0.16], [0.28, 0.2]]) { x.fillStyle = `rgba(255,232,176,${a})`; for (let i = 0; i < w * k; i += 2) { const e = i / (w * k), half = (4 + (h / 2 - 4) * (i / w)) * k ** 0.5 * (e > 0.86 ? Math.sqrt(1 - ((e - 0.86) / 0.14) ** 2) : 1); x.fillRect(i, Math.round((h / 2 - half) / 2) * 2, 2, Math.round(half) * 2); } } });
+}
+class TramLight {
+  constructor(scene, depth) {
+    lightTextures(scene.textures);
+    const add = (key, d = 1) => scene.add.image(0, 0, key).setBlendMode(LIT).setDepth(depth + d).setVisible(false);
+    this.beam = add('tram_beam').setOrigin(0, 0.5); this.tail = add('fx_glow').setTint(0xff4a3a).setScale(0.2);
+    this.spill = [0, 1].map(() => [add('tram_spill').setOrigin(0.5, 0), add('tram_spill_v').setOrigin(0, 0.5), add('tram_spill_v').setOrigin(1, 0.5).setFlipX(true)]);
+  }
+  // poses: carPose of the leading and the trailing car
+  place(poses, dark, on = true) {
+    const a = on ? Math.max(0, Math.min(1, (dark - 0.3) * 2.2)) : 0;
+    if (!a) { if (this.lit) this.parts().forEach(p => p.setVisible(false)); this.lit = false; return; }
+    this.lit = true;
+    const f = poses[0], b = poses[1], r = f.deg * Math.PI / 180, q = b.deg * Math.PI / 180;
+    this.beam.setVisible(true).setPosition(f.x + Math.cos(r) * 21, f.y + Math.sin(r) * 20 - 2 * (1 - f.up)).setAngle(f.deg).setScale(1 - 0.3 * f.up, 0.62 + 0.3 * f.up).setAlpha(a * 0.8);
+    this.tail.setVisible(b.up < 0.5 || Math.sin(q) < 0).setPosition(b.x - Math.cos(q) * 21, b.y - Math.sin(q) * 20 - 6).setAlpha(a * 0.85);
+    poses.forEach((p, i) => {
+      const [h, l, rr] = [this.spill[i][0], this.spill[i][2], this.spill[i][1]], flat = Math.max(0, 1 - p.up * 3), tall = Math.max(0, p.up * 3 - 2); // gone while it turns
+      h.setVisible(flat > 0).setPosition(p.x, p.y + 8).setAlpha(a * flat * 0.8);
+      l.setVisible(tall > 0).setPosition(p.x - 9, p.y - 3).setAlpha(a * tall * 0.8); rr.setVisible(tall > 0).setPosition(p.x + 9, p.y - 3).setAlpha(a * tall * 0.8);
+    });
+  }
+  parts() { return [this.beam, this.tail, ...this.spill.flat()]; }
 }
 
 // ------------------------------------------------------------------ what it blocks
@@ -121,7 +159,8 @@ export class Tram {
       return { front, s, lit };
     });
     this.glow = scene.add.image(0, 0, 'fx_glow').setBlendMode(LIT).setScale(0.45).setAlpha(0).setDepth(nightDepth + 1);
-    this.heldFor = 0; this.bellCool = 0; this.pedWait = 0; this.pedIgnore = 0; this.laps = 0; this.visits = [];
+    this.light = new TramLight(scene, nightDepth);
+    this.heldFor = 0; this.bellCool = 0; this.pedWait = 0; this.held = 0; this.pedIgnore = 0; this.laps = 0; this.visits = [];
     this.place();
   }
   wrap(s) { return ((s % this.L) + this.L) % this.L; }
@@ -161,7 +200,10 @@ export class Tram {
     const f = this.cars[0].pose, a = f.deg * Math.PI / 180;
     if (dark > 0.3) this.glow.setVisible(true).setPosition(f.x + Math.cos(a) * 23, f.y + Math.sin(a) * 28 - 2 * (1 - f.up)).setAlpha(Math.min(0.8, dark));
     else this.glow.setVisible(false);
+    this.light.place(this.cars.map(c => c.pose), dark);
   }
+  // Is the player standing on the platform it is stopped at?
+  waits(p) { const r = this.stops.find(s => s.id === this.stopped)?.platform, x = p.x / T, y = (p.y - 3) / T; return !!r && x >= r.x0 - 0.5 && x <= r.x1 + 1.5 && y >= r.y0 - 0.5 && y <= r.y1 + 1.5; }
   // Is any of this box (world px) where the tram stands now? The city asks before every step.
   hits(x, y, w, h) { return !this.run?.done && touches(tramRects(b => this.at(b)), x, y, w, h); }
   bell(player, vol = 1) {
@@ -261,8 +303,10 @@ export class Tram {
     else for (const p of peds?.list || []) { if (p.away) continue; const r = this.relative(p.s.x, p.s.y - 4); if (r !== null && r > -4 && (pedAhead === null || r < pedAhead)) pedAhead = r; }
     let target = VMAX;
     if (this.dwell > 0) {
-      this.dwell -= dt; target = 0;
-      if (this.dwell <= 0) { this.next = (this.next + 1) % this.stops.length; this.stopped = null; }
+      // you're on the platform: the doors wait for you, for a while
+      if (this.dwell <= 1.2 && this.held < HOLD && this.waits(player)) this.held += dt; else this.dwell -= dt;
+      target = 0;
+      if (this.dwell <= 0) { this.next = (this.next + 1) % this.stops.length; this.stopped = null; this.held = 0; }
     } else {
       const st = this.stops[this.next];
       const toStop = this.wrap(st.s + BODY / 2 - this.s);
@@ -290,7 +334,7 @@ export class Tram {
     this.place();
   }
   // every sprite the tram draws (for tests that hide moving things)
-  parts() { return [...this.cars.flatMap(c => [c.s, c.lit]), this.glow]; }
+  parts() { return [...this.cars.flatMap(c => [c.s, c.lit]), this.glow, ...this.light.parts()]; }
 }
 
 // ------------------------------------------------------------------ a tram passing through a zone
@@ -300,6 +344,7 @@ export class Tram {
 export class PassingTram {
   constructor(scene, pts, { nightDepth = 9000, every = 22, first = 3 } = {}) {
     makeTramTextures(scene);
+    this.light = new TramLight(scene, nightDepth);
     this.scene = scene; this.lines = [makePoly(pts), makePoly([...pts].reverse())];
     this.every = every; this.wait = first; this.run = null; this.next = 0; this.u = 0; this.v = 0; this.passes = 0; this.heldFor = 0;
     this.cars = [true, false].map(front => {
@@ -319,12 +364,11 @@ export class PassingTram {
     }
     return best && best.d <= LATERAL ? best.s : null;
   }
-  show(on) { this.cars.forEach(c => { c.s.setVisible(on); c.lit.setVisible(on); }); }
+  show(on) { this.cars.forEach(c => { c.s.setVisible(on); c.lit.setVisible(on); }); if (!on) this.light.place([], 0, false); }
   place() {
     const dark = world.darkness || 0;
-    this.cars.forEach((c, i) => {
-      dressCar(c, carPose(b => polyBend(this.run, this.u - b), CAR / 2 + i * (CAR + GAP)), 0, dark);
-    });
+    this.cars.forEach((c, i) => { c.pose = carPose(b => polyBend(this.run, this.u - b), CAR / 2 + i * (CAR + GAP)); dressCar(c, c.pose, 0, dark); });
+    this.light.place(this.cars.map(c => c.pose), dark);
   }
   start() {
     this.run = this.lines[this.next]; this.next = 1 - this.next; this.u = 0; this.v = VMAX; this.heldFor = 0;
@@ -349,5 +393,5 @@ export class PassingTram {
     if (this.u - BODY > this.run.L) { this.run = null; this.show(false); this.wait = this.every; this.passes++; return; }
     this.place();
   }
-  parts() { return this.cars.flatMap(c => [c.s, c.lit]); }
+  parts() { return [...this.cars.flatMap(c => [c.s, c.lit]), ...this.light.parts()]; }
 }

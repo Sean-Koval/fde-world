@@ -65,6 +65,15 @@ const r = await page.evaluate(() => {
   out.inside = { moved: t.wrap(t.s - sIn), alpha: t.cars[0].s.alpha };
   run(1, far);
   out.inside.alphaAfter = t.cars[0].s.alpha;
+  // 4. it waits for you: with you on the platform the doors stay open a good while longer, then it goes all the same
+  const stay = me => { t.standAt(st.id); t.held = 0; let n = 0; while (t.dwell > 0 && n < 60 * 30) { t.update(1 / 30, me, none); n++; } return n / 30; };
+  const st = t.stops[0], pf = st.platform, onIt = { x: (pf.x0 + pf.x1 + 1) * 8, y: (pf.y0 + pf.y1 + 1) * 8 + 3 };
+  out.wait = { near: stay(onIt), far: stay(far) };
+  // 5. its light: a beam, a tail lamp and the windows on the paving after dark, none of it by day; the engine draws it over the night
+  const lights = dark => { window.__world.darkness = dark; t.place(); return t.light.parts().filter(p => p.visible && p.alpha > 0.05).length; };
+  t.s = t.stops[0].s; const was = window.__world.darkness;
+  out.light = { night: lights(0.78), dusk: lights(0.2), day: lights(0), over: t.light.parts().every(p => p.depth > 9000) };
+  window.__world.darkness = was; t.place();
   // and the walk grid lets them off the rails: every rail tile has a walkable neighbour off the rails
   const rails = new Set(city.city.tram.rails.map(([x, y]) => `${x},${y}`)), grid = city.grid;
   let trapped = 0, gridOk = !!grid;
@@ -92,6 +101,8 @@ check(r.ahead.rang, 'and rings its bell while it waits');
 check(r.ahead.movedOn > 20, `once the player steps off it drives on (${r.ahead.movedOn.toFixed(0)} px at least in 4 s)`);
 check(r.inside.moved < 0.5 && r.inside.alpha < 1, `with the player inside its outline it stays put and turns see-through (moved ${r.inside.moved.toFixed(1)} px, alpha ${r.inside.alpha})`);
 check(r.inside.alphaAfter === 1, 'and turns solid again once they are clear');
+check(r.wait.far < 5 && r.wait.near > r.wait.far + 8 && r.wait.near < 25, `it holds its doors for someone on the platform (${r.wait.near.toFixed(1)} s, ${r.wait.far.toFixed(1)} s with nobody there)`);
+check(r.light.night >= 4 && !r.light.dusk && !r.light.day && r.light.over, `after dark it lights the rails and the paving, by day it doesn't (${r.light.night}, ${r.light.day} lights)`);
 check(r.grid.gridOk && r.grid.trapped === 0, `the walk grid lets the player on and off every rail tile (${r.grid.trapped} trapped)`);
 check(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
 
