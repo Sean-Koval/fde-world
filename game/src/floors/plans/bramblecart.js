@@ -38,7 +38,7 @@ export default {
     ['tv', 38.4, 2, { id: 'feeds', title: 'FEEDS IN', art: 'chart', art2: 'table' }], ['window', 41.1, 2, { seed: 9, m: 'gold' }],
     ['goods_vines', 1.3, 10, { seed: 1 }], ['picture', 3.6, 10, { seed: 2, m: 'honey' }], ['goods_neon', 8.6, 10, { text: 'BRAMBLECART' }],
     ['goods_vines', 24.5, 10, { seed: 4 }],
-    ['board', 34.4, 10, { seed: 2 }], ['poster', 37, 10, { seed: 1 }], ['goods_swatches', 40.3, 10, { m: 'honey' }],
+    ['goods_contact', 34.3, 10, { seed: 2 }], ['poster', 37, 10, { seed: 1 }], ['goods_swatches', 40.3, 10, { m: 'honey' }],
     ['chalk', 31.2, 17, { lines: ['SNACK BAR', 'TOAST 2', 'SOUP 4', 'BUN 3', 'OAT MILK'] }], ['goods_vines', 37.6, 17, { seed: 6 }],
   ],
   items: [
@@ -56,7 +56,7 @@ export default {
     ['chair', 3.1, 13.7, { dir: 'down', m: 'mint' }], ['chair', 7.1, 13.7, { dir: 'down', m: 'coral' }], ['chair', 5.1, 16.6, { m: 'gold' }], ['chair', 9.1, 16.6, { m: 'mint' }], ['chair', 15.1, 13.7, { dir: 'down', m: 'gold' }], ['chair', 19.1, 13.7, { dir: 'down', m: 'mint' }], ['chair', 17.1, 16.6, { m: 'coral' }], ['chair', 21.1, 16.6, { m: 'pink' }],
     ['desk', 24.6, 15.2, { m: 'honey', dual: 1, seed: 1 }], ['chair', 25.6, 14.2, { dir: 'down', m: 'coral' }],
     // samples and soft seats
-    ['rug', 1.6, 18.6, { w: 7, h: 3, m: 'pink', m2: 'cream' }], ['goods_beanbag', 1.8, 19, { m: 'coral' }], ['goods_beanbag', 4.3, 20.2, { m: 'gold' }], ['goods_beanbag', 6.8, 19, { m: 'teal' }], ['goods_rack', 10, 20.7, { load: 'home', seed: 3, m: 'pink', m2: 'gold', tags: 1, id: 'samples' }], ['goods_rack', 14.2, 20.7, { load: 'home', seed: 8, m: 'pink', m2: 'teal', mix: 0.25 }], ['goods_jungle', 18.8, 20.8, { seed: 3 }], ['goods_toys', 22.4, 20.4], ['table', 25.4, 20.6, { id: 'inbox', on: 'print', m: 'honey' }], ['plant_tall', 1, 16.6, { m: 'coral' }], ['bin', 12.6, 15], ['goods_barrow', 12, 12.2, { m: 'coral' }], ['kiosk', 23.9, 12.5, { id: 'report' }],
+    ['rug', 1.6, 18.6, { w: 7, h: 3, m: 'pink', m2: 'cream' }], ['goods_beanbag', 1.8, 19, { m: 'coral' }], ['goods_beanbag', 4.3, 20.2, { m: 'gold' }], ['goods_beanbag', 6.8, 19, { m: 'teal' }], ['goods_rack', 10, 20.7, { load: 'home', seed: 3, m: 'pink', m2: 'gold', tags: 1, id: 'samples' }], ['goods_rack', 14.2, 20.7, { load: 'home', seed: 8, m: 'pink', m2: 'teal', mix: 0.25 }], ['goods_potting', 18.8, 19.3, {}], ['goods_jungle', 22.1, 20.8, { seed: 3 }], ['goods_packing', 25.9, 18, {}], ['table', 25.4, 20.6, { id: 'inbox', on: 'print', m: 'honey' }], ['plant_tall', 1, 16.6, { m: 'coral' }], ['bin', 12.6, 15], ['goods_barrow', 12, 12.2, { m: 'coral' }], ['kiosk', 23.9, 12.5, { id: 'report' }],
     // project room
     ['whiteboard', 31.3, 12.2, { seed: 2, id: 'desk' }], ['rug', 33, 13.6, { w: 8, h: 3, m: 'mint', m2: 'cream', kind: 'round' }], ['table_long', 34, 13.9, { m: 'honey', kind: 'pair', on: 'samples', m2: 'pink' }], ['plant_tall', 42, 15.7, { m: 'pink' }], ['goods_beanbag', 31.1, 16, { m: 'mint' }],
     // snack bar
@@ -71,8 +71,14 @@ export default {
   meet: [[35.2, 13.9, 'down'], [37, 13.9, 'down'], [38.8, 13.9, 'down'], [37, 16.4, 'up']],
   staff: [
     { id: 'staff1', x: 3.6, y: 14.5, face: 'down', sit: 1, work: 'type' }, { id: 'staff2', x: 5.6, y: 17.5, face: 'up', sit: 1, work: 'type' }, { id: 'staff3', x: 19.6, y: 14.5, face: 'down', sit: 1, work: 'type' }, { id: 'staff4', x: 17.6, y: 17.5, face: 'up', sit: 1, work: 'type' },
-    { id: 'staff5', x: 5.5, y: 8.8, face: 'up', walk: [[5.5, 8.5, 'up', 5200], [7.6, 6.8, 'left', 2600], [9.4, 8.6, 'right', 3000], [6.4, 12.8, 'down', 1200], [9.4, 19, 'down', 3800]] },
+    { id: 'staff5', x: 5.5, y: 8.8, face: 'up', walk: [[5.5, 8.5, 'up', 5200], [7.6, 8.4, 'up', 400], [7.6, 6.8, 'left', 2600], [9.4, 8.6, 'right', 3000], [6.4, 12.8, 'down', 1200], [9.4, 19, 'down', 3800]] },
     { id: 'staff6', x: 29.6, y: 6, face: 'left', walk: [[29.2, 6, 'left', 4600], [29.4, 9.2, 'right', 2400], [27.6, 12.8, 'down', 1000], [24.4, 19.4, 'down', 3400]] },
     { id: 'staff7', x: 35, y: 20.7, face: 'down' },
+  ],
+  extras: [
+    [7.6, 14.5, 'down', 'type', 'catalog specialist'], [9.6, 17.5, 'up', 'sittalk', 'catalog specialist'], [15.6, 14.5, 'down', 'type', 'seller relations'], [21.6, 17.5, 'up', 'type', 'catalog specialist'],
+    [11.2, 6.5, 'up', 'type', 'photo editor'], [20.3, 21.2, 'up', 'write', 'gardener', { outfit: 'apron', top: 'forest' }], [27.4, 19.9, 'up', 'write', 'packer', { outfit: 'apron', top: 'coral' }],
+    { x: 2.55, y: 19.9, z: 20.1, face: 'down', do: 'sit', role: 'copy writer' }, { x: 7.55, y: 19.9, z: 20.1, face: 'down', do: 'eat', role: 'catalog specialist' },
+    [39.1, 22.7, 'right', 'eat', 'seller relations'], [42.3, 22.7, 'left', 'eat', 'catalog specialist'], { x: 15, y: 11.5, z: 11.6, face: 'down', do: 'sit', role: 'visitor' },
   ],
 };
