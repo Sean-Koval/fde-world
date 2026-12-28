@@ -9,9 +9,12 @@
 //   harm   started too early, people used something nobody had checked.
 // Redo and harm go by your numbers: a crate waits for what it should come after when you put that first, whoever does it.
 // Put it behind, and the crate goes ahead without it.
+// The big crate (opts.cut, words in docks-cuts.js): the job's own build is too much to sail whole, and the player cuts it. The slice this
+// customer needs first takes the crate's usual days. Whole, by layers or the other slice, all of it has to be built before it works.
 // The sailing day is the best plan anyone could make (searched below). Level 1 has no days to spare, because the
 // chart there shows every wait and the day a plan ends. Where the chart hides the waits there is a day or two of slack.
 import { JOBS } from './docks-jobs.js';
+import { CUTS } from './docks-cuts.js';
 import { rng, shuffled, pick, subSeed, defendSet } from './side.js';
 
 export const BINS = ['now', 'blocked', 'later'];
@@ -63,11 +66,42 @@ export function makeVoyage(jobId, seed, opts = {}) {
     const quiet = shuffled(r, p.facts.filter(f => !on.includes(f.id) && !(change && change.from === f.id))).slice(0, 1);
     v.asks = shuffled(r, [...hidden.map(id => ({ f: id, q: factOf(p, id).q })), ...quiet.map(f => ({ f: f.id, q: f.q, quiet: true })), ...shuffled(r, p.chat).slice(0, 2).map(c => ({ q: c.q, says: c.says, idle: true }))]);
   } else v.asks = [];
+  const B = opts.cut && CUTS[p.id];
+  if (B) { const rb = rng(subSeed(seed, 23)), need = rb() < 0.5 ? 0 : 1; v.big = { id: B.crate, need, how: 'whole', base: copy(crateIn(v, B.crate)), ways: shuffled(rb, [0, 1, 'layers']), note: { who: B.slices[need].who, says: B.slices[need].says } }; v.crates = cutCrates(v, need); }
   v.best = bestPlan(v).day;
   v.deadline = v.best + R.slack;
   v.newsDay = change ? Math.max(3, Math.round(v.deadline * 0.34)) : null;
-  return v;
+  return v.big ? cutVoyage(v, 'whole') : v;
 }
+/* ---------- the big crate ---------- */
+export const REST = 'rest';
+export const wayDays = v => { const B = CUTS[v.p.id], d = v.big.base.days; return { slice: d, all: B.days, first: Math.ceil(B.days / 2) }; };
+// What each cut makes: [{ short, label, days }], the part that goes first at the front.
+export function wayParts(v, how) {
+  const B = CUTS[v.p.id], D = wayDays(v), as = ([short, label], days) => ({ short, label, days });
+  if (how === 'whole') return [as(B.whole, D.all)];
+  if (how === 'layers') return [as(B.layers[0], D.first), as(B.layers[1], D.all - D.first)];
+  return [as([B.slices[how].short, B.slices[how].label], D.slice), as(B.rest, D.all - D.slice)];
+}
+function cutCrates(v, how) {
+  const { id, base, need } = v.big, B = CUTS[v.p.id], parts = wayParts(v, how), why = B.slices[need].why, out = [];
+  for (const c of v.crates) {
+    if (c.id === REST) continue;
+    if (c.id !== id) { out.push(c); continue; }
+    const core = { ...copy(base), ...parts[how === 'layers' ? 1 : 0], big: true };
+    if (how === 'whole') { core.text = `Only a part of it has to work first. ${why}`; out.push(core); continue; }
+    const rest = { ...copy(base), id: REST, ...parts[how === 'layers' ? 0 : 1], redo: {}, harm: {}, part: true };
+    if (how === 'layers') { core.after[REST] = 'It is only one half. Nobody can use either half without the other.'; rest.text = 'One layer does nothing by itself, so this half has to sail too.'; rest.redo = { ...base.redo }; }
+    else if (how === need) { core.text = why; rest.bin = 'later'; rest.text = `The first release works without it. ${why}`; rest.after = { ...base.after, [id]: 'It builds on the slice that goes first.' }; }
+    else { core.text = 'Somebody can use it, but it isn\'t the part they need first.'; rest.text = `The part they need first is still in here. ${why}`; }
+    out.push(core, rest);
+  }
+  return out;
+}
+// Cut the big crate another way: 0 or 1 for a slice, 'layers' or 'whole'. The sailing day doesn't move.
+export const cutVoyage = (v, how) => (v.big ? { ...v, crates: cutCrates(v, how), big: { ...v.big, how } } : v);
+export const wellCut = v => (v.big ? cutVoyage(v, v.big.need) : v);
+export const cutRight = v => !v.big || v.big.how === v.big.need;
 export const crateIn = (v, id) => v.crates.find(c => c.id === id) || null;
 export const toldFacts = v => v.facts.filter(id => !v.hidden.includes(id)).map(id => factOf(v.p, id));
 export function answerTo(v, k) { const a = v.asks[k]; if (!a) return null; const f = a.f && factOf(v.p, a.f); return f ? { who: f.who, says: a.quiet ? f.quiet : f.says, useful: !a.quiet } : { who: 'Marlo, dock hand', says: a.says, useful: false }; }
@@ -195,7 +229,7 @@ export function bestPlan(v, { from = null, ids = null } = {}) {
 export function bringNews(v, state) {
   state.day = Math.max(state.day, v.newsDay); // a short plan may have been done already
   const ch = v.change, set = changeSet(v.p, ch), under = new Set(locked(state));
-  const order = bestPlan(v).order, ref = sail(v, order, { until: v.newsDay, quick: true });
+  const G = wellCut(v), order = bestPlan(G).order, ref = sail(G, order, { until: v.newsDay, quick: true });
   const next = { ...v, changed: true, crates: [...v.crates.map(copy), ...v.extra.map(copy).filter(c => set[c.id])], extra: [], added: v.extra.filter(c => set[c.id]).map(c => c.id), touched: [], oldDeadline: v.deadline };
   for (const [id, s] of Object.entries(set)) {
     const c = crateIn(next, id); if (!c) continue;
@@ -205,7 +239,9 @@ export function bringNews(v, state) {
   // the same news for the reference plan, which may have had other crates under way
   const alt = { ...next, crates: next.crates.map(copy) };
   for (const [id, s] of Object.entries(set)) { const c = crateIn(alt, id); if (c && s.bin) c.bin = s.bin; }
-  const a = bestPlan(alt, { from: ref }).day, b = bestPlan(next, { from: state }).day;
+  if (!cutRight(v)) { alt.crates = [...G.crates.map(copy), ...v.extra.map(copy).filter(c => set[c.id])]; for (const [id, s] of Object.entries(set)) { const c = crateIn(alt, id); if (c) { if (s.bin) c.bin = s.bin; if (s.days) c.days = s.days; } } }
+  // a bad cut is no reason to sail later: the new day is what a good cut could still make
+  const a = bestPlan(alt, { from: ref }).day, b = cutRight(v) ? bestPlan(next, { from: state }).day : a;
   next.deadline = Math.max(a, Math.min(b, a + 2)) + v.rules.slack;
   next.news = { who: ch.who, says: ch.says };
   return next;
@@ -221,10 +257,11 @@ export function judge(v, bins, state, early = {}) {
     if (got !== want) { wrong.push({ id: c.id, got, want, why: c.text }); if (want === 'now') lost.push(c.id); }
   }
   const working = !lost.length && !state.stuck.length;
-  const cargo = wrong.length <= 1 && !wrong.some(w => w.got === 'now' && w.want === 'blocked');
+  const cut = v.big ? { how: v.big.how, ok: cutRight(v) } : null;
+  const cargo = (!cut || cut.ok) && wrong.length <= 1 && !wrong.some(w => w.got === 'now' && w.want === 'blocked');
   const late = Math.max(0, state.end - v.deadline), clean = !state.redo.length && !state.harm.length;
   const onDay = working && !late && clean;
-  return { working, cargo, onDay, late, wrong, lost, stars: [working, cargo, onDay].filter(Boolean).length, end: state.end, deadline: v.deadline,
+  return { working, cargo, onDay, late, cut, wrong, lost, stars: [working, cargo, onDay].filter(Boolean).length, end: state.end, deadline: v.deadline,
     redo: state.redo, harm: state.harm, stuck: state.stuck, snags: state.snags, chain: longestChain(v, state) };
 }
 // Backwards from the crate that finished last: what each one was waiting for. This is what set the sailing day.
@@ -252,6 +289,7 @@ const POOR = {
   later: ['It is hard to build, and the first release should hold only easy work.', 'Nobody at the customer has ever mentioned it, so it can\'t matter.', 'The crew has no time for it, and time is the only thing that decides.'],
   blocked: ['The crew doesn\'t know how to build it yet, so it has to wait.', 'It would cost too much, and the customer wants to spend less this year.', 'It can start once the pilot is over and everybody has seen the results.'],
 };
+POOR.cut = ['It is the easiest part to build, so there is progress to show early on.', 'It is the part that every customer with a job like this one starts with.', 'It has the best screens to show at the end of the month, so the sponsor stays happy.'];
 const USUAL = { now: 'On most jobs like this one it sails.', later: 'On most jobs like this one it can wait.', blocked: 'On most jobs like this one nobody has agreed to it yet.', opt: 'On most jobs like this one it can go either way.' };
 // Questions from this voyage's own facts: every crate that something the customer said has moved.
 export function defendItems(v) {
@@ -265,6 +303,7 @@ export function defendItems(v) {
     const from = [v.changed && v.change, ...v.facts.map(id => v.p.facts.find(f => f.id === id))].find(f => f && (f.set || changeSet(v.p, f))[c.id]?.bin === c.bin);
     out.push({ q, good: c.text, bad: [...new Set([...usual, ...shuffled(r, POOR[c.bin])])].slice(0, 3), why: `${USUAL[b.bin]}${from ? ` The note from "${from.who}" changed that here.` : ''}` });
   }
+  if (v.big && cutRight(v)) { const s = crateIn(v, v.big.id); out.push({ q: `You cut the big crate and sent "${s.label}" first. Why that part?`, good: s.text, bad: POOR.cut, why: `The note from "${v.big.note.who}" decides it. Another customer would have needed the other part.` }); }
   return out;
 }
 // Which crate set the sailing day? Each one is tried a day shorter: only a crate on the longest chain moves the finish.

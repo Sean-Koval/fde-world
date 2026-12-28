@@ -1,6 +1,6 @@
 // Players made of rules, for the tests: do you have to read what the customer told you to win a voyage? A careful reader should
 // come home with three stars; every shortcut should come home with one, or none. Not used by the game itself.
-import { makeVoyage, bestPlan, bringNews, sail, judge, locked, crateIn, mustSail } from './docks-plan.js';
+import { makeVoyage, bestPlan, bringNews, sail, judge, locked, crateIn, mustSail, cutVoyage } from './docks-plan.js';
 import { rng, shuffled, subSeed } from './side.js';
 
 const FANCY = /model|agent|assistant|automat|dashboard|portal|chat|voice|fine-tun|train|every |all |live |app\b|predict/i;
@@ -13,7 +13,7 @@ export function byChain(v, ids) {
   return out;
 }
 const truth = v => Object.fromEntries(v.crates.map(c => [c.id, c.bin === 'opt' ? 'later' : c.bin]));
-const base = v => Object.fromEntries(v.crates.map(c => { const b = v.p.crates.find(x => x.id === c.id).bin; return [c.id, b === 'opt' ? 'later' : b]; }));
+const base = v => Object.fromEntries(v.crates.map(c => { const b = v.p.crates.find(x => x.id === c.id)?.bin || 'later'; return [c.id, b === 'opt' ? 'later' : b]; }));
 const nows = b => Object.keys(b).filter(id => b[id] === 'now');
 
 export const BOTS = {
@@ -39,7 +39,10 @@ export const BOTS = {
 };
 export function playBot(name, jobId, seed, opts) {
   const bot = BOTS[name], r = rng(subSeed(seed, 41)); let v = makeVoyage(jobId, seed, opts);
+  // the big crate: read the note, or guess, or cut it as last time, or never. how: 'need' | 'guess' | 'last' | 'layers' | 'whole'
+  if (v.big) { const h = opts.how ?? 'need', k = h === 'need' ? v.big.need : h === 'guess' ? (r() < 0.5 ? 0 : 1) : h === 'last' ? makeVoyage(jobId, Math.floor(r() * 1e9), opts).big.need : h; v = cutVoyage(v, k); }
   let { bins, order } = bot.plan(v, r), early = {};
+  if (opts?.lazy && bins.rest === 'now') { bins.rest = 'later'; order = order.filter(id => id !== 'rest'); }   // believes the cut was right
   if (!v.change) return judge(v, bins, sail(v, order));
   const at = sail(v, order, { until: v.newsDay });
   for (const id of locked(at)) early[id] = crateIn(v, id).bin;

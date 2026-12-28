@@ -1,6 +1,6 @@
 // What a voyage at the Docks says in words: the log while it runs, and what each choice came to at the end. Pure text.
 import { plural } from './side.js';
-import { crateIn, sail } from './docks-plan.js';
+import { crateIn, sail, cutRight, wellCut, wayDays, REST } from './docks-plan.js';
 
 const LANE = { us: 'Your crew', them: 'Their people' };
 export const day = n => `Day ${n}`;
@@ -9,6 +9,10 @@ const and = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and 
 // One line for the log, or null when nothing worth saying happened. e: an entry of sail().log.
 export function tell(v, e) {
   const c = crateIn(v, e.id), n = c.short, on = e.on && crateIn(v, e.on)?.short, t = day(e.day + 1);
+  const big = v.big && !cutRight(v) && e.type === 'done' ? v.big : null, D = big && wayDays(v);
+  if (big && big.how === 'whole' && c.id === big.id) return { t: day(e.day), text: `"${n}" is finished at last, after ${D.all} days. The part they needed first takes ${D.slice}.`, tone: 'bad', hold: 1500 };
+  if (big && big.how === 'layers' && c.id === REST) return { t: day(e.day), text: `Done: "${n}". Nobody can use it yet, because the other half isn't built.`, tone: 'bad', hold: 1500 };
+  if (big && typeof big.how === 'number' && c.id === big.id) return { t: day(e.day), text: `Done: "${n}". It works, but it isn't the part they were waiting for.`, tone: 'bad', hold: 1500 };
   if (e.type === 'done') return { t: day(e.day), text: c.who === 'wait' ? `The answer came back: "${n}".` : `Done: "${n}".`, tone: 'ok' };
   if (e.type === 'idle') return { t, text: `${LANE[e.lane]} can't start "${n}" before "${on}" is done. ${e.why}`, tone: 'warn' };
   if (e.type === 'snag') return { t, text: `${LANE[c.who === 'them' ? 'them' : 'us']} went to start "${n}" and found "${on}" has to come first. That cost a day. ${e.why}`.trim(), tone: 'warn', hold: 1100 };
@@ -33,7 +37,8 @@ export function starLines(v, o) {
     : o.lost.length ? `${names(v, o.lost.slice(0, 2))} ${o.lost.length > 1 ? 'were' : 'was'} left behind${o.lost.length > 2 ? `, and ${plural(o.lost.length - 2, 'more crate')} too` : ''}, so what sailed doesn't work yet.`
       : `${names(v, o.stuck.slice(0, 2).map(x => x.id))} could never be finished.`;
   const blockedAboard = o.wrong.find(w => w.got === 'now' && w.want === 'blocked');
-  const cargo = o.cargo ? (one ? `One crate was in the wrong place: ${names(v, [o.wrong[0].id])}. One is allowed.` : 'Every crate was in the right place.')
+  const cutWhy = !o.cut || o.cut.ok ? '' : o.cut.how === 'whole' ? 'You sailed the big crate whole, when a part of it was enough.' : o.cut.how === 'layers' ? 'You cut the big crate into layers, and one layer is no use without the other.' : `You cut the big crate, but the first part should have been "${crateIn(wellCut(v), v.big.id).label}".`;
+  const cargo = cutWhy ? `${cutWhy}${o.wrong.length > 1 ? ` ${o.wrong.length} crates were in the wrong place too.` : ''}` : o.cargo ? (one ? `One crate was in the wrong place: ${names(v, [o.wrong[0].id])}. One is allowed.` : 'Every crate was in the right place.')
     : blockedAboard && one ? `${names(v, [blockedAboard.id])} sailed before anybody said yes to it.` : `${o.wrong.length} crates were in the wrong place. One is allowed.`;
   const on = o.onDay ? `Finished on day ${o.end}, and she sails on day ${o.deadline}. Nothing had to be done twice.`
     : !o.working ? 'She can\'t be on time while part of the first release is missing.'
