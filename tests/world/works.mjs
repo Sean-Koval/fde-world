@@ -199,7 +199,15 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   await waitPage(() => !!document.querySelector('#round .wk-sum'), 20000);
   const r2 = await page.evaluate(() => ({ stars: window.__round.works.out?.stars, text: document.querySelector('#round .wk-sum')?.textContent || '', no: document.querySelectorAll('#round .wk-ev.no').length }));
   check(r2.stars === 0 && /Dropped at the spike/.test(r2.text) && /queue/i.test(r2.text) && r2.no === 1, `no queue: no stars, and the spike names the missing queue (${r2.stars})`);
+  const why = await page.evaluate(() => { const el = document.querySelector('#round .wk-ev.no'), st = getComputedStyle(el.querySelector('.wk-stamp')); return {
+    marks: [...document.querySelectorAll('#round .wk-runwrap .wk-bads i')].map(x => x.textContent).join(), n: el.querySelector('.wk-evn').textContent, on: document.querySelector('#round .wk-runwrap .wk-bad')?.dataset.partId,
+    trace: [...el.querySelectorAll('.wk-mini')].map(x => x.textContent + (x.classList.contains('stop') ? '!' : '')).join('>'), first: document.querySelector('#round .wk-first b')?.textContent || '', stamp: st.opacity === '1' && el.querySelector('.wk-stamp').textContent }; });
+  check(why.marks === why.n && why.on === 'llm' && why.trace === 'USERS>SEARCH>MODEL!', `the drawing marks the part that gave way, and the event shows how far requests got (${why.trace}, mark ${why.marks})`);
+  check(why.stamp === 'Breaks' && /Dropped at the spike/.test(why.first), 'the stamp shows, and it says what to fix first');
+  await press('#round [data-replay]'); await sleep(450);
+  check(await page.evaluate(() => !!document.querySelector('#round .wk-runwrap .hit')), 'a break can be watched again');
   await press('#round [data-edit]');
+  check(await page.evaluate(() => /Dropped at the spike/.test(document.querySelector('#round .wk-last')?.textContent || '')), 'back at the board, it still says what the last run broke on');
   await press('#round [data-part="queue"]'); await press('#round [data-slot="p0"]');
   d = await design();
   check(d.path.slice(0, 3).join() === 'queue,retriever,llm', `a part dropped on a full slot slides the rest along (${d.path.slice(0, 3)})`);
@@ -229,6 +237,29 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   check(/Legal/.test(cv.banner) && /EU/.test(cv.chip), `the third part brings the curveball: a new requirement chip (${cv.chip})`);
   if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-curve.png` });
   await press('#round [data-back]');
+
+  // Today's commission: a drawing that breaks, then one that holds with nothing spare. Its stamp shows in the week.
+  await waitPage(() => !!document.querySelector('#round [data-today]'), 3000);
+  const kept = await page.evaluate(() => localStorage.getItem('fdeg2.works'));
+  await press('#round [data-today]');
+  check(await page.evaluate(() => document.querySelectorAll('#round .wk-curve').length === 2 && document.querySelectorAll('#round .wk-req.new').length >= 1 && /Run the day/.test(document.querySelector('#round #wkRun')?.textContent || '')), 'today\'s commission shows its two changes and goes straight to a run');
+  await press('#round [data-part="audit"]'); await press('#round [data-part="audit"]');
+  check((await design()).side[0] === 'audit', 'a second press on a part puts it in the next free slot');
+  await press('#round #wkRun'); await press('#round [data-skip]');
+  check(await waitPage(() => /No stamp yet/.test(document.querySelector('#round .wk-sum')?.textContent || ''), 9000), 'a drawing that breaks gets no stamp');
+  await press('#round [data-edit]');
+  await page.evaluate(() => { window.__round.works.design = window.__works.todaysJob().answer; window.__bus.emit('hud:works', {}); }); await sleep(150);
+  await press('#round #wkRun'); await press('#round [data-skip]');
+  check(await waitPage(() => /Silver stamp/.test(document.querySelector('#round .wk-sum')?.textContent || ''), 9000), 'one that holds with nothing spare on a second run gets silver');
+  if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-today.png` });
+  await press('#round [data-back]');
+  const after = await page.evaluate(k => ({ day: document.querySelector('#round .wk-day.now')?.className || '', same: JSON.stringify(JSON.parse(localStorage.getItem('fdeg2.works')).briefs) === JSON.stringify(JSON.parse(k).briefs) || JSON.stringify(JSON.parse(localStorage.getItem('fdeg2.works')).briefs) }), kept);
+  check(/s2/.test(after.day), `the stamp shows in the week (${after.day})`);
+  // A table outside opens its level's briefs.
+  await closeSheet(); await sleep(150);
+  await standAt('({ x: z.tables[2].door.x, y: z.tables[2].door.y + 12 })'); await sleep(300); await interact();
+  await waitFor(x => x.sheet === 'Blueprint Works', 3000);
+  check(await page.evaluate(() => !!document.querySelector('#round [data-level="3"].from') && document.activeElement?.dataset.brief === 'cobalt'), 'an uncovered table opens the briefs of its level');
 
   // 8. Find the Break from the Test Rig
   await closeSheet(); await sleep(150);

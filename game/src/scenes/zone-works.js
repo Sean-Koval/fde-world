@@ -223,7 +223,7 @@ export const WORKS_LAYOUT = {
     if (spot.kind === 'napkin') return { title: 'Napkin math', status: 'Practice: price a month of model calls', cls: 'ok', key: tap ? 'TAP TO TRY' : 'E TO TRY' };
     if (spot.kind === 'wren') return { title: 'Wren, chief draftsperson', status: 'Has notes on system design.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     const L = LEVELS.find(l => l.n === spot.n), open = levelOpen(spot.n);
-    return { title: `Level ${L.n}: ${L.name}`, status: open ? `${levelStars(L.n)} of ${levelMax(L.n)} stars` : 'Locked', cls: open ? 'ok' : 'done', key: tap ? 'TAP TO LOOK' : 'E TO LOOK' };
+    return { title: `Level ${L.n}: ${L.name}`, status: open ? `${levelStars(L.n)} of ${levelMax(L.n)} stars` : 'Locked', cls: open ? 'ok' : 'done', key: open ? (tap ? 'TAP TO DRAW' : 'E TO DRAW') : tap ? 'TAP TO LOOK' : 'E TO LOOK' };
   },
   interact(z, spot) {
     const stop = () => { z.player.body.setVelocity(0, 0); z.target = null; };
@@ -231,8 +231,9 @@ export const WORKS_LAYOUT = {
     if (spot.kind === 'rig') { sfx('click'); stop(); bus.emit('hud:works', { game: 'breaks' }); return; }
     if (spot.kind === 'napkin') { sfx('paper'); stop(); bus.emit('hud:works', { game: 'napkin' }); return; }
     if (spot.kind === 'wren') { z.talk(z.wren, WREN_LINES, 'works-wren', 'Wren, chief draftsperson'); return; }
-    const L = LEVELS.find(l => l.n === spot.n), open = levelOpen(spot.n);
+    const L = LEVELS.find(l => l.n === spot.n);
+    if (levelOpen(spot.n)) { sfx('paper'); stop(); bus.emit('hud:works', { level: spot.n }); return; }
     sfx('blip');
-    world.hud?.toast(open ? `Level ${L.n}, ${L.name}: ${L.blurb} ${levelStars(L.n)} of ${levelMax(L.n)} stars so far.` : `Level ${L.n}, ${L.name}, is still covered. Earn two stars on two briefs of level ${L.n - 1} to open it.`, 5200);
+    world.hud?.toast(`Level ${L.n}, ${L.name}, is still covered. Earn two stars on two briefs of level ${L.n - 1} to open it.`, 5200);
   },
 };

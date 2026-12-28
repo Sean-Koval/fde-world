@@ -404,8 +404,17 @@ export function simulate(b, design, curved = false) {
   return { events, weak, stars: starsFor(weak.length), latency: latencyOf(B, d), cost: costOf(B, d), brief: B, extra: placed.filter(id => !needed.has(id)) };
 }
 
+// How far requests got in a break: the parts they passed, and the one where it went wrong (null: the line ran to the end,
+// and the gap only shows afterwards). Parts on the watch rail stand beside the line, so they stop nothing.
+export function traceOf(design, x) {
+  const p = line(cleanDesign(design)), i = p.indexOf(x.at);
+  return { passed: i < 0 ? p : p.slice(0, i), stop: i < 0 ? null : x.at };
+}
+// What changed between two runs of the same brief: weaknesses gone, still there and new.
+export const sinceLast = (was, now) => ({ fixed: was.filter(w => !now.includes(w)), still: now.filter(w => was.includes(w)), fresh: now.filter(w => !was.includes(w)) });
+
 /* ---------- saved state ---------- */
-const fresh = () => ({ briefs: {}, breaks: { tries: 0, best: 0, clears: 0 } });
+const fresh = () => ({ briefs: {}, breaks: { tries: 0, best: 0, clears: 0 }, days: {}, sealed: 0 });
 // The design review's part of a brief's record: its best result, the seal, and the questions asked last time.
 function cleanRv(r) {
   if (!r || typeof r !== 'object') return {};
@@ -419,10 +428,14 @@ export function loadWorks() {
   if (s && typeof s === 'object') {
     if (s.briefs && typeof s.briefs === 'object') for (const [id, v] of Object.entries(s.briefs)) if (briefById(id) && v && typeof v === 'object') WORKS.briefs[id] = { stars: Math.max(0, Math.min(3, v.stars | 0)), tries: Math.max(0, v.tries | 0), ...cleanRv(v.rv) };
     if (s.breaks && typeof s.breaks === 'object') WORKS.breaks = { tries: Math.max(0, s.breaks.tries | 0), best: Math.max(0, Math.min(BREAK_N, s.breaks.best | 0)), clears: Math.max(0, s.breaks.clears | 0) };
+    // Today's commission (core/works-daily.js): the last weeks' stamps, and how many days ended in one.
+    if (s.days && typeof s.days === 'object') for (const [d, v] of Object.entries(s.days).slice(-35)) if (/^\d{4}-\d\d-\d\d$/.test(d) && v && briefById(v.id)) WORKS.days[d] = { id: v.id, lv: v.lv === 3 ? 3 : 2, stars: Math.max(0, Math.min(3, v.stars | 0)), runs: Math.max(0, v.runs | 0) };
+    WORKS.sealed = Math.max(0, s.sealed | 0);
   }
   return WORKS;
 }
 const save = () => store.set('works', WORKS);
+export const saveWorks = save;
 export function resetWorks() { Object.assign(WORKS, fresh()); store.del('works'); }
 loadWorks();
 
@@ -635,7 +648,8 @@ export function napkinCase(seed) {
     { v: bill * 12, why: 'That is a year of bills. They asked for a month.' },
     { v: bill / 10, why: 'Ten times too low: a zero went missing somewhere in the volume or the price.' },
     { v: bill / 4, why: 'That is about a week. Count every day of the month.' },
-    ...(day ? [{ v: bill / 30, why: 'That is one day\'s bill. A month is about 30 days of it.' }] : []),
+    // A volume given by the month has no daily figure to slip on, so it gets another way to land low.
+    day ? { v: bill / 30, why: 'That is one day\'s bill. A month is about 30 days of it.' } : { v: bill / 30, why: 'That is one day\'s share. The volume they gave is already for a whole month.' },
   ];
   const right = niceDollars(bill), seen = new Set([right]), under = Math.floor(r() * 4);
   const pool = shuffleN(r, slips.length).map(i => ({ ...slips[i], v: niceDollars(slips[i].v) })).filter(x => !seen.has(x.v) && seen.add(x.v));
