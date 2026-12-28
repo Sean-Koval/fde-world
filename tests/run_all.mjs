@@ -42,6 +42,7 @@ const steps = [
   ['the mistaken belief behind the ask: repeating it is not spotting it', 'node tests/round/belief.test.mjs'],
   ['drawn boards and hand-built test sets count, and the debrief never asks for what they show', 'node tests/round/shown.test.mjs'],
   ['whole rounds by people who saw only the case facts: every card separates strong, middling and weak', 'node tests/round/wide.test.mjs'],
+  ['fresh blind rounds, hands and all: strong ones are hired, vague, copied and nonsense ones earn next to nothing', 'node tests/round/fresh.test.mjs'],
   ['follow-ups and finding tags', 'node tests/round/followup.test.mjs'],
   ['open questions get a lead, and following up earns the fact', 'node tests/round/leads.test.mjs'],
   ['hints that know what you found', 'node tests/round/hints.test.mjs'],

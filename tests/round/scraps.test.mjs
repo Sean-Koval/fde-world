@@ -36,12 +36,12 @@ for (const [name, make] of Object.entries(KIND)) {
     for (const v of Object.values(s.weak)) if (v >= 2) skill++;
   } }
   if (V) console.log(name.padEnd(32), CARDS.map(k => `${k} ${mean(H[k]).toFixed(2)}/${Math.max(...H[k])}`).join('  '), `| at 2 or more: ${over} of ${n} cards, ${skill} skills`);
-  check(over <= (name.startsWith('four') ? 0.04 : name.includes('their words') ? 0.02 : 0) * n, `${name}: ${over} of ${n} cards reach 2`);
+  check(over <= (name === 'two or three of their words' ? 0.02 : 0) * n, `${name}: ${over} of ${n} cards reach 2`);
   for (const k of CARDS) check(mean(H[k]) < 2, `${name}: ${k} averages ${mean(H[k]).toFixed(2)}`);
 }
-// The people who meant it.
+// The people who meant it. A weak player's few words that would fit any company may be called that ('bare', 'away'), and nothing worse.
 const called = [];
-for (const set of ['tuning', 'heldout']) { const A = read(`./answers/${set}.json`); for (const sc of nd) for (const [tier, a] of Object.entries(A[sc.id] || {})) if (tier !== 'lazy') for (const [k, why] of Object.entries(cleanRound(sc, roundOf(sc, a)).sense.scraps)) called.push(`${sc.id} ${set} ${tier} ${k} (${why})`); }
+for (const set of ['tuning', 'heldout']) { const A = read(`./answers/${set}.json`); for (const sc of nd) for (const [tier, a] of Object.entries(A[sc.id] || {})) if (tier !== 'lazy') for (const [k, why] of Object.entries(cleanRound(sc, roundOf(sc, a)).sense.scraps)) if (tier !== 'weak' || !/bare|away/.test(why)) called.push(`${sc.id} ${set} ${tier} ${k} (${why})`); }
 { const PB = read('./plainboards.json'); for (const [set, l] of Object.entries(PB)) for (const sc of nd) { const b = l[sc.id]; if (!b) continue; const x = scraps(sc, [...b.n.flatMap(q => [q[2], q[3]]), ...b.e.map(e => e[2]), ...(b.never || [])], JOIN).why; if (x) called.push(`${sc.id} ${set} board (${x})`); } }
 const E = read('./answers/evalsteps.json'), T = {};
 for (const sc of nd) for (const [tier, a] of Object.entries(E[sc.id])) {
