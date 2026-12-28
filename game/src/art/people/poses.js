@@ -226,6 +226,10 @@ const READ = [
   stand(0.4, { hPitch: 13, aL: [-3.0, -5.6, 7.8], aR: [-3.0, -5.6, 7.8], prop: 'paper', blink: 1, eL: [0.9, -0.6, -0.3], eR: [0.9, -0.6, -0.3] }),
 ];
 
+// Under an umbrella: the near hand up at the chest, holding the handle (world/brolly.js draws the umbrella itself).
+const GRIP = { aR: [-1.0, -4.6, 7.4], eR: [0.9, -0.8, -0.2] };
+const BROLLY = [stand(0, GRIP), stand(1, GRIP), stand(0.4, { ...GRIP, blink: 1 }), stand(0.5, { ...GRIP, hPitch: -9, gaze: [1, 1] })];
+
 export const ANIMS = {
   idle: list(IDLE, [[0, 620], [1, 620], [0, 620], [1, 560], [2, 120], [0, 560], [1, 620], [3, 900], [0, 560], [1, 620], [2, 120], [0, 560], [1, 620], [5, 1500], [0, 560], [1, 620], [4, 850], [0, 420], [2, 120]]),
   walk: { frames: 8, at: i => walk(i, 8), fps: 11, loop: true },
@@ -253,6 +257,8 @@ export const ANIMS = {
   dance: { frames: 8, at: i => DANCE[i], fps: 10, loop: true },
   clap: list(CLAP, [[0, 110], [1, 90]]),
   read: list(READ, [[0, 1100], [1, 1100], [2, 120], [0, 900], [1, 1200]]),
+  brolly: list(BROLLY, [[0, 640], [1, 640], [0, 640], [2, 120], [1, 640], [3, 1200]]),
+  brollywalk: { frames: 8, at: i => ({ ...walk(i, 8), ...GRIP }), fps: 11, loop: true },
   ride: { frames: 4, at: i => ride(i, 4, true), fps: 6, loop: true },
   rideidle: { frames: 4, at: i => ride(i, 4, false), fps: 3, loop: true },
 };

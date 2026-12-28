@@ -91,7 +91,7 @@ function makeAnim(am, p, anim, dir, k) {
   finish(s);
   const f = (i, ms) => (ms ? { key: s.tk, frame: i, duration: ms } : { key: s.tk, frame: i });
   const frames = a.ms ? a.ms.map(([i, ms]) => f(i, ms)) : Array.from({ length: a.frames }, (_, i) => f(i));
-  const rate = anim === 'walk' ? WALK_FPS : anim === 'run' ? RUN_FPS : a.fps || 8;
+  const rate = anim === 'walk' || anim === 'brollywalk' ? WALK_FPS : anim === 'run' ? RUN_FPS : a.fps || 8;
   am.create({ key: k, frames, frameRate: rate, repeat: a.loop === false ? 0 : -1 });
 }
 
