@@ -53,12 +53,12 @@ function medalDetail(m, pins, all) {
     return next.length ? `<div class="wd-det wd-near"><b class="wd-nh">Almost yours</b>${next.map(n => `<button class="wd-nr" data-msel="${n.id}">${awardImg(n, 'aw-s')}<span><b>${esc(nextName(n))}</b>${awardMeter(n)}<small>${esc(nearLine(n) || n.how)}</small></span></button>`).join('')}</div>`
       : '<div class="wd-det"><p>Every badge and medal is yours.</p></div>';
   }
-  const on = pins.includes(m.id), gifts = rewardsForAward(m.id).filter(i => !m.craft || i.req.lv > m.lv).map(i => i.label), more = m.craft ? m.lv < 3 : !m.got;
+  const on = pins.includes(m.id), gifts = rewardsForAward(m.id).filter(i => !m.levelled || i.req.lv > m.lv).map(i => i.label), more = m.levelled ? m.lv < 3 : !m.got;
   const from = m.from ? `${m.from.name ? `Earned at <b>${esc(m.from.name)}</b>` : 'Earned'}${m.from.date ? ` on ${esc(when(m.from.date))}` : ''}${m.from.verdict ? `, with ${/^[aeiou]/i.test(m.from.verdict) ? 'an' : 'a'} ${esc(m.from.verdict)} verdict` : ''}.` : 'Earned.';
   return `<div class="wd-det${m.got ? ' got' : ''}"><div class="wd-dh">${awardImg(m)}<div><b>${esc(m.label)}</b>
-      ${m.got ? `<p>${esc(m.for)}</p>${m.craft && more ? '' : `<p class="mute">${from}${m.note ? ` ${esc(m.note)}.` : ''}</p>`}` : ''}
-      ${more ? `<p class="lk">${m.craft ? '' : '<b>How to earn it.</b> '}${esc(m.how)}</p>${awardMeter(m)}<small class="mute">${esc(m.craft && m.lv ? craftProof(m) : nearLine(m))}</small>` : ''}
-      ${gifts.length ? `<p class="mute">${!m.craft && m.got ? 'It opened' : 'It opens'} ${esc(gifts.join(', '))}.</p>` : ''}</div></div>
+      ${m.got ? `<p>${esc(m.for)}</p>${m.levelled && more ? '' : `<p class="mute">${from}${m.note ? ` ${esc(m.note)}.` : ''}</p>`}` : ''}
+      ${more ? `<p class="lk">${m.levelled ? '' : '<b>How to earn it.</b> '}${esc(m.how)}</p>${awardMeter(m)}<small class="mute">${esc(m.craft && m.lv ? craftProof(m) : nearLine(m))}</small>` : ''}
+      ${gifts.length ? `<p class="mute">${!m.levelled && m.got ? 'It opened' : 'It opens'} ${esc(gifts.join(', '))}.</p>` : ''}</div></div>
     <div class="row">${m.got ? `<button class="btn${on ? ' ghost' : ''}" data-pin="${m.id}">${on ? 'Take off' : 'Pin it on'}</button>` : ''}<button class="btn ghost" data-msel="">Almost yours</button></div></div>`;
 }
 
@@ -73,8 +73,8 @@ export function wardrobeHTML(C) {
   if (tab === 'medals') {
     const sel = meds.find(m => m.id === C.wdMedal) || null;
     const case1 = (list, name, cls = '') => `<div class="wd-shelf ${cls}"><span class="wd-plate">${name}</span>${list.map(m => `<button class="wd-slot${m.got ? ' got' : ''}${pins.includes(m.id) ? ' pinned' : ''}${C.wdMedal === m.id ? ' sel' : ''}" data-msel="${m.id}" aria-label="${esc(m.label)}${m.got ? (pins.includes(m.id) ? ', wearing it' : ', earned') : ', not earned yet'}">
-      ${awardImg(m)}<small>${esc(m.name.replace('Pride of ', ''))}</small>${m.craft || (!m.got && m.close > 0) ? awardMeter(m) : ''}</button>`).join('')}</div>`;
-    body = `<div class="wd-case">${case1(meds.filter(m => m.craft), 'Craft', 'craft')}${case1(meds.filter(m => !m.craft && !m.district), 'Skill')}${case1(meds.filter(m => m.district), 'Districts')}</div>`;
+      ${awardImg(m)}<small>${esc(m.name.replace('Pride of ', ''))}</small>${m.levelled || (!m.got && m.close > 0) ? awardMeter(m) : ''}</button>`).join('')}</div>`;
+    body = `<div class="wd-case">${case1(meds.filter(m => m.craft), 'Craft', 'craft')}${case1(meds.filter(m => m.side), 'Side areas', 'side')}${case1(meds.filter(m => !m.levelled && !m.district), 'Skill')}${case1(meds.filter(m => m.district), 'Districts')}</div>`;
     detail = medalDetail(sel, pins, meds);
   } else {
     const items = cat.filter(i => i.slot === tab).sort((a, b) => RARITY[a.rarity].rank - RARITY[b.rarity].rank), sel = items.find(i => i.id === (tryIt ? tryIt.id : C.wdSel)) || items.find(i => w[tab] === i.id) || null;

@@ -76,7 +76,6 @@ const HEM = { blazer: -2.6, suit: -3.0, cardigan: -3.0, sweater: -1.2, hoodie: -
 export const DECO = {
   grid: (u, v, p, R) => { if (((u + 60) % 2.9) < 0.7 || ((v + 60) % 2.9) < 0.7) { p.m = R.m('chalk'); p.b = 0; } },
   stars: (u, v, p, R) => { const c = Math.floor((v + 60) / 3.9), a = (u + 60 + (c % 2) * 2.7) % 5.4, b = (v + 60) % 3.9; if (Math.abs(a - 2.7) + Math.abs(b - 1.9) < 1) { p.m = R.m('gold'); p.b = 0.5; } },
-  tartan: (u, v, p) => { const a = ((u + 60) % 3.6) < 1.1, b = ((v + 60) % 3.6) < 1.1; if (a || b) p.b -= a && b ? 1.6 : 0.8; },
 };
 
 // The front of the trunk, painted by where a point is: x across (figure's left is +), y up from the hips, z forward.

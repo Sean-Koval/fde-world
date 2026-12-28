@@ -18,7 +18,7 @@ export const OUTFIT_LOOKS = {
   drafter: { outfit: 'coverall', top: 'denim', inner: 'white', accent: 'orange', bottom: 'denim', shoes: 'brown' },
   trench: { outfit: 'trench', top: 'camel', inner: 'white', accent: 'burgundy', bottom: 'charcoal', shoes: 'brown' },
   tuxedo: { outfit: 'suit', top: 'black', inner: 'white', accent: 'burgundy', bottom: 'black', shoes: 'dark', tie: true },
-  capecoat: { outfit: 'trench', top: 'khaki', inner: 'white', accent: 'rust', bottom: 'charcoal', shoes: 'brown', pattern: 'tartan' },
+  capecoat: { outfit: 'trench', top: 'khaki', inner: 'white', accent: 'rust', bottom: 'charcoal', shoes: 'brown' },
   blueprint: { outfit: 'trench', top: 'denim', inner: 'white', accent: 'orange', bottom: 'charcoal', shoes: 'dark', pattern: 'grid' },
   masterrobe: { outfit: 'trench', top: 'navy', inner: 'cream', accent: 'mustard', bottom: 'black', shoes: 'dark', pattern: 'stars' },
   goldjacket: { outfit: 'blazer', top: 'mustard', inner: 'white', accent: 'black', bottom: 'black', shoes: 'dark' },

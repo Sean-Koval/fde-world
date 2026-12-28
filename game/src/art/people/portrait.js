@@ -2,6 +2,7 @@
 // sprite, drawn four times larger; the face is drawn here in detail and follows the head as it turns.
 import { Raster, mv, hexRgb, clamp } from './rig.js';
 import { build, setMats } from './body.js';
+import { drawCreature } from './creatures.js';
 import { EXPR, exprOf, EYES, LIPS, GLASS } from './face.js';
 import { SKIN, HAIR, pick } from './colours.js';
 import { ANIMS, REST } from './poses.js';
@@ -21,6 +22,8 @@ const HOLD = {
 export function drawBust(data, dw, dx, dy, spec, expr = 'neutral', { eyes = 'open', mouth = 0, breath = 0 } = {}) {
   const R = RP || (RP = new Raster(PSIZE, PSIZE, PSIZE / 2, 0, 2.55, 7 * PI / 180));
   const h = HOLD[expr] || {}, pose = { ...REST, ...ANIMS.idle.at(0), ...h, face: expr, breath };
+  const av = spec.worn && spec.worn.avatar;
+  if (av === 'chicken' || av === 'robot') { creatureBust(data, dw, dx, dy, spec, av, pose, eyes, mouth); return; }
   setMats(R, spec); R.mat('gemr', ['#4f1f2e', '#7f2e38', '#dc4b4e', '#ff9a90'], 'glow', 2); R.mat('gemb', ['#1e2a4f', '#2c4d86', '#4ba0e0', '#c0ecff'], 'glow', 2);
   // stand so the head lands in the same place whatever the height
   const T = clamp(spec.tall || 1, 0.86, 1.1), stoop = (spec.stoop || 0) * 0.3;
@@ -30,6 +33,14 @@ export function drawBust(data, dw, dx, dy, spec, expr = 'neutral', { eyes = 'ope
   R.settle();
   face(R, spec, J, exprOf(expr === 'neutral' && spec.rest ? spec.rest : expr), eyes, mouth, pose);
   R.ink(data, dw, dx, dy);
+}
+
+// The two avatars that are not people get their own close-up: the same figure, framed on its head.
+let RC = null;
+function creatureBust(data, dw, dx, dy, spec, id, pose, eyes, mouth) {
+  const k = id === 'chicken' ? 3.5 : 2.55, R = RC && RC.k === k ? RC : (RC = new Raster(PSIZE, PSIZE, PSIZE / 2, 0, k, 7 * PI / 180));
+  setMats(R, spec); R.ox = PSIZE / 2 - 2; R.oy = (id === 'chicken' ? 46 : 52) + (id === 'chicken' ? 23.5 : 35) * k * 0.985;
+  R.begin(24); drawCreature(R, id, spec, 'idle', 0, { ...pose, mouth, blink: eyes === 'shut' ? 1 : 0 }); R.settle(); R.ink(data, dw, dx, dy);
 }
 
 function face(R, spec, J, e, eyes, mouth, pose) {
@@ -138,6 +149,7 @@ function glasses(spec, shades, mono, X, Y, Z, ax, s, EX, EY, base, col) {
   const x = ax - EX - 0.05, y = Y - EY - 0.05, rw = 2.7, rh = kind === 'half' ? 1.9 : 2.25;
   let d;
   if (kind === 'round' || mono) d = sqrt(x * x + y * y) - 2.45; else { const qx = abs(x) - rw + 0.8, qy = abs(y) - rh + 0.8; d = sqrt(max(qx, 0) ** 2 + max(qy, 0) ** 2) + min(max(qx, qy), 0) - 0.8; }
+  if (mono) { if (abs(d) < 0.46) return x + y < -0.4 ? [122, 74, 24] : x + y > 1.6 ? [255, 240, 176] : [226, 168, 60]; if (d < 0) return mixc(col || base, [214, 236, 250], x + y > 0.8 && x + y < 1.5 ? 0.75 : 0.28); if (abs(x - 1.9 - y * -0.06) < 0.26 && y < -2.4 && y > -7.5) return ((y * 3 | 0) % 2) ? [226, 168, 60] : [150, 96, 34]; return null; }
   if (abs(d) < 0.24 && !(kind === 'half' && y > 0.2 && false) && !(kind === 'half' && y < -0.6)) return fr;
   if (d < 0) {
     if (shades) return x + y * 0.8 > 0.9 && x + y * 0.8 < 1.6 ? [120, 150, 190] : [38, 32, 52];

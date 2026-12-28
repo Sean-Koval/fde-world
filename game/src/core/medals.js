@@ -9,7 +9,7 @@ import { PRO } from './progress.js';
 import { pushScore } from './scope.js';
 import { BRIEFS, starsOf } from './works.js';
 import { TOP as SPIRE_TOP } from './tower.js';
-import { CRAFTS, craftState, craftHow, isCraft, LEVEL_WORD } from './crafts.js';
+import { CRAFTS, SIDES, craftState, craftHow, sideState, sideHow, isLevelled, LEVEL_WORD } from './crafts.js';
 
 export const PIN_MAX = 3;
 const DIMS = ['discovery', 'problem', 'plan', 'design', 'evals', 'exec'];
@@ -37,8 +37,9 @@ export const companiesIn = d => index.scenarios.filter(s => !s.sample && (d.v ? 
 // val, at: for a medal won on one score, how to read that score and what it needs, so the case can say how near you are.
 const one = (f, note, val, at) => (h) => { const e = firstWhere(h, f); return { got: e, have: e ? 1 : 0, need: 1, note: e && note ? note(e) : '', ...(val && !e ? { best: Math.max(0, ...h.map(val)), at } : {}) }; };
 export const MEDALS = [
-  ...CRAFTS.map(c => ({ id: c.id, label: c.label, part: c.part, craft: true, how: craftHow(c.part, 0), for: c.for,
+  ...CRAFTS.map(c => ({ id: c.id, label: c.label, part: c.part, craft: true, levels: lv => craftHow(c.part, lv), how: craftHow(c.part, 0), for: c.for,
     test: (h, x) => { const s = craftState(c.dim, h, x.floor); return { ...s, got: s.from }; } })),
+  ...SIDES.map(d => ({ id: d.id, label: d.label, side: true, unit: d.unit, levels: lv => sideHow(d, lv), how: sideHow(d, 0), for: d.for, test: (h, x) => sideState(d, x, x.floor) })),
   { id: 'first_strong', label: 'First strong hire', how: 'Get a Strong hire verdict.', for: 'A whole engagement, start to finish, that a hiring panel would fight over.',
     test: one(h => h.avg >= 3.75 && !h.af, null, h => (h.af ? 0 : h.avg), 3.75) },
   { id: 'scope', label: 'Held the line', how: 'When someone asks to add to the first slice, keep it whole and offer a fair trade.', for: 'A stakeholder pushed for more and the first slice still shipped as planned.',
@@ -79,13 +80,15 @@ const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 function read() {
   const v = store.get('wardrobe', {}) || {}, m = isObj(v.medals) ? v.medals : {};
   const log = {}, held = {};
-  if (isObj(m.log)) for (const k of Object.keys(m.log)) { const e = m.log[k]; if (medalById(k) && isObj(e) && DATE.test(e.d)) log[k] = { d: e.d, sid: typeof e.sid === 'string' ? e.sid : '', ...(isCraft(k) ? { lv: Math.max(1, Math.min(3, e.lv | 0)) } : {}) }; }
+  if (isObj(m.log)) for (const k of Object.keys(m.log)) { const e = m.log[k]; if (medalById(k) && isObj(e) && DATE.test(e.d)) log[k] = { d: e.d, sid: typeof e.sid === 'string' ? e.sid : '', ...(isLevelled(k) ? { lv: Math.max(1, Math.min(3, e.lv | 0)) } : {}) }; }
   if (isObj(m.held)) for (const k of Object.keys(m.held)) if (verticalOf(k) && DATE.test(m.held[k])) held[k] = m.held[k];
   return { log, held, pins: Array.isArray(m.pins) ? [...new Set(m.pins.filter(id => medalById(id)))].slice(0, PIN_MAX) : null };
 }
 function write(m) { const v = store.get('wardrobe', {}) || {}; store.set('wardrobe', { ...v, medals: m }); }
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const extras = m => ({ held: m.held, works: BRIEFS.filter(b => b.level > 1 && starsOf(b.id) >= 3).length, spire: ((store.get('tower', null) || {}).top) | 0 });
+const extras = m => ({ held: m.held, works: BRIEFS.filter(b => b.level > 1 && starsOf(b.id) >= 3).length, spire: ((store.get('tower', null) || {}).top) | 0,
+  stars3: BRIEFS.filter(b => starsOf(b.id) >= 3).length, sails: Object.values((store.get('docks', null) || {}).best || {}).filter(v => v >= 3).length,
+  known: Object.values((store.get('yard', null) || {}).sys || {}).filter(v => v && (v.right | 0) >= 3).length });
 
 let FORCE = false; // tests and previews
 export function _forceMedals(v = true) { FORCE = !!v; tell([]); }
@@ -94,9 +97,9 @@ export function _forceMedals(v = true) { FORCE = !!v; tell([]); }
 export function medals(hist = null, x = null) {
   const m = hist ? { log: {}, held: (x && x.held) || {} } : read(), h = (hist || PRO.hist || []).filter(r => r && r.date), ex = x || extras(m);
   return MEDALS.map((d) => {
-    const log = m.log[d.id], r = d.test(h, d.craft ? { ...ex, floor: FORCE ? 3 : log ? log.lv : 0 } : ex), lv = r.lv | 0, got = !!r.got || !!log || FORCE, done = d.craft ? lv === 3 : got;
+    const log = m.log[d.id], r = d.test(h, d.levels ? { ...ex, floor: FORCE ? 3 : log ? log.lv : 0 } : ex), lv = r.lv | 0, got = !!r.got || !!log || FORCE, done = d.levels ? lv === 3 : got;
     const e = r.got && r.got !== true ? r.got : log ? h.find(q => q.sid === log.sid && q.date === log.d) || { sid: log.sid, date: log.d, name: (index.scenarios.find(s => s.id === log.sid) || {}).company } : null;
-    return { id: d.id, craft: !!d.craft, lv, name: d.label, label: lv ? `${d.label}, ${LEVEL_WORD[lv]}` : d.label, how: d.craft ? craftHow(d.part, lv) : d.how, for: d.for, district: d.district || '',
+    return { id: d.id, craft: !!d.craft, side: !!d.side, levelled: !!d.levels, unit: d.unit || (d.craft ? 'companies' : ''), lv, name: d.label, label: lv ? `${d.label}, ${LEVEL_WORD[lv]}` : d.label, how: d.levels ? d.levels(lv) : d.how, for: d.for, district: d.district || '',
       got, have: done ? r.need : r.have, need: r.need, ...nearness(r, done), ...(d.craft && !done ? { counted: r.in.map(nameOf).filter(Boolean), short: r.short && nameOf(r.short.sid) ? { name: nameOf(r.short.sid), v: r.short.v } : null } : {}), note: r.note || '',
       from: e && e.date ? { sid: e.sid || '', name: e.name || '', date: e.date, verdict: e.verdict || '' } : null };
   });
@@ -110,7 +113,7 @@ function nearness(r, done) {
 }
 /** The next few to aim for: the nearest first, only ones you have begun (or bronze crafts, for a new player). */
 export function nextMedals(n = 3, all = medals()) {
-  const open = all.filter(m => (m.craft ? m.lv < 3 : !m.got)), on = open.filter(m => m.close > 0).sort((a, b) => b.close - a.close);
+  const open = all.filter(m => (m.levelled ? m.lv < 3 : !m.got)), on = open.filter(m => m.close > 0).sort((a, b) => b.close - a.close);
   return (on.length ? on : open.filter(m => m.craft)).slice(0, n);
 }
 /** The six crafts, for the career page: { id, label, lv, have, need, how, near }. */
@@ -122,7 +125,7 @@ export function pinned() {
   return (p || medalIds().slice(0, PIN_MAX)).filter(id => got.has(id)).slice(0, PIN_MAX);
 }
 /** The same three, as the art wants them: a craft carries its level (c_plan2). Goes into spec.worn.medals. */
-export function pinnedLook() { const all = medals(), p = pinned(); return p.map((id) => { const m = all.find(x => x.id === id); return m && m.craft ? id + m.lv : id; }); }
+export function pinnedLook() { const all = medals(), p = pinned(); return p.map((id) => { const m = all.find(x => x.id === id); return m && m.levelled ? id + m.lv : id; }); }
 export function togglePin(id) {
   if (!medalIds().includes(id)) return { ok: false, error: 'Not earned yet.' };
   const m = read(), cur = pinned(), on = cur.includes(id);
@@ -142,10 +145,10 @@ export function noteRound(sc, R, date = today()) {
 export function freshMedals() {
   const m = read(), v = store.get('wardrobe', {}) || {}, first = !isObj(v.medals) || !isObj(v.medals.log);
   if (FORCE) return { items: [], first: false };
-  const now = medals().filter(x => x.got && (!m.log[x.id] || (x.craft && x.lv > m.log[x.id].lv)));
+  const now = medals().filter(x => x.got && (!m.log[x.id] || (x.levelled && x.lv > m.log[x.id].lv)));
   if (!now.length && !first) return { items: [], first: false };
   const pins = m.pins ? m.pins.slice() : [];
-  for (const x of now) { m.log[x.id] = { d: x.from ? x.from.date : today(), sid: x.from ? x.from.sid : '', ...(x.craft ? { lv: x.lv } : {}) }; if (pins.length < PIN_MAX && !pins.includes(x.id)) pins.push(x.id); }
+  for (const x of now) { m.log[x.id] = { d: x.from ? x.from.date : today(), sid: x.from ? x.from.sid : '', ...(x.levelled ? { lv: x.lv } : {}) }; if (pins.length < PIN_MAX && !pins.includes(x.id)) pins.push(x.id); }
   m.pins = pins; write(m);
   if (now.length) tell(now);
   return { items: now, first };
@@ -158,6 +161,10 @@ const SAY = {
   c_plan: ['Small slices, wasn\'t it? I like small slices.'],
   c_design: ['They say your designs don\'t fall over. Ours could learn from that.'],
   c_evals: ['You bring real numbers. That\'s rarer than you\'d think.'],
+  s_works: ['You built that one at the Works? It\'s still standing!'],
+  s_docks: ['Everything in the right order, they say down at the Docks.'],
+  s_yard: ['They say you know every wire in the Yard.'],
+  s_spire: ['How\'s the view from up there?'],
   c_exec: ['Finally, someone who says it in plain words.'],
   first_strong: ['Is that the strong hire medal? They don\'t hand those out.', 'A strong hire. We\'re in good hands, then.'],
   scope: ['So you\'re the one who says no nicely. Good.', 'Held the Line, is it? I\'ll keep my extra asks to myself.'],

@@ -87,7 +87,7 @@ export async function run(assert) {
   ok(unlockToast({ items: [], first: false }) === '', 'no toast when nothing is new');
   // medals: every one has art, a rule, what it was for, and marks skill
   store.del('wardrobe'); reloadWardrobe(); _forceMedals(false);
-  ok(new Set(MEDALS.map(m => m.id)).size === MEDALS.length && MEDALS.every(m => (m.craft ? BADGE_ART[m.id] && [1, 2, 3].every(l => MEDAL_ART[m.id + l]) : MEDAL_ART[m.id]) && m.label && m.how && m.for), 'every medal has a picture, a rule and a story');
+  ok(new Set(MEDALS.map(m => m.id)).size === MEDALS.length && MEDALS.every(m => (/^[cs]_/.test(m.id) ? BADGE_ART[m.id] && [1, 2, 3].every(l => MEDAL_ART[m.id + l]) : MEDAL_ART[m.id]) && m.label && m.how && m.for), 'every medal has a picture, a rule and a story');
   const rd = (o) => ({ sid: 'hc-refill-01', name: 'Brightwater', tier: 2, date: '2026-12-01', verdict: 'Hire', avg: 3.3, af: 0, fin: {}, weak: {}, ...o });
   const got = (h, x) => medals(h, x || { held: {}, works: 0, spire: 0 }).filter(m => m.got).map(m => m.id);
   ok(got([]).length === 0, 'no rounds, no medals');
@@ -143,6 +143,13 @@ export async function run(assert) {
   ok(st(CO.map(at(4, { rep: true }))).lv === 0 && st(CO.map(at(4, { af: 1 }))).lv === 0 && got(Array.from({ length: 60 }, () => rd({ avg: 1.1, fin: six(1.4) }))).length === 0, 'replays, unsafe rounds and sixty rounds of nonsense earn nothing');
   ok(crafts(medals([], { held: {}, works: 0, spire: 0 })).length === 6 && nextMedals(3, medals([], { held: {}, works: 0, spire: 0 })).every(m => m.craft), 'a new player aims at the crafts');
   const nx = nextMedals(3, medals([rd({ weak: { injection: 3.4 }, fin: { plan: 2.9 } })], { held: {}, works: 0, spire: 0 })); ok(nx[0].id === 'injection' || nx[0].id === 'c_plan', 'the nearest comes first');
+  // side areas: results move them, tries don't, and none of it counts as a medal
+  store.set('docks', { tries: 90, best: { a: 2, b: 1 } }); store.set('yard', { sys: { crm: { seen: 40, right: 2 } } }); store.set('tower', { top: 2 });
+  ok(medals().filter(m => m.side).every(m => !m.got) && medals().filter(m => m.side).length === 4, 'ninety tries without three stars earn nothing');
+  store.set('docks', { best: Object.fromEntries([...'abcd'].map(k => [k, 3])) }); store.set('yard', { sys: { crm: { seen: 3, right: 3 } } }); store.set('tower', { top: 12 });
+  { const s = Object.fromEntries(medals().filter(m => m.side).map(m => [m.id, m])); ok(s.s_docks.lv === 2 && s.s_docks.have === 4 && s.s_docks.need === 8 && s.s_yard.lv === 1 && s.s_spire.lv === 3 && s.s_works.lv === 0, 'four good voyages are silver, one system bronze, the top floor gold');
+    ok(/^Gold: three stars on 8 voyages/.test(s.s_docks.how) && !progressFacts().medals.some(id => /^s_/.test(id)), 'each says what the next level takes'); }
+  store.del('docks'); store.del('yard'); store.del('tower');
   // a level once reached is kept, announced once, and carried onto the jacket
   const was = PRO.hist; PRO.hist = CO.slice(0, 3).map(at(3.6)); store.del('wardrobe'); reloadWardrobe();
   const f2 = freshMedals(); ok(f2.items.some(m => m.id === 'c_discovery' && m.lv === 2) && !freshMedals().items.length && pinnedLook().includes('c_discovery2'), 'silver is announced once and worn as silver');
