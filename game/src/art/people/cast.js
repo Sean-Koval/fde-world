@@ -148,6 +148,15 @@ export const CAST = {
   'works-lead': 's4 h=slick.black o=turtleneck.black p=grey.white a=mid f=long b=slim t=1.05 gl=round beard=short hold=rolls',
   'yard-operator': 's6 h=highpony.rose o=coverall.denim p=denim.red f=round b=slim t=0.95 lash hat=headphones rest=happy',
 
+  // ---- the shops of Harbor Park
+  'cafe-wim': 's5 h=twists.black o=apron.white.cream.teal p=charcoal.dark a=mid f=round b=broad beard=short roll hold=mug rest=happy',
+  'bakery-odile': 's2 h=bun.grey o=apron.white.cream.rust p=brown.brown a=old f=round b=soft lash lip=nude rest=content',
+  'books-casimir': 's1 h=sidepart.salt o=cardigan.forest.cream.burgundy p=brown.brown tie a=old f=long b=slim t=1.05 gl=half hold=binder.brown',
+  'flowers-june': 's6 h=afropuff.black o=apron.sage.cream.forest p=denim.brown f=heart b=mid lash gear=hoops roll rest=happy',
+  'cafe-abel': 's4 h=crop.black o=bomber.navy.white p=charcoal.dark a=mid f=square b=mid beard=moustache rest=content',
+  'hill-pim': 's3 h=curly.brown o=apron.white.sky.navy p=denim.white f=round b=slim t=0.95 roll freckles',
+  'books-remy': 's7 h=locs.black o=trench.camel.navy p=charcoal.brown f=oval b=slim gl=round bag=satchel',
+
   // ---- the Spire: floor masters
   'tw-concierge': 's3 h=lowbun.black o=suit.burgundy.white.mustard p=black.dark f=heart b=slim lash lip=red gear=bowtie rest=happy',
   'tw-postmaster': 's5 h=crop.white o=vest.navy.white.mustard p=navy.dark tie a=old f=round b=heavy hat=workcap.navy beard=moustache bag=satchel',

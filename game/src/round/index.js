@@ -27,6 +27,7 @@ import { openWorldMap } from './worldmap.js';
 import { openYard } from './yard.js';
 import { openDocks } from './docks.js';
 import { openWorks } from './works.js';
+import { openVisit } from './visit.js';
 import { stage, spotOf, useFloor, onNear, stepAway, stepOut, roam, canRoam, walking, docName } from './floor.js';
 import { endDiscovery } from './discovery.js';
 import { setGuide } from '../core/lessons.js';
@@ -58,7 +59,7 @@ const SCREENS = { brief: S.scrBrief, discovery: S.scrDiscovery, framing: S.scrFr
   review: S.scrReview, exec: S.scrExec, golive: scrGoLive, selfgrade: S.scrSelf, judging: S.scrJudging, debrief: S.scrDebrief };
 
 // The icon each window carries in its bar.
-const SHEET_ICON = { menu: 'gear', career: 'brief', notebook: 'notes', learn: 'cap', worldmap: 'world', works: 'scroll', yard: 'plug', docks: 'cards', tower: 'trophy' };
+const SHEET_ICON = { menu: 'gear', career: 'brief', notebook: 'notes', learn: 'cap', worldmap: 'world', works: 'scroll', yard: 'plug', docks: 'cards', tower: 'trophy', visit: 'chat' };
 
 let C = null;
 
@@ -78,7 +79,7 @@ export async function initRound({ root } = {}) {
   bus.on('floor:near', n => onNear(C, n));
   bus.on('hud:notes', () => C.notebook());
   bus.on('hud:menu', p => { C.fromMenu(p && p.back); C.menu(); });
-  bus.on('hud:career', p => { C.fromMenu(p && p.back); if (p && p.medal) { C.wdTab = 'medals'; C.wdMedal = p.medal; } C.career((p && p.tab) || 'overview'); });
+  bus.on('hud:career', p => { C.fromMenu(p && p.back); if (p && p.medal) { C.wdTab = 'medals'; C.wdMedal = p.medal; } if (p && p.show) C.wdTab = p.show; C.career((p && p.tab) || 'overview'); });
   bus.on('hud:resumeround', () => C.resume());
   bus.on('hud:reset', () => C.resetAll());
   bus.on('hud:learn', p => { C.fromMenu(p && p.back); C.learn(p && p.lesson); });
@@ -87,6 +88,7 @@ export async function initRound({ root } = {}) {
   bus.on('hud:yard', p => C.yardSheet(p));
   bus.on('hud:docks', p => C.docksSheet(p));
   bus.on('hud:works', p => openWorks(C, p || {}));
+  bus.on('hud:visit', p => openVisit(C, p || {}));
   bus.on('hud:setting', p => { if (p && p.k === 'hints' && ['easy', 'hard'].includes(p.v)) C.setSetting('hints', p.v); });
   bus.on('hud:sound', p => { if (p && typeof p.on === 'boolean' && p.on !== SET.sound) { SET.sound = p.on; saveSettings(); } });
   onSettings(() => { bus.emit('settings', { ...SET }); C.applyLook(); });
