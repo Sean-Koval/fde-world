@@ -177,15 +177,15 @@ export function mountBoard(el, o) {
     });
     $$('.bd-t', el).forEach(t => { t.onclick = () => { if (t.dataset.t === 'undo') undoOne(); else if (t.dataset.t === 'redo') redoOne(); else { snap(); tidy(b, tall); sfx('whoosh'); change('tidy'); draw(); } }; });
     nodesEl.onpointerdown = e => {
-      const x = e.target.closest('.bd-n'); if (!x || (e.button && e.button !== 0)) return; const id = x.dataset.id, n = nodeOf(b, id), h = e.target.closest('.bd-h'), [px, py] = at(e), ox = n[X], oy = n[Y]; let moved = false;
+      const x = e.target.closest('.bd-n'); if (!x || (e.button && e.button !== 0)) return; const id = x.dataset.id, n = nodeOf(b, id), h = e.target.closest('.bd-h'), [px, py] = at(e), ox = n[X], oy = n[Y]; let moved = false, aim = null; // it follows the pointer; the guide shows where it settles when you let go
       if (join) { e.preventDefault(); finishJoin(id); return; }
       try { nodesEl.setPointerCapture(e.pointerId); } catch (q) { /* ignore */ }
       const mv = q => { const [cx, cy] = at(q); if (!moved && Math.hypot(cx - px, cy - py) * scale < 6) return;
         if (h) { moved = true; const A = box(n), t = under(cx, cy, id), z = t && box(t), p = port(A, z || { cx, cy }), q2 = z ? port(z, A) : [cx, cy]; $('.bd-draft', el).setAttribute('d', `M${p[0]},${p[1]} L${q2[0]},${q2[1]}`); $$('.bd-n.aim', nodesEl).forEach(z => z.classList.remove('aim')); if (t) $(`[data-id="${t.id}"]`, nodesEl).classList.add('aim'); return; }
-        if (!moved) { moved = true; snap(); x.classList.add('drag'); } const s = settleAt(b, id, ox + cx - px, oy + cy - py, { X, Y, w: W, h: tall ? 4000 : BH, free: q.altKey }); n[X] = s.x; n[Y] = s.y; $('.bd-guide', el).setAttribute('d', `${s.gx === null ? '' : `M${s.gx},0 V${height()}`}${s.gy === null ? '' : `M0,${s.gy} H${W}`}`); x.style.left = n[X] + 'px'; x.style.top = n[Y] + 'px'; drawLines(); };
+        if (!moved) { moved = true; snap(); x.classList.add('drag'); } const s = settleAt(b, id, ox + cx - px, oy + cy - py, { X, Y, w: W, h: tall ? 4000 : BH, free: q.altKey }); n[X] = Math.round(clamp(ox + cx - px, W - NW)); n[Y] = Math.round(clamp(oy + cy - py, (tall ? 4000 : BH) - NH)); aim = s; $('.bd-guide', el).setAttribute('d', `${s.gx === null ? '' : `M${s.gx},0 V${height()}`}${s.gy === null ? '' : `M0,${s.gy} H${W}`}`); x.style.left = n[X] + 'px'; x.style.top = n[Y] + 'px'; drawLines(); };
       const up = q => { nodesEl.removeEventListener('pointermove', mv); nodesEl.removeEventListener('pointerup', up); nodesEl.removeEventListener('pointercancel', up); $('.bd-draft', el).setAttribute('d', ''); $('.bd-guide', el).setAttribute('d', ''); x.classList.remove('drag');
         if (h && moved) { const [cx, cy] = at(q), t = under(cx, cy, id); if (t) { join = id; finishJoin(t.id); } else if (q.type === 'pointercancel') draw(); else { draw(); askNew(id, cx, cy); } return; }
-        if (h) { pick(id); startJoin(id); return; } if (moved) { const c = clearSpot(b, id, n[X], n[Y], { X, Y, w: W, h: tall ? 4000 : BH }); n[X] = c.x; n[Y] = c.y; change('move'); draw(); return; } if (q.type !== 'pointercancel') pick(id, true); };
+        if (h) { pick(id); startJoin(id); return; } if (moved) { const s = aim || { x: n[X], y: n[Y] }, c = clearSpot(b, id, s.x, s.y, { X, Y, w: W, h: tall ? 4000 : BH }); n[X] = c.x; n[Y] = c.y; change('move'); draw(); return; } if (q.type !== 'pointercancel') pick(id, true); };
       nodesEl.addEventListener('pointermove', mv); nodesEl.addEventListener('pointerup', up); nodesEl.addEventListener('pointercancel', up);
     };
     let made = 0; // a link that ends on the empty board also clicks it: that click must not shut the question it opened
