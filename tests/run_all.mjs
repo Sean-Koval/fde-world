@@ -10,6 +10,7 @@ const steps = [
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
   ['company content: contacts sound like different people, and plain questions reach the facts', 'node tests/round/content.test.mjs'],
   ['introductions and repeats: free, no finding, and the same answer', 'node tests/round/intro.test.mjs'],
+  ['an answered question with something around it: a repeat is free, more costs one', 'node tests/round/oncemore.test.mjs'],
   ['people answer the question that was asked', 'node tests/round/asked.test.mjs'],
   ['news in a talk comes after so many questions, free or not', 'node tests/round/news.test.mjs'],
   ['core simulation', 'node tests/round/core-sim.test.mjs'],
