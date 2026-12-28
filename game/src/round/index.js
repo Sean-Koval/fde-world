@@ -14,14 +14,16 @@ import { getScenario } from '../core/scenarios.js';
 import { PRO, TIERS, isUnlocked, recordRound, resetProgress, _notify } from '../core/progress.js';
 import { PH, PHMIN, newRound, upgradeRound, curveOn, curve2On, person } from '../core/round-state.js';
 import { winBar, holdFocus, twoTap, glyph, icon as uiIcon } from '../ui/ui.js';
-import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, fmtClock, icon, offerCard } from './dom.js';
+import { $, $$, sfx, fx, loadUIArt, loadPeople, specFor, portraitURL, toast, dropToasts, fmtClock, icon, offerCard } from './dom.js';
 import { noteRound } from '../core/medals.js';
 import { startFaces } from './faces.js';
 import { onWardrobe } from '../core/cosmetics.js';
 import * as S from './screens.js';
 import { pageList, progressHTML, notebookHTML, menuHTML, menuTitle, bindMenu } from './pages.js';
 import { offerDrill, openCareer, afterRound } from './career.js';
-import { openLearn, startGuided, mountCoach, offerGuide } from './learn.js';
+import { openLearn, startGuided, offerGuide, offerNext } from './learn.js';
+import { mountGuide } from './coach.js';
+import { stepsFor, stepName, stepAt } from '../core/joins.js';
 import { openTower } from './tower.js';
 import { openWorldMap } from './worldmap.js';
 import { openYard } from './yard.js';
@@ -39,9 +41,6 @@ import { takeSyncNote } from '../core/sync.js';
 import index from '../data/index.json';
 import { whenIdle } from '../world/parts.js';
 
-// The phase bar: one segment per screen the player works through (review and the executive get their own).
-const STEPS = [['Brief', ['brief']], ['Discovery', ['discovery']], ['Problem', ['framing']], ['Plan', ['plan']], ['Design', ['design']], ['Evals', ['evals']],
-  ['Review', ['review']], ['Exec', ['exec']], ['Go-live', ['golive']], ['Debrief', ['selfgrade', 'judging', 'debrief']]];
 // Card screens: on phones the office band shrinks to a strip so the form gets the space.
 const CARDS = ['framing', 'plan', 'design', 'evals', 'review', 'exec'];
 // How each screen is staged (body.rd-talk / rd-doc / rd-full). Talking happens in the room: the office is the stage and
@@ -78,7 +77,7 @@ export async function initRound({ root } = {}) {
   bus.on('floor:near', n => onNear(C, n));
   bus.on('hud:notes', () => C.notebook());
   bus.on('hud:menu', p => { C.fromMenu(p && p.back); C.menu(); });
-  bus.on('hud:career', p => { C.fromMenu(p && p.back); C.career((p && p.tab) || 'overview'); });
+  bus.on('hud:career', p => { C.fromMenu(p && p.back); if (p && p.medal) { C.wdTab = 'medals'; C.wdMedal = p.medal; } C.career((p && p.tab) || 'overview'); });
   bus.on('hud:resumeround', () => C.resume());
   bus.on('hud:reset', () => C.resetAll());
   bus.on('hud:learn', p => { C.fromMenu(p && p.back); C.learn(p && p.lesson); });
@@ -118,7 +117,8 @@ export async function initRound({ root } = {}) {
   return C;
 }
 
-const stepName = scr => (STEPS.find(([, l]) => l.includes(scr)) || ['Under way'])[0];
+// Where an open round stands, for the card that offers it back.
+const whereAt = x => { const at = stepAt(x.scr, goLiveOn(getScenario(x.sid) || {})); return `${at.name}, step ${at.n} of ${at.of}.${at.last ? ` Last done: ${at.last}.` : ''}`; };
 
 function makeController(root) {
   const C = {
@@ -227,7 +227,7 @@ function makeController(root) {
       C.R = newRound(sc, { mode: useAI(SET) ? 'claude' : 'scripted', practice: !!practice || !!guided || sc.tier > PRO.tier });
       if (guided) C.R.guided = true;
       if (srv) { C.R.srv = srv; if (typeof srv.budget === 'number') C.R.budget = C.R.max = srv.budget; }
-      C.newNotes = 0; C.typeNext = null; C.judging = false;
+      C.newNotes = 0; C.typeNext = null; C.judging = false; C.backAt = null; C.part = null;
       PRO.seen = true;
       C.save(true); _notify(); sfx('door');
       C.open();
@@ -261,10 +261,11 @@ function makeController(root) {
       // the clock of a timed redraft stops while you're away, like every other clock
       if (C.R.d2 && C.R.d2.open && C.R.d2.at && C.R.savedAt) C.R.d2.at += Math.max(0, Date.now() - Math.max(C.R.savedAt, C.R.d2.at));
       C.savedScr = null; C.back = new Set(C.R.log.filter(l => l.q).map(l => l.to)); if (!(C.R.draft || '').trim()) C.R.with = null; // you walk back in on your feet, unless you had a question half written
+      C.backAt = C.R.scr; C.part = null;
       C.open();
       if (!C.R) return; // it couldn't be drawn, and unreadable() has said so
       if (C.R.scr === 'review' && !C.R.probes.length) S.loadProbes(C);
-      C.toast(`Resumed ${C.sc.company}`);
+      { const at = stepAt(C.R.scr, goLiveOn(C.sc)); C.toast(`Back at ${C.sc.company}: ${at.name.toLowerCase()}, step ${at.n} of ${at.of}`); }
     },
     open() {
       const sc = C.sc;
@@ -345,8 +346,7 @@ function makeController(root) {
         C.dropSaved(); C.R = null; C.sc = null; setGuide('done');
         bus.emit('round:closed', { scenarioId: 'learn', verdict: null });
         C.render(); sfx('success');
-        C.toast(`Guided round done (${R.res.verdict}). It was practice, so your tier and record are unchanged.`);
-        setTimeout(() => C.toast(`Next: play ${sc.company} or any open company on your own, or read a lesson.`), 2600);
+        offerNext(C, sc);
         return;
       }
       const badgesBefore = earnedIds();
@@ -379,7 +379,7 @@ function makeController(root) {
       const l = C.engagements(); if (!l.length) return;
       const pill = document.createElement('div'); pill.className = 'rd rd-float';
       pill.innerHTML = l.length === 1
-        ? offerCard({ ic: 'brief', title: `Round in progress at ${esc(l[0].company)}`, text: 'Pick up where you left off.', yes: 'Resume' })
+        ? offerCard({ ic: 'brief', title: `Round in progress at ${esc(l[0].company)}`, text: esc(whereAt(l[0])), yes: 'Resume' })
         : offerCard({ ic: 'brief', title: `${l.length} rounds in progress`, text: 'Pick one up where you left off.', yes: 'x', cls: 'many' }).replace(/<button[^>]*data-a="go">x<\/button>/, l.slice(0, 3).map((x, i) => `<button type="button" class="btn sm${i ? ' ghost' : ''}" data-id="${esc(x.id)}">${esc(x.company.split(' ')[0])}</button>`).join(''));
       C.root.appendChild(pill);
       $$('[data-id]', pill).forEach(b => b.onclick = () => { pill.remove(); C.pickUp(b.dataset.id); });
@@ -396,6 +396,7 @@ function makeController(root) {
     go(scr) {
       const R = C.R; if (!R) return;
       if (PH[scr] !== PH[R.scr]) R.phase0 = R.act;
+      if (scr !== R.scr) { C.backAt = null; C.part = null; dropToasts(); }
       R.scr = scr; C.roaming = false;
       if (scr === 'exec') C.typeExec = true;
       C.save(true); C.render();
@@ -409,7 +410,7 @@ function makeController(root) {
       if (C.shell && C.shell.isConnected) return;
       C.root.innerHTML = ''; C.sheet = null; document.body.classList.remove('rd-sheet-open'); delete document.body.dataset.rdSheet;
       const sh = document.createElement('div'); sh.className = 'rd' + (C.root.classList.contains('has-ui-art') ? ' has-ui-art' : '');
-      sh.innerHTML = `<header class="rd-top"><div class="bar"></div><div class="rd-steps" aria-hidden="true"></div><div class="rd-replan" hidden></div></header>
+      sh.innerHTML = `<header class="rd-top"><div class="bar"></div><div class="rd-steps"></div><div class="rd-replan" hidden></div></header>
         <main class="rd-main" id="rd-main"></main><footer class="rd-dock"><div class="row"></div></footer>`;
       C.root.appendChild(sh);
       C.shell = sh; C.main = $('.rd-main', sh); C.dockEl = $('.rd-dock .row', sh);
@@ -428,7 +429,7 @@ function makeController(root) {
         C.ensureShell(); C.updateTop();
         if (C.R.scr !== C.shownScr) { C.shownScr = C.R.scr; C.main.classList.remove('enter'); void C.main.offsetWidth; C.main.classList.add('enter'); C.root.scrollTop = 0; }
         const f = walk ? S.scrDiscovery : SCREENS[C.R.scr] || S.scrBrief; f(C);
-        if (C.R && C.R.guided) mountCoach(C);
+        mountGuide(C);
         C.emitPhase();
         return;
       }
@@ -476,8 +477,9 @@ function makeController(root) {
       $('#tMenu', bar).onclick = () => C.menu();
       $('#tSound', bar).onclick = () => { bus.emit('hud:togglesound', {}); C.updateTop(); };
       if (C.R) {
-        const STEPS_ON = STEPS.filter(x => x[1][0] !== 'golive' || goLiveOn(C.sc)), cur = STEPS_ON.findIndex(x => x[1].includes(C.R.scr));
-        steps.innerHTML = STEPS_ON.map(([p], k) => `<span class="st${k < cur ? ' done' : k === cur ? ' now' : ''}"><i></i><span>${p}</span></span>`).join('');
+        const live = goLiveOn(C.sc), at = stepAt(C.R.scr, live), cur = at.n - 1;
+        steps.setAttribute('role', 'img'); steps.setAttribute('aria-label', `Step ${at.n} of ${at.of}: ${at.name}`);
+        steps.innerHTML = stepsFor(live).map(([p, , what], k) => `<span class="st${k < cur ? ' done' : k === cur ? ' now' : ''}" data-tip="${k < cur ? 'Done. ' : k === cur ? 'You are here. ' : ''}${esc(what)}"><i></i><span>${p}</span></span>`).join('');
         steps.hidden = false;
       } else steps.hidden = true;
       C.tickTop();

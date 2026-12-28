@@ -4,63 +4,23 @@ import { canvasBounds, spriteAnchor } from '../hud/speech.js';
 import { world } from './state.js';
 import { held } from './held.js';
 import { A } from './assets.js';
-import { personOf, playPerson } from './people.js';
+import { personOf, playPerson, actPerson, dir4, dir8, canAct } from './people.js';
+import { exchange } from './residents.js';
 import { bus } from '../bus.js';
 import { glyph, holdFocus } from '../ui/ui.js';
 import './conversation.css';
 
-// A walker can listen to the entire exchange and leave, or join it. The
-// second segment has its own count because the invitation is optional.
-function exchange(plan, park) {
-  if (plan.period === 'night') return park ? {
-    lines: ['There’s the light again. Out past the last boat.', 'Three short flashes. Someone’s taking pictures?', 'What do you think it is?'],
-    reply: ['A reflection? Let’s wait for the tram.', 'There! Three bright windows going past. Good eye.'],
-  } : {
-    lines: ['I swear that bakery was dark a minute ago.', 'The first batch goes in while the rest of town is asleep.', 'Can you tell what they’re making?'],
-    reply: ['Cinnamon, you think?', 'I’ll get up early. Save us a place in line.'],
-  };
-  if (park) return {
-    lines: ['A gull stole my sandwich right out of the bag.', 'That one on the post? He’s got a bit of lettuce on his head.', 'Should we guard the other half?'],
-    reply: ['Good idea. You watch the sky.', 'I’ll split what’s left three ways.'],
-  };
-  if (plan.period === 'morning') return {
-    lines: ['The flower stall was empty when I came through.', 'I saw someone carrying armfuls of tulips toward the tram.', 'Did you see where they went?'],
-    reply: ['The platform? That makes sense.', 'It’s the driver’s last run today. We should go say goodbye.'],
-  };
-  if (plan.period === 'evening') return {
-    lines: ['We’ve walked this block twice. Where did we leave the bikes?', 'We sat by the fountain first. Then we came here.', 'Any ideas?'],
-    reply: ['You saw us on the tram?', 'Oh, of course. Both bikes are at home. Let’s get the tram back.'],
-  };
-  return {
-    lines: ['I’m trying to sketch the clock tower.', 'You’ve drawn everything except the clock.', 'Will you keep an eye on the time for me?'],
-    reply: ['You’re right. We can hear it from here.', 'Listen for the bell. That’s the end of our break.'],
-  };
-}
-
-const meals = {
-  morning: ['The baker saves the end of the loaf for me.', 'It’s the best part for dipping in coffee.'],
-  evening: ['I missed the tram, so I ordered soup.', 'I can see the next one coming. I might let it go by too.'],
-  night: ['The night crew takes a break here after the last delivery.', 'We leave a light on for the driver.'],
-};
-function localLines(plan, lines, park) {
-  if (plan?.spot.kind === 'meal') return meals[plan.period] || lines;
-  if (plan?.spot.kind === 'fish' && plan.period === 'night')
-    return ['Watch the little red float in the lamplight.', 'If it vanishes, give me a nudge. Last time I dozed off, I lost the bait.'];
-  if (plan?.spot.kind === 'bench' && park)
-    return ['I count the boats from here.', 'That blue one’s been round the harbor three times. Someone’s learning to steer.'];
-  return lines;
-}
-
-export function converse(scene, person, lines, key, name) {
+// town: { period, sky } when it is a neighbour on the street, whose friends may be there too.
+export function converse(scene, person, lines, key, name, town = null) {
   if (!lines.length || !world.hud || world.paused) return;
   if (scene.conversation) { scene.conversation.next(); return; }
   const layer = world.hud.speech, mode = world.mode;
   const start = { x: scene.player.x, y: scene.player.y };
   const plan = person.activity?.phase === 'active' ? person.activity : null;
-  const partner = plan?.spot.kind === 'chat' && plan.people.find(p => p !== person);
-  const people = partner ? [person, partner] : [person];
-  const park = scene.place === 'park';
-  const story = partner && exchange(plan, park);
+  const friends = plan && plan.people.length > 1 ? plan.people.filter(p => p !== person) : [];
+  const people = [person, ...friends], partner = friends.length > 0, solo = !partner && town;
+  const story = partner && exchange({ period: plan.period || town?.period || 'afternoon', sky: town?.sky || 'clear', park: scene.place === 'park' });
+  const you = scene.player, sits = plan && plan.spot.kind !== 'chat' && plan.spot.kind !== 'group' && plan.spot.kind !== 'look';
   const faces = people.map(p => {
     const look = personOf(p.key)?.spec;
     return look ? A.people.portraitURL(look, 'happy') : null;
@@ -72,10 +32,14 @@ export function converse(scene, person, lines, key, name) {
   held.releaseAll('conversation');
   world.hud.hidePrompt();
 
+  // A step in any direction ends it there and then, and the step is taken.
+  const walking = () => { const k = held.read(); return !!(k.x || k.y || (world.hud.joyState?.active && world.hud.joyState.mag > 0.4)); };
+  if (town && canAct(you) && !world.reducedMotion) playPerson(you, 'idle', scene.facing = dir4(dir8(person.s.x - you.x, person.s.y - you.y), scene.facing));
+
   function open(segment, invite) {
     let speaker = 0, script, freeFocus;
     const valid = () => world.mode === mode && !world.paused && !document.body.classList.contains('rd-sheet-open') &&
-      Math.hypot(scene.player.x - start.x, scene.player.y - start.y) <= 12 &&
+      Math.hypot(scene.player.x - start.x, scene.player.y - start.y) <= 12 && !walking() &&
       people.every(p => p.s.active && (!plan || p.activity === plan));
     const close = () => script.close(false);
     const update = () => { if (!valid()) close(); };
@@ -92,7 +56,7 @@ export function converse(scene, person, lines, key, name) {
       scene.events.off('shutdown', close);
       if (scene.conversation !== script) return;
       scene.conversation = null;
-      for (const p of people) { p.talking = false; p.artTick = -1; }
+      for (const p of people) { p.talking = false; p.artTick = -1; clearTimeout(p.hush); if (solo && !sits && canAct(p.s) && p.s.active) playPerson(p.s, 'idle', p.dir); }
       if (document.activeElement === document.body || script.el.contains(document.activeElement)) {
         const canvas = scene.game.canvas;
         canvas.tabIndex = -1;
@@ -104,8 +68,9 @@ export function converse(scene, person, lines, key, name) {
       speaker = i % people.length;
       const el = script.el;
       if (partner) {
-        const label = people[speaker].name;
+        const label = people[speaker].name, role = el.querySelector('.sp-role');
         el.querySelector('.sp-name').textContent = label;
+        if (role && people[speaker].job) { role.textContent = people[speaker].job; el.querySelector('.sp-name').append(' ', role); }
         el.setAttribute('aria-label', label + ' is talking');
         const face = el.querySelector('.sp-face');
         if (face && faces[speaker]) face.src = faces[speaker];
@@ -113,6 +78,12 @@ export function converse(scene, person, lines, key, name) {
           if (p.activityArt) p.activityArt.clear();
           if (!world.reducedMotion) playPerson(p.s, j === speaker ? 'talk' : 'listen', p.dir);
         }
+      }
+      else if (solo && !world.reducedMotion && canAct(person.s)) {
+        const say = () => playPerson(person.s, sits ? 'sittalk' : 'talk', person.dir), rest = () => { if (person.talking && person.s.active) playPerson(person.s, sits ? 'sit' : 'listen', person.dir); };
+        clearTimeout(person.hush);
+        if (i === 0 && !sits && !person.greeted) { person.greeted = true; actPerson(person.s, 'wave', { dir: person.dir, times: 2, next: 'talk' }); } else say();
+        person.hush = setTimeout(rest, 900 + segment[i].length * 42);
       }
       if (!world.reducedMotion) bus.emit('face:talk', { el: el.querySelector('.sp-text'), ms: Math.min(5000, segment[i].length * 42) });
     }
@@ -125,6 +96,9 @@ export function converse(scene, person, lines, key, name) {
     });
     if (!script) return;
     script.el.classList.add('town-script');
+    if (segment.length < 4) script.el.classList.add('brief');
+    // anywhere on the bubble goes on, like the button
+    if (town) script.el.addEventListener('click', e => { if (!e.target.closest('button') && !String(window.getSelection?.() || '')) script.next(); });
     const dismiss = script.el.querySelector('.sp-x');
     dismiss.classList.add('ui-btn', 'flat', 'sm', 'sq');
     dismiss.innerHTML = glyph('close');
@@ -147,5 +121,5 @@ export function converse(scene, person, lines, key, name) {
     layer.layout();
     script.el.querySelector('.go').focus({ preventScroll: true });
   }
-  open(story ? story.lines : localLines(plan, lines, park), !!story);
+  open(story ? story.lines : lines, !!story);
 }

@@ -132,6 +132,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   const inPlace = await page.evaluate(() => { const p = document.querySelector('#round .rd-sheet .pane'); return { same: !!p && p === window.__ydPane, anims: p ? p.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName || 'x') : [] }; });
   check(inPlace.same && !inPlace.anims.length, 'clicking in the window updates it in place, with no flicker ' + JSON.stringify(inPlace));
   check((await yard()).wires[M.f[0].t]?.treat === wrong && await page.evaluate(() => document.querySelectorAll('#round .ym-cables [data-cable]').length) === 1, 'tap a field, tap its place, pick a treatment: one cable');
+  check(await page.evaluate(n => document.querySelectorAll('#round .ym-dry button').length === n || !!document.querySelector('#round .ym-bench .dim'), 10), 'the bench runs every record you have seen through the connection');
   // second join: dragged with the mouse; by touch, place first and then field
   if (!vp.hasTouch) {
     const at = q => page.evaluate(x => { const e = document.querySelector(x); e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q);
@@ -149,7 +150,9 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   for (const f of M.f.slice(1)) { const w = (await yard()).wires[f.t]; if (w?.src !== f.src) { await press(`#round [data-src="${f.src}"]`); await press(`#round [data-to="${f.t}"]`); } else if ((await yard()).pick?.to !== f.t) { if ((await yard()).pick?.src) await press('#round .ym-src.on'); await press(`#round [data-to="${f.t}"]`); } await press(`#round [data-treat="${f.treat}"]`); }
   await press('#round #ymRun');
   let y = await until(q => q.phase !== 'run');
-  check(y.phase === 'broke' && await page.evaluate(t => document.querySelectorAll('#round .ym-tgt.no').length === 1 && document.querySelector('#round .ym-tgt.no').dataset.to === t && /came out/.test(document.querySelector('#round .ym-fail').textContent), M.f[0].t), 'the whole export runs, the wrong cable breaks, and it says on which record');
+  check(y.phase === 'broke' && await page.evaluate(t => document.querySelectorAll('#round .ym-tgt.no').length === 1 && document.querySelector('#round .ym-tgt.no').dataset.to === t && /Should be/.test(document.querySelector('#round .ym-fail').textContent), M.f[0].t), 'the whole export runs, the wrong cable breaks, and it says on which record');
+  const piles = await page.evaluate(() => [...document.querySelectorAll('#round .ym-cables [data-top]')].map(g => [g.dataset.top, g.querySelectorAll('.car.bad').length, !!g.querySelector('.ym-tag text')?.textContent]));
+  check(piles.every(([t, n, tag]) => tag && (t === M.f[0].t ? n >= 1 : n === 0)), `every cable shows its treatment, and tipped wagons lie at the wrong one only (${piles.map(p => p[1])})`);
   if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-map.png` });
   await press('#round [data-rewire]'); await press(`#round [data-to="${M.f[0].t}"]`); await press(`#round [data-treat="${M.f[0].treat}"]`); await press('#round #ymRun');
   y = await until(q => q.phase !== 'run'); check(y.phase === 'why' && y.stars === 2, `rewired, everything holds, for two stars at most (${y.stars})`);

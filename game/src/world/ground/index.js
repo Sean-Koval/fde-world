@@ -33,9 +33,10 @@ const parkMown = (x, y) => (x > 21 && x < 42 && y > 15 && y < 30 ? 2 : y > 31 &&
 export function groundSpec(city, season) {
   const isCity = city.place === 'city', beds = new Set(), rails = city.tram?.rails || [];
   for (const p of city.promenades || []) for (const [a, b] of p.runs) for (let t = a; t <= b; t++) { const [x, y] = promTile(p, t, 1); if (city.ground[y]?.[x]?.startsWith('grass')) beds.add(key(x, y)); }
+  for (const [x, y] of city.wideBeds || []) beds.add(key(x, y));
   const f = city.props.find((p) => p.name === 'fountain_lg'), g = city.props.find((p) => p.name === 'statue' || p.name === 'fountain');
   return {
-    W: city.W, H: city.H, ground: city.ground, season, beds, rails, railSet: new Set(rails.map(([x, y]) => key(x, y))), cut: city.tram?.cut || [],
+    W: city.W, H: city.H, ground: city.ground, season, beds, borders: city.borders ? new Set(city.borders.map(([x, y]) => key(x, y))) : undefined, rails, railSet: new Set(rails.map(([x, y]) => key(x, y))), cut: city.tram?.cut || [],
     district: isCity ? cityDistrict : parkDistrict, mown: isCity ? cityMown : parkMown,
     squares: (city.squares || []).map((s, i) => ({ ...s, i })), platforms: city.tramStops || [], crossings: city.paving?.crossings || null,
     squareDecks: !isCity,   // the boardwalk and the pier have square corners, for the railing to follow

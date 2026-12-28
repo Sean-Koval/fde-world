@@ -82,28 +82,23 @@ def corranvale():
     for i in range(0, fl.w, 14):
         fl.vline(i, 0, fl.h, 'c2')
     m.top(0, 100, Y, Y + LD, .9, fl)
-    bw = front_face(100, LH + 4, 'w2')
-    for x in range(0, bw.w, 5):
-        bw.vline(x, 0, bw.h, 'w1')
-        bw.vline(x + 1, 0, bw.h, 'w3')
-    bw.rect(0, 0, bw.w, 8, 'w1')
+    bw = front_face(100, LH + 4, 'w3')
+    for x in range(0, bw.w, 12):              # wide walnut boards, floor to ceiling
+        bw.vline(x, 0, bw.h, 'w2')
+        bw.vline(x + 1, 0, bw.h, lt('w3', .14))
     bw.glow(0, 0, bw.w, bw.h, 'warm', .62)
-    bw.rect(103, 26, 45, 28, 's0')            # slate wall with the firm's initials
-    bw.frame(103, 26, 45, 28, 'y1')
-    bw.glow(104, 27, 43, 26, 'cool', .16)
-    lettering(bw, 'C', 110, 36, 'y2', 'ink', glow='sign')
-    lettering(bw, 'V', 130, 36, 'y2', 'ink', glow='sign')
-    bw.rect(124, 35, 2, 13, 'y1')
-    for x, c in ((172, 'u2'), (48, 'r2')):     # paintings
-        bw.rect(x, 29, 18, 22, 'c4')
-        bw.rect(x + 2, 31, 14, 18, c)
-        bw.rect(x + 4, 38, 8, 8, lt(c, .4))
-        bw.rect(x + 8, 33, 6, 6, 'y2')
-    bw.rect(8, 26, 34, 36, 'w0')               # lift doors
+    bw.rect(107, 34, 28, 22, 'y1')            # one large painting: a gold sun over water
+    bw.rect(109, 36, 24, 18, 'c4')
+    bw.rect(109, 46, 24, 8, 't1')
+    bw.hline(109, 46, 24, 't3')
+    bw.ellipse(121, 44, 5, 5, 'y2')
+    bw.rect(109, 47, 24, 7, 't1')
+    bw.hline(116, 49, 10, 'y2')
+    bw.glow(107, 34, 28, 22, 'sign', .8)
+    bw.rect(8, 28, 34, 34, 'w1')              # lift doors
     for x in (10, 26):
-        bw.rect(x, 29, 14, 33, 'y1')
-        bw.vline(x + 7, 29, 33, 'w1')
-        bw.rect(x + 6, 27, 3, 1, 'y3')
+        bw.rect(x, 31, 14, 31, 'y1')
+        bw.vline(x + 7, 31, 31, 'w1')
     m.front(0, 0, Y + LD, bw)
     m.side(99.9, Y, Y + LD, 0, LH, 's1')
     m.quad((.1, Y, 0), (0, LD, 0), (0, 0, LH), 'w3', (1, 0, 0))
@@ -113,7 +108,6 @@ def corranvale():
     d.rect(3, 4, d.w - 6, 8, 'c3')
     m.box(13, 31, Y + 11, Y + 16, .9, 8, front=d, side='c2', top='w1', solid=False, ground=False)
     person(m, 21, Y + 17, 1.5, 'u1', 'w1', 'w4', 17)
-    person(m, 73, Y + 9, .9, 'u2', 'y0', 'w4', 17)
     tree(m, 93, Y + 12, .9, 20, 5.5, seed=4, base='g3', pot='c4')
     m.solid = [q for q in m.solid if q[4] > 50]
     for x, dz in ((9, 1), (30, 0), (96, 0)):
@@ -134,7 +128,7 @@ def corranvale():
         f.rect(x, 0, 2, f.h, 's0')
         f.vline(x, 0, f.h, 's2')
     f.hline(0, f.h - 32, f.w, 's1')
-    for x0 in (4, 46, 128, 166):
+    for x0 in (4, 166):
         for y in range(f.h - LH * 2, f.h - 3):
             a = x0 + (f.h - y) // 2
             for q, c in ((0, 'u4'), (1, 'u4'), (4, 'u3')):
@@ -174,15 +168,13 @@ def corranvale():
         for r in range(0, f.h - ch + 1, ch):        # life behind the glass: blinds, desks, people
             for c in range(0, f.w - cw + 1, cw):
                 k = q.next()
-                if k < .20:
+                if k < .16:
                     b = q.int(4, 9)
                     f.rect(c + 1, r + (5 if sp else 1), cw - 1, b, 'c3')
                     f.hline(c + 1, r + (5 if sp else 1) + b, cw - 1, 'c1')
-                elif k < .34:
+                elif k < .24:
                     f.rect(c + cw // 2 - 1, r + ch - 10, 4, 9, ('ink2', 'r1', 'u0')[q.int(0, 2)])
                     f.rect(c + cw // 2, r + ch - 13, 3, 3, 'w4')
-                elif k < .44:
-                    f.rect(c + 3, r + ch - 5, cw - 6, 4, 'w2')
         s = side_face(y1 - y0, z1 - z0)
         curtain_wall(s, 0, 0, s.w, s.h, frame=frame, tone=tone, cw=7, ch=ch, seed=seed + 1, spandrel=sp, on=on)
         parapet_box(m, x0, x1, y0, y1, z0, z1, f, s, roof='s2', rim='s4', lip=2.5, seed=seed)
@@ -483,6 +475,7 @@ def ashbykerr():
         m.cone(xr, y0, 3.2, 21.5, 24.5, 'ink2', cast=False)
         m.light(xr, y0 - 5, 17, 26, 'lamp', .9)
     doorway(m, dx, PZ, Y - 2, 13, 20)
+    m.light(dx, Y - 9, PZ + 12, 24, 'warm', 2.0)
     for x in (dx - 10.4, dx + 10.4):
         lantern(m, x, PZ + 15, Y - 2, r=20)
     # ---- bay window on the right, two floors

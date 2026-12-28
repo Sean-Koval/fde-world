@@ -22,7 +22,7 @@
   --doc: #fffdf8; --doc-2: #f6f2e7; --doc-line: #d9d3c4; --doc-line-2: #8d8799; --doc-ink: #232136; --doc-dim: #5c5870; --doc-accent: #9a5218;
   /* spacing steps and motion */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
-  --quick: 90ms; --ease: 180ms;
+  --quick: 60ms; --ease: 100ms;
   --ui-sheet: url(./icons.png);
   /* older names, kept so every screen picks the new colours up */
   --ink: var(--ui-ink); --ink-dim: var(--ui-dim); --panel: var(--ui-1); --panel-2: var(--ui-2); --edge: var(--ui-line);
@@ -55,6 +55,8 @@
 .ui-bar { flex: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px 6px 14px; background: var(--ui-2); box-shadow: inset 0 2px 0 var(--ui-hi), 0 3px 0 var(--ui-line); position: relative; z-index: 2; }
 .ui-bar h2, .ui-bar .ttl { flex: 1; min-width: 0; margin: 0; font: 400 var(--t-lg)/1.1 var(--pixel-face); letter-spacing: .3px; color: var(--ui-ink); text-transform: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px; scrollbar-color: var(--ui-3) transparent; scrollbar-width: thin; }
+/* more below: a shade along the bottom edge, gone at the end of the list. It lies behind the boxes, so it never covers words. */
+.ui-win > .ui-body, .rd-sheet[data-name] > .pane { background: linear-gradient(transparent, var(--ui-1) 60%) 0 100% / 100% 44px no-repeat local, linear-gradient(transparent, #0b0c14d9) 0 100% / 100% 20px no-repeat scroll, var(--ui-1); }
 .ui-foot { flex: none; display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: 12px 16px; background: var(--ui-well); box-shadow: 0 -3px 0 var(--ui-line); }
 .ui-back { position: fixed; inset: 0; display: grid; place-items: center; background: #080913c7;
   padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
@@ -84,6 +86,9 @@
 .ui-btn.sm { min-height: 36px; padding: 5px 12px 8px; font-size: var(--t-sm); }
 .ui-btn.sq { width: 44px; padding-inline: 0; } .ui-btn.sq.sm { width: 36px; }
 .ui-btn:disabled { cursor: default; opacity: .5; filter: saturate(.4); }
+/* a switch that is off: sunk and grey, so on and off differ by more than the picture */
+.ui-btn[aria-pressed=false] { background: var(--ui-well); --hi: #0006; --lo: #0b0c14; color: var(--ui-dim); }
+.ui-btn[aria-pressed=false] .ui-ic { filter: grayscale(1); opacity: .75; }
 .ui-btn .ui-ic { margin-block: -4px; }
 /* Focus: one gold ring outside the outline; white where the thing itself is gold. Never removed. */
 :where(.ui-btn, .ui-tile, .ui-tab, .ui-seg button, .ui-row, .ui-in, #hud button, #hud [tabindex], #hud [role=button], .ui-win a):focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
@@ -95,7 +100,10 @@
 .ui-tile .ui-ic { grid-row: 1 / span 2; }
 .ui-tile small { grid-column: 2; font: 500 12px/1.35 var(--body); letter-spacing: 0; color: var(--ui-dim); }
 .ui-tile:hover, .ui-tile:focus-visible { background: var(--ui-3); --hi: var(--ui-hi); }
-.ui-tile:active { transform: translateY(2px); }
+.ui-tile:active:not(:disabled) { transform: translateY(2px); background: var(--ui-2); --hi: #171a33; }
+.ui-tile:disabled { cursor: default; opacity: .5; }
+/* the key that opens it, at the far end */
+.ui-tile:has(> .ui-key) { grid-template-columns: auto minmax(0, 1fr) auto; } .ui-tile > .ui-key { grid-column: 3; grid-row: 1 / span 2; }
 /* a row in a list: same idea, full width */
 .ui-row { appearance: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 10px; border: 0; border-bottom: 2px solid #ffffff12; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ui-row:hover { background: #ffffff0f; }
@@ -118,6 +126,8 @@
 .ui-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 3px; background: var(--ui-3); color: var(--ui-ink); font: 400 var(--t-xs)/1.2 var(--pixel-face); letter-spacing: .3px; white-space: nowrap; }
 .ui-badge.gold { background: var(--gold); color: var(--gold-ink); } .ui-badge.ok { background: var(--ok-d); color: #fff; } .ui-badge.no { background: var(--no-d); color: #fff; } .ui-badge.info { background: var(--info-d); color: #fff; }
 .ui-key { display: inline-block; min-width: 22px; padding: 1px 6px 3px; text-align: center; background: var(--ui-ink); color: var(--doc-ink); box-shadow: inset 0 -3px 0 #b9b2a2; font: 400 var(--t-xs)/1.35 var(--pixel-face); }
+.ui-key.dim { background: var(--ui-well); color: var(--ui-dim); box-shadow: inset 0 -3px 0 #0b0c14; }
+:is(.ui-tile, .ui-btn):is(:hover, :focus-visible) > .ui-key.dim { background: var(--ui-ink); color: var(--doc-ink); box-shadow: inset 0 -3px 0 #b9b2a2; }
 .ui-meter { display: block; height: 12px; background: var(--ui-well); box-shadow: 0 0 0 2px var(--ui-line), inset 0 2px 0 #0007; position: relative; overflow: hidden; }
 .ui-meter i { position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); background: var(--c, var(--gold)); box-shadow: inset 0 3px 0 #ffffff55, inset 0 -2px 0 #0003; transition: width .20s steps(12); }
 .ui-empty { display: grid; justify-items: center; gap: 8px; padding: 32px 16px; text-align: center; color: var(--ui-dim); }
@@ -136,10 +146,10 @@
 .ui-doc h2 { font: 650 15px/1.3 var(--body); letter-spacing: 0; margin: 22px 0 8px; color: var(--doc-ink); text-transform: none; }
 
 /* ---------- motion ---------- */
-@keyframes ui-in { from { transform: translateY(10px); opacity: 0; } }
+@keyframes ui-in { from { transform: translateY(6px); opacity: 0; } }
 @keyframes ui-up { from { transform: translateY(28px); opacity: 0; } }
 @keyframes ui-fade { from { opacity: 0; } }
-.ui-back { animation: ui-fade var(--ease) both; }
+.ui-back { animation: ui-fade 60ms both; }
 .ui-back > * { animation: ui-in var(--ease) cubic-bezier(.2, .9, .3, 1) both; }
 @media (prefers-reduced-motion: reduce) { .ui-back, .ui-back > *, .ui-meter i { animation: none !important; transition: none !important; } }
 body.ui-still .ui-back, body.ui-still .ui-back > *, body.ui-still .ui-meter i { animation: none !important; transition: none !important; }

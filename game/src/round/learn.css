@@ -1,18 +1,24 @@
-/* Learning Center sheet (dark pane) and Sam's coach card in a guided round (cream frame). */
+/* Learning Center sheet (dark pane). Sam's tips in a round are coach.css. */
 .rd .lc h2 { margin-top: 16px; }
 .rd .lc .lc-title { margin: 2px 0 4px; font-size: 18px; }
-.rd .lc-card { background: #2c2d47; border: 2px solid #ffffff22; padding: 10px 12px; margin: 8px 0; }
+.rd .lc-card { background: var(--ui-2); border: 2px solid var(--ui-3); padding: 10px 12px; margin: 8px 0; }
 .rd .lc-card.lc-guide { border-color: #8fd694; }
-.rd .lc-tag { font-family: var(--pixel); font-size: 12px; letter-spacing: .5px; color: #8fd694; text-transform: uppercase; }
+.rd .lc-tag { font-family: var(--pixel); font-size: 12px; letter-spacing: .3px; color: #8fd694; }
 .rd .lc-h { display: block; margin: 4px 0; }
-.rd .lc-list { display: grid; gap: 6px; }
+.rd .lc-list { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); }
 .rd .lc-item { appearance: none; display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; text-align: left;
-  background: #2c2d47; color: var(--ink, #f4f1e8); border: 2px solid #ffffff22; padding: 8px 10px; cursor: pointer; font: inherit; min-height: 48px; }
+  background: var(--ui-2); color: var(--ui-ink); border: 2px solid var(--ui-3); padding: 8px 10px; cursor: pointer; font: inherit; min-height: 48px; }
 .rd .lc-item:hover, .rd .lc-item:focus-visible { border-color: #8fd694; }
 .rd .lc-n { font-family: var(--pixel); font-size: 12px; color: var(--gold); text-align: center; }
 .rd .lc-st { font-size: 12px; color: var(--ink-dim, #b9b5c8); white-space: nowrap; }
 .rd .lc-st.read { color: var(--gold); }
 .rd .lc-st.ok { color: #8fd694; }
+.rd .lc-item em { font-style: normal; color: var(--gold); }
+.rd .lc-read { margin: 12px 0; background: var(--ui-2); box-shadow: 0 0 0 2px var(--ui-line); padding: 0 14px; }
+.rd .lc-read summary { min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; font: 400 var(--t-md)/1.2 var(--pixel-face); color: var(--gold); }
+.rd .lc-read summary::before { content: '+'; width: 12px; font-size: var(--t-lg); } .rd .lc-read[open] summary::before { content: '-'; }
+.rd .lc-read summary small { color: var(--ui-dim); font: 400 13px/1.3 var(--body); }
+.rd .lc-read[open] { padding-bottom: 12px; }
 .rd .lc-tips { margin: 6px 0; padding-left: 20px; }
 .rd .lc-tips li { margin: 4px 0; font-size: 14px; line-height: 1.45; }
 .rd .lc-ex { margin: 8px 0; padding: 6px 10px; font-size: 14px; line-height: 1.45; border-left: 4px solid #ffffff33; }
@@ -29,20 +35,8 @@
 .rd .lc-why.ok { color: #8fd694; } .rd .lc-why.no { color: #f0b37a; }
 .rd .lc-next .miss .btn { margin-top: 4px; }
 
-.rd .frame.coach { border-color: #3f8f50; box-shadow: 0 0 0 3px #8fd69455; margin: 10px 0; }
-.rd .coach-h { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; }
-.rd .coach-h .por { width: 44px; height: 44px; image-rendering: pixelated; }
-.rd .coach p { margin: 8px 0; }
-.rd .coach-list { margin: 6px 0; padding-left: 20px; font-size: 14px; }
-.rd .coach-list li { margin: 3px 0; }
-.rd .coach-sg { background: #fffdf6; border: 2px dashed var(--green); padding: 8px 10px; margin: 8px 0; }
-.rd .coach-sg .say { font-size: 15px; margin: 4px 0; }
-.rd .coach-ls { margin-top: 6px; }
-.rd .frame.coach.off p, .rd .frame.coach.off .coach-list { display: none; }
 .rd-guide-pill { max-width: 520px; }
-.rd .coach-peek { display: flex; align-items: center; gap: 10px; background: #22402c; color: #e8f6ea; border: 2px solid #8fd694;
-  padding: 5px 8px 5px 10px; margin-bottom: 8px; font-size: 14px; line-height: 1.35; min-height: 36px; }
-.rd .coach-peek .cp-t { flex: 1 1 auto; min-width: 0; }
-.rd .coach-peek b { color: #8fd694; }
-.rd .coach-peek .btn { flex: none; }
-.rd .coach-peek .cp-why { appearance: none; flex: none; background: none; border: 0; padding: 8px 4px; font: inherit; color: #8fd694; text-decoration: underline; cursor: pointer; }
+
+.rd .lc-top { display: flex; gap: 16px; align-items: flex-start; } .rd .lc-top .btn { flex: none; margin-top: 4px; } .rd .lc-top p { margin: 0; }
+.rd .lc-guide { display: flex; gap: 18px; align-items: center; } .rd .lc-guide > div { flex: 1; } .rd .lc-guide > .btn { flex: none; } .rd .lc-guide p { margin: 4px 0 0; }
+@media (max-width: 720px) { .rd .lc-guide { display: block; } }

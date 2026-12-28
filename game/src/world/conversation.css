@@ -64,3 +64,13 @@
   #speech .town-script { padding: var(--s1) var(--s2); }
   #speech .town-script .sp-head, #speech .town-script .sp-foot { margin: 0; }
 }
+
+/* A short talk (three lines or fewer): bigger words, smaller buttons, no dots, and Back only once there is a way back. */
+#speech .town-script.brief { font-size: 17px; line-height: 1.4; padding: 10px 12px 10px; cursor: pointer; }
+#speech .town-script.brief .sp-head { align-items: flex-start; margin-bottom: 2px; }
+#speech .town-script.brief .sp-dots, #speech .town-script.brief .prev[disabled] { display: none; }
+#speech .town-script.brief .sp-foot { justify-content: flex-end; margin-top: 6px; }
+#speech .town-script.brief .sp-b { min-height: 36px; padding-block: 2px; }
+#speech .town-script.brief .sp-x { min-width: 36px; min-height: 36px; margin: -4px -4px 0 0; }
+#speech .town-script.brief .sp-n { padding-top: 5px; }
+#speech .town-script.brief.above { transform-origin: 50% 100%; }

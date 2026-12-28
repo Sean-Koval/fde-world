@@ -275,7 +275,7 @@ def build():
     for n in ('cafe_table', 'truck_v', 'truck_h', 'pallets', 'turbine'):
         cv, a, c = f[n]
         w = cv.copy(); snow_on(w, len(n), 0.9, 3)
-        f[n + '@winter'] = (w, a, None)
+        f[n + '@winter'] = (w, a, c)      # it blocks you in the snow too
     return f
 
 

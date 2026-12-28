@@ -26,6 +26,8 @@ import { flowMap, flowNotes, flowCompare, WHO, WHO_ORDER } from '../core/flowmap
 import { bindLeads } from './steps/leads.js';
 import { goLiveOn } from '../core/golive.js';
 import { liveLine } from './golive.js';
+import { oneThingHTML, bindOneThing } from './results.js';
+import { PRAISED } from '../core/onething.js';
 import { areaNext } from './sidekit.js';
 import { lastTakeaway, samLine, keptLine, returnLine } from '../core/takeaway.js';
 
@@ -426,12 +428,12 @@ export function scrDebrief(C) {
   const vi = BANDS.indexOf(r.verdict), rev = R.rev || 0;
   const animate = C.revealPending && !calmMotion(); C.revealPending = false;
   FOCUS = { fin: r.fin, open: new Set(DIMS.map(d => d[0]).filter(k => r.fin[k] < 3.75).sort((a, b) => r.fin[a] - r.fin[b]).slice(0, 2)) };
-  let h = `<div class="frame"><div class="tag">Debrief · ${esc(sc.company)}</div><h1>The committee's verdict</h1>
+  let h = `<div class="rs-top"><div class="frame rs-v"><div class="tag">Debrief · ${esc(sc.company)}</div><h1>The committee's verdict</h1>
     <div class="lamps" id="lamps">${BANDS.map((b, k) => `<div data-k="${k}" class="${!animate && k <= vi ? 'lit' + (k === vi ? ' at' : '') : ''}"><i></i>${esc(b)}</div>`).join('')}</div>
     <div class="tally${animate ? ' counting' : ''}" id="tally" aria-label="Phase scores">${DIMS.map(([k, l]) => `<div class="tl" data-k="${k}"><span>${esc(l)}</span>${bar(r.fin[k])}<b>${r.fin[k].toFixed(2)}</b></div>`).join('')}</div>
-    ${r.af.map(a => `<div class="af${animate ? ' counting' : ''}">Auto-fail: ${esc(a)} The verdict is capped at Lean no.</div>`).join('')}${failedLine(r) ? `<div class="af${animate ? ' counting' : ''}" data-failed>${esc(failedLine(r))}</div>` : ''}
+    ${r.af.map((a, i) => `<div class="af${animate ? ' counting' : ''}">Auto-fail: ${esc(a)}${i < r.af.length - 1 ? '' : r.af.length > 1 ? ' Any one of these caps the verdict at Lean no.' : ' The verdict is capped at Lean no.'}</div>`).join('')}${failedLine(r) ? `<div class="af${animate ? ' counting' : ''}" data-failed>${esc(failedLine(r))}</div>` : ''}
     <div class="verdict ${vcls(r.verdict)}" id="vd" style="${animate ? 'visibility:hidden' : ''}">${esc(r.verdict)}</div>
-    <p class="mute" style="text-align:center">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p>${fixLine(R, r) ? `<p class="db-fl">${esc(fixLine(R, r))}</p>` : ''}${liveLine(C)}</div>`;
+    <p class="mute rs-avg">Average ${r.avg.toFixed(2)} of 4 · ${howGraded(r)}</p>${fixLine(R, r) ? `<p class="db-fl">${esc(fixLine(R, r))}</p>` : ''}${liveLine(C)}</div>${oneThingHTML(C, animate)}</div>`;
   if (rev >= 1) h += `<div class="frame sec"><h2>Phase scores</h2>${R.prevTake ? `<div class="g take-kept">${esc(keptLine(R.prevTake, r.fin))}</div>` : ''}${DIMS.map(([k, l]) => `<div class="ph" data-dim="${k}"><div class="t"><b>${l}</b><span class="row" style="gap:8px">${bar(r.fin[k])}<span>${r.fin[k].toFixed(2)}</span></span></div>${selfNote(R, k)}${dimNotes(r, k)}</div>`).join('')}${r.flags.length ? `<div class="flags">Red flags: ${esc(r.flags.join('; '))}</div>` : ''}${momentsHTML(sc, R)}</div>` + studyNext(r, C) + draftBlock(sc, R, r);
   if (rev >= 2) {
     // Missed facts first and always open; found ones fold away on a phone so the debrief stays short there.
@@ -473,14 +475,14 @@ export function scrDebrief(C) {
     const t0 = STEP * (rows.length + 1);
     afs.forEach((a, k) => setTimeout(() => { if (!a.isConnected) return; a.classList.add('in'); sfx('stamp', { pitch: 0.7 }); }, t0 + 110 * k));
     const t1 = t0 + 110 * afs.length + 140; // the pause before the verdict
-    lamps.forEach((l, k) => { if (k <= vi) setTimeout(() => { if (!l.isConnected) return; l.classList.add('lit'); sfx('blip'); if (k === vi) { l.classList.add('at'); vd.style.visibility = 'visible'; vd.classList.add('pop'); sfx(vi >= 3 ? 'success' : vi === 0 ? 'fail' : 'stamp'); if (vi >= 3) { fx('confetti'); confetti(C, vi === 4 ? 70 : 36); } } }, t1 + 110 * k); });
+    lamps.forEach((l, k) => { if (k <= vi) setTimeout(() => { if (!l.isConnected) return; l.classList.add('lit'); sfx('blip'); if (k === vi) { l.classList.add('at'); vd.style.visibility = 'visible'; vd.classList.add('pop'); $('#oneThing', at)?.classList.remove('wait'); sfx(vi >= 3 ? 'success' : vi === 0 ? 'fail' : 'stamp'); if (vi >= 3) { fx('confetti'); confetti(C, vi === 4 ? 70 : 36); } } }, t1 + 110 * k); });
   } else { lit(); $$('#tally .tl, .af.counting', C.main).forEach(x => x.classList.add('in')); }
   bindLessons(C); bindBoards(C);
   $$('[data-o]', C.main).forEach(b => b.onclick = () => { R.ship = +b.dataset.o; sfx(R.ship === sc.ship.correct ? 'success' : 'fail'); C.save(); C.render(); });
   const tk = $('#tk', C.main); if (tk) tk.oninput = () => { R.take = tk.value; C.save(); C.dockEnable(0, !!R.take.trim()); };
   const labels = ['Show phase scores', 'Show the facts', 'Compare with a 4', 'Answer the ship question', 'Write your takeaway'];
   const next = () => { R.rev = rev + 1; sfx('paper'); C.save(); C.render(); later(C, 40, () => { const secs = $$('.sec', C.main); const last = secs[secs.length - 1]; if (last) last.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); }); };
-  bindDraft(C);
+  bindDraft(C); bindOneThing(C, k => openDraft(C, k));
   const dk = rev === 1 && !R.d2 && !R.guided ? draftCard(sc, R) : null; // the guided round keeps to Sam's walk-through
   if (R.d2 && R.d2.open && !R.d2.done) C.dock([{ label: 'Score my second draft', fn: () => submitDraft(C) }, { label: 'Skip it', ghost: true, fn: () => { R.d2.open = false; R.d2.skipped = true; C.save(); C.render(); } }]);
   else if (dk) C.dock([{ label: 'Try a second draft · 3 min', fn: () => openDraft(C, dk) }, { label: labels[1], ghost: true, fn: () => { R.d2 = { k: dk, skipped: true }; next(); } }]);
@@ -505,7 +507,7 @@ function draftBlock(sc, R, r) {
     ${add && !PRAISED.test(add) ? `<div class="g"><small class="lab">What a 4 would add</small> ${esc(add)}</div>` : ''}${fields}</div>`;
 }
 function openDraft(C, k) {
-  const R = C.R; R.d2 = { k, open: true, at: Date.now(), vals: Object.fromEntries(draftFields(k, R).map(f => [f.path, f.value])) };
+  const R = C.R; R.rev = Math.max(1, R.rev || 0); R.d2 = { k, open: true, at: Date.now(), vals: Object.fromEntries(draftFields(k, R).map(f => [f.path, f.value])) };
   sfx('paper'); C.save(); C.render();
   later(C, 40, () => { const el = $('#d2', C.main); if (el) { el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); const t = $('textarea', el); if (t) t.focus({ preventScroll: true }); } });
 }
@@ -578,7 +580,6 @@ function howGraded(r) {
 }
 // Under each dimension: the grounding cap when it fired, what a 4 would add (Claude's line, or the scripted gap),
 // and the words of the player's that Claude's score rests on.
-const PRAISED = /^(Strong coverage|Solid framing|Good decomposition|Strong design|A plan a reviewer|Clear and short)/;
 function dimNotes(r, k) {
   const add = (r.add && r.add[k]) || r.gap[k] || '', fin = r.fin[k];
   let h = '';

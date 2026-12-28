@@ -6,14 +6,15 @@ import { bus } from '../bus.js';
 import { world } from './state.js';
 import { ensurePlayer, playerSheet, fitFeet } from './assets.js';
 import { actPerson, facingOf, setExpression } from './people.js';
-import { freshMedals, medalToast, noticeLine } from '../core/medals.js';
+import { freshMedals, noticeLine } from '../core/medals.js';
+import { awardMoment, awardShowing } from '../round/award.js';
 import { worn, onWardrobe, EMOTES, ITEMS, isUnlocked, itemById, freshUnlocks, unlockToast, equip, unequip, setWorn, _forceAll } from '../core/cosmetics.js';
 import { iconRows, ICON_COLORS } from '../art/cosmetics.js';
 import { makeCanvas } from './util.js';
 import { sfx } from '../audio/audio.js';
 
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
-export const RIDE_SPEED = { skateboard: 1.25, hoverboard: 1.45 };
+export const RIDE_SPEED = { skateboard: 1.25, scooter: 1.35, hoverboard: 1.45 };
 // The emote on each number key, in ladder order.
 export const EMOTE_KEYS = EMOTES.map(e => e.id);
 
@@ -45,8 +46,9 @@ export function startUnlockWatch() {
   const tick = () => {
     try {
       if (!world.hud || world.paused) return;
-      const md = freshMedals(), won = medalToast(md);
-      if (won) { world.hud.toast(won, 4600); bus.emit('medal:earned', { ids: md.items.map(i => i.id) }); return; } // its rewards next tick
+      const md = freshMedals();
+      if (md.items.length) { awardMoment(md.items); bus.emit('medal:earned', { ids: md.items.map(i => i.id) }); return; }
+      if (awardShowing()) return; // the card says what it opened; its rewards after it
       const r = freshUnlocks();
       const msg = unlockToast(r);
       if (msg) { world.hud.toast(msg, 4200); bus.emit('wardrobe:unlocked', { ids: r.items.map(i => i.id) }); }
@@ -133,7 +135,7 @@ export function attachFlair(scene, opts = {}) {
     F.nextGlint = time + 2600 + Math.random() * 1400;
     const id = ids[Math.floor(Math.random() * ids.length)];
     const [ox, oy] = GLINT_AT[id], flip = p.flipX ? -1 : 1;
-    const g = scene.add.image(p.x + ox * flip, p.y + oy - (id === 'hoverboard' ? 0 : ({ skateboard: 3, hoverboard: 6 }[w.ride] || 0)), 'fx_sparkle').setTint(0xfff3c4).setDepth(p.depth + 0.7).setScale(0.2).setAlpha(1);
+    const g = scene.add.image(p.x + ox * flip, p.y + oy - (id === 'hoverboard' ? 0 : ({ skateboard: 3, scooter: 3, hoverboard: 6 }[w.ride] || 0)), 'fx_sparkle').setTint(0xfff3c4).setDepth(p.depth + 0.7).setScale(0.2).setAlpha(1);
     scene.tweens.add({ targets: g, scale: 1.1, angle: 45, duration: 220, yoyo: true, ease: 'Sine.easeOut', onComplete: () => g.destroy() });
   };
 
@@ -257,4 +259,4 @@ export function attachFlair(scene, opts = {}) {
 }
 
 // For tests and the browser console.
-if (typeof window !== 'undefined') window.__cosmetics = { items: () => ITEMS.filter(i => i.slot !== 'emote').map(i => ({ id: i.id, slot: i.slot })), noticeLine, freshMedals, emote: id => bus.emit('emote', { id }), express: setExpression, act: actPerson, equip, unequip, setWorn, worn, _forceAll, playerSheet, freshUnlocks };
+if (typeof window !== 'undefined') window.__cosmetics = { items: () => ITEMS.filter(i => i.slot !== 'emote').map(i => ({ id: i.id, slot: i.slot })), noticeLine, freshMedals, award: awardMoment, emote: id => bus.emit('emote', { id }), express: setExpression, act: actPerson, equip, unequip, setWorn, worn, _forceAll, playerSheet, freshUnlocks };

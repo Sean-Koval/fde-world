@@ -60,6 +60,28 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   const menuOpen = await page.evaluate(() => window.__world.hud.gameMenu.view === 'menu' && window.__world.paused === true && !!document.querySelector('.gm-panel [data-a="resume"]'));
   check(menuOpen, 'game menu opens and pauses the city');
   await page.screenshot({ path: path.join(OUT, `gm-menu-${vp.name}.png`) });
+  if (vp.name === 'desktop') {
+    const m = await page.evaluate(() => { const b = document.querySelector('.gm-panel .ui-body'), f = document.activeElement, r = document.querySelector('.gm-panel').getBoundingClientRect();
+      return { go: document.querySelectorAll('.gm-panel .ui-btn.go').length, first: f?.closest('.gm-next') && f.classList.contains('go'), scroll: b.scrollHeight > b.clientHeight + 1, fits: r.top >= 0 && r.bottom <= innerHeight, keys: [...document.querySelectorAll('.gm-panel [data-key]')].map(x => x.dataset.key).join('') }; });
+    check(m.go === 1 && m.first && m.fits && !m.scroll, `what to do next holds the one gold button and the keyboard, and nothing scrolls (${JSON.stringify(m)})`);
+    check(m.keys === '123456789', 'every place in the menu has its own number');
+    // Esc and one key reach every place; before this it took up to seven
+    const at = () => page.evaluate(() => [window.__round.sheet || window.__world.hud.gameMenu.view || '', window.__round.sheet === 'career' ? window.__round.crTab : ''].join(' ').trim());
+    const want = { 1: 'map', 2: 'worldmap', 3: 'learn', 5: 'career overview', 6: 'career skills', 7: 'career wardrobe', 8: 'career team', 9: 'menu' }, got = {};
+    for (const k of Object.keys(want)) {
+      if (await page.evaluate(() => window.__world.hud.gameMenu.view !== 'menu')) { await page.keyboard.press('Escape'); await sleep(60); }
+      await page.keyboard.press(k); await sleep(250); got[k] = await at();
+      await page.evaluate(() => { if (window.__round.sheet) window.__round.closeSheet(); window.__world.hud.gameMenu.close(); }); await sleep(80);
+    }
+    check(JSON.stringify(got) === JSON.stringify(want), `Esc and a number open each place (${JSON.stringify(got)})`);
+    await page.keyboard.press('Escape'); await sleep(60);
+    const walk = []; for (const k of ['s', 'd', 's', 'a', 'w', 'w']) { await page.keyboard.press(k); walk.push(await page.evaluate(() => { const f = document.activeElement; return `${f.dataset.a}${f.matches(':focus-visible') && getComputedStyle(f).outlineStyle !== 'none' ? '' : ' (no ring)'}`; })); }
+    check(new Set(walk).size >= 4 && !walk.some(x => /undefined|no ring/.test(x)), `WASD moves between buttons and the ring shows where you are (${walk.join(', ')})`);
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: '9', repeat: true, bubbles: true }))); await sleep(60);
+    check(await page.evaluate(() => window.__world.hud.gameMenu.view === 'menu'), 'a key still held from the street picks nothing');
+    const ms = await page.evaluate(async () => { const g = window.__world.hud.gameMenu, t = []; for (let i = 0; i < 9; i++) { g.close(); const a = performance.now(); g.open(); document.querySelector('.gm-panel').offsetHeight; t.push(performance.now() - a); } return t.sort((a, b) => a - b)[4]; });
+    check(ms < 50, `the menu is up in ${ms.toFixed(1)} ms`);
+  }
   // walking is ignored while paused
   const before = await page.evaluate(() => [window.__world.city.player.x, window.__world.city.player.y]);
   await page.keyboard.down('ArrowLeft'); await sleep(500); await page.keyboard.up('ArrowLeft');
@@ -130,11 +152,12 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   const sub = await page.evaluate(() => { window.__world.hud.gameMenu.open(); return document.querySelector('.gm-sub').textContent; });
   check(/Last saved/.test(sub), 'menu says when it last saved');
 
-  // reset: two taps, back at HQ, progress cleared
+  // reset, in Settings: two taps, back at HQ, progress cleared
   await page.evaluate(() => localStorage.setItem('probe', '1'));
-  await page.click('.gm-panel [data-a="reset"]'); await sleep(100);
-  check(await page.evaluate(() => window.__world.hud.gameMenu.view === 'menu' && /Click again/.test(document.querySelector('.gm-panel [data-a="reset"]').textContent)), 'reset asks for a second tap');
-  await page.click('.gm-panel [data-a="reset"]'); await sleep(400);
+  await page.click('.gm-panel [data-a="settings"]'); await sleep(200);
+  await page.click('#mReset'); await sleep(100);
+  check(await page.evaluate(() => window.__round.sheet === 'menu' && /Click again/.test(document.querySelector('#mReset').textContent)), 'reset asks for a second tap');
+  await page.click('#mReset'); await sleep(400);
   const r = await page.evaluate(() => ({ view: window.__world.hud.gameMenu.view, pos: localStorage.getItem('fdeg2.world.pos'), p: [window.__world.city.player.x, window.__world.city.player.y], toast: document.body.innerText.includes('Progress reset') }));
   check(r.view === null && (r.pos === null || r.pos === 'null') && Math.hypot(r.p[0] - hq[0], r.p[1] - hq[1]) < 6, 'reset clears your place and puts you at HQ');
 

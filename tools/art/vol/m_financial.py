@@ -2,16 +2,14 @@
 from core import *
 from core import EMIT
 from kit import *
+from faces import head
 
 
 # ------------------------------------------------------------ this module's own parts
 def figure(f, x, y, coat='u1', hair='w0', skin='w4', h=22, tie=None):
     """A person seen through a window: head and body, 12 px wide, feet (or the counter) at row y."""
     t = y - h
-    f.rect(x + 3, t, 6, 7, skin)
-    f.rect(x + 2, t - 1, 8, 3, hair)
-    f.rect(x + 2, t + 1, 2, 3, hair)
-    f.rect(x + 5, t + 7, 2, 1, dk(skin, .2))
+    head(f, x + 2, t - 2, hair)
     f.rect(x + 1, t + 8, 10, h - 8, coat)
     f.hline(x + 2, t + 8, 8, lt(coat, .25))
     f.vline(x + 10, t + 9, h - 9, dk(coat, .3))
@@ -445,6 +443,7 @@ def pellham():
     bush(m, 50, 5, 46.5, 3, seed=2, flowers=True)
     bush(m, 69, 5, 46.5, 3, seed=5, flowers=True)
     doorway(m, 58.5, HB, Y0, 13, 24)
+    m.light(58.5, Y0 - 7, HB + 14, 26, 'warm', 2.4)       # a black door needs a lamp over it to be found at night
     m.walkable([(48.5, 2, HB), (68.5, 2, HB), (68.5, Y0, HB), (48.5, Y0, HB)])
     y0, _ = steps(m, 48.5, 69.5, 2, n=5, rise=2, run=4, c='c4')
     rail_side(m, 48, y0, 2, 0, HB, 11, 'ink2')
@@ -550,7 +549,8 @@ def tessellate():
     # ---- loading bay wing
     H = 36
     f = front_face(38, H)
-    ribs(f, 0, 0, f.w, f.h, 's3')
+    works = mix('u1', 's2', .35)              # the works' own blue
+    ribs(f, 0, 0, f.w, f.h, works, pitch=8)
     f.rect(0, 0, f.w, 8, 's1')
     f.rect(0, 8, f.w, 3, 'y1')
     f.rect(0, 62, f.w, 10, 's2')
@@ -574,7 +574,7 @@ def tessellate():
     f.rect(30, 24, 16, 13, 'y2')
     f.frame(30, 24, 16, 13, 'ink2')
     small_text(f, '2', 36, 28, 'ink2')
-    s = side_face(54, H, 's2')
+    s = side_face(54, H, works)
     parapet_box(m, 0, 38, 12, 66, 0, H, f, s, roof='s1', rim='s4', seed=2)
     for q in (0, 34):
         m.box(3 + q - (0 if q == 0 else 3), 5.5 + q - (0 if q == 0 else 3), 3, 5.5, 0, 9, front='y2', side='y0', top='y3', solid=True, ground=False)
@@ -593,9 +593,10 @@ def tessellate():
     f.rect(0, 0, f.w, 6, 's0')
     # the lobby behind clear glass: a desk, a sofa, plants, pendant triangles
     lx, ly, lw, lh = 4, 8, f.w - 8, 56
-    f.rect(lx, ly, lw, lh, mix('u0', 'u1', .5))
-    f.rect(lx, ly + 34, lw, 22, mix('u1', 's3', .35))
-    f.rect(lx, ly + 48, lw, 8, 's4')
+    f.rect(lx, ly, lw, lh, mix('u2', 'u3', .35))          # a bright hall: you see the people before the glass
+    f.rect(lx, ly, lw, 12, mix('u1', 'u2', .5))
+    f.rect(lx, ly + 34, lw, 22, mix('u3', 's4', .45))
+    f.rect(lx, ly + 46, lw, 10, 's5')
     for q in range(lx + 6, lx + lw - 6, 14):
         f.rect(q, ly + 2, 4, 2, 'y3')
     f.rect(10, 44, 26, 14, 'white')
@@ -614,7 +615,7 @@ def tessellate():
         f.vline(q + 1, ly, lh, 's1')
     f.hline(lx, ly + 14, lw, 's3')
     dx = 60 - 0
-    door(f, dx, 20, 32, 44, 's1', glassy=True, frame='s4', knob='s5')
+    door(f, dx, 20, 32, 44, 'y1', glassy=True, frame='ink2', knob='white')     # brass, like the gear
     s = side_face(66, PH, 's1')
     s.rect(2, 8, 29, 48, 'u1')
     s.glow(2, 8, 29, 48, 'shop', .6)
@@ -778,6 +779,7 @@ def harborview():
     parapet_box(m, 2, 114, 14, 84, 10, 10 + H, f, s, roof='s2', rim='c4', solid=False)
     cornice(m, 2, 114, 14, 84, 62, 'c4', out=2.5)
     doorway(m, 58, 10, 14, 15, 31)
+    m.light(58, 4, 26, 30, 'warm', 1.7)
     # portico: six columns, a gilded date band, the name, the pediment
     m.box(24, 92, 0, 14, 0, 10, front='c3', side='c2', top='c4', solid=True)
     for x in (28.5, 37.5, 45.5, 70.5, 78.5, 87.5):
@@ -785,14 +787,13 @@ def harborview():
     m.walkable([(33, 0, 10), (83, 0, 10), (83, 13, 10), (33, 13, 10)])
     e = front_face(68, 19, 'c4')
     e.hline(0, 0, e.w, 'white')
-    e.rect(0, 22, e.w, 16, 'u0')
-    e.hline(0, 22, e.w, 'y1')
-    e.hline(0, 37, e.w, 'y0')
-    tw = text_px('EST 1887')
-    lettering(e, 'EST 1887', (e.w - tw) // 2, 25, 'y2', 'ink')
-    for q in (7, 18, 118, 129):                # gilt coins
-        e.ellipse(q, 30, 3.5, 3.5, 'y0')
-        e.ellipse(q - .4, 29.6, 2.5, 2.5, 'y2')
+    e.hline(0, 23, e.w, dk('c4', .14))        # a plain frieze under the name, the date cut small into the stone
+    e.hline(0, 24, e.w, 'white')
+    e.hline(0, 36, e.w, dk('c4', .2))
+    small_text(e, 'EST 1887', (e.w - 43) // 2, 28, dk('c4', .42))
+    for q in (14, 26, 38, 94, 106, 118):      # triglyphs
+        for k in range(3):
+            e.vline(q + k * 2, 27, 7, dk('c4', .2))
     m.box(24, 92, -1, 15, 48, 67, front=e, side='c3', top='c4', solid=False, ground=False)
     cornice(m, 24, 92, -1, 15, 67, 'c4', out=2, dentils=False)
     g = front_face(68, 19, 'c2')

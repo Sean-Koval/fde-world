@@ -11,6 +11,8 @@
 import index from '../data/index.json';
 import { today } from './text.js';
 import { cleanName, cleanLook } from './profile.js';
+import { DRILL_KINDS } from './drills.js';
+import { listCompanies } from './progress.js';
 
 export const TIER_W = [0, 0.6, 0.8, 1, 1.25, 1.5];
 export const DRILL_MAX = 25;
@@ -79,6 +81,20 @@ export function computeBoard(hist = [], drills = [], now = today(), prev = null)
     total: rounds + dpts, rounds, drills: dpts, dr, best: list, qual, reachedAt, week, wqual, weekKey: wk,
     n: { companies: list.length, rounds: hist.filter(h => h && !h.imp).length, drills: (drills || []).filter(d => d && !d.imp).length },
   };
+}
+
+// What would add the most to your points: a Hire at a company that is open to you, or a drill kind done well. Each says what it
+// takes, and how much it adds over what that company or drill has already given.
+export function nextGains(board, open = listCompanies().filter(c => c.unlocked && !c.sample), max = 3) {
+  const best = new Map(board.best.map(b => [b.sid, b])), out = [];
+  for (const c of open) {
+    const had = best.get(c.id), add = roundPoints({ sid: c.id, avg: 3.25, tier: c.tier }) - (had ? had.pts : 0);
+    if (add > 0) out.push({ kind: 'company', id: c.id, label: c.company, add, fresh: !had, why: `A Hire here, 3.25 of 4, at tier ${c.tier}. ${had ? `Your best so far is ${had.avg.toFixed(2)}.` : "You haven't been here yet."}` });
+  }
+  out.sort((a, b) => b.add - a.add || b.fresh - a.fresh || a.id.localeCompare(b.id));
+  const dr = DRILL_KINDS.filter(k => DRILL_IDS.includes(k.id)).map(k => ({ k, add: DRILL_MAX - (board.dr[k.id] || 0) })).filter(x => x.add > 0).sort((a, b) => b.add - a.add)[0];
+  const list = out.slice(0, dr ? max - 1 : max); if (dr) list.push({ kind: 'drill', id: dr.k.id, label: `Drill: ${dr.k.label}`, add: dr.add, why: 'Three clean tries. Five minutes each.' });
+  return list;
 }
 
 // A board row as stored (players/<id>). Shared data is untrusted: every field is re-checked when read.

@@ -7,13 +7,13 @@ import { world } from '../world/state.js';
 import { SET, calmMotion } from '../core/settings.js';
 import { PROFILE, DEFAULT_LOOK } from '../core/profile.js';
 import { PRO } from '../core/progress.js';
-import { freshMedals } from '../core/medals.js';
+import { freshMedals, nextMedals } from '../core/medals.js';
 import { freshUnlocks, RARITY } from '../core/cosmetics.js';
 import { badges, titleOf } from '../core/career.js';
 import { standing } from '../core/standing.js';
-import { drawMedal, MEDAL_W, MEDAL_H } from '../art/people/medal-art.js';
+import { awardImg, awardMeter, nearLine, nextName } from './award.js';
 import { lookPortrait } from './team.js';
-import { $, $$, sfx } from './dom.js';
+import { $, sfx } from './dom.js';
 
 const tone = v => (/hire/i.test(v) && !/lean/i.test(v) ? 'good' : /no/i.test(v) ? 'bad' : 'mid');
 // This round against your earlier ones at the same company.
@@ -36,13 +36,14 @@ function cardHTML({ sc, res, moved, open }, w, st) {
   const tier = moved === 'up' ? `<p class="ec-up"><b>Promoted to tier ${PRO.tier}</b>${esc(titleOf(PRO.tier))}</p>`
     : moved === 'down' ? `<p class="ec-down">Back to tier ${PRO.tier} for now. Two strong rounds move you up again.</p>` : '';
   const doors = moved === 'up' && open.length ? `<section><b>${open.length} new compan${open.length === 1 ? 'y' : 'ies'} open</b><p>${some(open, 6, 'more')}</p></section>` : '';
-  const medals = w.medals.length ? `<div class="ec-med">${w.medals.slice(0, 6).map(m => `<span><canvas width="${MEDAL_W}" height="${MEDAL_H}" data-m="${m.id}"></canvas><small>${esc(m.label)}</small></span>`).join('')}</div>${w.medals.length > 6 ? `<p><span class="ec-more">and ${w.medals.length - 6} more medal${w.medals.length === 7 ? '' : 's'}</span></p>` : ''}` : '';
+  const medals = w.medals.length ? `<div class="ec-med">${w.medals.slice(0, 4).map(m => `<span>${awardImg(m)}<small>${esc(m.label)}</small></span>`).join('')}</div>${w.medals.length > 4 ? `<p><span class="ec-more">and ${w.medals.length - 4} more</span></p>` : ''}` : '';
   const wear = w.wear.length ? `<p class="ec-wear">${some(w.wear, 3, 'more')}<button type="button" class="ui-btn sm" data-wear>Try ${w.wear.length === 1 ? 'it' : 'them'} on</button></p>` : '';
   const earned = medals || wear || w.badges.length ? `<section class="ec-got"><b>You earned</b>${medals}${w.badges.length ? `<p>${some(w.badges, 3, w.badges.length === 4 ? 'more badge' : 'more badges')}</p>` : ''}${wear}</section>` : '';
+  const n = nextMedals(1)[0], near = n && n.close > 0 ? `<section><b>Almost yours</b><div class="ec-near">${awardImg(n, 'aw-s')}<span><b>${esc(nextName(n))}</b>${awardMeter(n)}${esc(nearLine(n))}</span></div></section>` : '';
   return `<div class="promo-card"><div class="promo-badge ui-doc"><p class="promo-k">${esc(sc.company)}</p>
       <img alt="" src="${lookPortrait(P ? P.look : DEFAULT_LOOK, t === 'bad' ? 'neutral' : 'happy', P ? P.name : 'FDE')}">
       <h1 id="promoT" class="ec-v ${t}">${esc(res.verdict)}</h1><p class="mute">${res.avg.toFixed(2)} of 4${said ? `. ${esc(said)}` : ''}</p>${tier}</div>
-    <div class="promo-open ui-win">${doors}${earned}
+    <div class="promo-open ui-win">${doors}${earned}${near}
       <section class="ec-next"><b>Next</b><p>${esc(next.kind === 'company' ? `Visit ${next.label}` : next.label)}</p><p class="ec-why">${esc(next.why)}</p>${st.gate ? `<p class="ec-why">${esc(st.gate.line)}</p>` : ''}</section>
       <div class="ec-row"><button type="button" class="ui-btn go" data-ok>Back to the city</button></div></div></div>`;
 }
@@ -53,7 +54,6 @@ export function endCard(C, { sc, res, moved, badgesBefore = [], open = [], onClo
   const ov = document.createElement('div'); ov.className = `rd-promo ec${calmMotion() ? ' still' : ''}`;
   ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'promoT');
   ov.innerHTML = cardHTML({ sc, res, moved, open }, w, standing());
-  $$('[data-m]', ov).forEach(cv => { try { drawMedal(cv.getContext('2d'), cv.dataset.m); } catch (e) { /* the label is enough */ } });
   wrap.append(ov);
   const prev = document.activeElement;
   const close = (then = onClose) => {

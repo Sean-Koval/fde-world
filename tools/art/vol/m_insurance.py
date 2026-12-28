@@ -379,13 +379,24 @@ def meridian():
 
 
 # ------------------------------------------------------------ Granite Ridge
-def granite(f, x, y, w, h, base='s3', seed=0, bh=14, bw=34):
-    """Split-faced granite: big blocks, flecked with quartz and mica."""
-    ashlar(f, x, y, w, h, base, seed=seed, bh=bh, bw=bw)
+ROSE = mix('s4', 'q2', .30)            # Granite Ridge is cut from rose granite: no other wall in town has the colour
+ROSE_DEEP = mix('s2', 'q1', .34)
+
+
+def granite(f, x, y, w, h, base=ROSE, seed=0, bh=14, bw=34):
+    """Split-faced granite: big blocks, each with a rough face (a lit shoulder, a hollow), flecked with quartz and mica."""
+    ashlar(f, x, y, w, h, base, seed=seed, bh=bh, bw=bw, joint=dk(base, .34))
     q = Rng(seed + 91)
-    for _ in range(w * h // 46):
+    for j, yy in enumerate(range(y, y + h - 5, bh)):
+        for xx in range(x - (bw // 2) * (j % 2), x + w, bw):
+            a = xx + q.int(5, max(6, bw - 12))
+            n, b = q.int(4, 8), yy + q.int(4, max(5, bh - 5))
+            if a > x + 1 and a + n < x + w - 1 and b + 1 < y + h:
+                f.hline(a, b, n, lt(base, .22))
+                f.hline(a + 1, b + 1, n, dk(base, .13))
+    for _ in range(w * h // 110):
         a, b = x + q.int(0, max(0, w - 2)), y + q.int(0, h - 1)
-        f.set(a, b, (lt(base, .35), dk(base, .22), dk(base, .14), 'c2')[q.int(0, 3)])
+        f.set(a, b, (lt(base, .4), dk(base, .24), 'c3')[q.int(0, 2)])
 
 
 def shield(f, cx, cy, s=1.0):
@@ -421,8 +432,8 @@ def graniteridge():
     slab(m, 21, 62, -16, Y, 's4')
     # office block
     f = front_face(63, H)
-    granite(f, 0, 0, f.w, f.h, 's3', seed=3)
-    granite(f, 0, f.h - 60, f.w, 60, 's2', seed=5)
+    granite(f, 0, 0, f.w, f.h, ROSE, seed=3, bh=16, bw=42)
+    granite(f, 0, f.h - 60, f.w, 60, ROSE_DEEP, seed=5, bh=20, bw=50)
     rz(f, 0, 30, 63, 1.5, 's5')
     for x, z, w, h, cols in ((23, 46, 11, 12, 2), (36.5, 46, 11, 12, 2), (50, 46, 11, 12, 2)):
         win(f, x, z, w, h, frame='s0', cols=cols, rows=2, sill='s5', lintel='s4', seed=int(x), glow='win' if x != 36.5 else 'cool')
@@ -436,40 +447,47 @@ def graniteridge():
     for x in (23, 52):
         win(f, x, 7, 9, 17, frame='s0', cols=1, rows=3, sill='s5', seed=int(x), plant=x == 23)
     s = side_face(YB - Y, H)
-    granite(s, 0, 0, s.w, s.h, 's3', seed=6, bw=16)
+    granite(s, 0, 0, s.w, s.h, ROSE, seed=6, bh=16, bw=18)
     for px in (4, 13, 22):
         swin(s, px, 61, 10, 7, frame='s0', rows=1, sill='s5', seed=px)
         swin(s, px, 46, 12, 7, frame='s0', rows=2, sill='s5', seed=px + 1)
     parapet_box(m, 0, 63, Y, YB, 0, H, f, s, roof='s2', rim='s5', lip=4, seed=2)
     band(m, 0, 63, Y, YB, H - 8.5, 3, 'r2', out=.8)
-    # pylon with the badge
-    p = front_face(18, 108)
-    granite(p, 0, 0, p.w, p.h, 's4', seed=8, bw=24)
-    for a in (0, 15.5):
-        rz(p, a, 0, 2.5, 108, 'r2')
-        rz(p, a + 2, 0, .5, 108, 'r1')
-    rz(p, 2.5, 85, 13, 21, 's1')
-    rz(p, 2.5, 84, 13, 1, 'r2')
-    rz(p, 2.5, 70, 13, 12, 'ink2')
-    small_text(p, 'AUTO', 6, p.h - 2 * 82 + 4, 'y3')
-    small_text(p, '24H', 9, p.h - 2 * 82 + 13, 'white')
-    shield(p, 18, 6 + 8, 1.0)
-    
-    for q in range(3):
-        rz(p, 4.5, 12 + q * 18, 9, 12, 's0')
-        glass(p, 10, p.h - 2 * (12 + q * 18) - 23, 16, 22, 'blue', seed=q)
-        p.glow(10, p.h - 2 * (12 + q * 18) - 23, 16, 22, 'warm' if q != 1 else 'dim')
-        p.hline(10, p.h - 2 * (12 + q * 18) - 12, 16, 's0')
-    ps = side_face(14, 108, 's4')
-    ps.vline(0, 0, ps.h, 'r2')
-    ps.vline(ps.w - 1, 0, ps.h, 'r2')
-    m.box(1, 19, 6, 20, 0, 108, front=p, side=ps, top='s5')
-    m.box(0, 20, 5, 21, 108, 111, front='s1', side='s1', top='s3', solid=False, ground=False)
+    # the ridge: a stack of rough-hewn boulders, each set a little off the one below, with the badge cut into it
+    tiers = ((0, 22, 1, 19, 6, 20), (22, 41, 2, 18, 7, 20), (41, 59, 1, 18, 6.5, 20), (59, 83, 2, 19, 6, 20), (83, 101, 1.5, 17.5, 7, 19), (101, 108, 4, 15, 8.5, 18))
+    for i, (z0, z1, a, b, ya, yb) in enumerate(tiers):
+        base = (ROSE_DEEP, ROSE, mix(ROSE, ROSE_DEEP, .4), ROSE, mix(ROSE, 'white', .10), ROSE)[i]
+        p = front_face(b - a, z1 - z0, base)
+        q = Rng(40 + i)
+        for _ in range(5 if z1 - z0 > 10 else 2):               # chisel marks: a lit ledge over a dark hollow
+            x, y, n = q.int(1, p.w - 12), q.int(3, p.h - 5), q.int(6, 11)
+            p.rect(x, y, n, 2, lt(base, .22))
+            p.rect(x + 1, y + 2, n, 2, dk(base, .16))
+        p.hline(0, 0, p.w, lt(base, .45))
+        p.hline(0, 1, p.w, lt(base, .25))
+        p.vline(0, 0, p.h, lt(base, .2))
+        p.rect(0, p.h - 2, p.w, 2, dk(base, .3))
+        if i == 3:                                              # the badge, on a dark plate let into the stone
+            p.rect(2, 3, 30, 40, 's0')
+            p.frame(2, 3, 30, 40, dk(base, .4))
+            shield(p, 17, 7, 1.0)
+            p.glow(2, 3, 30, 40, 'lamp', .5)
+        if i == 1:
+            p.rect(3, 7, 26, 24, 'ink2')
+            small_text(p, 'AUTO', 5, 11, 'y3')
+            small_text(p, '24H', 8, 20, 'white')
+            p.glow(3, 7, 26, 24, 'sign', .5)
+        ps = side_face(yb - ya, z1 - z0, base)
+        ps.rect(1, ps.h // 2, max(1, ps.w - 3), 2, dk(base, .15))
+        m.box(a, b, ya, yb, z0, z1, front=p, side=ps, top=lt(base, .3))
+    m.box(0, 20, 5, 21, 0, 1.5, front=dk(ROSE_DEEP, .2), side=dk(ROSE_DEEP, .25), top=ROSE_DEEP, solid=False, ground=False, cast=False)
+    m.dome(10, 13, 5.5, 108, 3, 'g2', cast=False)              # a tuft of moss and a little pine on the summit
+    m.cone(10, 13, 3.4, 109, 115.1, 'g1', cast=False)
     m.light(10, -10, 100, 38, 'lamp', 1.0)
     m.light(10, -8, 74, 26, 'lamp', .7)
     # claims bay: a real room behind an open door
     f = front_face(BX1 - BX0, BH)
-    granite(f, 0, 0, f.w, f.h, 's3', seed=11)
+    granite(f, 0, 0, f.w, f.h, ROSE, seed=11, bh=16, bw=42)
     ox, ow, oh = 4, 31, 25
     rz(f, ox - 1.5, 0, ow + 3, oh + 1.5, 's0')
     for i in range(0, f.w, 4):
@@ -488,7 +506,7 @@ def graniteridge():
             rz(f, a, q * 2, 2, 2, 'y2' if q % 2 else 'ink2')
     m.front(BX0, 0, BY, f)
     s = side_face(YB - BY, BH)
-    granite(s, 0, 0, s.w, s.h, 's3', seed=12, bw=16)
+    granite(s, 0, 0, s.w, s.h, ROSE_DEEP, seed=12, bh=20, bw=18)
     for px in (6, 18, 27):
         swin(s, px, 10, 14, 7, frame='s0', rows=2, sill='s5', seed=px)
     m.side(BX1, BY, YB, 0, BH, s)
@@ -678,7 +696,7 @@ def northfield():
         glass(f, int(a * 2) + 1, f.h - 50, 8, 46, 'blue', seed=int(a))
         f.glow(int(a * 2) + 1, f.h - 50, 8, 46, 'door', .9)
         f.hline(int(a * 2) + 1, f.h - 26, 8, 's0')
-    door(f, 69, f.h - 42, 25, 42, 'g1', glassy=True, frame='s0', transom=9, knob='y2')
+    door(f, 69, f.h - 42, 25, 42, 'c4', glassy=True, frame='w1', transom=9, knob='y2')
     s = side_face(YB - Y, H)
     bricks(s, 0, 0, s.w, s.h, br, length=5, seed=6)
     for px in (4, 14, 24):
@@ -825,8 +843,8 @@ def urn(m, x, y, z, c='s4', flowers=True, seed=0, s=1.0):
 def bayline():
     """Bayline Life: a 1920s stone tower that steps back to a lit clock and a beacon; bronze doors, urns, a glass-roofed hall."""
     m = Model('co_bayline')
-    st = mix('c3', 'y1', .10)
-    sd = mix(st, 'c1', .22)
+    st = mix(mix('c4', 't3', .34), 's4', .12)        # sea-green glazed tile, like the harbour on a grey day
+    sd = dk(st, .16)
     br, brl, brd = 'y0', 'y1', mix('y0', 'w0', .5)
     Y, YB, PH = 12, 78, 40
     DX = 37

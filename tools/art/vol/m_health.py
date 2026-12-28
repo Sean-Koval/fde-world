@@ -1,6 +1,7 @@
 """Health Row: pale walls, mint joints. A family clinic, a health plan, a research institute and the hospital."""
 from core import *
 from kit import *
+from faces import head
 
 
 # ------------------------------------------------------------- shared helpers
@@ -87,14 +88,14 @@ def tree(m, x, y, z=0, h=16, r=8, base='g2', seed=0, flowers=False, trunk='w1'):
     m.dome(x + r * .55, y - r * .4, r * .58, z + h + r * .1, r * .5, f, half=False, leafy=True, cast=False)
 
 
-def rail_slope(m, x0, x1, y, z0, z1, h=9, c='t1', top='t2', pitch=5):
+def rail_slope(m, x0, x1, y, z0, z1, h=9, c='t1', top='t2', pitch=8):
     """A handrail across the view that climbs with a ramp."""
     n = max(2, int((x1 - x0) / pitch) + 1)
     for i in range(n):
         t = i / (n - 1)
         x, z = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
         m.front(x - .5, z, y, Face(2, h * S, c))
-    for k, cc, th in ((h - 1, top, 1.4), (h * .5, c, .8)):
+    for k, cc, th in ((h - 1, top, 1.4),):
         m.poly([(x0 - .5, y, z0 + k), (x1 + .5, y, z1 + k), (x1 + .5, y, z1 + k + th), (x0 - .5, y, z0 + k + th)], cc, (0, -1, 0))
     m.boxes.append((x0, x1, y - .3, y + .3, (z0 + z1) / 2 + h - 1.5, (z0 + z1) / 2 + h - .4))
     m.solid.append((x0, x1, y - 1, y + 1.5, (z0 + z1) / 2))
@@ -130,9 +131,9 @@ def shrub(m, *a, **k):
 
 def person_px(f, x, y, coat, hair='w0', skin='w4', h=22):
     """A figure painted on a pane: x is the left, y the crown, in art px (8 wide)."""
-    f.rect(x + 1, y, 6, 4, hair)
-    f.rect(x + 2, y + 2, 4, 5, skin)
     f.rect(x, y + 8, 8, h - 8, coat)
+    head(f, x, y - 1, hair)
+    f.hline(x + 1, y + 9, 6, lt(coat, .25))
     f.vline(x + 7, y + 8, h - 8, dk(coat, .25))
 
 
@@ -269,7 +270,7 @@ def brightwater():
     # beds between ramp and pharmacy
     lawn(m, 4, 35, 5, 14, seed=4)
     for i in range(5):
-        bush(m, 8 + i * 6, 10, 1.2, 3.1 + (i % 2) * .5, seed=20 + i, flowers=i % 2 == 0)
+        bush(m, 8 + i * 6, 10, 1.2, 3.1 + (i % 2) * .5, seed=20 + i, base='g1')
     # ---- the canopy on timber posts; it carries the name
     m.begin_layer('canopy', -11)
     ct = 39
@@ -574,7 +575,7 @@ def summit():
     pf.glow(7, 13, 54, 53, 'win', .9)
     for q in (6, 61):
         pf.rect(q, 12, 2, 54, 's2')
-    door(pf, 16, 16, 36, 50, 'u1', glassy=True, frame='white', tone='sky', knob='s5')
+    door(pf, 16, 16, 36, 50, 'white', glassy=True, frame='u0', tone='sky', knob='y2')
     m.box(24, 58, 0, 6, 0, 33, front=pf, side='s5', top='white', solid=True, ground=False)
     doorway(m, 41, 0, 0, 18, 25)
     m.begin_layer('canopy', -13)
@@ -603,289 +604,191 @@ def summit():
 
 
 # ------------------------------------------------------------------ Halvorsen
-def helix(f, cx, y0, y1, amp, period, phase=0.0, a='t3', b='y2', w=4):
-    """A double helix painted upright on a face: rungs first, then whichever strand is behind, then the one in front."""
+def helix(f, cx, y0, y1, amp, period, phase=0.0, a='t3', b='y2', w=4, rung=16):
+    """A double helix painted upright on a face: pale rungs well apart, then whichever strand is behind, then the one in
+    front with a lit and a shaded edge. The strand behind is drawn darker, so the turn reads at a glance."""
     pts = []
     for y in range(y0, y1):
         t = 2 * math.pi * (y - y0) / period + phase
         pts.append((y, cx + amp * math.sin(t), cx - amp * math.sin(t), math.cos(t)))
-    base = (('r3', 'u4'), ('k1', 'g4'), ('y3', 'u3'), ('white', 't2'))
     for i, (y, p, q, d) in enumerate(pts):
-        if i % 8 in (3, 4) and abs(p - q) > 9:
+        if i % rung in (5, 6, 7) and abs(p - q) > w * 2.2:
             l, r = int(min(p, q)), int(max(p, q))
-            c = base[(i // 8) % 4]
-            mid = (l + r) // 2
-            f.rect(l, y, mid - l, 1, c[0] if i % 8 == 3 else dk(c[0], .25))
-            f.rect(mid, y, r - mid, 1, c[1] if i % 8 == 3 else dk(c[1], .25))
-            f.glow(l, y, r - l, 1, 'cool', .9)
+            f.rect(l, y, r - l, 1, ('white', 's5', 's3')[i % rung - 5])
+            f.glow(l, y, r - l, 1, 'cool', .8)
     for front in (0, 1):
         for (y, p, q, d) in pts:
             for (x, c, depth, kind) in ((p, a, d, 'green'), (q, b, -d, 'lamp')):
                 if (depth > 0) == bool(front):
                     x = int(round(x - w / 2))
-                    cc = c if front else dk(c, .18)
+                    cc = c if front else dk(c, .3)
                     f.rect(x, y, w, 1, cc)
-                    f.set(x, y, lt(cc, .45))
-                    f.set(x + w - 1, y, dk(cc, .3))
-                    f.glow(x, y, w, 1, kind, 1.0 if front else .6)
+                    f.rect(x, y, 2, 1, lt(cc, .45 if front else .15))
+                    f.rect(x + w - 2, y, 2, 1, dk(cc, .3))
+                    f.glow(x, y, w, 1, kind, 1.0 if front else .5)
 
 
-def lab_floor(f, x, y, w, h, seed=0, bay=16, side=False):
-    """A storey of laboratory glass: benches with flasks, hoods and the odd scientist; different lights in each bay."""
-    r = Rng(seed * 17 + 3)
-    f.rect(x, y, w, h, 't0')
+def lab_ribbon(f, x, y, w, h, seed=0, bay=38, people=()):
+    """One long pane to a storey: calm glass, a work bench along the sill, and a person here and there."""
+    f.rect(x - 1, y - 2, w + 2, 2, dk('c4', .22))
     glass(f, x, y, w, h, 'teal', seed, glint=False)
-    for i, a in enumerate(range(x, x + w - 2, bay)):
-        ww = min(bay, x + w - a)
-        t = r.next()
-        if not side:
-            f.rect(a, y + h - 7, ww, 2, 's5')
-            f.rect(a, y + h - 5, ww, 5, 's2')
-            if t < .4:
-                for q in range(3):
-                    c = ('r3', 'y2', 'u3', 'g4', 'k1', 't3')[r.int(0, 5)]
-                    b = a + 4 + q * 4
-                    f.rect(b, y + h - 10, 3, 3, c)
-                    f.rect(b + 1, y + h - 12, 1, 2, 'white')
-            elif t < .66:
-                person_px(f, a + 4, y + h - 21, 'white', ('w0', 'w1', 'y1')[i % 3], ('w4', 'w3')[i % 2], 16)
-            elif t < .82:
-                f.rect(a + 3, y + 3, ww - 6, h - 10, 's4')
-                f.rect(a + 5, y + 6, ww - 10, h - 16, 'u4')
-                f.hline(a + 3, y + 3, ww - 6, 'white')
-            else:
-                f.rect(a, y, ww, h * 2 // 3, 's5')
-                for q in range(y + 2, y + h * 2 // 3, 2):
-                    f.hline(a, q, ww, 's4')
-        if r.next() < .74:
-            f.glow(a, y, ww, h, 'cool' if r.next() < .55 else 'win', .7 + .3 * r.next())
-    o = int(r.next() * w * .6)
-    for j in range(h):
-        for q in range(8):
-            a = x + o + q + (h - j) // 2
-            if a < x + w and q != 5:
-                f.set(a, y + j, mix(f.get(a, y + j)[:3], 't3', .35))
+    for j in range(h):                                  # one broad reflection to a storey, at a different place each time
+        o = 30 + (seed * 47) % 60 + (h - j) // 2
+        for q in range(14):
+            if q not in (9, 10) and x <= x + o + q < x + w:
+                f.set(x + o + q, y + j, mix('t1', 't3', .55))
+    f.rect(x, y + h - 5, w, 5, 's2')
+    f.hline(x, y + h - 5, w, 's5')
+    for (px, coat, hair, skin) in people:
+        person_px(f, x + px, y + h - 19, coat, hair, skin, 15)
+        f.rect(x + px + 11, y + h - 9, 3, 4, 'y2')      # what they are working on
+        f.set(x + px + 12, y + h - 10, 'white')
+    r = Rng(seed * 29 + 7)
+    for q in range(x, x + w - 2, bay):
+        ww = min(bay, x + w - q)
+        if q > x:
+            f.rect(q - 1, y, 2, h, 'white')
+        if r.next() < .7:
+            f.glow(q + 1, y, ww - 2, h, 'cool', .8)
+    f.rect(x - 1, y + h, w + 2, 2, 't2')
+    f.hline(x - 1, y + h + 2, w + 2, dk('c4', .2))
 
 
 def halvorsen():
-    """Halvorsen Health Research: a glass drum with a two-storey-high double helix turning inside it, a lab block behind
-    white fins, a bristle of fume stacks on the roof, a sample bay and a nitrogen tank."""
+    """Halvorsen Health Research. One thing to remember: a glass drum with a giant double helix turning in it. Beside it
+    a quiet stone laboratory with one long window to a storey, three fume stacks, a sample hatch and a nitrogen tank."""
     m = Model('co_halvorsen')
     court(m, 5, 130, -20, 30, path=(17, 39))
-    # ---- lab block
+    # ---- lab block: big pale stones, three long windows, nothing between them
     X0, X1, Y0, Y1, H = 40, 116, 18, 88, 82
-    f = front_face(X1 - X0, H, 'white')
-    panels(f, 0, 0, f.w, f.h, 'white', pw=38, ph=22, joint='s4')
+    f = front_face(X1 - X0, H, 'c4')
+    ashlar(f, 0, 0, f.w, f.h, 'c4', bh=16, bw=50, joint=dk('c4', .09), seed=3)
+    for i, who in enumerate((((92, 'white', 'y1', 'w4'),), ((47, 'white', 'w0', 'w3'),), ())):
+        lab_ribbon(f, 14, 36 + i * 34, f.w - 24, 20, seed=i + 2, people=who)
+    f.rect(0, f.h - 26, f.w, 26, 's3')
+    f.hline(0, f.h - 26, f.w, 's5')
+    s = side_face(Y1 - Y0, H, 'c4')
+    ashlar(s, 0, 0, s.w, s.h, 'c4', bh=16, bw=18, joint=dk('c4', .09), seed=5)
     for i in range(3):
-        yy = 28 + i * 32
-        lab_floor(f, 6, yy, f.w - 12, 24, seed=i + 2)
-        f.hline(6, yy - 1, f.w - 12, 's3')
-        f.rect(6, yy + 24, f.w - 12, 2, 't2')
-    ashlar(f, 0, f.h - 36, f.w, 36, 'c4', bh=9, bw=30, joint=mix('c3', 't3', .8), seed=3)
-    f.rect(0, f.h - 38, f.w, 2, 't1')
-    s = side_face(Y1 - Y0, H, 'white')
-    panels(s, 0, 0, s.w, s.h, 'white', pw=12, ph=22, joint='s4')
-    for i in range(3):
-        yy = 28 + i * 32
-        for q in (3, 14, 25):
-            lab_floor(s, q, yy, 7, 24, seed=i * 3 + q, bay=7, side=True)
-            s.vline(q + 3, yy, 24, 'white')
-        s.rect(0, yy + 24, s.w, 2, 't2')
-    ashlar(s, 0, s.h - 36, s.w, 36, 'c4', bh=9, bw=12, joint=mix('c3', 't3', .8), seed=5)
-    # ground-floor window: the cold store, freezers in a row
-    window(f, 34, f.h - 30, 38, 22, 'white', tone='teal', cols=3, rows=1, sill='t2', glow='cool')
-    for q in range(3):
-        f.rect(38 + q * 11, f.h - 24, 8, 13, 's5')
-        f.rect(39 + q * 11, f.h - 23, 6, 5, 'u3')
-        f.set(44 + q * 11, f.h - 15, 'r3')
+        yy = 36 + i * 34
+        s.rect(3, yy, s.w - 7, 20, 't1')
+        s.rect(3, yy, s.w - 7, 2, 't0')
+        s.rect(3, yy + 14, s.w - 7, 6, mix('t1', 't2', .5))
+        s.vline(s.w // 2, yy, 20, 'white')
+        s.rect(3, yy + 20, s.w - 7, 2, 't2')
+        if i != 1:
+            s.glow(3, yy, s.w - 7, 20, 'cool', .7)
+    s.rect(0, s.h - 26, s.w, 26, 's3')
     parapet_box(m, X0, X1, Y0, Y1, 0, H, f, s, roof='s3', rim='white', lip=4)
-    # fins: they stand clear of the glass and throw long shadows across it
-    for i in range(9):
-        x = 54 + i * 7.5
-        ff = front_face(1.5, 47, 'white')
-        ff.vline(2, 0, ff.h, 't2')
-        m.box(x, x + 1.5, Y0 - 3.5, Y0, 20, 67, front=ff, side='t3', top='white', solid=False, ground=False)
-    band(m, X0, X1, Y0 - 2.5, Y1, 67, 2, 'white', out=1)
-    for i in range(6):
-        y = 27 + i * 11
-        m.box(X1, X1 + 2.5, y, y + 1.2, 20, 67, front='white', side='t3', top='white', solid=False, ground=False, cast=False)
     sign(m, 'HALVORSEN', 86.5, 70, Y0 - 1, face='t0', ink='white', rim='t2', pad=4)
-    # ---- roof: a greenhouse, the plant room, and the stacks
+    # ---- roof: one plain plant room and three stacks
     zr = H - 4
-    gf = front_face(26, 7, 'white')
-    for q in range(1, gf.w - 1, 8):
-        gf.rect(q, 2, 7, gf.h - 3, 't2')
-        gf.ellipse(q + 3, 10, 3, 3, 'g2')
-        gf.set(q + 2, 8, ('k1', 'y2', 'r3')[q % 3])
-        gf.set(q + 4, 9, 'g4')
-    gf.glow(1, 2, gf.w - 2, gf.h - 3, 'green', .9)
-    m.box(86, 112, 25, 37, zr, zr + 7, front=gf, side='t2', top=False, solid=False, ground=False)
-    rf = Face(28 * 2, m.slope_px(7, 6), 't3')
-    for q in range(0, rf.w, 7):
-        rf.vline(q, 0, rf.h, 'white')
-    for q in range(rf.w):
-        if q % 7 and (q + 4) % 19 < 6:
-            rf.vline(q, 1, rf.h - 2, 'u4')
-    rf.hline(0, 0, rf.w, 'white')
-    rf.hline(0, rf.h - 1, rf.w, 's4')
-    rf.glow(1, 1, rf.w - 2, rf.h - 2, 'green', .55)
-    m.roof_front(85, 113, 24, 31, zr + 7, zr + 13, rf)
-    m.poly([(112, 25, zr + 7), (112, 37, zr + 7), (112, 31, zr + 13)], 't2', (1, 0, 0))
     pf = front_face(58, 12, 's4')
-    ribs(pf, 0, 0, pf.w, pf.h, 's4', pitch=6)
-    for q in (10, 46, 82):
-        pf.rect(q, 6, 24, 14, 's1')
-        for yy in range(7, 20, 3):
-            pf.hline(q, yy, 24, 's3')
-    ps = side_face(32, 12, 's4')
-    ribs(ps, 0, 0, ps.w, ps.h, 's4', pitch=4)
-    m.box(54, 112, 48, 82, zr, zr + 12, front=pf, side=ps, top='s4', solid=False)
+    panels(pf, 0, 0, pf.w, pf.h, 's4', pw=58, ph=24)
+    pf.rect(72, 7, 32, 12, 's1')
+    for yy in range(8, 19, 3):
+        pf.hline(72, yy, 32, 's3')
+    m.box(54, 112, 48, 82, zr, zr + 12, front=pf, side='s4', top='s4', solid=False)
     zt = zr + 12
-    for i, (x, y, h) in enumerate(((61, 58, 25), (71, 58, 30), (81, 58, 27), (91, 58, 33), (101, 58, 28), (68, 72, 24), (86, 72, 27), (105, 72, 22))):
-        st = Face(16, h * 2, 's5')
-        st.rect(0, 6, 16, 5, 't2')
-        for q in range(16, st.h, 14):
-            st.hline(0, q, 16, 's3')
-            st.hline(0, q + 1, 16, 'white')
-        m.cylinder(x, y, 3.8, zt, zt + 5, 's3', top='s4', solid=False, ground=False, cast=False)
-        m.cylinder(x, y, 2.3, zt + 4, zt + h, st, top='ink2', solid=False, ground=i < 5)
-        m.cylinder(x, y, 3.1, zt + h - 5, zt + h - 3, 's4', top='s5', solid=False, ground=False, cast=False)
-        if i in (1, 3, 6):
+    for i, (x, y, h) in enumerate(((75, 58, 24), (91, 58, 33), (104, 58, 19))):
+        st = Face(20, h * 2, 's5')
+        st.rect(0, 7, 20, 8, 't2')
+        st.hline(0, 7, 20, 't3')
+        st.hline(0, h, 20, 's3')
+        m.cylinder(x, y, 5.4, zt, zt + 4, 's3', top='s4', solid=False, ground=False, cast=False)
+        m.cylinder(x, y, 3.4, zt + 3, zt + h, st, top='ink2', solid=False, ground=True)
+        if i < 2:
             m.fx.append(dict(type='smoke', at=m.proj(x, y, zt + h + 2)))
-    m.box(57, 105, 55.2, 56, zt + 14, zt + 15.2, front='s2', side='s1', top='s4', solid=False, ground=False, cast=False)
     m.dome(91, 58, 1.4, zt + 34.5, 1.6, 'r3', half=False, cast=False)
     m.fx.append(dict(type='blink', at=m.proj(91, 57, zt + 34.5)))
-    hvac(m, 58, 27, zr, 18, 14, 8)
-    # ---- the drum
+    # ---- the drum: dark, plain glass, so the helix is the only thing in it
     R, ZT = 23, 104
     cx, cy = 28, 27
     d = Face(4 * R, ZT * 2, 't0')
-    for yy in range(d.h):
-        for xx in range(d.w):
-            v = (xx + (d.h - yy) * .5) % 86
-            c = mix('t0', 'u1', .55) if v < 40 else mix('t0', 'u2', .55) if v < 58 else mix('t1', 'u2', .5) if 61 < v < 65 else mix('t0', 'u0', .4)
-            d.set(xx, yy, c)
-    d.glow(0, 0, d.w, d.h, 'cool', .22)
-    for yy in range(18, d.h - 60, 26):
-        d.hline(0, yy, d.w, mix('t2', 'u2', .5))
-    helix(d, d.w // 2, 14, d.h - 62, 30, 100, phase=.5, w=8)
-    # mullions follow the curve: closer together towards the sides
-    for i in range(-4, 5):
-        x = int(d.w / 2 + math.sin(i * math.pi / 9.4) * d.w / 2)
-        for yy in range(d.h):
-            d.set(x, yy, mix(d.get(x, yy)[:3], 'white', .6))
-    # galleries round the foot of the drum, with people
-    for yy in (d.h - 58,):
-        d.rect(0, yy, d.w, 4, 'white')
-        d.hline(0, yy + 4, d.w, 's3')
+    for xx in range(d.w):
+        k = abs(xx + .5 - d.w / 2) / (d.w / 2)
+        d.vline(xx, 0, d.h, mix(mix('t0', 'u0', .45), 'ink2', .35 if k > .82 else .12 if k > .5 else 0))
+    for yy in range(d.h):                               # one tall reflection down the left of the glass
+        for q in (0, 1, 2, 3, 4, 7):
+            d.set(11 + q, yy, mix(d.get(11 + q, yy)[:3], 't3', .30))
+    d.glow(0, 0, d.w, d.h, 'cool', .16)
+    for yy in range(26, d.h - 70, 34):
+        d.hline(0, yy, d.w, mix('t1', 'u1', .5))
+    helix(d, d.w // 2, 6, d.h - 60, 31, 118, phase=.4, w=10)
+    d.rect(0, d.h - 58, d.w, 4, 'white')
+    d.hline(0, d.h - 54, d.w, 's3')
     d.glow(0, d.h - 53, d.w, 48, 'win', .8)
     d.rect(0, d.h - 6, d.w, 6, 'c3')
     d.hline(0, d.h - 6, d.w, 'white')
-    for i, x in enumerate((8, 74, 82)):
-        d.ellipse(x, d.h - 16, 4, 6, 'g2')
-        d.ellipse(x - 1, d.h - 18, 2, 3, 'g3')
-        d.rect(x - 2, d.h - 11, 5, 5, 'c4')
     m.cylinder(cx, cy, R, 0, ZT, d, top=False)
     m.cylinder(cx, cy, R + 1.6, ZT, ZT + 4, Face(8, 8, 'white'), top='s5', solid=False)
     m.cylinder(cx, cy, R + .8, 29.5, 32, 'white', top='s5', solid=False, ground=False, cast=False)
     df = Face(80, 26, 't2')
-    for q in range(0, 80, 10):
+    for q in (20, 40, 60):
         df.vline(q, 0, 26, 'white')
-    for q in range(80):
-        if 18 < q < 34 and q % 10:
-            df.vline(q, 2, 22, 't3')
-    df.hline(0, 14, 80, 'white')
+    for q in range(23, 36):
+        df.vline(q, 3, 20, 't3')
     df.glow(0, 0, 80, 26, 'green', .5)
     m.dome(cx, cy, R - 3, ZT + 4, 11, df)
     m.cylinder(cx, cy, 2.6, ZT + 14, ZT + 17, 'white', top='s4', solid=False, ground=False, cast=False)
-    # ---- the way in: a glass porch in a mint frame
-    pf = front_face(28, 30, 't2')
-    pf.frame(0, 0, pf.w, pf.h, 't1')
-    pf.hline(1, 1, pf.w - 2, 't3')
-    glass(pf, 5, 7, pf.w - 10, pf.h - 8, 'teal', 3)
-    pf.glow(5, 7, pf.w - 10, pf.h - 8, 'win', .9)
-    door(pf, 10, 10, 36, 50, 'white', glassy=True, frame='t0', tone='teal', knob='t1')
-    m.box(14, 42, -6, 12, 0, 30, front=pf, side='t1', top='t3', solid=True, ground=False)
+    # ---- the way in: a white porch with the brightest doors on the front
+    pf = front_face(28, 30, 'white')
+    pf.frame(0, 0, pf.w, pf.h, 's4')
+    door(pf, 10, 10, 36, 50, 't2', glassy=True, frame='t0', tone='teal', knob='y2')
+    m.box(14, 42, -6, 12, 0, 30, front=pf, side='s5', top='white', solid=True, ground=False)
     doorway(m, 28, 0, -6, 18, 25)
-    canopy(m, 11, 45, -11, 8, 30, 3, 'white', 't3', glow='lamp')
+    canopy(m, 11, 45, -11, 8, 30, 3, 't2', 't3', glow='lamp')
     m.light(28, -9, 26, 24, 'lamp', .8)
-    ct = top_face(26, 11, 't2')                 # a glazed light in the canopy
-    glass(ct, 2, 1, ct.w - 4, ct.h - 2, 'teal', 5)
-    for q in (0, 17, 34, 51):
-        ct.vline(q, 0, ct.h, 'white')
-    ct.glow(1, 1, ct.w - 2, ct.h - 2, 'win', .6)
-    m.top(15, 41, -7, 4, 33.05, ct)
     for x in (9.5, 46.5):
         topiary(m, x, -4, .8, h=17, pot='t2')
-    # ---- sample bay
+    # ---- sample hatch: a shutter, a shelf, two cool boxes
     f = front_face(42, 30, 'c4')
-    ashlar(f, 0, 0, f.w, f.h, 'c4', bh=9, bw=30, joint=mix('c3', 't3', .8), seed=9)
+    ashlar(f, 0, 0, f.w, f.h, 'c4', bh=16, bw=50, joint=dk('c4', .09), seed=9)
     f.rect(0, 0, f.w, 13, 't1')
     f.hline(0, 0, f.w, 't3')
-    small_text(f, 'SAMPLES', 20, 4, 'white')
-    for (a, c) in ((8, 'white'),):          # a flask
-        f.rect(a + 2, 2, 3, 4, c)
-        tri(f, (a + 3.5, 4), (a - 1, 11), (a + 8, 11), c)
-        f.rect(a + 1, 9, 5, 2, 'y2')
-    f.rect(6, 17, 48, 43, 's1')
-    f.rect(9, 20, 42, 40, 'ink2')
-    for yy in range(20, 34, 4):
-        f.rect(9, yy, 42, 3, 's5')
-        f.hline(9, yy + 3, 42, 's3')
-    f.rect(9, 34, 42, 2, 'y2')
-    f.rect(9, 36, 42, 24, 's0')
-    for (a, b, w, h, c) in ((12, 47, 12, 13, 'white'), (14, 39, 8, 8, 't3'), (26, 50, 14, 10, 'u4'), (41, 44, 9, 16, 's4')):
-        f.rect(a, b, w, h, c)
-        f.frame(a, b, w, h, dk(c, .3))
-        f.rect(a + w // 2 - 1, b + 2, 3, 3, 'r3')
-    f.glow(9, 36, 42, 24, 'cool', .95)
-    window(f, 60, 20, 18, 24, 'white', tone='teal', cols=1, rows=2, sill='t2', blind=.35)
-    for q in range(17, 60, 8):
-        for a in (2, 56):
-            f.rect(a, q, 2, 4, 'y2' if (q // 8) % 2 else 'ink2')
+    small_text(f, 'SAMPLES', 23, 4, 'white')
+    f.rect(11, 2, 3, 4, 'white')                        # a flask
+    tri(f, (12.5, 4), (8, 11), (17, 11), 'white')
+    f.rect(10, 9, 5, 2, 'y2')
+    f.rect(6, 18, 48, 42, 's1')
+    f.rect(8, 20, 44, 40, 's0')
+    for yy in range(20, 32, 4):
+        f.rect(8, yy, 44, 3, 's4')
+        f.hline(8, yy + 3, 44, 's2')
+    f.glow(8, 32, 44, 28, 'cool', .8)
+    glass(f, 62, 24, 14, 20, 'teal', 4)
+    f.frame(61, 23, 16, 22, 'white')
+    f.glow(62, 24, 14, 20, 'win', .8)
     s = side_face(20, 30, 'c4')
     s.rect(0, 0, s.w, 13, 't1')
-    window(s, 2, 20, 6, 22, 'white', tone='teal', cols=1, rows=2)
     parapet_box(m, 76, 118, 0, 20, 0, 30, f, s, roof='s3', rim='white', lip=3)
     fd = front_face(26, 5, 's3')
-    for q in range(0, fd.w, 10):
-        fd.rect(q, 0, 5, 3, 'y2')
-        fd.rect(q + 5, 0, 5, 3, 'ink2')
+    fd.rect(0, 0, fd.w, 3, 'y2')
     m.box(78, 104, -7, 0, 0, 5, front=fd, side='s2', top='s4', solid=True, ground=False)
-    for (x, y, z, w, h, c) in ((79.5, -5, 5, 8, 7, 'white'), (81, -4, 12, 6, 5, 't3'), (94, -5, 5, 7, 6, 'u4')):
+    for (x, w, h, c) in ((80, 9, 8, 'white'), (92, 9, 7, 't3')):
         b = front_face(w, h, c)
-        b.frame(0, 0, b.w, b.h, dk(c, .3))
-        b.rect(b.w // 2 - 2, b.h // 2 - 1, 5, 2, 'r3')
-        b.hline(1, 2, b.w - 2, dk(c, .15))
-        m.box(x, x + w, y, y + 4.5, z, z + h, front=b, side=dk(c, .1), top=lt(c, .3), solid=False, ground=False)
-    lantern(m, 111, 23.5, 0, r=18)
-    # ---- the nitrogen tank, breathing a little frost, behind a rail
+        b.rect(0, 0, b.w, 4, lt(c, .2) if c != 'white' else 't2')
+        b.hline(0, 4, b.w, dk(c, .3))
+        m.box(x, x + w, -5, -.5, 5, 5 + h, front=b, side=dk(c, .1), top=lt(c, .3), solid=False, ground=False)
+    # ---- the nitrogen tank, breathing a little frost
     tf = Face(26, 76, 'white')
-    tf.rect(0, 14, 26, 8, 't2')
-    for q in range(-8, 9):                      # cold: a snowflake
-        tf.set(13, 38 + q, 't1')
-        tf.set(12, 38 + q, 't1')
-        if abs(q) < 8:
-            tf.rect(12 + q, 38 + int(round(q * .55)), 2, 1, 't1')
-            tf.rect(12 + q, 38 - int(round(q * .55)), 2, 1, 't1')
-    for q in (4, 52, 66):
-        tf.hline(0, q, 26, 's4')
+    tf.rect(0, 14, 26, 10, 't2')
     m.box(116, 130, 22, 38, 0, 3, front='s3', side='s2', top='s4', solid=True, ground=False)
     m.cylinder(123, 28, 6, 3, 41, tf, top=False, ground=True)
     m.dome(123, 28, 6, 41, 4, 'white')
     vent(m, 123, 28, 44, 4, r=.9)
     m.fx.append(dict(type='smoke', at=m.proj(123, 28, 50)))
     # ---- planting
-    lawn(m, 50, 74, 4, 14, seed=51)
+    lawn(m, 50, 74, 4, 14, seed=51, flowers=False)
     for i, x in enumerate((55, 62, 69)):
-        shrub(m, x, 9, 1.2, 3.3, seed=70 + i, flowers=True)
+        shrub(m, x, 9, 1.2, 3.3, seed=70 + i)
     tree(m, 60, -6, .5, 14, 6.5, 'g3', seed=8)
     lawn(m, 56, 65, -9, -3, seed=52, flowers=False)
     return m
 
 
 # ------------------------------------------------------------------ Ridgeview
-def ward_floor(f, y, seed, x0, x1, w=13, h=16, pitch=18, spandrel='s5', side=False, pair=False):
+def ward_floor(f, y, seed, x0, x1, w=13, h=16, pitch=18, spandrel='s5', side=False, pair=False, calm=False):
     """One storey of ward windows: white frames, every blind at its own height, curtains, a plant, someone looking out."""
     r = Rng(seed * 53 + 9)
     n = 0
@@ -894,7 +797,9 @@ def ward_floor(f, y, seed, x0, x1, w=13, h=16, pitch=18, spandrel='s5', side=Fal
         t = r.next()
         lit_ = r.next() < .58
         kw = {}
-        if t < .42:
+        if calm:
+            kw = dict(reveal='s3', **({'blind': .35} if t < .4 else {}))
+        elif t < .42:
             kw['blind'] = (.25, .45, .7, .95)[r.int(0, 3)]
         elif t < .60:
             kw['curtain'] = ('t3', 'k1', 'u4', 'y3')[r.int(0, 3)]
@@ -1021,11 +926,11 @@ def ridgeview():
     for i in range(2):
         yy = 6 + i * 24
         f.rect(0, yy - 1, f.w, 18, 's5')
-        ward_floor(f, yy, 21 + i, 4, f.w - 1, w=19, h=15, pitch=22, spandrel=None)
+        ward_floor(f, yy, 21 + i, 5, f.w - 1, w=26, h=15, pitch=29, spandrel=None, calm=True)
         f.hline(0, yy - 2, f.w, 's4')
     s = side_face(44, 26, 'white')
     for i in range(2):
-        ward_floor(s, 6 + i * 24, 31 + i, 2, s.w, w=5, h=15, pitch=7, side=True)
+        ward_floor(s, 6 + i * 24, 31 + i, 3, s.w, w=6, h=15, pitch=9, side=True, calm=True)
     parapet_box(m, 56, X1, 14, 58, PH - 1, PH + 25, f, s, roof='c3', rim='white', lip=2, solid=False)
     zg = PH + 23
     lw = top_face(38, 13, 'g2')
@@ -1049,12 +954,10 @@ def ridgeview():
     for g, sd in ((f, False), (s, True)):
         panels(g, 0, 0, g.w, g.h, 'white', pw=36 if not sd else 9, ph=24, joint='s4')
     fl = lambda i: 38 + i * 23  # noqa: E731  the top of storey i's windows, in art px from the roof
-    std = dict(w=13, h=15, pitch=20)
-    styles = (dict(w=24, h=16, pitch=28, spandrel=None), dict(std, spandrel='t3'), dict(std, pair=True, spandrel=None),
-              dict(std, spandrel='t3'), dict(w=20, h=15, pitch=28, spandrel=None), dict(std, spandrel=None))
-    for i in range(6):
-        ward_floor(f, fl(i), 41 + i, 8, f.w - 40, **styles[i])
-        ward_floor(s, fl(i), 61 + i, 2, s.w - 2, w=5, h=15, pitch=6 + i % 2, side=True)
+    for i in range(6):                         # six wards alike, one over the other: the red band and the helipad do the talking
+        ward_floor(f, fl(i), 41 + i, 10, f.w - 40, w=22, h=14, pitch=30, spandrel=None, calm=True)
+        f.rect(0, fl(i) + 17, f.w, 2, mix('s5', 't3', .35))
+        ward_floor(s, fl(i), 61 + i, 3, s.w - 2, w=6, h=14, pitch=9, side=True, calm=True)
     # the red band under the roof, the plus in a white disc
     for g in (f, s):
         g.rect(0, 9, g.w, 22, 'r2')

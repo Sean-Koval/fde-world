@@ -2,8 +2,9 @@
 import './ls-mock.mjs';
 import { SYSTEMS, LOG_N, LOG_CLEAR, YARD, loadYard, resetYard, levelOf, serviceLog, metCount,
   roundSystem, finishRound, setDefended, logCase, judgeLog, finishLogs, logStars, RANKS, rankOf, yardPoints, MAX_POINTS } from '../../game/src/core/yard.js';
-import { mapBoard, runMap, rightWires, mapDefence, sameName, TREATS, EXPORTS, LEVELS, applyOne, mapPattern } from '../../game/src/core/yard-map.js';
+import { mapBoard, runMap, rightWires, mapDefence, sameName, TREATS, EXPORTS, LEVELS, applyOne, mapPattern, dryRun, seenBefore, STALE_FROM } from '../../game/src/core/yard-map.js';
 import { JOBS, DIALS, jobDials, nightJob, runNight, nightDefence, nightWhy, nightPattern, RISKS_SHORT, nightLog, logDefence, LOG_KINDS, RISKS } from '../../game/src/core/yard-night.js';
+import { SPOT, spotOf } from '../../game/src/core/yard-spot.js';
 import { defendSet, rng } from '../../game/src/core/side.js';
 import { DRILLS, loadDrills, skillMap, SKILLS, exportText, parseSave } from '../../game/src/core/career.js';
 import { kindOf, DRILL_KINDS } from '../../game/src/core/drills.js';
@@ -61,6 +62,21 @@ export async function run(assert) {
   ok(Object.values(wantsBy).filter(w => w.size > 1).length >= Object.keys(wantsBy).length * 0.9, 'the same field on the same system doesn\'t always want the same wiring');
   ok(pos.long / pos.n < 0.45 && pos.short / pos.n < 0.45, `the right reason is not given away by its length (longest ${(pos.long / pos.n).toFixed(2)}, shortest ${(pos.short / pos.n).toFixed(2)})`);
   { const B = mapBoard('policycore', 5, 0), w = rightWires(B), f = B.fields.find(x => !x.rows), out = runMap(B, { ...w, [f.target]: undefined }); ok(out.broken === 1 && out.stars === 2 && out.lines.find(l => l.target === f.target).empty, 'a field left out costs its star'); ok(applyOne(B, f.target, w[f.target], B.sample[0]) === B.sample[0].truth[f.target], 'the preview shows what will arrive'); }
+
+  // the dry run shows what a connection does to the records you've seen; a wrong one is told with different examples
+  { let twice = false, dry = true, seen = 0, all = 0;
+    for (const s of SYSTEMS) for (let k = 1; k <= 12; k++) { const B = mapBoard(s.id, k * 7919, 1), w = rightWires(B); for (const f of B.fields) { if (f.rows) { if (dryRun(B, f.target, w[f.target], 4).length) dry = false; continue; }
+      if (dryRun(B, f.target, w[f.target], 7).length !== 7 || seenBefore(B, f.target, w[f.target], 10) !== -1) dry = false;
+      const bad = { src: f.src, treat: f.treats.find(t => t !== f.treat) }, l = runMap(B, { ...w, [f.target]: bad }).lines.find(x => x.target === f.target); if (new Set(l.bad.map(b => b.cell)).size !== l.bad.length) twice = true; if (!l.ok) { all++; seen += seenBefore(B, f.target, bad, 10) >= 0; } } }
+    ok(dry, 'the dry run follows the wiring, and the right one is right on every record you can see'); ok(!twice, 'a broken field is told with different examples'); ok(seen > all * 0.5, `most wrong treatments can be caught in the records you can pull (${seen} of ${all})`); }
+  // from Yard lead on, one line of the note is out of date: it is marked, the first records rule it out, and believing it costs a star
+  { let marked = 0, n4 = 0, early = 0, plain = 0, fooled = 0, tried = 0;
+    for (const s of SYSTEMS) for (let k = 1; k <= 25; k++) { if (mapBoard(s.id, k * 7919, STALE_FROM - 1).stale) early++; const B = mapBoard(s.id, k * 7919, STALE_FROM), f = B.fields.find(x => x.target === B.stale); n4++; if (!f) continue; marked++; assert.ok(B.facts.includes(f.stale) && f.stale !== f.note && !B.facts.includes(f.note));
+      const w = rightWires(B); for (const t of f.treats.filter(t => t !== f.treat)) { const o = seenBefore(B, f.target, { src: f.src, treat: t }, 4); tried++; plain += o >= 0; } fooled += f.treats.filter(t => t !== f.treat).some(t => runMap(B, { ...w, [f.target]: { src: f.src, treat: t } }).stars < 3); }
+    ok(!early && marked > n4 * 0.45, `an out-of-date line turns up at Yard lead and not before (${marked} of ${n4})`); ok(fooled === marked && plain > tried * 0.7, `the first four records speak against it (${plain} of ${tried})`); }
+  // every kind of trouble says how you'd spot it at a customer
+  ok(Object.values(EXPORTS).flatMap(E => E.fields).every(f => spotOf('map', f.kind).length > 40) && DIALS.every(d => spotOf('night', d.id).length > 40) && [...LOG_KINDS, ...SYSTEMS.map(s => s.id)].every(k => spotOf('log', k).length > 30), 'every field, lever and log says how to spot it at a customer');
+  { const t = Object.values(SPOT).flatMap(o => Object.values(o)); ok(new Set(t).size === t.length && !t.some(x => BRANDS.test(x) || /[\u2013\u2014]/.test(x)), 'each in its own words, naming no real product'); }
 
   // Night Run: a careful plan always gets three stars, and no single setting wins across jobs
   ok(JOBS.length === 18 && SYSTEMS.every(s => JOBS.filter(j => j.sys === s.id).length === 2), 'two jobs per system');
