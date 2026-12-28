@@ -242,7 +242,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   return m ? [m[1], m[2] ?? true] : [a, true];
 }));
 const isBuild = (st) => /^npx vite build/.test(st.cmd);
-const isBrowser = (st) => /\.mjs(\s|$)/.test(st.cmd) && !/\.test\.mjs/.test(st.cmd);
+const isBrowser = (st) => /tests\/\S+\.mjs(\s|$)/.test(st.cmd) && !/\.test\.mjs/.test(st.cmd);
 const numbered = steps.map((s, i) => ({ n: i + 1, name: s[0], cmd: s[1] }));
 const kind = (st) => (isBuild(st) ? 'build  ' : isBrowser(st) ? 'browser' : 'node   ');
 const die = (t) => { console.error(t); process.exit(2); };
