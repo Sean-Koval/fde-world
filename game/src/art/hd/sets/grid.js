@@ -336,3 +336,115 @@ mount('grid_planner', 128, 50, 6, (c, o) => {
   for (let q = 0; q < 6; q++) { const x = 6 + q * 20; R(c, [P.u2, P.t2, P.p1, P.y1, P.r3, P.g2][q], x, 5, 18, 4); for (let y = 0; y < 8; y++) for (let k = 0; k < 5; k++) { const t = r(); R(c, t < 0.12 ? P.r3 : t < 0.24 ? P.y2 : t < 0.36 ? P.u3 : t < 0.42 ? P.t2 : P.s5, x + k * 4 - (k ? 1 : 0) + (k ? 1 : 0), 11 + y * 4, 3, 3); } }
   for (const [x, y, f] of [[22, 30, P.y3], [66, 16, P.k1], [96, 34, P.u4]]) { A(c, INK, 0.25, x + 1, y + 1, 9, 9); R(c, f, x, y, 9, 9); R(c, P.s1, x + 2, y + 3, 5, 1); R(c, P.s1, x + 2, y + 5, 4, 1); } R(c, P.r2, 48, 3, 1, h - 6);
 });
+
+// ---------------------------------------------------------------- the trades at work
+const radio = (c, x, y, m0 = 'gold', led = P.g3) => { const m = matOf(m0); R(c, INK, x + 1, y - 6, 2, 7); R(c, INK, x, y, 9, 14); R(c, m.b, x + 1, y + 1, 7, 12); R(c, m.h, x + 1, y + 1, 1, 12); R(c, INK, x + 3, y + 2, 5, 3); R(c, P.t3, x + 4, y + 3, 3, 1); for (let k = 0; k < 3; k++) R(c, m.d, x + 3, y + 7 + k * 2, 5, 1); R(c, led, x + 6, y - 1, 2, 2); };
+const glove = (c, x, y, m0) => { const m = matOf(m0); R(c, m.o, x, y + 4, 11, 15); R(c, m.b, x + 1, y + 5, 9, 14); R(c, m.h, x + 1, y + 5, 2, 13); R(c, m.s, x + 8, y + 5, 2, 14); for (let k = 0; k < 4; k++) { const h = [6, 8, 8, 6][k]; R(c, m.o, x + k * 3 - 1, y + 5 - h, 4, h + 2); R(c, k < 2 ? m.l : m.b, x + k * 3, y + 6 - h, 2, h + 2); } R(c, m.o, x + 10, y + 8, 4, 6); R(c, m.b, x + 10, y + 9, 3, 4); R(c, m.d, x + 1, y + 16, 9, 1); R(c, m.l, x + 1, y + 17, 9, 2); };
+const boots = (c, x, y, m0 = 'walnut') => { const m = matOf(m0); for (const q of [0, 9]) { R(c, m.o, x + q, y, 7, 11); R(c, m.b, x + q + 1, y + 1, 5, 9); R(c, m.h, x + q + 1, y + 1, 1, 8); R(c, m.o, x + q - 1, y + 8, 9, 5); R(c, m.l, x + q, y + 9, 7, 2); R(c, P.y1, x + q + 2, y + 4, 3, 1); } };
+// Open lockers for climbing gear: hats on the shelf, harness or slicker on the hook, boots below. m: the steel.
+add('grid_lockers', 4, 1, 60, (c, w, d, o) => {
+  const m = matOf(o.m || 'navy'), top = d - 90, n = Math.round(w / 32), H = 84, r = mulberry32((o.seed || 1) * 43); shadow(c, 1, d - 7, w - 2, 8);
+  R(c, m.o, 0, top, w, H + 2); R(c, m.l, 1, top + 1, w - 2, 5); R(c, m.h, 1, top + 1, w - 2, 1);
+  for (let k = 0; k < n; k++) {
+    const x = k * 32 + 1, t = (k + (o.seed || 0)) % 4; R(c, m.d, x + 1, top + 7, 28, H - 7); R(c, mix(m.d, m.s, 0.5), x + 3, top + 8, 24, H - 12); R(c, INK, x + 1, top + 7, 28, 2);
+    if (r() < 0.85) hardhat(c, x + 7, top + 12, ['gold', 'white', 'coral', 'gold'][t]); R(c, m.o, x + 1, top + 24, 28, 3); R(c, m.h, x + 1, top + 24, 28, 1); R(c, P.s4, x + 14, top + 28, 2, 4);
+    if (t === 0) { for (const q of [8, 19]) { R(c, INK, x + q - 1, top + 30, 5, 28); R(c, P.y1, x + q, top + 30, 3, 27); R(c, P.y3, x + q, top + 30, 1, 27); } R(c, INK, x + 5, top + 43, 20, 6); R(c, P.w3, x + 6, top + 44, 18, 3); R(c, P.s5, x + 13, top + 43, 5, 5); for (const q of [5, 21]) ell(c, x + q + 1, top + 52, 3, 4, (dx, dy, z) => (z > 0.5 ? P.s4 : null)); }
+    else if (t === 1) { const q = matOf('gold'); rr(c, q.o, x + 5, top + 29, 20, 32, 3); rr(c, q.b, x + 6, top + 30, 18, 30, 3); R(c, q.h, x + 7, top + 32, 2, 26); R(c, q.s, x + 20, top + 31, 3, 28); R(c, P.s5, x + 6, top + 42, 18, 3); R(c, P.s5, x + 6, top + 50, 18, 3); R(c, q.o, x + 14, top + 31, 1, 29); }
+    else if (t === 2) { coil(c, x + 5, top + 31, P.r3, 9); coil(c, x + 8, top + 45, P.y1, 7); R(c, P.s4, x + 23, top + 30, 1, 20); R(c, INK, x + 22, top + 49, 3, 6); }
+    else { const q = matOf('coral'); rr(c, q.o, x + 6, top + 29, 18, 27, 3); rr(c, q.b, x + 7, top + 30, 16, 25, 3); R(c, q.h, x + 8, top + 32, 2, 21); R(c, P.y2, x + 7, top + 41, 16, 3); R(c, P.y2, x + 10, top + 30, 2, 24); R(c, P.y2, x + 18, top + 30, 2, 24); }
+    R(c, m.o, x + 1, top + 64, 28, 2); if (r() < 0.8) boots(c, x + 7, top + 69, t & 1 ? 'char' : 'walnut'); R(c, m.o, x + 29, top + 6, 3, H - 4); R(c, m.l, x + 30, top + 7, 1, H - 6); R(c, P.white, x + 9, top + 2, 12, 3); R(c, P.s2, x + 11, top + 3, 7, 1);
+  }
+}, { stretch: true });
+// Rubber gloves on the test bench: blown up on their pegs, a water tank, the dial and its lamp.
+add('grid_glove', 4, 1, 38, (c, w, d, o) => {
+  const s = slab(c, 0, d - 30, w, 26, 24, o.m || 'steel', { flat: true }), y = s.ty; for (let k = 0; k < 4; k++) panel(c, 4 + k * 30, s.fy + 1, 28, s.fh - 2, o.m || 'steel', { knob: P.y2 });
+  R(c, INK, 3, y + 14, 60, 6); R(c, P.w3, 4, y + 15, 58, 3); R(c, P.w4, 4, y + 15, 58, 1); ['coral', 'gold', 'coral', 'red'].forEach((m, k) => { A(c, INK, 0.25, 6 + k * 14, y + 17, 13, 3); glove(c, 5 + k * 14, y - 3, m); });
+  R(c, INK, 66, y - 6, 32, 26); R(c, P.u1, 67, y - 5, 30, 24); R(c, P.u3, 67, y + 1, 30, 18); R(c, P.u4, 67, y + 1, 30, 1); A(c, P.white, 0.35, 70, y - 4, 3, 21); glove(c, 77, y - 9, 'coral'); A(c, P.u3, 0.5, 74, y + 1, 18, 17); frame(c, P.s4, 66, y - 6, 32, 26);
+  R(c, INK, 102, y - 12, 22, 26); R(c, P.s1, 103, y - 11, 20, 24); R(c, P.s3, 103, y - 11, 20, 1); ell(c, 113, y - 3, 7, 7, INK); ell(c, 113, y - 3, 6, 6, P.white); line(c, P.r2, 113, y - 3, 116, y - 7); R(c, P.g3, 105, y + 7, 4, 3); R(c, P.r2, 111, y + 7, 4, 3); R(c, P.y2, 117, y + 7, 4, 3); line(c, INK, 102, y + 8, 97, y + 12, 2);
+});
+// Hand radios standing in their charger, one slot empty.
+add('grid_radios', 2, 1, 46, (c, w, d, o) => {
+  const m = matOf(o.m || 'navy'), s = slab(c, 1, d - 26, w - 2, 22, 22, m, { flat: true }); panel(c, 4, s.fy + 1, 27, s.fh - 2, m, { knob: P.y2 }); panel(c, 33, s.fy + 1, 27, s.fh - 2, m, { knob: P.y2 });
+  for (let j = 0; j < 2; j++) { const y = s.ty - 18 + j * 21; R(c, INK, 3, y - 2, w - 6, 19); R(c, P.s1, 4, y - 1, w - 8, 17); for (let k = 0; k < 5; k++) { if (j * 5 + k === (o.gap ?? 7)) { R(c, INK, 7 + k * 11, y + 4, 9, 9); continue; } radio(c, 6 + k * 11, y - 2, k % 3 === 2 ? 'coral' : 'gold', (j + k) % 4 === 1 ? P.r3 : P.g3); } R(c, INK, 3, y + 10, w - 6, 7); R(c, P.s2, 4, y + 11, w - 8, 5); R(c, P.s4, 4, y + 11, w - 8, 1); for (let k = 0; k < 5; k++) R(c, INK, 8 + k * 11, y + 13, 6, 1); }
+});
+// Retired kit on a plinth: insulators off the high line, a can transformer cut open to show its copper.
+add('grid_relics', 4, 1, 52, (c, w, d, o) => {
+  const m = matOf(o.m || 'walnut'), s = slab(c, 0, d - 28, w, 24, 16, m, { seed: 4 }), y = s.ty + 16; R(c, INK, 44, s.fy + 2, 40, 8); R(c, P.y1, 45, s.fy + 3, 38, 6); R(c, P.y3, 45, s.fy + 3, 38, 1); for (let k = 0; k < 6; k++) R(c, P.w1, 49 + k * 5, s.fy + 6, 4, 1);
+  for (const [x, n, a] of [[12, 6, 'brick'], [28, 4, 'teal'], [98, 5, 'sky'], [113, 3, 'brick']]) { A(c, INK, 0.3, x - 2, y - 1, 15, 4); R(c, P.s1, x + 1, y - 3, 6, 4); const q = matOf(a); for (let k = 0; k < n; k++) { const yy = y - 7 - k * 6; R(c, q.o, x - 3, yy, 14, 5); R(c, q.b, x - 2, yy + 1, 12, 3); R(c, q.h, x - 1, yy + 1, 4, 1); R(c, q.s, x + 6, yy + 2, 4, 2); R(c, q.d, x + 1, yy - 1, 6, 1); } R(c, INK, x + 1, y - 9 - n * 6, 6, 5); R(c, P.s4, x + 2, y - 8 - n * 6, 3, 3); }
+  A(c, INK, 0.3, 47, y - 1, 40, 5); rr(c, INK, 46, y - 45, 38, 46, 5); rr(c, P.s3, 47, y - 44, 36, 44, 5); R(c, P.s5, 50, y - 42, 3, 39); R(c, P.s2, 76, y - 42, 5, 39); R(c, P.s1, 47, y - 38, 36, 1); insulator(c, 52, y - 56, 'brick', 2); insulator(c, 71, y - 56, 'brick', 2);
+  R(c, INK, 55, y - 34, 20, 29); R(c, P.w0, 56, y - 33, 18, 27); for (const x of [57, 66]) { for (let k = 0; k < 8; k++) { R(c, P.w3, x, y - 30 + k * 3, 7, 2); R(c, P.y2, x, y - 30 + k * 3, 3, 1); } } R(c, P.s4, 56, y - 33, 18, 2); R(c, P.s4, 56, y - 7, 18, 2); R(c, P.s2, 64, y - 33, 2, 27);
+}, { glow: [64, -20, 0.6] });
+// Crews and trucks for the day: a column each, tags on hooks. The tags carry colours, never words.
+mount('grid_jobs', 128, 54, 5, (c, o) => {
+  const w = 128, h = 54, r = mulberry32((o.seed || 2) * 47); board(c, 0, 0, w, h, 'walnut', mix(P.c4, P.white, 0.4), { b: 2 }); const cols = [P.u2, P.t2, P.y1, P.r2, P.g2, P.p1];
+  for (let k = 0; k < 6; k++) { const x = 5 + k * 20; R(c, INK, x, 4, 18, 9); R(c, cols[k], x + 1, 5, 16, 7); R(c, mix(cols[k], P.white, 0.45), x + 1, 5, 16, 1); R(c, P.white, x + 3, 7, 7, 3); R(c, P.white, x + 10, 8, 4, 2); R(c, INK, x + 4, 10, 2, 1); R(c, INK, x + 11, 10, 2, 1); if (k) R(c, P.c2, x - 2, 4, 1, h - 8);
+    for (let j = 0; j < 3; j++) { const y = 17 + j * 12; R(c, P.s1, x + 8, y - 2, 2, 2); if (r() < 0.24) continue; const q = [P.y3, P.white, P.k1, P.u4, P.g4][r() * 5 | 0], t = r() < 0.5 ? 1 : 0; A(c, INK, 0.28, x + 3 + t, y + 1, 13, 9); R(c, P.s1, x + 2 + t, y, 13, 9); R(c, q, x + 3 + t, y + 1, 11, 7); R(c, INK, x + 8, y + 1, 1, 1); R(c, P.s2, x + 5 + t, y + 4, 7, 1); R(c, P.s2, x + 5 + t, y + 6, 4, 1); } }
+});
+
+// A demo wall: televisions showing something pretty, the boxes that feed them lined up underneath. seed: what's on.
+add('grid_demo', 5, 1, 62, (c, w, d, o) => {
+  const m = matOf(o.m || 'coral'), top = d - 92, r = mulberry32((o.seed || 1) * 31), n = Math.max(2, Math.round((w - 8) / 50)), sp = (w - 8) / n; shadow(c, 1, d - 7, w - 2, 8);
+  R(c, m.o, 0, top, w, 88); R(c, m.b, 1, top + 1, w - 2, 86); R(c, m.h, 1, top + 1, w - 2, 1); R(c, m.l, 1, top + 2, w - 2, 3); for (let x = 6; x < w - 4; x += 10) R(c, m.s, x, top + 7, 1, 44);
+  for (let k = 0; k < n; k++) {
+    const x = 4 + k * sp + (sp - 44) / 2 | 0, y = top + 11, t = (k + (o.seed || 0)) % 4; A(c, INK, 0.3, x + 2, y + 3, 44, 30); R(c, INK, x, y, 44, 30); R(c, P.s1, x + 1, y, 42, 1);
+    const X = x + 2, Y = y + 2, W = 40, H = 25;
+    if (t === 0) { R(c, P.u3, X, Y, W, H); R(c, P.u4, X, Y + 8, W, 5); ell(c, X + 31, Y + 6, 3, 3, P.y3); for (let q = 0; q < W; q++) { const a = Math.abs(((q + 5) % 22) - 11), hh = 14 - a; R(c, a < 3 ? P.white : P.s3, X + q, Y + H - 7 - hh, 1, hh); } R(c, P.g2, X, Y + H - 8, W, 8); R(c, P.g3, X, Y + H - 8, W, 2); }
+    else if (t === 1) { R(c, P.t0, X, Y, W, H); R(c, P.u1, X, Y, W, 9); for (const [a, b, q] of [[8, 8, P.y2], [22, 14, P.r3], [30, 6, P.k1]]) { ell(c, X + a, Y + b, 4, 2.5, q); R(c, q, X + a + 4, Y + b - 2, 2, 5); R(c, INK, X + a - 3, Y + b - 1, 1, 1); } for (let q = 3; q < W; q += 7) R(c, P.g3, X + q, Y + H - 4 - (q % 5), 2, 4 + (q % 5)); }
+    else if (t === 2) { R(c, P.g2, X, Y, W, H); for (let q = 0; q < W; q += 10) R(c, P.g3, X + q, Y, 5, H); R(c, P.white, X + 20, Y, 1, H); ell(c, X + 20, Y + 12, 6, 6, (dx, dy, q) => (q > 0.75 ? P.white : null)); for (const [a, b, q] of [[8, 7, P.r2], [14, 17, P.r2], [27, 8, P.u1], [32, 18, P.u1]]) { R(c, q, X + a, Y + b, 3, 4); R(c, P.w4, X + a, Y + b - 2, 3, 2); } R(c, P.white, X + 22, Y + 15, 2, 2); }
+    else { R(c, P.p0, X, Y, W, H); for (let q = 0; q < 6; q++) R(c, [P.k0, P.y2, P.t2, P.r3, P.u3, P.g3][q], X + 3 + q * 6, Y + 5 + (q * 5 % 9), 4, H - 9 - (q * 5 % 9)); R(c, P.k1, X, Y + H - 4, W, 1); }
+    A(c, P.white, 0.16, X + 4, Y, 5, H); A(c, P.white, 0.1, X + 12, Y, 3, H); R(c, P.g3, x + 39, y + 28, 2, 1); R(c, INK, x + 6, y + 30, 32, 3); R(c, P.s2, x + 7, y + 30, 30, 1);
+  }
+  const y = top + 58; R(c, m.o, 1, y - 9, w - 2, 1); R(c, P.white, 1, y + 6, w - 2, 5); R(c, P.s3, 1, y + 10, w - 2, 2); R(c, m.o, 1, y + 12, w - 2, 1); R(c, m.s, 2, y + 13, w - 4, 16); for (let x = 4; x < w - 26; x += 31) { R(c, m.d, x, y + 14, 28, 13); for (let k = 0; k < 3; k++) { const q = [P.white, P.y3, P.u4][(k + x) % 3]; R(c, INK, x + 2 + k * 8, y + 17, 8, 10); R(c, q, x + 3 + k * 8, y + 18, 6, 8); R(c, m.b, x + 3 + k * 8, y + 21, 6, 2); } }
+  let x = 6; while (x < w - 24) { if (r() < 0.55) { R(c, INK, x + 2, y - 7, 2, 9); R(c, INK, x + 15, y - 7, 2, 9); rr(c, P.s1, x, y, 20, 8, 2); rr(c, P.s5, x + 1, y + 1, 18, 6, 2); R(c, P.white, x + 2, y + 1, 16, 1); for (let k = 0; k < 4; k++) R(c, k === 3 ? P.y1 : P.g3, x + 5 + k * 3, y + 4, 2, 1); } else { R(c, INK, x, y, 22, 8); R(c, P.s0, x + 1, y + 1, 20, 5); R(c, P.s2, x + 1, y + 1, 20, 1); R(c, P.t3, x + 13, y + 3, 6, 2); } R(c, P.white, x + 4, y + 9, 10, 5); R(c, P.r2, x + 5, y + 10, 5, 1); R(c, P.s3, x + 5, y + 12, 8, 1); x += 30; }
+}, { stretch: true, glow: [80, -44, 1] });
+// Where boxes come back: a scanner on the counter, a pile checked in, bins of leads and remotes under it.
+add('grid_dropoff', 3, 1, 34, (c, w, d, o) => {
+  const m = matOf(o.m || 'teal'), s = slab(c, 0, d - 30, w, 26, 26, m, { top: 'cream', flat: true }), y = s.ty;
+  for (let k = 0; k < 2; k++) { const x = 5 + k * 44; R(c, INK, x, s.fy + 2, 42, s.fh - 3); R(c, m.d, x + 1, s.fy + 3, 40, 5); R(c, P.s3, x + 2, s.fy + 8, 38, s.fh - 10); R(c, P.s5, x + 2, s.fy + 8, 38, 1); for (let j = 0; j < 4; j++) { if (k) { R(c, INK, x + 5 + j * 9, s.fy + 2, 5, 9); R(c, P.s1, x + 6 + j * 9, s.fy + 3, 3, 7); R(c, P.r3, x + 6 + j * 9, s.fy + 3, 2, 1); } else ell(c, x + 8 + j * 9, s.fy + 7, 5, 3.5, (dx, dy, q) => (q > 0.45 ? [P.s1, P.r2, P.s1, P.u2][j] : null)); } R(c, P.white, x + 14, s.fy + 12, 14, 5); R(c, P.s2, x + 16, s.fy + 14, 10, 1); }
+  for (let k = 0; k < 4; k++) { R(c, INK, 6 + (k & 1), y + 9 - k * 6, 28, 7); R(c, k & 1 ? P.s1 : P.s0, 7 + (k & 1), y + 10 - k * 6, 26, 5); R(c, P.s3, 7 + (k & 1), y + 10 - k * 6, 26, 1); R(c, [P.g3, P.r3, P.t3, P.y2][k], 28, y + 12 - k * 6, 3, 1); } R(c, INK, 6, y + 16, 28, 2);
+  R(c, INK, 45, y - 9, 4, 22); R(c, P.s3, 46, y - 8, 1, 20); rr(c, INK, 41, y - 13, 18, 9, 2); rr(c, P.y1, 42, y - 12, 16, 7, 2); R(c, P.y3, 43, y - 12, 14, 1); R(c, P.r3, 55, y - 9, 4, 3); ell(c, 47, y + 14, 6, 3, INK); A(c, P.r3, 0.4, 52, y - 4, 5, 18); monitor(c, 66, y - 12, { w: 22, h: 16, back: true }); paper(c, 70, y + 11, 9, 10, { head: P.t2 });
+}, { stretch: false });
+// Coax and drop cable on an A-frame, two bars of reels.
+add('grid_reels', 3, 1, 54, (c, w, d, o) => {
+  const m = matOf(o.m || 'steel'), cs = [P.r2, P.s1, P.y1, P.t2, P.white, P.u2, P.k0], reel = (x, y, r, q) => { ell(c, x, y, r + 1, r + 1, INK); ell(c, x, y, r, r, (dx, dy) => (dx + dy < -0.5 ? P.w4 : P.w3)); ell(c, x, y, r - 3, r - 3, (dx, dy, z) => (Math.floor(z * (r - 3) / 1.6) & 1 ? mix(q, INK, 0.28) : q)); ell(c, x, y, 5, 5, P.w0); ell(c, x, y, 4, 4, P.w3); R(c, INK, x - 1, y - 1, 3, 3); };
+  shadow(c, 3, d - 8, w - 6, 8); for (const x of [4, w - 8]) { line(c, INK, x + 2, d - 82, x - 2, d - 6, 5); line(c, m.l, x + 3, d - 81, x - 1, d - 7, 2); R(c, INK, x - 5, d - 8, 16, 4); } for (const y of [d - 66, d - 26]) { R(c, INK, 4, y - 2, w - 8, 5); R(c, m.l, 4, y - 1, w - 8, 1); R(c, m.b, 4, y, w - 8, 2); }
+  for (let k = 0; k < 3; k++) { reel(20 + k * 28, d - 65, 12, cs[(k + (o.seed || 0)) % 7]); reel(20 + k * 28, d - 25, 13, cs[(k + 3 + (o.seed || 0)) % 7]); } line(c, P.r2, 31, d - 60, 34, d - 44, 1);
+});
+
+// The co-op's refreshment table: a checked cloth, the big urn, pies, a stack of cups.
+add('grid_spread', 4, 1, 34, (c, w, d, o) => {
+  const m = matOf(o.m || 'red'), s = slab(c, 0, d - 30, w, 26, 22, 'white', { flat: true }), y = s.ty; for (let j = 0; j < 25; j++) for (let x = 1; x < w - 1; x += 6) { const a = ((x / 6 | 0) & 1), b = ((j / 5 | 0) & 1); if (a || b) R(c, a && b ? m.b : mix(m.l, P.white, 0.5), x, y + j, Math.min(6, w - 1 - x), 1); } for (let j = 0; j < 13; j++) for (let x = 1; x < w - 1; x += 6) { const a = ((x / 6 | 0) & 1), b = ((j / 5 | 0) & 1); R(c, a && b ? m.s : a || b ? mix(m.b, P.s5, 0.5) : P.s5, x, s.fy - 2 + j, Math.min(6, w - 1 - x), 1); } R(c, INK, 6, s.fy + 11, w - 12, s.fh - 8); for (const x of [4, w - 9]) { R(c, INK, x, s.fy + 11, 5, s.fh - 8); R(c, P.w3, x + 1, s.fy + 11, 2, s.fh - 9); }
+  A(c, INK, 0.3, 9, y + 11, 22, 5); rr(c, INK, 7, y - 19, 20, 33, 4); rr(c, P.s3, 8, y - 18, 18, 31, 4); R(c, P.white, 10, y - 15, 3, 25); R(c, P.s2, 21, y - 15, 4, 25); R(c, INK, 7, y - 13, 20, 1); R(c, INK, 13, y - 23, 8, 5); R(c, P.r2, 14, y - 22, 6, 3); R(c, INK, 15, y + 5, 5, 5); R(c, P.r3, 16, y + 4, 3, 3);
+  for (let k = 0; k < 3; k++) { R(c, P.s2, 33 + k * 8, y - 1 - k, 7, 14 + k); R(c, P.white, 34 + k * 8, y - k, 5, 12 + k); for (let j = 2; j < 11; j += 3) R(c, P.s4, 34 + k * 8, y + j - k, 5, 1); }
+  const pie = (x, yy, f, cut) => { A(c, INK, 0.28, x - 10, yy + 2, 22, 7); ell(c, x, yy, 11, 7, P.s1); ell(c, x, yy, 10, 6, P.s4); ell(c, x, yy - 1, 9, 5.5, P.w3); ell(c, x, yy - 1, 7, 4, f); for (let k = -5; k < 6; k += 3) { line(c, P.w4, x + k, yy - 4, x + k, yy + 2); } R(c, P.w4, x - 6, yy - 2, 12, 1); R(c, P.y3, x - 5, yy - 5, 5, 1); if (cut) { for (let k = 0; k < 7; k++) R(c, P.s4, x + 1, yy - 1 + (k >> 1), 9 - k, 1); } }; pie(74, y + 6, P.r2, 0); pie(98, y + 12, P.p1, 1); pie(114, y + 2, P.y1, 0); paper(c, 78, y + 14, 8, 7, { fill: P.y3 });
+});
+// A lectern with a pine tree on the front and a bent microphone.
+add('grid_lectern', 1, 1, 34, (c, w, d, o) => {
+  const m = matOf(o.m || 'oak'); shadow(c, 5, d - 7, 22, 7); R(c, m.o, 3, d - 9, 26, 6); R(c, m.b, 4, d - 8, 24, 3); R(c, m.o, 6, d - 42, 20, 35); R(c, m.b, 7, d - 41, 18, 33); R(c, m.h, 7, d - 41, 1, 33); R(c, m.s, 22, d - 41, 3, 33); rr(c, m.o, 1, d - 54, 30, 16, 2); R(c, m.l, 2, d - 53, 28, 10); R(c, m.h, 2, d - 53, 28, 1); R(c, m.s, 2, d - 43, 28, 4); paper(c, 9, d - 52, 13, 8);
+  for (let k = 0; k < 4; k++) { R(c, P.g0, 15 - k * 2, d - 33 + k * 4, 3 + k * 4, 4); R(c, P.g2, 15 - k * 2, d - 33 + k * 4, 2 + k * 2, 2); } R(c, P.w1, 15, d - 17, 3, 4); line(c, INK, 25, d - 50, 25, d - 62, 1); line(c, INK, 25, d - 62, 20, d - 65, 1); R(c, INK, 17, d - 67, 5, 4); R(c, P.s2, 18, d - 66, 2, 1);
+});
+// A quilt the members made: pines, stars and plain blocks.
+mount('grid_quilt', 84, 52, 5, (c, o) => {
+  R(c, INK, -3, 0, 90, 4); R(c, P.w3, -2, 1, 88, 2); R(c, P.w4, -2, 1, 88, 1); A(c, INK, 0.25, 3, 6, 84, 48); R(c, P.g0, 0, 3, 84, 49); R(c, P.g1, 1, 4, 82, 47); for (let x = 3; x < 82; x += 4) { R(c, P.c4, x, 5, 2, 1); R(c, P.c3, x, 49, 2, 1); }
+  for (let j = 0; j < 3; j++) for (let k = 0; k < 5; k++) { const x = 5 + k * 15, y = 7 + j * 14, t = (j * 2 + k + (o.seed || 0)) % 3, b = [P.c4, P.y3, P.k1, P.u4][(j + k * 3) % 4]; R(c, b, x, y, 14, 13); R(c, mix(b, P.white, 0.5), x, y, 14, 1); if (t === 0) { for (let q = 0; q < 3; q++) R(c, P.g1, x + 6 - q * 2, y + 2 + q * 3, 2 + q * 4, 3); R(c, P.w2, x + 6, y + 11, 2, 2); } else if (t === 1) { ell(c, x + 6.5, y + 6, 5, 5, (dx, dy) => (Math.abs(dx) + Math.abs(dy) < 0.95 ? P.r2 : null)); R(c, P.y2, x + 5, y + 5, 4, 3); } else for (let q = 0; q < 13; q++) R(c, P.t1, x, y + q, 13 - q, 1); }
+});
+
+// A model of a phone mast on a plinth: lattice, aerial panels, a dish, a red lamp on top.
+add('grid_mast', 2, 1, 104, (c, w, d, o) => {
+  const m = matOf(o.m || 'navy'), s = slab(c, 4, d - 28, w - 8, 24, 20, m, { flat: true }), by = s.ty + 16, ty = -92; R(c, matOf(o.lit || 'sky').b, 5, s.fy + 1, w - 10, 2); R(c, P.y1, 20, s.fy + 6, 24, 6); R(c, P.y3, 20, s.fy + 6, 24, 1); ell(c, 32, by - 1, 21, 7, P.g1); ell(c, 32, by - 2, 20, 6, P.g2); for (const x of [16, 45]) { ell(c, x, by - 5, 4, 5, P.g0); ell(c, x - 1, by - 6, 3, 3, P.g3); }
+  const hw = y => 3 + (y - ty) / (by - ty) * 11, H = by - ty; for (let y = ty + 6; y < by - 8; y += 11) { const a = hw(y), b = hw(y + 11), q = ((y - ty) / 22 | 0) & 1 ? P.r3 : P.s5; line(c, INK, 32 - a, y, 32 + b, y + 11, 2); line(c, INK, 32 + a, y, 32 - b, y + 11, 2); line(c, P.s3, 32 - a, y, 32 + b, y + 11); line(c, P.s3, 32 + a, y, 32 - b, y + 11); line(c, INK, 31 - a, y, 31 - b, y + 11, 4); line(c, INK, 31 + a, y, 31 + b, y + 11, 4); line(c, q, 32 - a, y, 32 - b, y + 11, 2); line(c, q, 32 + a, y, 32 + b, y + 11, 2); R(c, P.s1, 32 - a, y, a * 2, 1); }
+  for (const [x, y] of [[17, ty + 9], [28, ty + 7], [40, ty + 9]]) { R(c, INK, x, y, 9, 23); R(c, P.s5, x + 1, y + 1, 7, 21); R(c, P.white, x + 1, y + 1, 2, 21); R(c, P.s3, x + 6, y + 1, 2, 21); } R(c, INK, 15, ty + 34, 35, 3); R(c, P.s4, 16, ty + 34, 33, 1);
+  ell(c, 44, ty + 50, 8, 8, INK); ell(c, 44, ty + 50, 7, 7, (dx, dy) => (dx + dy < -0.3 ? P.white : dx + dy < 0.6 ? P.s4 : P.s3)); ell(c, 43, ty + 49, 2, 2, P.s1); R(c, INK, 31, ty - 6, 2, 14); ell(c, 32, ty - 7, 4, 4, INK); ell(c, 32, ty - 7, 3, 3, P.r3); R(c, P.k1, 30, ty - 9, 2, 2);
+}, { glow: [32, -92, 0.6] });
+// A lit case of old handsets, from the one like a brick to the one like a slate.
+add('grid_handsets', 4, 1, 36, (c, w, d, o) => {
+  const m = matOf(o.m || 'char'), a = matOf(o.lit || 'sky'), s = slab(c, 0, d - 28, w, 24, 24, m, { flat: true }), y = s.ty - 20; R(c, a.b, 1, s.fy + 1, w - 2, 2); R(c, a.h, 1, s.fy + 1, w - 2, 1); for (let k = 0; k < 3; k++) panel(c, 4 + k * 41, s.fy + 5, 38, s.fh - 6, m);
+  R(c, INK, 3, y, w - 6, 38); R(c, P.u0, 4, y + 1, w - 8, 36); R(c, mix(P.u0, P.u1, 0.6), 4, y + 1, w - 8, 14); R(c, a.b, 4, y + 29, w - 8, 8); R(c, a.l, 4, y + 29, w - 8, 1); R(c, P.y3, 4, y + 1, w - 8, 1);
+  const h = (x, ww, hh, q, ant, scr) => { const Y = y + 32 - hh; if (ant) { R(c, INK, x + 1, Y - 7, 3, 8); R(c, P.s2, x + 2, Y - 6, 1, 6); } A(c, INK, 0.4, x + 1, y + 32, ww, 2); rr(c, INK, x, Y, ww, hh, 1); const b = matOf(q); R(c, b.b, x + 1, Y + 1, ww - 2, hh - 2); R(c, b.h, x + 1, Y + 1, 1, hh - 2); R(c, scr > 9 ? P.u3 : P.t2, x + 2, Y + 3, ww - 4, scr); if (scr < 9) for (let j = Y + scr + 5; j < Y + hh - 2; j += 2) for (let i = x + 2; i < x + ww - 2; i += 2) R(c, P.s5, i, j, 1, 1); else { R(c, P.white, x + 3, Y + 4, 2, 2); R(c, P.y2, x + 6, Y + 4, 2, 2); R(c, P.k1, x + 3, Y + 8, 2, 2); } R(c, P.white, x + (ww >> 1) - 3, y + 34, 6, 2); };
+  h(11, 13, 25, 'cream', 1, 4); h(33, 11, 21, 'steel', 1, 4); h(53, 10, 17, 'blue', 0, 5); h(71, 11, 19, 'red', 1, 7); h(90, 11, 18, 'white', 0, 13); h(108, 11, 21, 'char', 0, 16); for (let i = 0; i < 30; i++) { A(c, P.white, 0.14, 28 - (i >> 1), y + 3 + i, 6, 1); A(c, P.white, 0.1, 88 - (i >> 1), y + 3 + i, 10, 1); }
+}, { glow: [64, -20, 0.9] });
+// Table football for a long night. m: the box; two sides, four rods each way.
+add('grid_footy', 3, 2, 20, (c, w, d, o) => {
+  const m = matOf(o.m || 'walnut'), s = slab(c, 8, 12, w - 16, d - 26, 26, m, { flat: true }), X = 13, Y = s.ty + 5, W = w - 26, H = d - 36; for (const x of [10, w - 17]) { R(c, INK, x, s.fy + 14, 8, s.fh - 10); R(c, m.b, x + 1, s.fy + 14, 5, s.fh - 11); } R(c, INK, 18, s.fy + 14, w - 36, s.fh - 8); R(c, INK, X - 1, Y - 1, W + 2, H + 2); R(c, P.g2, X, Y, W, H); for (let x = 0; x < W; x += 14) R(c, P.g1, X + x, Y, 7, H); R(c, P.white, X + (W >> 1), Y, 1, H); ell(c, X + W / 2, Y + H / 2, 6, 6, (dx, dy, q) => (q > 0.75 ? P.white : null)); frame(c, P.white, X, Y + 7, 8, H - 14); frame(c, P.white, X + W - 8, Y + 7, 8, H - 14); A(c, INK, 0.3, X, Y, W, 2);
+  for (let k = 0; k < 6; k++) { const x = X + 6 + k * 11, q = k % 2 ? P.u2 : P.r2, e = (k * 5) % 7; R(c, INK, x, Y - 9 + e, 3, H + 17); R(c, P.s4, x, Y - 8 + e, 1, H + 15); const y1 = k % 2 ? Y + H + 5 + e : Y - 13 + e; R(c, INK, x - 1, y1, 5, 7); R(c, P.w3, x, y1 + 1, 3, 5); for (let j = 0; j < 3; j++) { const y = Y + 3 + e * 0.7 + j * 9 | 0; R(c, INK, x - 2, y, 7, 6); R(c, q, x - 1, y + 1, 5, 4); R(c, P.w4, x, y + 1, 3, 2); } } R(c, P.white, X + 30, Y + 14, 3, 3);
+});
