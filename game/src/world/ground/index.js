@@ -8,7 +8,7 @@ const key = (x, y) => `${x},${y}`;
 // where they meet the others have one of their own, so a look never changes in the middle of a street.
 export function cityDistrict(x, y) {
   const inCol = ROAD_COLS.some((c) => x >= c - 2 && x <= c + 4), row = ROAD_ROWS.findIndex((r) => y >= r - 2 && y <= r + 4);
-  if (inCol) return row >= 0 ? 'square' : 'avenue';
+  if (inCol) return row >= 0 ? 'square' + (row * 2 + (x < 36 ? 0 : 1)) : 'avenue';
   const b = x < 21 ? 'A' : x < 48 ? 'B' : 'C';
   if (row === 0) return { A: 'financial', B: 'civic', C: 'health' }[b];
   if (row === 1) return { A: 'financial', B: 'main', C: 'health' }[b];
@@ -35,12 +35,14 @@ export function groundSpec(city, season) {
   for (const p of city.promenades || []) for (const [a, b] of p.runs) for (let t = a; t <= b; t++) { const [x, y] = promTile(p, t, 1); if (city.ground[y]?.[x]?.startsWith('grass')) beds.add(key(x, y)); }
   for (const [x, y] of city.wideBeds || []) beds.add(key(x, y));
   const f = city.props.find((p) => p.name === 'fountain_lg'), g = city.props.find((p) => p.name === 'statue' || p.name === 'fountain');
+  const inlaid = (x, y) => (city.squares || []).some((s) => Math.abs(x - s.cx) <= 2 && Math.abs(y - s.cy) <= 2);
   return {
+    noWear: isCity ? inlaid : undefined,   // no drain covers or cracks in the middle of a medallion
     W: city.W, H: city.H, ground: city.ground, season, beds, borders: city.borders ? new Set(city.borders.map(([x, y]) => key(x, y))) : undefined, rails, railSet: new Set(rails.map(([x, y]) => key(x, y))), cut: city.tram?.cut || [],
     district: isCity ? cityDistrict : parkDistrict, mown: isCity ? cityMown : parkMown,
-    squares: (city.squares || []).map((s, i) => ({ ...s, i })), platforms: city.tramStops || [], crossings: city.paving?.crossings || null,
+    squares: (city.squares || []).map((s, i) => ({ ...s, i, look: isCity ? i : 0 })), platforms: city.tramStops || [], crossings: city.paving?.crossings || null,
     squareDecks: !isCity,   // the boardwalk and the pier have square corners, for the railing to follow
-    rings: isCity && f ? [{ x: f.x, y: f.y - 14, r: 130 }] : !isCity && g ? [{ x: g.x, y: g.y - 14, r: 92, trim: true }] : null,
+    rings: isCity && f ? [{ x: f.x, y: f.y - 14, r: 127 }] : !isCity && g ? [{ x: g.x, y: g.y - 14, r: 92, trim: true }] : null,
     trees: city.props.filter((p) => p.name.startsWith('tree_round') || p.name === 'tree_seat').map((p) => ({ x: p.x / 16, y: p.y / 16 })),
   };
 }

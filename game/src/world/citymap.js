@@ -375,6 +375,15 @@ export function buildCity(companies) {
       for (let pos = a; pos <= b; pos++) { const [x, y] = xy(p, pos, o); set(x, y, 'grass_lush'); wideBeds.push([x, y]); }
     });
   }
+  // A street that stops at the trees ends in a planted bed with a seat in front of it, looking back down the street, not in
+  // bare paving: [tile the seat stands on, the way it faces, the bed's middle].
+  const streetEnds = [];
+  for (const r of ROAD_ROWS) for (const side of ['west', 'east']) if (!openEnd(side, r)) {
+    const w = side === 'west';
+    if ((doorCols.get(r) || []).some(dc => Math.abs(dc - (w ? 4 : W - 5)) <= 2)) { garden(w ? [2, r, 2, r + 2] : [W - 3, r, W - 3, r + 2]); continue; } // a door just there: a slim bed, no seat
+    garden(w ? [2, r, 3, r + 2] : [W - 4, r, W - 3, r + 2]);
+    streetEnds.push({ x: w ? 4 : W - 5, y: r + 1, dir: w ? 'e' : 'w', bed: w ? 3 : W - 3 });
+  }
   // (the granite round the plaza, and the gates' flagstones across the walking lanes, only marked where people cross while
   // the streets were laid out: the lanes run past in one piece)
   for (const [x0, y0, x1, y1] of plazaGates) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x < 27 || x > 44 || y < 18 || y > 29) set(x, y, 'sidewalk');
@@ -422,7 +431,7 @@ export function buildCity(companies) {
   const lanes = new Set(), crossings = new Set();
   for (const p of proms) for (let pos = p.from; pos <= p.to; pos++) {
     for (const o of p.lanes) { const [x, y] = xy(p, pos, o); lanes.add(y * W + x); }
-    if (p.open.get(pos) && !squareAt(...xy(p, pos, 1))) for (const o of [0, 1, 2]) { const [x, y] = xy(p, pos, o); crossings.add(y * W + x); }
+    if (p.open.get(pos) && !squareAt(...xy(p, pos, 1)) && !(p.axis === 'h' && streetEnds.some(e => e.y === p.at + 1 && Math.abs(e.x - pos) <= 2))) for (const o of [0, 1, 2]) { const [x, y] = xy(p, pos, o); crossings.add(y * W + x); }
   }
   for (const i of lanes) pl.forbid(i);
   for (const i of crossings) pl.forbid(i);
@@ -454,6 +463,11 @@ export function buildCity(companies) {
   for (const x of [36, 42]) place('lamp', x * T + 8, 25 * T + 13, [[0, 0]], { lamp: true }); // the same distance either side of the fountain
   for (const [x, y] of [[27.5, 20.6], [44.5, 20.2], [44.5, 29.4], [29, 29.2]]) place('tree_round', x * T, y * T + 6, [[0, 0], [0, -4], [-4, 0]]);
 
+  for (const e of streetEnds) {
+    place('bench_' + e.dir, e.x * T + (e.dir === 'e' ? 6 : 10), (e.y + 1) * T, [[0, 0], [0, -4]]);
+    place('tree_round', e.bed * T, e.y * T + 10, [[0, 0], [0, 4]]);
+    for (const k of [-1, 1]) place('bush', e.bed * T, (e.y + k) * T + (k < 0 ? 10 : 14), [[0, 0], [0, -k * 3]], { bed: true });
+  }
   // the garden courts, and the trees down the way to the Spire
   for (const c of courts) {
     place('bench_e', (c.x - 3) * T + 9, (c.y + 2) * T - 2, [[0, 0], [0, -8]]); place('bench_w', (c.x + 3) * T + 7, (c.y + 2) * T - 2, [[0, 0], [0, -8]]);
@@ -821,7 +835,19 @@ function makePlacer(g, lots) {
   };
   let main = null;
   { const done = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) if (ped(i) && !done[i]) { const r = reach(i, new Set()); r.seen.forEach((v, j) => { if (v) done[j] = 1; }); if (!main || r.n > main.n) main = { start: i, n: r.n, seen: r.seen }; } }
-  let mainN = main.n;
+  // Does the network stay in one piece without these tiles? It does when the open tiles round them still reach each other,
+  // so the search stops as soon as it has met them all (a few steps, not a walk over the whole city).
+  const joined = (extra) => {
+    const want = new Set();
+    for (const i of extra) if (main.seen[i]) for (const d of [1, -1, W, -W]) { const j = i + d; if (j >= 0 && j < W * H && !(d === 1 && j % W === 0) && !(d === -1 && i % W === 0) && main.seen[j] && ped(j) && !extra.has(j)) want.add(j); }
+    if (want.size < 2) return true;
+    const [first] = want, seen = new Set([first]), q = [first]; want.delete(first);
+    for (const i of q) {
+      const x = i % W;
+      for (const j of [x < W - 1 ? i + 1 : -1, x > 0 ? i - 1 : -1, i + W, i - W]) if (j >= 0 && j < W * H && !seen.has(j) && ped(j) && !extra.has(j)) { seen.add(j); q.push(j); if (want.delete(j) && !want.size) return true; }
+    }
+    return false;
+  };
 
   const groundOk = (box) => {
     for (let y = Math.floor(box.y / T); y <= Math.floor((box.y + box.h - 1) / T); y++) for (let x = Math.floor(box.x / T); x <= Math.floor((box.x + box.w - 1) / T); x++) {
@@ -853,10 +879,7 @@ function makePlacer(g, lots) {
     const tiles = blockedTiles(b.base).map(([tx, ty]) => ty * W + tx).filter(i => ped(i));
     if (tiles.length) {
       const extra = new Set(tiles);
-      let start = main.start; if (extra.has(start) || !ped(start)) { start = -1; for (let i = 0; i < W * H; i++) if (main.seen[i] && ped(i) && !extra.has(i)) { start = i; break; } }
-      const lost = tiles.filter(i => main.seen[i]).length;
-      const r = reach(start, extra);
-      if (r.n !== mainN - lost) return (fits.why = 11, null);
+      if (!joined(extra)) return (fits.why = 11, null);
     }
     return { b, tiles };
   }
@@ -866,8 +889,7 @@ function makePlacer(g, lots) {
       const f = fits(name, x + dx, y + dy, extra.bed); if (!f) continue;
       props.push({ name, x: x + dx, y: y + dy, ...extra });
       (FOLIAGE.has(name) ? foliage : furniture).push(f.b);
-      for (const i of f.tiles) { if (main.seen[i]) { main.seen[i] = 0; mainN--; } blocked[i] = 1; }
-      if (!main.seen[main.start]) for (let i = 0; i < W * H; i++) if (main.seen[i]) { main.start = i; break; }
+      for (const i of f.tiles) { main.seen[i] = 0; blocked[i] = 1; }
       return true;
     }
     dropped.push({ name, x, y, why: fits.why });

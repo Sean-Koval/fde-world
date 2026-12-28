@@ -70,6 +70,8 @@ check(city.tramStops.length === 4 && city.tramStops.every((s) => city.tram.rails
     const [bx, by] = door(b), n = from(...door(a)).get(by * W + bx); check(n <= most, `${a} to ${b} is ${n} tiles on foot (at most ${most})`);
   }
   for (const c of city.courts) check(from(...door('hq').map((v, i) => i ? 30 : v)).has((c.y - 1) * W + c.x), `the garden court at ${c.x},${c.y} can't be reached`);
+  // a street that stops at the trees ends in a bed, and you can still walk round its end from one lane to the other
+  for (const r of [ROAD_ROWS[0], ROAD_ROWS[2]]) for (const x of [2, W - 3]) check(city.borders.some(([a, b]) => a === x && b === r + 1), `the end of h${r} at ${x} is bare`);
   check(city.courts.length === 1, `${city.courts.length} garden courts`);
   // a planted bed is never on a lane or in front of a door, and you can always step out of one, so no save is stuck in it
   const lanes = new Set(city.promenades.flatMap((p) => { const o = []; for (let t = p.from; t <= p.to; t++) for (const k of p.lanes) o.push(promTile(p, t, k).join()); return o; }));

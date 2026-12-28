@@ -84,15 +84,21 @@ const DESIGN = [
   (r, a) => { const t = Math.cos(a * 10) > 0 ? 0.86 : 0.72; return r < 0.2 ? 2 : r < 0.32 ? 4 : r < 0.6 ? (Math.floor(a * 5 / Math.PI) % 2 ? 0 : 1) : r < t ? 3 : 2; },                                                                      // a gear
   (r, a) => { const s = a + r * 5, b = Math.floor((s / (2 * Math.PI)) * 8 + 16) % 8; return r < 0.1 ? 1 : b % 2 ? (b % 4 === 1 ? 0 : 3) : 2; },                                                                                               // a whirl
 ];
+// The outline each of the city's medallions is laid to: a circle, a sunflower, an octagon, a four-leafed one, a wheel and a
+// diamond with rounded corners. Each gives a spot's distance from the middle as that shape measures it.
+const OUTLINE = [
+  (x, y, r) => r, (x, y, r, a) => r * (1 - 0.045 * Math.cos(a * 12)), (x, y) => Math.max(Math.abs(x), Math.abs(y), (Math.abs(x) + Math.abs(y)) * 0.7072),
+  (x, y, r, a) => r * (1.02 - 0.1 * Math.abs(Math.cos(a * 2))), (x, y, r) => r * 0.94, (x, y, r) => ((Math.abs(x) + Math.abs(y)) * 0.88 * 2 + r) / 3,
+];
 export function drawSquare(B, s) {
   const ramp = (...a) => B.season === 'winter' ? frost(tones(...a)) : tones(...a);
   const { S, X0, Y0, map } = B, i = s.i || 0, set = SETS[i % SETS.length].map((h) => ramp('#2b2136', h, '#fff6df', 0.13)), J = C('#8f8071');
-  const cx = (s.cx + 0.5 - X0) * S, cy = (s.cy + 0.5 - Y0) * S, R = 46, out = 74, f = DESIGN[i % DESIGN.length], full = s.feature === 'mosaic';
-  for (let y = Math.floor(cy - out); y <= cy + out; y++) for (let x = Math.floor(cx - out); x <= cx + out; x++) {
-    const dx = x + 0.5 - cx, dy = y + 0.5 - cy, r = Math.hypot(dx, dy); if (r > out) continue;
+  const cx = (s.cx + 0.5 - X0) * S, cy = (s.cy + 0.5 - Y0) * S, R = 46, out = 74, reach = 84, shape = OUTLINE[s.look || 0], f = DESIGN[i % DESIGN.length], full = s.feature === 'mosaic';
+  for (let y = Math.floor(cy - reach); y <= cy + reach; y++) for (let x = Math.floor(cx - reach); x <= cx + reach; x++) {
+    const dx = x + 0.5 - cx, dy = y + 0.5 - cy, a = Math.atan2(dy, dx) + Math.PI, r = shape(dx, dy, Math.hypot(dx, dy), a); if (r > out) continue;
     const n = map.ground[Math.floor(y / S)]?.[Math.floor(x / S)]; if (!n || !/^(plaza|sidewalk)/.test(n)) continue;
     if (map.railSet?.has(`${Math.floor(x / S) + X0},${Math.floor(y / S) + Y0}`)) continue;
-    const a = Math.atan2(dy, dx) + Math.PI, ring = Math.floor(r / 6), k = r - ring * 6, segs = Math.max(6, Math.round(((ring + 0.5) * 6 * 2 * Math.PI) / 7)), g = (a / (2 * Math.PI)) * segs, seg = Math.floor(g), along = (g - seg) * ((2 * Math.PI * Math.max(3, r)) / segs), id = rnd(ring, seg, 8 + i);
+    const ring = Math.floor(r / 6), k = r - ring * 6, segs = Math.max(6, Math.round(((ring + 0.5) * 6 * 2 * Math.PI) / 7)), g = (a / (2 * Math.PI)) * segs, seg = Math.floor(g), along = (g - seg) * ((2 * Math.PI * Math.max(3, r)) / segs), id = rnd(ring, seg, 8 + i);
     const t = 5 + (id < 0.25 ? -1 : id > 0.8 ? 1 : 0) + (k < 2 && dy > 0 ? 1 : k > 4.5 ? -1 : 0);
     if (r <= R && full) {
       const mr = (ring + 0.5) * 6 / R, ma = ((seg + 0.5) / segs) * 2 * Math.PI;
