@@ -143,7 +143,7 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
 2. Placement is by vertical. A vertical with a slot in `DISTRICT_SLOTS` (`game/src/world/citymap.js`, block + slot
    index; each block has two slots 9 tiles wide) goes in the city; a vertical listed in `PARK_DISTRICTS`
    (`game/src/world/parkmap.js`) goes in Harbor Park, in the next free lot of its district (two each). A new
-   vertical needs a slot in one of them (and, for the park, a building drawn in `world/park-art.js`); anything with
+   vertical needs a slot in one of them (and, for the park, a 3D model in `tools/art/vol`); anything with
    no slot is left out with a console warning. `world/places.js placeOf(co)` says where a company stands.
 3. Run the smoke test and look at `tests/out/city-desktop.png`. Long names wrap to two sign lines; trailing words
    such as "Inc" are dropped first if the sign is still too narrow.
@@ -235,14 +235,10 @@ other map, and `create()` resets every per-place field). Places, tram stops and 
   central green with a fountain sits inside the tram loop, and five campuses hang off one ring of paths, each with a
   signpost: Campus Commons (education, top left), Telecom Hill (telecom, top right), Power & Grid (energy, right),
   Retail Row (retail, bottom centre) and Freight Yard (logistics, bottom left). Two companies per campus.
-- Buildings are drawn in code into the `park_art` canvas texture (`world/park-art.js`) with the same frame data as
-  the atlas (door, footprint, sign plate, lit windows), so doors, signs, padlocks, the weekly arrow, walk-behind
-  and night windows work exactly as in the city: an outdoor goods store with a kayak, a catalog warehouse with
-  parcel lockers, a freight shed with roll-up doors, a stone customs house, a substation yard with its control
-  house, a solar depot, a copper broadband office with dishes, glass offices under a lattice mast, a college with a
-  clock tower and a school with a bell cupola. Snow is painted onto the roofs in winter (`applyParkSeason`).
+- Buildings are 3D models like the city's (`tools/art/vol/m_park_a.py`, `m_park_b.py`), so doors, signs, padlocks, the weekly
+  arrow, walk-behind, night windows and snow work exactly as in the city.
 - Life: walkers on the paths, sailboats, a motorboat and a cruising boat, gulls, water glints, a turning wind
-  turbine with a red night light, trucks and pallets in the Freight Yard (`Harbour` class in park-art.js).
+  turbine with a red night light, trucks and pallets in the Freight Yard (`world/harbour.js`, `world/park-art.js`).
 - Getting there: the tram (a stop on the green, "Ride to the city" back) or on foot from the Docks' east edge to
   the park's west gate on the boardwalk (and back). The ride: press E at the stop, the tram glides in if it is
   not already standing there (at most about 0.7 s, real time), you step aboard, the screen irises closed and the
