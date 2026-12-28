@@ -61,7 +61,7 @@ export class Visits {
   tooFew() { return this.share() < this.want() - 0.04; }
   tooWet() { return this.share() <= this.want(); }
   goHome(p, player, stay = 20000) {
-    if (p && this.share() > this.want() + 0.14) return false; // never an empty street
+    if (p && this.share() > this.want() + 0.1) return false; // never an empty street
     const doors = this.homes(), all = p ? [p] : this.peds.list.filter(q => this.peds.isFree(q)).sort((a, b) => a.brolly - b.brolly).slice(0, 5);
     for (const q of all) {
       if (!this.peds.isFree(q)) continue;
