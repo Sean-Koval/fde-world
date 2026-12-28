@@ -5,7 +5,7 @@
 import './learn.css';
 import { esc } from '../core/text.js';
 import { SET } from '../core/settings.js';
-import { PRO } from '../core/progress.js';
+import { PRO, listCompanies } from '../core/progress.js';
 import { getScenario } from '../core/scenarios.js';
 import { LESSONS, lessonOf, LEARN, markRead, checksOf, answerCheck, clearCheck, revealCheck, setGuide, progressLine } from '../core/lessons.js';
 import { freshOrder, isOrder } from '../core/shuffle.js';
@@ -120,7 +120,7 @@ export function startGuided(C) {
 
 /* ---------- first launch ---------- */
 export function offerGuide(C) {
-  if (LEARN.guide || PRO.hist.length || C.R || C.savedRound() || !guideCo()) return false;
+  if ((LEARN.guide && LEARN.guide !== 'offered') || PRO.hist.length || C.R || C.savedRound() || !guideCo()) return false;
   setGuide('offered');
   if (SET.look === 'calm') return true; // the calm list shows its own card
   const host = document.createElement('div'); host.className = 'rd rd-float';
@@ -128,7 +128,7 @@ export function offerGuide(C) {
     text: 'Sam, a senior FDE, can walk you through your first engagement step by step.' });
   C.root.appendChild(host);
   $('[data-a="go"]', host).onclick = () => { host.remove(); startGuided(C); };
-  $('[data-a="x"]', host).onclick = () => { host.remove(); setGuide('skipped'); C.toast('The Learning Center is on the plaza, and in the menu.'); };
+  $('[data-a="x"]', host).onclick = () => { host.remove(); setGuide('skipped'); const w = listCompanies().find(c => c.weekly && c.unlocked); C.toast(`${w ? `Follow the gold arrow to ${w.company}, your client this week. ` : ''}Sam's walkthrough is in the Learning Center.`); };
   return true;
 }
 // The guided round is over: the same company again, on your own, while it is fresh. It stays until you answer it.

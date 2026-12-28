@@ -44,6 +44,7 @@ for (const [label, vp] of sizes([['desktop', { width: 1280, height: 800 }], ['ph
   check(/Sam, a senior FDE/.test(pill), `first launch offers a guided round: "${pill.slice(0, 70)}"`);
   await shot('1-offer');
   await tap('#round .rd-guide-pill [data-a="x"]'); await sleep(200);
+  check(/gold arrow to \w+/.test(await $t('.rd-toast')), `and it says where to go instead ("${await $t('.rd-toast')}")`);
   check(!(await p.$('#round .rd-guide-pill')) && (await learn()).guide === 'skipped', 'I\'ll explore closes the offer and remembers it');
 
   // 2. The Learning Center is a building in the city and a game menu item.
@@ -170,6 +171,7 @@ for (const [label, vp] of sizes([['desktop', { width: 1280, height: 800 }], ['ph
   const after = await p.evaluate(() => JSON.parse(localStorage.getItem('fdeg2.pro') || '{"tier":2,"hist":[]}'));
   const closed = await p.evaluate(() => window.__events.filter(e => e[0] === 'round:closed').pop());
   check(!(await R()) && closed && closed[1].scenarioId === 'learn', 'closing the guided round returns to the Learning Center');
+  check(/on my own/i.test(await $t('#round .rd-guide-pill')), 'and Sam offers the next thing to do');
   check(after.tier === tierBefore.tier && (after.hist || []).length === (tierBefore.hist || []).length, 'the guided round does not change tier or history');
   check((await learn()).guide === 'done', 'the guided round is marked done');
   await sleep(1500);

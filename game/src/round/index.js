@@ -23,7 +23,7 @@ import { pageList, progressHTML, notebookHTML, menuHTML, menuTitle, bindMenu } f
 import { offerDrill, openCareer, afterRound } from './career.js';
 import { openLearn, startGuided, offerGuide, offerNext } from './learn.js';
 import { mountGuide } from './coach.js';
-import { stepsFor, stepName, stepAt } from '../core/joins.js';
+import { stepsFor, stepName, stepAt, workSoFar } from '../core/joins.js';
 import { openTower } from './tower.js';
 import { openWorldMap } from './worldmap.js';
 import { openYard } from './yard.js';
@@ -265,7 +265,7 @@ function makeController(root) {
       C.open();
       if (!C.R) return; // it couldn't be drawn, and unreadable() has said so
       if (C.R.scr === 'review' && !C.R.probes.length) S.loadProbes(C);
-      { const at = stepAt(C.R.scr, goLiveOn(C.sc)); C.toast(`Back at ${C.sc.company}: ${at.name.toLowerCase()}, step ${at.n} of ${at.of}`); }
+      if (C.R.scr === 'discovery') { const at = stepAt(C.R.scr, goLiveOn(C.sc)); C.toast(`Back at ${C.sc.company}: ${at.name.toLowerCase()}, step ${at.n} of ${at.of}`); } // the other steps say it in their first line
     },
     open() {
       const sc = C.sc;
@@ -478,8 +478,12 @@ function makeController(root) {
       $('#tSound', bar).onclick = () => { bus.emit('hud:togglesound', {}); C.updateTop(); };
       if (C.R) {
         const live = goLiveOn(C.sc), at = stepAt(C.R.scr, live), cur = at.n - 1;
-        steps.setAttribute('role', 'img'); steps.setAttribute('aria-label', `Step ${at.n} of ${at.of}: ${at.name}`);
-        steps.innerHTML = stepsFor(live).map(([p, , what], k) => `<span class="st${k < cur ? ' done' : k === cur ? ' now' : ''}" data-tip="${k < cur ? 'Done. ' : k === cur ? 'You are here. ' : ''}${esc(what)}"><i></i><span>${p}</span></span>`).join('');
+        const done = new Set(workSoFar(C.R, live).map(x => x.step));
+        steps.setAttribute('role', 'group'); steps.setAttribute('aria-label', `Step ${at.n} of ${at.of}: ${at.name}`);
+        if (C.topAt !== at.n) { steps.classList.toggle('moved', C.topAt > 0 && C.topAt < at.n); C.topAt = at.n; } // the bar fills once, as you move on
+        steps.innerHTML = stepsFor(live).map(([p, , what], k) => { const read = k < cur && done.has(p), tag = read ? 'button' : 'span';
+          return `<${tag}${read ? ` type="button" data-step="${p}"` : ''} class="st${k < cur ? ' done' : k === cur ? ' now' : ''}" data-tip="${read ? 'Done. Click to read what you wrote.' : `${k < cur ? 'Done. ' : k === cur ? 'You are here. ' : ''}${esc(what)}`}"><i></i><span>${p}</span></${tag}>`; }).join('');
+        $$('[data-step]', steps).forEach(b => b.onclick = () => C.notebook('work', b.dataset.step));
         steps.hidden = false;
       } else steps.hidden = true;
       C.tickTop();
@@ -612,11 +616,12 @@ function makeController(root) {
     // Outside a round #round holds only floating notes. Clearing it keeps an open offer (resume a saved round, the
     // guided first round, a drill): opening and closing the map or a sheet must not make an offer vanish for good.
     clearRoot() { [...C.root.children].forEach(el => { if (!(el.classList.contains('rd-float') && $('.rd-pill', el) && !$('.rd-sheet', el))) el.remove(); }); },
-    notebook(tab) {
+    notebook(tab, step) {
       if (!C.R) { C.progress(); return; }
       tab = tab || C.nbTab || (C.sc.tier <= 2 || C.R.pins.length ? 'findings' : 'log'); C.nbTab = tab;
       C.newNotes = 0; C.updateTop(); sfx('paper');
       C.openSheet('notebook', 'Notebook', notebookHTML(C, tab), pane => $$('[data-tab]', pane).forEach(b => b.onclick = () => C.notebook(b.dataset.tab)));
+      { const at = step && $(`.rd-sheet .nb-w[data-step="${step}"]`, C.root); if (at) try { at.scrollIntoView({ block: 'start' }); } catch (err) { /* jsdom */ } }
     },
     menu() { C.openSheet('menu', menuTitle(C), menuHTML(C), pane => bindMenu(C, pane)); },
     progress() { C.career('overview'); },

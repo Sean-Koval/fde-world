@@ -42,15 +42,21 @@ async function run(label, vp, hist) {
     const one = await t('#coachTip'); for (let i = 0; i < 12 && await has('#round #wall [data-put]'); i++) { await press(p, '#wall [data-put]'); await sleep(160); }
     const two = await t('#coachTip'); check(one && two && one !== two, `${label}: sort the last card and the tip moves on by itself`);
     await put(p, '#f_problem', 'New members wait six days because a document is missing.'); check((await t('#coachTip')) !== two && /Tip 3 of/.test(await t('#coachLead')), `${label}: write the statement and it moves on again (${await t('#coachLead')})`);
-    await press(p, '#coachT'); await sleep(80); check(await has('#coach.off') && !(await has('#coachTip')), `${label}: Hide puts the tips away`);
+    await press(p, '#coachT'); await sleep(80); check(!(await has('#coach')) && await has('#join #coachT') && await clear(), `${label}: Hide puts the tips away, and the way back sits on the line`);
   }
   await press(p, '[data-fill="strong"]'); await sleep(80); await lockProblem(p); await sleep(400);
-  check(/The problem is agreed\./.test(await t('#join')) && await clear() && (!first || await has('#coach.off')), `${label}: the plan opens with what it builds on, tips still away`);
+  check(/The problem is agreed\./.test(await t('#join')) && await clear() && (!first || (await has('#join #coachT') && !(await has('#coachTip')))), `${label}: the plan opens with what it builds on, tips still away`);
   await shot('plan');
+  await press(p, '.rd-steps [data-step="Problem"]'); await sleep(250);
+  const mine = await t('.rd-sheet .nb-w[data-step="Problem"] dd'), wrote = await p.evaluate(() => window.__round.R.problem.problem);
+  check(mine && mine === wrote.trim() && !(await has('.rd-sheet .nb-w[data-step="Plan"]')), `${label}: click a finished step to read what you wrote`); await shot('work');
+  check(await p.evaluate(() => document.querySelector('#round #card').getBoundingClientRect().right <= document.querySelector('.rd-sheet .pane').getBoundingClientRect().left + 1), `${label}: the notebook sits beside the card, not on it`);
+  await p.keyboard.press('Escape'); await sleep(150); check(!(await has('.rd-sheet')) && await p.evaluate(() => window.__round.R.scr) === 'plan', `${label}: and Escape is back at the plan`);
   await p.reload(); await ready(); await sleep(500);
   const card = await t('.rd-pill'); check(/Plan, step 4 of 10\. Last done: the problem\./.test(card), `${label}: after a reload the offer says where you were (${card.replace(/\s+/g, ' ').trim().slice(0, 90)})`);
   await shot('back'); await p.evaluate(() => document.querySelector('.rd-pill [data-a="go"]').click()); await until(p, 'plan'); await sleep(500);
   check(/Welcome back\. Last done: the problem\./.test(await t('#join')), `${label}: and the step says it again (${await t('#join span')})`);
+  check(!(await has('.rd-toast.on')), `${label}: once, not in a note on top as well`);
   await p.evaluate(() => window.__round.setSetting('look', 'calm')); await sleep(300); check(await has('#join') && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${label}: the plain list has the line too`);
   check(!errs.length, `${label}: no page errors${errs.length ? ' ' + errs.join(' | ') : ''}`); await b.close();
 }
