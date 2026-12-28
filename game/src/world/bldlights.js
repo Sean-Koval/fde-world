@@ -1,7 +1,5 @@
 // The light a 3D building throws on the ground after dark: warm glass across the pavement, a round pool under a lantern,
 // the colour of a sign. Where it shines from comes from the models (bld-lights-data.js, written by tools/art/vol/export.py).
-//   lightsOf(name, left, top, vertical) -> every source in world units with its colour, strength and hours, for anyone who draws
-//     light, water reflections or a street seen from inside
 //   warmSpill(scene, metas) -> paints one that isn't painted yet; the city does it while you stand still
 //   spillAt(name, m) -> which picture that will be and where it lies; bld3d.js hands it to the night, which has it painted in
 //     spare frames (world/light.js), so a street never waits for its own lamplight
@@ -9,21 +7,6 @@
 import { SPILL } from './bld-lights-data.js';
 import { makeCanvas } from './util.js';
 import { addArt } from './density.js';
-
-// When the lights are on, hours of the day [from, to): shops and offices go dark late, hospitals and works never do.
-export const HOURS = {
-  healthcare: [17, 31], 'public sector': [17, 22], 'financial services': [17, 22], insurance: [17, 22], legal: [17, 24],
-  energy: [17, 31], telecom: [17, 31], logistics: [17, 31], retail: [17, 23], education: [17, 23], hq: [17, 31], learn: [17, 24],
-};
-export const LAMP_HOURS = [17, 31]; // lanterns, post lamps: dusk to dawn
-export function lightsOf(name, left = 0, top = 0, vertical = null) {
-  const s = SPILL[name]; if (!s) return [];
-  const hours = HOURS[vertical] || HOURS[name] || LAMP_HOURS, out = [];
-  for (const [x0, x1, y, color, strength, height] of s.front || []) out.push({ kind: 'window', x0: left + x0, x1: left + x1, y: top + y, color, strength, height, hours });
-  for (const [x0, y0, x1, y1, color, strength, height] of s.side || []) out.push({ kind: 'side', x0: left + x0, y0: top + y0, x1: left + x1, y1: top + y1, color, strength, height, hours });
-  for (const [x, y, r, color, strength] of s.lamps || []) out.push({ kind: 'lamp', x: left + x, y: top + y, r, color, strength, hours: LAMP_HOURS });
-  return out;
-}
 
 // Paint the pools of buildings elsewhere before you get there (one a call, each a few ms), so the ride to Harbor Park isn't
 // held up by them. Returns false when there is nothing left to do.

@@ -124,7 +124,7 @@ export function pool(z, x, y, sx, sy, { col = 0xffc87a, a = 0.5, depth = NIGHT_D
 // Every glow standing in the area, as light on the ground and on whatever stands in it (world/light.js). The glow itself
 // is then only the shine in the air. Lamps from the props list are lit by the scene.
 export function glowLights(z) {
-  const own = new Set((z.lamps || []).flatMap(l => [l.glow, l.pool]));
+  const own = new Set((z.lamps || []).map(l => l.glow));
   return z.children.list.filter(o => o.texture?.key === 'fx_glow' && !own.has(o) && o.displayWidth > 26).map(o => {
     const c = o.tintTopLeft ?? 0xffffff; return { x: o.x, y: o.y + 2, rx: o.displayWidth * 0.62, ry: o.displayHeight * 0.62, a: 0.8, color: c === 0xffffff ? undefined : [(c >> 16) & 255, (c >> 8) & 255, c & 255] };
   });
