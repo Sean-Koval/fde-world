@@ -31,7 +31,7 @@
 .rd .nb-mini span { display: flex; justify-content: space-between; gap: 8px; } .rd .nb-mini i { font-style: normal; color: var(--ui-dim); }
 .rd .nb-mini span.on { color: var(--ui-ink); } .rd .nb-mini span.on i { color: var(--gold); font-weight: 700; }
 
-@media (max-height: 820px) { .rd .nb-mini { margin: 0; padding: 5px 8px; gap: 0; font-size: 12px; line-height: 1.3; } body.rd-walk:not(.look-calm) .rd-main > .fl-hud { gap: 5px; padding: 7px 10px; } .rd .fl-hud .hints .hint-row { margin-top: 4px; } }
+@media (max-height: 820px) { .rd .fl-hud .nb-mini { order: 1; } .rd .nb-mini { margin: 0; padding: 5px 8px; gap: 0; font-size: 12px; line-height: 1.3; } body.rd-walk:not(.look-calm) .rd-main > .fl-hud { gap: 5px; padding: 7px 10px; } .rd .fl-hud .hints .hint-row { margin-top: 4px; } }
 
 /* the page */
 .rd-sheet .nb-s { margin-top: 18px; } .rd-sheet .nb-s h2 { margin: 0 0 4px; } .rd-sheet .nb-s.none p { margin: 0; font-size: 13.5px; color: var(--ui-dim); }
