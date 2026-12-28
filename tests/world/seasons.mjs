@@ -52,9 +52,10 @@ const PROBE = (xt) => {
     const b = w.hud?.miniBase; if (!b) return null;
     const g = w.city.city.ground, md = b.getContext('2d').getImageData(0, 0, b.width, b.height);
     const at = (pred) => { for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if (pred(g[y][x])) { const i = ((y * 2 + 1) * b.width + x * 2) * 4; return hex(md.data, i); } return null; };
-    // lawn: the most common colour over every plain lawn tile (a few carry a one-pixel fleck)
+    // lawn: the most common colour over every plain lawn tile that no building's block is drawn over (a few carry a one-pixel fleck)
+    const under = (x, y) => w.city.lots.some(l => x * 16 + 24 > l.left && x * 16 - 8 < l.left + l.w && y * 16 + 24 > l.top && y * 16 - 8 < l.top + l.h);
     const cnt = {};
-    for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x] === 'grass') for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = hex(md.data, ((y * 2 + dy) * b.width + x * 2 + dx) * 4); cnt[c] = (cnt[c] || 0) + 1; }
+    for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x] === 'grass' && !under(x, y)) for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = hex(md.data, ((y * 2 + dy) * b.width + x * 2 + dx) * 4); cnt[c] = (cnt[c] || 0) + 1; }
     const grass = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
     return { season: w.miniSeason, grass, water: at(n => n.startsWith('water')) };
   })();
