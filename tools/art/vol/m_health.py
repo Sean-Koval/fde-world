@@ -574,7 +574,7 @@ def summit():
     pf.glow(7, 13, 54, 53, 'win', .9)
     for q in (6, 61):
         pf.rect(q, 12, 2, 54, 's2')
-    door(pf, 16, 16, 36, 50, 'u1', glassy=True, frame='white', tone='sky', knob='s5')
+    door(pf, 16, 16, 36, 50, 'white', glassy=True, frame='u0', tone='sky', knob='y2')
     m.box(24, 58, 0, 6, 0, 33, front=pf, side='s5', top='white', solid=True, ground=False)
     doorway(m, 41, 0, 0, 18, 25)
     m.begin_layer('canopy', -13)
@@ -787,7 +787,7 @@ def halvorsen():
 
 
 # ------------------------------------------------------------------ Ridgeview
-def ward_floor(f, y, seed, x0, x1, w=13, h=16, pitch=18, spandrel='s5', side=False, pair=False):
+def ward_floor(f, y, seed, x0, x1, w=13, h=16, pitch=18, spandrel='s5', side=False, pair=False, calm=False):
     """One storey of ward windows: white frames, every blind at its own height, curtains, a plant, someone looking out."""
     r = Rng(seed * 53 + 9)
     n = 0
@@ -796,7 +796,9 @@ def ward_floor(f, y, seed, x0, x1, w=13, h=16, pitch=18, spandrel='s5', side=Fal
         t = r.next()
         lit_ = r.next() < .58
         kw = {}
-        if t < .42:
+        if calm:
+            kw = dict(reveal='s3', **({'blind': .35} if t < .4 else {}))
+        elif t < .42:
             kw['blind'] = (.25, .45, .7, .95)[r.int(0, 3)]
         elif t < .60:
             kw['curtain'] = ('t3', 'k1', 'u4', 'y3')[r.int(0, 3)]
@@ -923,11 +925,11 @@ def ridgeview():
     for i in range(2):
         yy = 6 + i * 24
         f.rect(0, yy - 1, f.w, 18, 's5')
-        ward_floor(f, yy, 21 + i, 4, f.w - 1, w=19, h=15, pitch=22, spandrel=None)
+        ward_floor(f, yy, 21 + i, 5, f.w - 1, w=26, h=15, pitch=29, spandrel=None, calm=True)
         f.hline(0, yy - 2, f.w, 's4')
     s = side_face(44, 26, 'white')
     for i in range(2):
-        ward_floor(s, 6 + i * 24, 31 + i, 2, s.w, w=5, h=15, pitch=7, side=True)
+        ward_floor(s, 6 + i * 24, 31 + i, 3, s.w, w=6, h=15, pitch=9, side=True, calm=True)
     parapet_box(m, 56, X1, 14, 58, PH - 1, PH + 25, f, s, roof='c3', rim='white', lip=2, solid=False)
     zg = PH + 23
     lw = top_face(38, 13, 'g2')
@@ -951,12 +953,10 @@ def ridgeview():
     for g, sd in ((f, False), (s, True)):
         panels(g, 0, 0, g.w, g.h, 'white', pw=36 if not sd else 9, ph=24, joint='s4')
     fl = lambda i: 38 + i * 23  # noqa: E731  the top of storey i's windows, in art px from the roof
-    std = dict(w=13, h=15, pitch=20)
-    styles = (dict(w=24, h=16, pitch=28, spandrel=None), dict(std, spandrel='t3'), dict(std, pair=True, spandrel=None),
-              dict(std, spandrel='t3'), dict(w=20, h=15, pitch=28, spandrel=None), dict(std, spandrel=None))
-    for i in range(6):
-        ward_floor(f, fl(i), 41 + i, 8, f.w - 40, **styles[i])
-        ward_floor(s, fl(i), 61 + i, 2, s.w - 2, w=5, h=15, pitch=6 + i % 2, side=True)
+    for i in range(6):                         # six wards alike, one over the other: the red band and the helipad do the talking
+        ward_floor(f, fl(i), 41 + i, 10, f.w - 40, w=22, h=14, pitch=30, spandrel=None, calm=True)
+        f.rect(0, fl(i) + 17, f.w, 2, mix('s5', 't3', .35))
+        ward_floor(s, fl(i), 61 + i, 3, s.w - 2, w=6, h=14, pitch=9, side=True, calm=True)
     # the red band under the roof, the plus in a white disc
     for g in (f, s):
         g.rect(0, 9, g.w, 22, 'r2')
