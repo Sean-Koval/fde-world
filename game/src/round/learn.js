@@ -15,6 +15,7 @@ import { $, $$, sfx, fx, offerCard } from './dom.js';
 import { startDrill } from './career.js';
 import { benchOf } from '../core/bench.js';
 import { bindBench, ICON } from './bench.js';
+import { roomHTML, drawRoom } from './learnroom.js';
 import { icon } from '../ui/ui.js';
 
 const guideCo = () => getScenario(GUIDE_SID);
@@ -49,15 +50,18 @@ function guideCard(C) {
     ${inGuide ? '<p class="sm mute">You are in the guided round now. Close this to carry on.</p>' : `<button class="btn" id="lcGuide">${LEARN.guide === 'done' ? 'Play the guided round again' : 'Start the guided round'}</button>`}</div>`;
 }
 function listHTML(C) {
-  return `<div class="lc">${guideCard(C)}
+  const played = LEARN.guide === 'done'; // once it has been played, the guided round moves under the lessons
+  return `<div class="lc">${roomHTML()}${played ? '' : guideCard(C)}
     <h2>Lessons <span class="mute sm">${esc(progressLine())}</span></h2>
     <p class="sm mute">A few minutes each. You do something first, then read as much as you want. Nothing here is scored.</p>
-    <div class="lc-list">${LESSONS.map((l, k) => { const w = benchOf(l.id), ok = LEARN.check[l.id]?.ok; return `<button class="lc-item" data-l="${l.id}"><span class="lc-n">${w ? icon(w.ic || ICON[w.kind]) : k + 1}</span><span><b>${esc(l.title)}</b><br><span class="sm mute">${w ? `<em>${esc(w.verb)}.</em> ` : ''}${esc(l.short)}</span></span><span class="lc-st ${ok ? 'ok' : LEARN.read[l.id] ? 'read' : ''}">${tick(l.id)}</span></button>`; }).join('')}</div>
+    <div class="lc-list">${LESSONS.map((l, k) => { const w = benchOf(l.id), ok = LEARN.check[l.id]?.ok; return `<button class="lc-item" data-l="${l.id}"><span class="lc-n">${w ? icon(w.ic || ICON[w.kind]) : k + 1}</span><span><b><i>${k + 1}</i>${esc(l.title)}</b><br><span class="sm mute">${w ? `<em>${esc(w.verb)}.</em> ` : ''}${esc(l.short)}</span></span><span class="lc-st ${ok ? 'ok' : LEARN.read[l.id] ? 'read' : ''}">${tick(l.id)}</span></button>`; }).join('')}</div>
     <h2>Five-minute drills</h2><p class="sm mute">Four quick questions with new numbers each time. Drills keep their own list on the career page.</p>
     <div class="lc-drills">${DRILL_KINDS.map(d => `<button type="button" class="btn ghost sm" data-dr="${d.id}" data-tip="${esc(d.blurb)}">${esc(d.label)}</button>`).join('')}</div>
+    ${played ? guideCard(C) : ''}
     <p class="foot">Written for this game from public descriptions of forward deployed engineer interviews. Companies in the examples are made up.</p></div>`;
 }
 function bindList(C, pane) {
+  drawRoom(pane);
   $$('[data-l]', pane).forEach(b => b.onclick = () => { sfx('paper'); openLearn(C, b.dataset.l); });
   $$('[data-dr]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.dr));
   bindGuide(C, pane);

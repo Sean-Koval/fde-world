@@ -179,7 +179,7 @@ export const BENCH = {
   },
 
   scoping: {
-    kind: 'sort', verb: 'Say what is in', ic: 'pad', deal: 6,
+    kind: 'sort', verb: 'Say what is in', ic: 'door', deal: 6,
     ask: 'The sponsor wants all of it by spring. Put each ask where you would argue for it.',
     bins: [{ id: 'now', label: 'First slice', hint: 'it fails without this', not: 'Ask what breaks in the first month if this isn\'t there. If nothing does, it can come later.' }, { id: 'later', label: 'Later, with a date', hint: 'good, and it can wait', not: 'Waiting changes nothing about this one. Either the first slice needs it, or it is wrong as asked.' }, { id: 'no', label: 'Say no, offer another way', hint: 'too much risk as asked', not: 'There isn\'t much here that can hurt anyone. Keep your no for the ones that can.' }],
     sets: [

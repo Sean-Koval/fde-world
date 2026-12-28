@@ -146,3 +146,13 @@ body .rd-sheet[data-name="learn"] .pane { width: min(980px, 100%); }
 .rd .bn-speech { line-height: 2.1; } .rd .bn-lineb { appearance: none; display: inline; border: 0; padding: 4px 3px; background: none; color: inherit; font: 400 16px/1.6 var(--body); text-align: left; cursor: pointer; }
 .rd .bn-lineb:hover:not(:disabled) { background: #fff1c9; } .rd .bn-lineb.cut { color: #6f6a80; text-decoration: line-through; text-decoration-color: var(--no-d); text-decoration-thickness: 2px; } .rd .bn-lineb.no { background: #fbe0da; } .rd .bn-lineb:disabled { cursor: default; }
 @media (max-width: 720px) { .rd :is(.bn-two, .bn-two.wide, .bn-card, .bn-facts, .bn-tell) { grid-template-columns: 1fr; } }
+
+/* the room over the lesson list */
+.rd .lr { position: relative; margin-bottom: 14px; box-shadow: 0 0 0 3px var(--ui-line); background: #3a3350; }
+.rd .lr canvas { display: block; width: 100%; aspect-ratio: 936 / 186; image-rendering: pixelated; }
+.rd .lr-spot { appearance: none; position: absolute; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.rd .lr-spot:hover { box-shadow: 0 0 0 3px var(--gold); }
+.rd .lr-spot em { position: absolute; right: -4px; bottom: -4px; min-width: 20px; height: 20px; display: grid; place-items: center; padding: 0 4px 2px; font: 400 var(--t-md)/1 var(--pixel-face); font-style: normal; color: var(--ui-ink); background: var(--ui-3); box-shadow: 0 0 0 2px var(--ui-line), inset 0 2px 0 var(--ui-hi); }
+.rd .lr-spot.next em { background: var(--gold); color: var(--gold-ink); box-shadow: 0 0 0 2px var(--ui-line), inset 0 2px 0 var(--gold-hi); }
+.rd .lr-spot.ok em { background: var(--ok-d); color: #fff; box-shadow: 0 0 0 2px var(--ui-line), inset 0 2px 0 var(--ok); }
+.rd .lc-item b i { font: 400 var(--t-md)/1 var(--pixel-face); color: var(--gold); margin-right: 8px; }
