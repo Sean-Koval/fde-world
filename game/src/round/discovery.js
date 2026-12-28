@@ -16,7 +16,7 @@ import { walkHUD, bindWalk, walking, floorOn, stepAway, roam, docName, plainFloo
 import { bindLeads } from './steps/leads.js';
 import { por, bindLessons } from './screens.js';
 import { fileRow, bindFiles, headsHTML, bindHeads } from './notebook.js';
-import { logKey } from '../core/steps/notes.js';
+import { logKey, emptyLine } from '../core/steps/notes.js';
 
 // A server round's hints come from the server, which holds the fact sheet; it says how many targets are left.
 function srvHintState(R, mode) {
@@ -114,7 +114,7 @@ function bindHints(C) {
 }
 function finishDock(C) {
   const R = C.R; let armed = false;
-  return [{ label: R.budget > 0 ? 'Finish discovery' : 'Write the problem card', ghost: R.budget > 0, fn: (btn) => { if (R.budget > 0 && !armed) { armed = true; btn.textContent = `Finish with ${R.budget} question${R.budget === 1 ? '' : 's'} left?`; return; } endDiscovery(C); } }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }];
+  return [{ label: R.budget > 0 ? 'Finish discovery' : 'Write the problem card', ghost: R.budget > 0, fn: (btn) => { if (R.budget > 0 && !armed) { armed = true; btn.textContent = `Finish with ${R.budget} question${R.budget === 1 ? '' : 's'} left?`; const e = emptyLine(R); if (e) C.toast(e); return; } endDiscovery(C); } }, { label: 'Notebook', ghost: true, fn: () => C.notebook() }];
 }
 export function pick(C, id) {
   if (C.busy || !C.R || C.R.scr !== 'discovery') return;

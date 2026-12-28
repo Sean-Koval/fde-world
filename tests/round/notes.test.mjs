@@ -6,7 +6,7 @@ import { newRound, upgradeRound } from '../../game/src/core/round-state.js';
 import { scriptedRef, refText } from '../../game/src/core/referee.js';
 import { judgeRound } from '../../game/src/core/scoring.js';
 import { workOf, cleanWork } from '../../game/src/core/steps/work.js';
-import { HEADS, fileNote, writeNote, entries, under, counts, addAsk, cleanNotes, notesOf, figures } from '../../game/src/core/steps/notes.js';
+import { HEADS, fileNote, writeNote, entries, under, counts, addAsk, cleanNotes, notesOf, figures, emptyLine } from '../../game/src/core/steps/notes.js';
 
 const scenarios = JSON.parse(fs.readFileSync(new URL('../../game/src/data/scenarios.json', import.meta.url), 'utf8')).scenarios;
 function ask(sc, R, who, q) { const ref = scriptedRef(sc, R, q, who), i = R.log.length; R.log.push({ i, to: who, q, a: refText(sc, R, ref, who), hits: ref.hits, kind: ref.kind, id: ref.id }); ref.hits.forEach(h => { if (!R.found.includes(h)) R.found.push(h); }); return ref; }
@@ -31,6 +31,8 @@ for (const sc of scenarios) {
 assert.equal(new Set(HEADS.map(h => h[0])).size, 5);
 // A round saved before the notebook had headings: its pins are there, waiting for one.
 { const sc = scenarios.find(s => s.tier >= 3), R = newRound(sc); ask(sc, R, sc.cast[0].id, 'How does your day go?'); R.pins = [0]; delete R.work; const old = upgradeRound(JSON.parse(JSON.stringify(R)), sc); assert.equal(workOf(old).notes.asks.length, 0); const e = entries(sc, old); assert.equal(e.length, 1); assert.equal(e[0].h, ''); }
+// The headings left empty are named when they stop asking, by a player who files things at all.
+{ const R = newRound(scenarios[0]); assert.equal(emptyLine(R), ''); fileNote(R, 'l0', 'wrong'); fileNote(R, 'l1', 'work'); fileNote(R, 'l2', 'way'); assert.equal(emptyLine(R), 'Nothing in your notebook under "The number" or "What must not break".'); fileNote(R, 'l3', 'number'); fileNote(R, 'l4', 'limit'); assert.equal(emptyLine(R), ''); }
 // Questions of their own, once each.
 { const R = newRound(scenarios[0]); assert.ok(addAsk(R, ' Who signs it off? ')); assert.ok(!addAsk(R, 'Who signs it off?')); assert.ok(!addAsk(R, '   ')); assert.equal(notesOf(R).asks.length, 1); }
 // From outside the page: right types and sizes, nothing else.

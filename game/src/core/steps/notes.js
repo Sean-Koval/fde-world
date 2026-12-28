@@ -43,6 +43,8 @@ export function entries(sc, R) {
 export const under = (sc, R, h) => entries(sc, R).filter(e => e.h === h);
 // How many notes each heading holds. Counted from what was filed, so it never touches the scenario.
 export function counts(R) { const c = Object.fromEntries(HEADS.map(h => [h[0], 0])); for (const it of Object.values(notesOf(R).items)) if (c[it.h] !== undefined) c[it.h]++; return c; }
+// Said once, when they are about to stop asking: the headings they left empty. Silent for a player who doesn't use the notebook.
+export function emptyLine(R) { const c = counts(R), l = HEADS.filter(h => !c[h[0]]).map(h => `"${h[1]}"`); return !l.length || l.length === HEADS.length ? '' : `Nothing in your notebook under ${l.length > 1 ? `${l.slice(0, -1).join(', ')} or ${l[l.length - 1]}` : l[0]}.`; }
 export const sourceOf = (sc, key) => (key[0] === 's' ? (lookOf(sc, key.slice(1)) || {}).source || '' : '');
 
 // What they still want to find out: lines flagged on the brief, and questions of their own.
