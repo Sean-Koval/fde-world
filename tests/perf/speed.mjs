@@ -52,6 +52,7 @@ try {
   // ---- the one-file page (npm run build), when it has been built: what the preview is made of
   const one = path.join(ROOT, 'game/dist/index.html');
   if (!given && existsSync(one)) {
+    await p.ctx.close(); await q.ctx.close(); // two games going on behind it would be timed too
     const text = readFileSync(one, 'utf8'), mb = statSync(one).size / 1e6;
     check(mb < 14, `the one-file page is ${mb.toFixed(1)} MB (limit 14)`);
     check(text.indexOf('id="boot-msg"') > 0 && text.indexOf('id="boot-msg"') < text.indexOf('<script type="module"'), 'its start picture comes before its script, so it shows while the rest arrives');
