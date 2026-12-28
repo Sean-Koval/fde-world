@@ -3,7 +3,7 @@
 // timed first), so what fails here is the game getting slower, not the machine.
 //   node tests/perf/speed.mjs [--no-build] [--dir=game/dist-web]
 import { execSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, rmSync, statSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import os from 'node:os';
 import path from 'node:path';
@@ -49,6 +49,17 @@ try {
   check(z.mb - a.mb < 6, `memory from lap 2 to lap ${laps.length}: ${a.mb} to ${z.mb} MB (limit 6 more)`);
   const spare = await q.page.evaluate(() => { const r = window.__world.game.renderer; return [r.maskTarget, r.maskSource].map(t => t?.width || 0); });
   check(spare.every(w => w <= 1), 'no picture the size of the window is kept for masks nobody uses');
+  // ---- the one-file page (npm run build), when it has been built: what the preview is made of
+  const one = path.join(ROOT, 'game/dist/index.html');
+  if (!given && existsSync(one)) {
+    const text = readFileSync(one, 'utf8'), mb = statSync(one).size / 1e6;
+    check(mb < 14, `the one-file page is ${mb.toFixed(1)} MB (limit 14)`);
+    check(text.indexOf('id="boot-msg"') > 0 && text.indexOf('id="boot-msg"') < text.indexOf('<script type="module"'), 'its start picture comes before its script, so it shows while the rest arrives');
+    const own = await serve(path.dirname(one)), o = await open(browser, own.url, { errors }), l1 = await o.go();
+    check(l1.walk <= 5000 * slow, `one-file page: the town after ${l1.walk} ms (limit ${Math.round(5000 * slow)})`);
+    const ready = await o.page.waitForFunction(() => window.__world.aheadNow().some(x => x.state === 'done' && x.pictures), { timeout: 40000, polling: 200 }).then(() => true, () => false);
+    check(ready, 'its packed worker paints the places near you ahead of time'); own.close(); await o.ctx.close();
+  }
   check(!errors.length, `no errors in the page ${errors.slice(0, 3).join(' | ')}`);
 } finally { await browser.close(); site.close(); if (!keep && !given) rmSync(dir, { recursive: true, force: true }); }
 console.log(bad ? `\nspeed: ${bad} check(s) failed` : '\nspeed: all checks passed'); process.exit(bad ? 1 : 0);
