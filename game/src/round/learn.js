@@ -1,5 +1,5 @@
 // Learning Center (round owner, DOM only): the lesson list, one lesson at a time with its check, the guided first
-// engagement with Sam, the coach card inside a guided round, the first-launch offer, and lesson links for the debrief.
+// engagement with Sam (its tips are coach.js), the first-launch offer, and lesson links for the debrief.
 // Opened with C.learn(id) from the city's Learning Center door (bus hud:learn), the game menu, the settings sheet and
 // the calm list.
 import './learn.css';
@@ -9,7 +9,7 @@ import { PRO } from '../core/progress.js';
 import { getScenario } from '../core/scenarios.js';
 import { LESSONS, lessonOf, LEARN, markRead, answerCheck, clearCheck, revealCheck, setGuide, progressLine } from '../core/lessons.js';
 import { freshOrder, isOrder } from '../core/shuffle.js';
-import { coachFor, GUIDE_SID } from '../core/coach.js';
+import { GUIDE_SID } from '../core/coach.js';
 import { kindOf } from '../core/drills.js';
 import { $, $$, sfx, fx, offerCard } from './dom.js';
 import { startDrill } from './career.js';
@@ -106,43 +106,6 @@ export function startGuided(C) {
   C.startRound(sc.id, true, true);
 }
 
-// Sam's card inside a guided round. Discovery shows it under the conversation; other screens show it on top.
-export function mountCoach(C) {
-  const R = C.R, sc = C.sc; if (!R || !R.guided || !C.main) return;
-  const c = coachFor(sc, R); if (!c) return;
-  const wrap = $('.wrap', C.main) || C.main;
-  const box = document.createElement('div'); box.className = 'frame coach' + (R.coachOff ? ' off' : ''); box.id = 'coach';
-  const sg = c.suggest;
-  box.innerHTML = `<div class="coach-h"><img class="por" src="${C.portrait('teammate', 'talk')}" alt="Sam Reyes"><div><div class="tag">Sam, your guide</div><b>${esc(c.title || 'Sam')}</b></div>
-      <button class="btn ghost sm" id="coachT" aria-expanded="${!R.coachOff}">${R.coachOff ? 'Show tips' : 'Hide'}</button></div>
-    ${R.coachOff ? '' : `${c.say.map(s => `<p class="sm">${esc(s)}</p>`).join('')}
-    ${c.list.length ? `<ul class="coach-list">${c.list.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
-    ${sg ? `<div class="coach-sg"><div class="tag">Try asking ${esc(sg.name)}, ${esc(sg.role)}</div><p class="say" style="min-height:0">“${esc(sg.q)}”</p><p class="sm mute">Why: ${esc(sg.why)}</p>
-      <div class="row"><button class="btn sm" id="coachUse">Use this question</button><span class="sm mute">or write your own in your words</span></div></div>` : ''}
-    ${c.lessons.length ? `<div class="row coach-ls">${c.lessons.map(id => `<button class="btn ghost sm" data-lesson="${id}">Lesson: ${esc(lessonOf(id).title)}</button>`).join('')}</div>` : ''}`}`;
-  if (R.scr === 'discovery') {
-    wrap.appendChild(box);
-    // The card sits under the conversation; a slim bar above it holds the suggestion, so the question, the answer and
-    // the box you type in are all on screen at once.
-    if (!R.coachOff && sg) {
-      const peek = document.createElement('div'); peek.className = 'coach-peek'; peek.id = 'coachPeek';
-      peek.innerHTML = `<span class="cp-t"><b>Sam: try asking ${esc(sg.name)}</b> “${esc(sg.q)}”</span><button type="button" class="btn sm" id="peekUse">Use this</button><button type="button" class="cp-why" id="peekWhy">Why?</button>`;
-      wrap.insertBefore(peek, wrap.firstChild);
-      $('#peekWhy', peek).onclick = () => { sfx('click'); try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { box.scrollIntoView(); } };
-    }
-  } else wrap.insertBefore(box, wrap.firstChild);
-  $('#coachT', box).onclick = () => { R.coachOff = !R.coachOff; sfx('click'); C.save(); C.render(); };
-  $$('[data-lesson]', box).forEach(b => b.onclick = () => { sfx('paper'); openLearn(C, b.dataset.lesson); });
-  // Puts the suggestion in the question box, picking its person first; the player reads it and presses Ask.
-  const use = () => {
-    if (R.with !== sg.who) C.pickPerson(sg.who);
-    R.draft = sg.q; C.save();
-    const q = $('#q', C.main); if (q) { q.value = sg.q; try { q.scrollIntoView({ block: 'nearest' }); q.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
-    sfx('click');
-  };
-  if (sg) ['#coachUse', '#peekUse'].forEach(id => { const b = $(id, wrap); if (b) b.onclick = use; });
-}
-
 /* ---------- first launch ---------- */
 export function offerGuide(C) {
   if (LEARN.guide || PRO.hist.length || C.R || C.savedRound() || !guideCo()) return false;
@@ -155,6 +118,16 @@ export function offerGuide(C) {
   $('[data-a="go"]', host).onclick = () => { host.remove(); startGuided(C); };
   $('[data-a="x"]', host).onclick = () => { host.remove(); setGuide('skipped'); C.toast('The Learning Center is on the plaza, and in the menu.'); };
   return true;
+}
+// The guided round is over: the same company again, on your own, while it is fresh. It stays until you answer it.
+export function offerNext(C, sc) {
+  if (SET.look === 'calm') { C.toast('Guided round done. It was practice, so your record is unchanged. Next, play one on your own.'); return; }
+  const host = document.createElement('div'); host.className = 'rd rd-float';
+  host.innerHTML = offerCard({ img: C.portrait('teammate', 'happy'), cls: 'rd-guide-pill', label: 'What to do next', title: 'Now without me', yes: 'Try it on my own', no: 'Later',
+    text: `That was practice, so your record hasn't changed. Play ${esc(sc.company)} again while it's fresh, or walk into any open company.` });
+  C.root.appendChild(host);
+  $('[data-a="go"]', host).onclick = () => { host.remove(); C.enter(sc.id); };
+  $('[data-a="x"]', host).onclick = () => host.remove();
 }
 // The calm list's version of the offer.
 export function calmGuideHTML() {
