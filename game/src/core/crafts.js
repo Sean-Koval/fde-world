@@ -13,7 +13,8 @@ export const CRAFTS = [
 ];
 export const isCraft = id => typeof id === 'string' && id.startsWith('c_');
 
-// Where a craft stands: { lv, from: the round that reached it, have, need, best, at }. floor: a level already written
+// Where a craft stands: { lv, from: the round that reached it, have, need, best, at,
+// at the next level's mark: in (company ids that count) and short (the nearest that doesn't yet, { sid, v }) }. floor: a level already written
 // down, kept whatever happens to the rounds behind it.
 export function craftState(dim, hist, floor = 0) {
   const best = new Map(); let lv = 0, from = null, top = 0;
@@ -26,8 +27,9 @@ export function craftState(dim, hist, floor = 0) {
     while (lv < 3 && reached(lv + 1)) { lv++; from = h; }
   }
   if (floor > lv) { lv = Math.min(3, floor); from = null; }
+  const by = [...best].sort((a, b) => b[1].v - a[1].v), miss = by.find(([, b]) => b.v < CRAFT_AT[Math.min(3, lv + 1)]);
   const n = Math.min(3, lv + 1), all = count(CRAFT_AT[n]), need = CRAFT_NEED[n];
-  return { lv, from, have: lv === 3 ? need : Math.min(all, n === 3 && !hard() ? need - 1 : need), need, best: top, at: CRAFT_AT[n] };
+  return { lv, from, have: lv === 3 ? need : Math.min(all, n === 3 && !hard() ? need - 1 : need), need, best: top, at: CRAFT_AT[n], in: by.filter(([, b]) => b.v >= CRAFT_AT[n]).map(([sid]) => sid), short: miss ? { sid: miss[0], v: miss[1].v } : null };
 }
 // What the next level asks for, in one sentence.
 export function craftHow(part, lv, at = lv + 1) {

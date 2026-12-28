@@ -18,6 +18,7 @@ const hireUp = h => h.avg >= 3.25 && !h.af;
 const weak = (h, k) => (h.weak && Number.isFinite(h.weak[k]) ? h.weak[k] : -1);
 const fin = (h, k) => (h.fin && Number.isFinite(h.fin[k]) ? h.fin[k] : -1);
 const firstWhere = (hist, f) => hist.find(h => h && f(h)) || null;
+const nameOf = sid => (index.scenarios.find(s => s.id === sid) || {}).company || '';
 const verticalOf = sid => (index.scenarios.find(s => s.id === sid) || {}).vertical;
 
 // Districts, by the industries whose companies stand there.
@@ -96,7 +97,7 @@ export function medals(hist = null, x = null) {
     const log = m.log[d.id], r = d.test(h, d.craft ? { ...ex, floor: FORCE ? 3 : log ? log.lv : 0 } : ex), lv = r.lv | 0, got = !!r.got || !!log || FORCE, done = d.craft ? lv === 3 : got;
     const e = r.got && r.got !== true ? r.got : log ? h.find(q => q.sid === log.sid && q.date === log.d) || { sid: log.sid, date: log.d, name: (index.scenarios.find(s => s.id === log.sid) || {}).company } : null;
     return { id: d.id, craft: !!d.craft, lv, name: d.label, label: lv ? `${d.label}, ${LEVEL_WORD[lv]}` : d.label, how: d.craft ? craftHow(d.part, lv) : d.how, for: d.for, district: d.district || '',
-      got, have: done ? r.need : r.have, need: r.need, ...nearness(r, done), note: r.note || '',
+      got, have: done ? r.need : r.have, need: r.need, ...nearness(r, done), ...(d.craft && !done ? { counted: r.in.map(nameOf).filter(Boolean), short: r.short && nameOf(r.short.sid) ? { name: nameOf(r.short.sid), v: r.short.v } : null } : {}), note: r.note || '',
       from: e && e.date ? { sid: e.sid || '', name: e.name || '', date: e.date, verdict: e.verdict || '' } : null };
   });
 }

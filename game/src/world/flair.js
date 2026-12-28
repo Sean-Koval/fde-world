@@ -245,6 +245,10 @@ export function attachFlair(scene, opts = {}) {
   window.addEventListener('keydown', onKey);
   const off = [
     onWardrobe(() => restyle()),
+    bus.on('medal:earned', () => { // you earned it: a short cheer, if you're standing still
+      const p = player(), v = p && p.body && p.body.velocity; if (!p || !scene.sys.isActive() || world.mode !== mode || F.body || (v && Math.hypot(v.x, v.y) > 1)) return;
+      const d = facingOf(p); actPerson(p, 'cheer', { times: 2, dir: d.startsWith('up') ? 'down' : d });
+    }),
     bus.on('emote', (d) => { if (scene.sys.isActive() && world.mode === mode && d && d.id) emote(d.id); }),
   ];
   scene.events.once('shutdown', () => {
