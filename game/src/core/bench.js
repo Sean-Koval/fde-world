@@ -3,12 +3,14 @@
 // learn save. Nothing reaches the record, points, tier or medals.
 //   sort   put notes under headings              cut    cut a job into parts, then run the calendar
 //   weak   find the box where a design breaks    bar    set a pass mark, then see what slips through next month
+//   build  fill the gaps in a card               order  put steps in an order that doesn't cost you
+//   pile   clear a week's work with few tools    prize  work out what is saved, then which guess it hangs on
+//   trim   cross out lines until the rest fits
 import { rng } from './drills.js';
 import { BENCH } from './bench-bank.js';
 
 export { BENCH };
 export const benchOf = id => BENCH[id] || null;
-export const verbOf = id => BENCH[id] ? BENCH[id].verb : '';
 const mix = (r, a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // One of `list` the player didn't get last time, when there is another.
 const fresh = (r, list, last) => { const free = list.filter(s => !last.includes(s.id)); return (free.length ? mix(r, free) : mix(r, list))[0]; };
@@ -16,7 +18,7 @@ const fresh = (r, list, last) => { const free = list.filter(s => !last.includes(
 // Deal the exercise for a lesson. last: the ids it used on the previous visit (learn.did[id].last).
 export function makeBench(id, seed = Date.now(), last = []) {
   const B = BENCH[id]; if (!B) return null;
-  const r = rng(seed), out = { id, kind: B.kind, verb: B.verb, ask: B.ask, seed: Number(seed) >>> 0 };
+  const r = rng(seed), out = { id, kind: B.kind, verb: B.verb, ic: B.ic || '', ask: B.ask, seed: Number(seed) >>> 0 };
   if (B.kind === 'sort') {
     const s = fresh(r, B.sets, last);
     // one of every heading first, then others, so no heading is a dead one
@@ -29,7 +31,12 @@ export function makeBench(id, seed = Date.now(), last = []) {
     const sets = mix(r, free).concat(mix(r, rest)).slice(0, B.deal || 2);
     return { ...out, ids: sets.map(s => s.id), sets: sets.map(s => ({ ...s, boxes: s.boxes.map(([k, t, kind]) => ({ id: k, t, kind })), fixes: mix(r, s.fixes).map(([t, ok, run]) => ({ t, ok, run })) })) };
   }
+  if (B.kind === 'build') { const s = fresh(r, B.sets, last); return { ...out, ids: [s.id], scene: s.scene, reader: B.reader, slots: s.slots.map(x => ({ id: x.id, label: x.label, opts: mix(r, x.opts).map(([t, v, say]) => ({ t, v, say })) })) }; }
+  if (B.kind === 'order') { const s = fresh(r, B.sets, last); let steps = mix(r, s.steps); while (!orderCheck({ rules: s.rules }, steps.map(x => x[0])).bad.length) steps = mix(r, s.steps); return { ...out, ids: [s.id], scene: s.scene, rules: s.rules, steps: steps.map(([k, t]) => ({ id: k, t })) }; }
+  if (B.kind === 'trim') { const s = fresh(r, B.sets, last); return { ...out, ids: [s.id], scene: s.scene, reader: s.reader, limit: B.limit, lines: mix(r, s.lines).map(([t, keep, why], i) => ({ id: 'l' + i, t, keep, why })) }; }
   const job = fresh(r, B.jobs, last);
+  if (B.kind === 'pile') return { ...out, ids: [job.id], scene: job.scene, job, weeks: B.weeks };
+  if (B.kind === 'prize') return { ...out, ids: [job.id], scene: job.scene, thing: job.thing, ...prizeNumbers(r) };
   if (B.kind === 'cut') return { ...out, ids: [job.id], job, scene: job.scene };
   if (B.kind === 'bar') return { ...out, ids: [job.id], job, scene: job.scene, ...barSetup(job, out.seed) };
   return null;
@@ -38,8 +45,7 @@ export function makeBench(id, seed = Date.now(), last = []) {
 /* ---------- sort ---------- */
 // placed: { itemId: binId }. One row per note, with a reason that answers what this player chose.
 export function sortCheck(b, placed) {
-  const label = k => (b.bins.find(x => x.id === k) || {}).label || '';
-  const rows = b.items.map(i => { const at = placed[i.id], ok = at === i.bin; return { id: i.id, at, ok, say: ok ? i.why : i.no[at] || `"${label(at)}" doesn't fit this one. ${b.bins.find(x => x.id === at)?.not || 'Read it again and ask who said it and how they know.'}`, why: i.why }; });
+  const rows = b.items.map(i => { const at = placed[i.id], ok = at === i.bin; return { id: i.id, at, ok, say: ok ? i.why : i.no[at] || b.bins.find(x => x.id === at)?.not || '', why: i.why }; });
   return { rows, right: rows.filter(x => x.ok).length, of: rows.length };
 }
 
@@ -122,3 +128,77 @@ export function barTalk(b, set, res) {
   return say;
 }
 export const barGood = (b, res) => !res.over && res.slipped.length <= 1 && !res.slipped.some(x => x.k === b.job.sly);
+
+/* ---------- build ---------- */
+// pick: { slotId: index of the option }. Every choice gets its reader's own reply.
+export function buildCheck(b, pick) {
+  const rows = b.slots.map(s => { const o = s.opts[pick[s.id]]; return { id: s.id, v: o ? o.v : 0, say: o ? o.say : '' }; });
+  return { rows, right: rows.filter(r => r.v === 2).length, of: rows.length };
+}
+
+/* ---------- order ---------- */
+export function orderCheck(b, seq) {
+  const bad = b.rules.filter(([x, y]) => seq.includes(x) && seq.includes(y) && seq.indexOf(x) > seq.indexOf(y)).map(([x, y, why]) => ({ before: x, after: y, why, at: seq.indexOf(y) }));
+  return { bad: bad.sort((p, q) => p.at - q.at), ok: !bad.length };
+}
+
+/* ---------- pile ---------- */
+// Tools run plain things first, whatever order they were picked in, so a model only sees what a rule or a form left.
+const PLAIN = { form: 0, rule: 0, model: 1 };
+export function pileRun(job, ids) {
+  const tools = job.tools.filter(t => ids.includes(t[0])).sort((a, b) => PLAIN[a[2]] - PLAIN[b[2]]);
+  let read = 0; const groups = job.groups.map(([k, label, n]) => {
+    let left = n; const by = [];
+    for (const t of tools) { const took = Math.round(left * (t[4][k] || 0)); if (took) { by.push({ id: t[0], kind: t[2], n: took }); read += took * t[5]; left -= took; } }
+    return { k, label, n, left, by };
+  });
+  const left = groups.reduce((s, g) => s + g.left, 0), total = job.groups.reduce((s, g) => s + g[2], 0);
+  return { groups, left, total, weeks: tools.reduce((s, t) => s + t[3], 0), read: Math.round(read / 60), hands: Math.round(left * job.by / 60), hours: Math.round((left * job.by + read) / 60), was: Math.round(total * job.by / 60) };
+}
+export function bestPile(b) {
+  let best = null; const T = b.job.tools;
+  for (let m = 0; m < 1 << T.length; m++) { const ids = T.filter((_, k) => m >> k & 1).map(t => t[0]), r = pileRun(b.job, ids); if (r.weeks <= b.weeks && (!best || r.hours < best.r.hours)) best = { ids, r }; }
+  return best;
+}
+export function pileTalk(b, ids) {
+  const r = pileRun(b.job, ids), best = bestPile(b), T = b.job.tools, say = [], good = r.hours <= best.r.hours * 1.05 + 1;
+  if (!ids.length) say.push('You built nothing, so the week looks the way it did.');
+  const model = T.find(t => ids.includes(t[0]) && t[2] === 'model' && r.groups.some(g => g.by.some(x => x.id === t[0])));
+  const plain = T.filter(t => t[2] !== 'model' && !ids.includes(t[0]) && best.ids.includes(t[0]));
+  if (r.read >= 8 && model && !good) say.push(`People spend ${r.read} hours a week checking what the model did. Much of that is work nobody had to read at all.`);
+  if (plain.length && !good) say.push(`"${plain[0][1]}" takes ${plain[0][3]} week${plain[0][3] === 1 ? '' : 's'} to build and nobody has to check it. You left it out.`);
+  if (!good && !plain.length) { const g = r.groups.slice().sort((x, y) => y.left - x.left)[0]; say.push(`${g.left} a week are still done by hand, and most of them are "${g.label.replace(/"/g, '')}". Is there something in the list for those?`); }
+  if (good) say.push(`${r.was} hours of work a week became ${r.hours}.${ids.some(k => T.find(t => t[0] === k)[2] === 'model') ? ' The plain things went first, and the model got the part somebody has to read.' : ' And there is no model in it. That is a fine thing to tell a customer.'}`);
+  return { r, best, good, say };
+}
+
+/* ---------- prize ---------- */
+export const saved = q => Math.round(q.n * (q.old - q.read - (1 - q.ok) * q.fix) / 60);
+export const GUESSES = [
+  { id: 'read', t: 'Reading a draft takes half as long again', turn: q => ({ ...q, read: q.read * 1.5 }) },
+  { id: 'ok', t: '20 in 100 fewer drafts are right first time', turn: q => ({ ...q, ok: q.ok - 0.2 }) },
+  { id: 'n', t: 'There are a tenth fewer of them', turn: q => ({ ...q, n: q.n * 0.9 }) },
+];
+export const worse = q => GUESSES.map(g => ({ id: g.id, t: g.t, h: saved(g.turn(q)) })).sort((a, b) => a.h - b.h);
+// Numbers a person could have said out loud, with one guess that clearly matters most and a saving worth having.
+function prizeNumbers(r) {
+  const from = a => a[Math.floor(r() * a.length)];
+  for (let i = 0; i < 400; i++) {
+    const q = { n: from([1500, 2000, 2400, 3000, 3600, 4000, 5000]), old: from([10, 12, 15, 18, 20]), read: from([3, 4, 5, 6, 8]), ok: from([0.6, 0.7, 0.75, 0.8]), fix: from([6, 8, 10, 12, 15]) };
+    const s = saved(q), w = worse(q); if (s >= q.n * q.old / 60 * 0.2 && w[1].h - w[0].h >= 12 && w[0].id !== 'n') return { q };
+  }
+  return { q: { n: 3000, old: 15, read: 6, ok: 0.75, fix: 10 } };
+}
+export function prizeTalk(b, told) {
+  const q = b.q, s = saved(q), all = Math.round(q.n * q.old / 60), off = Math.abs(told - s) / s;
+  const say = off <= 0.12 ? 'Close enough to say in a meeting.' : told > all * 0.9 ? `That is every hour they spend today. Somebody still has to read ${q.n.toLocaleString('en-US')} drafts.` : told > s && Math.abs(told - q.n * (q.old - q.read) / 60) / told < 0.1 ? 'You took off the reading, and not the drafts that need fixing.' : told > s ? 'More than it will be. Take off the reading, then the fixing for the drafts that come out wrong.' : 'Less than it will be. It is safer than promising too much, and it may lose you the project.';
+  return { s, all, ok: off <= 0.12, read: Math.round(q.n * q.read / 60), fix: Math.round(q.n * (1 - q.ok) * q.fix / 60), say };
+}
+
+/* ---------- trim ---------- */
+export const wordsIn = t => t.trim().split(/\s+/).length;
+export function trimCheck(b, out) {
+  const kept = b.lines.filter(l => !out.includes(l.id)), words = kept.reduce((n, l) => n + wordsIn(l.t), 0);
+  const rows = b.lines.filter(l => l.keep === out.includes(l.id)).map(l => ({ id: l.id, t: l.t, cut: l.keep, why: l.why }));
+  return { words, fits: words <= b.limit, rows, right: b.lines.length - rows.length, of: b.lines.length, ok: !rows.length };
+}

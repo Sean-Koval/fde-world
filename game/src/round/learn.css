@@ -40,3 +40,4 @@
 .rd .lc-top { display: flex; gap: 16px; align-items: flex-start; } .rd .lc-top .btn { flex: none; margin-top: 4px; } .rd .lc-top p { margin: 0; }
 .rd .lc-guide { display: flex; gap: 18px; align-items: center; } .rd .lc-guide > div { flex: 1; } .rd .lc-guide > .btn { flex: none; } .rd .lc-guide p { margin: 4px 0 0; }
 @media (max-width: 720px) { .rd .lc-guide { display: block; } }
+.rd .lc-drills { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 -3px; }
