@@ -44,7 +44,7 @@ export default {
     ['goods_carepod', 1.2, 5.7, { seed: 1, felt: 'coral' }], ['goods_carepod', 4.6, 5.7, { seed: 2, felt: 'gold', art: 'doc', id: 'helpdesk' }], ['goods_carepod', 8, 5.7, { seed: 3, felt: 'teal' }], ['chair', 2.2, 6.7, { m: 'coral' }], ['chair', 5.6, 6.7, { m: 'gold' }], ['chair', 9, 6.7, { m: 'teal' }], ['desk', 7.4, 9.5, { m: 'honey', dual: 1, plant: 1, seed: 1 }], ['chair', 8.4, 8.5, { dir: 'down', m: 'leaf' }], ['table', 1, 9.8, { id: 'binder', on: 'books' }], ['plant', 12, 5.6, { seed: 3 }], ['bin', 11.4, 9.8],
     // returns hall
     ['goods_mountain', 18.2, 2.2, { id: 'parcels', seed: 1 }], ['goods_pallet', 14.4, 2.6, { load: 'cartons', seed: 6 }], ['goods_jack', 16.2, 3.2, { m: 'leaf' }], ['goods_sewing', 21.7, 2.3, { id: 'repairs', cloth: 'coral' }], ['chair', 23.2, 3.3, { m: 'leaf' }], ['goods_sewing', 25.9, 2.3, { cloth: 'blue', m2: 'coral' }], ['chair', 27.4, 3.3, { m: 'leaf' }], ['goods_rack', 29.95, 2.2, { load: 'gear', seed: 5, m: 'green', m2: 'gold', tags: 1 }],
-    ['goods_conveyor', 17, 5.8, { w: 13, seed: 3, n: 2 }], ['goods_bin', 17.4, 9.6, { text: 'RESTOCK', load: 'gear', m: 'leaf', seed: 2 }], ['goods_bin', 19.6, 9.6, { text: 'OUTLET', load: 'cloth', m: 'gold', seed: 3 }], ['goods_bin', 21.8, 9.6, { text: 'REPAIR', load: 'gear', m: 'coral', seed: 5 }], ['goods_mountain', 31, 8.8, { seed: 4 }], ['desk', 24.8, 8.4, { m: 'honey', id: 'log', seed: 3 }], ['chair', 25.8, 7.4, { dir: 'down', m: 'coral' }], ['goods_hazard', 14, 7.2, { w: 2.6 }], ['goods_scale', 31.4, 5.8, { m: 'leaf' }], ['boxes', 14.1, 9.7],
+    ['goods_conveyor', 17, 5.8, { w: 13, seed: 3, n: 2 }], ['goods_bin', 17.4, 9.6, { text: 'RESTOCK', load: 'gear', m: 'leaf', seed: 2 }], ['goods_bin', 19.6, 9.6, { text: 'OUTLET', load: 'cloth', m: 'gold', seed: 3 }], ['goods_bin', 21.8, 9.6, { text: 'REPAIR', load: 'gear', m: 'coral', seed: 5 }], ['goods_mountain', 31, 8.8, { seed: 4 }], ['desk', 24.8, 8.4, { m: 'honey', id: 'log', seed: 3 }], ['chair', 25.8, 7.4, { dir: 'down', m: 'coral' }], ['goods_hazard', 14, 7.2, { w: 2.6 }], ['goods_pallet', 28.2, 9.9, { load: 'cartons', n: 2, seed: 8 }], ['goods_scale', 31.4, 5.8, { m: 'leaf' }], ['boxes', 14.1, 9.7],
     // Jess's office
     ['rug', 36.2, 5.6, { w: 6, h: 4, m: 'coral', m2: 'cream' }], ['desk', 37.6, 7, { m: 'honey', lamp: 1, plant: 1, seed: 2 }], ['chair', 38.6, 6, { dir: 'down', m: 'coral' }], ['armchair', 40.6, 4.5, { m: 'gold' }], ['goods_log', 35.2, 9.6, { blanket: 'red' }], ['plant_tall', 42, 9.6, { m: 'coral' }], ['shelf_low', 35, 4.2, { on: 'trophy' }],
     // camp kitchen
@@ -65,5 +65,11 @@ export default {
     { id: 'staff4', x: 20, y: 7.4, face: 'up', walk: [[18.4, 7.4, 'up', 4600], [22.6, 7.4, 'up', 4600], [20.6, 9, 'down', 3000], [17, 5.4, 'right', 2600]] },
     { id: 'staff5', x: 28.4, y: 7.4, face: 'up', walk: [[28.8, 7.4, 'up', 4200], [30.4, 4.4, 'up', 3600], [30.2, 9, 'right', 3000], [27.4, 14.4, 'down', 1000]] },
     { id: 'staff6', x: 36, y: 17.2, face: 'down', work: 'type' }, { id: 'staff7', x: 31.4, y: 15, face: 'up' }, { id: 'staff8', x: 27.6, y: 21, face: 'left', walk: [[30.4, 20, 'down', 5200], [27.6, 16.8, 'up', 3200], [24, 21.4, 'up', 3600]] },
+  ],
+  extras: [
+    [20.4, 5.5, 'down', 'write', 'parcel sorter', { outfit: 'apron', top: 'forest' }], [26.6, 5.5, 'down', 'think', 'parcel sorter', { outfit: 'apron', top: 'forest' }], [27.9, 4.2, 'up', 'type', 'gear tech'],
+    { x: 2.2, y: 15.95, z: 16.45, face: 'right', do: 'eat', role: 'shop assistant' }, { x: 6.9, y: 15.95, z: 16.45, face: 'left', do: 'sittalk', role: 'customer care' }, { x: 4.8, y: 18.7, z: 19.1, face: 'up', do: 'eat', role: 'gear tech' },
+    [37.7, 19.6, 'up', 'listen', 'customer', { outfit: 'parka', top: 'mustard' }], [34.4, 20, 'up', 'phone', 'customer'], [33.6, 15.4, 'left', 'listen', 'customer', { outfit: 'tee', top: 'red' }],
+    [23.4, 15.4, 'up', 'think', 'customer'], [41.3, 16.7, 'up', 'think', 'customer'], { x: 26.4, y: 23.6, z: 23.75, face: 'down', do: 'sit', role: 'customer' },
   ],
 };
