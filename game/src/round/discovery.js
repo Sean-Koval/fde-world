@@ -15,6 +15,8 @@ import { ledBy, backLine, seenNotes } from '../core/floor.js';
 import { walkHUD, bindWalk, walking, floorOn, stepAway, roam, docName, plainFloor, bindPlain, placeOf } from './floor.js';
 import { bindLeads } from './steps/leads.js';
 import { por, bindLessons } from './screens.js';
+import { fileRow, bindFiles, headsHTML, bindHeads } from './notebook.js';
+import { logKey } from '../core/steps/notes.js';
 
 // A server round's hints come from the server, which holds the fact sheet; it says how many targets are left.
 function srvHintState(R, mode) {
@@ -48,7 +50,7 @@ export function scrDiscovery(C) {
   const budget = `<div class="budget${left <= 3 ? ' low' : ''}" aria-label="${left} of ${R.max} questions left"><span>${asked} asked · ${left} left</span><span class="pips">${pips}</span></div>`;
   if (walking(C)) {
     const disc = R.scr === 'discovery';
-    C.main.innerHTML = walkHUD(C, { por, hint: disc ? hint : '', budget: disc ? budget : '' }); bindWalk(C); if (disc) bindHints(C);
+    C.main.innerHTML = walkHUD(C, { por, hint: (disc ? headsHTML(R) + hint : ''), budget: disc ? budget : '' }); bindWalk(C); if (disc) { bindHints(C); bindHeads(C); }
     C.dock(disc ? finishDock(C) : [{ label: `Back to ${docName(R.scr)}`, fn: () => roam(C, false) }]); return;
   }
   const newBy = id => R.log.some(l => l.to === id && l.fresh);
@@ -68,21 +70,21 @@ export function scrDiscovery(C) {
     body = `<div class="frame" id="dlgbox"><div class="dlg">${por(C, w, mood, 'lg')}<div>
       <button type="button" class="dlg-x" id="dlgX" aria-label="Step away from ${esc(firstName(c.name))}">\u00d7</button><div class="np">${esc(c.name)}<small>${esc(c.role)} · ${esc(placeOf(sc, c))}</small></div>
       ${welcome ? `<p class="say">${esc(backLine(sc, w))}</p>${last ? '<div class="mute" style="font-size:13px;margin-top:6px">Where you left off</div>' : ''}` : ''}
+      ${earlier.length ? `<details class="history"><summary>Earlier with ${esc(firstName(c.name))} (${earlier.length})</summary><div class="tr">${earlier.map(l => `${l.q ? `<div class="me">${esc(l.q)}</div>` : ''}<div class="them${disc[l.i] ? ' found' : ''}">${esc(l.a)}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}${l.q ? fileRow(C, logKey(l.i)) : ''}</div>`).join('')}</div></details>` : ''}
       ${last && last.q ? `<div class="mute" style="font-size:13px;margin-top:6px">You: ${esc(last.q)}</div>` : ''}
       <p class="say" id="say">${esc(last ? last.a : c.greet)}</p>${kindTag}
-      ${last && last.q ? `<button class="btn ghost sm pin" data-i="${last.i}" style="margin-top:6px">${R.pins.includes(last.i) ? 'Pinned' : 'Pin this answer'}</button>` : ''}
       ${news ? `<div class="news-bubble"><div class="tag">Then, news from ${esc(firstName(c.name))}</div><p class="say" id="sayNews">${esc(news.a)}</p>${disc[news.i] ? discTags(disc[news.i]) : ''}</div>` : ''}
     </div></div>
     ${R.budget > 0 ? `<div class="compose"><label class="sr" for="q">Your question to ${esc(firstName(c.name))}</label><textarea id="q" rows="2" placeholder="Ask ${esc(firstName(c.name))} one question" enterkeyhint="send">${esc(R.draft || '')}</textarea><button class="btn" id="ask">Ask</button></div>${saw && saw.length ? `<div class="raise"><span>Bring up</span>${saw.map(x => `<button type="button" data-raise="${esc(`I was looking at "${x.look.title}".`)}">${esc(x.look.title)}</button>`).join('')}</div>` : ''}<div id="qerr"></div>`
       : `<p class="err">That's all the time they have today.</p>`}
-    ${earlier.length ? `<details class="history"><summary>Earlier with ${esc(firstName(c.name))} (${earlier.length})</summary><div class="tr">${earlier.map(l => `${l.q ? `<div class="me">${esc(l.q)}</div>` : ''}<div class="them${disc[l.i] ? ' found' : ''}">${esc(l.a)}${l.q ? ` <button class="btn ghost sm pin" data-i="${l.i}">${R.pins.includes(l.i) ? 'Pinned' : 'Pin'}</button>` : ''}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}</div>`).join('')}</div></details>` : ''}
+    ${last && last.q && last.kind !== 'nonsense' ? fileRow(C, logKey(last.i), { live: true }) : ''}
     </div>`;
   }
   const tq = SET.testing && c && sc.answer_key ? `<div class="testing"><div class="mute" style="font-size:12px">Testing: quick questions for ${esc(firstName(c.name))}</div><div class="row">${sc.facts.filter(f => f.holder === w).map(f => `<button class="btn ghost sm tq" data-q="${esc(f.hint_q)}">${esc(f.id)}</button>`).join('')}<button class="btn ghost sm tq" data-q="We could build an AI agent to do this for you.">Pitch</button></div></div>` : '';
   C.main.innerHTML = `<div class="wrap">${budget}
     <div class="chips" role="group" aria-label="Stakeholders">${chips}</div>${body}${hint}${tq}${floorOn() ? '' : plainFloor(C)}</div>`;
   $$('.chip', C.main).forEach(el => el.onclick = () => pick(C, el.dataset.id));
-  $$('.pin', C.main).forEach(el => el.onclick = () => { const i = +el.dataset.i; R.pins = R.pins.includes(i) ? R.pins.filter(x => x !== i) : [...R.pins, i]; sfx('click'); C.save(); C.render(); });
+  bindFiles(C, C.main);
   $$('.tq', C.main).forEach(el => el.onclick = () => { const q = $('#q', C.main); if (q) { q.value = el.dataset.q; R.draft = q.value; } });
   const q = $('#q', C.main);
   if (q) { q.oninput = () => { R.draft = q.value; C.save(); }; q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); ask(C); } }; }
@@ -180,7 +182,7 @@ export async function ask(C, qText) {
   const free = sv ? !!sv.free : isFree(sc, R, ref); if (!free) R.budget--;
   // You looked before you asked: the question that lands it is on the house at tier 1 and 2, and never counts against you.
   const led = free ? null : ledBy(sc, R, newF), house = !!led && sc.tier <= 2 && !sv; if (house) R.budget++;
-  R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', ...(ref.steer ? { steer: true } : {}), src, at: R.max - R.budget, fresh: newF.length > 0, ...(free || house ? { free: true } : {}), ...(led ? { led } : {}) });
+  R.log.push({ i, to: who, q: raw, a: ans, hits: ref.hits, kind: ref.kind, id: ref.id, redirect: ref.redirect, pitch: ref.kind === 'pitch', ...(ref.steer ? { steer: true } : {}), src, at: R.max - R.budget, ...(free || house ? { free: true } : {}), ...(led ? { led } : {}) });
   if (ref.kind === 'pitch') R.pitches.push(i);
   newF.forEach(h => R.found.push(h)); R.draft = ''; delete R.pendingAsk;
   if (typeof rb === 'number') R.budget = rb; // the server's count wins
