@@ -84,7 +84,7 @@ function beatCard(C, e) {
     <div class="from">${C.portraitImg(e.beat.from, FACE[e.beat.tone])}<span><b>${esc(p.name)}</b><br>${esc(p.role)}</span><span class="tag"><span class="gl-mark" aria-hidden="true">${sym}</span>Week ${e.week} · ${lab}</span></div>
     ${e.name ? `<div class="gl-case"><b>${esc(e.name)}</b>${e.item ? `<p>${esc(e.item)}</p>` : ''}</div>` : ''}
     <p class="gl-say">${esc(e.text)}</p>${because(C, e)}${e.say ? `<p class="gl-say gl-now">“${esc(e.say)}”</p>` : ''}
-    <h2>What do you do?</h2><div class="opts2 gl-opts">${order.map(k => `<button data-c="${k}">${esc(e.choices[k].text)}</button>`).join('')}</div></article>`;
+    <div class="gl-ask"><h2>What do you do?</h2><div class="opts2 gl-opts">${order.map(k => `<button data-c="${k}">${esc(e.choices[k].text)}</button>`).join('')}</div></div></article>`;
 }
 // What came of the last choice, and the weeks that needed nothing from the player since. Read off the run itself, so a round that
 // is opened again shows the same.
@@ -184,6 +184,7 @@ export function scrGoLive(C) {
     C.dock([{ label: 'Show choices', fn: () => showChoices(C) }, skip]); C.dockBtns[0].dataset.gl = '1'; offerChoices(C);
     if (!C.root.dataset.gl) { C.root.dataset.gl = '1'; C.root.addEventListener('scroll', () => offerChoices(C), { passive: true }); window.addEventListener('resize', () => offerChoices(C)); }
   }
+  $('.gl', C.main).style.setProperty('--dock-h', $('.rd-dock', C.shell).offsetHeight + 'px'); // where the choices come to rest
   if (cur && !L.end) C.speaker(cur.beat.from, STATE[cur.beat.tone]);
 }
 
