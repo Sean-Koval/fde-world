@@ -45,7 +45,7 @@ await page.click('#hud .prompt'); s = await until((s) => s.card); check(s.got.n2
 await page.click('#harbor-card [data-hb=log]'); await sleep(150); await shot('log-finds');
 await page.click('#harbor-card [data-tab=notes]'); await sleep(150); await shot('log-notes');
 const words = await page.evaluate(() => document.querySelector('#harbor-card .hb-count').textContent); check(/2 of 26/.test(words), `the log counts what you found (${words.trim()})`);
-await page.keyboard.press('Escape'); s = await until((s) => !s.card); check(!s.card && !s.sheet && !s.menu, 'Esc closes the log and nothing else'); await sleep(200);
+await page.click('#harbor-card .hb-count'); await page.keyboard.press('Escape'); s = await until((s) => !s.card); check(!s.card && !s.sheet && !s.menu, 'Esc closes the log and nothing else, even after a click on its text'); await sleep(200);
 // the same fish again: no card in the way
 await force('jack', 0.3); await page.keyboard.press('e'); await until((s) => s.state === 'bite'); await page.keyboard.press('e'); s = await until((s) => s.state === 'idle'); await sleep(150); s = await S(); check(!s.card && s.got.jack === 2, 'the same fish again is counted without a card');
 // Esc, walking off, a miss
@@ -64,6 +64,8 @@ if (SHOTS) {
   await page.keyboard.press('Escape');
 }
 // kept over a reload
-const kept = (await S()).got; await load(); s = await until((s) => true); check(JSON.stringify(s.got) === JSON.stringify(kept) && Object.keys(kept).length > 0, 'the log is still there after a reload');
+const kept = (await S()).got; await load();
+await page.evaluate(() => { const c = window.__world.city; if (!c.pierLine) c.switchPlace('park', { hq: true }); }); // (a page closed a moment after a jump opens where you were before it)
+await page.waitForFunction(() => window.__world.city?.pierLine && window.__world.city.state === 'city', { timeout: 20000 }); s = await S(); check(JSON.stringify(s.got) === JSON.stringify(kept) && Object.keys(kept).length > 0, 'the log is still there after a reload');
 check(!errors.length, `no errors (${errors.slice(0, 3).join(' | ')})`);
 await browser.close(); console.log(fails ? `${fails} failed` : 'pier line: ok'); process.exit(fails ? 1 : 0);

@@ -30,6 +30,7 @@ import { Tram } from '../world/tram.js';
 import { cityGround, groundAhead, loadGround, groundWaits } from '../world/ground/layer.js';
 import { Harbour } from '../world/harbour.js';
 import { PierLine } from '../world/pierline.js';
+import { PierScope } from '../world/pierscope.js';
 import { signpost, signLights } from '../world/signpost.js';
 import { STREET_TALL } from '../world/streetset.js';
 import { Beasts } from '../world/beasts.js';
@@ -116,7 +117,7 @@ export class CityScene extends Phaser.Scene {
     this.tram = new Tram(this, this.city, { nightDepth: NIGHT_DEPTH });
     if (this.arriveBy?.tram) this.tram.standAt(PLACES[this.place].tramStop, 2.6); // arrived() runs it in along the line
     if (this.place === 'park') this.harbour = new Harbour(this, this.city, { nightDepth: NIGHT_DEPTH });
-    this.pierLine = this.place === 'park' ? new PierLine(this, this.city) : null;
+    this.pierLine = this.place === 'park' ? new PierLine(this, this.city) : null; this.pierScope = this.place === 'park' ? new PierScope(this, this.city) : null;
     this.critters = new Critters(this, { tiles: this.peds.tiles.filter(i => this.openSquare(i)).map(i => [i % W, (i / W) | 0]), flowers: this.wildflowers, depth: NIGHT_DEPTH });
     this.beasts = new Beasts(this, { map: this.city, grid: this.grid, trees: this.city.props.filter(p => p.name.startsWith('tree_') && p.name !== 'tree_seat'), flowers: this.wildflowers, top: NIGHT_DEPTH,
       walls: [...this.city.lots.map(lotBoxes), ...this.city.props.map(p => propBoxes(p.name, p.x, p.y))].filter(Boolean).map(b => { const f = b.footprint || b.base; return { ...b.sprite, h: f.y + f.h - b.sprite.y }; }), near: this.lots.find(l => l.kind === 'hq')?.stand });
@@ -1081,7 +1082,7 @@ export class CityScene extends Phaser.Scene {
     }
     const st = this.statue;
     if (st && Math.abs(p.x - st.door.x) < 22 && p.y > st.door.y && p.y < st.door.y + 26) best = st;
-    if (this.pierLine?.near(p)) best = this.pierLine.spot;
+    if (this.pierLine?.near(p)) best = this.pierLine.spot; else if (this.pierScope?.near(p)) best = this.pierScope.spot;
     // a tram stop: anywhere on its platform (doors nearby win)
     if (!best) {
       const tx = Math.floor(p.x / T), ty = Math.floor((p.y - 3) / T);
@@ -1093,6 +1094,7 @@ export class CityScene extends Phaser.Scene {
   lotInfo(lot) {
     if (lot.kind === 'resident') return this.peds.info(lot);
     if (lot.kind === 'pierline') return this.pierLine.info();
+    if (lot.kind === 'pierscope') return this.pierScope.info();
     if (lot.kind === 'statue') return { title: PLAQUE.name, status: PLAQUE.title, cls: 'ok', key: world.touch ? 'TAP TO READ' : 'E / ENTER TO READ' };
     if (lot.kind === 'tram') {
       if (lot.ride || lot.through) return { title: `Tram · ${lot.stop.name}`, status: `${PLACES[this.place].ride}: ${tramRoute(this.place, lot.stop.id).join(' > ')}` + (this.weeklyAway ? ` · this week's ${this.weeklyCo.company} is there` : ''), cls: 'ok', key: world.touch ? 'TAP TO RIDE' : 'E / ENTER TO RIDE' };
@@ -1114,6 +1116,7 @@ export class CityScene extends Phaser.Scene {
     if (lot.kind === 'resident') return this.peds.talk(lot);
     if (HOUSES.has(lot.id)) return enterHouse(this, lot);
     if (lot.kind === 'pierline') return this.pierLine.act();
+    if (lot.kind === 'pierscope') return this.pierScope.act();
     if (lot.kind === 'home') { sfx('blip'); lot.said = ((lot.said ?? -1) + 1) % lot.lines.length; world.hud?.toast(lot.lines[lot.said], 4200); return; }
     if (lot.kind === 'learn') { sfx('door'); bus.emit('hud:learn', {}); return; }
     if (lot.kind === 'statue') { sfx('paper'); converse(this, lot.person, PLAQUE.lines, 'statue', PLAQUE.name); return; }

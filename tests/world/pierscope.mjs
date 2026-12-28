@@ -1,0 +1,34 @@
+// The telescope on Harbor Park's long pier: walk up, press E, turn with the keys, the buttons and by dragging, and close it;
+// the street holds still meanwhile, and no key is left held down afterwards.   node tests/world/pierscope.mjs [--no-build] [--shots=DIR]
+import puppeteer from 'puppeteer';
+import { execSync } from 'node:child_process';
+import { mkdirSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), DIST = path.join(ROOT, 'game/dist/index.html');
+if (!process.argv.includes('--no-build')) execSync('npx vite build game', { cwd: ROOT, stdio: 'inherit' });
+const SHOTS = process.argv.find((a) => a.startsWith('--shots='))?.slice(8); if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); let fails = 0; const check = (ok, m) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${m}`); if (!ok) fails++; };
+const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const page = await browser.newPage(); await page.setViewport({ width: 1280, height: 800 });
+const errors = []; page.on('pageerror', (e) => errors.push(String(e))); page.on('console', (m) => { if (m.type() === 'error' && !/net::|Failed to load/.test(m.text())) errors.push(m.text()); });
+await page.setRequestInterception(true); page.on('request', (r) => /^(file|data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' }));
+await page.evaluateOnNewDocument(() => { try { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify({ season: 'summer', weather: 'clear' })); } catch (e) { /* none */ } });
+await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' }); await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 40000 }); await sleep(400);
+await page.evaluate(() => { const w = window.__world; w.forceNight = 0; w.forceWeather = 'clear'; w.city.switchPlace('park', { hq: true }); });
+await page.waitForFunction(() => window.__world.city?.pierScope && window.__world.city.state === 'city' && window.__world.mode === 'city', { timeout: 20000 }); await sleep(400);
+const S = () => page.evaluate(() => { const c = window.__world.city; return { active: c.active?.kind || null, x: c.player.x, y: c.player.y, card: !!document.querySelector('.sc-lens'), say: document.querySelector('.sc-say b')?.textContent || '', seen: document.querySelector('.sc-seen')?.textContent || '', sheet: document.body.classList.contains('rd-sheet-open') }; });
+const until = async (f, ms = 20000) => { const t = Date.now(); let s = await S(); while (!f(s) && Date.now() - t < ms) { await sleep(50); s = await S(); } return s; };
+// from the pier's shaft, by a click on the spot
+await page.evaluate(() => { const c = window.__world.city; c.player.body.reset(53 * 16, 45 * 16); c.tapMove(c.pierScope.at.x, c.pierScope.at.y); });
+let s = await until((s) => s.active === 'pierscope'); check(s.active === 'pierscope', `you can walk to the telescope (${Math.round(s.x)},${Math.round(s.y)})`); await sleep(400); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'scope-street.png') });
+await page.keyboard.press('e'); s = await until((s) => s.card); check(s.card && s.sheet, 'E looks through it');
+const spotted = (t) => +(/^(\d+) of/.exec(t)?.[1] || 0), x0 = s.x;
+await page.keyboard.down('ArrowLeft'); await sleep(4500); await page.keyboard.up('ArrowLeft'); await page.keyboard.down('ArrowRight'); s = await until((s) => /^(\d+) of \1 /.test(s.seen), 25000); await page.keyboard.up('ArrowRight');
+check(/^(\d+) of \1 /.test(s.seen) && spotted(s.seen) >= 3, `turning along the horizon finds everything there is today (${s.seen})`); check(Math.abs(s.x - x0) < 1, 'and you stay where you stand');
+const pic = () => page.evaluate(() => { const c = document.querySelector('.sc-lens canvas'), d = c.getContext('2d').getImageData(0, 0, 192, 192).data; let n = 0; for (let i = 0; i < d.length; i += 40) n = (n * 31 + d[i]) >>> 0; return n; });
+const a = await pic(), box = await (await page.$('.sc-lens')).boundingBox(); await page.mouse.move(box.x + 100, box.y + 190); await page.mouse.down(); await page.mouse.move(box.x + 330, box.y + 190, { steps: 6 }); await page.mouse.up(); await sleep(250); check((await pic()) !== a, 'dragging turns it'); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'scope-card.png') });
+await page.keyboard.press('Escape'); s = await until((s) => !s.card); check(!s.card && !s.sheet, 'Esc closes it'); await sleep(400); const b = await S(); await sleep(400); s = await S(); check(Math.hypot(s.x - b.x, s.y - b.y) < 1, 'and no key is left held down');
+await page.evaluate(() => { window.__world.reducedMotion = true; }); await page.keyboard.press('e'); s = await until((s) => s.card); const p1 = await pic(); await sleep(400); check(s.card && (await pic()) === p1, 'with reduced motion the picture holds still');
+await page.keyboard.press('Escape'); check(!errors.length, `no errors (${errors.slice(0, 3).join(' | ')})`);
+await browser.close(); console.log(fails ? `${fails} failed` : 'pier telescope: ok'); process.exit(fails ? 1 : 0);
