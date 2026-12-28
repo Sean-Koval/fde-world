@@ -143,6 +143,7 @@ export function bindMenu(C, pane) {
   on('#mNotes', () => C.notebook());
   on('#mBack', () => { sfx('click'); C.closeSheet(); });
   on('#mLeave', () => { C.closeSheet(); C.leaveAsk(); });
-  twoTap($('#mReset', pane), 'Click again to erase all rounds and drills', () => C.resetAll());
+  // in the city it also puts you back at your own front door; inside an office resetAll sees you out
+  twoTap($('#mReset', pane), 'Click again to erase every round, drill and your place in the city', () => { const out = !C.R && !C.sc && !inOffice(); world.city?.forgetPosition?.(); C.resetAll(); if (out) world.city?.backToHQ?.(); });
 }
 export { lastPlay };
