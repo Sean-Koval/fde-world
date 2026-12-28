@@ -13,6 +13,9 @@ import { coachFor, GUIDE_SID } from '../core/coach.js';
 import { kindOf } from '../core/drills.js';
 import { $, $$, sfx, fx, offerCard } from './dom.js';
 import { startDrill } from './career.js';
+import { benchOf } from '../core/bench.js';
+import { bindBench, ICON } from './bench.js';
+import { icon } from '../ui/ui.js';
 
 const guideCo = () => getScenario(GUIDE_SID);
 // Each lesson check shows its options in a fresh order every time it is asked (opened unanswered, or tried again), and
@@ -23,27 +26,28 @@ function checkOrder(l, ans) {
   if (!ans || !isOrder(ORDER[l.id], n)) ORDER[l.id] = freshOrder(n, ORDER[l.id]);
   return ORDER[l.id];
 }
-const tick = id => LEARN.check[id] ? (LEARN.check[id].ok ? 'Check passed' : 'Check missed') : LEARN.read[id] ? 'Read' : 'New';
+const tick = id => LEARN.did[id] && LEARN.check[id]?.ok ? 'Done' : LEARN.did[id] ? 'Tried it' : LEARN.check[id] ? (LEARN.check[id].ok ? 'Check passed' : 'Check missed') : LEARN.read[id] ? 'Read' : 'New';
 
 /* ---------- the Learning Center sheet ---------- */
-export function openLearn(C, id) {
+// stay: a redraw of the lesson already open (its check was answered), so the bench and the place on the page stay put.
+export function openLearn(C, id, stay) {
   const l = id && lessonOf(id);
   if (l) markRead(l.id);
-  C.openSheet('learn', 'Learning Center', l ? lessonHTML(C, l) : listHTML(C), pane => (l ? bindLesson(C, l, pane) : bindList(C, pane)));
-  const pane = typeof document !== 'undefined' && document.querySelector('.rd-sheet .pane'); if (pane) pane.scrollTop = 0;
+  C.openSheet('learn', 'Learning Center', l ? lessonHTML(C, l) : listHTML(C), pane => (l ? bindLesson(C, l, pane, !stay) : bindList(C, pane)));
+  const pane = typeof document !== 'undefined' && document.querySelector('.rd-sheet .pane'); if (pane && !stay) pane.scrollTop = 0;
 }
 function guideCard(C) {
   const co = guideCo(); if (!co) return '';
   const inGuide = C.R && C.R.guided;
-  return `<div class="lc-card lc-guide"><div class="lc-tag">Guided engagement</div><b class="lc-h">Play one round with Sam beside you</b>
-    <p class="sm">Sam, a senior FDE, walks you through ${esc(co.company)} step by step: which question to ask next and why, what each answer means, how to write the problem card, plan, thin slice and design, and how to read the debrief. Suggestions are free. It is practice, so it does not change your tier.</p>
+  return `<div class="lc-card lc-guide"><div><div class="lc-tag">Guided engagement</div><b class="lc-h">Play one round with Sam beside you</b>
+    <p class="sm">Sam, a senior FDE, walks you through ${esc(co.company)} step by step: which question to ask next and why, then the problem card, plan, design and debrief. It is practice, so it does not change your tier.</p></div>
     ${inGuide ? '<p class="sm mute">You are in the guided round now. Close this to carry on.</p>' : `<button class="btn" id="lcGuide">${LEARN.guide === 'done' ? 'Play the guided round again' : 'Start the guided round'}</button>`}</div>`;
 }
 function listHTML(C) {
   return `<div class="lc">${guideCard(C)}
     <h2>Lessons <span class="mute sm">${esc(progressLine())}</span></h2>
-    <p class="sm mute">Five minutes each: tips, a worked example, the common mistake and a one-question check.</p>
-    <div class="lc-list">${LESSONS.map((l, k) => `<button class="lc-item" data-l="${l.id}"><span class="lc-n">${k + 1}</span><span><b>${esc(l.title)}</b><br><span class="sm mute">${esc(l.short)}</span></span><span class="lc-st ${LEARN.check[l.id]?.ok ? 'ok' : LEARN.read[l.id] ? 'read' : ''}">${tick(l.id)}</span></button>`).join('')}</div>
+    <p class="sm mute">A few minutes each. You do something first, then read as much as you want. Nothing here is scored.</p>
+    <div class="lc-list">${LESSONS.map((l, k) => { const w = benchOf(l.id), ok = LEARN.check[l.id]?.ok; return `<button class="lc-item" data-l="${l.id}"><span class="lc-n">${w ? icon(ICON[w.kind]) : k + 1}</span><span><b>${esc(l.title)}</b><br><span class="sm mute">${w ? `<em>${esc(w.verb)}.</em> ` : ''}${esc(l.short)}</span></span><span class="lc-st ${ok ? 'ok' : LEARN.read[l.id] ? 'read' : ''}">${tick(l.id)}</span></button>`; }).join('')}</div>
     <p class="foot">Written for this game from public descriptions of forward deployed engineer interviews. Companies in the examples are made up.</p></div>`;
 }
 function bindList(C, pane) {
@@ -61,14 +65,16 @@ function bindGuide(C, pane) {
 }
 function lessonHTML(C, l) {
   const k = LESSONS.indexOf(l), next = LESSONS[k + 1], ans = LEARN.check[l.id], dk = l.drill && kindOf(l.drill);
-  return `<div class="lc"><button class="btn ghost sm" id="lcBack">All lessons</button>
-    <div class="lc-tag" style="margin-top:10px">Lesson ${k + 1} of ${LESSONS.length}</div><h2 class="lc-title">${esc(l.title)}</h2><p class="sm mute">${esc(l.short)}</p>
-    <h2>Tips</h2><ul class="lc-tips">${l.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    <h2>Worked example</h2><div class="lc-card"><p class="sm">${esc(l.example.setup)}</p>
+  return `<div class="lc"><div class="lc-top"><button class="btn ghost sm" id="lcBack">All lessons</button>
+    <div><div class="lc-tag">Lesson ${k + 1} of ${LESSONS.length}</div><h2 class="lc-title">${esc(l.title)}</h2><p class="sm mute">${esc(l.short)}</p></div></div>
+    ${benchOf(l.id) ? '<div id="lcBench"></div>' : ''}
+    <details class="lc-read"${benchOf(l.id) ? '' : ' open'}><summary>The short version<small>${l.tips.length} tips and an example</small></summary>
+    <ul class="lc-tips">${l.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <p class="sm">${esc(l.example.setup)}</p>
       <div class="lc-ex weak"><span class="lc-tag">Weak</span>${esc(l.example.weak)}</div>
       <div class="lc-ex strong"><span class="lc-tag">Strong</span>${esc(l.example.strong)}</div>
-      <p class="sm mute">${esc(l.example.why)}</p></div>
-    <h2>Common mistake</h2><p class="sm">${esc(l.mistake)}</p>
+      <p class="sm mute">${esc(l.example.why)}</p>
+    <p class="sm"><b>Common mistake.</b> ${esc(l.mistake)}</p></details>
     <h2>Check yourself</h2><div class="lc-card" id="lcCheck"><p>${esc(l.check.q)}</p>
       <div class="lc-opts">${checkOrder(l, ans).map(i => `<button class="lc-opt${ans ? (i === l.check.correct && (ans.ok || ans.shown) ? ' right' : i === ans.k ? ' pick' : '') : ''}" data-o="${i}"${ans ? ' disabled' : ''}>${esc(l.check.options[i])}</button>`).join('')}</div>
       ${!ans ? '' : ans.ok || ans.shown ? `<p class="lc-why ${ans.ok ? 'ok' : 'no'}">${ans.ok ? 'Right.' : 'Not quite.'} ${esc(l.check.why)}</p><button class="btn ghost sm" id="lcRetry">Try it again</button>`
@@ -77,12 +83,13 @@ function lessonHTML(C, l) {
     <div class="row" style="margin-top:12px">${next ? `<button class="btn" id="lcNext">Next: ${esc(next.title)}</button>` : ''}<button class="btn ghost" id="lcBack2">All lessons</button></div>
     ${!C.R && LEARN.guide !== 'done' ? `<p class="sm mute" style="margin-top:10px">Ready to try it? <button class="btn ghost sm" id="lcGuide">Start the guided round</button></p>` : ''}</div>`;
 }
-function bindLesson(C, l, pane) {
+function bindLesson(C, l, pane, fresh) {
+  bindBench(C, l, pane, fresh);
   const back = () => { sfx('click'); openLearn(C); };
   $('#lcBack', pane).onclick = back; $('#lcBack2', pane).onclick = back;
-  $$('[data-o]', pane).forEach(b => b.onclick = () => { const r = answerCheck(l.id, +b.dataset.o); if (!r) return; sfx(r.ok ? 'success' : 'fail'); if (r.ok) fx('confetti'); openLearn(C, l.id); });
-  const rt = $('#lcRetry', pane); if (rt) rt.onclick = () => { clearCheck(l.id); sfx('click'); openLearn(C, l.id); };
-  const sh = $('#lcShow', pane); if (sh) sh.onclick = () => { revealCheck(l.id); sfx('paper'); openLearn(C, l.id); };
+  $$('[data-o]', pane).forEach(b => b.onclick = () => { const r = answerCheck(l.id, +b.dataset.o); if (!r) return; sfx(r.ok ? 'success' : 'fail'); if (r.ok) fx('confetti'); openLearn(C, l.id, true); });
+  const rt = $('#lcRetry', pane); if (rt) rt.onclick = () => { clearCheck(l.id); sfx('click'); openLearn(C, l.id, true); };
+  const sh = $('#lcShow', pane); if (sh) sh.onclick = () => { revealCheck(l.id); sfx('paper'); openLearn(C, l.id, true); };
   const n = $('#lcNext', pane); if (n) n.onclick = () => { sfx('paper'); openLearn(C, LESSONS[LESSONS.indexOf(l) + 1].id); };
   const d = $('#lcDrill', pane); if (d) d.onclick = () => startDrill(C, l.drill);
   bindGuide(C, pane);

@@ -31,6 +31,7 @@ export function cleanSide(key, v) {
   if (key === 'learn') {
     o.read = nums(o.read);
     o.check = Object.fromEntries(Object.entries(isObj(o.check) ? o.check : {}).filter(([, c]) => isObj(c) && Number.isInteger(c.k) && c.k >= 0));
+    if (o.did) o.did = Object.fromEntries(Object.entries(isObj(o.did) ? o.did : {}).filter(([, d]) => isObj(d) && Number.isFinite(d.n)));
     if (typeof o.guide !== 'string') o.guide = null;
   }
   if (key === 'wardrobe') { if (!isObj(o.worn)) delete o.worn; if (Array.isArray(o.seen)) o.seen = o.seen.filter(x => typeof x === 'string'); else delete o.seen; }
