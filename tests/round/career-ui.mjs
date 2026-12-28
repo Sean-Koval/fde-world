@@ -198,7 +198,11 @@ try {
   await click(p2, '.cr-dk [data-drill="stats"]');
   check(!!(await p2.$('#crAns')), 'stats drill takes a typed number');
   await p2.screenshot({ path: path.join(OUT, 'round-career-desktop.png') });
-  await click(p2, '[data-crtab="overview"]');
+  await click(p2, '[data-crtab="skills"]'); await click(p2, '[data-gozone="docks"]');
+  check(await p2.evaluate(() => !!window.__world.journey && window.__world.journey.place === 'docks' && !document.querySelector('.rd-sheet')), 'Go and practice sets you walking to the place for that skill');
+  await p2.keyboard.press('d'); await sleep(150);
+  check(await p2.evaluate(() => !window.__world.journey), 'and a walking key takes the wheel back');
+  await p2.evaluate(() => window.__bus.emit('hud:career', { tab: 'overview' })); await sleep(200);
   await click(p2, '.cr-lot:not(.locked)');
   await click(p2, '[data-enter]');
   await sleep(600);

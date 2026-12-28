@@ -7,7 +7,7 @@ import { DRILL_KINDS } from './drills.js';
 import { openRounds } from './storage.js';
 import { getScenario } from './scenarios.js';
 import { shortDate as day } from './text.js';
-import { scoreline, HIRE } from './scoreline.js';
+import { scoreline } from './scoreline.js';
 
 const f1 = x => (Math.round(x * 10) / 10).toFixed(1), co = id => index.scenarios.find(s => s.id === id);
 const at = e => (e.src === 'drill' ? 'in a drill' : `at ${e.name}`) + (day(e.date) ? ` on ${day(e.date)}` : '');
@@ -43,7 +43,7 @@ export function standing(hist = PRO.hist, drills = DRILLS.hist) {
   const want = s => { const w = WEIGHT[s.id] || 1; if (!s.level) return rounds >= 2 ? 1.1 * w : 0.4 * w; return ((4 - s.mean) + (s.trend < -0.2 ? 0.5 : 0) + (s.rusty ? 0.6 : 0)) * w; };
   // The weakest of the five graded skills leads, by its recent round scores, the same as on the chart (core/scoreline.js). Once
   // all five are at Hire level, the rest of the map decides.
-  const low = scoreline(hist).weakest, lead = low && low.now < HIRE ? low : null; if (lead) { const i = strong.findIndex(s => s.id === lead.skill); if (i >= 0) strong.splice(i, 1); }
+  const line5 = scoreline(hist), lead = line5.weak ? line5.weakest : null; if (lead) { const i = strong.findIndex(s => s.id === lead.skill); if (i >= 0) strong.splice(i, 1); }
   const line = map.filter(s => !strong.some(q => q.id === s.id) || s.trend < -0.2).sort((a, b) => (lead ? (b.id === lead.skill) - (a.id === lead.skill) : 0) || want(b) - want(a)), todo = [];
   for (const s of line.slice(0, 3)) {
     const zone = s.yard ? 'yard' : s.works ? 'works' : s.docks ? 'docks' : null, d = DRILL_KINDS.find(k => k.id === s.drill), c = s.yard ? null : companyFor(s.id, hist, todo.flatMap(t => t.go.map(g => g.id))), go = [];
@@ -60,7 +60,7 @@ export function standing(hist = PRO.hist, drills = DRILLS.hist) {
   let now;
   if (mine.length) { const s = co(mine[0].round.sid); now = { kind: 'round', id: s.id, label: `Finish at ${s.company}`, why: mine.length > 1 ? `You have ${mine.length} visits open. Nothing is graded until you finish one.` : 'You left this visit open. Nothing is graded until you finish it.' }; }
   else if (!rounds) { const c = companyFor('framing', hist); now = { kind: 'company', id: c.id, label: c.company, why: 'Your first round shows where you stand on eight of the eleven skills.' }; }
-  else { const t = todo[0], g = t.go.find(x => x.kind === 'company') && (gate || !t.go.some(x => x.kind === 'drill')) ? t.go.find(x => x.kind === 'company') : t.go[0]; const why = lead ? `${lead.label} is your weakest skill, at ${f1(lead.now)} of 4 lately.` : t.level ? `All five graded skills are at Hire level. ${t.label} has the most room left.` : `${t.label} hasn't come up in a round yet.`;
+  else { const t = todo[0], g = t.go.find(x => x.kind === 'company') && (gate || !t.go.some(x => x.kind === 'drill')) ? t.go.find(x => x.kind === 'company') : t.go[0]; const why = lead ? `${lead.label} is your weakest skill, at ${f1(lead.now)} of 4 lately.` : t.level ? `All five graded skills are at Hire level. ${t.label} has the most room left.` : `${t.label}: nothing you've done has shown this one yet.`;
     now = { ...g, skill: t.id, why: `${why} ${g.why}`, ...(lead ? { lesson: lead.lesson } : {}) }; }
   return { rounds, strong, todo, gate, risk, now };
 }

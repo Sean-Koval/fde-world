@@ -28,7 +28,7 @@ import { loadDocks } from '../core/docks.js';
 import { reloadLearn } from '../core/lessons.js';
 import { PARK_DISTRICTS } from '../world/parkmap.js';
 import { debriefOf } from '../core/debriefs.js';
-import { pathHTML, bindPath } from './path.js';
+import { pathHTML, bindPath, canGo, goZone } from './path.js';
 import { glanceHTML, bindGlance, bar, move, tone } from './glance.js';
 import { scoreline, notesOn, byMonth, monthOf, monthName, FIVE, wayOf } from '../core/scoreline.js';
 import { LESSON_FOR_DIM, LESSON_FOR_WEAK } from '../core/lessons.js';
@@ -102,6 +102,7 @@ function bindTab(C, tab, pane) {
   else if (tab === 'team') bindTeam(C, pane, () => redrawBody(C, 'team'));
   else if (tab === 'wardrobe') bindWardrobe(C, pane, () => redrawBody(C, 'wardrobe'));
   else if (tab === 'skills') {
+    $$('[data-gozone]', pane).forEach(b => b.onclick = () => goZone(C, b.dataset.gozone));
     $$('[data-drill]', pane).forEach(b => b.onclick = () => startDrill(C, b.dataset.drill));
     $$('[data-lesson]', pane).forEach(b => b.onclick = () => openLesson(C, pane, b.dataset.lesson));
   }
@@ -187,12 +188,12 @@ function openLesson(C, pane, id) {
 const WHERE = { yard: ['plug', "Practice at the Integration Yard, past the east end of the city's roads."], works: ['pad', "Practice at Blueprint Works, past the west end of the city's roads."], docks: ['cards', "Practice at the Decomposition Docks, past the south end of the city's roads."] };
 function skillsHTML() {
   const map = skillMap(); const areas = [...new Set(map.map(s => s.area))];
-  const seen = map.filter(s => s.level).length, weak = (scoreline().weakest || {}).skill;
+  const seen = map.filter(s => s.level).length, sl = scoreline(), weak = sl.weak ? sl.weakest.skill : null, walk = canGo();
   const one = s => {
     const w = s.yard ? WHERE.yard : s.works ? WHERE.works : s.docks ? WHERE.docks : null;
-    const note = s.level ? `${LEVELS[s.level]}, ${fmt(s.mean)} average over ${s.n} score${s.n === 1 ? '' : 's'}${s.trend > 0.2 ? ', rising' : s.trend < -0.2 ? ', slipping' : ''}` : LEVELS[0];
+    const note = s.level ? `${LEVELS[s.level]}, ${s.n === 1 ? `${fmt(s.mean)} in one score` : `${fmt(s.mean)} lately, ${s.n} scores in all`}${s.trend > 0.2 ? ', rising' : s.trend < -0.2 ? ', slipping' : ''}` : LEVELS[0];
     const ev = evidence(s).slice(-8), first = s.id === weak, les = LESSON_FOR_DIM[s.fin] || LESSON_FOR_WEAK[s.weak];
-    const acts = `${!w && s.drill && s.level < 5 ? `<button type="button" class="btn ghost sm" data-drill="${s.drill}">Drill it, 5 min</button>` : ''}${les && s.level < 4 ? `<button type="button" class="btn ghost sm" data-lesson="${les}">Read the lesson</button>` : ''}`;
+    const acts = `${w && walk ? `<button type="button" class="btn ghost sm" data-gozone="${s.yard ? 'yard' : s.works ? 'works' : 'docks'}">Go and practice</button>` : ''}${!w && s.drill && s.level < 5 ? `<button type="button" class="btn ghost sm" data-drill="${s.drill}">Drill it, 5 min</button>` : ''}${les && s.level < 4 ? `<button type="button" class="btn ghost sm" data-lesson="${les}">Read the lesson</button>` : ''}`;
     return `<div class="cr-skill${first ? ' weak' : ''}"><div class="cr-skt"><b>${esc(s.label)}</b>${lvBar(s.level)}</div>
       ${ev.length > 1 ? `<div class="scl-mini" role="img" aria-label="Last ${ev.length} scores, oldest first: ${ev.map(e => (+e.v).toFixed(1)).join(', ')}">${ev.map(e => bar(e.v, e.rep)).join('')}</div>` : ''}
       ${s.level ? `<p class="mute sm">${first ? '<b class="cr-wk">Your weakest in rounds.</b> ' : ''}${note}${s.rusty ? '. Last practiced over 30 days ago' : ''}.</p>` : `<p class="sm">${esc(SKILL_WHAT[s.id] || '')}</p>`}
@@ -231,7 +232,7 @@ function skillNotesHTML(C, f) {
 const histName = x => x.name || (index.scenarios.find(s => s.id === x.sid) || {}).company || 'Round';
 // The lowest two phases of a round, with what its debrief said to do about each: the part worth reading before the next one.
 function carryHTML(x, b) {
-  const low = DIMS.filter(([k]) => x.fin && x.fin[k] != null && x.fin[k] < 3.75).sort((p, q) => x.fin[p[0]] - x.fin[q[0]]).slice(0, 2);
+  const low = DIMS.filter(([k]) => x.fin && x.fin[k] != null && x.fin[k] < 4).sort((p, q) => x.fin[p[0]] - x.fin[q[0]]).slice(0, 2);
   if (!low.length && !x.take) return '';
   return `<section class="cr-carry"><h2>Carry this into your next round</h2>
     ${low.map(([k, l]) => `<div class="cr-cl"><b>${l}, ${fmt(x.fin[k])}</b>${b.gap && b.gap[k] ? `<p>${esc(b.gap[k])}</p>` : ''}${LESSON_FOR_DIM[k] ? `<button type="button" class="btn ghost sm" data-lesson="${LESSON_FOR_DIM[k]}">Read the lesson</button>` : ''}</div>`).join('')}
