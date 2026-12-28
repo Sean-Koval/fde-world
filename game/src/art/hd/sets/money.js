@@ -189,8 +189,8 @@ add('money_column', 1, 1, 108, (c, w, d, o) => {
 add('money_compass', 5, 4, 0, (c, w, d) => {                 // a compass laid into the floor
   const cx = w / 2, cy = d / 2, rx = w / 2 - 4, ry = d / 2 - 4; ell(c, cx, cy, rx, ry, (dx, dy, q) => {
     if (q > 0.97) return P.c1; if (q > 0.88) return P.u0; if (q > 0.85) return P.y1; if (q > 0.6 && q < 0.63) return P.y1; const a = Math.atan2(dy, dx), k = a / (Math.PI / 4), n = Math.round(k), off = (k - n) * Math.PI / 4, long = n % 2 === 0, L = long ? 0.82 : 0.52, W = 0.2 * (1 - q / L); if (q < L && Math.abs(q * Math.sin(off)) < W * (long ? 0.62 : 0.5)) return off > 0 ? (long ? P.u1 : P.t1) : (long ? P.u3 : P.t3); return q < 0.6 ? mix(P.c4, P.c3, 0.55) : mix(P.c4, P.white, 0.4); }); }, { solid: false, flat: true });
-add('money_writing', 3, 1, 34, (c, w, d) => {                // where people fill in slips, standing
-  const s = slab(c, 2, d - 26, w - 4, 22, 32, 'navy', { top: 'cream', r: 4, flat: true }); for (const x of [6, 36, 66]) { panel(c, x, s.fy + 2, 24, s.fh - 4, 'navy'); frame(c, P.y1, x + 3, s.fy + 5, 18, s.fh - 10); } R(c, P.y1, 4, s.fy + s.fh, w - 8, 1);
+add('money_writing', 3, 1, 34, (c, w, d, o) => {                // where people fill in slips, standing
+  const m = o.m || 'navy', s = slab(c, 2, d - 26, w - 4, 22, 32, m, { top: 'cream', r: 4, flat: true }); for (const x of [6, 36, 66]) { panel(c, x, s.fy + 2, 24, s.fh - 4, m); frame(c, P.y1, x + 3, s.fy + 5, 18, s.fh - 10); } R(c, P.y1, 4, s.fy + s.fh, w - 8, 1);
   R(c, INK, 39, s.ty - 17, 18, 27); R(c, P.y1, 40, s.ty - 16, 16, 25); for (let k = 0; k < 3; k++) { R(c, INK, 42, s.ty - 14 + k * 8, 12, 6); R(c, [P.white, P.k1, P.u4][k], 43, s.ty - 13 + k * 8, 10, 5); } for (const x of [14, 70]) { paper(c, x, s.ty + 7, 12, 8, { head: P.u2 }); R(c, INK, x + 10, s.ty + 3, 2, 8); for (let k = 0; k < 5; k++) R(c, P.y1, x + 13 + k, s.ty + 4 + (k * k >> 2), 1, 1); }
 });
 add('money_stack', 5, 2, 62, (c, w, d, o) => {               // rolling archive shelves: end panels with wheels
@@ -287,3 +287,79 @@ mount('money_lattice', 60, 60, 2, (c, o) => {                // a trellis with a
 mount('money_gardenview', 84, 50, 6, (c, o, env) => {        // indoor side of the court's glass: hedge, tree, sky
   const w = 84, h = 50, m = matOf(o.m || 'walnut'), n = (env.night || 0) > 0.5; A(c, INK, 0.22, 2, h - 2, w, 6); R(c, m.o, 0, 0, w, h); R(c, m.l, 1, 1, w - 2, h - 2); for (let j = 4; j < h - 4; j++) R(c, n ? P.u0 : j < 24 ? mix(P.r2, P.c3, 0.55) : P.g3, 4, j, w - 8, 1); if (!n) for (let j = 6; j < 24; j += 5) R(c, mix(P.r1, P.c3, 0.6), 4, j, w - 8, 1); R(c, P.g1, 4, 24, w - 8, 8); leaves(c, 4, 22, w - 9, 8, 4); ell(c, 24, 18, 10, 11, P.g1); ell(c, 23, 16, 8, 9, P.g3); R(c, P.w1, 23, 27, 2, 8); ell(c, 60, 37, 12, 4, P.c3); ell(c, 60, 36, 9, 2.6, P.u3); R(c, P.c4, 59, 26, 2, 10); for (let k = 0; k < 5; k++) R(c, [P.k1, P.white, P.y2][k % 3], 34 + k * 9, 27 + (k * 5 % 4), 3, 2);
   for (const x of [1, 28, 54, 79]) { R(c, m.o, x, 1, 5, h - 2); R(c, m.l, x + 1, 1, 2, h - 2); R(c, m.b, x + 3, 1, 1, h - 2); } R(c, m.o, 4, 15, w - 8, 3); R(c, m.l, 4, 16, w - 8, 1); for (let i = 0; i < 24; i++) A(c, P.white, 0.28, 20 - (i >> 1), 18 + i, 4, 1); R(c, m.o, -3, h - 1, w + 6, 5); R(c, m.h, -2, h, w + 4, 1); R(c, m.b, -2, h + 1, w + 4, 2); });
+
+// ---------------------------------------------------------------- the credit union
+// A stone path let into the boards: cream slabs, a green line round them. Drawn slab by slab, never pixel by pixel.
+add('money_inlay', 4, 6, 0, (c, w, d, o) => {
+  const m = matOf(o.m || 'green'), a = mix(P.c4, P.c3, 0.4), b = mix(P.c4, P.c3, 0.75), g = mix(P.c2, P.c3, 0.35), S = 32; R(c, mix(P.w1, P.w2, 0.4), 0, 0, w, d); R(c, a, 1, 1, w - 2, d - 2);
+  for (let y = 0, j = 0; y < d; y += S, j++) for (let x = 0, i = 0; x < w; x += S, i++) { const W = Math.min(S, w - x), H = Math.min(S, d - y), h = hash2(i + (o.seed || 1) * 7, j); R(c, h % 3 ? a : b, x, y, W, H); R(c, P.white, x, y, W, 1); R(c, P.white, x, y, 1, H); R(c, g, x + W - 1, y, 1, H); R(c, g, x, y + H - 1, W, 1); if (h % 4 === 1) { R(c, b, x + 6, y + 9 + h % 7, 11, 1); R(c, b, x + 15, y + 10 + h % 7, 7, 1); } if (h % 5 === 2) R(c, P.white, x + 8, y + 20, 9, 1); }
+  for (let y = S; y < d - 4; y += S) for (let x = S; x < w - 4; x += S) for (let k = -3; k <= 3; k++) R(c, k < 0 ? m.l : m.b, x - (3 - Math.abs(k)), y + k, 2 * (3 - Math.abs(k)) + 1, 1);
+  for (const [q, col] of [[4, m.b], [6, P.y1]]) { const t = q === 4 ? 2 : 1; R(c, col, q, q, w - 2 * q, t); R(c, col, q, d - q - t, w - 2 * q, t); R(c, col, q, q, t, d - 2 * q); R(c, col, w - q - t, q, t, d - 2 * q); }
+}, { solid: false, flat: true });
+// The self-service wall: a cash machine, the coin counter with its hopper, another cash machine.
+const coin = (c, x, y, col = P.y2) => { R(c, P.w1, x, y, 4, 3); R(c, col, x, y, 3, 2); R(c, P.y3, x, y, 2, 1); };
+add('money_selfserve', 5, 1, 72, (c, w, d, o) => {
+  const m = matOf(o.m || 'green'), s = slab(c, 0, d - 26, w, 20, 66, m, { flat: true, r: 3 }), T = s.fy; R(c, P.y1, 1, T, w - 2, 1); R(c, m.d, 2, T + 1, w - 4, 10); centerText(c, o.text || 'SELF SERVICE', 0, w, T + 3, P.y3);
+  for (const x of [5, w - 45]) {                              // a cash machine: hood, screen, keys, the slot and its light
+    R(c, m.o, x, T + 13, 40, 48); R(c, P.s4, x + 1, T + 14, 38, 46); R(c, P.white, x + 1, T + 14, 38, 1); R(c, P.s3, x + 1, T + 40, 38, 20); R(c, P.s1, x + 2, T + 16, 36, 4); R(c, P.y3, x + 5, T + 18, 30, 1);
+    R(c, INK, x + 5, T + 21, 22, 16); R(c, P.u1, x + 6, T + 22, 20, 14); R(c, P.t2, x + 6, T + 22, 20, 3); R(c, P.u4, x + 8, T + 27, 12, 1); R(c, P.u4, x + 8, T + 30, 9, 1); R(c, P.y2, x + 8, T + 33, 6, 2); A(c, P.white, 0.25, x + 7, T + 23, 4, 11);
+    R(c, INK, x + 30, T + 22, 7, 3); R(c, P.g3, x + 31, T + 23, 5, 1); R(c, INK, x + 30, T + 28, 7, 7); R(c, P.white, x + 31, T + 26, 5, 5); R(c, P.s3, x + 32, T + 28, 3, 1);
+    R(c, P.s1, x + 4, T + 41, 22, 12); for (let j = 0; j < 3; j++) for (let k = 0; k < 4; k++) { R(c, k === 3 ? [P.r3, P.y2, P.g3][j] : P.s5, x + 6 + k * 5, T + 42 + j * 4, 3, 2); } R(c, INK, x + 28, T + 43, 9, 4); R(c, P.g3, x + 29, T + 44, 7, 1); R(c, P.s2, x + 1, T + 55, 38, 1); }
+  const x = 52; R(c, m.o, x, T + 13, 56, 48); R(c, P.c3, x + 1, T + 14, 54, 46); R(c, P.white, x + 1, T + 14, 54, 1); R(c, P.c2, x + 1, T + 42, 54, 18);   // the coin counter
+  R(c, INK, x + 4, T + 17, 48, 17); R(c, P.s2, x + 5, T + 18, 46, 15); R(c, P.s4, x + 5, T + 18, 46, 2); R(c, P.s0, x + 8, T + 21, 40, 11); const r = mulberry32(4); for (let k = 0; k < 34; k++) coin(c, x + 9 + (r() * 35 | 0), T + 23 + (r() * 7 | 0), [P.y2, P.y1, P.s4, P.w4][k % 4]); R(c, P.s3, x + 5, T + 32, 46, 1);
+  centerText(c, 'COINS', x, 30, T + 37, m.b); R(c, INK, x + 32, T + 36, 18, 9); R(c, P.u0, x + 33, T + 37, 16, 7); R(c, P.t3, x + 35, T + 40, 9, 1); R(c, INK, x + 6, T + 47, 16, 11); R(c, P.s1, x + 7, T + 48, 14, 9); for (let k = 0; k < 4; k++) coin(c, x + 8 + k * 3, T + 53 - (k & 1)); R(c, INK, x + 32, T + 49, 14, 3); R(c, P.white, x + 34, T + 50, 10, 7); R(c, P.g2, x + 35, T + 52, 6, 1);
+  R(c, INK, 1, d - 6, w - 2, 2); R(c, m.d, 2, d - 8, w - 4, 2);
+  potted(c, 20, s.ty + 1, 'gold'); for (let k = 0; k < 3; k++) { const q = 60 + k * 15; ell(c, q + 5, s.ty + 7, 6, 5, INK); ell(c, q + 5, s.ty + 6, 5, 4, [P.u3, P.r3, P.y1][k]); R(c, P.white, q + 2, s.ty + 4, 2, 2); }   // jars left on top
+}, { glow: [80, -28, 1.1] });
+// A savings pig as tall as a child, on a plinth with a slot worn bright.
+add('money_pig', 2, 1, 52, (c, w, d, o) => {
+  const p = matOf(o.m || 'pink'), s = slab(c, 5, d - 26, w - 10, 22, 13, 'green', { flat: true, r: 3 }); R(c, P.y1, 7, s.fy + 2, w - 14, 1); centerText(c, o.text || 'SAVE', 0, w, s.fy + 4, P.y3); const y = s.ty - 6;
+  A(c, INK, 0.28, 15, s.ty + 8, 38, 5); for (const x of [18, 25, 39, 46]) { R(c, p.o, x, y + 6, 7, 11); R(c, x < 30 ? p.b : p.s, x + 1, y + 6, 5, 9); R(c, p.d, x + 1, y + 14, 5, 2); }
+  ell(c, 34, y - 6, 21, 16, p.o); ell(c, 34, y - 6, 20, 15, (dx, dy, q) => (dx + dy * 1.4 < -0.95 ? p.h : dx + dy * 1.4 < -0.1 ? p.l : dy > 0.62 ? p.d : dx + dy > 0.75 ? p.s : p.b));
+  ell(c, 15, y - 3, 7, 7, p.o); ell(c, 15, y - 3, 6, 6, p.l); ell(c, 11, y - 1, 4.5, 4, p.o); ell(c, 11, y - 1, 3.5, 3, p.b); R(c, p.d, 9, y - 2, 1, 2); R(c, p.d, 12, y - 2, 1, 2); R(c, INK, 16, y - 7, 2, 3); R(c, P.white, 16, y - 7, 1, 1);
+  for (const [x, k] of [[15, 0], [22, 1]]) for (let i = 0; i < 7; i++) { R(c, p.o, x - 1 + (i >> 2), y - 18 + i - k, 8 - (i >> 1) * 0, 1); R(c, i < 3 ? p.l : p.b, x + (i >> 2), y - 18 + i - k, 6, 1); }
+  R(c, INK, 29, y - 21, 12, 3); R(c, P.y1, 30, y - 20, 10, 1); ell(c, 35, y - 26, 6, 6, P.w1); ell(c, 35, y - 26, 5, 5, (dx, dy) => (dx + dy < -0.5 ? P.y3 : P.y2)); R(c, P.y0, 34, y - 29, 2, 6); line(c, p.o, 54, y - 8, 57, y - 11, 2); line(c, p.b, 57, y - 11, 55, y - 14, 2);
+  for (const [x, z] of [[40, -8], [44, -2], [36, 0]]) { R(c, P.white, x, y + z, 2, 2); R(c, P.y2, x + 1, y + z, 1, 1); } });
+// A partition between two desks: an oak rail with frosted glass over it, running away from you.
+add('money_partition', 1, 2, 22, (c, w, d, o) => {
+  const m = matOf(o.m || 'honey'), y = -22; A(c, INK, 0.17, 19, 4, 6, d - 5); R(c, m.o, 12, y, 9, d); R(c, m.l, 13, y + 1, 7, d - 2); R(c, m.h, 13, y + 1, 2, d - 2); R(c, m.b, 18, y + 1, 2, d - 2);
+  R(c, m.o, 12, y + d - 1, 9, 22); R(c, P.u4, 13, y + d, 7, 8); R(c, P.white, 14, y + d + 1, 1, 6); R(c, m.l, 13, y + d + 8, 7, 1); R(c, m.s, 13, y + d + 9, 7, 11); R(c, m.d, 15, y + d + 11, 3, 7);
+}, { solid: [0.36, 0, 0.32, 1.95] });
+// Where papers are checked: a flatbed under a lamp, a lit glass with a licence on it, a camera on an arm.
+add('money_idcheck', 3, 1, 40, (c, w, d, o) => {
+  const m = matOf(o.m || 'honey'), s = slab(c, 0, d - 30, w, 26, 22, m, { seed: 4 }), T = s.ty; for (const x of [5, 63]) panel(c, x, s.fy + 1, 27, s.fh - 2, m, { knob: P.y2 }); R(c, m.d, 35, s.fy + 1, 25, s.fh - 2); for (let k = 0; k < 4; k++) R(c, [P.t2, P.y2, P.k1, P.u3][k], 37 + k * 6, s.fy + 4, 4, s.fh - 6);
+  R(c, INK, 5, T + 4, 34, 17); R(c, P.s4, 6, T + 5, 32, 15); R(c, P.white, 6, T + 5, 32, 1); R(c, P.u4, 8, T + 7, 24, 10); R(c, P.t3, 18, T + 7, 2, 10); R(c, P.s2, 34, T + 7, 3, 2); R(c, P.g3, 34, T + 11, 3, 2); R(c, INK, 4, T - 9, 36, 14); R(c, P.s2, 5, T - 8, 34, 12); R(c, P.s4, 5, T - 8, 34, 2); R(c, P.s3, 8, T - 4, 28, 6);
+  R(c, INK, 45, T + 5, 25, 16); R(c, P.y3, 46, T + 6, 23, 14); R(c, P.white, 47, T + 7, 21, 12); R(c, INK, 50, T + 9, 15, 9); R(c, P.u4, 51, T + 10, 13, 7); R(c, P.w3, 52, T + 11, 4, 5); R(c, P.w1, 52, T + 11, 4, 1); for (let k = 0; k < 3; k++) R(c, P.u1, 58, T + 11 + k * 2, 5 - k, 1);
+  R(c, INK, 78, T + 6, 9, 5); R(c, P.s2, 79, T + 7, 7, 3); line(c, INK, 82, T + 6, 82, T - 15, 3); line(c, P.s3, 82, T + 6, 82, T - 15, 1); line(c, INK, 82, T - 16, 62, T - 16, 3); line(c, P.s4, 82, T - 16, 62, T - 16, 1); rr(c, INK, 53, T - 19, 13, 9, 2); R(c, P.s1, 54, T - 18, 11, 7); R(c, P.s3, 54, T - 18, 11, 1); ell(c, 59, T - 11, 3, 3, INK); R(c, P.u4, 58, T - 12, 2, 2);
+  ell(c, 77, T + 17, 5, 4, INK); ell(c, 77, T + 17, 3.6, 2.8, P.u4); line(c, P.w1, 81, T + 19, 87, T + 21, 2); });
+// New members' folders on a rolling rack, one coloured tab for each step on the way.
+add('money_folders', 2, 1, 46, (c, w, d, o) => {
+  shadow(c, 5, d - 7, w - 10, 7); const r = mulberry32((o.seed || 1) * 41), y0 = d - 66; for (const x of [9, w - 14]) { ell(c, x + 2, d - 5, 3, 3, INK); R(c, P.s3, x + 1, d - 6, 2, 2); } A(c, INK, 0.45, 6, y0 + 4, w - 12, 54);
+  for (let j = 0; j < 3; j++) { const y = y0 + 19 + j * 19; let x = 7; while (x < w - 11) { const h = 13 + (r() * 3 | 0), q = [P.t2, P.y2, P.k1, P.u3][(j + (r() * 2 | 0)) % 4]; R(c, P.w2, x, y - h, 4, h); R(c, P.y3, x, y - h, 3, h); R(c, P.c4, x + 1, y - h, 1, h); R(c, q, x, y - h - 2, 3, 4); x += r() < 0.12 ? 7 : 4; } R(c, INK, 3, y, w - 6, 5); R(c, P.s4, 4, y + 1, w - 8, 1); R(c, P.s3, 4, y + 2, w - 8, 2); R(c, P.white, 12, y + 1, 12, 3); }
+  for (const x of [3, w - 7]) { R(c, INK, x, y0, 4, 60); R(c, P.s4, x + 1, y0 + 1, 1, 58); R(c, P.s2, x + 2, y0 + 1, 1, 58); } R(c, INK, 3, y0 - 2, w - 6, 4); R(c, P.s4, 4, y0 - 1, w - 8, 1); });
+// Welcome packs being put together: folders, cards in their sleeves, envelopes, a tub of pens.
+add('money_welcome', 3, 1, 32, (c, w, d, o) => {
+  const m = matOf(o.m || 'honey'), s = slab(c, 0, d - 30, w, 26, 22, m, { seed: 8 }), T = s.ty; R(c, INK, 5, s.fy + 1, w - 11, s.fh - 1); R(c, m.d, 6, s.fy + 2, w - 13, s.fh - 3); for (let k = 0; k < 3; k++) { R(c, P.w0, 9 + k * 27, s.fy + 4, 23, s.fh - 6); R(c, P.w3, 10 + k * 27, s.fy + 5, 21, s.fh - 8); R(c, P.w4, 10 + k * 27, s.fy + 5, 21, 2); R(c, P.g2, 17 + k * 27, s.fy + 8, 7, 3); }
+  for (let k = 0; k < 4; k++) { R(c, P.g0, 5, T + 10 - k * 2, 18, 13); R(c, P.g2, 5, T + 9 - k * 2, 18, 13); R(c, P.g3, 5, T + 9 - k * 2, 18, 1); } R(c, P.y2, 11, T + 7, 6, 5); R(c, P.white, 9, T + 14, 10, 1);
+  for (let k = 0; k < 3; k++) { const x = 29 + k * 13; A(c, INK, 0.22, x + 1, T + 11, 12, 9); R(c, [P.t2, P.u2, P.r3][k], x, T + 10, 12, 8); R(c, [P.t3, P.u3, P.k1][k], x, T + 10, 12, 1); R(c, P.y2, x + 2, T + 13, 3, 2); R(c, P.white, x + 6, T + 15, 4, 1); }
+  for (let k = 0; k < 4; k++) { R(c, P.s2, 70, T + 14 - k * 2, 19, 10); R(c, P.white, 70, T + 13 - k * 2, 19, 10); } line(c, P.s3, 70, T + 7, 79, T + 12); line(c, P.s3, 88, T + 7, 79, T + 12); R(c, INK, 50, T - 9, 11, 14); R(c, P.u2, 51, T - 2, 9, 6); R(c, P.u3, 51, T - 2, 2, 6); for (let k = 0; k < 4; k++) R(c, [P.r3, P.g3, P.y2, INK][k], 51 + k * 2, T - 10 + (k * 3 % 4), 1, 8); });
+// Members and their snapshots, framed all over the wall round the crest.
+mount('money_members', 118, 54, 4, (c, o) => {
+  const r = mulberry32(o.seed || 6), sk = [P.w4, P.w3, P.k1, P.w2, P.c4], cl = [P.r3, P.u2, P.t2, P.y1, P.p1, P.g2], hr = [P.w0, INK, P.y1, P.s4, P.w2, P.r1], bg = [P.u4, P.c4, P.g4, P.y3, P.k1, P.t3];
+  const pic = (x, y, w, h, n, m) => { board(c, x, y, w, h, m, bg[r() * 6 | 0], { b: 1 }); R(c, mix(P.g2, P.white, 0.25), x + 2, y + h - 6, w - 4, 4); for (let k = 0; k < n; k++) { const q = x + 3 + Math.round((w - 6) / n * (k + 0.5)) - 3, z = y + (h > 18 ? 5 : 4) + (r() * 2 | 0), a = sk[r() * 5 | 0], b = cl[r() * 6 | 0], e = hr[r() * 6 | 0]; R(c, INK, q - 1, z + 6, 8, y + h - z - 8); R(c, b, q, z + 6, 6, y + h - z - 8); R(c, mix(b, P.white, 0.4), q, z + 6, 6, 1); R(c, e, q, z, 6, 4); R(c, a, q + 1, z + 2, 4, 4); R(c, e, q, z + 2, 1, 2); R(c, INK, q + 2, z + 3, 1, 1); R(c, INK, q + 4, z + 3, 1, 1); } A(c, P.white, 0.3, x + 3, y + 2, 2, h - 5); };
+  pic(0, 3, 24, 22, 2, 'walnut'); pic(27, 0, 18, 24, 1, 'gold'); pic(2, 29, 18, 22, 1, 'honey'); pic(23, 28, 28, 21, 3, 'walnut'); pic(48, 4, 30, 22, 3, 'honey'); pic(54, 30, 18, 22, 1, 'gold'); pic(81, 1, 18, 21, 1, 'walnut'); pic(75, 27, 26, 22, 2, 'honey'); pic(102, 6, 16, 20, 1, 'gold'); pic(104, 30, 14, 18, 1, 'walnut'); });
+// Safe deposit boxes: small brass doors, one standing open with the box half out.
+mount('money_deposit', 108, 58, 3, (c, o) => {
+  const g = matOf('gold'), s = matOf('steel'); A(c, INK, 0.25, 3, 3, 108, 58); R(c, INK, 0, 0, 108, 58); R(c, s.l, 1, 1, 106, 56); R(c, s.h, 1, 1, 106, 1); R(c, s.d, 4, 4, 100, 50);
+  for (let j = 0; j < 5; j++) for (let k = 0; k < 7; k++) { const x = 5 + k * 14, y = 5 + j * 10; if (j === 2 && k === 4) { R(c, INK, x, y, 13, 9); R(c, P.ink2, x + 1, y + 1, 11, 7); R(c, s.l, x + 2, y + 3, 9, 5); R(c, s.h, x + 2, y + 3, 9, 1); R(c, g.b, x + 12, y - 1, 3, 11); R(c, g.h, x + 12, y - 1, 1, 11); continue; }
+    R(c, g.d, x, y, 13, 9); R(c, (j + k) % 5 ? g.b : g.s, x, y, 12, 8); R(c, g.h, x, y, 12, 1); R(c, g.l, x, y, 1, 8); R(c, P.white, x + 2, y + 2, 5, 2); R(c, INK, x + 9, y + 3, 1, 2); R(c, INK, x + 9, y + 6, 1, 1); } R(c, P.r2, 74, 34, 1, 1); });
+// What the young savers are saving for, drawn by them, pinned under bunting on a stand.
+add('money_savers', 3, 1, 44, (c0, w, d, o) => {
+  shadow(c0, 6, d - 7, w - 12, 6); for (const x of [8, w - 13]) { R(c0, INK, x, d - 34, 5, 30); R(c0, P.w4, x + 1, d - 34, 1, 29); R(c0, P.w3, x + 2, d - 34, 2, 29); R(c0, INK, x - 3, d - 6, 11, 3); } board(c0, 0, d - 74, w, 50, 'honey', mix(P.t3, P.white, 0.35), { shadow: false });
+  const c = { set fillStyle(v) { c0.fillStyle = v; }, fillRect: (x, y, a, b) => c0.fillRect(x + 1, y + d - 71, a, b) };
+  for (let k = 0; k < 9; k++) { const x = 1 + k * 10, y = Math.round(Math.sin(k / 8 * Math.PI) * 4), q = [P.r3, P.y2, P.t2, P.u3, P.k1][k % 5]; R(c, P.w1, x, y, 11, 1); for (let i = 0; i < 7; i++) R(c, i < 2 ? mix(q, P.white, 0.3) : q, x + 1 + (i >> 1), y + 1 + i, 9 - 2 * (i >> 1), 1); }
+  for (let k = 0; k < 4; k++) { const x = 3 + k * 22, y = 15 + (k * 5 % 4); A(c, INK, 0.22, x + 2, y + 2, 21, 25); R(c, P.s3, x, y, 21, 25); R(c, P.white, x, y, 20, 24); R(c, [P.u4, P.y3, P.t3, P.k1][k], x + 2, y + 2, 17, 15); R(c, [P.r3, P.t2, P.y1, P.u2][k], x + 8, y - 1, 4, 3);
+    if (k === 0) { for (const q of [5, 14]) { ell(c, x + q, y + 13, 3, 3, INK); ell(c, x + q, y + 13, 1.8, 1.8, P.u4); } line(c, P.r2, x + 5, y + 12, x + 9, y + 7); line(c, P.r2, x + 9, y + 7, x + 14, y + 12); line(c, P.r2, x + 5, y + 12, x + 12, y + 10); R(c, INK, x + 13, y + 5, 3, 1); }
+    else if (k === 1) { ell(c, x + 10, y + 11, 5, 4, P.w3); ell(c, x + 14, y + 7, 3, 3, P.w3); R(c, P.w1, x + 15, y + 4, 2, 3); R(c, INK, x + 14, y + 7, 1, 1); R(c, P.w2, x + 6, y + 13, 2, 4); R(c, P.w2, x + 12, y + 13, 2, 4); }
+    else if (k === 2) { R(c, P.r2, x + 5, y + 9, 11, 8); for (let i = 0; i < 6; i++) R(c, P.w2, x + 4 + i, y + 8 - i, 13 - 2 * i, 1); R(c, P.y2, x + 9, y + 12, 3, 5); } else { ell(c, x + 10, y + 10, 5, 5, P.y1); R(c, P.white, x + 8, y + 8, 2, 2); R(c, INK, x + 4, y + 10, 13, 1); }
+    R(c, P.s2, x + 4, y + 20, 12, 1); } }, { solid: [0.1, 0.5, 2.8, 0.4] });
