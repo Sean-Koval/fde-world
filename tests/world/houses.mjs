@@ -27,7 +27,7 @@ const wait = (fn, ms = 9000, ...a) => page.waitForFunction(fn, { timeout: ms, po
 const E = () => page.evaluate(() => window.__bus.emit('hud:interact', {}));
 const enter = async (id) => {
   await page.evaluate((id) => { const c = window.__world.city, l = c.lots.find(l => l.id === id); c.player.body.reset(l.door.x, l.stand.y); c.cancelPath?.(); }, id); await wait((id) => window.__world.city.active?.id === id, 3000, id);
-  const t = Date.now(); await E(); const ok = await wait((id) => window.__world.mode === 'zone' && window.__world.zone?.house === id && !window.__world.hud.irisClosed && !window.__world.zone.leaving, 12000, id); await sleep(60); return ok && Date.now() - t;
+  const t = Date.now(); await E(); const ok = await wait((id) => window.__world.mode === 'zone' && window.__world.zone?.homeId === id && !window.__world.hud.irisClosed && !window.__world.zone.leaving, 12000, id); await sleep(60); return ok && Date.now() - t;
 };
 const leave = async () => { const t = Date.now(); await page.evaluate(() => { const z = window.__world.zone, f = z.L.floor; z.player.body.reset(f.door.x + 32, f.door.y + 16 - 4); z.target = null; }); await page.keyboard.down('ArrowDown'); const ok = await wait(() => window.__world.mode === 'city' && window.__world.city.state === 'city'); await page.keyboard.up('ArrowDown'); return ok && Date.now() - t; };
 
