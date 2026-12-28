@@ -19,6 +19,7 @@ export const GRADERS = [['rules', 'A rule or exact match', 'Right or wrong is wr
 export function evalText(e) {
   const out = [], n = total(e), sl = named(e);
   if (n) out.push(`${n} past cases${e.from.trim() ? `, labeled by ${e.from.trim()}` : ''}: ${sl.map(s => `${s.n} of "${s.t.trim()}"`).join(', ')}.`); else if (e.from.trim()) out.push(`Labels from ${e.from.trim()}.`);
+  if (e.extra !== undefined && sl[e.extra]) out.push(`Then ${MORE} more of "${sl[e.extra].t.trim()}", to be surer.`);
   if (e.grader === 'rules') out.push('Graded by exact match against the labels.'); if (e.grader === 'people') out.push('People grade every output.');
   if (e.grader === 'model') out.push(`A model grades${+e.check > 0 ? `, checked against people on ${e.check} cases for agreement${e.checkWho.trim() ? `: ${e.checkWho.trim()}` : ''}` : ''}.`);
   if (e.bar.pct) out.push(`Ships when ${e.bar.t.trim() || 'the score'} reaches ${e.bar.pct}%${e.read === 'low' ? ', read at the low end of its range (lower bound)' : ''}.`); else if (e.bar.t.trim()) out.push(`Bar: ${e.bar.t.trim()}.`);
@@ -39,6 +40,14 @@ export function results(sc, R, e) {
   if (overBy(e) > 0) return null;
   const r = (sc.steps && sc.steps.results) || { overall: 0.92, weak: { rate: 0.6, re: '$^' } };
   return { rows: named(e).map((s, k) => { const g = rng(hashStr(`${sc.id}:${R.started}:${k}:${s.t}:${s.n}`)), p = isWeak(sc, s.t) ? r.weak.rate : r.overall; let ok = 0; for (let i = 0; i < s.n; i++) if (g() < p) ok++; const miss = isWeak(sc, s.t) && fits(sc, s.t) && s.n - ok >= 3 && r.miss; return { t: s.t, n: +s.n, ok, ...(miss ? { miss } : {}) }; }) };
+}
+// One more batch, once: the customer lends ten more hours and the player says which pile gets the cases. The new ones are
+// added to that pile's row, so its range narrows. The size of the set they planned (slice.n) stays what it was.
+export const MORE = 10 * 60 / PER;
+export function moreResults(sc, R, e, k) {
+  const s = named(e)[k], rows = e.result && e.result.rows; if (!s || !rows || !rows[k] || e.extra !== undefined) return null;
+  const r = (sc.steps && sc.steps.results) || { overall: 0.92, weak: { rate: 0.6, re: '$^' } }, g = rng(hashStr(`${sc.id}:${R.started}:${k}:${s.t}:more`)), hard = isWeak(sc, s.t), p = hard ? r.weak.rate : r.overall; let ok = 0; for (let i = 0; i < MORE; i++) if (g() < p) ok++;
+  return { rows: rows.map((x, i) => (i === k ? { ...x, n: x.n + MORE, ok: x.ok + ok, ...(hard && r.miss && fits(sc, s.t) ? { miss: r.miss } : {}) } : x)) };
 }
 // What the results support, by the player's own bar: 'ship', 'more' (too few cases to tell) or 'hold'.
 // A call to ship or to label more is about the piles that would go live; a call to hold is about the whole set. `part` is

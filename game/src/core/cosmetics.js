@@ -4,9 +4,8 @@
 import { store } from './storage.js';
 import { badges, BADGES } from './career.js';
 import { PRO } from './progress.js';
-import { TOP as SPIRE_TOP } from './tower.js';
+import { SPIRE_FLOORS as SPIRE_TOP, YARD_SYSTEMS } from './side-facts.js';
 import { CRAFTS, craftHow, LEVEL_WORD } from './crafts.js';
-import { SYSTEMS } from './yard.js';
 import { medals, medalById, DISTRICT_MEDALS, onMedals, _forceMedals } from './medals.js';
 
 export const RARITY = {
@@ -119,7 +118,7 @@ export function progressFacts() {
     got: b.filter(x => x.got).map(x => x.id), total: b.length,
     spire: t && Number.isFinite(+t.top) ? Math.max(0, Math.min(SPIRE_TOP, t.top | 0)) : 0, spireTop: SPIRE_TOP,
     medals: m, medalTotal: all.filter(x => !x.levelled).length, near: Object.fromEntries(all.map(x => [x.id, x])),
-    yard: known, yardAll: SYSTEMS.length,
+    yard: known, yardAll: YARD_SYSTEMS,
     strongTier: Math.max(0, ...(PRO.hist || []).filter(h => h.avg >= 3.75 && !h.af).map(h => h.tier | 0)),
   };
 }

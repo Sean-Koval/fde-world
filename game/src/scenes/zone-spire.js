@@ -178,10 +178,26 @@ function masterSay(z, text) {
   world.hud?.say(z, g.s, { key: 'spire-master', name: `${g.m.name}, ${g.m.title}`, text });
 }
 
+// This floor's lantern, on a post at the foot of the stairs: the one you see from the park. Dark until the floor is cleared.
+const lanternArt = on => b => {
+  const [glass, hi, lo] = on ? ['#f2c14e', '#fff1b8', '#d99a40'] : ['#3a3f5c', '#565c80', '#2a2e46'];
+  b.r('#c9a05a', 7, 2, 2, 2); b.r('#1b1726', 6, 23, 4, 19); b.r('#7a5a22', 7, 23, 2, 17); b.r('#c9a05a', 7, 23, 1, 17); b.r('#1b1726', 3, 39, 10, 4); b.r('#7a5a22', 4, 40, 8, 2); b.r('#7a5a22', 4, 5, 8, 2); b.r('#c9a05a', 5, 4, 6, 1); b.r('#1b1726', 3, 7, 10, 13); b.r(glass, 4, 8, 8, 11); b.r(hi, 5, 9, 2, 6); b.r(lo, 10, 8, 2, 11); b.r('#1b1726', 7, 8, 1, 11); b.r('#7a5a22', 4, 20, 8, 2); b.r('#c9a05a', 6, 22, 4, 1);
+};
+// on the room's side of the stairs, or on the far side where a column or a mast would stand in front of it
+const lanternX = p => { const [a, b] = p.up.x < CX ? [p.up.x1 + 7, p.up.x0 - 7] : [p.up.x0 - 7, p.up.x1 + 7], y = WALL + 5; return p.items.some(i => Math.abs(i.x - a) < i.w / 2 + 6 && i.y > y && i.y - i.h < y) ? b : a; };
+function drawLantern(z, open) {
+  const x = lanternX(z.plan), y = WALL + 5, key = tex(z, `spire_stairlamp_${open ? 1 : 0}`, 16, 44, lanternArt(open));
+  if (!z.lantern) z.lantern = { img: z.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y), glow: z.add.image(x, y - 15, 'fx_glow').setBlendMode(ADD).setDepth(y + 0.1).setScale(0.55).setAlpha(0), on: open };
+  const l = z.lantern, now = open && !l.on; l.on = open; l.img.setTexture(key);
+  if (!open || world.reducedMotion || !now) { l.glow.setAlpha(open ? 0.4 : 0); return; }
+  l.glow.setAlpha(1).setScale(1.3); z.tweens.add({ targets: l.glow, alpha: 0.4, scale: 0.55, duration: 1400, ease: 'Sine.easeOut' });
+}
+
 function drawGate(z) {
   loadTower();
   const n = z.floor, up = z.plan.up, open = n <= TOWER.top || n >= TOP;
   if (n >= TOP) return;
+  drawLantern(z, n <= TOWER.top);
   if (!z.gate) {
     z.gate = z.add.image(up.x0, up.y0, tex(z, `spire_gate_${z.plan.style}`, (up.x1 - up.x0) * D, (WALL - up.y0) * D, b => gateArt(b, z.plan.style))).setOrigin(0, 0).setDepth(-9);
     z.gateBody = z.addStatic(up.x0, WALL - 2, up.x1 - up.x0, 4);
@@ -240,6 +256,7 @@ export const SPIRE_FLOOR_LAYOUT = {
   // furniture, for the tests and anyone else who asks what is in the room (drawn by buildFurniture, not the props atlas)
   props: z => z.plan.items.map(i => ({ name: `room_${i.name}`, x: i.x, y: i.y, bw: i.box.w, bh: i.box.h })),
   landmark(z) {
+    z.lantern = null;
     drawGate(z);
     for (const s of z.plan.sconces) lampAt(z, s.x, s.y - 2, 0.6);
     buildFurniture(z, z.plan); buildShafts(z, z.plan); lightShafts(z);

@@ -61,6 +61,7 @@ const steps = [
   ['the Spire: hands-on floors, their marks, saves and what random picks earn', 'node tests/round/tower-jobs.test.mjs'],
   ['the Integration Yard: boards, logs and the service log', 'node tests/round/yard.test.mjs'],
   ['badge rewards: ladder, wardrobe and unlocks', 'node tests/round/cosmetics.test.mjs'],
+  ['what the street knows of the side areas is true, and the street opens without loading one', 'node tests/round/side-facts.test.mjs'],
   ['the Decomposition Docks: jobs, crates, order and changes', 'node tests/round/docks.test.mjs'],
   ['your kit: what the side areas carry into client work, and never an answer', 'node tests/round/sidekit.test.mjs'],
   ['Blueprint Works: briefs, traffic runs and Find the Break', 'node tests/round/works.test.mjs'],

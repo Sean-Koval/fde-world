@@ -20,7 +20,7 @@ import { waterFx } from '../world/water-fx.js';
 import { SKIRT } from '../world/skirt.js';
 export { worksTile, worksProps };
 
-import { paintRig, RIG_ART, paintFan, paintTable, paintLantern, paintNapkin, paintToday, paintRolls, paintInlay, INLAY, paintBed, paintReeds, paintBoulders, paintCompass, paintArc } from '../art/works-art.js';
+import { paintRig, paintRigLetters, RIG_ART, paintFan, paintTable, paintLantern, paintNapkin, paintToday, paintRolls, paintInlay, INLAY, paintBed, paintReeds, paintBoulders, paintCompass, paintArc } from '../art/works-art.js';
 import { LIT } from '../world/lit.js';
 const T = 16;
 const NIGHT_DEPTH = 9000;
@@ -44,7 +44,7 @@ const put = (z, x, y, key, ox = 0.5, oy = 1) => z.add.image(x, y, key).setOrigin
 // window and not a pool on the paving, so this layer follows it from nothing.
 const glowLayer = z => z.add.graphics().setDepth(NIGHT_DEPTH + 1).setBlendMode(LIT);
 const nightGlow = z => { z.winGlow = z.winGlow || glowLayer(z); return (z.nightGlow = z.nightGlow || glowLayer(z)); };
-function updateGlow(z) { const a = Math.max(0, ((z.winGlow?.alpha ?? 0.3) - 0.3) / 0.7); z.nightGlow?.setAlpha(a); z.lanternGlow?.setAlpha(a); z.inlay?.glow.setAlpha(a); }
+function updateGlow(z) { const a = Math.max(0, ((z.winGlow?.alpha ?? 0.3) - 0.3) / 0.7); z.nightGlow?.setAlpha(a); z.rigSign?.setAlpha(a * 0.85); z.lanternGlow?.setAlpha(a); z.inlay?.glow.setAlpha(a); }
 // Light from an opening onto the ground in front of it: wide and faint at the far end.
 function pool(g, x, y, w, len, color, a) { for (let k = 0; k < 4; k++) { const f = (k + 1) / 4, out = 5 * f; g.fillStyle(color, a * (1.15 - f)); g.fillPoints([{ x: x, y }, { x: x + w, y }, { x: x + w + out * 1.6, y: y + len * f }, { x: x - out * 0.6, y: y + len * f }], true); } }
 
@@ -159,8 +159,9 @@ function drawRig(z) {
   g.fillStyle(0x6db1dc, 0.26).fillRect(tb.x0, tb.y0 - 2, tb.x1 - tb.x0, tb.y1 - tb.y0 + 4); g.fillStyle(0x3f7cba, 0.1).fillRect(tb.x0 - 6, tb.y0 - 8, tb.x1 - tb.x0 + 12, tb.y1 - tb.y0 + 16);
   const [sx, sy, sw, shh] = RIG_ART.screen; g.fillStyle(0x8fdcc3, 0.45).fillRect(left + sx, top + sy, sw, shh); pool(g, left + sx - 2, RIG.bottom + 2, sw + 4, 18, 0x6fd0c0, 0.07); pool(g, tb.x0 + left - left, RIG.bottom + 2, tb.x1 - tb.x0, 14, 0x6db1dc, 0.04);
   // The sign over the gantry, and the two work lights either side of it that shine down on the pad.
-  g.fillStyle(0xfbe9a6, 0.13).fillRect(left + 53, top + 1.5, 54, 10.5).fillStyle(0xfff1c8, 0.8).fillRect(left + 53, top + 0.5, 54, 1); for (const r of [4, 8, 12]) g.fillStyle(0xf5c85a, 0.035).fillRoundedRect(left + 53 - r, top + 1.5 - r, 54 + r * 2, 10.5 + r * 2, r);
+  g.fillStyle(0xfff1c8, 0.8).fillRect(left + 53, top + 0.5, 54, 1); for (const r of [4, 8, 12]) g.fillStyle(0xf5c85a, 0.035).fillRoundedRect(left + 53 - r, top + 1.5 - r, 54 + r * 2, 10.5 + r * 2, r);
   for (const x of [40, 120]) { g.fillStyle(0xffe6b0, 0.9).fillRect(left + x - 2, top + 11, 4, 2); for (let k = 0; k < 4; k++) g.fillStyle(0xffd890, 0.045).fillPoints([{ x: left + x - 2, y: top + 13 }, { x: left + x + 2, y: top + 13 }, { x: left + x + 10 + k * 5, y: RIG.bottom + 4 }, { x: left + x - 10 - k * 5, y: RIG.bottom + 4 }], true); }
+  z.rigSign = put(z, left, top, art(z, 'works_rig_letters', paintRigLetters), 0, 0).setDepth(NIGHT_DEPTH + 1).setBlendMode(LIT);
   // packets: each runs left to right; now and then one turns red and drops out of the tube
   z.flow = Array.from({ length: 12 }, (_, i) => ({ x: i / 12, lane: i % 4, bad: false, drop: 0 }));
 }
@@ -212,7 +213,7 @@ export const WORKS_LAYOUT = {
   setup(z) {
     loadWorks();
     // One scene serves every zone, so clear what a visit before this one left on it.
-    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.inlay = null; z.nightGlow = null; z.lanternGlow = null; z.water = null; z.napkin = null; z.today = null;
+    z.winGlow = null; z.tables = []; z.tableBodies = false; z.fanT = 0; z.fanF = 0; z.bunting = null; z.inlay = null; z.nightGlow = null; z.lanternGlow = null; z.water = null; z.napkin = null; z.today = null; z.rigSign = null;
     z.terrain = null;
     const off = bus.on('works:progress', () => { if (z.sys.isActive()) { drawTables(z); drawBunting(z); } });
     z.events.once('shutdown', () => { off && off(); world.hud?.hush('works-wren'); });

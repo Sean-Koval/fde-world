@@ -7,8 +7,7 @@ import index from '../data/index.json';
 import { store } from './storage.js';
 import { PRO } from './progress.js';
 import { pushScore } from './scope.js';
-import { BRIEFS, starsOf } from './works.js';
-import { TOP as SPIRE_TOP } from './tower.js';
+import { SPIRE_FLOORS as SPIRE_TOP, WORKS_FIRST, WORKS_LATER, worksStars } from './side-facts.js';
 import { CRAFTS, SIDES, craftState, craftHow, sideState, sideHow, isLevelled, LEVEL_WORD } from './crafts.js';
 
 export const PIN_MAX = 3;
@@ -86,8 +85,8 @@ function read() {
 }
 function write(m) { const v = store.get('wardrobe', {}) || {}; store.set('wardrobe', { ...v, medals: m }); }
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const extras = m => ({ held: m.held, works: BRIEFS.filter(b => b.level > 1 && starsOf(b.id) >= 3).length, spire: ((store.get('tower', null) || {}).top) | 0,
-  stars3: BRIEFS.filter(b => starsOf(b.id) >= 3).length, sails: Object.values((store.get('docks', null) || {}).best || {}).filter(v => v >= 3).length,
+const extras = m => ({ held: m.held, works: WORKS_LATER.filter(id => worksStars(id) >= 3).length, spire: ((store.get('tower', null) || {}).top) | 0,
+  stars3: [...WORKS_FIRST, ...WORKS_LATER].filter(id => worksStars(id) >= 3).length, sails: Object.values((store.get('docks', null) || {}).best || {}).filter(v => v >= 3).length,
   known: Object.values((store.get('yard', null) || {}).sys || {}).filter(v => v && (v.right | 0) >= 3).length });
 
 let FORCE = false; // tests and previews

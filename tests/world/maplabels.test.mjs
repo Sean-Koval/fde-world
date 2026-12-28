@@ -38,6 +38,10 @@ for (const [who, P, r] of [['the city', city, regionById('city')], ['Harbor Park
 check(bad === 0, `no name covers another, a building, the pin or the edge, at ${sizes} sizes`);
 check(unnamed === 0, 'every company gets a name at every size');
 { const o = layoutLabels([{ id: 'a', box: [10, 10, 10, 10], must: true, forms: [{ w: 200, h: 20 }] }], [], [0, 0, 50, 50]); check(!o.placed.length && o.dropped[0] === 'a', 'a name with no room at all is left out, never squeezed in'); }
+{ // a whole name beats a first word, even where another name has to move for it; and a street name keeps to its street
+  const its = [{ id: 'hall', box: [100, 20, 90, 60], must: true, tight: true, prio: 5, forms: [{ w: 80, h: 18 }, { w: 30, h: 18, brief: true }] }, { id: 'row', box: [100, 20, 90, 60], must: true, inside: true, prio: 9, near: [94, 0, 196, 124], forms: [{ w: 84, h: 16 }] }];
+  const o = layoutLabels(its, [[100, 20, 90, 60], [0, 20, 96, 60], [194, 20, 96, 60]], [0, 18, 290, 200], { gap: 2, pad: 2 }), p = Object.fromEntries(o.placed.map(p => [p.id, p]));
+  check(p.hall?.form === 0 && p.row && p.row.x + 42 >= 94 && p.row.x + 42 <= 196 && p.row.y + 8 <= 124 && !p.row.leader, `a name is cut to its first word only when nothing else works (${JSON.stringify(p)})`); }
 check(crosses([0, 0, 10, 10], [4, 4, 2, 2]) && !crosses([0, 0, 10, 0], [4, 4, 2, 2]), 'the line-crosses-box test');
 
 // ---- routes

@@ -3,7 +3,7 @@
 import { calmMotion } from '../../core/settings.js';
 import { words } from '../../core/text.js';
 import { workOf, syncDesign } from '../../core/steps/work.js';
-import { HOURS, PER, GRADERS, total, used, range, named, unnamed, overBy, keptBack, liveRows } from '../../core/steps/evalset.js';
+import { HOURS, PER, GRADERS, total, used, range, named, unnamed, overBy, keptBack, liveRows, MORE } from '../../core/steps/evalset.js';
 import './evals.css';
 import { stepCall, seg, bindSeg, scrollTo, grow, nextUp, lockAsIs, $, $$, sfx, esc } from './ui.js';
 import * as S from '../screens.js';
@@ -84,11 +84,22 @@ function run(C) {
   const el = $('#evRun', C.main), R = C.R, w = workOf(R), e = w.evals; if (!el) return;
   if (!e.result) { el.innerHTML = `<div class="ev-go"><button type="button" class="btn" id="evGo"${ready(e) ? '' : ' disabled'}>Run version one on your set</button><span role="status">${goSay(e)}</span></div>`; $('#evGo', el).onclick = () => go(C); return; }
   const rows = e.result.rows, sl = rowsOf(e), many = rows.length > 1 && sl.length === rows.length;
-  el.innerHTML = `<section class="ev-res${many ? ' many' : ''}"><h2>Version one, on your set</h2>${many ? '<p class="ev-p">Each kind of case can go live, or stay with a person while the rest does.</p>' : ''}<div id="evRows">${rows.map((r, k) => rowHTML(r, e, { k: many ? k : -1, out: many && !!sl[k].out, like: lastOf(C, sl[k]) })).join('')}</div>${rows.length > 1 ? '<div id="evSum"></div>' : ''}
-    <h2>Your call</h2>${seg('Your call', [['ship', 'Ship it'], ['more', 'Label more first'], ['hold', 'Hold it back']], e.call, 'id="evCall"')}<p class="ev-mean" id="evMean" role="status"></p><label class="l" for="ev_why">Why?</label><textarea id="ev_why" rows="2" maxlength="400">${esc(e.why)}</textarea></section>`;
-  const live = () => { const l = liveRows(e, rows), s = $('#evSum', el); if (s) s.innerHTML = l.length ? rowHTML({ t: l.length < rows.length ? 'What would go live' : 'All of it', n: l.reduce((a, r) => a + r.n, 0), ok: l.reduce((a, r) => a + r.ok, 0) }, e, { sum: true }) : '<p class="ev-none">Nothing would go live. A person does all of it.</p>'; $('#evMean', el).textContent = meaning(C); };
+  el.innerHTML = `<section class="ev-res${many ? ' many' : ''}"><h2>Version one, on your set</h2>${many ? '<p class="ev-p">Each kind of case can go live, or stay with a person while the rest does.</p>' : ''}<div id="evRows">${rows.map((r, k) => rowHTML(r, e, { k: many ? k : -1, out: many && !!sl[k].out, like: (e.extra === k ? `<small class="ev-ex">${MORE} more were marked since.</small>` : '') + lastOf(C, sl[k]) })).join('')}</div>${rows.length > 1 ? '<div id="evSum"></div>' : ''}
+    <h2>Your call</h2>${seg('Your call', [['ship', 'Ship it'], ['more', 'Label more first'], ['hold', 'Hold it back']], e.call, 'id="evCall"')}<p class="ev-mean" id="evMean" role="status"></p><div id="evMore"></div><label class="l" for="ev_why">Why?</label><textarea id="ev_why" rows="2" maxlength="400">${esc(e.why)}</textarea></section>`;
+  const live = () => { const l = liveRows(e, rows), s = $('#evSum', el); if (s) s.innerHTML = l.length ? rowHTML({ t: l.length < rows.length ? 'What would go live' : 'All of it', n: l.reduce((a, r) => a + r.n, 0), ok: l.reduce((a, r) => a + r.ok, 0) }, e, { sum: true }) : '<p class="ev-none">Nothing would go live. A person does all of it.</p>'; $('#evMean', el).textContent = meaning(C); moreHTML(C, $('#evMore', el), sl); };
   $$('[data-out]', el).forEach(b => { b.onclick = () => { const k = +b.dataset.out, s = sl[k]; if (s.out) delete s.out; else s.out = true; sfx(s.out ? 'paper' : 'click'); b.setAttribute('aria-pressed', !!s.out); b.closest('.ev-r').classList.toggle('kept', !!s.out); $('span', b).textContent = s.out ? KEPT : LIVE; syncDesign(R); C.save(); live(); }; });
   bindSeg($('#evCall', el), v => { e.call = v; syncDesign(R); C.save(); live(); next(C); }); const y = $('#ev_why', el); y.oninput = () => { e.why = y.value; C.save(); next(C); }; grow(y); live();
+}
+// Labeling more is something you do: ten more hours, once, on the kind the player picks. Then the call is open again.
+function moreHTML(C, box, sl) {
+  const R = C.R, e = workOf(R).evals; if (e.call !== 'more' || e.extra !== undefined) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="ev-more"><p>${esc(C.sc.company)} can find ${MORE * PER / 60} more hours, once. Which kind gets ${MORE} more cases?</p>${sl.map((s, k) => `<button type="button" data-more="${k}">${esc(s.t)}</button>`).join('')}</div>`;
+  $$('[data-more]', box).forEach(b => { b.onclick = async () => {
+    if (busy) return; busy = true;
+    try {
+      const k = +b.dataset.more, v = await stepCall(C, 'results', { more: k }); if (C.R !== R) return; if (!v || !v.result) { C.toast("The run didn't come back. Try it again."); return; }
+      e.result = v.result; e.extra = k; e.call = null; syncDesign(R); C.save(true); sfx('stamp'); run(C); next(C); const r = $$('#evRows .ev-r', C.main)[k]; if (r) { r.classList.add('new'); scrollTo(r, 'center'); }
+    } finally { busy = false; } }; });
 }
 const LIVE = 'Goes live', KEPT = 'Stays with a person', list = l => l.map(t => `"${t}"`).join(l.length > 2 ? ', ' : ' and ');
 // What the call would do on the first morning, in the player's own numbers. It never says whether that is right.
