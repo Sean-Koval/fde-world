@@ -364,9 +364,9 @@ export function answerCheck(id, k, q = 0) {
 export function clearCheck(id) { if (LEARN.check[id]) { delete LEARN.check[id]; save(); } }
 // After a wrong answer the right option stays hidden until the player asks for it (or tries again).
 export function revealCheck(id) { const c = LEARN.check[id]; if (!c || c.shown) return false; c.shown = true; save(); return true; }
-// The exercise on a lesson's bench: how often it was finished, how the last go went, and which words it used, so the next
-// visit deals others. For the player's own list only; no score, tier or medal reads it.
-export function markDid(id, r, of, last) { if (!LESSON_BY[id]) return false; const d = LEARN.did[id]; LEARN.did[id] = { n: ((d && d.n) || 0) + 1, r, of, last: (last || []).slice(0, 6), at: Date.now() }; LEARN.read[id] = LEARN.read[id] || Date.now(); save(); return true; }
+// The exercise on a lesson's bench: how often it was finished, how the last go went, and which words it used, newest first,
+// so the next visits deal the others. For the player's own list only; no score, tier or medal reads it.
+export function markDid(id, r, of, last) { if (!LESSON_BY[id]) return false; const d = LEARN.did[id]; LEARN.did[id] = { n: ((d && d.n) || 0) + 1, r, of, last: [...new Set([...(last || []), ...((d && d.last) || [])])].slice(0, 12), at: Date.now() }; LEARN.read[id] = LEARN.read[id] || Date.now(); save(); return true; }
 // The first-launch offer of a guided round: 'offered' once shown, 'started', 'done' or 'skipped'.
 export function setGuide(state) { LEARN.guide = state; save(); }
 export const progressLine = () => { const n = LESSONS.filter(l => LEARN.read[l.id]).length; return `${n} of ${LESSONS.length} read`; };
