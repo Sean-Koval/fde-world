@@ -33,7 +33,9 @@ export function scoreline(hist = PRO.hist) {
   const seen = skills.filter(s => s.now != null);
   // The lowest recent score. When two are level, the one that is falling, then the earlier step of an engagement.
   const weakest = seen.length ? seen.reduce((a, s) => (s.now < a.now || (s.now === a.now && (s.change ?? 0) < (a.change ?? 0)) ? s : a)) : null;
-  return { rounds, counted: count.length, replays: rounds.length - first.length, all: { ...all, way: wayOf(all.change) }, skills, weakest };
+  return { rounds, counted: count.length, replays: rounds.length - first.length, all: { ...all, way: wayOf(all.change) }, skills, weakest,
+    weak: !!weakest && weakest.now < HIRE, // a lowest score at Hire level isn't a weakness, so it isn't called one
+    level: seen.every(s => s.now === seen[0].now) }; // all the same: there is no lowest either
 }
 // The same scores a month at a time, oldest first, for a history too long to read round by round. A month's average leaves
 // replays out; a month of nothing but replays is marked, so it is drawn like one.

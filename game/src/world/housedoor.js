@@ -1,5 +1,5 @@
 // Through the front door of a home or shop in Harbor Park. The rooms are layouts of the Zone scene (scenes/room-shops.js,
-// room-home.js, listed in zone-rooms.js HOUSE_ROOMS); nothing of them is loaded or painted before you are near one.
+// room-home.js, listed in zone-rooms.js houseRoomOf); nothing of them is made or painted before you are near one.
 import { bus } from '../bus.js';
 import { world } from './state.js';
 import { sfx } from '../audio/audio.js';

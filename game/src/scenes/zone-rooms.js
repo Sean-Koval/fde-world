@@ -60,7 +60,8 @@ const WORKS_ROOM = {
 };
 
 // Homes and shops of Harbor Park, by lot: straight in from the street and back out to it (world/housedoor.js).
-export const HOUSE_ROOMS = { ...SHOPS, ...HOME };
+const made = {};
+export const houseRoomOf = (id) => made[id] ||= (SHOPS[id] || HOME[id])?.();
 export const ROOM_LAYOUTS = { docks: HARBOUR_ROOM, works: planRoom(worksPlan, WORKS_ROOM), yard: SWITCH_ROOM };
 // Speech keys of the people inside, so the prompt hides while they talk.
 export const ROOM_GUIDE_KEYS = { harbourmaster: 'docks-master', lead: 'works-lead', operator: 'yard-operator', log: 'biz-note', plans: 'biz-note', worker: 'side-worker', cat: 'biz-note', bed: 'biz-note', keeps: 'biz-note', wobbly: 'biz-note', menu: 'biz-note', oven: 'biz-note', racks: 'biz-note', unfinished: 'biz-note', stacks: 'biz-note', buckets: 'biz-note', board: 'biz-note' };

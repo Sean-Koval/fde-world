@@ -34,7 +34,7 @@
 #hud .btn { width: 44px; height: 44px; margin: 3px; padding: 0 0 2px; display: grid; place-items: center; cursor: pointer; background: var(--ui-2);
   box-shadow: 0 -3px 0 var(--lc), 0 3px 0 var(--lc), -3px 0 0 var(--lc), 3px 0 0 var(--lc), 0 6px 0 #0005, inset 0 2px 0 var(--ui-hi), inset 0 -4px 0 #171a33; }
 #hud .btn:hover { background: var(--ui-3); }
-#hud .btn:active { transform: translateY(3px); box-shadow: 0 -3px 0 var(--lc), 0 3px 0 var(--lc), -3px 0 0 var(--lc), 3px 0 0 var(--lc), inset 0 2px 0 #171a33; }
+#hud .btn:active { transform: translateY(3px); background: var(--ui-1); box-shadow: 0 -3px 0 var(--lc), 0 3px 0 var(--lc), -3px 0 0 var(--lc), 3px 0 0 var(--lc), inset 0 2px 0 #171a33; }
 #hud .btn.off { background: var(--ui-well); }
 #hud .btn.off .ui-ic { filter: grayscale(1) brightness(.85); }
 #hud .btn .ui-ic { --s: 24px; }

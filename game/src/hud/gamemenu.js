@@ -222,7 +222,7 @@ export class GameMenu {
     const wrap = el('div', 'gm-map ui-win');
     const park = city.place === 'park';
     const head = el('div', 'ui-bar gm-maphead', `<span class="ttl">${park ? 'Harbor Park map' : 'City map'}</span>
-      ${fromMenu ? `<button type="button" class="ui-btn sm gm-bk" data-a="back">${glyph('back')}<b>Menu</b></button>` : ''}
+      ${fromMenu ? `<button type="button" class="ui-btn sm gm-bk" data-ui-back data-a="back" data-tip="Back to the menu (Backspace)">${glyph('back')}<b>Menu</b></button>` : ''}
       <button type="button" class="ui-btn sm" data-a="world" aria-label="World map" data-tip="Every place on one map">${icon('world')}<span class="w">World map</span></button>
       <button type="button" class="ui-btn sm sq" data-a="close" aria-label="Close" data-tip="Close (Esc)">${glyph('close')}</button>`);
     const left = el('div', 'gm-mapwrap');

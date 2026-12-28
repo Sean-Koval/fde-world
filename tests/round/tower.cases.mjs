@@ -143,11 +143,13 @@ export async function run(assert) {
   ok(canClimb(2) && !canClimb(3), 'floor 2 opens, 3 stays locked');
   ok(DRILLS.hist.length === hist0 + 1, 'a normal floor counts as a drill');
   ok(finishRun().firstClear === false, 'finishing again changes nothing');
+  ok(currentRun().first === true, 'the result page still knows it was the first clear'); loadTower(); ok(currentRun().first === true, 'and so it does after a reload');
   leaveRun();
 
   // clearing again is not a first clear, and keeps the best
   startFloor(1);
   for (let i = 0; i < 4; i++) { const r = currentRun(); answerRun(respond(r.questions[r.i], true)); last = nextQuestion(); }
+  ok(!currentRun().first, 'a second clear says so');
   ok(last.cleared && !last.firstClear && TOWER.best[1] === 4, 'second clear is practice; best is 4');
   leaveRun();
 

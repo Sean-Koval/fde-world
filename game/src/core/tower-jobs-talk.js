@@ -54,7 +54,7 @@ const ASK = [
       'In the depot\'s system. A contractor runs that, and we\'re in a dispute with them.', 'A contractor runs the system, and they are in a dispute',
       'In a clean database that anyone can read', 'Data you can\'t reach is the most common hidden delay.'),
   ], idle: [['Which maps provider do you use today?', 'The free one. Does it matter?'], ['Should the agent learn from each driver\'s habits?', 'Ooh. Could it? Put that in.'], ['How many trucks would you want to start with?', 'All of them, if it works.'], ['Would the drivers like an app?', 'They\'d like fewer apps.']] },
-  { who: 'Dr. Osei, who runs a group of clinics', open: '"Can you make something that writes our notes? The doctors want it by Christmas."', need: [
+  { who: 'Dr. Lindqvist, who runs a group of clinics', open: '"Can you make something that writes our notes? The doctors want it by Christmas."', need: [
     N('pain', 'Who has the problem', 'Could you describe the end of a doctor\'s day last week?',
       'I was typing until eight. I remember the patient, and I can\'t remember which knee. So I ring them. It\'s embarrassing.', 'Doctors writing up hours later, when they have forgotten details',
       'The notes get done. Then the billing clerk sends half of them back, because one line is missing.', 'Billing, who send back notes with a line missing',
@@ -76,6 +76,50 @@ const ASK = [
       'It can\'t leave our own systems. That\'s in the contract with the health authority.', 'Patient data may not leave their own systems',
       'A quicker laptop in every room', 'In health work the first blocker is permission, and it shapes the whole design.'),
   ], idle: [['Which model were you hoping to use?', 'My nephew says the big one. Is there a big one?'], ['Should the notes sound formal or friendly?', 'I hadn\'t thought about it. Formal?'], ['How many doctors have asked for this?', 'All of them ask for everything.'], ['Would they like it on their phones?', 'I\'m sure some would.']] },
+  { who: 'Ruth, who runs admissions at Averill College', open: '"I need something that reads application essays and scores them. We get twelve thousand."', need: [
+    N('pain', 'Who has the problem', 'Tell me about the last week of the season. What was the worst hour?',
+      'Two readers gave one essay a 9 and a 3. We argued until midnight, and it wasn\'t the only one.', 'Readers who score the same essay very differently',
+      'Reading was fine. It was the phones: 300 families a day asking whether a transcript had arrived.', 'Families who can\'t tell whether their papers arrived',
+      'Applicants who write weak essays', 'She asked for scoring. The worst hour of the season tells you what is really going wrong.'),
+    N('now', 'What happens today', 'Is there a record of how often that happened this year?',
+      'Every essay gets two scores. I looked: they\'re three points apart or more on one in five.', 'Two scores differ by 3 or more on 1 essay in 5',
+      'The phone system says 6,100 calls in five weeks. Nearly all the same question.', '6,100 calls in five weeks, nearly all one question',
+      'It feels like more every year', 'A count from a system that already exists is the cheapest baseline there is.'),
+    N('cost', 'What a mistake would cost', 'Which mistake would you have to explain to the president?',
+      'If it marked down kids from one kind of school. We\'d be in the papers, and we\'d deserve it.', 'A score that treats one group of applicants unfairly',
+      'If it told a family "all received" and we then turned the student down for a missing page.', 'Telling a family that all is well when a page is missing',
+      'A reply that sounds a bit stiff', 'Ask who gets hurt, and you learn where a person has to stay.'),
+    N('good', 'What good looks like', 'What would you want to say about this at next year\'s kickoff?',
+      'That second readings settled it, instead of a third and a fourth.', 'Fewer essays that need a third reader',
+      'That the phones were quiet enough to hear ourselves read.', 'Far fewer "did it arrive?" calls',
+      'That essays were scored in seconds', 'She just wrote your success measure. Put a number on it together.'),
+    N('block', 'What could stop it', 'Has anyone here already said no to something like this?',
+      'The faculty senate. They voted last spring: no machine scores a student. I was hoping you had a way round it.', 'A faculty vote against machine scores',
+      'Our records office. Nothing connects to their system in admissions season, and that starts in three weeks.', 'No new connections once the season starts, in three weeks',
+      'No, everyone is keen', 'A no that already exists is a design rule, not an obstacle to sell past.'),
+  ], idle: [['How long is a typical essay?', 'Six hundred words. They all start with a grandmother.'], ['Would a score out of ten or a letter grade work better?', 'Ten? Letters? I hadn\'t got that far.'], ['Which AI tools do your readers use at home?', 'I\'d rather not know.'], ['Would you want it to give applicants feedback too?', 'Oh, that would be nice.']] },
+  { who: 'Tomas, plant manager at Ferrow Glass', open: '"Put an AI camera on the line. My boss saw one at a trade show."', need: [
+    N('pain', 'Who has the problem', 'What was the last thing that got you called in at night?',
+      'A cracked batch got as far as the truck. The inspector had logged it. In a notebook. In his jacket.', 'The next shift, who never see what the last one wrote down',
+      'The oven stopped, and the one man who knows it was on a boat. We lost nine hours looking for page 40 of a manual.', 'Night staff who can\'t find how to fix the oven',
+      'Buyers who want thinner glass', 'The camera answers a trade show. The night call answers what hurts.'),
+    N('now', 'What happens today', 'How would I see that in your numbers?',
+      'Returns. 41 pallets last quarter, and 30 of those were in somebody\'s notebook first.', '30 of 41 returned pallets had already been noted',
+      'The stop log. Six stops, 38 hours, and about half of it is people looking things up.', 'About half of 38 lost hours went on looking things up',
+      'You wouldn\'t, it is a feeling', 'It is in a log he already has. Go and read it before you promise anything.'),
+    N('cost', 'What a mistake would cost', 'If it gave bad advice at 3 AM, what could go wrong?',
+      'Somebody reaches into the cutter because it said it was off. It happened at our sister plant.', 'Someone hurt because they trusted what it said',
+      'It says "all clear" and we ship glass that breaks in a school window.', 'Bad glass sent out with an all clear',
+      'A shift report with a typo in it', 'That tells you which answers must come with a lock-off step or a person.'),
+    N('good', 'What good looks like', 'What would your boss have to see to stop talking about the camera?',
+      'Returns under ten a quarter. He\'d frame it.', 'Fewer than ten returned pallets a quarter',
+      'Stops that last one hour, not six.', 'Stops that last about an hour',
+      'A camera on every line', 'You have swapped a gadget for a goal, in his own words.'),
+    N('block', 'What could stop it', 'What is it like to get anything onto the plant floor?',
+      'There\'s no signal past the ovens. None. We use radios.', 'No network on the part of the floor that matters',
+      'Half my night crew read Polish, and the manuals are in German.', 'The crew and the manuals don\'t share a language',
+      'Easy, everyone has a laptop', 'You only learn this by asking about the place, or by standing in it.'),
+  ], idle: [['Which camera did your boss see?', 'Silver one. It had a light on it.'], ['Would you like alerts by text or by email?', 'Whatever is normal.'], ['How many lines would it need to cover?', 'We\'ve got five. Start with five?'], ['Do you want it to predict faults as well?', 'If it can, why not?']] },
 ];
 export function askJob(r, m) {
   const s = pick(r, ASK), drop = m < 5 ? 1 + Math.floor(r() * 4) : -1, story = r() < 0.5 ? 0 : 1;   // who hurts, how much and what good looks like belong to one story
@@ -119,7 +163,7 @@ const WIRE = [
     V('Its answers go straight to customers. Nobody corrects them.', 0, ['Week six: the score slips on one topic, and you see it first.', 'Nobody changes anything, so there is nothing to compare.', 'Still 94%, on last spring\'s questions.'], 'No one corrects it, so you have to look. A small sample each week is enough.'),
     V('Editors fix every draft before it goes out, and the system keeps both versions.', 1, ['You pay for labels you already have.', 'The edits show that they rewrite every opening line.', 'Still 94%, on last spring\'s drafts.'], 'Their edits are free labels, on today\'s work.')),
 ];
-const TABLES = [['Pemberton Group', 'They want one assistant for a messy, real process. These are the lines you underlined.'], ['Northgate Council', 'Three meetings, forty pages of notes. This is what matters in them.'], ['Sable & Finch', 'Their last design was one big box marked "AI". Yours has places in it.']];
+const TABLES = [['Pemberton Group', 'They want one assistant for a messy, real process. These are the lines you underlined.'], ['Westerby Council', 'Three meetings, forty pages of notes. This is what matters in them.'], ['Quarrie & Finch', 'Their last design was one big box marked "AI". Yours has places in it.']];
 export function wireJob(r, m) {
   const [who, job] = pick(r, TABLES), ids = shuffle(r, WIRE.map((_, i) => i)).slice(0, m).sort((a, b) => a - b);
   return { t: 'wire', m, who, job, spots: ids.map(i => { const w = WIRE[i], v = pick(r, w.v), o = shuffle(r, [0, 1, 2]); return { name: w.name, note: v.note, opts: o.map(k => w.opts[k]), ran: o.map(k => v.ran[k]), a: o.indexOf(v.a), why: v.why }; }) };

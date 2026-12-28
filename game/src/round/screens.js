@@ -21,12 +21,12 @@ import { cardReaction, samReactions, execReaction, MOOD_STATE } from '../core/re
 import { SHAPES, shapeOf } from '../core/shape.js';
 import { pushOn, pushLabel } from '../core/scope.js';
 import { badOn, badLabel, badWhat, isAccess } from '../core/badnews.js';
-import { draftCard, draftFields, scoreDraft, draftLine, DRAFT_LABEL, DRAFT_SECS } from '../core/redraft.js';
+import { draftCard, draftFields, scoreDraft, DRAFT_SECS } from '../core/redraft.js';
 import { flowMap, flowNotes, flowCompare, WHO, WHO_ORDER } from '../core/flowmap.js';
 import { bindLeads } from './steps/leads.js';
 import { goLiveOn } from '../core/golive.js';
 import { liveLine } from './golive.js';
-import { oneThingHTML, bindOneThing, takePrompt } from './results.js';
+import { oneThingHTML, bindOneThing, takePrompt, draftBlock } from './results.js';
 import { PRAISED } from '../core/onething.js';
 import { areaNext } from './sidekit.js';
 import { lastTakeaway, samLine, keptLine, returnLine } from '../core/takeaway.js';
@@ -499,22 +499,6 @@ function closeEarly(C) {
   }, true);
 }
 // Second draft (core/redraft.js): one rewrite of the weakest card, after the phase scores and before a 4 is shown.
-function draftBlock(sc, R, r) {
-  const d = R.d2; if (!d || d.skipped && !d.done) return '';
-  const lab = DRAFT_LABEL[d.k] || 'card';
-  if (d.done) {
-    const up = d.after > d.before, cls = up ? 'good' : d.after === d.before ? 'mid' : 'bad';
-    return `<div class="frame sec d2 d2-done" id="d2"><div class="tag">Second draft · ${esc(lab)}</div>
-      <div class="d2-score ${cls}"><span>${d.before.toFixed(2)}</span><b aria-hidden="true">${glyph('next')}</b><span class="d2-after">${d.after.toFixed(2)}</span></div>
-      <p style="text-align:center">${esc(draftLine(d))}</p>${d.after < 4 && d.gap ? `<div class="g"><small class="lab">What would move it further</small> ${esc(d.gap)}</div>` : ''}
-      <p class="mute sm">Practice only: the committee's verdict and your record stay as they were.</p></div>`;
-  }
-  const add = (r.add && r.add[d.k]) || (r.gap || {})[d.k] || '';
-  const fields = draftFields(d.k, R, sc).map((f, i) => `<label class="l" for="d2-${i}">${esc(f.label)}</label>${f.asked ? `<p class="mute sm" style="margin:0 0 4px">${esc(f.asked)}</p>` : ''}<textarea id="d2-${i}" data-d2="${esc(f.path)}" rows="${f.rows}">${esc((d.vals || {})[f.path] ?? f.value)}</textarea>`).join('');
-  return `<div class="frame sec d2" id="d2"><div class="tag">Second draft · about three minutes · <span id="d2clock" aria-live="off"></span></div><h2>Rewrite your ${esc(lab.toLowerCase())}</h2>
-    <p class="mute">Your committee score stays as it is. See how far one rewrite moves the scripted checks before you see what a 4 writes.</p>
-    ${add && !PRAISED.test(add) ? `<div class="g"><small class="lab">What a 4 would add</small> ${esc(add)}</div>` : ''}${fields}</div>`;
-}
 function openDraft(C, k) {
   const R = C.R; R.rev = Math.max(1, R.rev || 0); R.d2 = { k, open: true, at: Date.now(), vals: Object.fromEntries(draftFields(k, R).map(f => [f.path, f.value])) };
   sfx('paper'); C.save(); C.render();
@@ -526,7 +510,7 @@ function submitDraft(C) {
   Object.assign(d, res, { done: true, open: false, secs: Math.round((Date.now() - (d.at || Date.now())) / 1000) });
   sfx(res.after > res.before ? 'success' : 'paper'); if (res.after > res.before && !calmMotion()) fx('reveal');
   C.save(); C.render();
-  later(C, 40, () => { const el = $('#d2', C.main); if (el) el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'center' }); });
+  later(C, 40, () => { const el = $('#d2', C.main); if (el) el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' }); });
 }
 function bindDraft(C) {
   const R = C.R, d = R.d2; if (!d || !d.open || d.done) return;

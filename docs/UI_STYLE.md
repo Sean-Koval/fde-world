@@ -72,6 +72,7 @@ and run it. 24x24, body inside 20x20, light from the upper left, the ink outline
 ## How menus behave
 
 - Close is always top right and always says "Close" to a screen reader. Back is top left, only when there is somewhere to go back to.
+- Backspace takes the Back button (`[data-ui-back]`), except while typing.
 - Escape closes the top layer, one at a time. A tap outside does the same, unless something would be lost.
 - Opening a window moves focus in, Tab stays in, closing puts focus back.
 - One gold button per screen. Anything that erases work asks twice, in the same place, in red.

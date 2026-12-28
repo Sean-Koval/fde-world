@@ -88,6 +88,12 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
       await page.evaluate(() => { if (window.__round.sheet) window.__round.closeSheet(); window.__world.hud.gameMenu.close(); }); await sleep(80);
     }
     check(JSON.stringify(got) === JSON.stringify(want), `Esc and a number open each place (${JSON.stringify(got)})`);
+    // Backspace takes the Back button, from a sheet and from the map, but not out of a field you are typing in
+    await page.keyboard.press('Escape'); await sleep(60); await page.keyboard.press('5'); await sleep(250); await page.keyboard.press('Backspace'); await sleep(150);
+    check(await page.evaluate(() => !window.__round.sheet && window.__world.hud.gameMenu.view === 'menu'), 'Backspace goes back from a window to the menu');
+    await page.keyboard.press('1'); await sleep(300); await page.keyboard.type('ab'); await page.keyboard.press('Backspace'); await sleep(60);
+    check(await page.evaluate(() => window.__world.hud.gameMenu.view === 'map' && document.activeElement.value === 'a'), 'in the search field it only rubs out a letter');
+    await page.evaluate(() => window.__world.hud.gameMenu.close()); await sleep(60);
     await page.keyboard.press('Escape'); await sleep(60);
     const walk = []; for (const k of ['s', 'd', 's', 'a', 'w', 'w']) { await page.keyboard.press(k); walk.push(await page.evaluate(() => { const f = document.activeElement; return `${f.dataset.a}${f.matches(':focus-visible') && getComputedStyle(f).outlineStyle !== 'none' ? '' : ' (no ring)'}`; })); }
     check(new Set(walk).size >= 4 && !walk.some(x => /undefined|no ring/.test(x)), `WASD moves between buttons and the ring shows where you are (${walk.join(', ')})`);

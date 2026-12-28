@@ -52,6 +52,9 @@ await Promise.all([
     }
     await p.setViewport({ width: 1366, height: 768 }); await tap(p, '[data-onedraft]'); await sleep(120);
     check(await p.evaluate(() => window.__round.R.rev === 1 && window.__round.R.d2.open && !!document.querySelector('#round [data-d2]')), 'the rewrite opens straight from it');
+    for (const [width, height] of [[1280, 720], [1440, 900]]) { await p.setViewport({ width, height }); await sleep(80); check(await p.evaluate(() => { const s = document.querySelector('#round .d2-side').getBoundingClientRect(), t = [...document.querySelectorAll('#round [data-d2]')]; return t.every(x => x.getBoundingClientRect().left >= s.right && x.scrollHeight <= x.clientHeight + 2) && document.querySelector('#round').scrollWidth <= document.querySelector('#round').clientWidth + 1; }), `${width}x${height}: the advice stands beside the boxes, and no box cuts off what you wrote`); }
+    await p.evaluate(() => { const t = document.querySelector('#round [data-d2]'); t.value = 'Staff open every account. The model only reads the upload and lists what is missing.'; t.dispatchEvent(new Event('input', { bubbles: true })); }); await dock(p, '^Score my'); await sleep(150);
+    check(await p.evaluate(() => { const l = [...document.querySelectorAll('#round .d2-ba > div')]; return l.length === 2 && l[1].textContent.includes('lists what is missing') && !l[0].textContent.includes('lists what is missing') && !!document.querySelector('#oneThing .rs-done'); }), 'scored, it shows the first words beside the new ones, only where they changed');
   }),
   // The count-up with motion on: the card waits for the verdict, then comes in.
   with_('count-up', { width: 1366, height: 768 }, async p => {

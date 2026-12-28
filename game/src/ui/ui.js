@@ -25,7 +25,7 @@ export function glyph(name, { size, cls = '' } = {}) {
 
 // The bar every window has: where you are, one step back when there is one, and a way out in the same corner every time.
 export function winBar(title, { ic = '', back = '', closeId = '', closeLabel = 'Close', extra = '' } = {}) {
-  return `<div class="ui-bar top">${back ? `<button type="button" class="ui-btn sm" data-ui-back>${glyph('back')}<span>${esc(back)}</span></button>` : ''}${ic ? icon(ic) : ''}<b class="ttl pix">${esc(title)}</b>${extra}
+  return `<div class="ui-bar top">${back ? `<button type="button" class="ui-btn sm" data-ui-back data-tip="${esc(back)} (Backspace)">${glyph('back')}<span>${esc(back)}</span></button>` : ''}${ic ? icon(ic) : ''}<b class="ttl pix">${esc(title)}</b>${extra}
     <button type="button" class="ui-btn sm sq" data-ui-close${closeId ? ` id="${closeId}"` : ''} aria-label="${esc(closeLabel)}" data-tip="Close (Esc)">${glyph('close')}</button></div>`;
 }
 
@@ -87,6 +87,11 @@ export function installUI() {
   document.addEventListener('keydown', e => {
     tabbed = e.key === 'Tab'; // a tip for the keyboard only when someone tabs to it, not when a window opens
     if (e.key === 'Escape') hideTip();
+    // Backspace takes the Back button of the window you are in, unless you are typing
+    if (e.key === 'Backspace' && !e.repeat && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '') && !e.target.isContentEditable) {
+      const b = [...document.querySelectorAll('[data-ui-back]')].filter(shown).pop();
+      if (b) { e.preventDefault(); e.stopPropagation(); b.click(); return; }
+    }
     // Arrow keys move along tabs and radio choices, as they do everywhere else.
     if (!/^Arrow|^Home$|^End$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
     const b = e.target.closest && e.target.closest('[role=tab], [role=radio]'); if (!b) return;

@@ -129,5 +129,8 @@
 /* A finger needs more room than the mark shows. */
 @media (pointer: coarse) { .bd-l.dot::before { content: ''; position: absolute; inset: -12px; } .rd .bd-x2 { min-width: 40px; min-height: 36px; } .rd .bd-ck { min-height: 36px; } }
 
+span.bd-want { display: inline-flex; align-items: center; gap: 4px; cursor: default; } .rd span.bd-want .btn { margin-left: 6px; background: #fff; color: #2b2433; }
+
 /* the open case over the board */
+.stp-tabs > b small { font-weight: 600; font-size: 13px; color: #2f6e3c; margin-left: 8px; } .rd .stp-tabs button small { margin-left: 8px; padding: 1px 5px; font: 650 11.5px var(--body); background: #7e2620; color: #fff; } .rd .stp-tabs button.ok small { background: #2f6e3c; }
 .stp-acts { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 6px; vertical-align: middle; } #dStale { display: block; margin-top: 4px; } #dStale[hidden] { display: none; } #dRes { scroll-margin-top: 128px; }
