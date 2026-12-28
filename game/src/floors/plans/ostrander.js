@@ -77,6 +77,6 @@ export default {
   extras: [
     [18.5, 7.5, 'up', 'type', 'customs broker'], [22.1, 10.9, 'up', 'sittalk', 'customs broker'], [24.6, 6, 'down', 'phone', 'entry clerk'], [9.6, 6.8, 'up', 'read', 'records clerk'],
     [8.4, 22, 'down', 'write', 'document clerk'], [8.4, 24.4, 'up', 'listen', 'truck driver', { outfit: 'hivis', top: 'hivis', inner: 'navy', bottom: 'denim' }], [2, 22.9, 'down', 'sit', 'driver', { outfit: 'bomber', top: 'olive' }], [3.4, 22.9, 'down', 'eat', 'driver', { outfit: 'hivis', top: 'hivis', inner: 'charcoal', bottom: 'navy' }],
-    [22.6, 22.1, 'up', 'type', 'seal examiner'], [12.8, 19.4, 'up', 'think', 'sample examiner'], [35.5, 22.5, 'right', 'eat', 'entry clerk'],
+    [22.6, 22.1, 'up', 'type', 'seal examiner'], [12.8, 19.4, 'up', 'think', 'sample examiner'], [35.5, 22.5, 'right', 'eat', 'entry clerk'], { x: 31, y: 5.95, z: 6.05, face: 'down', do: 'sit', role: 'importer', look: { outfit: 'blazer', top: 'camel' } },
   ],
 };
