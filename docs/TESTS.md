@@ -4,7 +4,7 @@
 |---|---|---|
 | `npm run test:changed` | what covers the files you changed since your base branch | 1 to 12 minutes |
 | `npm run test:quick` | every check that needs no browser, the build, the street and one round by hand | under 2 minutes |
-| `npm test` | everything | 25 to 35 minutes; `--part=k/n` splits it between computers |
+| `npm test` | everything | `--part=k/n` splits it between computers |
 
 `node tests/run_all.mjs --list` prints every step with what it checks; the options are at the top of the second half of
 `tests/run_all.mjs`. The steps are the list at the top of that file: add yours there, one line, name first.
