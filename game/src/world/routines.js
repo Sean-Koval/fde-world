@@ -59,6 +59,20 @@ export function activitySpots(map, grid, mask) {
     const a = place(Math.floor((b.x + b.w / 2) / T), Math.floor((b.y + b.h + 5) / T), 'up');
     if (a && Math.abs(prop.x - a.x) < 40) spots.push({ kind: 'look', prop, places: [a] });
   }
+  // Waiting for the tram: on the platform, facing the rails.
+  for (const st of map.tramStops || []) {
+    const pf = st.platform, v = st.axis === 'v';
+    for (let y = pf.y0; y <= pf.y1; y++) for (let x = pf.x0; x <= pf.x1; x++) {
+      // (the platform itself is not a walking lane: it is enough that one runs right beside it)
+      if (!grid.walkable(x, y) || rails.has(grid.idx(x, y)) || ![[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => open(x + i, y + j))) continue;
+      const a = { tx: x, ty: y, x: x * T + 8, y: y * T + 12, dir: 'down' };
+      if (doors.some(d => Math.hypot(d.x - a.x, d.y - a.y) < 30)) continue;
+      const off = v ? st.rail.x - a.x : st.rail.y - a.y;
+      if (Math.abs(off) < 11 || Math.abs(off) > 44) continue;
+      a.dir = v ? (off > 0 ? 'right' : 'left') : off > 0 ? 'down' : 'up';
+      spots.push({ kind: 'wait', stop: st.id, places: [a] });
+    }
+  }
   return spots;
 }
 const LOOK = /^(wayfinder|statue|kiosk|fountain|flower_bed|planter$|mailbox|coffee_cart|tree_seat$)/;

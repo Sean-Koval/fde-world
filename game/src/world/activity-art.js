@@ -22,6 +22,7 @@ export function showActivity(scene, p) {
   const act = doing => { s.anims.timeScale = 1; playPerson(s, doing, a.dir); };
   const ink = 0x211d2c, white = 0xfff8e7;
   if (kind === 'look') { act(t < 900 ? 'idle' : LOOKS[prop.name] || (t % 5200 < 3400 ? 'idle' : 'phone')); return; }
+  if (kind === 'wait') { act(t % 9000 < 4200 ? 'idle' : t % 18000 < 9000 ? 'phone' : 'read'); return; }
   if (kind === 'chat' || kind === 'group') {
     // each has a turn; now and then the listeners laugh
     const turn = Math.floor(t / 1900), speaking = index === turn % plan.people.length;

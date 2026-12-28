@@ -1,5 +1,5 @@
 {
- "_about": "What people on the street say. residents: sixteen neighbours, each with a job, the hours they like to do things (day), what their hands do when they stand about (habit), and short stories. A story is one or two lines about their own work that happens to hold a piece of craft (topic). Nothing here names a company's problem, a hidden fact, a number to discover or a design. {company} is only used in 'after' lines and names the place you just came out of. Every line fits a small bubble: 100 characters at most. Tests: tests/round/street.test.mjs.",
+ "_about": "What people on the street say. residents: sixteen neighbours, each with a job, the hours they like to do things (day), what their hands do when they stand about (habit), (dog: who they bring along) and short stories. A story is one or two lines about their own work that happens to hold a piece of craft (topic). Nothing here names a company's problem, a hidden fact, a number to discover or a design. {company} is only used in 'after' lines and names the place you just came out of. Every line fits a small bubble: 100 characters at most. Tests: tests/round/street.test.mjs.",
  "residents": [
   { "name": "Nell", "job": "Fixes bicycles", "habit": "think", "day": { "morning": "errand", "lunch": "bench", "evening": "chat" }, "stories": [
    { "topic": "ask", "lines": ["A man told me his brakes were bad, so I had him ride a lap. It was the tire.", "I get people to show me now. They tell it wrong, and they don't mean to."] },
@@ -33,7 +33,7 @@
    { "topic": "ask", "lines": ["The map says there are nine doors on my lane. There are eleven.", "If you want to know how a place runs, walk it with whoever does it every day."] },
    { "topic": "design", "lines": ["Easy letters go through the slot. For the odd ones, I knock.", "I don't guess with the odd ones. People mind about those."] },
    { "topic": "launch", "lines": ["When we got new sorting shelves, we kept the old ones two more weeks.", "We needed them twice. I slept fine."] } ] },
-  { "name": "Otis", "job": "Retired bookkeeper", "habit": "think", "day": { "morning": "bench", "lunch": "meal", "afternoon": "look" }, "stories": [
+  { "name": "Otis", "dog": "scruff", "job": "Retired bookkeeper", "habit": "think", "day": { "morning": "bench", "lunch": "meal", "afternoon": "look" }, "stories": [
    { "topic": "exec", "lines": ["My old boss read one page, so I wrote one page.", "What it costs, what it saves, what I needed. It got signed in the hallway."] },
    { "topic": "ask", "lines": ["I'd ask what a thing cost them last month. If they didn't know, I asked who did.", "There's always a Margaret. Find Margaret."] },
    { "topic": "scope", "lines": ["One year we wrote down everything we weren't going to do.", "People argued with it. That's how we found out what they cared about."] } ] },
@@ -45,7 +45,7 @@
    { "topic": "ask", "lines": ["A shop told me deliveries were slow, so I stood by their door for an hour.", "The doorbell was broken. That was all it was."] },
    { "topic": "launch", "lines": ["My first week in a new part of town, I carry half a bag.", "I learn the dogs. Then I carry the lot."] },
    { "topic": "scope", "lines": ["They asked if I could also do Sundays, parcels and fish.", "I said parcels now, and we'd talk about the fish."] } ] },
-  { "name": "Wes", "job": "Carpenter", "habit": "cross", "day": { "morning": "meal", "lunch": "chat", "afternoon": "errand" }, "stories": [
+  { "name": "Wes", "dog": "bramble", "job": "Carpenter", "habit": "cross", "day": { "morning": "meal", "lunch": "chat", "afternoon": "errand" }, "stories": [
    { "topic": "ask", "lines": ["People ask me for a shelf. I ask what's on the floor right now.", "Half the time it's a cupboard they're after."] },
    { "topic": "split", "lines": ["I cut the piece everything else leans on first.", "If that one's off, the rest is firewood."] },
    { "topic": "design", "lines": ["I could make it clever. I make it so their cousin can fix it.", "I won't be there when the hinge goes."] } ] },
@@ -84,6 +84,7 @@
   "bench": [["This is my favorite seat. I can hear the tram bell from here."], ["Five minutes sitting down, and I've remembered what I came out for."], ["There's room if you need a minute, too."], ["I do my best thinking here. Then I forget to write it down."]],
   "meal": [["I asked for extra pickles. I think I got the whole jar.", "Want one?"], ["The baker saves the end of the loaf for me. It's the best part."], ["I missed the tram, so I ordered soup. I might miss the next one too."], ["I always say I'll try something new. Then I get the soup."]],
   "fish": [["See that red float? Watch how it dips just before a bite."], ["Best catch I've had here was a pair of reading glasses.", "They fit, too."], ["You can't hurry it. You can pick a better spot, though."], ["If it goes under, give me a nudge. Last time I dozed off."]],
+  "wait": [["It's due. It's always due."], ["I can see it from here, two streets away. It can see me too."], ["I like the seat by the front window. Don't tell anyone."], ["If I miss it I walk, and I get there first about half the time."]],
   "look": [["I've lived here for years and I still check the map."], ["Someone polished this. You notice when a thing gets looked after."], ["I'm meeting a friend here. One of us is early, or one of us is lost."], ["I like to stand here a minute before I go in anywhere."]]
  },
  "small": {

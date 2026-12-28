@@ -6,6 +6,8 @@ import { residentAt, residentLines, status, wishes, suits, hasUmbrella, indoors,
 import { converse } from './conversation.js';
 import { actPerson, facePerson } from './people.js';
 import { Brollies, emote, clearEmotes } from './brolly.js';
+import { Riders } from './riders.js';
+import { Dogs } from './dogs.js';
 import { StreetNews } from './streetnews.js';
 import { A, ensurePerson } from './assets.js';
 import { astar, simplify } from './pathfind.js';
@@ -54,6 +56,8 @@ export class Pedestrians {
       person.spot = { kind: 'resident', id, person, door: { x, y }, stand: s };
       this.list.push(person);
     }
+    this.dogs = new Dogs(scene, this.list);
+    this.riders = new Riders(this);
   }
   // The hour and the sky, as everybody on the street sees them.
   now() {
@@ -71,13 +75,13 @@ export class Pedestrians {
     const p = near[(this.rnd() * Math.min(8, near.length)) | 0];
     if (!p) return;
     const want = wishes(p.r, period).filter(k => suits(k, sky));
-    for (const kind of [want[0], want[1 + ((this.rnd() * (want.length - 1)) | 0)], this.turn++ % 2 ? 'chat' : 'look']) {
+    for (const kind of [want[0], want[1 + ((this.rnd() * (want.length - 1)) | 0)], ['chat', 'look', 'wait'][this.turn++ % 3]]) {
       if (kind === 'errand' || kind === 'home') { if (this.goIndoors?.(p, player, kind === 'home' ? 26000 : 6000)) return; }
       else if (kind && this.seat(kind, player, p, distance)) return;
     }
   }
   seat(kind, player, p, distance) {
-    if ([...this.routines.active].filter(r => r.spot.kind === kind).length >= (kind === 'chat' || kind === 'look' ? 2 : 1)) return false;
+    if ([...this.routines.active].filter(r => r.spot.kind === kind).length >= (kind === 'chat' || kind === 'look' || kind === 'wait' ? 2 : 1)) return false;
     const candidates = this.spots.filter(s => s.kind === kind && s.places.every(a => distance(a) > 48) && distance(s.places[0]) < 620);
     candidates.sort((a, b) => distance(a.places[0]) - distance(b.places[0]));
     // not always the nearest: any of the first few, starting somewhere different each time
@@ -96,7 +100,7 @@ export class Pedestrians {
       if (!p || distance(p) > 540) return false;
       people.push(p);
     }
-    const duration = { chat: 9500, group: 13000, bench: 13500, meal: 16500, fish: 24000, look: 6500 }[spot.kind] + this.rnd() * 3800;
+    const duration = { chat: 9500, group: 13000, bench: 13500, meal: 16500, fish: 24000, look: 6500, wait: 30000 }[spot.kind] + this.rnd() * 3800;
     const plan = this.routines.reserve(spot, people, duration, (p, r) => {
       clearActivity(p, r);
       p.path = p.goal = p.dest = p.onArrive = null;
@@ -227,9 +231,22 @@ export class Pedestrians {
     }
     if (p.visit) this.dropVisit(p);
     p.rush = 0; p.errand = null;
-    p.path = this.pickTarget(p, player, avoid, 20) || this.retreat(p, avoid);
+    // a way whose first steps don't brush past them either; failing that, straight back
+    const clear = r => { const [x, y] = r[0], dx = x - p.s.x, dy = y - p.s.y, l = Math.hypot(dx, dy) || 1, px = player.x - p.s.x, py = player.y - p.s.y; return (px * dx + py * dy) / l <= 0 || Math.abs(px * dy - py * dx) / l >= CLOSEST; };
+    p.path = null;
+    for (let i = 0; i < 5 && !p.path; i++) { const r = i < 3 ? this.pickTarget(p, player, avoid, 12) : this.retreat(p, avoid); if (r && (!avoid || clear(r))) p.path = r; }
+    if (!p.path && avoid) { const home = this.nearestAway(p, player, avoid); if (home) p.path = [home]; }
     p.held = 0; p.stall = 0; p.passing = 0; p.cx = p.s.x; p.cy = p.s.y;
     if (!p.path) { p.wait = 300 + this.rnd() * 500; this.idle(p, p.dir); }
+  }
+  // The middle of a tile beside them that is further from the player than they are now.
+  nearestAway(p, player, avoid) {
+    const W = this.grid.w, cx = Math.floor(p.s.x / T), cy = Math.floor((p.s.y - 4) / T), now = Math.hypot(player.x - p.s.x, player.y - p.s.y); let best = null, bd = now;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const x = cx + dx, y = cy + dy, i = y * W + x; if ((dx && dy) || !this.grid.inside(x, y) || !this.mask[i] || !this.grid.walkable(x, y) || avoid.has(i)) continue;
+      const d = Math.hypot(player.x - x * T - 8, player.y - y * T - 12); if (d > bd) { bd = d; best = [x * T + 8, y * T + 12]; }
+    }
+    return best;
   }
   // No way past: walk off to a nearby spot that can be reached without going through the player.
   retreat(p, avoid) {
@@ -309,6 +326,8 @@ export class Pedestrians {
     if ((this.nodT = (this.nodT || 0) - ms) <= 0) { this.nodT = 700; this.greet(); }
     for (let i = 0; i < this.list.length; i++) this.step(this.list[i], i, dt, ms, player, pace, sky);
     this.brollies.update(this.list, sky === 'rain');
+    this.dogs.update(dt, player);
+    this.riders.update(ms);
   }
   // Neighbours know each other: whoever is standing waves at somebody walking by.
   greet() {
@@ -368,7 +387,7 @@ export class Pedestrians {
       const along = (px * dx + py * dy) / d, off = Math.abs(px * dy - py * dx) / d;
       const inWay = along > 0 && off < CLOSEST + 1.5 && along - CLEAR < d;
       if (inWay && !(p.dodge > 0) && pace < 20) { p.dodge = 450; if (this.bypass(p, player)) return; }
-      if (inWay && pd < CLEAR) {
+      if (inWay && off < CLOSEST && pd < CLEAR) {
         p.held = (p.held || 0) + ms; p.v = 0;
         this.idle(p, p.dir);
         if (p.held > 350) this.reroute(p, player, true);
