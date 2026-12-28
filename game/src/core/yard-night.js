@@ -349,8 +349,10 @@ export function nightLog(sysId, seed, lv = 0, avoid = []) {
     }
     K.after(job, c).forEach((x, k) => add(kind === 'slow.hammer' ? hit.m + 70 : late + k * 0.1, x)); add(kind === 'slow.hammer' ? hit.m + 1.1 + r() * 0.3 : Math.max(job.due + 20, late + 20), K.end(job, c), 'trap');
     // trouble that the job handled well: the same kind of loud line, with the right next step under it
-    const fine = pick(r, HANDLED.filter(h => h[0] !== dial)), fm = kind !== 'load.go' && r() < 0.5 && hit.m - START >= 30 ? START + 6 + r() * (hit.m - START - 20) : hit.m + 15 + r() * Math.max(5, late - hit.m - 30);
+    const okay = HANDLED.filter(h => h[0] !== dial), fine = pick(r, okay), fm = kind !== 'load.go' && r() < 0.5 && hit.m - START >= 30 ? START + 6 + r() * (hit.m - START - 20) : hit.m + 15 + r() * Math.max(5, late - hit.m - 30);
     if (lv > 0 || r() < 0.6) { add(fm, fine[1](c)); add(fm + 0.6 + r() * 1.5, fine[2](c)); }
+    // from Yard lead on, a second one of those
+    if (lv >= 3) { const more = okay.find(h => h !== fine), m2 = fm > hit.m ? START + 4 + r() * Math.max(1, hit.m - START - 12) : hit.m + 12 + r() * Math.max(5, late - hit.m - 26); if (kind !== 'load.go' && Math.abs(m2 - hit.m) > 4) { add(m2, more[1](c)); add(m2 + 0.6 + r() * 1.5, more[2](c)); } }
     // the rest of the page: harmless lines, some of them loud
     const want = LEN[Math.max(0, Math.min(4, lv | 0))]; let q = 0;
     while (L.length < want && q < noise.length) { const m = START + 2 + r() * (late - START - 4); if (Math.abs(m - hit.m) > 1) add(m, noise[q]); q++; }

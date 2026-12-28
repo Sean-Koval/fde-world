@@ -14,6 +14,7 @@ import { STATE_TEXT } from './minimap-colors.js';
 import { iconsVersion } from './mapicons.js';
 import { paintLater, paintsAway } from './painter.js';
 import { planRoute } from './maproute.js';
+import { freshIds } from './mapnew.js';
 
 const T = 16, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const FULL = [4, 1, 202, 160]; // what the whole-world view has to show, in tiles
@@ -55,8 +56,8 @@ export function whereYouAre(here) {
 }
 
 export class MapView {
-  constructor(host, { here = 'city', focus = 'world', list = [], lock = false, zoomTo = null, onPick = null, onGround = null, onHover = null, title = 'Map' } = {}) {
-    Object.assign(this, { host, here, list, lock, onPick, onGround, onHover, sel: null, route: null, alive: true });
+  constructor(host, { here = 'city', focus = 'world', list = [], lock = false, zoomTo = null, onPick = null, onGround = null, onHover = null, onGo = null, done = null, title = 'Map' } = {}) {
+    Object.assign(this, { host, here, list, lock, onPick, onGround, onHover, onGo, done, fresh: freshIds(list), sel: null, route: null, alive: true });
     this.P = mapPlaces(list); this.sites = mapSites(list); this.season = currentSeason();
     host.classList.add('mv'); host.classList.toggle('mv-still', !!world.reducedMotion);
     host.innerHTML = `<div class="mv-cam"><canvas class="mv-base" aria-hidden="true"></canvas><canvas class="mv-near wm-img" aria-hidden="true"></canvas>
@@ -159,8 +160,8 @@ export class MapView {
       }
     }
     for (const [st, b] of sites) {
-      const on = this.sel === st.id; if (!st.name || !(on || (close ? st.kind !== 'mark' || !small : st.state === 'weekly'))) continue;
-      items.push({ id: st.id, box: b, site: st, prio: on ? 120 : st.state === 'weekly' ? 110 : st.state === 'hq' ? 85 : st.state === 'locked' ? 70 : 80, must: true, tight: close, forms: nameForms(st.name, st.short || st.name, b[2], fs, { full: !small || on || st.state === 'weekly' }) });
+      const on = this.sel === st.id; if (!st.name || !(on || (close ? st.kind !== 'mark' || !small : st.state === 'weekly' || st.co?.open))) continue;
+      items.push({ id: st.id, box: b, site: st, prio: on ? 120 : st.co?.open ? 115 : st.state === 'weekly' ? 110 : st.state === 'hq' ? 85 : st.state === 'locked' ? 70 : 80, must: true, tight: close, forms: nameForms(st.name, st.short || st.name, b[2], fs, { full: !small || on || st.state === 'weekly' || !!st.co?.open }) });
     }
     const laid = layoutLabels(items, blocks, [3, 3, this.vw - 6, this.vh - 6], { gap: 2, pad: 2, far: !small }), { dropped } = laid, of = Object.fromEntries(items.map(i => [i.id, i]));
     // a district's name on a small map only where it sits over, under or on its own block: further off it would name the wrong streets
@@ -170,13 +171,14 @@ export class MapView {
     const plate = (p, ox, oy, cls, col) => `<span class="mv-name ${cls}" style="left:${p.x - ox}px;top:${p.y - oy}px;width:${p.w}px;height:${p.h}px${col ? `;--c:${col}` : ''}">${of[p.id].forms[p.form].lines.map(l => `<span>${esc(l)}</span>`).join('')}</span>`;
     const px = v => v.toFixed(1), html = [], reach = !close && sites.length && sites.find(([st]) => st.kind === 'company')?.[1][2] >= 28;
     for (const p of placed) if (of[p.id].district) html.push(plate(p, 0, 0, 'dist', of[p.id].district.color));
-    for (const r of REGIONS) { const p = at['r:' + r.id]; if (p) html.push(`<button type="button" class="wm-place${this.sel === 'r:' + r.id ? ' sel' : ''}${r.id === this.here ? ' here' : ''}" data-key="r:${r.id}" data-region="${r.id}" aria-label="${esc(r.name)}${r.id === this.here ? ', you are here' : ''}: show what's here" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;--fs:${ps}px">${of[p.id].forms[p.form].lines.map(l => `<span>${esc(l)}</span>`).join('')}</button>`); }
+    for (const r of REGIONS) { const p = at['r:' + r.id]; if (p) html.push(`<button type="button" class="wm-place${this.sel === 'r:' + r.id ? ' sel' : ''}${r.id === this.here ? ' here' : ''}" data-key="r:${r.id}" data-region="${r.id}" aria-label="${esc(r.name)}${r.id === this.here ? ', you are here' : ''}: show what's here" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;--fs:${ps}px">${of[p.id].forms[p.form].lines.map(l => `<span>${esc(l)}</span>`).join('')}${this.done?.[r.id] ? `<i class="wm-bar-i" style="--p:${Math.round(100 * this.done[r.id][0] / this.done[r.id][1])}%"></i>` : ''}</button>`); }
     for (const [st, b] of sites) {
       if (st.kind === 'mark') { const p = at[st.id]; if (p) html.push(plate(p, 0, 0, 'mark')); continue; }
-      if (!close && !reach && st.state !== 'weekly' && this.sel !== st.id) continue; // too small to press: the place's own button zooms in
+      const run = !!st.co?.open, fresh = this.fresh.has(st.id); if (!close && !reach && !run && !fresh && st.state !== 'weekly' && this.sel !== st.id) continue; // too small to press: the place's own button zooms in
       const p = at[st.id];
-      html.push(`<button type="button" class="mv-site st-${st.state}${this.sel === st.id ? ' sel' : ''}" data-key="${esc(st.id)}" data-id="${esc(st.id)}" ${close || this.sel === st.id ? '' : 'tabindex="-1"'} aria-label="${esc(siteLabel(st))}" style="left:${px(b[0])}px;top:${px(b[1])}px;width:${px(b[2])}px;height:${px(b[3])}px;--fs:${fs}px"><i></i>${p ? plate(p, b[0], b[1], 'co st-' + st.state, st.color) : ''}</button>`);
+      html.push(`<button type="button" class="mv-site st-${st.state}${run ? ' run' : ''}${this.sel === st.id ? ' sel' : ''}" data-key="${esc(st.id)}" data-id="${esc(st.id)}" ${close || this.sel === st.id ? '' : 'tabindex="-1"'} aria-label="${esc(siteLabel(st))}${run ? ', your round is open here' : fresh ? ', new' : ''}" style="left:${px(b[0])}px;top:${px(b[1])}px;width:${px(b[2])}px;height:${px(b[3])}px;--fs:${fs}px"><i></i>${run ? '<em class="mv-tag run"></em>' : fresh ? '<em class="mv-tag new">New</em>' : ''}${p ? plate(p, b[0], b[1], `co st-${st.state}${run ? ' run' : ''}`, st.color) : ''}</button>`);
     }
+    if (close) { const z = Math.max(22, stopSize(s * this.q) / this.q + 6); for (const r of REGIONS) for (const t of this.P[r.id].stops) { const x = sx(r.x + t.x + 0.5) - z / 2, y = sy(r.y + t.y + 0.5) - z / 2; if ((!this.lock || r.id === this.lock) && inView([x, y, z, z])) html.push(`<button type="button" class="mv-stop${this.sel === 's:' + t.id ? ' sel' : ''}" data-key="s:${t.id}" data-stop="${t.id}" data-region="${r.id}" aria-label="${esc(t.name)}, tram stop" data-tip="${esc(t.name)}, tram stop" style="left:${px(x)}px;top:${px(y)}px;width:${px(z)}px;height:${px(z)}px"></button>`); } }
     if (inView(pin)) html.push(`<div class="wm-pin f-${me.facing}" aria-hidden="true" style="transform:scale(${z});left:${px(sx(me.x))}px;top:${px(sy(me.y))}px"><i class="wm-pulse"></i><i class="dir"></i><b></b></div>${at.you ? plate(at.you, 0, 0, 'you') : ''}`);
     this.layer.innerHTML = html.join(''); this.layer.style.setProperty('--fs', fs + 'px'); this.layer.style.setProperty('--dz', (small ? 8 : 10) + 'px');
     this.svg.setAttribute('viewBox', `0 0 ${this.vw} ${this.vh}`);
@@ -223,7 +225,7 @@ export class MapView {
     h.addEventListener('click', e => {
       if (moved && e.detail) { moved = false; e.stopPropagation(); return; }
       const b = e.target.closest('[data-id], [data-region]'); if (e.target.closest('.mv-zoom')) return;
-      if (b && !(b.classList.contains('in') && this.onGround)) { e.stopPropagation(); if (!b.classList.contains('in')) this.onPick?.(b.dataset.id ? { id: b.dataset.id } : { region: b.dataset.region }); return; }
+      if (b && !(b.classList.contains('in') && this.onGround)) { e.stopPropagation(); if (!b.classList.contains('in')) { if (e.detail > 1 && this.onGo) this.onGo(); else this.onPick?.(b.dataset.id ? { id: b.dataset.id } : b.dataset.stop ? { stop: b.dataset.stop, region: b.dataset.region } : { region: b.dataset.region }); } return; }
       if (this.onGround) { const [x, y] = xy(e); this.onGround(this.at.x + (x - this.vw / 2) / this.at.s, this.at.y + (y - this.vh / 2) / this.at.s); }
     });
     const hover = e => { const b = e.target.closest?.('.mv-site'); const id = b ? b.dataset.id : null; if (id !== this.hov) { this.hov = id; this.onHover?.(id); } };

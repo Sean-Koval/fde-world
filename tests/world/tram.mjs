@@ -45,22 +45,35 @@ const r = await page.evaluate(() => {
   const v0 = t.visits.length, l0 = t.laps; let maxGap = 0, gap = 0, moving = 0;
   for (let i = 0; i < 160 * 30; i++) { const before = t.s; t.update(1 / 30, far, none); if (t.s === before) gap += 1 / 30; else { moving++; maxGap = Math.max(maxGap, gap); gap = 0; } }
   out.visits = t.visits.slice(v0); out.laps = t.laps - l0; out.maxGap = maxGap; out.stops = t.stops.map(s => s.id); out.L = t.L;
-  // 2. the player on the rails ahead: get the tram moving, then stand 70 px in front of it
-  while (t.dwell > 0) run(0.1, far);
-  run(1.5, far);
-  const ahead = t.pointAt(t.s + 70), me = { x: ahead.x, y: ahead.y + 3 };
-  let closest = Infinity;
-  for (let i = 0; i < 10 * 30; i++) { t.update(1 / 30, me, none); const rel = t.relative(me.x, me.y - 3); if (rel !== null) closest = Math.min(closest, rel); }
-  out.ahead = { closest, v: t.v, rang: t.bellCool > 0 };
-  const sWait = t.s; if (ahead.seg?.axis === 'v') me.x += 48; else me.y += 48; run(4, me); // step off the rails, sideways to them
-  if (t.dwell > 0) { while (t.dwell > 0) run(0.1, me); run(2.5, me); } // a stop just ahead: it calls there first, then goes on
-  out.ahead.movedOn = t.wrap(t.s - sWait);
+  // 2. the player on the rails ahead: 70 px in front of it, from every part of the loop. (It used to be tried once, from
+  // wherever the clock had left the tram: near a corner, stepping off one row of rails led onto the next.)
+  const offRails = (x, y) => t.project(x, y - 3).d > 20;
+  const from = (s0) => {
+    t.s = s0; t.v = 38; t.dwell = 0; t.stopped = null; t.bellCool = 0; t.heldFor = 0; t.next = t.stops.reduce((b, st, i) => (t.wrap(st.s + 41 - s0) < t.wrap(t.stops[b].s + 41 - s0) ? i : b), 0);
+    const ahead = t.pointAt(t.s + 70), me = { x: ahead.x, y: ahead.y + 3 }, r = { s0, closest: Infinity };
+    for (let i = 0; i < 10 * 30; i++) { t.update(1 / 30, me, none); const rel = t.relative(me.x, me.y - 3); if (rel !== null) r.closest = Math.min(r.closest, rel); }
+    r.v = t.v; r.rang = t.bellCool > 0; const sWait = t.s;
+    [me.x, me.y] = [[48, 0], [-48, 0], [0, 48], [0, -48]].map(([dx, dy]) => [me.x + dx, me.y + dy]).find(p => offRails(...p)); run(4, me); // step off the rails, to whichever side is clear of them
+    if (t.dwell > 0) { while (t.dwell > 0) run(0.1, me); run(2.5, me); } // a stop just ahead: it calls there first, then goes on
+    r.movedOn = t.wrap(t.s - sWait); return r;
+  };
+  const tries = []; for (let s0 = 0; s0 < t.L; s0 += 23) tries.push(from(s0));
+  out.ahead = { n: tries.length, closest: Math.min(...tries.map(r => r.closest)), v: Math.max(...tries.map(r => r.v)), rang: tries.every(r => r.rang), movedOn: Math.min(...tries.map(r => r.movedOn)) };
   // 3. the player inside the tram's outline
   const mid = t.pointAt(t.s - 30), inside = { x: mid.x, y: mid.y + 3 }, sIn = t.s;
   run(5, inside);
   out.inside = { moved: t.wrap(t.s - sIn), alpha: t.cars[0].s.alpha };
   run(1, far);
   out.inside.alphaAfter = t.cars[0].s.alpha;
+  // 4. it waits for you: with you on the platform the doors stay open a good while longer, then it goes all the same
+  const stay = me => { t.standAt(st.id); t.held = 0; let n = 0; while (t.dwell > 0 && n < 60 * 30) { t.update(1 / 30, me, none); n++; } return n / 30; };
+  const st = t.stops[0], pf = st.platform, onIt = { x: (pf.x0 + pf.x1 + 1) * 8, y: (pf.y0 + pf.y1 + 1) * 8 + 3 };
+  out.wait = { near: stay(onIt), far: stay(far) };
+  // 5. its light: a beam, a tail lamp and the windows on the paving after dark, none of it by day; the engine draws it over the night
+  const lights = dark => { window.__world.darkness = dark; t.place(); return t.light.parts().filter(p => p.visible && p.alpha > 0.05).length; };
+  t.s = t.stops[0].s; const was = window.__world.darkness;
+  out.light = { night: lights(0.78), dusk: lights(0.2), day: lights(0), over: t.light.parts().every(p => p.depth > 9000) };
+  window.__world.darkness = was; t.place();
   // and the walk grid lets them off the rails: every rail tile has a walkable neighbour off the rails
   const rails = new Set(city.city.tram.rails.map(([x, y]) => `${x},${y}`)), grid = city.grid;
   let trapped = 0, gridOk = !!grid;
@@ -83,11 +96,13 @@ const order = r.visits.every((id, i) => i === 0 || want.indexOf(id) === (want.in
 check(order, 'it calls at the stops in order round the loop');
 check(r.laps >= 2, `it makes laps (${r.laps} in 160 s on a ${r.L} px loop)`);
 check(r.maxGap < 6, `it never stands still longer than a stop's wait when nobody is in the way (longest ${r.maxGap.toFixed(1)} s)`);
-check(r.ahead.closest > 8 && r.ahead.v < 1, `with the player on the rails ahead it stops short (front ${r.ahead.closest.toFixed(0)} px away, speed ${r.ahead.v.toFixed(1)})`);
+check(r.ahead.closest > 8 && r.ahead.v < 1, `from ${r.ahead.n} places round the loop, with the player on the rails ahead it stops short (front at least ${r.ahead.closest.toFixed(0)} px away, speed ${r.ahead.v.toFixed(1)})`);
 check(r.ahead.rang, 'and rings its bell while it waits');
-check(r.ahead.movedOn > 20, `once the player steps off it drives on (${r.ahead.movedOn.toFixed(0)} px in 4 s)`);
+check(r.ahead.movedOn > 20, `once the player steps off it drives on (${r.ahead.movedOn.toFixed(0)} px at least in 4 s)`);
 check(r.inside.moved < 0.5 && r.inside.alpha < 1, `with the player inside its outline it stays put and turns see-through (moved ${r.inside.moved.toFixed(1)} px, alpha ${r.inside.alpha})`);
 check(r.inside.alphaAfter === 1, 'and turns solid again once they are clear');
+check(r.wait.far < 5 && r.wait.near > r.wait.far + 8 && r.wait.near < 25, `it holds its doors for someone on the platform (${r.wait.near.toFixed(1)} s, ${r.wait.far.toFixed(1)} s with nobody there)`);
+check(r.light.night >= 4 && !r.light.dusk && !r.light.day && r.light.over, `after dark it lights the rails and the paving, by day it doesn't (${r.light.night}, ${r.light.day} lights)`);
 check(r.grid.gridOk && r.grid.trapped === 0, `the walk grid lets the player on and off every rail tile (${r.grid.trapped} trapped)`);
 check(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
 

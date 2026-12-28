@@ -3,7 +3,7 @@
 import { bus } from '../bus.js';
 import { esc } from '../core/text.js';
 import { SET, calmMotion } from '../core/settings.js';
-import { icon as uiIcon, glyph, hasIcon } from '../ui/ui.js';
+import { icon as uiIcon, glyph, hasIcon, readingTime } from '../ui/ui.js';
 export { glyph };
 // A card that floats over the street and asks one thing: carry on with a round, meet Sam, try a drill. [data-a=go] / [data-a=x].
 export function offerCard({ ic, img, title, text = '', yes, no = 'Later', cls = '', label = '' }) {
@@ -58,7 +58,7 @@ export const icon = (name, opt = '') => { const n = OLD[name] || name, o = typeo
 // ---------- portraits: ART's people.js if present, else initials ----------
 import { playerSpec } from '../core/profile.js';
 import { worn } from '../core/cosmetics.js';
-import { pinned } from '../core/medals.js';
+import { pinnedLook } from '../core/medals.js';
 import { wornSpec } from '../art/cosmetics.js';
 const PEOPLE = import.meta.glob('../art/people.js');
 export const People = { mod: null };
@@ -69,7 +69,7 @@ export async function loadPeople() {
   return People.mod;
 }
 // You, with what you are wearing: the same figure that walks the city.
-export function meSpec(m = People.mod) { try { return wornSpec(playerSpec(m.PLAYER_SPEC), { ...worn(), medals: pinned() }); } catch (e) { return playerSpec(m.PLAYER_SPEC); } }
+export function meSpec(m = People.mod) { try { return wornSpec(playerSpec(m.PLAYER_SPEC), { ...worn(), medals: pinnedLook() }); } catch (e) { return playerSpec(m.PLAYER_SPEC); } }
 export function specFor(sc, id, role, exec) {
   const m = People.mod; if (!m) return null;
   // Sam is one person: the same face at every company, on the portrait and in the room (Office.js uses this look too)
@@ -108,9 +108,11 @@ function nextToast() {
   toastBusy = true;
   if (!toastEl || !toastEl.isConnected || (t.root && !t.root.contains(toastEl))) { if (toastEl) toastEl.remove(); toastEl = document.createElement('div'); toastEl.className = 'rd-toast'; toastEl.setAttribute('role', 'status'); toastEl.setAttribute('aria-live', 'polite'); (t.root || document.body).appendChild(toastEl); }
   toastEl.textContent = t.msg; toastEl.className = 'rd-toast on ' + t.kind;
-  const show = () => { toastT = setTimeout(() => { if (toastQ.length) nextToast(); else { toastEl && toastEl.classList.remove('on'); toastT = setTimeout(nextToast, 260); } }, toastQ.length ? 2200 : 3200); };
+  const show = () => { toastT = setTimeout(() => { if (toastQ.length) nextToast(); else { toastEl && toastEl.classList.remove('on'); toastT = setTimeout(nextToast, 260); } }, toastQ.length ? 2200 : Math.min(5000, Math.max(3200, readingTime(t.msg)))); };
   show();
 }
+// A new step starts with a clean slate: notes about the last one don't pop up over it.
+export function dropToasts() { toastQ.length = 0; if (toastEl) toastEl.classList.remove('on'); clearTimeout(toastT); toastT = setTimeout(nextToast, 0); }
 export function whenToastsDone(fn) { if (!toastBusy && !toastQ.length) fn(); else toastIdle.push(fn); }
 
 // ---------- typewriter with per-character blips, tap to finish ----------

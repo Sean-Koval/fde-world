@@ -53,14 +53,19 @@ the first time it is needed (about 1 ms a frame) and walking and standing are wa
 | `phone` `read` `write` | busy with a phone, a page, a clipboard | yes |
 | `sit` `sittalk` `type` `eat` | on a chair or bench. The seat is 5 units up, so put them on the seat's front edge and give the chair the lower depth (the higher one when they face up) | yes |
 | `fish` | on a pier. The rod's tip is 12 units out and 18.5 up from the feet, sideways (3 higher on frame 3, the tug) | yes |
+| `brolly` `brollywalk` | standing and walking under an umbrella | yes |
 | `ride` `rideidle` | chosen by themselves when a ride is worn | yes |
 
 **Expressions:** `neutral content happy delight think worried skeptical annoyed surprised confused proud tired impressed
 relieved`. The old moods (`talk think happy worried neutral`) still work.
 
-**On the street** (`world/activity-art.js`): benches use `sit`, cafe tables `eat`, the pier `fish`, and two people who
-meet take turns with `talk` and `listen`. The file only seats them and draws the plate, the line and the bubble. A new
-activity is a spot in `routines.js` plus one `act('...')` line there.
+**On the street.** `world/life.js` moves people, `world/routines.js` finds places to do things (`bench`, `meal`, `fish`, a `chat` for
+two, a `group` of three, something to `look` at) and `world/activity-art.js` seats them and draws the plate, the line and the
+bubble. What someone wants to do comes from their own habits and the hour (`wishes` in `world/residents.js`); in the rain
+nobody sits, two in three open an umbrella (`world/brolly.js`, with the `brolly` and `brollywalk` movements) and the rest
+hurry. `world/visits.js` sends people into businesses and home at night. `world/streetnews.js` has a neighbour come over after a round, a side
+area or a medal. All words are in `data/street.json`: 100 characters at most, no company's problem, no figures. They come off a shuffled deck
+(`draw`), so nothing repeats back to back. A new activity is a spot in `routines.js` plus one `act('...')` line.
 
 ## Portraits
 

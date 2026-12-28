@@ -28,6 +28,7 @@
 // Walking: paved mid-block walks cut between twin buildings, the park paths join the walking lanes at both ends,
 // and the plaza opens to the promenades on all four sides, so any door reaches any other on foot.
 // tests/world/walkways.test.mjs checks the walking lanes, crossings, squares, doors and rails.
+import { STREET_META, dressStreets, dressLawns } from './streetset.js';
 import { hash2 } from './util.js';
 import { groundBase } from './occlude.js';
 import { cityWalk, railEnds, RAILS } from './edges.js';
@@ -45,6 +46,8 @@ export const promTile = (p, pos, off) => (p.axis === 'h' ? [pos, p.at + off] : [
 // city from being a grid of level boxes is its layout, in whole tiles: how far back each building stands (the paving in
 // front of it is its forecourt, so the street is wider there), the squares, the bays and the plaza's cut corners.
 const SETBACK = { co_harborview: 1, learn: 1, co_larchmont: 2, co_brightwater: 1, co_northfield: 2, co_graniteridge: 2, co_corranvale: 1 };
+// Px a building stands left or right of the middle of its plot, so that the two on a block leave a way through between them.
+const ASIDE = { co_brightwater: -8, co_ridgeview: 6, co_corranvale: -8, co_ashbykerr: 8, co_pellham: -2, co_larchmont: 3 };
 export const SOLID_TILES = new Set(['water', 'hedge', 'fence_h', 'fence_v', ...[...Array(15)].map((_, m) => 'water_' + [...'nsew'].filter((_, i) => (m + 1) >> i & 1).join(''))]);
 export const PED_TILES = new Set(['sidewalk', 'crosswalk_h', 'crosswalk_v', 'plaza', 'plaza_trim', 'path', 'floor_wood']);
 
@@ -126,6 +129,7 @@ export function buildCity(companies) {
     if (lot.kind === 'hq') continue;
     lot.at = ROAD_ROWS[lot.zone - 1]; lot.street = 'h' + lot.at;
     const b = lotBoxes(lot); if (!b) continue;
+    lot.cx += ASIDE[lot.style] || 0;
     lot.bottom -= (SETBACK[lot.kind === 'learn' ? 'learn' : lot.style] || 0) * T;
   }
 
@@ -187,8 +191,20 @@ export function buildCity(companies) {
     if (!inSpan('west', r + k)) for (let x = 0; x < 2; x++) set(x, r + k, 'grass_dark');
     if (!inSpan('east', r + k)) for (let x = W - 2; x < W; x++) set(x, r + k, 'grass_dark');
   }
-  // a street that doesn't lead out of town at the north stops in a short bay off its square, not a strip up to the trees
-  for (const c of ROAD_COLS) if (!openEnd('north', c)) for (let y = 2; y < ROAD_ROWS[0] - 6; y++) for (let k = 0; k < 3; k++) set(c + k, y, 'grass_lush');
+  // Garden borders: dug beds with a stone edging, laid in whole tiles on the lawns and in the corners of the plaza
+  // (painted by ground/bake.js). They read as lawn to everything else, so nobody is ever stuck behind one.
+  const borders = new Set();
+  const garden = (...boxes) => { for (const [x0, y0, x1, y1] of boxes) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { set(x, y, 'grass_lush'); borders.add(y * W + x); } };
+  // A street that doesn't lead out of town at the north ends in a small garden court off its square: a still pool, seats
+  // either side of it, and planting round the edge.
+  const courts = [];
+  for (const c of ROAD_COLS) if (!openEnd('north', c)) {
+    fill(c, 2, c + 2, ROAD_ROWS[0] - 3, 'grass'); fill(c - 1, 4, c + 3, 7, 'plaza'); fill(c, 3, c + 2, ROAD_ROWS[0] - 3, 'plaza'); fill(c, 5, c + 2, 6, 'water');
+    garden([c - 1, 2, c + 3, 2], [c - 1, 3, c - 1, 3], [c + 3, 3, c + 3, 3], [c - 1, 8, c - 1, 9], [c + 3, 8, c + 3, 8]);
+    courts.push({ x: c + 1, y: 5 });
+  }
+  // The one that does lead out (to the Spire) is a planted avenue: a border and a row of trees down either side.
+  for (const c of ROAD_COLS) if (openEnd('north', c)) garden([c - 1, 3, c - 1, 9], [c + 3, 3, c + 3, 9]);
   // the way out's own tiles are paved out through the border, the lane's too
   for (const side of ['north', 'south', 'west', 'east']) {
     const w = cityWalk(side); if (!w) continue;
@@ -239,11 +255,11 @@ export function buildCity(companies) {
   fill(27, 18, 44, 29, 'plaza');
   for (let x = 27; x <= 44; x++) { set(x, 18, 'plaza_trim'); set(x, 29, 'plaza_trim'); }
   for (let y = 18; y <= 29; y++) { set(27, y, 'plaza_trim'); set(44, y, 'plaza_trim'); }
-  // its corners are cut out into square planted beds, edged in the same granite, so the plaza is not one plain box
-  for (const [cx, cy, sx, sy] of [[27, 18, 1, 1], [44, 18, -1, 1], [27, 29, 1, -1], [44, 29, -1, -1]]) for (let a = 0; a < 4; a++) for (let b = 0; b < 3; b++) set(cx + a * sx, cy + b * sy, a < 3 && b < 2 ? 'grass_lush' : 'plaza_trim');
   // Financial park (A2): a gravel walk behind the banks, joined to the walking lane at both ends and by a
-  // cut-through, so it makes a loop with the street.
+  // cut-through, so it makes a loop with the street; and a narrow alley between the two banks down to their own street.
   for (let x = 3; x <= 19; x++) set(x, 20, 'path');
+  { const [l, q] = lots.filter(l => l.block === 'A' && l.zone === 2).map(l => lotBoxes(l)?.footprint).filter(Boolean).sort((a, b) => a.x - b.x);
+    if (!l || !q || (l.x + l.w + 5 <= 11 * T + 8 && q.x - 5 >= 11 * T + 8)) for (let y = 21; y <= ROAD_ROWS[1] - 3; y++) set(11, y, 'path'); }
   for (const x of [3, 11]) for (let y = 18; y <= 19; y++) set(x, y, 'path');
   // Mid-block walks: where two buildings in a block leave a gap of two tiles or more, a paved walk runs through the
   // block from the promenade behind it to the promenade in front, so you can cut between streets on foot.
@@ -271,7 +287,11 @@ export function buildCity(companies) {
   // Plaza entrances: the flagstones run out through a gap in the granite trim to the walking lane on all four sides.
   const plazaGates = [[38, 16, 40, 18], [38, 29, 40, 31], [44, 24, 46, 26], [25, 26, 27, 28]];
   for (const [x0, y0, x1, y1] of plazaGates) fill(x0, y0, x1, y1, 'plaza');
-  set(27, 29, 'plaza_trim'); // the west gate runs by the south-west bed: its last tile would be a sliver
+  // The plaza's corners are planted, each in a shape of its own that leaves every gate open and gives the seats a green
+  // back: round behind HQ, a short corner by the coffee cart, a long bed along the south side, a corner by the east gate.
+  garden([27, 18, 35, 18], [27, 19, 27, 24], [43, 18, 44, 18], [44, 19, 44, 22], [27, 29, 36, 29], [28, 28, 30, 28], [42, 29, 44, 29], [44, 28, 44, 28]);
+  // Beds where a district begins, under its name, and along the lawns that face the main street: no two alike.
+  garden([15, 18, 18, 18], [52, 18, 52, 19], [14, 37, 18, 37], [52, 37, 56, 37], [3, 37, 7, 37], [29, 37, 32, 37], [38, 37, 43, 37], [63, 37, 67, 37]);
 
   // forecourts: the paving between a building's front and the walking lane
   const forecourt = new Set();
@@ -292,6 +312,7 @@ export function buildCity(companies) {
     doorCols.get(row).push(Math.floor((b.apron.x + b.apron.w / 2) / T));
   }
   const JOIN = (n) => !!n && (n.startsWith('sidewalk') || n === 'path' || n === 'plaza');
+  const wideBeds = [];
   const stopOf = (p) => STOPS.find(s => s.prom === p.axis + p.at);
   for (const p of proms) {
     const lo = Math.min(...p.lanes), hi = Math.max(...p.lanes);
@@ -342,7 +363,31 @@ export function buildCity(companies) {
       if (stop && pos >= stop.from && pos <= stop.to) continue; // platform paving
       set(...xy(p, pos, 1), 'grass_lush');
     }
+    // Down the north-south streets the planting shifts from side to side: a bed there takes in the furniture zone on one
+    // side of the strip too, the next one the other side, so no two stretches of the street look the same.
+    p.wide = new Map(); // a run's first tile -> the zone (0 or 2) it takes in
+    if (p.axis === 'v') p.runs.forEach(([a, b], i) => {
+      if (b === a || (stop && a === stop.from)) return;
+      const free = [0, 2].filter(o => { for (let pos = a; pos <= b; pos++) { const [x, y] = xy(p, pos, o); if (railSet.has(y * W + x)) return false; } return true; });
+      const o = free.length > 1 ? ((i + (p.at === ROAD_COLS[0] ? 1 : 0)) % 2 ? 0 : 2) : free[0];
+      if (o == null) return;
+      p.wide.set(a, o);
+      for (let pos = a; pos <= b; pos++) { const [x, y] = xy(p, pos, o); set(x, y, 'grass_lush'); wideBeds.push([x, y]); }
+    });
   }
+  // A street that stops at the trees ends in a planted bed with a seat in front of it, looking back down the street, not in
+  // bare paving: [tile the seat stands on, the way it faces, the bed's middle].
+  const streetEnds = [];
+  for (const r of ROAD_ROWS) for (const side of ['west', 'east']) if (!openEnd(side, r)) {
+    const w = side === 'west';
+    if ((doorCols.get(r) || []).some(dc => Math.abs(dc - (w ? 4 : W - 5)) <= 2)) { garden(w ? [2, r, 2, r + 2] : [W - 3, r, W - 3, r + 2]); continue; } // a door just there: a slim bed, no seat
+    garden(w ? [2, r, 3, r + 2] : [W - 4, r, W - 3, r + 2]);
+    streetEnds.push({ x: w ? 4 : W - 5, y: r + 1, dir: w ? 'e' : 'w', bed: w ? 3 : W - 3 });
+  }
+  // (the granite round the plaza, and the gates' flagstones across the walking lanes, only marked where people cross while
+  // the streets were laid out: the lanes run past in one piece)
+  for (const [x0, y0, x1, y1] of plazaGates) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x < 27 || x > 44 || y < 18 || y > 29) set(x, y, 'sidewalk');
+  for (let y = 18; y <= 29; y++) for (let x = 27; x <= 44; x++) if (g[y][x] === 'plaza_trim') set(x, y, 'plaza');
   const tramStops = STOPS.map(s => {
     const p = proms.find(q => q.id === s.prom);
     const railOff = p.rails[0];
@@ -386,7 +431,7 @@ export function buildCity(companies) {
   const lanes = new Set(), crossings = new Set();
   for (const p of proms) for (let pos = p.from; pos <= p.to; pos++) {
     for (const o of p.lanes) { const [x, y] = xy(p, pos, o); lanes.add(y * W + x); }
-    if (p.open.get(pos) && !squareAt(...xy(p, pos, 1))) for (const o of [0, 1, 2]) { const [x, y] = xy(p, pos, o); crossings.add(y * W + x); }
+    if (p.open.get(pos) && !squareAt(...xy(p, pos, 1)) && !(p.axis === 'h' && streetEnds.some(e => e.y === p.at + 1 && Math.abs(e.x - pos) <= 2))) for (const o of [0, 1, 2]) { const [x, y] = xy(p, pos, o); crossings.add(y * W + x); }
   }
   for (const i of lanes) pl.forbid(i);
   for (const i of crossings) pl.forbid(i);
@@ -413,9 +458,21 @@ export function buildCity(companies) {
   place('fountain_lg', 39 * T + 8, 26 * T + 14, [[0, 0], [0, 2], [0, -2]], { anim: true });
   place('bench', 37 * T, 21 * T + 15, [[0, 0], [-4, 0], [0, -2]]); place('bench', 42 * T, 21 * T + 15, [[0, 0], [4, 0], [0, -2]]);
   place('bench_n', 37 * T, 28 * T + 13, [[0, 0], [-4, 0], [0, 2]]); place('bench_n', 42 * T, 28 * T + 13, [[0, 0], [4, 0], [0, 2]]);
-  place('coffee_cart', 42 * T + 8, 20 * T + 0, [[0, 0], [4, 0], [0, -4]]);
+  place('coffee_cart', 42 * T + 3, 19 * T, [[0, 0], [4, 0], [0, 4]]);
   place('bin', 35 * T + 6, 28 * T + 12, [[0, 0], [-2, 0]]); place('bin', 44 * T + 2, 21 * T + 14, [[0, 0], [2, 0]]);
   for (const x of [36, 42]) place('lamp', x * T + 8, 25 * T + 13, [[0, 0]], { lamp: true }); // the same distance either side of the fountain
+  for (const [x, y] of [[27.5, 20.6], [44.5, 20.2], [44.5, 29.4], [29, 29.2]]) place('tree_round', x * T, y * T + 6, [[0, 0], [0, -4], [-4, 0]]);
+
+  for (const e of streetEnds) {
+    place('bench_' + e.dir, e.x * T + (e.dir === 'e' ? 6 : 10), (e.y + 1) * T, [[0, 0], [0, -4]]);
+    place('tree_round', e.bed * T, e.y * T + 10, [[0, 0], [0, 4]]);
+    for (const k of [-1, 1]) place('bush', e.bed * T, (e.y + k) * T + (k < 0 ? 10 : 14), [[0, 0], [0, -k * 3]], { bed: true });
+  }
+  // the garden courts, and the trees down the way to the Spire
+  for (const c of courts) {
+    place('bench_e', (c.x - 3) * T + 9, (c.y + 2) * T - 2, [[0, 0], [0, -8]]); place('bench_w', (c.x + 3) * T + 7, (c.y + 2) * T - 2, [[0, 0], [0, -8]]);
+  }
+  for (const c of ROAD_COLS) if (openEnd('north', c)) for (const y of [4, 7, 10]) for (const x of [c - 1, c + 3]) place('tree_round', x * T + 8 + (x < c ? -3 : 3), y * T - 2, [[0, 0], [0, -4]]);
 
   // tram stops: a shelter on each platform, and a rack for bikes
   for (const s of tramStops) place(s.axis === 'h' ? 'tram_stop' : 'tram_stop_v', s.shelter.x, s.shelter.y, [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]], { stop: s.id });
@@ -524,7 +581,7 @@ export function buildCity(companies) {
       // a seat on the bed's long side, its back to the planting; a bin at the end of the longer ones
       if (n < 3) { if (h && south && MAIL.has(`${p.id}:${a}`)) set('mailbox', 0, T + 7, { bed: true }); continue; }
       if (h && south) { if (set('bench', 0, T + 3) && n >= 4) set('bin', 25, T + 3); }
-      else if (!h && zs.length) { const o = zs.length > 1 ? (sitTurn++ % 2 ? 2 : 0) : zs[0]; const k = (o - 1) * (T + 4); if (set(o ? 'bench_e' : 'bench_w', 0, k, { bed: true }) && n >= 5) set('bin', 25, k, { bed: true }); }
+      else if (!h && zs.length) { const o = zs.length > 1 ? 2 - (p.wide.get(a) ?? (sitTurn++ % 2 ? 0 : 2)) : zs[0]; if (o === p.wide.get(a)) continue; const k = (o - 1) * (T + 4); if (set(o ? 'bench_e' : 'bench_w', 0, k, { bed: true }) && n >= 5) set('bin', 25, k, { bed: true }); }
     }
   }
   // District signature at the doors: the Financial District's banks get a pair of brass bollards either side of the
@@ -544,8 +601,7 @@ export function buildCity(companies) {
   place('bush', 10 * T, 18 * T + 10, around); place('bush', 17 * T + 4, 19 * T + 14, around);
   // Health Row park (C2): pond garden west of the walk, a small grove and a flower bed east of it
   for (const [x, y] of [[52, 20.6], [64, 18.5], [68, 18.6], [66, 21.2], [69, 21.5]]) place('tree_round', x * T + 8, y * T + 14, around);
-  place('bench', 63 * T + 8, 21 * T + 12, around);
-  place('flower_bed', 66 * T, 19 * T + 12, around);
+  place('bench_n', 54 * T + 8, 23 * T, around); // looking north over the gravel to the pond
   // foundation planting: a shrub on the lawn at each front corner of a building, where the lawn has room
   for (const lot of lots) {
     const b = lotBoxes(lot); if (!b) continue;
@@ -580,6 +636,8 @@ export function buildCity(companies) {
     if (shut('west')) place(hash2(1, y) % 2 ? 'tree_round' : 'tree_pine', 1 * T, y * T + 14, [[0, 0]]);
     if (shut('east')) place(hash2(70, y) % 2 ? 'tree_round' : 'tree_pine', 70 * T + 16, y * T + 14, [[0, 0]]);
   }
+  const fronts = lots.map(lotBoxes).filter(Boolean).map(b => b.sprite);
+  dressStreets(pl, { ground: g, W, H, proms, stops: tramStops.map(s => s.platform), tileOf: xy, districtAt, fronts, shut: (x, y) => [lanes, crossings, railSet].some(q => q.has(y * W + x)) }); dressLawns(pl, { ground: g, W, H, busy: fronts }); // world/streetset.js
   const props = pl.props;
 
   // District paving (docs/CITY_DESIGN.md, "Districts"; painted by world/paving.js): each district's own setts where a
@@ -614,7 +672,7 @@ export function buildCity(companies) {
   const tram = { rails, path: [c(LOOP.x0, LOOP.y0), c(LOOP.x1, LOOP.y0), c(LOOP.x1, LOOP.y1), c(LOOP.x0, LOOP.y1)], stops: tramStops, branch, cut: railCut };
   const promenades = proms.map(p => ({ id: p.id, axis: p.axis, at: p.at, from: p.from, to: p.to, lanes: p.lanes, runs: p.runs, open: [...p.open].filter(([, o]) => o).map(([pos]) => pos), rails: p.rails }));
 
-  return { place: 'city', W, H, T, ground: g, lots, props, paving, dropped: pl.dropped, promenades, squares, walkways, tram, tramStops, ends, districts: DISTRICTS };
+  return { place: 'city', W, H, T, ground: g, borders: [...borders].map(i => [i % W, (i / W) | 0]), wideBeds, courts, lots, props, paving, dropped: pl.dropped, promenades, squares, walkways, tram, tramStops, ends, districts: DISTRICTS };
 }
 
 // ---------------------------------------------------------------- placement rules
@@ -661,6 +719,7 @@ export const PROP_META = {
   dbollard: { w: 10, h: 15, a: [0.5, 0.9333], c: [2, 10, 6, 3] },
   flagpole: { w: 20, h: 60, a: [0.5, 0.9667], c: [4, 53, 8, 4] },
   tree_seat: { w: 44, h: 52, a: [0.5, 0.9808], c: [3, 36, 38, 14] },
+  ...STREET_META, // stalls, tubs and lawn things (world/streetset.js)
 };
 export const LAMPS = new Set(['lamp', 'lamp_iron', 'lamp_basket', 'lamp_banner']);
 // Which way a seat faces (the way its sitter looks), and what a bike rack is. tests/world/props.test.mjs checks
@@ -776,7 +835,19 @@ function makePlacer(g, lots) {
   };
   let main = null;
   { const done = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) if (ped(i) && !done[i]) { const r = reach(i, new Set()); r.seen.forEach((v, j) => { if (v) done[j] = 1; }); if (!main || r.n > main.n) main = { start: i, n: r.n, seen: r.seen }; } }
-  let mainN = main.n;
+  // Does the network stay in one piece without these tiles? It does when the open tiles round them still reach each other,
+  // so the search stops as soon as it has met them all (a few steps, not a walk over the whole city).
+  const joined = (extra) => {
+    const want = new Set();
+    for (const i of extra) if (main.seen[i]) for (const d of [1, -1, W, -W]) { const j = i + d; if (j >= 0 && j < W * H && !(d === 1 && j % W === 0) && !(d === -1 && i % W === 0) && main.seen[j] && ped(j) && !extra.has(j)) want.add(j); }
+    if (want.size < 2) return true;
+    const [first] = want, seen = new Set([first]), q = [first]; want.delete(first);
+    for (const i of q) {
+      const x = i % W;
+      for (const j of [x < W - 1 ? i + 1 : -1, x > 0 ? i - 1 : -1, i + W, i - W]) if (j >= 0 && j < W * H && !seen.has(j) && ped(j) && !extra.has(j)) { seen.add(j); q.push(j); if (want.delete(j) && !want.size) return true; }
+    }
+    return false;
+  };
 
   const groundOk = (box) => {
     for (let y = Math.floor(box.y / T); y <= Math.floor((box.y + box.h - 1) / T); y++) for (let x = Math.floor(box.x / T); x <= Math.floor((box.x + box.w - 1) / T); x++) {
@@ -808,10 +879,7 @@ function makePlacer(g, lots) {
     const tiles = blockedTiles(b.base).map(([tx, ty]) => ty * W + tx).filter(i => ped(i));
     if (tiles.length) {
       const extra = new Set(tiles);
-      let start = main.start; if (extra.has(start) || !ped(start)) { start = -1; for (let i = 0; i < W * H; i++) if (main.seen[i] && ped(i) && !extra.has(i)) { start = i; break; } }
-      const lost = tiles.filter(i => main.seen[i]).length;
-      const r = reach(start, extra);
-      if (r.n !== mainN - lost) return (fits.why = 11, null);
+      if (!joined(extra)) return (fits.why = 11, null);
     }
     return { b, tiles };
   }
@@ -821,8 +889,7 @@ function makePlacer(g, lots) {
       const f = fits(name, x + dx, y + dy, extra.bed); if (!f) continue;
       props.push({ name, x: x + dx, y: y + dy, ...extra });
       (FOLIAGE.has(name) ? foliage : furniture).push(f.b);
-      for (const i of f.tiles) { if (main.seen[i]) { main.seen[i] = 0; mainN--; } blocked[i] = 1; }
-      if (!main.seen[main.start]) for (let i = 0; i < W * H; i++) if (main.seen[i]) { main.start = i; break; }
+      for (const i of f.tiles) { main.seen[i] = 0; blocked[i] = 1; }
       return true;
     }
     dropped.push({ name, x, y, why: fits.why });

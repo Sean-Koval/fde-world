@@ -88,10 +88,12 @@ function hook(game) {
 }
 function makeAnim(am, p, anim, dir, k) {
   const a = ANIMS[anim], s = strip(p, anim, dir);
-  finish(s);
+  // Someone in the street can start with one picture and get the rest a moment later: a crowd reaching for umbrellas
+  // in the same frame used to cost up to 40 ms.
+  if (p.soft) first(s); else finish(s);
   const f = (i, ms) => (ms ? { key: s.tk, frame: i, duration: ms } : { key: s.tk, frame: i });
   const frames = a.ms ? a.ms.map(([i, ms]) => f(i, ms)) : Array.from({ length: a.frames }, (_, i) => f(i));
-  const rate = anim === 'walk' ? WALK_FPS : anim === 'run' ? RUN_FPS : a.fps || 8;
+  const rate = anim === 'walk' || anim === 'brollywalk' ? WALK_FPS : anim === 'run' ? RUN_FPS : a.fps || 8;
   am.create({ key: k, frames, frameRate: rate, repeat: a.loop === false ? 0 : -1 });
 }
 
@@ -127,6 +129,7 @@ export function ensurePerson(scene, key, spec, opts = null) {
     first(strip(p, 'idle', 'down'));
   }
   const o = opts && typeof opts === 'object' ? opts : {};
+  if (o.soft) p.soft = true;
   warm(p, o.warm || ['walk', 'idle'], o.dirs || CARD);
   return key;
 }

@@ -12,6 +12,8 @@
 //   5. the tram's rails are paved and clear, round the green (plus the Harbor Park line west from it), with its
 //      stop's platform beside them;
 //   6. no prop was dropped for want of room, none stands on water or on a lane, and none touches another;
+//   (8, 9: every boat floats along its whole run and clears the pier; the deck at the pier's end is open and furnished)
+//      and every district has at least two things and a shrub that no other has (world/park-districts.js), off the boardwalk;
 //   7. the west gate lines up with the Docks' east path (rows and the y mapping both ways).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -142,20 +144,41 @@ for (const [label, list] of [['all companies', cos], ['three companies', parkCos
     check(!(a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y), `${label}: ${solid[i].name} and ${solid[j].name} don't overlap`);
   }
 
+  const kit = props.filter(p => p.name.startsWith('kit_')), where = new Map();
+  for (const p of kit) where.set(p.name, (where.get(p.name) || new Set()).add(p.district));
+  check([...where.values()].every(s => s.size === 1), `${label}: nothing of one district's stands in another`);
+  if (label === 'all companies') for (const d of PARK_DISTRICTS) { const own = new Set(kit.filter(p => p.district === d.name).map(p => p.name)); check(own.size >= 3, `${d.name} has things and a shrub of its own (${[...own].join(', ')})`); }
+  for (const p of kit.filter(p => PROP_META[p.name].c[2] > 0)) for (const [x, y] of blockedTiles(propBase(p))) check(!g[y][x].startsWith('floor') && g[y][x] !== 'path', `${label}: ${p.name} keeps off the boardwalk and the paths`);
+
   // 7. the way west to the Docks
   const end = park.ends.find(e => e.dir === 'west');
   check(!!end && end.zone === 'docks' && end.y0 === WEST_GATE.y0 && end.y1 === WEST_GATE.y1, `${label}: the west end leads to the Docks on rows ${WEST_GATE.y0}-${WEST_GATE.y1}`);
   for (let y = WEST_GATE.y0; y <= WEST_GATE.y1; y++) check(open(0, y) && open(1, y), `${label}: gate row ${y} is open at the edge`);
-  // 8. every boat floats: each hull's whole footprint is water (the sailing one along its whole run east)
-  for (const b of harbourBoats(park)) {
-    const xs = b.sails ? Array.from({ length: Math.floor((W * T - b.w) / 4) }, (_, i) => i * 4 + b.w / 2) : [b.x];
+  // 8. every boat floats: each hull's whole footprint is water, a boat under way along its whole run (so none ever sails through the pier or its deck)
+  const boats = harbourBoats(park)
+  for (const b of boats) {
+    const [from, to] = b.run || [b.x, b.x], xs = Array.from({ length: Math.floor((to - from) / 4) + 1 }, (_, i) => from + i * 4);
+    check(!b.run || (b.x >= from && b.x <= to), `${label}: the ${b.kind} starts on its run`);
     const dry = [];
     for (const cx of xs) for (let y = b.y - b.hull; y < b.y; y += 2) for (let x = cx - b.w / 2 + 2; x < cx + b.w / 2 - 2; x += 2) {
+      if (x < 0 || x >= W * T) continue; // (off the map: nobody sees it)
       const n = g[Math.floor(y / T)]?.[Math.floor(x / T)];
       if (!n || !n.startsWith('water')) dry.push(`${Math.floor(x / T)},${Math.floor(y / T)}:${n}`);
     }
     check(dry.length === 0, `${label}: the ${b.kind} boat floats, its hull all on water${dry.length ? ' (on ' + [...new Set(dry)].slice(0, 4).join(' ') + ')' : ''}`);
+    for (const [, , x, y] of b.tie || []) check(!g[Math.floor((y - 1) / T)][Math.floor(x / T)].startsWith('water'), `${label}: the ${b.kind}'s rope is made fast to the quay (${x},${y})`);
   }
+  const still = boats.filter(b => !b.run); // two that lie still never lie in each other
+  for (let i = 0; i < still.length; i++) for (let j = i + 1; j < still.length; j++) { const a = still[i], b = still[j]; check(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || a.y - a.hull >= b.y || b.y - b.hull >= a.y, `${label}: the ${a.kind} and the ${b.kind} have room`); }
+  check(boats.filter(b => b.run).length >= 3, `${label}: something is always under way`);
+
+  // 9. the end of the pier: a deck you can reach and stand on, with the light, a seat and the telescope, and its front edge open where the railing is
+  const d = park.pierHead, stand = [];
+  for (let y = d.y0; y <= d.y1; y++) for (let x = d.x0; x <= d.x1; x++) { check(g[y][x] === 'floor_wood', `${label}: the deck is planked at ${x},${y}`); if (open(x, y)) { stand.push([x, y]); check(seen.has(idx(x, y)), `${label}: you can walk to ${name(x, y)}`); } }
+  check(stand.length >= 11, `${label}: there is room on the deck (${stand.length} of 18 tiles)`);
+  const onDeck = (n) => props.some(p => p.name === n && p.x >= d.x0 * T && p.x <= (d.x1 + 1) * T && p.y >= d.y0 * T && p.y <= (d.y1 + 1) * T);
+  for (const n of ['pier_light', 'pier_scope', 'bench']) check(onDeck(n), `${label}: ${n} stands on the deck`);
+  for (let x = d.gap[0] / T; x < d.gap[1] / T; x++) check(open(x, d.y1) && water(x, d.y1 + 1), `${label}: the gap in the deck's railing opens on the water (${x})`);
 }
 check(DOCKS_GATE.y0 === HARBOR_PARK.y0 && DOCKS_GATE.y1 === HARBOR_PARK.y1, 'the park and the Docks agree on the Docks\' east path rows');
 check(gateToDocksY(docksToGateY(200)) === 200 && Math.floor(gateToDocksY(WEST_GATE.y0 * T + 8) / T) === HARBOR_PARK.y0, 'the gate rows map onto the Docks\' path rows and back');

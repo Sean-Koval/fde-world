@@ -29,6 +29,9 @@ export function winBar(title, { ic = '', back = '', closeId = '', closeLabel = '
     <button type="button" class="ui-btn sm sq" data-ui-close${closeId ? ` id="${closeId}"` : ''} aria-label="${esc(closeLabel)}" data-tip="Close (Esc)">${glyph('close')}</button></div>`;
 }
 
+// How long a message stays up: a moment to notice it, then about 15 letters a second, 7 seconds at most.
+export const readingTime = text => Math.min(7000, 1000 + 65 * String(text).length);
+
 const FOCUS = 'button:not([disabled]), a[href], input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 const shown = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
 export const focusables = el => [...el.querySelectorAll(FOCUS)].filter(shown);
@@ -88,10 +91,18 @@ export function installUI() {
     if (!/^Arrow|^Home$|^End$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
     const b = e.target.closest && e.target.closest('[role=tab], [role=radio]'); if (!b) return;
     const list = b.closest('[role=tablist], [role=radiogroup]'); if (!list) return;
+    // In a page of switches (data-rows) Up and Down go to the next switch; only Left and Right change one.
+    const page = /^Arrow(Up|Down)$/.test(e.key) && list.closest('[data-rows]');
+    if (page) {
+      const rows = [...page.querySelectorAll('[role=radiogroup]')].filter(shown), to = rows[rows.indexOf(list) + (e.key === 'ArrowDown' ? 1 : -1)];
+      e.preventDefault(); e.stopPropagation();
+      to?.querySelector('[tabindex="0"]')?.focus();
+      return;
+    }
     const all = [...list.querySelectorAll(`[role=${b.getAttribute('role')}]`)].filter(shown), i = all.indexOf(b); if (i < 0) return;
     const n = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : (i + (/Right|Down/.test(e.key) ? 1 : -1) + all.length) % all.length;
     e.preventDefault(); e.stopPropagation();
-    const pick = all[n], id = ['data-crtab', 'data-tab', 'data-set'].map(k => pick.hasAttribute(k) ? `[${k}="${pick.getAttribute(k)}"]${pick.dataset.v != null ? `[data-v="${pick.dataset.v}"]` : ''}` : '').join('');
+    const pick = all[n], id = ['data-crtab', 'data-tab', 'data-set', 'data-hud'].map(k => pick.hasAttribute(k) ? `[${k}="${pick.getAttribute(k)}"]${pick.dataset.v != null ? `[data-v="${pick.dataset.v}"]` : ''}` : '').join('');
     pick.focus(); pick.click();
     // Picking redraws most sheets: find the same choice again and keep the keyboard on it.
     if (!pick.isConnected && id) { const again = document.querySelector(id); if (again) again.focus(); }

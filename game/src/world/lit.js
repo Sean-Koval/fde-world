@@ -14,6 +14,7 @@
 import { hiddenBehind } from './occlude.js';
 
 export const LIT = 40, BODY = 41, FACE = 42;     // past Phaser's own blend modes
+const MOON = [0.3, 0.3, 0.32];      // what anybody outdoors gets from the sky after dark, on top of the lamplight: dark coats don't sink into dark paving
 const covered = (scene, p) => (scene.occ?.list || []).some(b => b.front > p.depth && hiddenBehind(b, p.x, p.y)); // behind a building
 const PERSON = /^ppl/;                 // every person's sheet is called ppl_something (world/people.js)
 
@@ -52,7 +53,7 @@ export function lightPeople(scene, night) {
     if (!(night.lit > 0.01) || !p.visible || p.alpha < 0.5 || p.depth > CEILING) return null;
     const v = scene.cameras.main.worldView; if (p.x < v.x - 16 || p.x > v.right + 16 || p.y < v.y || p.y > v.bottom + 40) return null;
     // without a graphics card the lamplight picture is laid over the ground alone, so all of their light comes from here
-    const foot = night.lightAt(p.x, p.y - 2), head = gl ? night.lightAt(p.x, p.y - 24) : [0, 0, 0], k = foot.map((f, i) => Math.max(0, f - head[i]) * night.lit * (1.08 - night.amb[i]) * (gl ? 1.25 : 0.9));
+    const foot = night.lightAt(p.x, p.y - 2), head = gl ? night.lightAt(p.x, p.y - 24) : [0, 0, 0], k = foot.map((f, i) => Math.max(0, f - head[i]) * night.lit * (1.08 - night.amb[i]) * (gl ? 1.25 : 0.9) + (night.moon ? MOON[i] * night.lit : 0));
     return Math.max(...k) > 0.03 ? k : null;
   };
   const each = (draw) => {

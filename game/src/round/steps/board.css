@@ -25,6 +25,9 @@
 
 .bd-l:not(.sel):not(.ask):not(.dot) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
+.bd-e.lit .ln { stroke: #d98a1f; stroke-width: 4; stroke-dasharray: none; }
+.bd-guide { fill: none; stroke: #e9973b; stroke-width: 1.5; stroke-dasharray: 3 5; pointer-events: none; }
+
 /* pieces */
 .bd-n { --c: var(--in); position: absolute; width: 164px; min-height: 66px; padding: 20px 9px 7px; background: #fffef8; border: 2px solid #1b1722; border-radius: 3px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
   box-shadow: inset 0 17px 0 0 var(--c), 0 3px 0 #0003; font-size: 13px; line-height: 1.24; z-index: 1; }
@@ -50,6 +53,7 @@
 .bd-n:hover .bd-h, .bd-n.sel .bd-h, .bd-n:focus-visible .bd-h { opacity: 1; }
 @media (pointer: coarse) { .bd-n.sel .bd-h { width: 26px; height: 26px; right: -14px; margin-top: -13px; } .bd-n:not(.sel) .bd-h { display: none; } }
 .bd-n.k-out .bd-h { display: none; }
+.bd-n.want { border-style: dashed; border-color: #a3543f; }
 .bd-n.lit { box-shadow: inset 0 17px 0 0 var(--c), 0 0 0 3px #f2c14e; }
 .bd-n.passed { box-shadow: inset 0 17px 0 0 var(--c), 0 0 0 4px #3f8f50; }
 .bd-n.cracked { box-shadow: inset 0 17px 0 0 var(--c), 0 0 0 4px #c0392b; animation: bd-shake .34s; background: #fff0ec; }
@@ -57,21 +61,33 @@
 .bd-n.pointed { box-shadow: inset 0 17px 0 0 var(--c), 0 0 0 4px #7a4fb5; animation: bd-point 1.1s ease-in-out 3; }
 
 /* the case walking through */
-.bd-tok { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 5; transition: transform .10s cubic-bezier(.4, 0, .3, 1); background: #fff6c8; border: 2px solid #1b1722; box-shadow: 0 3px 0 #0004; pointer-events: none; }
+.bd-tok { position: absolute; left: 0; top: 0; width: 28px; height: 28px; z-index: 5; background: #fff6c8; border: 2px solid #1b1722; box-shadow: 0 3px 0 #0004; pointer-events: none; }
 .bd-tok::before { content: ''; position: absolute; inset: 5px 4px; background: repeating-linear-gradient(180deg, #2b2433 0 2px, transparent 2px 5px); }
 .bd-tok.i-image::before { inset: 4px; background: linear-gradient(135deg, transparent 50%, #3f8f50 50%) 0 100% / 100% 60% no-repeat, radial-gradient(circle at 70% 25%, #e9973b 0 3px, transparent 3.5px), #cfe6f2; }
 .bd-tok.i-fields::before { background: linear-gradient(#2b2433 0 0) 0 2px / 6px 3px no-repeat, linear-gradient(#8b8697 0 0) 9px 2px / 9px 3px no-repeat, linear-gradient(#2b2433 0 0) 0 9px / 6px 3px no-repeat, linear-gradient(#8b8697 0 0) 9px 9px / 9px 3px no-repeat; }
 .bd-tok.ok { background: #bfe6c3; } .bd-tok.no { background: #f3b3a7; transform-origin: center; }
+
+/* what happened, said on the piece it happened at */
+.bd-call { position: absolute; z-index: 6; width: max-content; max-width: 250px; padding: 7px 10px; background: #fff; border: 2px solid #c0392b; border-radius: 3px; box-shadow: 0 3px 0 #0003; color: #2b2433; font-size: 13px; line-height: 1.35; pointer-events: none; }
+.bd-call b { color: #a12b25; } .bd-call.ok { border-color: #3f8f50; } .bd-call.ok b { color: #2f6e3c; }
+.bd-call::before { content: ''; position: absolute; left: var(--tip, 50%); top: -8px; width: 12px; height: 12px; margin-left: -6px; background: #fff; border: 2px solid; border-color: inherit; border-right: 0; border-bottom: 0; transform: rotate(45deg); }
+.bd-call.up::before { top: auto; bottom: -8px; transform: rotate(225deg); }
+/* what goes at the end of a link that was let go on an empty spot */
+.bd-new { position: absolute; z-index: 7; display: flex; flex-direction: column; gap: 4px; width: 180px; padding: 8px; background: #fbf6ea; border: 2px solid #1b1722; box-shadow: 0 5px 0 #0004; }
+.bd-new b { font: 650 13px var(--body, system-ui); margin-bottom: 2px; } .bd-new .bd-add { min-height: 34px; cursor: pointer; }
 
 /* the pieces to add, along the marker tray */
 .bd-pal { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; padding: 6px; background: linear-gradient(#8e96a5, #6d7484); border: 2px solid #1b1722; border-radius: 3px; box-shadow: inset 0 2px 0 #ffffff55; }
 .bd-add { --c: var(--in); appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 10px 4px 6px; background: #fffef8; border: 2px solid #1b1722; border-radius: 3px; font-family: var(--pixel); font-size: 11px; color: #2b2433; cursor: grab; box-shadow: 0 2px 0 #0005; }
 .rd .bd-add { font: 600 13px/1.15 var(--body, system-ui); color: #2b2433; }
 .bd-add i { width: 14px; height: 22px; background: var(--c); border: 2px solid #1b1722; box-shadow: inset 0 4px 0 #ffffff55; }
+.bd-add small { min-width: 15px; font: 600 11px/15px var(--body, system-ui); color: #6b6475; text-align: center; background: #ece5d3; border-radius: 2px; } .bd-new .bd-add small { margin-left: auto; }
 .bd-add:hover { transform: translateY(-1px); } .bd-add:active { transform: translateY(1px); box-shadow: none; }
 .bd-add.ghosting { position: fixed; z-index: 90; pointer-events: none; transform: translate(-50%, -50%) rotate(-3deg); --rules: #1f7a77; --model: #b3611f; --person: #a5476c; --sys: #3a5f97; --in: #5d5468; --out: #3a7d46; }
 .bd-tools { margin-left: auto; display: inline-flex; gap: 6px; }
 .rd .bd-t { appearance: none; background: #39424f; border: 2px solid #ffffff88; color: #fff; font: 600 12px var(--body, system-ui); min-height: 36px; padding: 4px 10px; cursor: pointer; }
+
+.rd .bd-t:disabled { opacity: .45; cursor: default; }
 
 /* what the chosen piece says */
 .bd-insp { display: none; position: absolute; z-index: 8; right: 14px; top: 14px; width: 264px; background: #fbf6ea; border: 3px solid #1b1722; padding: 0 10px 10px; font-size: 13px; overflow: auto; max-height: calc(100% - 28px); box-shadow: 0 6px 0 #0004; }
@@ -89,6 +105,10 @@
 .bd-ib { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .bd-tip { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 12.5px; color: #5d6570; pointer-events: none; } .bd-tip .btn { pointer-events: auto; margin-left: 8px; } .bd.joining .bd-tip { bottom: 12px; font-size: 15px; color: #2b2433; }
 .bd-tip.start { bottom: auto; top: 34%; font-size: 15px; } .bd-tip.start b { display: block; font-family: var(--pixel); font-size: 15px; font-weight: 400; margin-bottom: 8px; color: #39424f; } .bd-tip.start span { display: inline-block; max-width: 400px; padding: 0 12px; }
+
+.bd-tip.todo { bottom: 10px; } .rd .bd-want { appearance: none; pointer-events: auto; max-width: 90%; padding: 6px 12px; background: #fff6c8; border: 2px solid #1b1722; border-radius: 3px; box-shadow: 0 2px 0 #0004; color: #2b2433; font: 14px/1.3 var(--body, system-ui); cursor: pointer; }
+.bd-want b { margin-right: 8px; font-weight: 700; color: #8c4a1c; } .bd-want:hover { background: #ffefa0; } .bd.editing .bd-tip.todo { visibility: hidden; }
+.bd.joining .bd-n:focus-visible { box-shadow: inset 0 17px 0 0 var(--c), 0 0 0 4px #3f8f50; outline: 0; }
 
 /* phones: the board is a tall sheet, and the chosen piece opens in a drawer over the dock */
 .bd.tall .bd-mid { display: block; }
@@ -108,3 +128,6 @@
 .bd-key { margin: 0; padding: 8px 10px 10px 34px; background: #f4f7f3; border-top: 1px solid #c9d0d6; color: #39424f; font-size: 13px; line-height: 1.4; }
 /* A finger needs more room than the mark shows. */
 @media (pointer: coarse) { .bd-l.dot::before { content: ''; position: absolute; inset: -12px; } .rd .bd-x2 { min-width: 40px; min-height: 36px; } .rd .bd-ck { min-height: 36px; } }
+
+/* the open case over the board */
+.stp-acts { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 6px; vertical-align: middle; } #dStale { display: block; margin-top: 4px; } #dStale[hidden] { display: none; } #dRes { scroll-margin-top: 70px; }

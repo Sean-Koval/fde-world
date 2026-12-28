@@ -26,7 +26,7 @@
 .yd-tbar i { width: 8px; height: 8px; border-radius: 50%; background: var(--no); } .yd-tbar i:nth-child(2) { background: var(--gold); } .yd-tbar i:nth-child(3) { background: var(--ok); }
 .yd-tbar span { margin-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .yd-log { display: flex; flex-direction: column; gap: 2px; padding: 6px; background: repeating-linear-gradient(0deg, #ffffff03 0 2px, transparent 2px 4px); }
-.yd-ts { color: #6f86a8; }
+.yd-ts { flex: none; color: #7f95b8; font-variant-numeric: tabular-nums; }
 .rd .yd-line { color: #c9f0d0; }
 .yd-line.out { opacity: .35; text-decoration: line-through; }
 .yd-line.trap { border-color: rgba(127,168,232,.7); background: rgba(127,168,232,.12); }
@@ -39,12 +39,12 @@
 .yd-stars { display: inline-flex; gap: 2px; vertical-align: middle; }
 .yd-stars i { width: 12px; height: 12px; background: #4a4d63; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 .yd-stars i.on { background: var(--gold); }
-.rd .yd-line { display: flex; align-items: baseline; width: 100%; gap: 8px; text-align: left; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #d8dbe8; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 3px 6px; cursor: pointer; overflow-wrap: anywhere; }
+.rd .yd-line { position: relative; display: flex; align-items: baseline; width: 100%; gap: 10px; text-align: left; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #d8dbe8; background: transparent; border: 1px solid transparent; border-radius: 4px; padding: 3px 6px; cursor: pointer; overflow-wrap: anywhere; }
 .yd-line:hover:not(:disabled) { background: rgba(127,168,232,.12); }
 .yd-line:disabled { cursor: default; }
 .yd-line.sel { border-color: var(--gold); background: rgba(242,193,78,.16); box-shadow: inset 4px 0 0 var(--gold); }
 .yd-line:focus-visible { outline: 2px solid var(--info); outline-offset: 1px; }
-.yd-lt { flex: 1; min-width: 0; }
+.yd-lt { flex: 1; min-width: 0; display: flex; gap: 10px; } .yd-lt q { quotes: none; color: #f0dfae; }
 .yd-mark { flex: 0 0 auto; align-self: center; font: 12px/1 var(--pixel, monospace); padding: 3px 5px; border-radius: 3px; background: var(--gold); color: var(--ui-line); white-space: nowrap; }
 .yd-line.right .yd-mark { background: var(--ok); } .yd-line.wrong .yd-mark { background: var(--no); }
 .yd-line.right { border-color: rgba(120,200,140,.8); background: rgba(120,200,140,.14); }
@@ -73,12 +73,10 @@
 .yd-badge.r3 { background: linear-gradient(#4d5fa0, #33406e); border-color: var(--info); }
 .yd-badge.r4 { background: linear-gradient(#b08a2e, #7a5a12); border-color: var(--gold); }
 .yd-badge.r4 i { background: #fff3c4; }
-.yd-bar { height: 8px; border-radius: 4px; background: var(--ui-1); overflow: hidden; border: 1px solid var(--ui-3); }
-.yd-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--ok), var(--gold)); border-radius: 4px; }
 .yd-rks { display: flex; gap: 4px; }
-.yd-rks span { flex: 1; height: 4px; border-radius: 2px; background: var(--ui-3); }
-.yd-rks span.on { background: var(--ok); }
-.yd-rks span.now { background: var(--gold); }
+.yd-rks span { flex: 1; font-size: 12px; line-height: 1.4; color: var(--ui-dim); } .yd-rks span::before { content: ''; display: block; height: 8px; margin-bottom: 3px; background: var(--ui-1); border: 1px solid var(--ui-3); } .yd-rks em { font-style: normal; }
+.yd-rks span.on::before { background: var(--ok); }
+.yd-rks span.now { color: var(--gold); } .yd-rks span.now::before { background: linear-gradient(var(--gold) 0 0) 0 / var(--p, 0%) 100% no-repeat, var(--ui-1); border-color: var(--gold); }
 .yd-gain { margin-top: 4px; }
 .yd-promo { display: flex; gap: 10px; align-items: center; margin-top: 8px; padding: 8px; border-radius: 6px; background: rgba(242,193,78,.14); border: 1px solid rgba(242,193,78,.6); }
 .yd-promo .yd-badge { flex-basis: 36px; height: 42px; }
@@ -89,8 +87,7 @@
 .ym-board { position: relative; z-index: 0; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: clamp(34px, 14%, 130px); align-items: start; margin: 12px 0; padding: 12px; background: var(--ui-well); border: 3px solid var(--line); }
 .ym-cables { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: visible; }
 .ym-cables path { fill: none; stroke-width: 4; stroke-linecap: round; } .ym-cables .sh { stroke: var(--ui-line); stroke-width: 8; } .ym-cables .cb { stroke: var(--c); }
-.ym-cables .loose .cb { stroke-dasharray: 3 9; } .ym-cables .dim { opacity: .35; } .ym-cables .cut .cb { stroke: var(--no); stroke-dasharray: 10 8; } .ym-cables .cut .car { display: none; }
-.ym-cables .car { fill: #fdf6e3; stroke: var(--ui-line); stroke-width: 2; }
+.ym-cables .loose .cb { stroke-dasharray: 3 9; } .ym-cables .dim { opacity: .35; } .ym-cables .cut .cb { stroke: var(--no); stroke-dasharray: 10 8; }
 .ym-side { display: grid; gap: 5px; min-width: 0; align-content: start; } .ym-side.to { gap: 8px; }
 .ym-cap { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 30px; font-family: var(--pixel); font-size: 12px; color: var(--gold); }
 .ym-flip { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-family: var(--body, inherit); font-size: 12.5px; color: var(--ui-dim); } .rd .ym-flip button { width: 30px; height: 30px; padding: 0; font-size: 18px; line-height: 1; background: var(--ui-2); color: #fff; border: 2px solid var(--ui-3); cursor: pointer; } .ym-flip button:hover { background: var(--ui-3); }
@@ -149,7 +146,7 @@
   .yn-dial #ynRun:disabled, .yn-dial #ynRun + .ym-tip { display: none; } .yn-dial #ynRun:disabled + .ym-tip { display: block; }
   .yn-opts { grid-template-columns: 1fr; gap: 5px; } .rd .yn-opts button { min-height: 40px; padding: 6px 8px; } .rd .yn-dial { padding: 8px 9px; } .yn-head dl { gap: 4px 16px; } .yn-head dd { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .yn-lever i { transition: none; } }
-@media (min-width: 1000px) { .rd .ym-src { min-height: 34px; padding-block: 3px; } .ym-side { gap: 4px; } .ym-side.to { gap: 6px; } .rd .ym-tgt { padding-block: 4px 5px; } .rd .ym-work .ym-more { min-height: 32px; } .rd-sheet .pane.sd-pane.ym-pane { width: min(1160px, 100%); } .ym-work { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto 1fr; gap: 0 14px; align-items: start; margin-top: 10px; } .ym-work .ym-board { grid-column: 1; grid-row: 1 / 3; margin: 0; } .ym-work > .sd-facts, .ym-work > .ym-log, .ym-work > .ym-broke { grid-column: 2; margin: 0 0 10px; } .ym-work .sd-facts { grid-template-columns: 1fr; } .rd .ym-work .ym-bench { position: static; grid-column: 2; box-shadow: none; } .ym-work .ym-bench::after { display: none; } .ym-work .ym-treats { grid-template-columns: 1fr; gap: 5px; } .rd .ym-work .ym-treats button { min-height: 38px; padding: 4px 8px; } .ym-work .sd-feed ol { max-height: 330px; } .ym-work .sd-feed li { grid-template-columns: 34px 1fr !important; } }
+@media (min-width: 1000px) { .rd .ym-src { min-height: 34px; padding-block: 3px; } .ym-side { gap: 4px; } .ym-side.to { gap: 6px; } .rd .ym-tgt { padding-block: 4px 5px; } .rd .ym-work .ym-more { min-height: 32px; } .rd-sheet .pane.sd-pane.ym-pane, .rd-sheet .pane.sd-pane.yl-pane { width: min(1160px, 100%); } .ym-work { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto 1fr; gap: 0 14px; align-items: start; margin-top: 10px; } .ym-work .ym-board { grid-column: 1; grid-row: 1 / 3; margin: 0; } .ym-work > .sd-facts, .ym-work > .ym-log, .ym-work > .ym-broke { grid-column: 2; margin: 0 0 10px; } .ym-work .sd-facts { grid-template-columns: 1fr; } .rd .ym-work .ym-bench { position: static; grid-column: 2; box-shadow: none; } .ym-work .ym-bench::after { display: none; } .ym-work .ym-treats { grid-template-columns: 1fr; gap: 5px; } .rd .ym-work .ym-treats button { min-height: 38px; padding: 4px 8px; } .ym-work .sd-feed ol { max-height: 330px; } .ym-work .sd-feed li { grid-template-columns: 34px 1fr !important; } }
 @media (max-width: 520px) { .rd .yd-pane .sd-note { padding: 6px 10px; } .rd .yd-pane .sd-note blockquote, .rd .yd-pane .sd-note figcaption { display: inline; margin: 0; } .rd .yd-pane .sd-note figcaption::before { content: ' '; } .ym-work .ym-bf:has(#ymRun:disabled) { display: none; } .rd .yd-pane .sd-facts { gap: 6px; } }
 
 /* What to do, in one line, before anything else; and at the end, the one thing to remember from this round. */
@@ -166,3 +163,36 @@
 .rd .yd-ln { opacity: .72; } .rd .yd-svc.unmet { opacity: .84; }
 .rd .ym-flip button { width: 38px; height: 38px; }
 @media (pointer: coarse) { .rd .yd-line { min-height: 38px; align-items: center; } }
+
+/* The box on a cable says what happens to the value on the way. Wrong wagons turn red there, tip over and pile up. */
+.ym-tag rect { fill: var(--ui-line); stroke: var(--c); stroke-width: 2; } .ym-tag text { fill: #fff; text-anchor: middle; font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } .loose .ym-tag rect { stroke-dasharray: 3 3; } .cut .ym-tag rect { stroke: var(--no); fill: #4a1f26; }
+.ym-cables .car .bx { fill: #fdf6e3; stroke: var(--ui-line); stroke-width: 2; } .ym-cables .car .wh { fill: #9aa0b8; stroke: var(--ui-line); stroke-width: 1; } .ym-cables .car.bad .bx { fill: var(--no); }
+.ym-cables .jolt { animation: ym-jolt .32s steps(4) 1; } @keyframes ym-jolt { 25% { transform: translate(3px, -2px); } 50% { transform: translate(-3px, 2px); } 75% { transform: translate(2px, 1px); } }
+.ym-got.bad { border-color: #a8331f; color: #a8331f; background: #fff4f1; } .ym-got.bad s { font-weight: 700; } .ym-got.bad b { color: #23653a; font: inherit; font-weight: 700; } .ym-got.bad i { font: italic 12px/1.4 var(--body); color: var(--ink2-dim); }
+.ym-dry { margin-top: 8px; background: var(--ui-well); border: 2px solid var(--ui-3); font: 12.5px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } .ym-dh, .rd .ym-dry button { display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr); gap: 4px; padding: 3px 8px; text-align: left; } .ym-dh { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; font: 12px/1.4 var(--body); color: var(--ui-dim); border-bottom: 1px solid var(--ui-3); }
+.rd .ym-dry button { width: 100%; font: inherit; color: #cdebd5; background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; } .rd .ym-dry button.on { background: var(--ui-2); color: #fff; } .rd .ym-dry button:hover { background: var(--ui-3); } .rd .ym-dry button:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; } .ym-dry button i { align-self: center; height: 2px; background: var(--gold); } .ym-dry em { opacity: .84; }
+.ym-eg { width: 100%; margin: 6px 0; border-collapse: collapse; table-layout: fixed; font: 12.5px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } .ym-eg th { padding: 0 6px 2px 0; text-align: left; font: 12px/1.4 var(--body); color: var(--ui-dim); } .ym-eg td { padding: 2px 6px 2px 0; vertical-align: top; overflow-wrap: anywhere; } .ym-eg .no { color: var(--no); } .ym-eg .ok { color: var(--ok); }
+.ym-fail .ym-could { font-size: 13px; color: var(--ui-dim); } .ym-spot b { color: var(--gold); }
+.rd .ym-why[open] { grid-column: 1 / -1; } .ym-wg { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 2px 20px; }
+/* their note is one sheet of paper beside the board, and a treatment is one line: the dry run stays in sight */
+@media (min-width: 1000px) { .rd .yd-pane .ym-work .sd-facts { gap: 0; } .rd .yd-pane .ym-work .sd-facts > .sd-cap { margin-bottom: 6px; line-height: 1.35; } .rd .yd-pane .ym-work .sd-note { flex: 1 0 100%; padding: 6px 11px; background: var(--cream); box-shadow: none; border-block-width: 0; } .rd .yd-pane .ym-work .sd-note blockquote { font-size: 13px; } .rd .yd-pane .ym-work .sd-note + .sd-note { border-top: 1px solid var(--doc-line, #d9cfb4); } .rd .yd-pane .ym-work .sd-note:nth-of-type(1) { border-top-width: 2px; padding-top: 8px; } .rd .yd-pane .ym-work .sd-note:last-child { border-bottom-width: 2px; padding-bottom: 8px; }
+  .rd .ym-work .ym-treats { gap: 5px; } .rd .ym-work .ym-treats button { min-height: 36px; padding: 5px 8px; font-size: 13px; } .rd .ym-work .ym-bench { padding: 8px 11px; } .ym-work .ym-bh { min-height: 22px; } }
+@media (prefers-reduced-motion: reduce) { .ym-cables .jolt { animation: none; } }
+
+/* Log Detective: hours of silence show as a gap, and once a log is checked a rail runs from where it broke to where somebody noticed. */
+.yd-gap { position: relative; display: flex; align-items: center; gap: 10px; padding: 1px 6px 1px 45px; font: 12px/1.3 var(--body); color: #8087a6; } .yd-gap::after { content: ''; flex: 1; border-top: 1px dashed #3a3f59; }
+.yd-log > .rail::before { content: ''; position: absolute; z-index: 1; left: 31px; top: -3px; bottom: -3px; width: 4px; background: var(--no); transform-origin: 50% 0; animation: yd-rail .16s steps(3) backwards; animation-delay: calc(var(--n) * 70ms); } .yd-log > .yd-gap.rail::before { left: 32px; } .yd-log > .rail.from::before { top: 50%; } .yd-log > .rail.to::before { bottom: 50%; }
+@keyframes yd-rail { from { transform: scaleY(0); } }
+.rd .yd-line .yd-ln { min-width: 17px; margin-right: 10px; text-align: right; }
+.yd-away { margin: 4px 0 8px; padding: 6px 10px; font-size: 14px; background: #fff; border-left: 4px solid #a8331f; } .yd-away b { font-size: 16px; }
+.yd-read { margin-top: 8px; padding: 12px 14px; background: var(--ui-1); border: 2px solid var(--ui-3); } .yd-read ul { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 10px; } .yd-read li { padding-left: 12px; border-left: 4px solid var(--info); font-size: 14px; line-height: 1.45; } .yd-read li.did { border-color: var(--gold); } .yd-read li.saw { border-color: var(--no); } .yd-read li b { display: block; } .yd-read li span { color: var(--ui-dim); } .yd-read p { margin: 0; } .yd-wait { margin-top: 14px; }
+@media (min-width: 1000px) { .yl-pane .yd-case { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; } }
+@media (prefers-reduced-motion: reduce) { .yd-log > .rail::before { animation: none; } }
+
+/* A red card: a system you got wrong last time. */
+.yd-reds { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; padding: 8px 12px; background: #4a1f2680; border: 2px solid var(--no); font-size: 14px; line-height: 1.45; } .yd-reds > span { flex: 1 1 260px; } .yd-reds.one { margin: 0 0 10px; } .yd-redc { flex: none; width: 16px; height: 22px; background: linear-gradient(#f6f1e2 0 0) 4px 5px / 8px 2px no-repeat, linear-gradient(#f6f1e2 0 0) 4px 10px / 8px 2px no-repeat, #c93f35; border: 2px solid var(--ui-line); }
+/* Night Run on the track: the point that had to deal with it lights up; a wrong one drops its lever. */
+.yn-lever u { position: absolute; right: 0; bottom: 2px; width: 10px; height: 10px; background: var(--ui-3); border: 2px solid var(--ui-well); } .yn-track:not(.ran) .yn-lever u { display: none; }
+.yn-stop.hit .yn-lever u { background: var(--ok); box-shadow: 0 0 0 3px #6cc48a55; } .yn-stop.bad .yn-lever u { background: var(--no); box-shadow: 0 0 0 3px #e06e5a55; } .yn-stop.bad .yn-lever i { transform: rotate(84deg); } .rd .yn-stop.bad .yn-now { color: var(--no); }
+.yn-stop.hit .yn-lever { animation: ym-jolt .32s steps(4) 1; }
+@media (prefers-reduced-motion: reduce) { .yn-stop.hit .yn-lever { animation: none; } }

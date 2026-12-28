@@ -9,7 +9,7 @@ import { world } from '../world/state.js';
 import { sfx } from '../audio/audio.js';
 import { hash2 } from '../world/util.js';
 import { standInZone } from '../world/bld3d.js';
-import { SYSTEMS, LEVEL_NAMES, levelOf, loadYard, yardLine, rankOf, RANKS } from '../core/yard.js';
+import { SYSTEMS, LEVEL_NAMES, levelOf, redOf, loadYard, yardLine, rankOf, RANKS } from '../core/yard.js';
 import { YARD_TERRAIN, ROADS, roadY, wagonAt, WAGON_BODY, ZW, TRACKS, HOUSE, DEX, WAGON_X, MAST, SIDING, PARKED, TABLE, TOWER, SLEEPERS, BRIDGE, YARD_BODIES, yardTile, yardProps } from '../world/yardmap.js';
 import { waterFx } from '../world/water-fx.js';
 import { currentSeason } from '../world/seasons.js';
@@ -34,6 +34,7 @@ const DEX_LINES = [
   'Test at the volume you\'ll run at. Twenty records never hit a rate limit.',
   'Banks freeze changes at quarter end. If go-live lands in a freeze, it doesn\'t go live.',
   'Your service log keeps every system you\'ve met, its quirk and the pattern behind it. It\'s under Systems in your notebook.',
+  'A red card on a wagon means the last round on it went wrong. Read the card, then try that system again. It comes off when you get it right.',
   'Once you\'ve met a system, stop at its wagon. I\'ll give you its job and three plans, and you tell me which one works.',
 ];
 
@@ -41,7 +42,7 @@ const DEX_LINES = [
 function dexLines() {
   loadYard();
   const r = rankOf();
-  const where = r.points === 0 ? 'Everyone starts as a yard hand. Meet a few systems and you\'ll move up.'
+  const where = r.points === 0 ? 'Everyone starts as a yard hand. Get a few systems right and you\'ll move up.'
     : r.next ? `You're a ${r.name.toLowerCase()} here now. ${r.need} more point${r.need === 1 ? '' : 's'} in your service log and you're a ${r.next.toLowerCase()}.`
     : 'Yard master. I\'ve got nothing left to teach you, but the systems keep changing.';
   return [DEX_LINES[0], where, ...DEX_LINES.slice(1)];
@@ -162,19 +163,25 @@ function drawSmall(z) {
     if (p.name === 'hut') { z.occ?.add({ id: 'yard-hut', rect: { x: p.x - 21, y: p.y - 46, w: 42, h: 46 }, front: p.y, parts: [img] }); litWindows(z, 'hut', p.x - 21, p.y - 46, metaOf(key).glass); }
   }
 }
+// A red card on a wagon: the last round on that system went wrong. It comes off once you get it right.
+function redCard(z, x, y, depth) {
+  const g = z.add.graphics().setPosition(x, y).setDepth(depth + 0.05), px = (c, a, b, w, h) => g.fillStyle(c, 1).fillRect(a, b, w, h);
+  px(0x16171f, -0.5, -2.5, 1, 2); px(0x16171f, -4, -1, 8, 10.5); px(0xc93f35, -3.5, -0.5, 7, 9.5); px(0xe9695c, -3.5, -0.5, 7, 1); px(0xf6f1e2, -2, 1.5, 4, 1); px(0xf6f1e2, -2, 3.5, 4, 1); px(0xf6f1e2, -2, 5.5, 2.5, 1);
+  return g;
+}
 function drawWagons(z) {
   loadYard();
-  for (const w of z.wagons || []) { w.img.destroy(); w.glow?.destroy(); }
+  for (const w of z.wagons || []) { w.img.destroy(); w.glow?.destroy(); w.card?.destroy(); }
   z.wagons = []; let i = 0;
   WAGON_X.forEach((row, r) => row.forEach((c) => {
     const s = SYSTEMS[i], k = i++; if (!s) return; const lit = levelOf(s.id) > 0, at = wagonAt(r, c), key = art.wagonTex(z, s.id, SHORT[s.id] || s.id.toUpperCase().slice(0, 7), COLORS[k % COLORS.length], lit);
     const img = put(z, key, at.x, at.bottom).setRotation(Math.atan(at.slope));
-    z.wagons.push({ id: s.id, img, lit, door: { x: at.x, y: at.bottom + 2 }, top: at.bottom - 32, w: img.displayWidth });
+    z.wagons.push({ id: s.id, img, lit, door: { x: at.x, y: at.bottom + 2 }, top: at.bottom - 32, w: img.displayWidth, card: redOf(s.id) ? redCard(z, at.x - 19, at.bottom - 21, img.depth) : null });
     if (lit) z.wagons[z.wagons.length - 1].glow = z.add.image(at.x + 18, at.bottom - 28, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(0.3).setTint(0xffc870).setAlpha(0.45);
   }));
   if (!z.wagonBodies) { z.wagonBodies = true; const [bw, bh] = WAGON_BODY; for (const w of z.wagons) { z.addStatic(w.door.x - bw / 2, w.door.y - 2 - bh, bw, bh); shadow(z, w.door.x, w.door.y - 2, 44, 8, 0.2); } }
   z.occ?.remove('wagon');
-  for (const w of z.wagons) z.occ?.add({ id: `wagon-${w.id}`, kind: 'wagon', rect: { x: w.door.x - w.w / 2, y: w.img.y - 30, w: w.w, h: 30 }, front: w.img.y, parts: [w.img] });
+  for (const w of z.wagons) z.occ?.add({ id: `wagon-${w.id}`, kind: 'wagon', rect: { x: w.door.x - w.w / 2, y: w.img.y - 30, w: w.w, h: 30 }, front: w.img.y, parts: w.card ? [w.img, w.card] : [w.img] });
 }
 
 /* ---------- what moves ---------- */
@@ -232,7 +239,7 @@ export const YARD_LAYOUT = {
     if (spot.kind === 'dex') return { title: 'Dex, integration engineer', status: 'Knows every system in the yard.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     if (spot.kind === 'gantry') { const r = rankOf(); return { title: 'Signal mast', status: `${r.i + 1} of ${RANKS.length} lamps lit · ${r.name}`, cls: 'ok', key: tap ? 'TAP TO READ' : 'E TO READ' }; }
     const s = SYSTEMS.find(x => x.id === spot.id), lv = levelOf(spot.id);
-    return { title: s.name, status: lv ? `${LEVEL_NAMES[lv]} · which plan works?` : 'Not met yet', cls: lv ? 'ok' : 'done', key: lv ? (tap ? 'TAP TO PRACTICE' : 'E TO PRACTICE') : (tap ? 'TAP TO LOOK' : 'E TO LOOK') };
+    return { title: s.name, status: redOf(spot.id) ? 'Red card · it went wrong last time' : lv ? `${LEVEL_NAMES[lv]} · which plan works?` : 'Not met yet', cls: lv && !redOf(spot.id) ? 'ok' : 'done', key: redOf(spot.id) ? (tap ? 'TAP TO READ' : 'E TO READ') : lv ? (tap ? 'TAP TO PRACTICE' : 'E TO PRACTICE') : (tap ? 'TAP TO LOOK' : 'E TO LOOK') };
   },
   interact(z, spot) {
     if (spot.kind === 'house') { z.goRoom('inside', 'outside'); return; }

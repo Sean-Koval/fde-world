@@ -132,6 +132,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   const inPlace = await page.evaluate(() => { const p = document.querySelector('#round .rd-sheet .pane'); return { same: !!p && p === window.__ydPane, anims: p ? p.getAnimations().filter(a => a.playState === 'running').map(a => a.animationName || 'x') : [] }; });
   check(inPlace.same && !inPlace.anims.length, 'clicking in the window updates it in place, with no flicker ' + JSON.stringify(inPlace));
   check((await yard()).wires[M.f[0].t]?.treat === wrong && await page.evaluate(() => document.querySelectorAll('#round .ym-cables [data-cable]').length) === 1, 'tap a field, tap its place, pick a treatment: one cable');
+  check(await page.evaluate(n => document.querySelectorAll('#round .ym-dry button').length === n || !!document.querySelector('#round .ym-bench .dim'), 10), 'the bench runs every record you have seen through the connection');
   // second join: dragged with the mouse; by touch, place first and then field
   if (!vp.hasTouch) {
     const at = q => page.evaluate(x => { const e = document.querySelector(x); e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, q);
@@ -149,7 +150,9 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   for (const f of M.f.slice(1)) { const w = (await yard()).wires[f.t]; if (w?.src !== f.src) { await press(`#round [data-src="${f.src}"]`); await press(`#round [data-to="${f.t}"]`); } else if ((await yard()).pick?.to !== f.t) { if ((await yard()).pick?.src) await press('#round .ym-src.on'); await press(`#round [data-to="${f.t}"]`); } await press(`#round [data-treat="${f.treat}"]`); }
   await press('#round #ymRun');
   let y = await until(q => q.phase !== 'run');
-  check(y.phase === 'broke' && await page.evaluate(t => document.querySelectorAll('#round .ym-tgt.no').length === 1 && document.querySelector('#round .ym-tgt.no').dataset.to === t && /came out/.test(document.querySelector('#round .ym-fail').textContent), M.f[0].t), 'the whole export runs, the wrong cable breaks, and it says on which record');
+  check(y.phase === 'broke' && await page.evaluate(t => document.querySelectorAll('#round .ym-tgt.no').length === 1 && document.querySelector('#round .ym-tgt.no').dataset.to === t && /Should be/.test(document.querySelector('#round .ym-fail').textContent), M.f[0].t), 'the whole export runs, the wrong cable breaks, and it says on which record');
+  const piles = await page.evaluate(() => [...document.querySelectorAll('#round .ym-cables [data-top]')].map(g => [g.dataset.top, g.querySelectorAll('.car.bad').length, !!g.querySelector('.ym-tag text')?.textContent]));
+  check(piles.every(([t, n, tag]) => tag && (t === M.f[0].t ? n >= 1 : n === 0)), `every cable shows its treatment, and tipped wagons lie at the wrong one only (${piles.map(p => p[1])})`);
   if (SHOTS) await page.screenshot({ path: `/tmp/yard-${vp.name}-map.png` });
   await press('#round [data-rewire]'); await press(`#round [data-to="${M.f[0].t}"]`); await press(`#round [data-treat="${M.f[0].treat}"]`); await press('#round #ymRun');
   y = await until(q => q.phase !== 'run'); check(y.phase === 'why' && y.stars === 2, `rewired, everything holds, for two stars at most (${y.stars})`);
@@ -176,6 +179,14 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   check(await page.evaluate(n => document.querySelectorAll('#round .ym-why').length === n && document.querySelectorAll('#round .sd-lines li.on').length === 3, J.dials.length), 'the result says why each setting fits');
   await click('#round [data-back]'); await sleep(150);
 
+  // 5c. a red card: a system that went wrong carries one outside; read it, and its next round is one press away
+  await page.evaluate(() => { const y = JSON.parse(localStorage.getItem('fdeg2.yard')); y.sys.quarry = y.sys.quarry || { seen: 1, right: 0 }; y.red = { quarry: { g: 'map', k: 'money' } }; localStorage.setItem('fdeg2.yard', JSON.stringify(y)); window.__round.closeSheet(); window.__bus.emit('hud:yard', {}); window.__bus.emit('yard:progress', {}); });
+  await sleep(300);
+  check(await page.evaluate(() => window.__world.zone.wagons.filter(w => w.card).map(w => w.id).join()) === 'quarry' && await page.evaluate(() => document.querySelectorAll('#round [data-red]').length === 1), 'a system that went wrong carries a red card, on its wagon and in the menu');
+  await press('#round [data-red]'); check(await page.evaluate(() => /How to spot it/.test(document.querySelector('#round .yd-reds')?.textContent || '')), 'the card says how to spot it');
+  await press('#round [data-rretry]'); check(await page.evaluate(() => window.__round.yard?.sys === 'quarry' && window.__round.yard.game === 'map' && !!document.querySelector('#round .ym-board')), 'and starts a new round on that system');
+  await page.evaluate(() => { window.__round.yard = null; window.__round.closeSheet(); }); await sleep(200);
+
   // 6. Log Detective, with real mouse clicks or taps (not el.click()), and with Dex's speech bubble up over the sheet
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.dex.stand.x, z.dex.stand.y); });
   await sleep(250);
@@ -184,6 +195,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   await waitFor(x => x.sheet === 'Integration Yard', 2000);
   await press('#round [data-game="logs"]'); await sleep(150);
   check(await page.evaluate(() => document.querySelectorAll('#round .yd-line').length >= 5 && !document.querySelector('#round [data-fix]')), 'a log shows its lines, and the fixes wait for a line');
+  check(await page.evaluate(() => /What the job did next/.test(document.querySelector('#round .yd-read')?.textContent || '')), 'a newcomer is told how to read a log');
   const reach = await page.evaluate(() => [...document.querySelectorAll('#round .yd-line')].map((b, k) => { const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(e) ? null : `line ${k + 1} under ${e?.className || e?.tagName}`; }).filter(Boolean));
   check(reach.length === 0, `every log line can be clicked, even with Dex talking${reach.length ? ': ' + reach.join(', ') : ''}`);
   const cur = () => page.evaluate(() => { const C = window.__round, st = C.yard, it = window.__yard.logCase(st.seed, st.lv)[st.i]; return { culprit: it.culprit, fix: it.fix, n: it.lines.length, sel: [...document.querySelectorAll('#round .yd-line.sel')].map(b => +b.dataset.line) }; });
@@ -202,6 +214,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   await press('#round #ydCheck');
   const rev1 = await page.evaluate(() => document.querySelector('#round .cr-rev')?.textContent || '');
   check(/^Solved\./.test(rev1), `the right line and the right fix are marked solved (${rev1.slice(0, 40)})`);
+  check(await page.evaluate(() => { const r = [...document.querySelectorAll('#round .yd-log > .rail')]; return r.length >= 2 && r[0].matches('.right.from') && r.at(-1).matches('.trap.to') && /At a customer/.test(document.querySelector('#round .cr-rev').textContent); }), 'a rail runs from where it broke to where somebody noticed, and it says how to spot it at a customer');
   await press('#round #ydNext');
   // log 2: keyboard. Down arrows move your line, a number picks the fix, Enter checks
   L = await cur();

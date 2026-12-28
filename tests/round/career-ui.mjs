@@ -77,6 +77,20 @@ try {
   check(await count(page, '.cr-lot.locked') > 0 && await count(page, '.cr-lot.g1, .cr-lot.g2') === 1, 'map marks locked and played companies');
   check((await text(page, '.cr-next')).includes('1 of 2'), 'next unlock shows 1 of 2 Hire rounds');
   await page.screenshot({ path: path.join(OUT, 'round-career-overview.png') });
+  const weak = await text(page, '.scl-r.weak .scl-b');
+  check(await count(page, '.scl-r') === 6 && await count(page, '.scl-r.weak') === 1, 'the chart has the round score and five skills, one of them the weakest');
+  check(!!weak && (await text(page, '.pa-now')).includes(`${weak} is your weakest skill`), `and Play next is about that one (${weak})`);
+  check((await text(page, '.scl-h')) === 'One round in', 'one round is not called a trend');
+  await click(page, '[data-sclround="0"]');
+  check((await text(page, '.cr-carry')).includes('Ask about uploads') && (await text(page, '[data-crtab].on')) === 'Rounds', "a column opens that round's lessons");
+  await click(page, '[data-crtab="overview"]');
+  await click(page, '[data-sclskill="design"]');
+  check((await text(page, '.cr-pick [aria-checked="true"]')) === 'System design' && (await text(page, '.cr-note')).includes('judge agrees with people'), "a skill's name opens every note on it");
+  await click(page, '[data-hskill="evals"]');
+  check((await text(page, '.ui-empty')).includes('No evals scores yet'), 'a skill with no scores says what will fill it');
+  await click(page, '[data-crtab="history"]');
+  check(await count(page, '.scl-mini.five') === 1, 'the Rounds button itself shows all rounds');
+  await click(page, '[data-crtab="overview"]');
   await click(page, '.cr-lot.locked');
   check((await text(page, '.cr-sel')).includes('Opens at tier'), 'locked building explains when it opens');
   await click(page, '[data-crtab="skills"]');
@@ -139,6 +153,23 @@ try {
   await page.$eval('#svIn', el => { el.value = '{"not":"a save"}'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   check((await text(page, '#svMsg')).includes("isn't an FDE game save") && await page.$eval('#svLoad', b => b.disabled), 'a wrong file is refused');
   await page.close();
+
+  /* nobody has played yet; then an old save whose rounds have no eval score, no debrief and odd rows */
+  const p0 = await openPage(browser, { label: 'career-empty', settings: { look: 'calm', mode: 'scripted', fast: true, sound: false } });
+  await click(p0, '#goProg');
+  check((await text(p0, '.scl')).includes('No scores yet') && await count(p0, '.scl-five li') === 5 && !!(await p0.$('.pa-now [data-pago]')), 'no rounds: the five skills are explained and there is a door to go to');
+  await click(p0, '[data-crtab="history"]'); check(!!(await p0.$('.ui-empty [data-first]')), 'the empty Rounds page starts your first one');
+  await click(p0, '[data-crtab="team"]'); check(await count(p0, '.tm-gain') === 3, 'the Team page says what would add points');
+  await click(p0, '[data-crtab="history"]'); await click(p0, '[data-first]'); await sleep(500); check(!!(await p0.$('.rd-top')), 'and the button walks in');
+  await p0.close();
+  const OLD = [{ sid: 'fs-onboard-01', name: 'Larchmont', date: '2026-10-02', avg: 2.1, verdict: 'Lean no', fin: { discovery: 2, problem: 2, plan: 2, design: 2.4, exec: 2 } }, { sid: 'hc-refill-01', date: '2026-10-04', avg: 1.6 }, null];
+  const po = await openPage(browser, { label: 'career-old', settings: { look: 'calm', mode: 'scripted', fast: true, sound: false }, storage: { 'fdeg2.pro': { tier: 2, hist: OLD } } });
+  await click(po, '#goProg');
+  check((await text(po, '.scl-h')) === 'Slipping' && !/NaN|undefined/.test(await text(po, '#crBody')), 'an old save: falling scores are called slipping, with no holes');
+  for (const t of ['skills', 'history', 'team']) { await click(po, `[data-crtab="${t}"]`); check(!/NaN|undefined|Invalid/.test(await text(po, '#crBody')), `an old save: ${t} has no holes`); }
+  await click(po, '[data-crtab="history"]'); for (const i of [1, 0]) { await click(po, `[data-h="${i}"]`); check(!/NaN|undefined/.test(await text(po, '#crBody')), `an old save: round ${i + 1} opens`); await click(po, '[data-back]'); }
+  check((await ls(po, 'pro')).hist.length >= 2, 'and nothing in it was lost');
+  await po.close();
 
   /* desktop, pixel city: menu -> drills */
   const p2 = await openPage(browser, { viewport: DESK, label: 'career-pixel', settings: { look: 'pixel', mode: 'scripted', fast: true, sound: false } });

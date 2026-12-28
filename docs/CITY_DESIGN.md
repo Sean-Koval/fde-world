@@ -46,7 +46,12 @@ Sean asked for it to go. Do not warp drawn ground again. What keeps the city fro
 layout, always in whole tiles:
 - Buildings stand at different depths (`SETBACK` in `citymap.js`); the paving in front of one that stands back is its
   forecourt, so the street is wider there. A door never faces lawn.
-- The corners of the plaza are cut off into planted beds, and the north end of the Civic street is a short bay.
+- The buildings of a block stand a few px aside (`ASIDE`), so a walk or an alley runs through every block but one row: from
+  Halvorsen to Ridgeview is 25 tiles on foot, not 45.
+- Garden borders (`city.borders`: dug beds with a stone edging, painted by `ground/bake.js`) mark the plaza's corners, each
+  a different shape, the place under each district's sign and the lawns along the main street. The way to the Spire is a
+  planted avenue; the west street ends in a garden court with a pool.
+- Down the north-south streets the beds are two tiles wide and shift from side to side (`city.wideBeds`).
 - A street's tile is `promTile(street, along, across)`. `tests/world/layout.test.mjs` checks all of this, and that the
   painted edges run straight.
 

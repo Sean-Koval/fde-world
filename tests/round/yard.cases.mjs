@@ -1,9 +1,10 @@
 // The Integration Yard's rules, run by yard.test.mjs after bundling (core modules import JSON).
 import './ls-mock.mjs';
 import { SYSTEMS, LOG_N, LOG_CLEAR, YARD, loadYard, resetYard, levelOf, serviceLog, metCount,
-  roundSystem, finishRound, setDefended, logCase, judgeLog, finishLogs, logStars, RANKS, rankOf, yardPoints, MAX_POINTS } from '../../game/src/core/yard.js';
-import { mapBoard, runMap, rightWires, mapDefence, sameName, TREATS, EXPORTS, LEVELS, applyOne, mapPattern } from '../../game/src/core/yard-map.js';
+  roundSystem, finishRound, setDefended, logCase, judgeLog, finishLogs, logStars, RANKS, rankOf, yardPoints, MAX_POINTS, pointsOf, redOf, reds, secondRun } from '../../game/src/core/yard.js';
+import { mapBoard, runMap, rightWires, mapDefence, sameName, TREATS, EXPORTS, LEVELS, applyOne, mapPattern, dryRun, seenBefore, STALE_FROM } from '../../game/src/core/yard-map.js';
 import { JOBS, DIALS, jobDials, nightJob, runNight, nightDefence, nightWhy, nightPattern, RISKS_SHORT, nightLog, logDefence, LOG_KINDS, RISKS } from '../../game/src/core/yard-night.js';
+import { SPOT, spotOf } from '../../game/src/core/yard-spot.js';
 import { defendSet, rng } from '../../game/src/core/side.js';
 import { DRILLS, loadDrills, skillMap, SKILLS, exportText, parseSave } from '../../game/src/core/career.js';
 import { kindOf, DRILL_KINDS } from '../../game/src/core/drills.js';
@@ -62,6 +63,21 @@ export async function run(assert) {
   ok(pos.long / pos.n < 0.45 && pos.short / pos.n < 0.45, `the right reason is not given away by its length (longest ${(pos.long / pos.n).toFixed(2)}, shortest ${(pos.short / pos.n).toFixed(2)})`);
   { const B = mapBoard('policycore', 5, 0), w = rightWires(B), f = B.fields.find(x => !x.rows), out = runMap(B, { ...w, [f.target]: undefined }); ok(out.broken === 1 && out.stars === 2 && out.lines.find(l => l.target === f.target).empty, 'a field left out costs its star'); ok(applyOne(B, f.target, w[f.target], B.sample[0]) === B.sample[0].truth[f.target], 'the preview shows what will arrive'); }
 
+  // the dry run shows what a connection does to the records you've seen; a wrong one is told with different examples
+  { let twice = false, dry = true, seen = 0, all = 0;
+    for (const s of SYSTEMS) for (let k = 1; k <= 12; k++) { const B = mapBoard(s.id, k * 7919, 1), w = rightWires(B); for (const f of B.fields) { if (f.rows) { if (dryRun(B, f.target, w[f.target], 4).length) dry = false; continue; }
+      if (dryRun(B, f.target, w[f.target], 7).length !== 7 || seenBefore(B, f.target, w[f.target], 10) !== -1) dry = false;
+      const bad = { src: f.src, treat: f.treats.find(t => t !== f.treat) }, l = runMap(B, { ...w, [f.target]: bad }).lines.find(x => x.target === f.target); if (new Set(l.bad.map(b => b.cell)).size !== l.bad.length) twice = true; if (!l.ok) { all++; seen += seenBefore(B, f.target, bad, 10) >= 0; } } }
+    ok(dry, 'the dry run follows the wiring, and the right one is right on every record you can see'); ok(!twice, 'a broken field is told with different examples'); ok(seen > all * 0.5, `most wrong treatments can be caught in the records you can pull (${seen} of ${all})`); }
+  // from Yard lead on, one line of the note is out of date: it is marked, the first records rule it out, and believing it costs a star
+  { let marked = 0, n4 = 0, early = 0, plain = 0, fooled = 0, tried = 0;
+    for (const s of SYSTEMS) for (let k = 1; k <= 25; k++) { if (mapBoard(s.id, k * 7919, STALE_FROM - 1).stale) early++; const B = mapBoard(s.id, k * 7919, STALE_FROM), f = B.fields.find(x => x.target === B.stale); n4++; if (!f) continue; marked++; assert.ok(B.facts.includes(f.stale) && f.stale !== f.note && !B.facts.includes(f.note));
+      const w = rightWires(B); for (const t of f.treats.filter(t => t !== f.treat)) { const o = seenBefore(B, f.target, { src: f.src, treat: t }, 4); tried++; plain += o >= 0; } fooled += f.treats.filter(t => t !== f.treat).some(t => runMap(B, { ...w, [f.target]: { src: f.src, treat: t } }).stars < 3); }
+    ok(!early && marked > n4 * 0.45, `an out-of-date line turns up at Yard lead and not before (${marked} of ${n4})`); ok(fooled === marked && plain > tried * 0.7, `the first four records speak against it (${plain} of ${tried})`); }
+  // every kind of trouble says how you'd spot it at a customer
+  ok(Object.values(EXPORTS).flatMap(E => E.fields).every(f => spotOf('map', f.kind).length > 40) && DIALS.every(d => spotOf('night', d.id).length > 40) && [...LOG_KINDS, ...SYSTEMS.map(s => s.id)].every(k => spotOf('log', k).length > 30), 'every field, lever and log says how to spot it at a customer');
+  { const t = Object.values(SPOT).flatMap(o => Object.values(o)); ok(new Set(t).size === t.length && !t.some(x => BRANDS.test(x) || /[\u2013\u2014]/.test(x)), 'each in its own words, naming no real product'); }
+
   // Night Run: a careful plan always gets three stars, and no single setting wins across jobs
   ok(JOBS.length === 18 && SYSTEMS.every(s => JOBS.filter(j => j.sys === s.id).length === 2), 'two jobs per system');
   ok(!BRANDS.test(JSON.stringify([JOBS, DIALS, RISKS])), 'no real product in Night Run');
@@ -99,15 +115,18 @@ export async function run(assert) {
 
   // finishing a round records the service log and a skill-map entry
   const before = DRILLS.hist.length;
-  let out = finishRound('maps', 'quarry', 42, 1);
+  let out = finishRound('maps', 'quarry', 42, 1, 'money');
+  ok(yardPoints() === 0 && out.gained === 0 && redOf('quarry')?.k === 'money', 'a round that went wrong gives no point, and leaves a red card');
   ok(!out.cleared && YARD.maps.tries === 1 && YARD.maps.clears === 0 && levelOf('quarry') === 1, 'one star leaves a system at Seen');
   out = finishRound('maps', 'quarry', 43, 3);
   ok(out.cleared && out.best && YARD.maps.stars === 3 && levelOf('quarry') === 2 && YARD.sys.quarry.right === 2, 'three stars count twice');
+  ok(!redOf('quarry') && yardPoints() === 2, 'getting it right takes the red card off');
   out = finishRound('nights', 'relaydesk', 44, 2);
   ok(YARD.nights.tries === 1 && YARD.nights.clears === 1 && levelOf('relaydesk') === 2 && out.gained === 2, 'two stars count once, and the points show');
   finishRound('nights', 'quarry', 45, 2); ok(levelOf('quarry') === 3, 'three right makes a system Known');
-  for (const id of ['paperline', 'gatekeeper']) out = finishRound('maps', id, 46, 0);
-  ok(out.promoted === 'Coupler' || rankOf().name === 'Coupler', 'enough of them and you are promoted');
+  for (const id of ['paperline', 'gatekeeper']) out = finishRound('nights', id, 46, 0, 'slow');
+  ok(yardPoints() === 5 && !out.promoted && reds().length === 2, 'meeting systems doesn\'t move you up');
+  { const v = YARD.sys.relaydesk; v.right += 5; ok(rankOf().name === 'Coupler', 'getting them right does'); v.right -= 5; }
   setDefended('quarry'); setDefended('nope'); ok(YARD.dv.quarry === 1 && !('nope' in YARD.dv), 'a defended system is remembered');
   ok(DRILLS.hist.length === before + 6 && DRILLS.hist.at(-1).kind === 'integration', 'it counts toward the skill map');
   ok(metCount() === 4 && levelOf('ticketdesk') === 0, 'systems you have not met stay Not met');
@@ -115,20 +134,28 @@ export async function run(assert) {
   ok(map.length === SKILLS.length && integ && integ.level > 0, 'Integrating with customer systems has evidence on the skill map');
   ok(kindOf('integration')?.label === 'Integration Yard' && !DRILL_KINDS.some(k => k.id === 'integration'), 'integration is a practice kind, not a five-minute drill');
   // reload keeps it
-  loadYard(); ok(metCount() === 4 && YARD.maps.tries === 4 && YARD.nights.stars === 2 && YARD.dv.quarry === 1, 'the service log survives a reload');
+  loadYard(); ok(metCount() === 4 && YARD.maps.tries === 2 && YARD.nights.tries === 4 && YARD.nights.stars === 2 && YARD.dv.quarry === 1 && redOf('paperline')?.g === 'night' && yardPoints() === 5, 'the service log survives a reload');
   // levels climb with right answers
   const id = 'relaydesk'; for (let k = 0; k < 6; k++) { const v = YARD.sys[id]; v.seen++; v.right++; }
   ok(levelOf(id) === 4, 'six or more right makes a system Expert');
   ok(serviceLog().length === 9 && serviceLog().find(s => s.id === id).level === 4, 'the service log lists all nine with levels');
   // Yard rank: points are the sum of levels; ranks climb in order and the bar points at the next one
   ok(MAX_POINTS === 36 && RANKS[0].at === 0 && RANKS.every((r, k) => !k || r.at > RANKS[k - 1].at) && RANKS.at(-1).at <= MAX_POINTS, 'five ranks in order, the top one reachable');
-  ok(yardPoints() === 9 && rankOf().name === 'Coupler' && rankOf().need === 5 && rankOf().next === 'Signal tech', `points follow the service log (${yardPoints()})`);
+  ok(yardPoints() === 7 && rankOf().name === 'Coupler' && rankOf().need === 7 && rankOf().next === 'Signal tech', `points follow the service log (${yardPoints()})`);
   ok(rankOf(0).name === 'Yard hand' && rankOf(0).pct === 0 && rankOf(36).name === 'Yard master' && rankOf(36).next === null && rankOf(36).pct === 1, 'rank ends: Yard hand at 0, Yard master at the top');
   ok(rankOf(10).pct > 0 && rankOf(10).pct < 1, 'the bar fills between ranks');
-  ok(RANKS.every(r => r.says.length > 20), 'every rank says what it means');
+  ok(RANKS.every(r => r.says.length > 20 && r.work.length > 40), 'every rank says what it means and what changes in your rounds');
+  ok(secondRun(0, 3) === 2 && secondRun(0, 2) === 1 && secondRun(2, 1) === 2, 'a second run earns one star less, and never takes one away');
 
   // every system has a customer's own words, without the plan's wording
   ok(SYSTEMS.every(s => s.ask && s.ask.who && s.ask.says.length > 40 && !s.plans.some(p => s.ask.says.includes(p.slice(0, 30)))), 'every system has a customer answer that is not a plan');
+
+  // guessing doesn't pay, a blind second try included
+  { let n = 0, night = 0, map = 0; const r = rng(5);
+    for (const s of SYSTEMS) for (let k = 1; k <= 25; k++) { n++;
+      const j = nightJob(s.id, k * 77, 0), p = Object.fromEntries(jobDials(j).map(d => [d.id, any(r, d.opts).id])), a = runNight(j, p), q = { ...p }; for (const f of a.faults) q[f.dial] = any(r, DIALS.find(d => d.id === f.dial).opts.filter(o => o.id !== p[f.dial])).id; night += secondRun(a.stars, runNight(j, q).stars) >= 2;
+      const B = mapBoard(s.id, k * 77, 0), g = f => ({ src: any(r, f.cols).name, treat: any(r, f.treats) }), w = Object.fromEntries(B.fields.map(f => [f.target, g(f)])), x = runMap(B, w); x.lines.forEach((l, i) => { if (!l.ok) w[l.target] = g(B.fields[i]); }); map += secondRun(x.stars, runMap(B, w).stars) >= 2; }
+    ok(night / n < 0.27 && map / n < 0.1, `blind guessing with a second try seldom counts (nights ${(night / n).toFixed(2)}, maps ${(map / n).toFixed(2)})`); }
 
   // Log Detective
   const c1 = logCase(7);
@@ -183,6 +210,11 @@ export async function run(assert) {
   loadYard(); ok(YARD.wire.stars === 4 && YARD.wire.tries === 2 && YARD.maps.tries === 0, 'an old save loads, with its Wire It Up record kept and capped');
   globalThis.localStorage.setItem('fdeg2.yard', JSON.stringify({ maps: { tries: 1, stars: 9 }, nights: 'x', dv: { quarry: 1, nope: 4 } }));
   loadYard(); ok(YARD.maps.stars === 3 && YARD.nights.tries === 0 && YARD.dv.quarry === 1 && !YARD.dv.nope, 'the new slots are cleaned on load too');
+  // a save from before the rule keeps every point it had; a system met since then has to be got right
+  globalThis.localStorage.setItem('fdeg2.yard', JSON.stringify({ sys: { quarry: { seen: 2, right: 0 }, vaultline: { seen: 4, right: 3 } } }));
+  loadYard(); ok(yardPoints() === 4, 'an old save keeps its points'); finishRound('nights', 'clientmcp', 9, 0, 'bad'); loadYard(); ok(yardPoints() === 4 && pointsOf('quarry') === 1 && pointsOf('clientmcp') === 0, 'and keeps them after new rounds');
+  globalThis.localStorage.setItem('fdeg2.yard', JSON.stringify({ v: 2, red: { quarry: { g: 'map', k: 'money' }, nope: { g: 'map', k: 'money' }, vaultline: { g: 'x', k: '<b>' }, relaydesk: 7 } }));
+  loadYard(); ok(redOf('quarry') && reds().length === 1, 'red cards are cleaned on load');
   resetYard(); ok(metCount() === 0, 'reset clears the service log');
   return n;
 }

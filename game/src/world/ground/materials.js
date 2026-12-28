@@ -31,13 +31,19 @@ const COOL = { dark: '#3b3d58', light: '#f4f6ff' };
 const DISTRICT = {
   financial: { lane: m('slab', '#c3c5cd', '#9396a6', COOL), deck: m('setts', '#9a9eb0', '#696d82', { ...COOL, step: 0.15 }), band: '#6f7488' },
   health: { lane: m('hexes', '#dcdfd9', '#abcfc3', { dark: '#4b7f7c', light: '#ffffff' }), deck: m('checker', '#c5d6cf', '#8fbfb2', { dark: '#3b7a76', light: '#ffffff' }), band: '#5fae9f' },
-  insurance: { lane: m('slab', '#dcc6a6', '#b2937a', {}), deck: m('herring', '#bf7656', '#8a4d42', { dark: '#5a2834', light: '#ffc99a', step: 0.14 }), band: '#8a4438' },
-  legal: { lane: m('ashlarS', '#b3a9a2', '#857a78', { dark: '#40364a', light: '#fff2dc' }), deck: m('setts', '#74728a', '#4b4a60', { ...COOL, step: 0.15 }), band: '#a5743f' },
-  civic: { lane: m('slabBig', '#e2d6bd', '#b9a78d', {}), deck: m('checkerBig', '#e6dcc6', '#b3a084', {}), band: '#5b87bd' },
-  main: { lane: m('slab', '#dfcfb2', '#b7a185', {}), deck: m('herring', '#cd9a6e', '#9b6a4c', { dark: '#6b3a34', light: '#ffe0ae', step: 0.13 }), band: '#96613f' },
-  avenue: { lane: m('slabBig', '#d8ccb6', '#ad9c86', {}), deck: m('ashlarS', '#c5b397', '#96836e', {}), band: '#8d7a66' },
-  square: { lane: m('slabBig', '#d8ccb6', '#ad9c86', {}), deck: m('ashlarS', '#cdbd9f', '#9e8b74', {}), band: '#8d7a66' },
-  plaza: { lane: m('slab', '#dfcfb2', '#b7a185', {}), deck: m('ashlarS', '#d9c7a4', '#ab9677', {}), band: '#7a6a72' },
+  insurance: { lane: m('slab', '#e2c0a0', '#b48a70', { dark: '#6b3f44', light: '#fff0d8' }), deck: m('herring', '#bf7656', '#8a4d42', { dark: '#5a2834', light: '#ffc99a', step: 0.14 }), band: '#8a4438' },
+  legal: { lane: m('ashlarS', '#b7a6a8', '#85757c', { dark: '#40364a', light: '#fff2dc' }), deck: m('setts', '#74728a', '#4b4a60', { ...COOL, step: 0.15 }), band: '#a5743f' },
+  civic: { lane: m('slabBig', '#e6e2d6', '#b6b0a8', { dark: '#5a5668', light: '#ffffff' }), deck: m('checkerBig', '#dfe1e0', '#a6abb4', { dark: '#4f5a78', light: '#ffffff' }), band: '#5b87bd' },
+  main: { lane: m('slab', '#e6d1a8', '#bb9f78', { dark: '#66484a', light: '#fff8da' }), deck: m('herring', '#cd9a6e', '#9b6a4c', { dark: '#6b3a34', light: '#ffe0ae', step: 0.13 }), band: '#96613f' },
+  avenue: { lane: m('slabBig', '#cfc9c2', '#a19a96', { dark: '#544c58', light: '#fffaf0' }), deck: m('ashlarS', '#bcb0a6', '#8c807b', { dark: '#4b4352', light: '#fff3e2' }), band: '#7f737a' },
+  // the city's six squares, one look each, so you know which crossing you are on by what is underfoot (north row first)
+  square0: { lane: m('hexes', '#cfcdc6', '#9c9aa0', COOL), band: '#6f7488' },
+  square1: { lane: m('basket', '#dcc7a2', '#b1936f', {}), band: '#a0703f' },
+  square2: { lane: m('checkerBig', '#cfd0d2', '#9a9eac', COOL), band: '#4f7192' },
+  square3: { lane: m('settsS', '#cdc8ab', '#9a9678', { dark: '#4c5a4a', step: 0.13 }), band: '#5f7f52' },
+  square4: { lane: m('herring', '#d9b596', '#a87c62', { dark: '#6b3a34', step: 0.1 }), band: '#6a5a92' },
+  square5: { lane: m('ashlarS', '#c4b7b0', '#94858a', { dark: '#40364a', light: '#fff2dc' }), band: '#8a5a3c' },
+  plaza: { lane: m('slab', '#e8d3aa', '#bda17a', { dark: '#66484a', light: '#fff8da' }), deck: m('ashlarS', '#dfc698', '#ad9169', { dark: '#66484a', light: '#fff3cf' }), band: '#7a6a72' },
   park: { lane: m('slab', '#ddd0b4', '#b3a286', {}), deck: m('settsS', '#bfae93', '#8f7e69', { step: 0.14 }), band: '#8f7f68' },
   // Harbor Park's streets, one look to a neighbourhood
   campus: { lane: m('herring', '#c98d76', '#94594d', { dark: '#5a2834', light: '#ffd3ac', step: 0.13 }), deck: m('settsS', '#bfae93', '#8f7e69', { step: 0.14 }), band: '#e3d3b4' },
@@ -52,14 +58,14 @@ const DISTRICT = {
 };
 // Paving a place can lay on single tiles (`paving2` in its spec).
 const EXTRA = { concrete: m('panels', '#bcbcb8', '#8b8a8a', { dark: '#4d4c58', light: '#ffffff', step: 0.09 }), quaysetts: m('setts', '#9c958f', '#6a6466', { step: 0.14 }) };
-DISTRICT.square.deck = DISTRICT.square.lane;                                                // the medallion fills it
+for (const k of [0, 1, 2, 3, 4, 5]) DISTRICT['square' + k].deck = DISTRICT['square' + k].lane;                                                // the medallion fills it
 const TRIM = m('settsS', '#8f93a6', '#5f637a', { ...COOL, step: 0.15 });
 const BED = m('setts', '#a79c93', '#766b68', { step: 0.14 });                       // the tram's bed
 const SNOWY = { dark: '#7f93b8', light: '#ffffff' };
 const SOFT = {
   summer: { lawn: m('lawn', '#6bab4e', '#4c8a3a', { dark: '#256043', light: '#dcee8a', step: 0.17 }), long: m('lawnLong', '#5a9c48', '#3f7f3c', { dark: '#1f5040', light: '#cfe682', step: 0.18 }), wood: m('duff', '#3f7746', '#2d5e3e', { dark: '#17392f', light: '#a9cc6a', step: 0.17 }), path: m('gravel', '#cdb594', '#a58c70', { dark: '#75594c', light: '#fff3d6', step: 0.15 }), soil: ['#4a322b', '#6a4a38', '#8d6a4c'] },
   spring: { lawn: m('lawn', '#7cbb57', '#579a43', { dark: '#2f7048', light: '#edf7a4', step: 0.17 }), long: m('lawnLong', '#69ad50', '#478b40', { dark: '#256043', light: '#e0f294', step: 0.18 }), wood: m('duff', '#4d8a4b', '#356b41', { dark: '#1d4636', light: '#c4e07c', step: 0.17 }), path: m('gravel', '#d0b898', '#a88f72', { dark: '#75594c', light: '#fff3d6', step: 0.15 }), soil: ['#4a322b', '#6a4a38', '#8d6a4c'] },
-  fall: { lawn: m('lawn', '#97a24d', '#74803f', { dark: '#55542f', light: '#f0dc8c', step: 0.17 }), long: m('lawnLong', '#a08f45', '#7c7038', { dark: '#5a4a2c', light: '#f5d987', step: 0.18 }), wood: m('duff', '#8a6a3c', '#6a4f33', { dark: '#3c2b2a', light: '#e8a64c', step: 0.2 }), path: m('gravel', '#c9ad88', '#a08466', { dark: '#6b5046', light: '#ffe9c4', step: 0.15 }), soil: ['#442c28', '#634334', '#866247'] },
+  fall: { lawn: m('lawn', '#97a849', '#728239', { dark: '#4f582d', light: '#f8df80', step: 0.18 }), long: m('lawnLong', '#a08f45', '#7c7038', { dark: '#5a4a2c', light: '#f5d987', step: 0.18 }), wood: m('duff', '#8a6a3c', '#6a4f33', { dark: '#3c2b2a', light: '#e8a64c', step: 0.2 }), path: m('gravel', '#c9ad88', '#a08466', { dark: '#6b5046', light: '#ffe9c4', step: 0.15 }), soil: ['#442c28', '#634334', '#866247'] },
   winter: { lawn: m('lawn', '#e4eaf3', '#c9d5e6', { ...SNOWY, step: 0.16 }), long: m('lawnLong', '#dbe3ee', '#bccbdf', { dark: '#5f7a6c', light: '#ffffff', step: 0.17 }), wood: m('duff', '#ccd7e4', '#a9bbce', { dark: '#4d6b68', light: '#ffffff', step: 0.17 }), path: m('gravel', '#cfc9c4', '#a8a2a4', { dark: '#6c6570', light: '#ffffff', step: 0.15 }), soil: ['#5b4b4e', '#8b7f86', '#c3c8d6'] },
 };
 const WOOD = { summer: ['#b98a5c', '#6d4a3a'], spring: ['#b98a5c', '#6d4a3a'], fall: ['#ab7c52', '#634235'], winter: ['#b3a196', '#6f6368'] };

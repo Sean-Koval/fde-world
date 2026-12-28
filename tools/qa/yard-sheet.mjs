@@ -8,7 +8,7 @@ const OUT = arg('out', '/tmp'), SIZES = arg('size', 'desk,phone').split(','), GA
 const DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../game/dist/index.html'), sleep = ms => new Promise(r => setTimeout(r, ms));
 const b = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 for (const size of SIZES) {
-  const p = await b.newPage(); await p.setViewport(size === 'phone' ? { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { width: 1280, height: 800 });
+  const p = await b.newPage(); await p.setViewport(size === 'phone' ? { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { width: +arg("w", 1280), height: +arg("h", 800) });
   p.on('pageerror', e => console.log(size, 'PAGE ERROR', String(e).slice(0, 300))); p.on('console', m => { if (m.type() === 'error' && !/net::|Failed to load|fonts/.test(m.text())) console.log(size, m.text().slice(0, 300)); });
   await p.setRequestInterception(true); p.on('request', r => (/^(file|data|blob):/.test(r.url()) ? r.continue() : r.respond({ status: 200, body: '' })));
   await p.evaluateOnNewDocument(rk => { try { if (!sessionStorage.x) { sessionStorage.x = 1; localStorage.clear(); if (rk) { const n = [0, 1, 3, 6, 6][rk], ids = 'paperline,ticketdesk,relaydesk,quarry,gatekeeper,vaultline,chartbridge,policycore,clientmcp'.split(','); localStorage.setItem('fdeg2.yard', JSON.stringify({ sys: Object.fromEntries(ids.map(i => [i, { seen: n, right: n }])) })); } } } catch (e) { /* no storage */ } }, RANK);
@@ -39,7 +39,7 @@ for (const size of SIZES) {
   }
   if (GAMES.includes('logs')) {
     await start('logs'); await shot('logs-start');
-    for (let k = 0; k < 3; k++) { const L = await p.evaluate(() => { const y = window.__round.yard, x = window.__yard.logCase(y.seed, y.lv)[y.i]; return { c: x.culprit, f: x.fix }; }); await tap(`[data-line="${k === 1 ? L.c - 1 : L.c}"]`); if (!k) await shot('logs-line'); await tap(`[data-fix="${L.f}"]`); await tap('#ydCheck'); await shot(`logs-told-${k + 1}`); await tap('#ydNext'); }
+    for (let k = 0; k < 3; k++) { const L = await p.evaluate(() => { const y = window.__round.yard, x = window.__yard.logCase(y.seed, y.lv)[y.i]; return { c: x.culprit, f: x.fix }; }); await tap(`[data-line="${k === 1 ? L.c - 1 : L.c}"]`); if (!k) await shot('logs-line'); await tap(`[data-fix="${L.f}"]`); await tap('#ydCheck'); await sleep(1100); await shot(`logs-told-${k + 1}`); await tap('#ydNext'); }
     await defend('logs'); await sleep(150); await shot('logs-done');
   }
   await p.close();

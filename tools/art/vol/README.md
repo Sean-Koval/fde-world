@@ -43,4 +43,7 @@ rail_front canopy awning lantern topiary planter bush slab post sign doorway`. R
 6. Rich but calm: about a dozen real features (roof kit, signs of the trade, lamps, plants, a few lit rooms), clustered,
    with quiet wall between them.
 7. No real brands or logos.
+   People behind glass get their heads from `faces.py` (`head(f, x, y, hair)`): eyes, five haircuts, five skin tones.
 8. Always look at your own picture at 2x and at night, and redo what looks flat, empty, muddy or misaligned.
+9. `node tests/world/facades.test.mjs --print` measures every city front: how busy it is, how far its door stands out from the
+   wall, and whether the door is lit at night. Aim under .30 for busy; the brass, white or painted door should be over 40.
