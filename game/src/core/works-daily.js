@@ -1,5 +1,5 @@
 // Today's commission at Blueprint Works: one of the briefs with two things changed since it was written, new every
-// calendar day and the same all day. Draw it and run it, no review: about three minutes. A stamp for a drawing that holds;
+// calendar day and the same all day. Draw it and run it, no review. A stamp for a drawing that holds;
 // a better one when nothing on it is spare; gold when that was the first run. The changes are picked so that the brief's
 // own design doesn't pass, and neither does yesterday's. No brief here is saved with the stars. Pure logic, no DOM.
 import { rng } from './drills.js';
@@ -23,7 +23,7 @@ export const CHANGES = [
   { id: 'untrusted', who: 'Security', says: 'Someone sent us a file with orders for the model hidden in the text. More will come.', fits: b => r1(b, 'untrusted'), put: add('untrusted'), needs: ['guard'] },
   { id: 'proof', who: 'The sponsor', says: 'My board will ask me every month whether it still works. I need something to show them.', fits: b => r1(b, 'prove'), put: add('prove'), needs: ['evals'] },
   { id: 'cap', who: 'Finance', says: c => `The budget came back. It has to run for under ${c} cents a request, everything included.`, fits: b => b.maxCost == null, needs: ['router'],
-    put: b => ({ ...b, maxCost: Math.round((b.llm.cost * 0.45 + 0.55) * 10) / 10 }) },
+    put: b => ({ ...b, maxCost: Math.ceil((b.llm.cost * 0.45 + 0.6) * 10) / 10 }) },
   { id: 'live', who: 'The head of the team', says: 'Nobody wants it tomorrow morning. People will sit and wait for each answer, so give me four seconds.', fits: b => b.latency == null && b.ref.path.includes('batch'), needs: [],
     put: b => ({ ...b, latency: 4000, maxCost: 1.4 }) },
 ];
@@ -61,16 +61,18 @@ const sig = s => { let h = 2166136261; for (const ch of String(s)) h = Math.imul
 const nth = day => { const [y, m, d] = day.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
 const step = (day, by) => new Date((nth(day) + by) * 86400000).toISOString().slice(0, 10);
 // levels: how far up the briefs may come from (a new player gets the first two levels). The customers take turns, so none
-// comes two days running. not: answers this one may not share.
+// comes two days running, and each goes through its changes in a shuffled order before one comes back. not: answers this
+// one may not share.
 const STRIDE = { 6: 5, 9: 4 };   // shares no factor with the number of briefs, so every one comes round
 function deal(day, levels, not = []) {
-  const r = rng(sig(day + '/' + levels)), pool = BRIEFS.filter(b => b.level <= levels && !b.curve && !b.rules);
-  const b = pool[nth(day) * STRIDE[pool.length] % pool.length], fit = CHANGES.filter(c => c.fits(b)), pairs = [];
-  for (const x of fit) for (const y of fit) if (x !== y) pairs.push({ ids: [x.id, y.id], k: r() });
-  for (const { ids } of pairs.sort((x, y) => x.k - y.k)) {
-    const job = changedBrief(b.id, ids), d = solve(job, job.needs);
-    if (d && !holds(job, refDesign(b)) && !not.includes(key(d))) return { ...job, answer: d };
-  }
+  const pool = BRIEFS.filter(b => b.level <= levels && !b.curve && !b.rules);
+  const b = pool[nth(day) * STRIDE[pool.length] % pool.length], fit = CHANGES.filter(c => c.fits(b)), r = rng(sig(b.id)), turn = Math.floor(nth(day) / pool.length), jobs = [];
+  fit.forEach((x, i) => fit.slice(i + 1).forEach(y => {
+    const job = changedBrief(b.id, [x.id, y.id]), d = solve(job, job.needs);
+    if (d && !holds(job, refDesign(b))) jobs.push({ job, d, k: r() });
+  }));
+  jobs.sort((x, y) => x.k - y.k);
+  for (let i = 0; i < jobs.length; i++) { const { job, d } = jobs[(turn + i) % jobs.length]; if (!not.includes(key(d))) return { ...job, answer: d }; }
   return null;
 }
 export const topLevel = () => (levelOpen(3) ? 3 : 2);

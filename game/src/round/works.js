@@ -15,7 +15,7 @@ import { PARTS, BRIEFS, LEVELS, PATH_N, SIDE_N, BREAK_N, BREAK_CLEAR, WORKS, loa
 import { todaysJob, finishJob, jobOf, jobsDone, weekOf, changedBrief, solve } from '../core/works-daily.js';
 import { hasReview } from '../core/worksreview.js';
 import { openReview, leaveReview, reviewHTML, bindReview, reviewStars, reviewTalk, numbersHTML, dialHTML, bindDial } from './worksreview.js';
-import { $, $$, sfx, fx } from './dom.js';
+import { $, $$, sfx, fx, specFor, portraitURL } from './dom.js';
 import { boardHTML as drawBoard, placePart, bindDrag, flyPackets } from './board.js';
 import { SET } from '../core/settings.js';
 import { icon } from '../ui/ui.js';
@@ -76,7 +76,7 @@ function weekHTML() {
 }
 function todayHTML() {
   const j = todaysJob(), v = jobOf(), n = jobsDone(), got = v ? v.stars : 0, who = j.notes.map(x => x.who);
-  return `<div class="cr-card wk-today"><div class="cr-tag">Today's commission · about 3 min</div>
+  return `<div class="cr-card wk-today"><div class="cr-tag">Today's commission · one run, no review</div>
       <div class="wk-btitle">${esc(j.company)}</div>
       <p class="sm" style="margin:4px 0">${esc(j.title)}. ${esc(who[0])} and ${esc(who[1][0].toLowerCase() + who[1].slice(1))} have each changed something since the brief was written. Draw it and run it. There's a new one every day.</p>
       ${weekHTML()}
@@ -90,13 +90,13 @@ function menuHTML() {
     return `<div class="cr-card wk-level${open ? '' : ' locked'}" data-level="${L.n}"><div class="wk-lh"><span class="cr-tag">Level ${L.n} · ${esc(L.name)}</span><span class="mute sm">${open ? `${got} of ${bs.length * 3} stars` : `${icon('lock')}Locked`}</span></div>
       <p class="sm mute" style="margin:2px 0 6px">${open ? esc(L.blurb) : `Earn two stars on two level ${L.n - 1} briefs to open it.`}</p>${open ? `<div class="wk-briefs">${rows}</div>` : `<div class="wk-briefs shut">${rows}</div>`}</div>`;
   }).join('');
-  const st = nx && starsOf(nx.id), next = nx ? `<div class="cr-card sug wk-next"><div class="cr-tag">${begun ? 'Next up' : 'Start here'} · about 8 min</div><div class="wk-btitle">${esc(nx.company)}: ${esc(nx.title)}</div>
+  const st = nx && starsOf(nx.id), next = nx ? `<div class="cr-card sug wk-next"><div class="cr-tag">${begun ? 'Next up' : 'Start here'} · three questions, then a run</div><div class="wk-btitle">${esc(nx.company)}: ${esc(nx.title)}</div>
       <p class="sm" style="margin:4px 0">${esc(nx.what)}</p>
       <div class="row"><button class="btn" data-start="${nx.id}">${st ? 'Go for three stars' : 'Start drawing'}</button>${st ? starRow(st) : ''}</div></div>`
     : `<div class="cr-card sug wk-next"><div class="cr-tag">Every brief defended</div><p class="sm" style="margin:4px 0">All ${BRIEFS.length * 3} stars are yours. A new commission still comes in every day.</p></div>`;
   return `<div class="wk-table wk-menu"><div>${next}${todayHTML()}
       <div class="cr-card"><div class="cr-tag">Quick practice</div>
-        <div class="wk-quick"><div><b>Find the Break</b><span class="sm mute">Four designs, one flaw each. ${b.tries ? `Best ${b.best} of ${BREAK_N}` : 'About 3 min'}</span></div><button class="btn ghost sm" data-game="breaks">Start</button></div>
+        <div class="wk-quick"><div><b>Find the Break</b><span class="sm mute">Four designs, one flaw each${b.tries ? `. Best ${b.best} of ${BREAK_N}` : ''}</span></div><button class="btn ghost sm" data-game="breaks">Start</button></div>
         <div class="wk-quick"><div><b>Napkin math</b><span class="sm mute">Price a month, or a wait, in your head</span></div><button class="btn ghost sm" data-game="napkin">Start</button></div></div></div>
     <div><details class="wk-howto"${begun ? '' : ' open'}><summary>How a brief works</summary>
       <ol class="wk-how sm"><li><b>Draw it.</b> Lay parts on the request path, in order, and on the watch rail. Requests run through it while you work.</li><li><b>Defend it.</b> Three people ask about your drawing, and you answer in your own words. Keep a part only if you can say why.</li><li><b>Run it.</b> A spike, a trick, a slow model, the bill. Each break shows where it failed and why.</li></ol>
@@ -156,7 +156,7 @@ function briefHTML(b, st) {
   return `<div class="cr-card wk-bcard"><div class="cr-tag">${st.job ? 'Today\'s commission' : `Level ${b.level}`} · ${esc(b.company)}</div>
     <div class="wk-btitle">${esc(b.title)}</div>
     <p class="sm" style="margin:4px 0">${esc(b.what)} <span class="mute">${esc(b.volume)}</span></p>
-    <div class="wk-reqs">${chips.map(c => `<span class="wk-req${base.has(c) ? '' : ' new'}">${esc(c)}</span>`).join('')}</div>${hasReview(st.id) ? numbersHTML(st.id) : ''}${curve}</div>`;
+    <div class="wk-reqs">${chips.map(c => `<span class="wk-req${base.has(c) ? '' : ' new'}">${esc(c)}</span>`).join('')}</div>${st.job || !hasReview(st.id) ? '' : numbersHTML(st.id)}${curve}${st.job && hasReview(st.id) ? `<details class="wk-more"><summary>Their numbers</summary>${numbersHTML(st.id)}</details>` : ''}</div>`;
 }
 function draftHTML(st) {
   const b = briefOf(st), d = st.design, B = briefNow(b, st.curved);
@@ -165,15 +165,18 @@ function draftHTML(st) {
   const does = st.curveNow && b.curve ? `<p class="sm wk-does wk-msg"><b>New requirement from ${esc(b.curve.from)}.</b> ${esc(b.curve.says)} Check your design against it.</p>` : st.msg ? `<p class="sm wk-does wk-msg">${esc(st.msg)}</p>` : sp ? `<p class="sm wk-does"><b>${esc(sp.name)}:</b> ${esc(sp.does)} <span class="mute">Click a ${sp.lane === 'path' ? 'path' : 'rail'} slot, or the part again for the next free one.</span></p>`
     : `<p class="sm wk-does mute">${placedCount(d) ? `Click a placed part to move it${finePointer() ? ', or drag it. Delete takes it off' : ''}.` : `Pick a part, then click a slot${finePointer() ? '. Or drag it onto the board' : ''}.`}</p>`;
   const last = st.prev && st.prev.length ? `<div class="wk-last"><b>The last run broke on</b>${st.prev.map(w => `<span>${esc(WEAK[w].name)}</span>`).join('')}</div>` : '';
+  // The first brief a player ever opens: how to go about it, from the person who runs the hall.
+  const first = !st.job && !st.prev && !BRIEFS.some(x => WORKS.briefs[x.id]?.tries) ? `<div class="wk-wren"><img class="por" src="${portraitURL(specFor({ id: 'works' }, 'works-wren', 'Chief draftsperson'), 'happy', 'Wren', 'works-wren')}" alt=""><p class="sm"><b>Wren:</b> The blue tags on the brief are promises. For each one, ask what goes wrong if nobody keeps it, then find the part that does. Rest your mouse on a part to see what it's for.</p></div>` : '';
+  const n = placedCount(d), promises = reqChips(B).length;
   // On a wide screen the drawing stays put on the left and the parts are beside it.
   return `<div class="wk-table wk-draft"><div>${briefHTML(b, st)}
     ${boardHTML(d, { sel: st.sel })}
     ${dialHTML(st)}
     ${meterHTML(B, d)}</div>
-    <div>${last}${does}
+    <div>${first}${last}<div id="wkDoes">${does}</div>
     <div class="wk-pal"><div class="wk-pcap">Path parts</div><div class="wk-chips">${pal('path')}</div><div class="wk-pcap">Rail parts</div><div class="wk-chips">${pal('side')}</div></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="wkRun"${placedCount(d) ? '' : ' disabled'}>${st.job ? 'Run the day' : 'Take it to review'}</button><button class="btn ghost sm" data-clear${placedCount(d) ? '' : ' disabled'}>Clear the board</button><button class="btn ghost sm" data-back>Back to briefs</button></div>
-    <p class="mute sm">${st.job ? 'Nobody to convince today. It has to hold, with nothing on it that could come off. Gold if that\'s your first run.' : 'Three people from the customer ask about it before traffic runs. Leave out what you can\'t explain.'}</p>
+    <p class="mute sm">${n ? `${n} part${n === 1 ? '' : 's'} down, ${promises} promise${promises === 1 ? '' : 's'} to keep. ` : ''}${st.job ? 'Nobody to convince today. It has to hold, with nothing on it that could come off. Gold if that\'s your first run.' : 'Three people from the customer ask about it before traffic runs. Leave out what you can\'t explain.'}</p>
     ${worksLab}</div></div>`;
 }
 function afterChange(C, st, sel) {
@@ -193,6 +196,13 @@ function bindDraft(C, pane) {
     if (st.sel) { if (place(st, st.sel, key)) { sfx('stamp'); afterChange(C, st, `[data-slot="${key}"]`); } else { sfx('fail'); redraw(C, `[data-slot="${key}"]`); } return; }
     if (arr[i]) { st.sel = arr[i]; arr[i] = null; st.msg = ''; sfx('paper'); redraw(C, `[data-slot="${key}"]`); }
   };
+  // Resting the mouse on a part, in the list or on the drawing, says what it does, in the line above the parts.
+  const line = $('#wkDoes', pane), was = line.innerHTML;
+  $$('[data-part], [data-part-id]', pane).forEach(el => {
+    const p = partById(el.dataset.part || el.dataset.partId); if (!p) return;
+    el.onpointerenter = e => { if (e.pointerType === 'mouse' && !st.sel) line.innerHTML = `<p class="sm wk-does"><b>${esc(p.name)}:</b> ${esc(p.does)}</p>`; };
+    el.onpointerleave = () => { if (line.isConnected) line.innerHTML = was; };
+  });
   $$('[data-part]', pane).forEach(el => el.onclick = () => { if (el.dataset.dragged) { delete el.dataset.dragged; return; } selPart(el.dataset.part); });
   $$('[data-slot]', pane).forEach(el => el.onclick = () => { if (el.dataset.dragged) { delete el.dataset.dragged; return; } tapSlot(el.dataset.slot); });
   // Delete or Backspace on a placed part sends it back to the parts.

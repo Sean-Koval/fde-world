@@ -29,7 +29,7 @@ const WREN_LINES = [
   'Before you draw a box, ask who waits for the answer, how many of them, what it may change, and what data it touches.',
   'Draw the request path left to right, in the order a request meets each part. Order matters: redacting after the model is too late.',
   'Some customers want to hear it from you. Every brief goes to their table before it runs: say what each part buys them, or take it off.',
-  'A customer\'s brief comes back changed most mornings. It\'s on the easel by the door: three minutes, no review, and yesterday\'s drawing won\'t fit.',
+  'A customer\'s brief comes back changed most mornings. It\'s on the easel by the door. No review, just a run, and yesterday\'s drawing won\'t fit.',
   'If the steps never change, build a workflow. Save agents for when the model has to choose what to do next.',
   'Put the person in front of writes, not reads. The chat stays fast, and nothing changes without an OK.',
   'Customer text is data, never instructions. And if a teller can\'t open a file, the answer can\'t quote it.',
@@ -158,6 +158,9 @@ function drawRig(z) {
   const g = nightGlow(z), tb = z.rig.tube;
   g.fillStyle(0x6db1dc, 0.26).fillRect(tb.x0, tb.y0 - 2, tb.x1 - tb.x0, tb.y1 - tb.y0 + 4); g.fillStyle(0x3f7cba, 0.1).fillRect(tb.x0 - 6, tb.y0 - 8, tb.x1 - tb.x0 + 12, tb.y1 - tb.y0 + 16);
   const [sx, sy, sw, shh] = RIG_ART.screen; g.fillStyle(0x8fdcc3, 0.45).fillRect(left + sx, top + sy, sw, shh); pool(g, left + sx - 2, RIG.bottom + 2, sw + 4, 18, 0x6fd0c0, 0.07); pool(g, tb.x0 + left - left, RIG.bottom + 2, tb.x1 - tb.x0, 14, 0x6db1dc, 0.04);
+  // The sign over the gantry, and the two work lights either side of it that shine down on the pad.
+  g.fillStyle(0xfbe9a6, 0.13).fillRect(left + 53, top + 1.5, 54, 10.5).fillStyle(0xfff1c8, 0.8).fillRect(left + 53, top + 0.5, 54, 1); for (const r of [4, 8, 12]) g.fillStyle(0xf5c85a, 0.035).fillRoundedRect(left + 53 - r, top + 1.5 - r, 54 + r * 2, 10.5 + r * 2, r);
+  for (const x of [40, 120]) { g.fillStyle(0xffe6b0, 0.9).fillRect(left + x - 2, top + 11, 4, 2); for (let k = 0; k < 4; k++) g.fillStyle(0xffd890, 0.045).fillPoints([{ x: left + x - 2, y: top + 13 }, { x: left + x + 2, y: top + 13 }, { x: left + x + 10 + k * 5, y: RIG.bottom + 4 }, { x: left + x - 10 - k * 5, y: RIG.bottom + 4 }], true); }
   // packets: each runs left to right; now and then one turns red and drops out of the tube
   z.flow = Array.from({ length: 12 }, (_, i) => ({ x: i / 12, lane: i % 4, bad: false, drop: 0 }));
 }
@@ -235,7 +238,7 @@ export const WORKS_LAYOUT = {
     if (spot.kind === 'hall') return { title: 'Drafting Hall', status: worksLine(), cls: 'ok', key: tap ? 'TAP TO GO IN' : 'E TO GO IN' };
     if (spot.kind === 'rig') return { title: 'Test Rig', status: WORKS.breaks.tries ? `Find the Break · best ${WORKS.breaks.best} of ${BREAK_N}` : 'Find the Break: which part fails first?', cls: 'ok', key: tap ? 'TAP TO PLAY' : 'E TO PLAY' };
     if (spot.kind === 'napkin') return { title: 'Napkin math', status: 'Practice: price a month of model calls', cls: 'ok', key: tap ? 'TAP TO TRY' : 'E TO TRY' };
-    if (spot.kind === 'today') { const n = jobOf()?.stars || 0; return { title: 'Today\'s commission', status: n ? `${['', 'Bronze', 'Silver', 'Gold'][n]} stamp. A new one tomorrow.` : `${todaysJob().company}, about 3 minutes`, cls: 'ok', key: tap ? 'TAP TO DRAW' : 'E TO DRAW' }; }
+    if (spot.kind === 'today') { const n = jobOf()?.stars || 0; return { title: 'Today\'s commission', status: n ? `${['', 'Bronze', 'Silver', 'Gold'][n]} stamp. A new one tomorrow.` : `${todaysJob().company}. No review, just a run.`, cls: 'ok', key: tap ? 'TAP TO DRAW' : 'E TO DRAW' }; }
     if (spot.kind === 'wren') return { title: 'Wren, chief draftsperson', status: 'Has notes on system design.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     const L = LEVELS.find(l => l.n === spot.n), open = levelOpen(spot.n);
     return { title: `Level ${L.n}: ${L.name}`, status: open ? `${levelStars(L.n)} of ${levelMax(L.n)} stars` : 'Locked', cls: open ? 'ok' : 'done', key: open ? (tap ? 'TAP TO DRAW' : 'E TO DRAW') : tap ? 'TAP TO LOOK' : 'E TO LOOK' };

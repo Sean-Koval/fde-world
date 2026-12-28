@@ -25,6 +25,14 @@ export function run(assert) {
       briefs.add(j.was); j.changes.forEach(c => kinds.add(c));
     });
     n += 5;
+    // Years of it: every day can be solved, no day is the brief as it was, and the same changes to the same brief keep away.
+    const far = {}; let near = 1e9;
+    for (let i = 0; i < 1500; i++) {
+      const x = jobFor(day(i), lv), k = x.was + x.changes.slice().sort();
+      assert.ok(x.answer && !simulate(x, x.answer).weak.length && simulate(x, refDesign(briefById(x.was))).weak.length >= 2, `${day(i)} level ${lv}: neither impossible nor already done`);
+      if (far[k] != null) near = Math.min(near, i - far[k]); far[k] = i;
+    }
+    ok(near >= 30, `level ${lv}: the same commission stays away for ${near} days or more over four years`);
     ok(briefs.size === BRIEFS.filter(b => b.level <= lv).length, `level ${lv}: every brief comes round (${briefs.size})`);
     if (lv === 3) ok(kinds.size === CHANGES.length, `every kind of change comes up (${[...kinds].length} of ${CHANGES.length})`);
     // One drawing used every day: the best of all the answers, and of everything at once.
