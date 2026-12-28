@@ -23,6 +23,7 @@ const steps = [
   ['news after the problem card locks counts only when answered', 'node tests/round/card-edit.test.mjs'],
   ['delivery facts: sponsor, data access, owner, go-live', 'node tests/round/delivery.test.mjs'],
   ['curveballs come from someone in the room', 'node tests/round/curve-from.test.mjs'],
+  ['the hands on the plan and the design board: a case goes through where it breaks, and order never scores', 'node tests/round/boardedit.test.mjs'],
   ['eval plan and judge call', 'node tests/round/evals.test.mjs'],
   ['scoring checks', 'node tests/round/scoring.test.mjs'],
   ['second draft: one rewrite of the weakest card, scored before and after', 'node tests/round/redraft.test.mjs'],
