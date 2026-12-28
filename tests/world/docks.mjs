@@ -224,7 +224,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   const openJob = async (id, n) => { await seed(n); await press(`#round [data-job="${id}"]`); return waitDom((id) => window.__round.docks?.pid === id && window.__round.docks.stage === 'plan' && !!document.querySelector('#round .dk-cards'), id); };
   const bin = (id, b) => press(`#round [data-id="${id}"][data-bin="${b}"]`);
   // sorts every crate that can still move: the ones that sail first, in order. skip: ids put somewhere else.
-  const load = async (g, skip = {}) => { const bins = { ...g.bins, ...skip }; const can = await page.evaluate(() => [...document.querySelectorAll('#round .dk-seg')].map(x => x.closest('[data-crate]').dataset.crate)); const lead = g.order.filter(i => bins[i] === 'now'); for (const id of [...lead, ...Object.keys(bins).filter(i => !lead.includes(i))]) if (can.includes(id)) await bin(id, bins[id]); };
+  const load = async (g, skip = {}) => { if (g.cut != null) { if (await page.$('#round [data-recut]')) await press('#round [data-recut]'); await press(`#round [data-cut="${g.cut}"]`); await waitDom(() => !!document.querySelector('#round [data-recut]')); } const bins = { ...g.bins, ...skip }; const can = await page.evaluate(() => [...document.querySelectorAll('#round .dk-seg')].map(x => x.closest('[data-crate]').dataset.crate)); const lead = g.order.filter(i => bins[i] === 'now'); for (const id of [...lead, ...Object.keys(bins).filter(i => !lead.includes(i))]) if (can.includes(id)) await bin(id, bins[id]); };
   const skipRun = async () => { await waitDom(() => !!document.querySelector('#round [data-skip], #round [data-on]')); await click('#round [data-skip]'); await waitDom(() => !!document.querySelector('#round [data-on]')); };
   const answer = async (right = true) => { for (let i = 0; i < 2; i++) { const a = await page.evaluate(() => { const w = window.__round.docks.why; return { a: w.qs[w.i].answer, n: w.qs[w.i].options.length }; }); const k = right ? a.a : (a.a + 1) % a.n; if (!vp.hasTouch && !i) await page.keyboard.press(String(k + 1)); else await press(`#round [data-why="${k}"]`); await waitDom(() => !!document.querySelector('#round [data-whynext]')); await press('#round [data-whynext]'); } return waitDom(() => !!document.querySelector('#round .sd-score')); };
   const result = () => page.evaluate(() => ({ stars: document.querySelectorAll('#round .sd-lines li.on').length, text: document.querySelector('#round .sd-score')?.textContent || '', all: document.querySelector('#round #shB')?.textContent || '', seal: !!document.querySelector('#round .sd-score .sd-seal'), miss: document.querySelectorAll('#round .dk-miss').length }));
@@ -295,6 +295,8 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   const g3 = await good(); await load(g3, Object.fromEntries(Object.keys(g3.bins).map(id => [id, 'now'])));
   await press('#round #dkSail'); await skipRun(); await press('#round [data-on]'); await waitDom(() => !!document.querySelector('#round [data-why]')); await answer();
   const r3 = await result();
+  const bet = await page.evaluate(() => ({ n: document.querySelectorAll('#round .dk-better li').length, lost: +document.querySelector('#round .dk-lostbar').dataset.lost, you: document.querySelector('#round .dk-better .you')?.textContent || '' }));
+  check(bet.n > 0 && bet.lost > 0 && /^You /.test(bet.you), `the result counts the lost days and says, step by step, what a stronger split changes (${bet.lost} days, ${bet.n} steps)`);
   check(r3.stars <= 1 && r3.miss >= 3 && /You took it along/.test(r3.all) && /A plan that would have worked/.test(r3.all), `everything on board earns at most one star, with a reason for each crate (${r3.stars} stars, ${r3.miss} reasons)`);
 
   // 8. level 3: no waits on the chart, questions to ask, and news at sea with the finished crates locked
@@ -309,6 +311,20 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   check(asks.n === 4 && await page.evaluate((n) => document.querySelectorAll('#round .sd-note').length === n + 1 && document.querySelectorAll('#round [data-ask]').length === 3, asks.notes), 'a question brings out another fact');
   await press('#round [data-ask]');
   check(await page.evaluate(() => !document.querySelector('#round [data-ask]') && /No questions left/.test(document.querySelector('#round .dk-asks').textContent)), 'two questions and no more');
+  // the big crate: four ways to handle it; a cut folds the yard to a line and puts both parts on the dock
+  const yd = await page.evaluate(() => ({ ways: document.querySelectorAll('#round [data-cut]').length, whole: document.querySelector('#round [data-cut="whole"]')?.getAttribute('aria-pressed'), rest: !!document.querySelector('#round [data-crate="rest"]') }));
+  check(yd.ways === 4 && yd.whole === 'true' && !yd.rest, 'a job from level 2 on brings a crate too big to sail whole, with four ways to handle it');
+  await press('#round [data-cut="layers"]');
+  check(await page.evaluate(() => !!document.querySelector('#round [data-crate="rest"]') && !!document.querySelector('#round .dk-yard.shut') && window.__round.docks.v.big.how === 'layers'), 'a cut puts two parts on the dock');
+  if (!vp.hasTouch) { // drag a crate off the dock: to the warehouse, onto the plan, and off the plan into the customs shed
+    const drag = async (sel, to) => { const f = await page.evaluate((s, t) => { const a = document.querySelector(s); a.scrollIntoView({ block: 'nearest' }); const m = document.querySelector(t); if (!a.closest('.dk-side') || t.includes('place')) m.scrollIntoView({ block: 'nearest' }); const r = a.getBoundingClientRect(), q = m.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + (a.classList.contains('dk-c') ? 14 : r.height / 2), tx: q.left + q.width / 2, ty: q.top + q.height / 2 }; }, sel, to);
+      await page.mouse.move(f.x, f.y); await page.mouse.down(); await page.mouse.move((f.x + f.tx) / 2, (f.y + f.ty) / 2, { steps: 4 }); await page.mouse.move(f.tx, f.ty, { steps: 4 }); await page.mouse.up(); await sleep(120); };
+    const A = await page.evaluate(() => document.querySelector('#round .dk-c').dataset.crate);
+    await drag(`#round [data-crate="${A}"]`, '#round [data-place="later"]'); check((await docks()).bins[A] === 'later', `a crate dropped on the warehouse is for later (${(await docks()).bins[A]})`);
+    await drag(`#round [data-crate="${A}"]`, '#round .dk-lanes'); check((await docks()).bins[A] === 'now' && (await docks()).order.includes(A), 'a crate dropped on the plan sails');
+    await drag(`#round [data-box="${A}"]`, '#round [data-place="blocked"]'); check((await docks()).bins[A] === 'blocked' && !(await docks()).order.includes(A) && await page.evaluate(() => !document.querySelector('.dk-ghost')), 'and dragged off the plan into the customs shed it waits for a yes');
+  }
+  if (SHOTS) await page.screenshot({ path: `/tmp/docks-${vp.name}-yard.png` });
   const g4 = await good(); await load(g4); await fix(g4);
   check(await page.evaluate(() => !document.querySelector('#round .dk-gap')) && /If nothing had to wait/.test(await line()), 'from level 3 the chart no longer shows who has to wait');
   await press('#round #dkSail'); await skipRun();

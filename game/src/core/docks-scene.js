@@ -4,6 +4,7 @@ const LANE = { us: ['#5fb0c9', '#3d8ba6', '#2b6379'], them: ['#e2a55b', '#c08040
 const DAY = { sky: ['#8cc3de', '#a5d3e4', '#c3e3e6', '#e3efdc'], hill: '#7ba394', hill2: '#5f8a80', sea: '#3f86a8', sea2: '#357695', foam: '#a9d9e2', cloud: '#eef6ef' };
 
 export function crateArt(g, x, y, lane, s = 7) {
+  if (lane === 'big') { s = 15; lane = 'us'; y -= 8; x -= 4; }
   const [a, b, c] = LANE[lane] || LANE.us;
   g.fillStyle = '#1b1722'; g.fillRect(x, y, s, s - 1); g.fillStyle = b; g.fillRect(x + 1, y + 1, s - 2, s - 3);
   g.fillStyle = a; g.fillRect(x + 1, y + 1, s - 2, 1); g.fillStyle = c; g.fillRect(x + 1, y + s - 3, s - 2, 1); g.fillRect(x + (s >> 1), y + 1, 1, s - 3);
@@ -40,6 +41,14 @@ export function paintHarbour(g, W, H, o) {
   if (!o.calm) for (let i = 0; i < 3; i++) { const k = ((o.t || 0) * 5 + i * 5) % 15; r(x0 + 6 - k * (gone ? 1.4 : 0.4), y0 - 25 - k * 0.7, 3 + k / 5, 2, i % 2 ? '#dfe7e2' : '#c9d6d2'); }
   r(x0 + L - 8, y0 - 17, 1, 16, '#2b2433'); r(x0 + L - 14, y0 - 17, 6, 4, o.late ? '#c0504d' : '#f2c14e'); r(x0 + L - 14, y0 - 15, 6, 1, o.late ? '#8f3532' : '#d99a2b');
   (o.aboard || []).slice(0, 15).forEach((l, i) => crateArt(g, x0 + 20 + (i % 5) * 8, y0 - 7 - Math.floor(i / 5) * 6, l));
+  // late: the weather turns. The sky and the water go dark in steps, rain comes down, the lighthouse is lit.
+  const st = Math.round((o.storm || 0) * 4) / 4;
+  if (st) {
+    r(0, 0, W, H, `rgba(22,28,58,${(0.5 * st).toFixed(2)})`); for (let i = 0; i < W / 34 + 3; i++) { const x = (i * 34 + (o.t || 0) * 5) % (W + 40) - 40; r(x, 0, 38, 4 + (i * 5) % 4, `rgba(52,58,84,${st})`); r(x + 6, 4 + (i * 5) % 4, 24, 2, `rgba(52,58,84,${st})`); }
+    r(lx + 1, sea - 19, 3, 2, '#fff0b8'); for (let k = 0; k < 5; k++) r(lx + 5 + k * 7, sea - 20 - k * 0.6, 7, 3 + k, `rgba(255,240,184,${(0.34 - k * 0.06).toFixed(2)})`);
+    const n = Math.round(W / 7 * st), f = o.calm ? 0 : (o.t || 0) * 46; for (let i = 0; i < n; i++) { const y = (i * 29 + f) % (sea + 6), x = (i * 53 + 400 - y * 0.35) % W; r(x, y, 1, 4, 'rgba(190,210,232,0.55)'); }
+    for (let i = 0; i < W / 26; i++) r((i * 26 + (o.t || 0) * 9) % W, sea + 1 + (i % 3) * 4, 9, 1, `rgba(233,244,248,${(0.5 * st).toFixed(2)})`);
+  }
   // gulls
-  if (!o.calm) for (let i = 0; i < 2; i++) { const x = (W * (0.35 + i * 0.3) + Math.sin((o.t || 0) * 0.4 + i * 2) * 20), y = 9 + i * 5 + Math.sin((o.t || 0) * 0.9 + i) * 2, f = Math.sin((o.t || 0) * 5 + i) > 0 ? 1 : 0; r(x - 3, y - f, 3, 1, '#fffdf6'); r(x, y, 1, 1, '#fffdf6'); r(x + 1, y - f, 3, 1, '#fffdf6'); }
+  if (!o.calm && !st) for (let i = 0; i < 2; i++) { const x = (W * (0.35 + i * 0.3) + Math.sin((o.t || 0) * 0.4 + i * 2) * 20), y = 9 + i * 5 + Math.sin((o.t || 0) * 0.9 + i) * 2, f = Math.sin((o.t || 0) * 5 + i) > 0 ? 1 : 0; r(x - 3, y - f, 3, 1, '#fffdf6'); r(x, y, 1, 1, '#fffdf6'); r(x + 1, y - f, 3, 1, '#fffdf6'); }
 }
