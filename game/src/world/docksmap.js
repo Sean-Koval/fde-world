@@ -108,6 +108,8 @@ export const LIGHTHOUSE = { cx: 11 * T + 8, bottom: 26 * T - 2, w: 44, h: 104 };
 export const CRANE = { x: 31 * T, bottom: 17 * T + 13, w: 60, h: 132 };
 export const SHIP = { left: 22 * T + 6, bottom: 25 * T - 2, w: 214, h: 126 };
 export const HAND = { x: 22 * T + 12, y: 15 * T + 2 };  // Marlo, at the root of the long pier
+export const YARD = { tx: 25, ty: 14, x: 25 * T + 8, y: 14 * T + 15 };  // the cutting yard: a crate too big to sail, on trestles by the berth
+export const BERTH = { x: 23 * T + 11, y: 17 * T + 2 };  // the board that says who the ship loads for, on the quay's wall (its foot)
 export const LOOKOUT = { x: 14, y: 9 };
 // what stands on the beach and the breakwater (sand and stone, so not props): x, y in px, w the width that blocks
 export const BEACH = [
@@ -141,8 +143,8 @@ export function docksProps() {
   add('jobboard', 16, 11);
   // 2. the slipway's corner: pots, the old anchor, a lamp
   add('lamp', 3, 14); add('crabpots', 2, 16); add('anchor', 4, 16);
-  // 3. the berth, by the long pier: Marlo (HAND), the ship's sign, a lamp at the edge
-  add('berthsign', 24, 14); add('lamp', 26, 15);
+  // 3. the berth, by the long pier: Marlo (HAND) and the cutting yard, with its own lamp (the ship's sign hangs on the wall below: BERTH)
+  add('cutyard', YARD.tx, YARD.ty);
   // 4. the crane with its cargo; the market's fish boxes and the warehouse's sacks lie against their own buildings
   add('cargo', 28, 15); add('fishcrates', 23, 11); add('cargo2', 36, 11);
   // the water's edge: a bollard by each pier, a lamp at the bent pier's root and one by the way to Harbor Park
@@ -156,7 +158,7 @@ export function docksProps() {
   return out;
 }
 // What blocks you at the foot of each thing the layout draws itself (w x h px, its bottom edge at the prop's y).
-export const BODIES = { bollard: [8, 5], cargo: [28, 10], cargo2: [30, 9], jobboard: [30, 5], berthsign: [6, 4], barrels: [20, 8], crabpots: [18, 8], fishcrates: [22, 8], handcart: [20, 7], anchor: [16, 6], telescope: [6, 5], signalmast: [8, 6], parksign: [4, 4] };
+export const BODIES = { bollard: [8, 5], cargo: [28, 10], cargo2: [30, 9], jobboard: [30, 5], cutyard: [58, 9], barrels: [20, 8], crabpots: [18, 8], fishcrates: [22, 8], handcart: [20, 7], anchor: [16, 6], telescope: [6, 5], signalmast: [8, 6], parksign: [4, 4] };
 // Every building's and landmark's ground base, in px: what the scene blocks and the map test walks round.
 export function docksSolids() {
   const base = (b, inset, depth) => ({ x: Math.round(b.cx - b.w / 2 + inset), y: b.bottom - depth, w: b.w - 2 * inset, h: depth });

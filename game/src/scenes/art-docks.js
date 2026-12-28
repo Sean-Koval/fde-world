@@ -213,6 +213,50 @@ S.signalmast = [96, 172, (a) => { a.rect(38, 156, 20, 14, stone(['#a49a8a', '#98
 S.parksign = [116, 58, (a) => { a.px('#5d3d25', 54, 24, 7, 33).px('#8a6238', 54, 24, 2, 33); a.poly([[2, 4], [98, 4], [113, 15], [98, 27], [2, 27]], (x, y) => (y - 4) % 8 === 7 ? '#224a3b' : '#2f6350'); a.px('#4fb0c6', 4, 23, 92, 2).px('#4a8a70', 3, 4, 95, 1); a.text('HARBOR PARK', 8, 9, '#f6f1e2', 2); if (a.winter) a.px(SNOWC, 2, 1, 96, 4); }];
 S.nets = [56, 52, (a) => { a.px('#8a6238', 4, 8, 4, 42).px('#8a6238', 47, 8, 4, 42).px('#8a6238', 2, 8, 52, 4).px('#b98a55', 2, 8, 52, 1); for (let y = 12; y < 44; y++) for (let x = 8; x < 47; x++) { const dy = y - 12 - Math.round(6 * Math.sin((x - 8) / 39 * Math.PI)); if (dy > 22) continue; if ((x + y) % 6 === 0 || (x - y + 66) % 6 === 0) a.px('#5a8a86', x, y, 1, 1); } for (let x = 10; x < 46; x += 6) a.oval(x, 35 + 6 * Math.sin((x - 8) / 39 * Math.PI), 2.5, 2.5, x % 12 === 10 ? '#e2614f' : '#e4b545'); }];
 S.winch = [40, 38, (a) => { a.px('#5d3d25', 3, 30, 34, 6).px('#8a6238', 3, 30, 34, 2).poly([[6, 30], [13, 10], [18, 10], [14, 30]], '#5d6070').poly([[34, 30], [27, 10], [22, 10], [26, 30]], '#4a4c5a'); a.drum(20, 12, 24, 8, 8, (k, y) => Math.floor(y) % 3 ? '#c7a566' : '#8f7340', { curve: 0.2 }); a.px('#2b2c36', 30, 14, 8, 2).px('#2b2c36', 36, 8, 2, 8).px('#c94f45', 35, 6, 4, 4); }];
+// The cutting yard: a crate too big for any hold, up on trestles and sawn into parts that aren't the same size. The first
+// part is off already, roped for the crane, its cut side showing what's packed in it; a chalk line marks the next cut.
+// The saw is a picture of its own (sawTex), so that it can move.
+export const YARD_SAW = [105, 40];                        // where the saw sits on it, in art px
+S.cutyard = [140, 112, (a) => {
+  const D = [14, -12], yT = 54, yB = 92, wood = ['#bb8b59', '#b08050', '#c69765'], e = '#7a5231', el = '#d9ab75';
+  // the work lamp on its post, behind the first part, its arm reaching over the cut
+  a.px('#2b303c', 3, 6, 4, 102).px('#5d6880', 3, 6, 1, 102).px('#23252f', 0, 107, 11, 4).px('#4a5264', 0, 107, 11, 1); a.px('#2b303c', 3, 6, 46, 3).px('#5d6880', 3, 6, 46, 1); a.line('#2b303c', 6, 20, 18, 8, 2); a.px('#2b303c', 46, 9, 2, 4);
+  a.poly([[43, 13], [51, 13], [56, 20], [38, 20]], '#2f6a70'); a.px('#4d919a', 43, 13, 8, 1).px('#f7e2a4', 41, 20, 12, 3).px('#fff6d8', 43, 20, 6, 2); if (a.winter) a.px(SNOWC, 42, 11, 10, 2).px(SNOWC, 2, 4, 44, 2);
+  const horse = (x, dx, dy, k) => { const c = shade('#8a6238', k), y = yB + dy, xx = x + dx; a.line(shade(c, -0.25), xx + 1, y + 1, xx - 4, y + 15, 3); a.line(c, xx + 2, y + 1, xx + 7, y + 15, 3); a.px(shade(c, -0.2), xx - 2, y + 8, 8, 2); };
+  for (const x of [16, 34, 70, 90, 106]) horse(x, D[0], D[1], -0.34);
+  a.px('#5d3d25', 24, yB - 10, 34, 4).px('#5d3d25', 78, yB - 10, 48, 4);
+  const part = (x0, x1, open) => {
+    a.poly([[x0, yT], [x0 + D[0], yT + D[1]], [x1 + D[0], yT + D[1]], [x1, yT]], a.winter ? SNOWC : (x, y) => { const r = y - yT; return (r + 12) % 4 === 3 ? '#b88a57' : (x + y * 3) % 31 === 0 ? '#c79a66' : '#dcb07c'; });
+    a.rect(x0, yT, x1 - x0, yB - yT, boards(wood, 9, x0));
+    a.poly([[x1, yT], [x1 + D[0], yT + D[1]], [x1 + D[0], yB + D[1]], [x1, yB]], open ? '#f0d09a' : (x, y) => { const v = Math.round(y + (x - x1) * 0.86 - yT); return v < 3 || v > yB - yT - 5 || x > x1 + D[0] - 3 ? '#6b4529' : v % 9 === 8 ? '#573821' : '#7f5634'; });
+    a.px(e, x0, yT, x1 - x0, 3).px(e, x0, yB - 3, x1 - x0, 3).px(el, x0, yT, x1 - x0, 1);
+    a.px('#3f4252', x0, yT, 7, 2).px('#3f4252', x0, yT, 2, 7).px('#3f4252', x0, yB - 2, 7, 2).px('#3f4252', x0, yB - 7, 2, 7);
+  };
+  // the first part, a third of the crate, with its cut side open to the right: what's packed in it goes all the way down
+  part(9, 43, true); a.px(e, 11, yT + 3, 2, yB - yT - 6);
+  a.poly([[45, yT + 2], [55, yT - 7], [55, yB - 14], [45, yB - 5]], (x, y) => { const v = Math.round(y + (x - 45) * 0.86 - yT); return v < 9 ? '#33232a' : v < 18 ? (v === 9 ? '#e58a7c' : x > 50 ? '#c94f45' : x === 50 ? '#241a20' : '#2f7f86') : v < 19 ? '#241a20' : v < 27 ? (x > 48 ? (v === 19 ? '#f7d98a' : '#e4b545') : x === 48 ? '#241a20' : '#f3ecd9') : v < 28 ? '#241a20' : (x + y) % 3 ? '#d8b566' : '#b8923f'; });
+  // the rest, still in one piece, its sawn edge pale
+  part(63, 115, false); a.px(e, 110, yT + 3, 2, yB - yT - 6).px('#3f4252', 108, yT, 7, 2).px('#3f4252', 113, yT, 2, 7).px('#3f4252', 108, yB - 2, 7, 2).px('#3f4252', 113, yB - 7, 2, 7); for (let y = yT; y < yB; y += 2) a.px((y >> 1) % 3 ? '#f0d09a' : '#d9ab75', 63, y, (y >> 1) % 2 ? 2 : 1, 2);
+  // the chalk line for the next cut, over the top and down the front
+  for (let k = 0; k < 12; k++) if (k % 4 < 3) a.px(a.winter ? '#8aa0b8' : '#ffffff', 95 + k * 14 / 12, yT - k, 2, 1); for (let y = yT + 1; y < yB - 1; y++) if (y % 6 < 4) a.px('#ffffff', 94, y, 2, 1);
+  // which part goes when, stencilled on the wood
+  a.text('1ST', 14, yT + 14, '#f8f2e2', 2); a.text('2ND', 68, yT + 8, '#f8f2e2', 2); a.text('3RD', 98, yT + 10, '#f1e3c6', 1);
+  // the first part's sling, knotted to a ring on top, ready for the crane
+  a.px('#efe0b4', 38, yT, 2, yB - yT).px('#a98f58', 40, yT, 1, yB - yT); a.line('#efe0b4', 38, yT, 44, yT - 6, 2); a.line('#efe0b4', 13, yT - 3, 30, yT - 7, 2); a.line('#efe0b4', 30, yT - 7, 50, yT - 7, 2); a.oval(31, yT - 11, 5, 5, '#3f4252'); a.oval(31, yT - 11, 3, 3, a.winter ? SNOWC : '#dcb07c'); a.px('#8b97ae', 28, yT - 15, 4, 1);
+  // front trestles, the beam the parts rest on
+  a.px('#8a6238', 7, yB, 40, 4).px('#b98a55', 7, yB, 40, 1).px('#8a6238', 61, yB, 58, 4).px('#b98a55', 61, yB, 58, 1); for (const x of [14, 37, 107]) horse(x, 0, 3, 0);
+  // offcuts underneath
+  a.rect(18, 104, 25, 4, boards(['#dcb07c', '#cfa270'], 9)); a.rect(21, 100, 17, 4, boards(['#e6bd88', '#d3a673'], 9)); a.px('#7a5231', 18, 107, 25, 1).px('#7a5231', 21, 103, 17, 1).px('#f4dcb0', 42, 104, 2, 3).px('#f4dcb0', 37, 100, 2, 3);
+  // the slate with the cut list: a tick by the part that's done
+  a.px('#5d3d25', 62, 85, 38, 25).px('#8a6238', 62, 85, 38, 2).px('#8a6238', 62, 85, 2, 25); a.rect(65, 88, 32, 19, (x, y) => HM(x, y) % 23 === 0 ? '#34454a' : '#2a393e'); a.text('CUT LIST', 66, 90, '#f3f1e6', 1);
+  for (let i = 0; i < 3; i++) { const x = 67 + i * 11; a.px('#cfd8d4', x, 98, 7, 1).px('#cfd8d4', x, 104, 7, 1).px('#cfd8d4', x, 98, 1, 7).px('#cfd8d4', x + 6, 98, 1, 7); if (!i) { a.line('#8fe39a', x + 1, 100, x + 3, 102, 2); a.line('#8fe39a', x + 3, 102, x + 8, 96, 2); } } a.px('#ffffff', 93, 108, 4, 1);
+}];
+// A two-handed saw lying along the cut, front handle to back handle.
+export const sawTex = (z) => tex(z, 'docks_saw', 34, 36, (a) => {
+  for (let k = 0; k <= 22; k++) { const x = 5 + k, y = 28 - Math.round(k * 0.92), h = 5 + Math.round(2 * Math.sin(k / 22 * Math.PI)); a.px('#dfe5ee', x, y - h, 1, 2).px('#a9b4c4', x, y - h + 2, 1, h - 3); a.px(k % 3 ? '#7d8798' : '#dfe5ee', x, y - 1, 1, 1); }
+  for (const [x, y] of [[2, 17], [27, -1]]) { a.px('#6e4224', x + 1, y + 1, 4, 12).px('#c98a4e', x + 1, y + 1, 2, 12); }
+  a.outline();
+});
 export const smallTex = (z, name) => tex(z, `docks_${name}`, S[name][0], S[name][1], (a) => { S[name][2](a); a.outline(); });
 export const hasSmall = (name) => name in S;
 
@@ -220,10 +264,11 @@ export const hasSmall = (name) => name in S;
 export const jobBoardTex = (z, key, { title, lines, stars }) => tex(z, `docks_jobboard_${key}`, 100, 86, (a) => {
   for (const x of [10, 84]) a.px('#5d3d25', x, 14, 6, 70).px('#8a6238', x, 14, 2, 70); a.poly([[0, 14], [8, 2], [92, 2], [100, 14]], a.winter ? SNOWC : (x, y) => (y - 2) % 6 === 5 ? '#224f55' : '#2f6a70'); a.px('#173a3f', 0, 13, 100, 2);
   a.px('#5d3d25', 6, 16, 88, 52).px('#8a6238', 6, 16, 88, 3); a.rect(9, 19, 82, 46, (x, y) => HM(x, y) % 7 === 0 ? '#b98f5e' : '#c79d6b'); a.px('#f7f2e4', 13, 22, 74, 28).px('#d4cbb4', 13, 48, 74, 2); a.text(title, 17, 25, '#23314a', 1); lines.forEach((l, i) => a.text(l, 17, 33 + i * 8, '#6a6152', 1)); a.oval(50, 22, 2, 2, '#d8574f');
-  for (let i = 0; i < 3; i++) { const sx = 14 + i * 13; a.px(i < stars ? '#f2c14e' : '#9c7a50', sx + 3, 54, 3, 9).px(i < stars ? '#f2c14e' : '#9c7a50', sx, 57, 9, 3); } a.px('#dfeaf2', 60, 53, 12, 10).px('#8fa3b0', 62, 55, 7, 1).px('#8fa3b0', 62, 58, 5, 1).px('#f7e3a8', 75, 53, 11, 9).px('#b39a5a', 77, 55, 6, 1).px('#b39a5a', 77, 58, 4, 1);
+  for (let i = 0; i < 3; i++) { const sx = 14 + i * 13, c = i < stars ? '#f2c14e' : '#a98457'; ['....#....', '...###...', '#########', '.#######.', '..#####..', '.###.###.', '.#.....#.'].forEach((row, r) => [...row].forEach((q, k) => { if (q === '#') { a.px('#7d5b36', sx + k + 1, 55 + r + 1, 1, 1); } })); ['....#....', '...###...', '#########', '.#######.', '..#####..', '.###.###.', '.#.....#.'].forEach((row, r) => [...row].forEach((q, k) => { if (q === '#') a.px(c, sx + k, 55 + r, 1, 1); })); } a.px('#dfeaf2', 60, 53, 12, 10).px('#8fa3b0', 62, 55, 7, 1).px('#8fa3b0', 62, 58, 5, 1).px('#f7e3a8', 75, 53, 11, 9).px('#b39a5a', 77, 55, 6, 1).px('#b39a5a', 77, 58, 4, 1);
   a.outline();
 });
-export const berthSignTex = (z, key, label, col) => { const w = Math.max(70, textWidth(label, 2) + 20); return tex(z, `docks_berth_${key}`, w, 66, (a) => { const m = w >> 1; a.px('#4a4c5a', m - 3, 30, 6, 36).px('#7d8296', m - 3, 30, 2, 36).px('#2b2c36', m - 8, 62, 16, 4); a.px('#16171f', 1, 4, w - 2, 30).px(col, 3, 6, w - 6, 26).px('#f6f1e2', 5, 8, w - 10, 22); a.text('BERTH 1', 10, 11, '#8a7f6a', 1); a.text(label, 10, 18, '#23314a', 2); a.outline(); }); };
+// The berth's board, hung on the quay wall over the water, where it hides nobody.
+export const berthSignTex = (z, key, label, col) => { const w = Math.max(70, textWidth(label, 2) + 20); return tex(z, `docks_berth_${key}`, w, 42, (a) => { for (const x of [10, w - 14]) a.px('#2c3444', x, 0, 4, 10).px('#77839a', x, 0, 1, 10).px('#8b97ae', x - 1, 0, 6, 2); a.px('#16171f', 1, 9, w - 2, 30).px(col, 3, 11, w - 6, 26).px('#f6f1e2', 5, 13, w - 10, 22); a.text('BERTH 1', 10, 16, '#8a7f6a', 1); a.text(label, 10, 23, '#23314a', 2); if (a.winter) a.px(SNOWC, 2, 7, w - 4, 3); a.outline(); }); };
 // An iron rail along the promenade's edge, one tile long at a time, and the same rail seen end on where the edge turns.
 export const railTex = (z) => tex(z, 'docks_rail', 34, 64, (a) => { a.px('#2c3444', 0, 26, 33, 3).px('#77839a', 0, 26, 33, 1).px('#2c3444', 0, 35, 33, 1); for (const x of [6, 11, 22, 27]) a.px('#3b4559', x, 29, 1, 16); for (const x of [0, 16]) a.px('#2c3444', x, 24, 4, 23).px('#5d6880', x, 24, 1, 23).px('#8b97ae', x, 23, 4, 2); });
 export const railSideTex = (z) => tex(z, 'docks_rail_side', 8, 56, (a) => { for (const y of [2, 18]) a.px('#2c3444', 2, y, 4, 23).px('#5d6880', 2, y, 1, 23); a.px('#2c3444', 2, 3, 4, 34).px('#77839a', 2, 3, 2, 34); for (const y of [1, 17, 33]) a.px('#8b97ae', 2, y, 4, 2); });

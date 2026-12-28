@@ -21,7 +21,7 @@ import { Grid } from '../world/pathfind.js';
 import { docksLean, FOOTROOM } from '../world/docksview.js';
 import { SKIRT } from '../world/skirt.js';
 import { standInZone } from '../world/bld3d.js';
-import { ZW, ZH, DOCKS_TERRAIN, HARBOR_PARK, PIERS, STAIRS, SLIP, OFFICE, MARKET, WAREHOUSE, LIGHTHOUSE, CRANE, SHIP, HAND, BEACH, BODIES, docksSolids, docksTile, docksProps } from '../world/docksmap.js';
+import { ZW, ZH, DOCKS_TERRAIN, HARBOR_PARK, PIERS, STAIRS, SLIP, OFFICE, MARKET, WAREHOUSE, LIGHTHOUSE, CRANE, SHIP, HAND, YARD, BERTH, BEACH, BODIES, docksSolids, docksTile, docksProps } from '../world/docksmap.js';
 import { hdGround, steps, planks, S as HD, TP, railArt } from './side-ground.js';
 import { put, shadow, blob, litWindows, pool, glowLights, nightTick, metaOf, NIGHT_DEPTH, SNOWC } from './side-art.js';
 import * as art from './art-docks.js';
@@ -38,6 +38,8 @@ const HAND_LINES = [
   'Your crew, their people and the long waits all run side by side. Start the slow thing early and it costs you nothing. Start it late and the whole harbour watches you wait.',
   'Agree how you\'ll know it worked before you build it. That crate is small, and it goes in first more often than not.',
   'News comes at sea on the bigger jobs. Move only what the news moves. Tearing up a good plan costs as much as keeping a bad one.',
+  'See the big crate on the trestles? No hold takes it whole. Cut it so the first part is something somebody can use from one end to the other. A layer of it that nobody can use on its own is just freight.',
+  'Where you cut matters more than how neat the cut is. One small part that works the whole way through beats a big part that waits for the rest.',
   'On the big jobs, ask the customer before you sail. What nobody mentioned is usually what sinks you.',
 ];
 
@@ -100,6 +102,8 @@ function dressGround(g) {
   for (let x = 24.3 * TP; x < 37.6 * TP; x += 26) { g.px('rgba(226,170,52,0.8)', x, 12.05 * TP, 15, 4); if (hash2(x, 1) % 3 === 0) g.px('#cbbba1', x + 5, 12.05 * TP, 4, 4); }
   for (let i = 0; i < 5; i++) { const x = (4 + hash2(i, 41) % 31) * TP, y = (11.2 + (hash2(i, 43) % 26) / 10) * TP; g.px('rgba(70,60,54,0.10)', x, y, 30 + hash2(i, 3) % 24, 9); g.px('rgba(70,60,54,0.10)', x + 5, y - 4, 22, 17); }
   if (!g.winter) for (const [x, y, w] of [[30.4, 12.9, 34]]) { const X = x * TP, Y = y * TP; g.px('rgba(66,78,96,0.55)', X, Y, w, 9); g.px('rgba(66,78,96,0.55)', X + 5, Y - 3, w - 12, 15); g.px('rgba(150,186,214,0.75)', X + 4, Y, w - 9, 7); g.px('rgba(206,228,242,0.9)', X + 7, Y + 1, (w / 2) | 0, 2); }
+  // sawdust and chips round the cutting yard
+  { const X = YARD.x * 2, Y = YARD.y * 2; for (let i = 0; i < 150; i++) { const a = (hash2(i, 81) % 628) / 100, r = Math.sqrt((hash2(i, 83) % 100) / 100), x = X + (i % 3 ? -14 : 28) + Math.cos(a) * r * 40, y = Y + 2 + Math.sin(a) * r * 13; g.px(['#e9d3a0', '#f3e2b8', '#d8bb80', '#c9a263'][i % 4], x, y, i % 9 ? 2 : 5, i % 9 ? 1 : 2); } }
   // a compass rose let into the lookout's paving
   { const X = 14.5 * TP, Y = 8.55 * TP; for (let i = 0; i < 80; i++) { const a = i / 80 * Math.PI * 2; g.px('#efe5cd', X + Math.cos(a) * 26, Y + Math.sin(a) * 17, 3, 2); } for (const [dx, dy, c] of [[1, 0, '#efe5cd'], [-1, 0, '#efe5cd'], [0, 1, '#efe5cd'], [0, -1, '#c94f45']]) for (let k = 0; k < 22; k++) { const w = Math.max(1, Math.round((22 - k) / 4)); if (dx) g.px(c, X + dx * k, Y - w / 2, 1, w); else g.px(c, X - w / 2, Y + dy * k * 0.66, w, 1); } }
   // shells and weed along the beach
@@ -117,7 +121,7 @@ function building(z, id, b, key, { windows, skip = 0, len = 16 } = {}) {
 }
 function drawBuildings(z) {
   z.office = standInZone(z, 'harbour', { left: OFFICE.left, bottom: OFFICE.bottom, id: 'docks-office' });
-  const mk = art.marketTex(z), mm = metaOf(mk), m = building(z, 'market', MARKET, mk, { windows: mm.glass, len: 12 }); for (const [x, y] of mm.lamps) { pool(z, m.left + x / 2, m.top + y / 2, 0.75, 0.6, { a: 0.95 }); pool(z, m.left + x / 2, MARKET.bottom + 7, 0.95, 0.6, { a: 0.5 }); }
+  const mk = art.marketTex(z), mm = metaOf(mk), m = building(z, 'market', MARKET, mk, { windows: mm.glass, len: 12 }); for (const [x, y] of mm.lamps) { pool(z, m.left + x / 2, m.top + y / 2, 0.7, 0.5, { a: 0.6 }); pool(z, m.left + x / 2, MARKET.bottom + 7, 0.95, 0.6, { a: 0.24 }); } pool(z, m.left + 44, m.top + 27, 1, 0.35, { a: 0.3 });
   const wk = art.warehouseTex(z), wm = metaOf(wk), w = building(z, 'warehouse', WAREHOUSE, wk, { windows: wm.glass, skip: 3 }); for (const [x, y] of wm.lamps) { pool(z, w.left + x / 2, w.top + y / 2, 0.4, 0.4, { a: 0.9 }); pool(z, w.left + x / 2, WAREHOUSE.bottom + 5, 1.2, 0.6, { a: 0.5 }); }
   // the lighthouse: its lamp turns, and at night two beams sweep the water
   const lk = art.lighthouseTex(z), lm = metaOf(lk), l = building(z, 'lighthouse', LIGHTHOUSE, lk, { windows: lm.glass, len: 14 }), lx = l.left + lm.lamp[0] / 2, ly = l.top + lm.lamp[1] / 2;
@@ -205,14 +209,30 @@ function moveCrane(c, dt) {
   c.ropes.clear(); c.ropes.lineStyle(0.75, 0x23252f, 1).lineBetween(c.mast[0], c.mast[1], tx + 4, ty + 1).lineBetween(c.mast[0], c.mast[1], c.px - Math.cos(a) * L * 0.55, c.py - Math.sin(a) * L * 0.55 - 3).lineBetween(tx, ty + 1, hx, hy + 1).lineBetween(tx + 1.5, ty + 1, hx + 1, hy + 1);
 }
 
+/* ---------- the cutting yard ---------- */
+// The saw in its cut and the light of the work lamp. A dock hand comes by on his rounds and saws for a while (drawLife).
+function drawYard(z, p, img) {
+  const left = p.x - img.displayWidth / 2, top = p.y - img.displayHeight, [sx, sy] = art.YARD_SAW, saw = z.add.image(left + sx / 2, top + sy / 2, art.sawTex(z)).setDepth(p.y + 0.1);
+  z.yard = { x: p.x, y: p.y, top, img, saw, sx: saw.x, sy: saw.y, t: 0, dust: z.add.graphics().setDepth(p.y + 0.2) };
+  pool(z, left + 23.5, top + 11, 0.45, 0.4, { a: 0.95 }); pool(z, left + 32, top + 34, 1.5, 0.9, { a: 0.28 }); pool(z, left + 32, p.y + 4, 1.7, 0.6, { a: 0.32 });
+}
+// Back and forth along the cut, with dust falling, while someone is at it.
+function moveSaw(z, dt) {
+  const y = z.yard, r = z.rounds?.[1]; if (!y || !r) return; const on = r.stops[r.i].saw && !r.legs.length && r.wait > 0.6;
+  if (!on) { if (y.on) { y.on = false; y.dust.clear(); y.saw.setPosition(y.sx, y.sy); } return; }
+  y.on = true; y.t += dt; const k = Math.round(Math.sin(y.t * 5) * 5) / 2; y.saw.setPosition(y.sx + k, y.sy - k); y.dust.clear().fillStyle(0xf0d9a4, 0.95);
+  for (let i = 0; i < 6; i++) { const f = (y.t * 1.5 + i / 6) % 1; y.dust.fillRect(Math.round((y.sx - 5 + (hash2(i, 5) % 9) - 4) * 2) / 2, y.sy + 7 + f * f * 26, 1, 1); }
+}
+
 /* ---------- small things ---------- */
 function drawSmallProps(z) {
   for (const p of z.props) {
     if (!art.hasSmall(p.name)) continue;
     const key = art.smallTex(z, p.name), img = put(z, key, p.x, p.y, { depth: p.y }); const b = BODIES[p.name]; if (b) z.addStatic(p.x - b[0] / 2, p.y - b[1], b[0], b[1]);
-    if (['cargo', 'cargo2', 'signalmast'].includes(p.name)) z.occ?.add({ id: `${p.name}@${p.x}`, kind: 'prop', rect: { x: p.x - img.displayWidth / 2, y: p.y - img.displayHeight, w: img.displayWidth, h: img.displayHeight }, front: p.y, parts: [img] });
+    if (['cargo', 'cargo2', 'signalmast', 'cutyard'].includes(p.name)) z.occ?.add({ id: `${p.name}@${p.x}`, kind: 'prop', rect: { x: p.x - img.displayWidth / 2, y: p.y - img.displayHeight, w: img.displayWidth, h: img.displayHeight }, front: p.y, parts: p.name === 'cutyard' ? () => [img, z.yard?.saw].filter(Boolean) : [img] });
     blob(z, p.x + 4, p.y - 1, Math.max(12, img.displayWidth * 0.8), 6, 0.2);
     if (p.name === 'parksign') { z.parkSign = { x: p.x, y: p.y, door: { x: p.x, y: p.y + 1 }, top: p.y - 29 }; pool(z, p.x, p.y - 20, 0.6, 0.4, { a: 0.35 }); }
+    if (p.name === 'cutyard') drawYard(z, p, img);
     if (p.name === 'signalmast') z.mast = { x: p.x, y: p.y, top: p.y - 86, door: { x: p.x + 2, y: p.y + 1 } };
   }
   for (const b of BEACH) { const key = b.name.startsWith('boat') ? art.beachBoatTex(z, b.name === 'boat_blue' ? 0 : 1) : art.smallTex(z, b.name); put(z, key, b.x, b.y, { depth: b.y }); const r = docksSolids()[b.name]; z.addStatic(r.x, r.y, r.w, r.h); blob(z, b.x + 4, b.y - 1, b.w * 1.2, 7, 0.18); }
@@ -226,13 +246,13 @@ function drawSmallProps(z) {
 // The board at the foot of the stairs shows the job worth doing next; the berth sign, who the ship is loading for.
 function drawBoards(z) {
   loadDocks();
-  const p = z.props.find(q => q.name === 'jobboard'), b = z.props.find(q => q.name === 'berthsign'), next = nextPuzzle() || PUZZLES[PUZZLES.length - 1], lv = LEVELS[next.level - 1], cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trim() + '.' : s);
+  const p = z.props.find(q => q.name === 'jobboard'), next = nextPuzzle() || PUZZLES[PUZZLES.length - 1], lv = LEVELS[next.level - 1], cut = (s, n) => (s.length > n ? s.slice(0, n - 1).trim() + '.' : s);
   const k1 = art.jobBoardTex(z, `${next.id}_${starsFor(next.id)}`, { title: cut(next.company.toUpperCase(), 17), lines: [`${lv.name.toUpperCase()} JOB`, `${next.crates.length} CRATES`], stars: starsFor(next.id) });
   const k2 = art.berthSignTex(z, next.id, cut(next.company.split(' ')[0].toUpperCase(), 11), ['#d9a03a', '#4f9a62', '#4a78b8', '#c94f45'][(next.level - 1) % 4]);
   if (!z.board) {
-    z.board = { img: put(z, k1, p.x, p.y), door: { x: p.x, y: p.y + 1 }, top: p.y - 43 }; z.berth = { img: put(z, k2, b.x, b.y) };
-    for (const [q, n] of [[p, 'jobboard'], [b, 'berthsign']]) { const [w, h] = BODIES[n]; z.addStatic(q.x - w / 2, q.y - h, w, h); blob(z, q.x + 4, q.y - 1, w * 1.1, 6, 0.2); }
-    pool(z, p.x, p.y - 22, 1.1, 0.8, { a: 0.6 });
+    z.board = { img: put(z, k1, p.x, p.y), door: { x: p.x, y: p.y + 1 }, top: p.y - 43 }; z.berth = { img: put(z, k2, BERTH.x, BERTH.y, { depth: -4 }) }; pool(z, BERTH.x, BERTH.y - 9, 0.9, 0.4, { a: 0.3 });
+    const [w, h] = BODIES.jobboard; z.addStatic(p.x - w / 2, p.y - h, w, h); blob(z, p.x + 4, p.y - 1, w * 1.1, 6, 0.2);
+    pool(z, p.x, p.y - 30, 1.2, 0.9, { a: 0.22 }); pool(z, p.x, p.y + 1, 1, 0.4, { a: 0.3 });          // light on the board without washing out what it says
   } else { z.board.img.setTexture(k1); z.berth.img.setTexture(k2); }
   z.board.next = next;
 }
@@ -285,7 +305,7 @@ function drawLife(z) {
   const carry = art.workerCrateTex(z), a = person(z, 'docks-worker-a', 'Dock hand', { seed: 12 }), b = person(z, 'docks-worker-b', 'Dock hand', { seed: 91 });
   z.rounds = [
     new Rounds(z, a, [{ x: 33.2 * T, y: 12.1 * T, wait: 2.5, face: 'up', carry: true, via: [[33.2 * T, 14.6 * T], [31 * T, 14.6 * T]] }, { x: 31 * T, y: 16.8 * T, wait: 2, face: 'down', via: [[31 * T, 14.6 * T], [33.2 * T, 14.6 * T]] }], { carryKey: carry, speed: 26 }),
-    new Rounds(z, b, [{ x: 26.6 * T, y: 12.4 * T, wait: 3, face: 'up', carry: true, via: [[26.6 * T, 11.95 * T], [14.5 * T, 11.95 * T], [11.4 * T, 13 * T]] }, { x: 11.4 * T, y: 14.6 * T, wait: 3, face: 'left', via: [[11.4 * T, 13 * T], [14.5 * T, 11.95 * T]] }], { carryKey: carry, speed: 23, start: 1 }),
+    new Rounds(z, b, [{ x: 26.6 * T, y: 12.4 * T, wait: 3, face: 'up', carry: true, via: [[26.6 * T, 11.95 * T], [14.5 * T, 11.95 * T], [11.4 * T, 13 * T]] }, { x: 11.4 * T, y: 14.6 * T, wait: 3, face: 'left', via: [[11.4 * T, 13 * T], [14.5 * T, 11.95 * T], [23 * T, 12.6 * T]] }, { x: YARD.x + 25, y: YARD.y - 19, wait: 9, face: 'down', saw: true }], { carryKey: carry, speed: 23, start: 1 }),
   ];
   // someone fishing off the end of the bent pier, a fishmonger behind the stalls, two people looking out to sea
   const f = person(z, 'docks-fisher', 'Retired', { seed: 33 }); z.fisher = { s: stander(z, f, 17.35 * T, 19.75 * T, 'right'), rod: z.add.graphics().setDepth(19.75 * T + 0.5), t: 0 }; drawRod(z.fisher, 0);
@@ -350,7 +370,7 @@ export const DOCKS_LAYOUT = {
   update(z, dt) {
     dt = Math.min(dt, 0.1); z.passingTram?.update(dt, z.player); nightTick(z, dt); z.peds?.update(dt, z.player);
     if (world.reducedMotion) return;
-    z.seaFx?.update(dt); if (z.crane) moveCrane(z.crane, dt); if (z.water?.tug) moveTug(z, dt); for (const r of z.rounds || []) r.update(dt, z.player); z.gulls?.update(dt, z.player);
+    z.seaFx?.update(dt); if (z.crane) moveCrane(z.crane, dt); moveSaw(z, dt); if (z.water?.tug) moveTug(z, dt); for (const r of z.rounds || []) r.update(dt, z.player); z.gulls?.update(dt, z.player);
     if (z.light) { z.light.a += dt * 0.5; drawBeam(z.light); }
     z.lifeT = (z.lifeT || 0) + dt; if ((z.lifeTick = (z.lifeTick || 0) - dt) <= 0) { z.lifeTick = 0.1; drawFlags(z, z.lifeT); if (z.fisher) drawRod(z.fisher, z.lifeT); if (z.cat) { const k = Math.floor(z.lifeT * 1.4) % 7 === 0 ? 1 : 0; if (k !== z.cat.k) { z.cat.k = k; z.cat.s.setTexture(art.catTex(z, k)); } } }
   },
@@ -360,6 +380,7 @@ export const DOCKS_LAYOUT = {
     { kind: 'ship', door: z.ship.door, top: z.ship.door.y - 30 },
     { kind: 'hand', door: z.hand.door },
     { kind: 'board', door: z.board.door, top: z.board.top },
+    { kind: 'yard', door: { x: z.yard.x, y: z.player.y < z.yard.y - 5 ? z.yard.y - 28 : z.yard.y + 1 }, top: z.yard.top + 14 },      // from either side of it
     { kind: 'mast', door: z.mast.door, top: z.mast.top },
     { kind: 'parksign', door: z.parkSign.door, top: z.parkSign.top },
   ],
@@ -369,6 +390,7 @@ export const DOCKS_LAYOUT = {
     if (spot.kind === 'office') return { title: 'Harbour Master', status: docksLine(), cls: 'ok', key: tap ? 'TAP TO GO IN' : 'E TO GO IN' };
     if (spot.kind === 'ship') return { title: 'MV First Slice', status: 'Load the Ship: pick a job, sort its crates, and sail on the day.', cls: 'ok', key: tap ? 'TAP TO LOAD' : 'E TO LOAD' };
     if (spot.kind === 'board') { const n = z.board.next; return { title: `Next job: ${n.company}`, status: `${n.job}. ${LEVELS[n.level - 1].name} level. Read what they told you before you load.`, cls: 'ok', key: tap ? 'TAP FOR THE JOBS' : 'E FOR THE JOBS' }; }
+    if (spot.kind === 'yard') return { title: 'The cutting yard', status: 'A crate too big to sail gets cut here. The part they need first goes aboard. The rest waits ashore.', cls: 'ok', key: tap ? 'TAP FOR THE JOBS' : 'E FOR THE JOBS' };
     if (spot.kind === 'mast') { const ps = LEVELS.map(l => { const q = levelPuzzles(l.n); return `${l.name} ${q.filter(p => starsFor(p.id) >= 2).length}/${q.length}`; }); return { title: 'Signal mast', status: `A flag for each level, filled as you clear its jobs. ${ps.join(', ')}.`, cls: 'done', key: tap ? 'TAP TO READ' : 'E TO READ' }; }
     if (spot.kind === 'hand') return { title: HAND_NAME, status: 'Has loaded more ships than anyone.', cls: 'done', key: tap ? 'TAP TO TALK' : 'E TO TALK' };
     return { title: 'Harbor Park', status: 'Ten more companies in five districts. Walk east along the path, or ride the tram from any city stop.', cls: 'done', key: tap ? 'TAP TO READ' : 'E TO READ' };
@@ -376,7 +398,7 @@ export const DOCKS_LAYOUT = {
   interact(z, spot) {
     if (spot.kind === 'resident') { z.peds?.talk(spot); return; }
     if (spot.kind === 'office') { z.goRoom('inside', 'outside'); return; }
-    if (spot.kind === 'ship' || spot.kind === 'board') { sfx('click'); z.player.body.setVelocity(0, 0); z.target = null; bus.emit('hud:docks', { view: 'jobs' }); return; }
+    if (['ship', 'board', 'yard'].includes(spot.kind)) { sfx('click'); z.player.body.setVelocity(0, 0); z.target = null; bus.emit('hud:docks', { view: 'jobs' }); return; }
     if (spot.kind === 'hand') { z.talk(z.hand, HAND_LINES, 'docks-hand', HAND_NAME); return; }
     sfx('blip');
     if (spot.kind === 'mast') { world.hud?.toast(clearedCount() ? `Each flag is a level of jobs, filling in from the pole as you clear them. ${docksLine()}` : 'Each flag is a level of jobs. Clear a level\'s jobs with two stars or more and its flag fills in.', 4600); return; }
