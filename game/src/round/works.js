@@ -32,8 +32,10 @@ const secs = ms => ms > 0 && ms < 50 ? 'under 0.1 s' : ms >= 60000 ? (ms >= 3600
 export function openWorks(C, p = {}) {
   loadWorks();
   if (p && p.game === 'napkin') { openNapkin(C); return; }
+  // From the easel by the hall door: today's commission, unless a drawing is still on the board.
+  if (p && p.game === 'today' && !busyDraft(C.works)) C.works = newToday();
   // From a table outside: that level's briefs, unless a drawing is still on the board.
-  if (p && p.level) { C.worksLevel = p.level; const w = C.works; if (w && !(w.game === 'draft' && !w.out && placedCount(w.design))) C.works = null; }
+  if (p && p.level) { C.worksLevel = p.level; if (!busyDraft(C.works)) C.works = null; }
   if (p && p.game === 'breaks' && !(C.works && C.works.game === 'breaks' && !C.works.out)) C.works = newBreaks();
   const st = C.works;
   stopTimers(st);
@@ -103,7 +105,7 @@ function menuHTML() {
 }
 function bindMenu(C, pane) {
   $$('[data-brief], [data-start]', pane).forEach(b => b.onclick = () => { const id = b.dataset.brief || b.dataset.start; if (!briefOpen(id)) return; sfx('paper'); C.works = newDraft(id); redraw(C, '[data-part]', true); });
-  const t = $('[data-today]', pane); if (t) t.onclick = () => { sfx('paper'); const j = todaysJob(); C.works = { ...newDraft(j.was), job: j }; redraw(C, '[data-part]', true); };
+  const t = $('[data-today]', pane); if (t) t.onclick = () => { sfx('paper'); C.works = newToday(); redraw(C, '[data-part]', true); };
   const g = $('[data-game="breaks"]', pane); if (g) g.onclick = () => { sfx('door'); C.works = newBreaks(); redraw(C, '[data-pick]', true); };
   const n = $('[data-game="napkin"]', pane); if (n) n.onclick = () => { sfx('paper'); openNapkin(C, newSeed(), true); };
   if (C.worksLevel) { const L = $(`[data-level="${C.worksLevel}"]`, pane); C.worksLevel = null;
@@ -116,6 +118,8 @@ function bindMenu(C, pane) {
 // The brief on the table: one of the fourteen, or today's commission built on one of them (st.id is then that one).
 const briefOf = st => st.job || briefById(st.id);
 const newDraft = id => ({ game: 'draft', id, design: emptyDesign(), sel: null, curved: false, curveNow: false, msg: '', out: null, tries: 0 });
+const newToday = () => { const job = todaysJob(); return { ...newDraft(job.was), job }; };
+const busyDraft = w => !!w && w.game === 'draft' && !w.out && placedCount(w.design) > 0;
 const placedCount = d => d.path.filter(Boolean).length + d.side.filter(Boolean).length;
 const isPlaced = (d, id) => d.path.includes(id) || d.side.includes(id);
 

@@ -98,6 +98,7 @@ export const TABLE_X = [7, 12, 17, 22], TABLE_ROW = 19;  // tile x of each table
 export const WEIR = { x0: 2, x1: 3, y: 17 };             // where the stream drops into the garden pond
 export const FALLS = { x0: 2, x1: 3, y: 3 };             // where it comes off the hill
 export const NAPKIN = { x: 31, y: 6 };                   // the napkin-math board on the test pad, read from its south side
+export const TODAY = { x: 184, y: 237 };                  // today's commission on its easel, east of the hall door (its foot, in world units)
 export const STREAM = { x0: 2, x1: 3 };                  // the stream's columns, top to bottom of the map
 export const POND = { y0: 18, y1: 24 };                  // rows of the garden pond (with the stream's own columns there)
 

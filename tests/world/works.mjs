@@ -255,6 +255,13 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   await press('#round [data-back]');
   const after = await page.evaluate(k => ({ day: document.querySelector('#round .wk-day.now')?.className || '', same: JSON.stringify(JSON.parse(localStorage.getItem('fdeg2.works')).briefs) === JSON.stringify(JSON.parse(k).briefs) || JSON.stringify(JSON.parse(localStorage.getItem('fdeg2.works')).briefs) }), kept);
   check(/s2/.test(after.day), `the stamp shows in the week (${after.day})`);
+  // The easel by the hall door wears the day's stamp, and opens the day's commission.
+  await closeSheet(); await sleep(150);
+  await standAt('({ x: z.today.door.x, y: z.today.door.y + 12 })'); await sleep(300);
+  check(await page.evaluate(() => { const z = window.__world.zone; return z.active?.kind === 'today' && /^works_today_2_/.test(z.today.img.texture.key); }), 'the easel by the hall door shows the stamp');
+  await interact(); await waitFor(x => x.sheet === 'Blueprint Works', 3000);
+  check(await page.evaluate(() => window.__round.works?.job?.notes.length === 2 && !!document.querySelector('#round .wk-draft')), 'and opens today\'s commission in one press');
+  await press('#round [data-back]');
   // A table outside opens its level's briefs.
   await closeSheet(); await sleep(150);
   await standAt('({ x: z.tables[2].door.x, y: z.tables[2].door.y + 12 })'); await sleep(300); await interact();
