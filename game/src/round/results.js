@@ -17,4 +17,9 @@ export function oneThingHTML(C, wait) {
       <div class="rs-add"><h2>What a stronger answer adds</h2><p>${esc(o.adds)}</p>${own(four)}<small>Try this next time</small><p>${esc(o.tip)}</p></div></div>
     ${go ? `<div class="rs-go">${go}</div>` : ''}</section>`;
 }
+// Above the takeaway box: what this round says it should be about.
+export function takePrompt(C) {
+  const o = oneThing(C.sc, C.R);
+  return `<p class="mute">One thing you'll do differently next round.${o ? ` Your lowest part was ${esc(o.label.toLowerCase())}, so start there. Sam reads it back to you at the next company.` : ''}</p>`;
+}
 export function bindOneThing(C, openDraft) { const b = $('[data-onedraft]', C.main); if (b) b.onclick = () => openDraft(oneThing(C.sc, C.R).k); }
