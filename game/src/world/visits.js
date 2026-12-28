@@ -9,7 +9,7 @@ import { visitLine, gossipLine } from '../core/town.js';
 import { frontDepth } from './solid.js';
 import { doorSwing } from './doorswing.js';
 import { mulberry32 } from './util.js';
-import { indoors, unsaid } from './residents.js';
+import { indoors, passingLine, unsaid } from './residents.js';
 
 const NEAR = 380;       // px from the player: only businesses you could see get visitors
 const MAX_AT_ONCE = 2;
@@ -136,7 +136,7 @@ export class Visits {
     if (!p || !world.hud?.say) return;
     const companies = this.lots().map(l => l.company).filter(Boolean);
     const seen = noticeLine({ chance: 0.3, worn: worn(), r: this.rnd }); // now and then they've spotted a medal or your hat
-    const line = seen ? { text: seen, tone: 'good' } : unsaid(() => gossipLine(companies, this.rnd));
+    const line = seen ? { text: seen, tone: 'good' } : this.rnd() < 0.5 ? passingLine(this.rnd) : unsaid(() => gossipLine(companies, this.rnd));
     if (canAct(p.s) && !p.path) facePerson(p.s, player.x, player.y, 'talk');
     this.lastSaid = this.lastGossip = now; this.gossiped = (this.gossiped || 0) + 1; 
     world.hud.say(this.scene, p.s, { near: () => p.s.active && Math.hypot(p.s.x - this.scene.player.x, p.s.y - this.scene.player.y) < 130, key: 'town-gossip', name: p.name || 'Passer-by', text: line.text, tone: line.tone });

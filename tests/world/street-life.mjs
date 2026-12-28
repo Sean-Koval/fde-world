@@ -27,10 +27,11 @@ try {
     c.visits.next = c.visits.gossipT = c.visits.homeT = 1e12; c.visits.clear(); P.routines.clear(); P.nextActivity = 1e12;
     const p = P.list[0]; for (const q of P.list) if (q !== p) { q.away = true; q.path = null; }
     const lane = (x, y, dx, dy, n) => { for (let k = -n; k <= n; k++) for (const s of [0, 1]) { const i = (y + dy * k + dx * s) * W + x + dx * k + dy * s; if (!P.mask[i]) return false; } return true; };
-    const spots = []; let at = 0;
-    for (const i of P.tiles) { const x = i % W, y = (i / W) | 0; for (const [dx, dy] of [[1, 0], [0, 1]]) if ((at++ % 23) === 0 && lane(x, y, dx, dy, 4)) spots.push([x, y, dx, dy]); }
+    const all = [];
+    for (const i of P.tiles) { const x = i % W, y = (i / W) | 0; for (const [dx, dy] of [[1, 0], [0, 1]]) if (lane(x, y, dx, dy, 4)) all.push([x, y, dx, dy]); }
+    const spots = Array.from({ length: Math.min(36, all.length) }, (_, k) => all[Math.floor(k * all.length / Math.min(36, all.length))]);
     let n = 0;
-    for (const [x, y, dx, dy] of spots.slice(0, 40)) for (const side of [1, -1]) {
+    for (const [x, y, dx, dy] of spots) for (const side of [1, -1]) {
       const ox = (n * 5) % 15 - 7, oy = (n * 7) % 15 - 7; n++;
       const px = x * T + 8 + ox, py = y * T + 12 + oy, hx = x * T + 8, hy = y * T + 12;
       c.player.body.reset(px, py); c.player.setPosition(px, py);

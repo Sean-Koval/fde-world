@@ -17,7 +17,6 @@ const dirName = (dx, dy) => (Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : '
 export const CLEAR = 13.5;     // how much room a walker leaves round someone standing
 const CLOSEST = 10;            // and the nearest they ever step to them
 const met = new Map();         // name -> how often you have talked, for as long as the page is open
-const ROLES = ['', '', '', 'Director', '', 'Analyst', '', 'VP of Sales', '', ''];
 
 export class Pedestrians {
   constructor(scene, city, grid, pedMask, count = 11) {
@@ -43,14 +42,14 @@ export class Pedestrians {
     if (!this.docks) count += 4;
     for (let i = 0; i < count; i++) {
       const id = city.place + '_ped_' + i;
-      let spec; try { spec = A.people.lookFor(id, ROLES[i % ROLES.length], { seed: i }); } catch (e) { spec = null; }
+      const from = this.docks ? 7 : 0, r = residentAt(i + from);
+      let spec; try { spec = A.people.lookFor('res-' + r.name.toLowerCase(), r.job); } catch (e) { spec = null; }
       const key = ensurePerson(scene, 'ppl_' + id, spec || A.people.lookFor('ped' + i, ''), { soft: true });
       const t = city.starts?.[i] ?? this.tiles[(rnd() * this.tiles.length) | 0];
       const x = (t % grid.w) * T + 8, y = ((t / grid.w) | 0) * T + 12;
       const s = scene.add.sprite(x, y, key, 0).setOrigin(0.5, 1);
       s.play(`${key}_idle_down`);
       s.setDepth(y);
-      const from = this.docks ? 7 : 0, r = residentAt(i + from);
       const person = { s, key, index: i, from, r, name: r.name, job: r.job, brolly: hasUmbrella(i), path: null, goal: null, wait: rnd() * 2000, speed: 27 + ((i * 7) % 15), v: 0, dir: 'down', held: 0, blocked: 0, passing: 0, stall: 0, cx: x, cy: y };
       person.spot = { kind: 'resident', id, person, door: { x, y }, stand: s };
       this.list.push(person);
@@ -289,8 +288,8 @@ export class Pedestrians {
   // They have arrived somewhere and have a moment: check a phone, think, fold their arms, or just stand.
   settle(p) {
     const r = this.rnd(), dir = ['down', 'left', 'right', 'downleft', 'downright', 'down'][(this.rnd() * 6) | 0];
-    this.idle(p, dir, r < 0.22 ? 'phone' : r < 0.32 ? 'think' : r < 0.38 ? 'cross' : 'idle');
-    if (r < 0.38) p.wait += 1800;
+    this.idle(p, dir, r < 0.34 ? p.r.habit || 'idle' : r < 0.42 ? 'phone' : r < 0.48 ? 'think' : 'idle');
+    if (r < 0.48) p.wait += 1800;
   }
   update(dt, player) {
     const ms = dt * 1000;
@@ -307,8 +306,23 @@ export class Pedestrians {
     this.wasSky = sky;
     this.news.update(ms, player);
     const pv = player.body?.velocity, pace = pv ? Math.hypot(pv.x, pv.y) : 0;
+    if ((this.nodT = (this.nodT || 0) - ms) <= 0) { this.nodT = 700; this.greet(); }
     for (let i = 0; i < this.list.length; i++) this.step(this.list[i], i, dt, ms, player, pace, sky);
     this.brollies.update(this.list, sky === 'rain');
+  }
+  // Neighbours know each other: whoever is standing waves at somebody walking by.
+  greet() {
+    if (world.reducedMotion || this.scene.conversation) return;
+    for (const p of this.list) {
+      if (p.path || !this.isFree(p) || p.waved > this.clock) continue;
+      const q = this.list.find(o => o !== p && o.path && !o.away && Math.abs(o.s.x - p.s.x) < 38 && Math.abs(o.s.y - p.s.y) < 26);
+      if (!q) continue;
+      p.waved = this.clock + 15000 + this.rnd() * 15000;
+      if (this.rnd() < 0.4) continue;
+      p.dir = dirName(q.s.x - p.s.x, q.s.y - p.s.y); p.wait = Math.max(p.wait, 1300);
+      actPerson(p.s, 'wave', { dir: p.dir, times: 3 });
+      return;
+    }
   }
   // Notice the player: look up as they come by, wave if you have talked, and step back from a runner.
   notice(p, ms, player, pace) {

@@ -81,5 +81,7 @@ export function newsLine(kind, company = '', rnd = Math.random) {
   const l = draw(`after:${kind}:${company ? 1 : 0}`, pool, rnd);
   return l && l.replace(/\{company\}/g, company);
 }
+// Said in passing, to whoever is near: a scrap of good sense from somebody's own week.
+export const passingLine = rnd => ({ text: draw('passing', STREET.passing, rnd), tone: '' });
 export const runLine = rnd => draw('run', STREET.run, rnd);
 export const STREET_WORDS = STREET;

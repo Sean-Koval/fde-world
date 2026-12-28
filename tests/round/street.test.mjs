@@ -20,7 +20,7 @@ const lines = [];
 (function walk(x, at) {
   if (typeof x === 'string') lines.push([at, x]);
   else if (Array.isArray(x)) x.forEach((v, i) => walk(v, `${at}[${i}]`));
-  else for (const [k, v] of Object.entries(x)) if (!['_about', 'when', 'day', 'topic', 'name', 'job'].includes(k)) walk(v, at + '.' + k);
+  else for (const [k, v] of Object.entries(x)) if (!['_about', 'when', 'day', 'topic', 'name', 'job', 'habit'].includes(k)) walk(v, at + '.' + k);
 })(W, '');
 for (const [at, l] of lines) { assert.ok(l.length <= 100, `${at} is ${l.length} long`); assert.ok(!/[\u2013\u2014]| - /.test(l), `${at} has a dash`); }
 assert.equal(new Set(lines.map(l => l[1])).size, lines.length, 'no line is written twice');
@@ -34,6 +34,7 @@ for (const r of W.residents) {
   for (const s of r.stories) { assert.ok(s.lines.length <= 2); topics[s.topic] = (topics[s.topic] || 0) + 1; }
 }
 for (const t of ['ask', 'scope', 'split', 'design', 'test', 'launch', 'exec']) assert.ok(topics[t] >= 4, `${t}: ${topics[t]}`);
+assert.ok(W.passing.length >= 12);
 console.log('ok   stories carry', JSON.stringify(topics));
 
 // nothing about a case: no company of the game is named, nobody on its staff, and no figure a player has to discover

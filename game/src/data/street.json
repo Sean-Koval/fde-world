@@ -1,67 +1,67 @@
 {
- "_about": "What people on the street say. residents: sixteen neighbours, each with a job, the hours they like to do things (day), and short stories. A story is one or two lines about their own work that happens to hold a piece of craft (topic). Nothing here names a company's problem, a hidden fact, a number to discover or a design. {company} is only used in 'after' lines and names the place you just came out of. Every line fits a small bubble: 100 characters at most. Tests: tests/round/street.test.mjs.",
+ "_about": "What people on the street say. residents: sixteen neighbours, each with a job, the hours they like to do things (day), what their hands do when they stand about (habit), and short stories. A story is one or two lines about their own work that happens to hold a piece of craft (topic). Nothing here names a company's problem, a hidden fact, a number to discover or a design. {company} is only used in 'after' lines and names the place you just came out of. Every line fits a small bubble: 100 characters at most. Tests: tests/round/street.test.mjs.",
  "residents": [
-  { "name": "Nell", "job": "Fixes bicycles", "day": { "morning": "errand", "lunch": "bench", "evening": "chat" }, "stories": [
+  { "name": "Nell", "job": "Fixes bicycles", "habit": "think", "day": { "morning": "errand", "lunch": "bench", "evening": "chat" }, "stories": [
    { "topic": "ask", "lines": ["A man told me his brakes were bad, so I had him ride a lap. It was the tire.", "I get people to show me now. They tell it wrong, and they don't mean to."] },
    { "topic": "test", "lines": ["I ride every bike round the square before I give it back.", "Then once down the hill. The square never finds the wobble."] },
    { "topic": "scope", "lines": ["A kid wanted gears, lights and a horn by Saturday. I asked what was on Saturday.", "It was a race. We did the gears."] } ] },
-  { "name": "Ari", "job": "Drives the tram", "day": { "morning": "meal", "lunch": "look", "evening": "bench" }, "stories": [
+  { "name": "Ari", "job": "Drives the tram", "habit": "phone", "day": { "morning": "meal", "lunch": "look", "evening": "bench" }, "stories": [
    { "topic": "launch", "lines": ["When my route changed, one tram ran the new way for a week. The rest of us kept to the old one.", "It found a corner it couldn't take. One tram, one corner, nobody late."] },
    { "topic": "ask", "lines": ["People ask me when the next tram is.", "I ask where they've got to be. Sometimes the answer is to walk."] },
    { "topic": "design", "lines": ["There's a handle in my cab that stops everything. I've pulled it twice.", "I wouldn't drive one without it."] } ] },
-  { "name": "Kit", "job": "Bakes bread", "day": { "morning": "bench", "lunch": "chat", "evening": "errand" }, "stories": [
+  { "name": "Kit", "job": "Bakes bread", "habit": "idle", "day": { "morning": "bench", "lunch": "chat", "evening": "errand" }, "stories": [
    { "topic": "test", "lines": ["I bake six of anything new before I bake sixty.", "And I use the bad corner of the oven. If it works there, it works."] },
    { "topic": "scope", "lines": ["A couple wanted a cake with five flavors. I asked which one they'd fight over.", "Lemon. So they got lemon, and it was very good."] },
    { "topic": "ask", "lines": ["I used to ask people if they liked my rolls. Everybody said yes.", "Now I ask what they did with the last one. That's how I found out about the ducks."] } ] },
-  { "name": "Bea", "job": "Runs the library desk", "day": { "morning": "look", "lunch": "meal", "afternoon": "bench" }, "stories": [
+  { "name": "Bea", "job": "Runs the library desk", "habit": "read", "day": { "morning": "look", "lunch": "meal", "afternoon": "bench" }, "stories": [
    { "topic": "ask", "lines": ["Someone wants a book and all they know is that it's blue.", "I ask where they were when they last read it. We nearly always get there."] },
    { "topic": "split", "lines": ["We moved the whole library one shelf at a time and never closed.", "We started with the shelf people borrow from most."] },
    { "topic": "test", "lines": ["I keep a box of the questions I got wrong.", "New helpers start with the box. They hate it, and they get good fast."] } ] },
-  { "name": "Theo", "job": "Plumber", "day": { "morning": "errand", "lunch": "bench", "evening": "meal" }, "stories": [
+  { "name": "Theo", "job": "Plumber", "habit": "cross", "day": { "morning": "errand", "lunch": "bench", "evening": "meal" }, "stories": [
    { "topic": "ask", "lines": ["They said the sink was broken. It was the bath, one floor up.", "I always go and look at the room nobody mentioned."] },
    { "topic": "exec", "lines": ["I tell people the price and the bad news first. Then they can hear the rest.", "I used to save the bad news for the end. That never went well."] },
    { "topic": "scope", "lines": ["Somebody wanted the whole house redone over one drip.", "I fixed the drip. They call me for everything now."] } ] },
-  { "name": "Jules", "job": "Stage manager", "day": { "afternoon": "chat", "evening": "errand", "night": "meal" }, "stories": [
+  { "name": "Jules", "job": "Stage manager", "habit": "write", "day": { "afternoon": "chat", "evening": "errand", "night": "meal" }, "stories": [
    { "topic": "split", "lines": ["We don't start with the first scene. We start with the one that scares us.", "Once that works, everyone sleeps."] },
    { "topic": "launch", "lines": ["Someone always asks what happens if the lead gets ill.", "I've got a name, a phone number and which tram they'd catch."] },
    { "topic": "ask", "lines": ["The director says make it sadder. I ask which minute.", "There's always one minute."] } ] },
-  { "name": "Remy", "job": "Looks after the green", "day": { "morning": "look", "lunch": "bench", "evening": "chat" }, "stories": [
+  { "name": "Remy", "job": "Looks after the green", "habit": "idle", "day": { "morning": "look", "lunch": "bench", "evening": "chat" }, "stories": [
    { "topic": "scope", "lines": ["I asked for a week to do the green and got a day. So I did the gate.", "Everybody comes in by the gate."] },
    { "topic": "test", "lines": ["A new plant gets one bed for one season.", "Twice it was eaten overnight. I was glad it was only the one bed."] },
    { "topic": "ask", "lines": ["They told me the grass was dying. I went and found whoever mows it.", "They'd been told to skip the wet corner. Nobody had passed it on."] } ] },
-  { "name": "June", "job": "Delivers the mail", "day": { "morning": "errand", "lunch": "meal", "evening": "bench" }, "stories": [
+  { "name": "June", "job": "Delivers the mail", "habit": "read", "day": { "morning": "errand", "lunch": "meal", "evening": "bench" }, "stories": [
    { "topic": "ask", "lines": ["The map says there are nine doors on my lane. There are eleven.", "If you want to know how a place runs, walk it with whoever does it every day."] },
    { "topic": "design", "lines": ["Easy letters go through the slot. For the odd ones, I knock.", "I don't guess with the odd ones. People mind about those."] },
    { "topic": "launch", "lines": ["When we got new sorting shelves, we kept the old ones two more weeks.", "We needed them twice. I slept fine."] } ] },
-  { "name": "Otis", "job": "Retired bookkeeper", "day": { "morning": "bench", "lunch": "meal", "afternoon": "look" }, "stories": [
+  { "name": "Otis", "job": "Retired bookkeeper", "habit": "think", "day": { "morning": "bench", "lunch": "meal", "afternoon": "look" }, "stories": [
    { "topic": "exec", "lines": ["My old boss read one page, so I wrote one page.", "What it costs, what it saves, what I needed. It got signed in the hallway."] },
    { "topic": "ask", "lines": ["I'd ask what a thing cost them last month. If they didn't know, I asked who did.", "There's always a Margaret. Find Margaret."] },
    { "topic": "scope", "lines": ["One year we wrote down everything we weren't going to do.", "People argued with it. That's how we found out what they cared about."] } ] },
-  { "name": "Luz", "job": "Electrician", "day": { "morning": "errand", "lunch": "chat", "night": "look" }, "stories": [
+  { "name": "Luz", "job": "Electrician", "habit": "write", "day": { "morning": "errand", "lunch": "chat", "night": "look" }, "stories": [
    { "topic": "design", "lines": ["I label every switch, even the ones I'd remember.", "It's for whoever comes at two in the morning after I've moved away."] },
    { "topic": "test", "lines": ["I test with the kettle, the heater and the oven all on.", "Nobody ever calls me about a quiet Tuesday."] },
    { "topic": "split", "lines": ["Power first, then lights, then the pretty lamps.", "I started with the lamps once. I had to open the wall back up."] } ] },
-  { "name": "Kai", "job": "Bike courier", "day": { "morning": "errand", "lunch": "bench", "evening": "errand" }, "stories": [
+  { "name": "Kai", "job": "Bike courier", "habit": "phone", "day": { "morning": "errand", "lunch": "bench", "evening": "errand" }, "stories": [
    { "topic": "ask", "lines": ["A shop told me deliveries were slow, so I stood by their door for an hour.", "The doorbell was broken. That was all it was."] },
    { "topic": "launch", "lines": ["My first week in a new part of town, I carry half a bag.", "I learn the dogs. Then I carry the lot."] },
    { "topic": "scope", "lines": ["They asked if I could also do Sundays, parcels and fish.", "I said parcels now, and we'd talk about the fish."] } ] },
-  { "name": "Wes", "job": "Carpenter", "day": { "morning": "meal", "lunch": "chat", "afternoon": "errand" }, "stories": [
+  { "name": "Wes", "job": "Carpenter", "habit": "cross", "day": { "morning": "meal", "lunch": "chat", "afternoon": "errand" }, "stories": [
    { "topic": "ask", "lines": ["People ask me for a shelf. I ask what's on the floor right now.", "Half the time it's a cupboard they're after."] },
    { "topic": "split", "lines": ["I cut the piece everything else leans on first.", "If that one's off, the rest is firewood."] },
    { "topic": "design", "lines": ["I could make it clever. I make it so their cousin can fix it.", "I won't be there when the hinge goes."] } ] },
-  { "name": "Gia", "job": "Runs a cafe", "day": { "morning": "errand", "afternoon": "bench", "evening": "chat" }, "stories": [
+  { "name": "Gia", "job": "Runs a cafe", "habit": "phone", "day": { "morning": "errand", "afternoon": "bench", "evening": "chat" }, "stories": [
    { "topic": "test", "lines": ["Before we opened, I had a friend come in and be the worst customer she could.", "She sent back the water. We learned a lot."] },
    { "topic": "ask", "lines": ["I ask whoever washes up what people leave on their plates.", "The menu got a lot shorter after that."] },
    { "topic": "launch", "lines": ["We opened with four tables and a rope across the rest.", "The rope came down after three days with nobody in tears."] } ] },
-  { "name": "Lou", "job": "Mends clocks", "day": { "morning": "look", "lunch": "bench", "night": "chat" }, "stories": [
+  { "name": "Lou", "job": "Mends clocks", "habit": "think", "day": { "morning": "look", "lunch": "bench", "night": "chat" }, "stories": [
    { "topic": "ask", "lines": ["They tell me the clock's slow. I ask, slow next to what?", "Once it was right, and every other clock in the house was fast."] },
    { "topic": "design", "lines": ["Some clocks need a new spring. Most need winding.", "I try winding first. It's a cheaper day for everybody."] },
    { "topic": "exec", "lines": ["I say what I know, what I'm guessing, and which day I'll be sure.", "People can wait if they know what for."] } ] },
-  { "name": "Ash", "job": "Coaches the under-nines", "day": { "afternoon": "chat", "evening": "look", "lunch": "meal" }, "stories": [
+  { "name": "Ash", "job": "Coaches the under-nines", "habit": "clap", "day": { "afternoon": "chat", "evening": "look", "lunch": "meal" }, "stories": [
    { "topic": "split", "lines": ["They can't learn the whole game by Saturday. They can learn to pass.", "Next week we'll do something with the ball after we've got it."] },
    { "topic": "test", "lines": ["I count one thing a week, or I'm only shouting.", "This week it's who looked up before they kicked."] },
    { "topic": "exec", "lines": ["When we lose, I ring the parents before the kids get home.", "It's a short call. They've been nicer to me ever since."] } ] },
-  { "name": "Edie", "job": "Tailor", "day": { "morning": "bench", "lunch": "errand", "evening": "look" }, "stories": [
+  { "name": "Edie", "job": "Tailor", "habit": "idle", "day": { "morning": "bench", "lunch": "errand", "evening": "look" }, "stories": [
    { "topic": "ask", "lines": ["A bride told me she wanted something classic. I put out three photos and watched her face.", "She picked the one with pockets."] },
    { "topic": "scope", "lines": ["I pin it before I cut it.", "Pins come out. I've never managed to uncut anything."] },
    { "topic": "test", "lines": ["I make people sit down in it. Everyone looks fine standing up.", "You'd be amazed what goes at the seat."] } ] }
@@ -109,5 +109,21 @@
   "spire": ["You've been up the Spire! What can you see from there?", "My legs hurt just looking at the Spire."],
   "medal": ["Is that new? It suits you.", "Look at that shine! You'll need a bigger jacket."]
  },
+ "passing": [
+  "I asked who does the job when they're off sick. That's who I went to see.",
+  "She drew it on a napkin first. Everyone finally talked about the same thing.",
+  "We picked the smallest piece that somebody would miss.",
+  "I asked how they do it today. It took an hour, and I'm glad I did.",
+  "He said yes to everything. Now he's got eleven things and no Friday.",
+  "I like someone who tells me what won't be ready.",
+  "Ask what happened last time. There's always a last time.",
+  "They let two streets try it before the rest of us.",
+  "I said how we'd switch it off before I said what it does.",
+  "Who's going to look after it once you've gone? Nobody ever asks that.",
+  "I tried it on the worst day we had, and it held up.",
+  "She said, tell me what I'd see if it was working. Good question, that.",
+  "I read it back to them in my own words. They changed half of it.",
+  "If a rule would do it, I'd use the rule."
+ ],
  "run": ["Whoa! Where's the fire?", "Go on, go on!", "Somebody's late.", "I felt the wind off that!"]
 }
