@@ -48,7 +48,7 @@ export default {
     // card operations: a glass office at the end of the floor
     ['money_glassv', 6, 9], ['money_glassh', 1, 14, { w: 5.6 }], ['desk', 1.2, 12, { m: 'white', dual: 1, plant: 1 }], ['chair', 2.2, 11, { dir: 'down', m: 'navy' }], ['money_cardpress', 3.05, 9.9],
     // coffee point
-    ['counter', 1, 15, { m: 'navy', top: 'white' }], ['fridge', 5.1, 15], ['table_round', 2.2, 17.9, { on: 'coffee', m: 'white' }], ['stool', 1.2, 18.6, { m: 'coral' }], ['stool', 4.2, 18.6, { m: 'coral' }], ['plant', 1, 19.8, { m: 'white' }],
+    ['counter', 1, 15, { m: 'navy', top: 'white' }], ['fridge', 5.1, 15], ['table_round', 2.2, 17, { on: 'coffee', m: 'white' }], ['stool', 1.2, 17.7, { m: 'coral' }], ['stool', 4.2, 17.7, { m: 'coral' }], ['plant', 1, 19.8, { m: 'white' }],
     // the disputes floor
     ...[[8.3, 12.2, 'sky', 1], [16.8, 12.2, 'coral', 3], [8.4, 17, 'coral', 5], [16.4, 17, 'sky', 7]].flatMap(([x, y, a, seed]) => [['money_bench4', x, y, { m: 'white', a, seed, plant: seed % 4 === 1 }], ...[1, 4].flatMap(k => [['chair', x + k, y - 1, { dir: 'down', m: 'blue' }], ['chair', x + k, y + 2, { m: 'blue' }]])]),
     ['money_standdesk', 23.9, 18.2], ['printer', 24.8, 10, { id: 'report' }], ['table', 24.8, 12, { id: 'letters', on: 'print', m: 'white' }], ['plant', 15, 12.2, { seed: 5, m: 'white' }], ['bin', 14.9, 13.6], ['plant_tall', 7, 19.8, { seed: 5 }], ['money_claims', 14.4, 19.5], ['plant', 14.9, 17.4, { seed: 6, m: 'white' }],
@@ -72,8 +72,8 @@ export default {
     // on the phones and in the files
     [12.8, 15.1, 'up', 'sittalk', ''], [9.8, 12, 'down', 'type', ''], [18.3, 12, 'down', 'sittalk', ''], [17.9, 19.9, 'up', 'type', ''], [9.9, 16.8, 'down', 'sittalk', ''], [20.9, 19.9, 'up', 'type', ''], [8.4, 4.4, 'up', 'read', 'auditor'], [14.6, 5.4, 'up', 'think', 'engineer'],
     // the coffee point
-    [1.7, 19.5, 'right', 'eat', ''], [4.7, 19.5, 'left', 'sittalk', ''],
+    [1.7, 18.6, 'right', 'eat', ''], [4.7, 18.6, 'left', 'sittalk', ''],
     // the hall: a short line, the counter, a slip half filled in
-    [31, 20.4, 'right', 'phone', ''], [32.4, 20.4, 'right', 'think', ''], [36.4, 18.4, 'up', 'listen', ''], { x: 41.4, y: 20.3, face: 'down', do: 'write', role: '', z: 20.4 }, [30.6, 23.3, 'down', 'sit', ''], [36, 11.3, 'down', 'sittalk', ''], { x: 40.35, y: 11.35, face: 'right', do: 'sittalk', role: 'account manager', z: 11.65 }, { x: 42.9, y: 11.35, face: 'left', do: 'sit', role: '', z: 11.65 },
+    [31, 20.4, 'right', 'phone', ''], [32.4, 20.4, 'right', 'think', ''], [36.4, 18.4, 'up', 'listen', ''], { x: 41.4, y: 20.3, face: 'down', do: 'write', role: '', z: 20.4 }, [30.6, 23.3, 'down', 'sit', ''], [36, 11.3, 'down', 'sittalk', ''], { x: 40.35, y: 11.35, face: 'right', do: 'sittalk', role: 'manager', z: 11.65 }, { x: 42.9, y: 11.35, face: 'left', do: 'sit', role: '', z: 11.65 },
   ],
 };

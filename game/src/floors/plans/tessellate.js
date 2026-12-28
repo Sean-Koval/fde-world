@@ -85,7 +85,8 @@ export default {
     [37.8, 5.2, 'right', 'write', 'dock hand'],
     // accounts payable
     [14.2, 16.9, 'up', 'type', ''], [11.2, 13.8, 'down', 'sittalk', ''], [20.8, 13.8, 'down', 'type', ''], [24.5, 16.8, 'down', 'write', 'clerk'], [33.6, 15.4, 'left', 'read', 'clerk'],
-    // the front office
+    // the front office, and someone waiting for the CFO
+    { x: 2.3, y: 24.8, face: 'down', do: 'sit', role: 'manager', z: 25.1 },
     [11.3, 25.5, 'down', 'sit', ''], [33.5, 21.6, 'up', 'think', 'engineer'],
   ],
 };

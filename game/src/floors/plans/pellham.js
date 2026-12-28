@@ -76,9 +76,9 @@ export default {
   ],
   extras: [
     // clients and the people who look after them
-    { x: 2.55, y: 15.35, face: 'right', do: 'sittalk', role: 'account manager', z: 15.65 }, { x: 5.65, y: 15.35, face: 'left', do: 'sit', role: '', z: 15.65 }, { x: 11.85, y: 15.05, face: 'left', do: 'sittalk', role: '', z: 15.35 }, { x: 20.45, y: 14.75, face: 'right', do: 'sit', role: '', z: 15.05 }, { x: 16.1, y: 20.4, face: 'down', do: 'sit', role: '', z: 20.7 },
+    { x: 2.55, y: 15.35, face: 'right', do: 'sittalk', role: 'manager', z: 15.65 }, { x: 5.65, y: 15.35, face: 'left', do: 'sit', role: '', z: 15.65 }, { x: 11.85, y: 15.05, face: 'left', do: 'sittalk', role: '', z: 15.35 }, { x: 20.45, y: 14.75, face: 'right', do: 'sit', role: '', z: 15.05 }, { x: 16.1, y: 20.4, face: 'down', do: 'sit', role: '', z: 20.7 },
     // advisors, the court at elevenses, operations
-    [3.8, 4, 'down', 'type', 'account manager'], { x: 6, y: 9.4, face: 'down', do: 'sittalk', role: '', z: 9.7 }, [28.2, 6.1, 'down', 'sit', ''], [26.9, 8.4, 'right', 'eat', ''],
+    [3.8, 4, 'down', 'type', 'manager'], { x: 6, y: 9.4, face: 'down', do: 'sittalk', role: '', z: 9.7 }, [28.2, 6.1, 'down', 'sit', ''], [26.9, 8.4, 'right', 'eat', ''],
     [33.1, 4.2, 'down', 'sittalk', ''], [36.1, 4.2, 'down', 'type', ''], [39.4, 3.6, 'up', 'read', 'clerk'], [38.8, 17.6, 'up', 'read', 'auditor'],
   ],
 };
