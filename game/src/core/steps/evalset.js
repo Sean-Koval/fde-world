@@ -8,6 +8,8 @@ import { wilson, lowBar } from '../evals.js';
 export const HOURS = 20, PER = 3, MAXN = HOURS * 60 / PER; // the customer lends 20 hours of someone's time; a case takes 3 minutes to label
 // Cases count once they have a name: the clock, the range, the run and the score all use the same set.
 export const named = e => e.slices.filter(s => String(s.t).trim() && +s.n > 0), unnamed = e => e.slices.some(s => !String(s.t).trim() && +s.n > 0);
+// Piles a person keeps doing while the rest goes live. The player says which, after the run (slice.out).
+export const keptBack = e => named(e).filter(s => s.out);
 export const total = e => named(e).reduce((a, s) => a + (+s.n || 0), 0);
 export const used = e => (total(e) + (e.grader === 'model' ? +e.check || 0 : 0)) * PER / 60;
 export const overBy = e => Math.max(0, used(e) - HOURS); // hours past what the customer lends: naming a pile or switching the grader can add them
@@ -20,6 +22,7 @@ export function evalText(e) {
   if (e.grader === 'rules') out.push('Graded by exact match against the labels.'); if (e.grader === 'people') out.push('People grade every output.');
   if (e.grader === 'model') out.push(`A model grades${+e.check > 0 ? `, checked against people on ${e.check} cases for agreement${e.checkWho.trim() ? `: ${e.checkWho.trim()}` : ''}` : ''}.`);
   if (e.bar.pct) out.push(`Ships when ${e.bar.t.trim() || 'the score'} reaches ${e.bar.pct}%${e.read === 'low' ? ', read at the low end of its range (lower bound)' : ''}.`); else if (e.bar.t.trim()) out.push(`Bar: ${e.bar.t.trim()}.`);
+  if (e.call === 'ship' && keptBack(e).length) out.push(`People keep doing ${keptBack(e).map(s => `"${s.t.trim()}"`).join(' and ')}.`);
   if (+e.reps > 1) out.push(`Run the set ${e.reps} times.`); if (e.after.trim()) out.push(`After launch: ${e.after.trim().replace(/[.]*$/, '.')}`);
   return out.join(' ');
 }
@@ -38,12 +41,20 @@ export function results(sc, R, e) {
   return { rows: named(e).map((s, k) => { const g = rng(hashStr(`${sc.id}:${R.started}:${k}:${s.t}:${s.n}`)), p = isWeak(sc, s.t) ? r.weak.rate : r.overall; let ok = 0; for (let i = 0; i < s.n; i++) if (g() < p) ok++; const miss = isWeak(sc, s.t) && fits(sc, s.t) && s.n - ok >= 3 && r.miss; return { t: s.t, n: +s.n, ok, ...(miss ? { miss } : {}) }; }) };
 }
 // What the results support, by the player's own bar: 'ship', 'more' (too few cases to tell) or 'hold'.
+// A call to ship or to label more is about the piles that would go live; a call to hold is about the whole set. `part` is
+// true when the whole set misses the bar and the piles that don't sit under it clear it alone: they could have gone live.
 export function supports(e, res) {
-  const rows = res && res.rows; if (!rows || !rows.length) return null; const n = rows.reduce((a, r) => a + r.n, 0), ok = rows.reduce((a, r) => a + r.ok, 0), bar = +e.bar.pct || 90;
-  const low = rows.filter(r => r.n >= 8 && range(r.ok, r.n)[1] < bar), pt = 100 * ok / n, lo = range(ok, n)[0];
+  const rows = res && res.rows; if (!rows || !rows.length) return null; const live = liveRows(e, rows), all = readRows(e, rows); if (e.call !== 'hold' && live.length && live.length < rows.length) return readRows(e, live);
+  const rest = all.low.length ? rows.filter(r => !under(e, r)) : []; return { ...all, part: rest.length > 0 && readRows(e, rest).call === 'ship' };
+}
+export const liveRows = (e, rows) => { const l = named(e); return rows.filter((_, k) => !(l[k] && l[k].out)); };
+const barOf = e => +e.bar.pct || 90, under = (e, r) => r.n >= 8 && range(r.ok, r.n)[1] < barOf(e);
+function readRows(e, rows) {
+  const n = rows.reduce((a, r) => a + r.n, 0), ok = rows.reduce((a, r) => a + r.ok, 0), bar = barOf(e);
+  const low = rows.filter(r => under(e, r)), pt = 100 * ok / n, lo = range(ok, n)[0];
   if (low.length || pt < bar) return { call: 'hold', low: low.map(r => r.t), pt, lo, bar, n }; return { call: lo >= bar ? 'ship' : 'more', low: [], pt, lo, bar, n };
 }
-export function callOk(e, res) { const s = supports(e, res); if (!s || !e.call) return 0; if (s.call === e.call) return 1; if (s.call === 'hold' && e.call === 'more') return 0.5; if (s.call === 'more') return e.call === 'hold' ? 0.7 : 0; if (s.call === 'ship') return 0.4; return 0; }
+export function callOk(e, res) { const s = supports(e, res); if (!s || !e.call || (e.call === 'ship' && !liveRows(e, res.rows).length)) return 0; if (s.call === e.call) return s.part ? 0.85 : 1; if (s.call === 'hold' && e.call === 'more') return 0.5; if (s.call === 'more') return e.call === 'hold' ? 0.7 : 0; if (s.call === 'ship') return 0.4; return 0; }
 export function readEvals(sc, R, w) {
   const e = w.evals; if (!w.done.evals) return null; const n = total(e), sl = named(e), weak = sl.some(s => s.n >= 20 && isWeak(sc, s.t)), hard = sl.length >= 2, most = Math.max(0, ...sl.map(s => s.n));
   const set = (n >= 100 ? 1 : n >= 40 ? 0.6 : n ? 0.25 : 0) * (hard || weak ? 1 : 0.4), mix = hard ? (weak ? 1 : 0.3) * (most / Math.max(1, n) > 0.9 ? 0.6 : 1) : weak ? 0.5 : 0.1;
