@@ -77,6 +77,7 @@ and run it. 24x24, body inside 20x20, light from the upper left, the ink outline
 - One gold button per screen. Anything that erases work asks twice, in the same place, in red.
 - Targets are 44px, or 36px in a dense row with a mouse. Fields are 16px on touch, so phones don't zoom.
 - A window that scrolls shows a shade along its bottom edge until the end (`.ui-body` and every sheet have it).
+- A page of switches carries `data-rows`: Up and Down go from switch to switch, Left and Right change the one you are on.
 - A switch is `.ui-btn` with `aria-pressed`: off looks sunk and grey by itself.
 - A key that opens something goes on it: `<kbd class="ui-key dim">1</kbd>` as the last child of a tile.
 - Nothing scrolls sideways on a phone. If tabs don't fit, they wrap or show their icon.
