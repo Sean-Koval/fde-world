@@ -5,6 +5,7 @@
 // asked, defend an eval plan, and absorb a new requirement mid-build). Companies in the examples are made up.
 // DOM-free so tests can read it.
 import { store } from './storage.js';
+import { MORE_CHECKS } from './lesson-checks.js';
 
 export const LESSONS = [
   {
@@ -346,20 +347,26 @@ export function lessonsForRound(res, max = 3) {
 
 /* ---------- what the player has read and answered ---------- */
 export const LEARN = load();
-function load() { const v = store.get('learn', null); return { read: (v && v.read) || {}, check: (v && v.check) || {}, guide: (v && v.guide) || null }; }
-export function reloadLearn() { const v = load(); LEARN.read = v.read; LEARN.check = v.check; LEARN.guide = v.guide; return LEARN; }
-const save = () => store.set('learn', { read: LEARN.read, check: LEARN.check, guide: LEARN.guide });
+function load() { const v = store.get('learn', null); return { read: (v && v.read) || {}, check: (v && v.check) || {}, guide: (v && v.guide) || null, did: (v && v.did && typeof v.did === 'object' && v.did) || {} }; }
+export function reloadLearn() { const v = load(); LEARN.read = v.read; LEARN.check = v.check; LEARN.guide = v.guide; LEARN.did = v.did; return LEARN; }
+const save = () => store.set('learn', { read: LEARN.read, check: LEARN.check, guide: LEARN.guide, did: LEARN.did });
 export function markRead(id) { if (!LESSON_BY[id] || LEARN.read[id]) return false; LEARN.read[id] = Date.now(); save(); return true; }
-// Record an answer to a lesson's check. Returns { ok, why } or null for an unknown lesson or option.
-export function answerCheck(id, k) {
-  const l = LESSON_BY[id]; if (!l || !(k >= 0 && k < l.check.options.length)) return null;
-  const ok = k === l.check.correct;
-  LEARN.check[id] = { k, ok, at: Date.now() }; LEARN.read[id] = LEARN.read[id] || Date.now(); save();
-  return { ok, why: l.check.why };
+// Every lesson has a few check questions. The first is its own; another visit asks the next one.
+export const checksOf = id => (LESSON_BY[id] ? [LESSON_BY[id].check, ...(MORE_CHECKS[id] || [])] : []);
+// Record an answer to a lesson's check. Returns { ok, why } or null for an unknown lesson or option. A lesson that was
+// passed stays passed: a later question only moves on which one comes next.
+export function answerCheck(id, k, q = 0) {
+  const c = checksOf(id)[q]; if (!c || !(k >= 0 && k < c.options.length)) return null;
+  const ok = k === c.correct, was = LEARN.check[id];
+  LEARN.check[id] = was && was.ok ? { ...was, q } : { k, ok, q, at: Date.now() }; LEARN.read[id] = LEARN.read[id] || Date.now(); save();
+  return { ok, why: c.why };
 }
 export function clearCheck(id) { if (LEARN.check[id]) { delete LEARN.check[id]; save(); } }
 // After a wrong answer the right option stays hidden until the player asks for it (or tries again).
 export function revealCheck(id) { const c = LEARN.check[id]; if (!c || c.shown) return false; c.shown = true; save(); return true; }
+// The exercise on a lesson's bench: how often it was finished, how the last go went, and which words it used, newest first,
+// so the next visits deal the others. For the player's own list only; no score, tier or medal reads it.
+export function markDid(id, r, of, last) { if (!LESSON_BY[id]) return false; const d = LEARN.did[id]; LEARN.did[id] = { n: ((d && d.n) || 0) + 1, r, of, last: [...new Set([...(last || []), ...((d && d.last) || [])])].slice(0, 12), at: Date.now() }; LEARN.read[id] = LEARN.read[id] || Date.now(); save(); return true; }
 // The first-launch offer of a guided round: 'offered' once shown, 'started', 'done' or 'skipped'.
 export function setGuide(state) { LEARN.guide = state; save(); }
 export const progressLine = () => { const n = LESSONS.filter(l => LEARN.read[l.id]).length; return `${n} of ${LESSONS.length} read`; };

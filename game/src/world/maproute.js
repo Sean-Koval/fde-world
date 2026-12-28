@@ -57,7 +57,7 @@ export function planRoute(P, here, at, to, live = null) {
       pos = [off.x, off.y];
     }
   }
-  const r = regionById(to.place), end = to.lot ? doorTile(to.lot) : HEART[to.place];
+  const r = regionById(to.place), end = to.at || (to.lot ? doorTile(to.lot) : HEART[to.place]);
   if (end) add('walk', walk(g(to.place), r, pos, end));
   return { legs, hops, board, alight };
 }

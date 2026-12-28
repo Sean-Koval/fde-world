@@ -72,16 +72,21 @@ and run it. 24x24, body inside 20x20, light from the upper left, the ink outline
 ## How menus behave
 
 - Close is always top right and always says "Close" to a screen reader. Back is top left, only when there is somewhere to go back to.
+- Backspace takes the Back button (`[data-ui-back]`), except while typing.
 - Escape closes the top layer, one at a time. A tap outside does the same, unless something would be lost.
 - Opening a window moves focus in, Tab stays in, closing puts focus back.
 - One gold button per screen. Anything that erases work asks twice, in the same place, in red.
 - Targets are 44px, or 36px in a dense row with a mouse. Fields are 16px on touch, so phones don't zoom.
+- A window that scrolls shows a shade along its bottom edge until the end (`.ui-body` and every sheet have it).
+- A page of switches carries `data-rows`: Up and Down go from switch to switch, Left and Right change the one you are on.
+- A switch is `.ui-btn` with `aria-pressed`: off looks sunk and grey by itself.
+- A key that opens something goes on it: `<kbd class="ui-key dim">1</kbd>` as the last child of a tile.
 - Nothing scrolls sideways on a phone. If tabs don't fit, they wrap or show their icon.
 - Empty lists say what will fill them and offer the button that starts it.
 
 ## Motion and sound
 
-- Windows rise 10px in 180ms. Buttons drop 3px. Meters fill in steps. Nothing loops except the loader.
+- Windows rise 6px in 100ms. Buttons drop 3px. Meters fill in steps. Nothing loops except the loader.
 - `prefers-reduced-motion`, the Reduced motion setting and the calm look turn all of it off.
 - Sounds: `click` for a press, `paper` for a document or notebook, `door` for places, `success` and `fail` for results. One sound per act.
 

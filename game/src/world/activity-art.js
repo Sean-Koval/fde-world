@@ -5,7 +5,7 @@ import { playPerson } from './people.js';
 
 // How far the feet stand from the seat's own foot point, so the hips land on the seat (it is 5 units up).
 const SEAT = { side: -3, up: 1, down: 5, meal: 0 };
-const CHAT = [['talk', 1], ['listen', 0]];
+const LOOKS = { wayfinder: 'point', mailbox: 'read', kiosk: 'read', statue: 'think', coffee_cart: 'phone' };
 
 export function showActivity(scene, p) {
   const plan = p.activity, { kind, prop } = plan.spot;
@@ -21,11 +21,15 @@ export function showActivity(scene, p) {
   const rect = (color, x, y, w, h) => g.fillStyle(color).fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, w, h);
   const act = doing => { s.anims.timeScale = 1; playPerson(s, doing, a.dir); };
   const ink = 0x211d2c, white = 0xfff8e7;
-  if (kind === 'chat') {
-    const speaking = index === Math.floor(t / 1900) % 2;
-    act(CHAT[speaking ? 0 : 1][0]);
+  if (kind === 'look') { act(t < 900 ? 'idle' : LOOKS[prop.name] || (t % 5200 < 3400 ? 'idle' : 'phone')); return; }
+  if (kind === 'wait') { act(t % 9000 < 4200 ? 'idle' : t % 18000 < 9000 ? 'phone' : 'read'); return; }
+  if (kind === 'chat' || kind === 'group') {
+    // each has a turn; now and then the listeners laugh
+    const turn = Math.floor(t / 1900), speaking = index === turn % plan.people.length;
+    act(speaking ? 'talk' : turn % 5 === 4 ? 'nod' : 'listen');
     if (!speaking) return;
-    const x = s.x + (index ? -3 : 3), y = s.y - 43;
+    const wet = p.brolly && /rain/.test(world.weatherNow || '');
+    const x = s.x + (index === 1 ? -3 : index ? 0 : 3), y = s.y - (wet ? 52 : 43);
     rect(ink, x - 7, y, 15, 8); rect(ink, x - 6, y - 1, 13, 10);
     rect(white, x - 6, y, 13, 8);
     rect(ink, x - 3, y + 9, 3, 1.5); rect(white, x - 2, y + 7, 1.5, 2.5);

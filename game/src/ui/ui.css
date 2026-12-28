@@ -22,12 +22,15 @@
   --doc: #fffdf8; --doc-2: #f6f2e7; --doc-line: #d9d3c4; --doc-line-2: #8d8799; --doc-ink: #232136; --doc-dim: #5c5870; --doc-accent: #9a5218;
   /* spacing steps and motion */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
-  --quick: 90ms; --ease: 180ms;
+  --quick: 60ms; --ease: 100ms;
   --ui-sheet: url(./icons.png);
   /* older names, kept so every screen picks the new colours up */
   --ink: var(--ui-ink); --ink-dim: var(--ui-dim); --panel: var(--ui-1); --panel-2: var(--ui-2); --edge: var(--ui-line);
   --accent: var(--gold); --good: var(--ok); --bad: var(--no); --cool: var(--info);
 }
+
+/* small print is never under 12px, whatever it stands in */
+:where(#hud, #round) small { font-size: max(12px, .8333em); }
 
 /* The interface grows in steps on a big window (scale.js): every layer of it carries the zoom. #hud, #round and the start
    screen are in index.html. Inside a layer write lengths as always, and calc(90 * var(--vh)) in place of 90vh. */
@@ -41,7 +44,6 @@
 .ui-gl { --s: 16px; }
 .ui-soft .ui-ic, .ui-soft .ui-gl { image-rendering: auto; } /* a size between whole pixels: scale.js swaps the sheet */
 .ui-ic.x2 { --s: 48px; }
-.ui-off .ui-ic, .ui-ic.off { filter: grayscale(1) brightness(.75); opacity: .7; }
 
 /* ---------- city surfaces ---------- */
 /* The notch: four offset shadows draw a 3px outline with its corner pixels missing. Nothing here uses border-radius. */
@@ -55,6 +57,8 @@
 .ui-bar { flex: none; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 8px 6px 14px; background: var(--ui-2); box-shadow: inset 0 2px 0 var(--ui-hi), 0 3px 0 var(--ui-line); position: relative; z-index: 2; }
 .ui-bar h2, .ui-bar .ttl { flex: 1; min-width: 0; margin: 0; font: 400 var(--t-lg)/1.1 var(--pixel-face); letter-spacing: .3px; color: var(--ui-ink); text-transform: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px; scrollbar-color: var(--ui-3) transparent; scrollbar-width: thin; }
+/* more below: a shade along the bottom edge, gone at the end of the list. It lies behind the boxes, so it never covers words. */
+.ui-win > .ui-body, .rd-sheet[data-name] > .pane { background: linear-gradient(transparent, var(--ui-1) 60%) 0 100% / 100% 44px no-repeat local, linear-gradient(transparent, #0b0c14d9) 0 100% / 100% 20px no-repeat scroll, var(--ui-1); }
 .ui-foot { flex: none; display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: 12px 16px; background: var(--ui-well); box-shadow: 0 -3px 0 var(--ui-line); }
 .ui-back { position: fixed; inset: 0; display: grid; place-items: center; background: #080913c7;
   padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
@@ -66,28 +70,35 @@
 .ui-h:first-child { margin-top: 0; }
 .ui-h::after { content: ''; flex: 1; height: 2px; background: var(--ui-3); }
 .ui-kick { font: 400 var(--t-sm)/1.2 var(--pixel-face); color: var(--gold); letter-spacing: .3px; }
-.ui-dim { color: var(--ui-dim); }
 
 /* ---------- buttons ---------- */
 .ui-btn { --hi: var(--ui-hi); --lo: #171a33; appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin: 3px; padding: 8px 16px 11px;
   background: var(--ui-3); color: var(--ui-ink); font: 400 var(--t-md)/1.15 var(--pixel-face); letter-spacing: .3px; text-align: center; text-decoration: none; cursor: pointer;
   box-shadow: 0 calc(var(--l) * -1) 0 var(--lc), 0 var(--l) 0 var(--lc), calc(var(--l) * -1) 0 0 var(--lc), var(--l) 0 0 var(--lc), 0 calc(var(--l) + 3px) 0 #0005, inset 0 2px 0 var(--hi), inset 0 -4px 0 var(--lo); transition: background-color var(--quick) steps(2); }
 .ui-btn:hover:not(:disabled) { background: #4a5292; }
+.ui-btn:active:not(:disabled) { background: #343a6c; }
 .ui-btn:active:not(:disabled), .ui-btn.down { transform: translateY(3px); padding-block: 10px 9px;
   box-shadow: 0 calc(var(--l) * -1) 0 var(--lc), 0 var(--l) 0 var(--lc), calc(var(--l) * -1) 0 0 var(--lc), var(--l) 0 0 var(--lc), inset 0 2px 0 var(--lo); }
 .ui-btn.go { background: var(--gold); color: var(--gold-ink); --hi: var(--gold-hi); --lo: var(--gold-lo); }
-.ui-btn.go:hover:not(:disabled) { background: #ffd368; }
+.ui-btn.go:hover:not(:disabled) { background: #ffd368; } .ui-btn.go:active:not(:disabled), .rd .btn.btn:active:not(:disabled):not(.ghost) { background: #dba93a; }
 .ui-btn.no { background: var(--no-d); color: #fff; --hi: #e98476; --lo: #7a2523; }
-.ui-btn.no:hover:not(:disabled) { background: #cc4d45; }
+.ui-btn.no:hover:not(:disabled) { background: #cc4d45; } .ui-btn.no:active:not(:disabled) { background: #9c332c; }
 .ui-btn.flat { background: transparent; --hi: transparent; --lo: transparent; --lc: var(--ui-3); --l: 2px; color: var(--ui-ink); padding-block: 9px; box-shadow: 0 calc(var(--l) * -1) 0 var(--lc), 0 var(--l) 0 var(--lc), calc(var(--l) * -1) 0 0 var(--lc), var(--l) 0 0 var(--lc); }
-.ui-btn.flat:hover:not(:disabled) { background: #ffffff12; --lc: var(--ui-hi); }
+.ui-btn.flat:hover:not(:disabled) { background: #ffffff12; --lc: var(--ui-hi); } .ui-btn.flat:active:not(:disabled) { background: var(--ui-well); }
 .ui-btn.sm { min-height: 36px; padding: 5px 12px 8px; font-size: var(--t-sm); }
 .ui-btn.sq { width: 44px; padding-inline: 0; } .ui-btn.sq.sm { width: 36px; }
 .ui-btn:disabled { cursor: default; opacity: .5; filter: saturate(.4); }
+/* a switch that is off: sunk and grey, so on and off differ by more than the picture */
+.ui-btn[aria-pressed=false] { background: var(--ui-well); --hi: #0006; --lo: #0b0c14; color: var(--ui-dim); }
+.ui-btn[aria-pressed=false]:hover:not(:disabled) { background: var(--ui-2); color: var(--ui-ink); }
+.ui-btn[aria-pressed=false] .ui-ic { filter: grayscale(1); opacity: .75; }
 .ui-btn .ui-ic { margin-block: -4px; }
 /* Focus: one gold ring outside the outline; white where the thing itself is gold. Never removed. */
 :where(.ui-btn, .ui-tile, .ui-tab, .ui-seg button, .ui-row, .ui-in, #hud button, #hud [tabindex], #hud [role=button], .ui-win a):focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 .ui-btn.go:focus-visible { outline-color: #fff; }
+/* side by side with a neighbour the ring goes inside, or the neighbour would cover half of it */
+:is(.ui-tab, .ui-seg button, .rd-sheet .tabs button):focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; position: relative; z-index: 1; }
+:is(.ui-seg button.on, .ui-seg button[aria-checked=true]):focus-visible { outline-color: #fff; }
 
 /* a tile: an icon, a name and one line. For places to go. */
 .ui-tile { appearance: none; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 12px; margin: 3px; padding: 10px 12px; min-height: 64px; text-align: left; cursor: pointer;
@@ -95,20 +106,24 @@
 .ui-tile .ui-ic { grid-row: 1 / span 2; }
 .ui-tile small { grid-column: 2; font: 500 12px/1.35 var(--body); letter-spacing: 0; color: var(--ui-dim); }
 .ui-tile:hover, .ui-tile:focus-visible { background: var(--ui-3); --hi: var(--ui-hi); }
-.ui-tile:active { transform: translateY(2px); }
+.ui-tile:active:not(:disabled) { transform: translateY(2px); background: var(--ui-2); --hi: #171a33; }
+.ui-tile:disabled { cursor: default; opacity: .5; }
+/* the key that opens it, at the far end */
+.ui-tile:has(> .ui-key) { grid-template-columns: auto minmax(0, 1fr) auto; } .ui-tile > .ui-key { grid-column: 3; grid-row: 1 / span 2; }
 /* a row in a list: same idea, full width */
 .ui-row { appearance: none; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 10px; border: 0; border-bottom: 2px solid #ffffff12; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.ui-row:hover { background: #ffffff0f; }
+.ui-row:hover { background: #ffffff0f; } .ui-row:active:not(:disabled) { background: var(--ui-well); }
+:is(.ui-row, .ui-tab, .ui-seg button, .ui-in):disabled { cursor: default; opacity: .5; } .ui-in:disabled { border-style: dashed; }
 
 /* ---------- tabs, switches, inputs ---------- */
 .ui-tabs { display: flex; gap: 3px; margin: 0; padding: 0; }
 .ui-tab { appearance: none; border: 0; flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 6px 10px; cursor: pointer; background: var(--ui-well); color: var(--ui-dim);
   font: 400 var(--t-sm)/1.1 var(--pixel-face); letter-spacing: .3px; box-shadow: inset 0 -3px 0 var(--ui-line); }
-.ui-tab:hover { color: var(--ui-ink); background: var(--ui-2); }
+.ui-tab:hover { color: var(--ui-ink); background: var(--ui-2); } .ui-tab:active { background: var(--ui-line); }
 .ui-tab[aria-selected=true], .ui-tab.on { background: var(--ui-2); color: var(--ui-ink); box-shadow: inset 0 3px 0 var(--gold); }
 .ui-seg { display: inline-flex; flex: none; gap: 2px; padding: 3px; background: var(--ui-well); box-shadow: inset 0 2px 0 #0007, 0 1px 0 #ffffff1f; }
 .ui-seg button { appearance: none; border: 0; min-height: 34px; min-width: 44px; padding: 4px 10px; background: transparent; color: var(--ui-dim); font: 400 var(--t-sm)/1.1 var(--pixel-face); letter-spacing: .3px; cursor: pointer; }
-.ui-seg button:hover { color: var(--ui-ink); background: #ffffff12; }
+.ui-seg button:hover { color: var(--ui-ink); background: #ffffff12; } .ui-seg button:active { background: #0006; }
 .ui-seg button.on, .ui-seg button[aria-checked=true] { background: var(--gold); color: var(--gold-ink); box-shadow: inset 0 2px 0 var(--gold-hi), inset 0 -2px 0 var(--gold-lo); }
 .ui-in { width: 100%; min-height: 44px; padding: 9px 12px; border: 2px solid var(--ui-hi); border-radius: 0; background: var(--ui-well); color: var(--ui-ink); font: 400 16px/1.4 var(--body); }
 .ui-in::placeholder { color: var(--ui-faint); }
@@ -118,6 +133,8 @@
 .ui-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 3px; background: var(--ui-3); color: var(--ui-ink); font: 400 var(--t-xs)/1.2 var(--pixel-face); letter-spacing: .3px; white-space: nowrap; }
 .ui-badge.gold { background: var(--gold); color: var(--gold-ink); } .ui-badge.ok { background: var(--ok-d); color: #fff; } .ui-badge.no { background: var(--no-d); color: #fff; } .ui-badge.info { background: var(--info-d); color: #fff; }
 .ui-key { display: inline-block; min-width: 22px; padding: 1px 6px 3px; text-align: center; background: var(--ui-ink); color: var(--doc-ink); box-shadow: inset 0 -3px 0 #b9b2a2; font: 400 var(--t-xs)/1.35 var(--pixel-face); }
+.ui-key.dim { background: var(--ui-well); color: var(--ui-dim); box-shadow: inset 0 -3px 0 #0b0c14; }
+:is(.ui-tile, .ui-btn):is(:hover, :focus-visible) > .ui-key.dim { background: var(--ui-ink); color: var(--doc-ink); box-shadow: inset 0 -3px 0 #b9b2a2; }
 .ui-meter { display: block; height: 12px; background: var(--ui-well); box-shadow: 0 0 0 2px var(--ui-line), inset 0 2px 0 #0007; position: relative; overflow: hidden; }
 .ui-meter i { position: absolute; inset: 0 auto 0 0; width: var(--v, 0%); background: var(--c, var(--gold)); box-shadow: inset 0 3px 0 #ffffff55, inset 0 -2px 0 #0003; transition: width .20s steps(12); }
 .ui-empty { display: grid; justify-items: center; gap: 8px; padding: 32px 16px; text-align: center; color: var(--ui-dim); }
@@ -136,10 +153,10 @@
 .ui-doc h2 { font: 650 15px/1.3 var(--body); letter-spacing: 0; margin: 22px 0 8px; color: var(--doc-ink); text-transform: none; }
 
 /* ---------- motion ---------- */
-@keyframes ui-in { from { transform: translateY(10px); opacity: 0; } }
+@keyframes ui-in { from { transform: translateY(6px); opacity: 0; } }
 @keyframes ui-up { from { transform: translateY(28px); opacity: 0; } }
 @keyframes ui-fade { from { opacity: 0; } }
-.ui-back { animation: ui-fade var(--ease) both; }
+.ui-back { animation: ui-fade 60ms both; }
 .ui-back > * { animation: ui-in var(--ease) cubic-bezier(.2, .9, .3, 1) both; }
 @media (prefers-reduced-motion: reduce) { .ui-back, .ui-back > *, .ui-meter i { animation: none !important; transition: none !important; } }
 body.ui-still .ui-back, body.ui-still .ui-back > *, body.ui-still .ui-meter i { animation: none !important; transition: none !important; }

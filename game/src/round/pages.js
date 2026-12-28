@@ -5,6 +5,7 @@ import { seenNotes, staffOf, lookOf } from '../core/floor.js';
 import { esc, firstName } from '../core/text.js';
 import { SET } from '../core/settings.js';
 import { AI, aiLabel } from '../core/ai.js';
+import '../ui/settings.css';
 import { boardOn, boardName } from '../core/board.js';
 import { PRO, TIERS, listCompanies, lastPlay } from '../core/progress.js';
 import { DIMS, WEAK } from '../core/scoring.js';
@@ -17,6 +18,8 @@ import { twoTap } from '../ui/ui.js';
 import { $, $$, sfx, icon, discTags } from './dom.js';
 import { calmGuideHTML } from './learn.js';
 import { serviceLogHTML } from './yard.js';
+import { workSoFar } from '../core/joins.js';
+import { goLiveOn } from '../core/golive.js';
 
 export function pageList(C) {
   const list = listCompanies();
@@ -65,8 +68,8 @@ function seenHTML(C) {
 export function notebookHTML(C, tab) {
   const R = C.R, sc = C.sc;
   if (!R) return progressHTML();
-  const tabs = ['findings', 'log', 'brief', 'systems'];
-  let h = `<div class="tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === tab}" class="${t === tab ? 'on' : ''}" data-tab="${t}">${{ findings: 'Findings', log: 'Log', brief: 'Brief', systems: 'Systems' }[t]}</button>`).join('')}</div>`;
+  const tabs = ['findings', 'log', 'brief', 'work', 'systems'];
+  let h = `<div class="tabs" role="tablist">${tabs.map(t => `<button role="tab" aria-selected="${t === tab}" class="${t === tab ? 'on' : ''}" data-tab="${t}">${{ findings: 'Findings', log: 'Log', brief: 'Brief', work: 'Cards', systems: 'Systems' }[t]}</button>`).join('')}</div>`;
   if (tab === 'findings') {
     const chg = R.found.filter(id => String(id).startsWith('S'));
     if (chg.length) h += `<h2>News</h2>` + chg.map(id => { const n = noteOf(sc, id); return n ? `<div class="find"><b>${esc(firstName(person(sc, n.who).name))}, news</b>${esc(n.short)}</div>` : ''; }).join('');
@@ -80,6 +83,9 @@ export function notebookHTML(C, tab) {
   } else if (tab === 'log') {
     const disc = discoveries(sc, R);
     h += R.log.length ? R.log.map(l => `<div class="note2${disc[l.i] ? ' found' : ''}"><div class="q2">${l.q ? `To ${esc(firstName(person(sc, l.to).name))}: ${esc(l.q)}` : `${esc(firstName(person(sc, l.to).name))}, unprompted`}</div>${esc(l.a)}${disc[l.i] ? `<div>${discTags(disc[l.i])}</div>` : ''}</div>`).join('') : '<p class="mute">No questions asked yet.</p>';
+  } else if (tab === 'work') {
+    const l = workSoFar(R, goLiveOn(sc));
+    h += l.length ? l.map(s => `<section class="nb-w" data-step="${esc(s.step)}"><h2>${esc(s.step)}</h2><dl>${s.rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`).join('') : '<p class="mute">Each card you lock is kept here, so you can read it again while you write the next one.</p>';
   } else if (tab === 'systems') {
     h += serviceLogHTML();
   } else {
@@ -97,14 +103,18 @@ const ONOFF = [['true', 'On'], ['false', 'Off']];
 const live = (label, key, now, note, ic) => sw(label, ONOFF, now, `data-hud="${key}"`, note, ic);
 const inOffice = () => typeof document !== 'undefined' && document.body.classList.contains('in-round');
 export const menuTitle = C => (C.R || C.sc || inOffice() || SET.look === 'calm' ? 'Menu' : 'Settings');
-const go = (attr, ic, label, note) => `<button type="button" class="ui-tile" ${attr}>${icon(ic)}<span>${label}</span><small>${note}</small></button>`;
+const go = (attr, ic, label, note) => ({ attr, ic, label, note });
+// each place has a number key, as in the game menu
+const tiles = list => list.filter(Boolean).map((t, i) => `<button type="button" class="ui-tile" ${t.attr} data-key="${i + 1}" aria-keyshortcuts="${i + 1}">${icon(t.ic)}<span>${t.label}</span><small>${t.note}</small><kbd class="ui-key dim" aria-hidden="true">${i + 1}</kbd></button>`).join('');
 export function menuHTML(C) {
   const round = !!C.R, inside = round || !!C.sc || inOffice(), calm = SET.look === 'calm', full = typeof document !== 'undefined' && document.fullscreenEnabled && !world.touch;
   // Inside an office, and in the plain list, this sheet is the whole menu. In the city the game menu has these places.
   const places = inside ? `<div class="set-now ui-box${round ? ' gold' : ''}"><div><b>${esc((C.sc && C.sc.company) || 'In the office')}</b><p>${round ? 'Your round saves as you play.' : 'No round open here.'}</p></div>
       <button type="button" class="ui-btn go" id="mBack">${round ? 'Back to the round' : 'Back'}</button><button type="button" class="ui-btn" id="mLeave">${icon('exit')}${round ? 'Leave this round' : 'Leave'}</button></div>` : '';
-  const more = inside || calm ? `<div class="set-go">${round ? go('id="mNotes"', 'notes', 'Notebook', 'What you found so far') : ''}${go('data-cr="overview"', 'brief', 'Career', 'Title, tier and companies')}${go('id="mLearn"', 'cap', 'Learning Center', 'Lessons')}${go('data-cr="skills"', 'target', 'Skills', 'What to practice next')}${go('data-cr="team"', 'team_board', 'Leaderboard', "Your team's points")}${calm ? go('data-cr="profile"', 'person', 'Character', 'Your name and look') : ''}</div>` : '';
-  return `${places}${more}
+  const more = inside || calm ? `<div class="set-go">${tiles([round && go('id="mNotes"', 'notes', 'Notebook', 'What you found'), go('data-cr="overview"', 'brief', 'Career', 'Title and rounds'), go('id="mLearn"', 'cap', 'Learning Center', 'Lessons'), go('data-cr="skills"', 'target', 'Skills', 'What to practice'), go('data-cr="team"', 'team_board', 'Leaderboard', "Your team's points"), calm && go('data-cr="profile"', 'person', 'Character', 'Your name and look')])}</div>` : '';
+  const progress = `<section class="set-g"><h2>Your progress</h2><div class="set-end"><button type="button" class="ui-btn sm" data-cr="save">${icon('save')}Save file</button><button type="button" class="ui-btn flat sm" id="mReset">${icon('reset')}Reset progress</button></div></section>`;
+  // Two columns. Up and Down go from switch to switch (data-rows, ui.js), Left and Right change the one you are on.
+  return `${places}${more}<div class="set-cols" data-rows><div>
     <section class="set-g"><h2>Screen and sound</h2>
       ${tog('Look', 'look', [['pixel', 'Pixel city'], ['calm', 'Plain list']], 'Plain list hides the city and plays the round as pages.', 'eye')}
       ${tog('Sound', 'sound', ONOFF, '', 'sound')}
@@ -112,30 +122,40 @@ export function menuHTML(C) {
       ${tog('Reduced motion', 'reducedMotion', ONOFF, 'No stamps, envelopes or screen shake.', 'still')}
       ${tog('Fast mode', 'fast', ONOFF, 'Skips walking and typing animations.', 'run')}
       ${full ? live('Full screen', 'full', !!document.fullscreenElement, '', 'full') : ''}</section>
+    <section class="set-g"><h2>Practice and testing</h2>
+      ${tog('Practice any company', 'practiceAll', ONOFF, 'Opens every company, whatever your tier.', 'lock')}
+      ${tog('Testing tools', 'testing', ONOFF, 'Sample answers and quick questions, for trying the round.', 'flask')}</section>
+    </div><div>
     ${calm ? '' : `<section class="set-g"><h2>The city</h2>
-      ${tog('Season', 'season', [['auto', 'Auto'], ['spring', 'Spring'], ['summer', 'Summer'], ['fall', 'Fall'], ['winter', 'Winter']], 'Auto follows the month: trees, grass and roofs change with it.', 'leaf')}
-      ${tog('Weather', 'weather', [['auto', 'Auto'], ['clear', 'Clear'], ['rain', 'Rain'], ['snow', 'Snow']], `Auto picks each day's weather for the season.${world.touch ? '' : ' R toggles rain.'}`, 'rain')}
+      ${tog('Season', 'season', [['auto', 'Auto'], ['spring', 'Spring'], ['summer', 'Summer'], ['fall', 'Fall'], ['winter', 'Winter']], 'Auto follows the month.', 'leaf')}
+      ${tog('Weather', 'weather', [['auto', 'Auto'], ['clear', 'Clear'], ['rain', 'Rain'], ['snow', 'Snow']], `Auto changes by the day.${world.touch ? '' : ' R for rain.'}`, 'rain')}
       ${live('Small map', 'map', world.minimap, 'The map in the corner of the street.', 'map')}</section>`}
     <section class="set-g"><h2>Rounds</h2>
       ${tog('Stakeholders', 'mode', [['claude', AI.backend === 'artifact' ? 'Claude' : 'AI'], ['scripted', 'Scripted']], 'Now: ' + esc(aiLabel(SET)) + '.', 'chat')}
       ${boardOn() ? tog('Team server', 'ranked', [['true', 'Ranked'], ['false', 'Practice']], `Ranked: the ${esc(boardName())} decides what each question earns and scores the round. Practice: played here and uploaded as self-reported.`, 'team_board') : ''}
-      ${tog('Hints', 'hints', [['easy', 'Easy'], ['hard', 'Hard']], 'Easy: as many as you need. Hard: one a round. Each hint costs a little discovery score, and a fact you find from it counts for less.', 'bulb')}
+      ${tog('Hints', 'hints', [['easy', 'Easy'], ['hard', 'Hard']], 'Hard: one a round. Each hint costs a little discovery score, and a fact found from it counts for less.', 'bulb')}
       ${tog('Curveball at tier 2', 'curveT2', ONOFF, 'News in the middle of a round, as at tier 3 and up.', 'bolt')}</section>
-    <section class="set-g"><h2>Practice and testing</h2>
-      ${tog('Practice any company', 'practiceAll', ONOFF, 'Opens every company, whatever your tier.', 'lock')}
-      ${tog('Testing tools', 'testing', ONOFF, 'Sample answers and quick questions, for trying the round.', 'flask')}</section>
-    <section class="set-g"><h2>Your progress</h2><div class="set-end"><button type="button" class="ui-btn sm" data-cr="save">${icon('save')}Save file</button><button type="button" class="ui-btn flat sm" id="mReset">${icon('reset')}Reset progress</button></div></section>
+    ${progress}</div></div>
     <p class="foot">A training game. Companies, people and numbers are made up. With Claude on, people are role-played from hidden fact sheets and a separate referee decides what each question earns; scripted mode matches keywords instead. ${AI.backend === 'artifact' ? 'Your text goes to Claude only in Claude mode.' : `Your text goes to ${esc(AI.label)} only when AI stakeholders are on.`}${boardOn() ? ` Finished rounds (your questions and cards, not the stakeholders' lines) upload to the ${esc(boardName())}.` : ''}</p>`;
 }
 export function bindMenu(C, pane) {
+  // every switch redraws the sheet: the keyboard stays on the one you changed
+  const back = (at, k, v) => $(`.rd-sheet [${at}="${k}"][data-v="${v}"]`)?.focus({ preventScroll: true });
+  const first = () => $('#mBack', pane) || $('[role=radio][aria-checked=true]', pane);
+  if (!pane.parentElement.dataset.f && !world.touch) setTimeout(() => { if (C.sheet === 'menu') first()?.focus({ preventScroll: true }); }, 0);
+  pane.onkeydown = e => {
+    const b = /^[1-9]$/.test(e.key) && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && $(`[data-key="${e.key}"]`, pane);
+    if (b) { e.preventDefault(); e.stopPropagation(); b.click(); return; }
+    if (e.key === 'ArrowDown' && !e.target.closest('[role=radio]')) { e.preventDefault(); $('[role=radio][aria-checked=true]', pane)?.focus(); }
+  };
   $$('[data-set]', pane).forEach(b => b.onclick = () => {
     const k = b.dataset.set, v = b.dataset.v; const val = v === 'true' ? true : v === 'false' ? false : v;
     if (k === 'mode' && v === 'claude' && AI.state === 'refused') AI.state = AI.fn ? 'on' : 'unavailable';
-    sfx('click'); C.setSetting(k, val); C.menu();
+    sfx('click'); C.setSetting(k, val); C.menu(); back('data-set', k, v);
   });
   $$('[data-hud]', pane).forEach(b => b.onclick = () => {
     if (b.classList.contains('on')) return;
-    sfx('click'); bus.emit('hud:toggle' + b.dataset.hud, {}); setTimeout(() => { if (C.sheet === 'menu') C.menu(); }, b.dataset.hud === 'full' ? 250 : 0);
+    sfx('click'); bus.emit('hud:toggle' + b.dataset.hud, {}); setTimeout(() => { if (C.sheet === 'menu') { C.menu(); back('data-hud', b.dataset.hud, b.dataset.v); } }, b.dataset.hud === 'full' ? 250 : 0);
   });
   $$('[data-cr]', pane).forEach(b => b.onclick = () => { sfx('click'); C.histSel = null; C.career(b.dataset.cr); });
   const on = (id, f) => { const b = $(id, pane); if (b) b.onclick = f; };
@@ -143,6 +163,7 @@ export function bindMenu(C, pane) {
   on('#mNotes', () => C.notebook());
   on('#mBack', () => { sfx('click'); C.closeSheet(); });
   on('#mLeave', () => { C.closeSheet(); C.leaveAsk(); });
-  twoTap($('#mReset', pane), 'Click again to erase all rounds and drills', () => C.resetAll());
+  // in the city it also puts you back at your own front door; inside an office resetAll sees you out
+  twoTap($('#mReset', pane), 'Click again to erase every round, drill and your place in the city', () => { const out = !C.R && !C.sc && !inOffice(); world.city?.forgetPosition?.(); C.resetAll(); if (out) world.city?.backToHQ?.(); });
 }
 export { lastPlay };

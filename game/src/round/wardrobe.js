@@ -6,10 +6,10 @@ import { esc } from '../core/text.js';
 import { bus } from '../bus.js';
 import { store } from '../core/storage.js';
 import { PROFILE, specOf, DEFAULT_LOOK } from '../core/profile.js';
-import { RARITY, SLOTS, SLOT_LABELS, ITEMS, itemById, catalog, worn, equip, unequip, setWorn, nextGoals, SPRITE_SLOTS, rewardsForMedal } from '../core/cosmetics.js';
-import { medals, pinned, togglePin, PIN_MAX } from '../core/medals.js';
+import { RARITY, SLOTS, SLOT_LABELS, ITEMS, itemById, catalog, worn, equip, unequip, setWorn, nextGoals, SPRITE_SLOTS, rewardsForAward } from '../core/cosmetics.js';
+import { medals, pinned, pinnedLook, togglePin, nextMedals, PIN_MAX } from '../core/medals.js';
 import { wornSpec, iconCanvas } from '../art/cosmetics.js';
-import { drawMedal, MEDAL_W, MEDAL_H } from '../art/people/medal-art.js';
+import { awardImg, awardMeter, nearLine, nextName } from './award.js';
 import { $, $$, sfx, People } from './dom.js';
 import { glyph } from '../ui/ui.js';
 import { mountStage, frameOf } from './stage.js';
@@ -17,17 +17,17 @@ import { mountStage, frameOf } from './stage.js';
 const BLURB = {
   top: 'Whole outfits, over the clothes in your profile.', hat: 'On your head.', face: 'Over your eyes.', neck: 'Round your neck.', hand: 'What you carry.',
   back: 'On your back.', ride: 'Ride instead of walk. Rides are faster.', avatar: 'Become something else entirely.', aura: 'Light that follows you.',
-  trail: 'What you leave behind as you move.', emote: 'Play one in the city with keys 1 to 7, or click it here.', medals: 'Each one marks something you did well in front of a client.',
+  trail: 'What you leave behind as you move.', emote: 'Play one in the city with keys 1 to 7, or click it here.', 
 };
 const TABS = ['medals', ...SLOTS, 'emote'];
-const TAB_LABEL = { ...SLOT_LABELS, medals: 'Medals', emote: 'Emotes' };
+const TAB_LABEL = { ...SLOT_LABELS, medals: 'Badges', emote: 'Emotes' };
 const DEED = { wave: 'wave', thumbs: 'nod', heart: 'cheer', idea: 'point', dance: 'dance', confetti: 'cheer', backflip: 'cheer' };
 const when = d => { const [y, m, n] = String(d).split('-').map(Number); return y ? new Date(y, m - 1, n).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : ''; };
 
 // You, wearing w (with your medals), as the art draws you.
 export function youIn(w) {
   const m = People.mod; if (!m) return null;
-  try { return wornSpec(specOf(m.PLAYER_SPEC, PROFILE.p ? PROFILE.p.look : DEFAULT_LOOK), { ...w, medals: w.medals || pinned() }); } catch (e) { return null; }
+  try { return wornSpec(specOf(m.PLAYER_SPEC, PROFILE.p ? PROFILE.p.look : DEFAULT_LOOK), { ...w, medals: w.medals || pinnedLook() }); } catch (e) { return null; }
 }
 const rar = r => `<span class="wd-rar r-${r}">${RARITY[r].label}</span>`;
 const meter = (have, need) => (need > 1 ? `<div class="cr-meter wd-meter" role="img" aria-label="${have} of ${need}"><i style="width:${Math.round(have / need * 100)}%"></i></div><small class="mute">${have} of ${need}</small>` : '');
@@ -45,14 +45,21 @@ function itemDetail(it, w, trying) {
     : it.ok ? (on ? `<button class="btn ghost" data-off="${it.slot}">Take off</button>` : `<button class="btn" data-wear="${it.id}">Wear it</button>`)
       : trying ? '<span class="wd-trynote">You are trying it on. It comes off when you leave.</span>' : ''}</div></div>`;
 }
-function medalDetail(m, pins) {
-  if (!m) return `<div class="wd-det"><p>Click a medal to see what it is for. You can wear up to ${PIN_MAX} at once.</p></div>`;
-  const on = pins.includes(m.id), gifts = rewardsForMedal(m.id).map(i => i.label);
+// Which companies count toward the next level, and the one that is nearest to counting.
+const craftProof = m => `${m.counted.length ? `Counted: ${m.counted.join(', ')}.` : 'None counted yet.'}${m.short && m.short.v >= 2 ? ` Nearest: ${m.short.name}, ${(Math.floor(m.short.v * 10) / 10).toFixed(1)}.` : ''}`;
+function medalDetail(m, pins, all) {
+  if (!m) {
+    const next = nextMedals(3, all);
+    return next.length ? `<div class="wd-det wd-near"><b class="wd-nh">Almost yours</b>${next.map(n => `<button class="wd-nr" data-msel="${n.id}">${awardImg(n, 'aw-s')}<span><b>${esc(nextName(n))}</b>${awardMeter(n)}<small>${esc(nearLine(n) || n.how)}</small></span></button>`).join('')}</div>`
+      : '<div class="wd-det"><p>Every badge and medal is yours.</p></div>';
+  }
+  const on = pins.includes(m.id), gifts = rewardsForAward(m.id).filter(i => !m.craft || i.req.lv > m.lv).map(i => i.label), more = m.craft ? m.lv < 3 : !m.got;
   const from = m.from ? `${m.from.name ? `Earned at <b>${esc(m.from.name)}</b>` : 'Earned'}${m.from.date ? ` on ${esc(when(m.from.date))}` : ''}${m.from.verdict ? `, with ${/^[aeiou]/i.test(m.from.verdict) ? 'an' : 'a'} ${esc(m.from.verdict)} verdict` : ''}.` : 'Earned.';
-  return `<div class="wd-det${m.got ? ' got' : ''}"><div class="wd-dh"><canvas data-medal="${m.id}"${m.got ? '' : ' data-locked="1"'} width="${MEDAL_W}" height="${MEDAL_H}" class="wd-medal big"></canvas><div><b>${esc(m.label)}</b>
-      ${m.got ? `<p>${esc(m.for)}</p><p class="mute">${from}${m.note ? ` ${esc(m.note)}.` : ''}</p>` : `<p class="lk"><b>How to earn it.</b> ${esc(m.how)}</p>${meter(m.have, m.need)}`}
-      ${gifts.length ? `<p class="mute">${m.got ? 'It unlocked' : 'It also unlocks'}: ${esc(gifts.join(', '))}.</p>` : ''}</div></div>
-    <div class="row">${m.got ? `<button class="btn${on ? ' ghost' : ''}" data-pin="${m.id}">${on ? 'Take off' : 'Pin it on'}</button>` : ''}</div></div>`;
+  return `<div class="wd-det${m.got ? ' got' : ''}"><div class="wd-dh">${awardImg(m)}<div><b>${esc(m.label)}</b>
+      ${m.got ? `<p>${esc(m.for)}</p>${m.craft && more ? '' : `<p class="mute">${from}${m.note ? ` ${esc(m.note)}.` : ''}</p>`}` : ''}
+      ${more ? `<p class="lk">${m.craft ? '' : '<b>How to earn it.</b> '}${esc(m.how)}</p>${awardMeter(m)}<small class="mute">${esc(m.craft && m.lv ? craftProof(m) : nearLine(m))}</small>` : ''}
+      ${gifts.length ? `<p class="mute">${!m.craft && m.got ? 'It opened' : 'It opens'} ${esc(gifts.join(', '))}.</p>` : ''}</div></div>
+    <div class="row">${m.got ? `<button class="btn${on ? ' ghost' : ''}" data-pin="${m.id}">${on ? 'Take off' : 'Pin it on'}</button>` : ''}<button class="btn ghost" data-msel="">Almost yours</button></div></div>`;
 }
 
 export function wardrobeHTML(C) {
@@ -65,12 +72,12 @@ export function wardrobeHTML(C) {
   let body = '', detail = '';
   if (tab === 'medals') {
     const sel = meds.find(m => m.id === C.wdMedal) || null;
-    const case1 = (list, name) => `<div class="wd-shelf"><span class="wd-plate">${name}</span>${list.map(m => `<button class="wd-slot${m.got ? ' got' : ''}${pins.includes(m.id) ? ' pinned' : ''}${C.wdMedal === m.id ? ' sel' : ''}" data-msel="${m.id}" aria-label="${esc(m.label)}${m.got ? (pins.includes(m.id) ? ', wearing it' : ', earned') : ', not earned yet'}" title="${esc(m.label)}">
-      <canvas class="wd-medal" data-medal="${m.id}"${m.got ? '' : ' data-locked="1"'} width="${MEDAL_W}" height="${MEDAL_H}"></canvas><small>${esc(m.label.replace('Pride of ', ''))}</small></button>`).join('')}</div>`;
-    body = `<div class="wd-case">${case1(meds.filter(m => !m.district), 'Skill')}${case1(meds.filter(m => m.district), 'Districts')}</div>`;
-    detail = medalDetail(sel, pins);
+    const case1 = (list, name, cls = '') => `<div class="wd-shelf ${cls}"><span class="wd-plate">${name}</span>${list.map(m => `<button class="wd-slot${m.got ? ' got' : ''}${pins.includes(m.id) ? ' pinned' : ''}${C.wdMedal === m.id ? ' sel' : ''}" data-msel="${m.id}" aria-label="${esc(m.label)}${m.got ? (pins.includes(m.id) ? ', wearing it' : ', earned') : ', not earned yet'}">
+      ${awardImg(m)}<small>${esc(m.name.replace('Pride of ', ''))}</small>${m.craft || (!m.got && m.close > 0) ? awardMeter(m) : ''}</button>`).join('')}</div>`;
+    body = `<div class="wd-case">${case1(meds.filter(m => m.craft), 'Craft', 'craft')}${case1(meds.filter(m => !m.craft && !m.district), 'Skill')}${case1(meds.filter(m => m.district), 'Districts')}</div>`;
+    detail = medalDetail(sel, pins, meds);
   } else {
-    const items = cat.filter(i => i.slot === tab), sel = items.find(i => i.id === (tryIt ? tryIt.id : C.wdSel)) || items.find(i => w[tab] === i.id) || null;
+    const items = cat.filter(i => i.slot === tab).sort((a, b) => RARITY[a.rarity].rank - RARITY[b.rarity].rank), sel = items.find(i => i.id === (tryIt ? tryIt.id : C.wdSel)) || items.find(i => w[tab] === i.id) || null;
     body = `<div class="wd-grid">${tab === 'emote' ? '' : `<button class="wd-item none${w[tab] || tryIt ? '' : ' on'}" data-off="${tab}" aria-pressed="${!w[tab]}"><canvas class="wd-thumb" data-thumb="" data-slot="${tab}" width="48" height="80"></canvas><b>${tab === 'top' ? 'Your own clothes' : 'Nothing'}</b></button>`}
       ${items.map((i) => { const on = w[tab] === i.id, tr = !!tryIt && tryIt.id === i.id; return `<button class="wd-item r-${i.rarity}${i.ok ? '' : ' locked'}${on ? ' on' : ''}${tr ? ' trying' : ''}" data-item="${i.id}" ${i.ok ? (tab === 'emote' ? `data-pose="${i.id}"` : on ? `data-off="${tab}"` : `data-wear="${i.id}"`) : `data-try="${i.id}"`} aria-pressed="${on || tr}" title="${esc(i.ok ? i.desc : i.how)}">
         <canvas class="wd-thumb" data-thumb="${i.id}" data-slot="${tab}" width="48" height="80"></canvas><b>${esc(i.label)}</b>${on ? '<span class="wd-worn">On</span>' : i.ok ? '' : `<span class="wd-lock" aria-hidden="true">${glyph('lock')}</span>${i.need > 1 ? `<small>${i.have} of ${i.need}</small>` : ''}`}</button>`; }).join('')}</div>`;
@@ -84,9 +91,9 @@ export function wardrobeHTML(C) {
       <div class="wd-quick">${quick}<div class="wd-qb"><button class="btn sm ghost" data-shuffle="1">Surprise me</button><button class="btn sm ghost" data-clear="1">All off</button></div></div>
     </div>
     <div class="wd-right">
-      <div class="wd-sum"><b>${gotM} of ${meds.length}</b> medals · <b>${got} of ${ITEMS.length}</b> rewards</div>
+      <div class="wd-sum"><b>${gotM} of ${meds.length}</b> badges and medals · <b>${got} of ${ITEMS.length}</b> rewards</div>
       <div class="wd-tabs" role="tablist">${tabs}</div>
-      <div class="wd-detail" aria-live="polite">${detail}</div>
+      <div class="wd-detail${(tab === 'medals' ? C.wdMedal : C.wdSel) ? ' stay' : ''}" aria-live="polite">${detail}</div>
       ${body}
       ${goals.length ? `<div class="wd-goals"><div class="cr-tag">Closest to unlocking</div>${goals.map(g => `<button class="wd-goal" data-goal="${g.id}"><b>${esc(g.label)}</b> ${rar(g.rarity)}<small>${esc(g.how)}</small>${meter(g.have, g.need)}</button>`).join('')}</div>` : '<p class="sm">You have unlocked every reward. Legendary work.</p>'}
     </div>
@@ -115,12 +122,11 @@ export function bindWardrobe(C, pane, redraw) {
     card.addEventListener('pointerenter', (e) => { if (t || e.pointerType === 'touch') return; let f = 0; t = setInterval(() => { if (!c.isConnected) { clearInterval(t); return; } put(c, spec, dir, 'walk', f++ % 8); }, 80); });
     card.addEventListener('pointerleave', () => { clearInterval(t); t = null; put(c, spec, dir); });
   });
-  $$('[data-medal]', pane).forEach((c) => { const x = c.getContext && c.getContext('2d'); if (x) drawMedal(x, c.dataset.medal, 0, 0, { locked: !!c.dataset.locked }); });
   const kept = sets();
   $$('[data-setcv]', pane).forEach((c) => { const s = kept[+c.dataset.setcv]; if (s) put(c, youIn(s)); });
   const go = (act = null) => { C.wdTry = null; C.wdAct = act; redraw(); };
   $$('[data-wdtab]', root).forEach(b => b.onclick = () => { sfx('click'); C.wdTab = b.dataset.wdtab; C.wdSel = null; go(); });
-  $$('[data-msel]', root).forEach(b => b.onclick = () => { sfx('click'); C.wdMedal = b.dataset.msel; go(); });
+  $$('[data-msel]', root).forEach(b => b.onclick = () => { sfx('click'); C.wdMedal = b.dataset.msel || null; go(); });
   $$('[data-pin]', root).forEach(b => b.onclick = () => { const r = togglePin(b.dataset.pin); if (!r.ok) { sfx('fail'); C.toast(r.error); return; } sfx('pop'); go(r.on ? ['nod', 1] : null); });
   $$('[data-wear]', root).forEach(b => b.onclick = () => { const it = itemById(b.dataset.wear), r = equip(b.dataset.wear); sfx(r.ok ? 'pop' : 'fail'); C.wdSel = b.dataset.wear; go(r.ok && it && !['ride', 'avatar'].includes(it.slot) ? ['cheer', 1] : null); });
   $$('[data-off]', root).forEach(b => b.onclick = () => { unequip(b.dataset.off); sfx('click'); C.wdSel = null; go(); });

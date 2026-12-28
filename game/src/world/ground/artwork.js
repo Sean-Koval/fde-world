@@ -3,6 +3,7 @@
 import { C, ramp as tones, mix, frost } from './materials.js';
 import { rnd } from './noise.js';
 import { put } from './decor.js';
+import { drawText, textWidth } from '../pixelfont.js';
 
 const STEEL = ['#3a3848', '#6c6a7c', '#a9aabb', '#e4e6ee'].map(C);
 const shadeAt = (B, x, y, k) => { if (x < 0 || y < 0 || x >= B.w || y >= B.h) return; const i = y * B.w + x, c = B.out[i]; B.out[i] = (255 << 24 | Math.round(((c >> 16) & 255) * (k + 0.04)) << 16 | Math.round(((c >> 8) & 255) * k) << 8 | Math.round((c & 255) * k)) >>> 0; };
@@ -84,15 +85,21 @@ const DESIGN = [
   (r, a) => { const t = Math.cos(a * 10) > 0 ? 0.86 : 0.72; return r < 0.2 ? 2 : r < 0.32 ? 4 : r < 0.6 ? (Math.floor(a * 5 / Math.PI) % 2 ? 0 : 1) : r < t ? 3 : 2; },                                                                      // a gear
   (r, a) => { const s = a + r * 5, b = Math.floor((s / (2 * Math.PI)) * 8 + 16) % 8; return r < 0.1 ? 1 : b % 2 ? (b % 4 === 1 ? 0 : 3) : 2; },                                                                                               // a whirl
 ];
+// The outline each of the city's medallions is laid to: a circle, a sunflower, an octagon, a four-leafed one, a wheel and a
+// diamond with rounded corners. Each gives a spot's distance from the middle as that shape measures it.
+const OUTLINE = [
+  (x, y, r) => r, (x, y, r, a) => r * (1 - 0.045 * Math.cos(a * 12)), (x, y) => Math.max(Math.abs(x), Math.abs(y), (Math.abs(x) + Math.abs(y)) * 0.7072),
+  (x, y, r, a) => r * (1.02 - 0.1 * Math.abs(Math.cos(a * 2))), (x, y, r) => r * 0.94, (x, y, r) => ((Math.abs(x) + Math.abs(y)) * 0.88 * 2 + r) / 3,
+];
 export function drawSquare(B, s) {
   const ramp = (...a) => B.season === 'winter' ? frost(tones(...a)) : tones(...a);
   const { S, X0, Y0, map } = B, i = s.i || 0, set = SETS[i % SETS.length].map((h) => ramp('#2b2136', h, '#fff6df', 0.13)), J = C('#8f8071');
-  const cx = (s.cx + 0.5 - X0) * S, cy = (s.cy + 0.5 - Y0) * S, R = 46, out = 74, f = DESIGN[i % DESIGN.length], full = s.feature === 'mosaic';
-  for (let y = Math.floor(cy - out); y <= cy + out; y++) for (let x = Math.floor(cx - out); x <= cx + out; x++) {
-    const dx = x + 0.5 - cx, dy = y + 0.5 - cy, r = Math.hypot(dx, dy); if (r > out) continue;
+  const cx = (s.cx + 0.5 - X0) * S, cy = (s.cy + 0.5 - Y0) * S, R = 46, out = 74, reach = 84, shape = OUTLINE[s.look || 0], f = DESIGN[i % DESIGN.length], full = s.feature === 'mosaic';
+  for (let y = Math.floor(cy - reach); y <= cy + reach; y++) for (let x = Math.floor(cx - reach); x <= cx + reach; x++) {
+    const dx = x + 0.5 - cx, dy = y + 0.5 - cy, a = Math.atan2(dy, dx) + Math.PI, r = shape(dx, dy, Math.hypot(dx, dy), a); if (r > out) continue;
     const n = map.ground[Math.floor(y / S)]?.[Math.floor(x / S)]; if (!n || !/^(plaza|sidewalk)/.test(n)) continue;
     if (map.railSet?.has(`${Math.floor(x / S) + X0},${Math.floor(y / S) + Y0}`)) continue;
-    const a = Math.atan2(dy, dx) + Math.PI, ring = Math.floor(r / 6), k = r - ring * 6, segs = Math.max(6, Math.round(((ring + 0.5) * 6 * 2 * Math.PI) / 7)), g = (a / (2 * Math.PI)) * segs, seg = Math.floor(g), along = (g - seg) * ((2 * Math.PI * Math.max(3, r)) / segs), id = rnd(ring, seg, 8 + i);
+    const ring = Math.floor(r / 6), k = r - ring * 6, segs = Math.max(6, Math.round(((ring + 0.5) * 6 * 2 * Math.PI) / 7)), g = (a / (2 * Math.PI)) * segs, seg = Math.floor(g), along = (g - seg) * ((2 * Math.PI * Math.max(3, r)) / segs), id = rnd(ring, seg, 8 + i);
     const t = 5 + (id < 0.25 ? -1 : id > 0.8 ? 1 : 0) + (k < 2 && dy > 0 ? 1 : k > 4.5 ? -1 : 0);
     if (r <= R && full) {
       const mr = (ring + 0.5) * 6 / R, ma = ((seg + 0.5) / segs) * 2 * Math.PI;
@@ -100,6 +107,18 @@ export function drawSquare(B, s) {
     } else if (r > out - 6) put(B, x, y, along < 1 || k < 1 ? J : set[4][t + 1]);
     else if (r > out - 12) put(B, x, y, along < 1 || k < 1 ? J : set[ring % 2 || seg % 3 ? 2 : 1][t]);
   }
+  if (s.name) drawName(B, s);
+}
+
+// A square's name, cut into the paving under its medallion (or `nameRow` tiles from its middle): dark letters with the light catching their lower edge. Where the
+// rails run down one side it is set in the middle of what is left.
+function drawName(B, s) {
+  const { S, X0, Y0, map } = B, Q = 3, winter = B.season === 'winter', ink = C(winter ? '#5d6480' : mix(SETS[s.i % SETS.length][4], '#8a7a72', 0.25)), lit = C(winter ? '#ffffff' : '#fff8e6');
+  const row = s.cy + (s.nameRow || 3), free = []; for (let x = s.cx - 3; x <= s.cx + 3; x++) if (!map.railSet?.has(`${x},${row}`)) free.push(x); else if (x >= s.cx) break; else free.length = 0;
+  const w = textWidth(s.name.toUpperCase()) * Q, x0 = Math.round(((free[0] + free[free.length - 1] + 1) / 2 - X0) * S - w / 2), y0 = Math.round((row - Y0) * S + 6);
+  const bits = new Set(), g = { fillStyle: '', fillRect(X, Y, W, H) { for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) bits.add((Y + b) * 1000 + X + a); } };
+  drawText(g, s.name.toUpperCase(), 0, 0, '#fff');
+  for (const b of bits) { const a = b % 1000, c = (b / 1000) | 0; for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) put(B, x0 + a * Q + i, y0 + c * Q + j, ink); if (!bits.has(b + 1000)) for (let i = 0; i < Q; i++) put(B, x0 + a * Q + i, y0 + (c + 1) * Q, lit); }
 }
 
 // ------------------------------------------------------------------ each district's emblem, set in the crossing at a door

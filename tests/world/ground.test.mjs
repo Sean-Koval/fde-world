@@ -29,6 +29,7 @@ assert.ok(same(bakeCity(park, 'summer').data, bakeCity(park, 'summer').data), 't
 // each street's paving is its district's, and a square or an avenue is never split down the middle
 const spec = groundSpec(city, 'summer');
 for (const c of city.paving.crossings) { const d = cityDistrict(c.x0, c.y0); assert.equal(d, c.district, `the crossing at ${c.x0},${c.y0} (${c.district}) lies in ${d} paving`); }
-for (const s of city.squares) assert.equal(cityDistrict(s.cx, s.cy), 'square');
+for (const s of city.squares) assert.match(cityDistrict(s.cx, s.cy), /^square\d$/);
+assert.equal(new Set(city.squares.map((s) => cityDistrict(s.cx, s.cy))).size, 6, 'every square has paving of its own');
 assert.ok(spec.beds.size > 40, 'the planting strips are beds');
 console.log(`ground: ${sums.size} pictures checked, ${city.paving.crossings.length} door crossings in their own district's paving`);

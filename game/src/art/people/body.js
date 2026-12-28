@@ -61,6 +61,7 @@ export function setMats(R, spec) {
   R.mat('tights', spec.tights ? pick(CLOTH, spec.tights, 'black') : SKIN[((spec.skin | 0) % SKIN.length + SKIN.length) % SKIN.length], 'soft', 3);
   R.mat('gold', GOLD, 'shine', 2); R.mat('silver', SILVER, 'shine', 2); R.mat('steel', STEEL, 'shine', 2);
   R.mat('white', CLOTH.white, 'cloth', 3); R.mat('ink', INK, 'shine', 4); R.mat('leather', SHOES.brown, 'shine', 5);
+  if (DECO[spec.pattern]) R.mat('chalk', CLOTH.sky, 'flat', 3);
   R.mat('scarf', pick(CLOTH, spec.scarfColor || spec.accent, 'plum'), 'cloth', 6);
 }
 
@@ -70,6 +71,14 @@ const SHORT = new Set(['scrubs', 'tee', 'polo', 'dress']);
 export const isJacket = o => JACKET.has(o);
 const HEM = { blazer: -2.6, suit: -3.0, cardigan: -3.0, sweater: -1.2, hoodie: -1.4, scrubs: -2.6, coat: -9.5, vest: -0.8, bomber: -0.6, varsity: -0.6, parka: -7.0, trench: -10.0, overshirt: -2.6, tunic: -6.0, tee: -1.4, polo: -1.4 };
 
+// Cloth with a figure all over it (coats you earn): the same marks on the chest, the skirt of the coat and the sleeves.
+// u runs across, v up, both in body units.
+export const DECO = {
+  grid: (u, v, p, R) => { if (((u + 60) % 2.9) < 0.7 || ((v + 60) % 2.9) < 0.7) { p.m = R.m('chalk'); p.b = 0; } },
+  stars: (u, v, p, R) => { const c = Math.floor((v + 60) / 3.9), a = (u + 60 + (c % 2) * 2.7) % 5.4, b = (v + 60) % 3.9; if (Math.abs(a - 2.7) + Math.abs(b - 1.9) < 1) { p.m = R.m('gold'); p.b = 0.5; } },
+  tartan: (u, v, p) => { const a = ((u + 60) % 3.6) < 1.1, b = ((v + 60) % 3.6) < 1.1; if (a || b) p.b -= a && b ? 1.6 : 0.8; },
+};
+
 // The front of the trunk, painted by where a point is: x across (figure's left is +), y up from the hips, z forward.
 function trunkPaint(R, spec, J) {
   const o = spec.outfit, h = J.torso, m = n => R.m(n);
@@ -77,6 +86,7 @@ function trunkPaint(R, spec, J) {
   const tie = !!spec.tie, pat = spec.pattern || '';
   const pattern = (x, y, p) => {
     if (!pat) return;
+    if (DECO[pat]) { DECO[pat](x, y, p, R); return; }
     if (pat === 'pin' && ((x + 40) % 2.6) < 0.7) p.b += 0.5;
     else if (pat === 'stripe' && ((y + 40) % 3.4) < 1.5) p.m = p.m === top ? inner : p.m;
     else if (pat === 'check' && (((x + 40) % 3.4) < 0.9 || ((y + 40) % 3.4) < 0.9)) p.b -= 1;
@@ -217,6 +227,7 @@ export function build(R, spec, pose) {
         if (z < 0 && Math.abs(x) < 0.5 && y < 4) p.b -= 1;     // back vent
         if (!cut && y < 1.7) { p.b -= y > 1.0 ? 1 : 0.5; return true; }
         if (y < 0.7) p.b -= 0.5;
+        if (DECO[spec.pattern]) { DECO[spec.pattern](Math.atan2(x, z) * 7, y + hem, p, R); if (spec.pattern === 'stars' && y < 1.1) { p.m = m('gold'); p.b = 0; } }
         if (longCoat && Math.abs(Math.sin(Math.atan2(x, z) * 3)) > 0.94) p.b -= 0.5;
         return true;
       },
@@ -233,7 +244,7 @@ export function build(R, spec, pose) {
       R.cone(a.sh, mid, 2.6 * L, 2.55 * L, sm, grp, { paint: (x, y, z, p) => { if (y > len(sub(mid, a.sh)) - 0.4) p.b -= 1; } });
       R.cone(a.el, a.hd, 1.8 * L, 1.45 * L, skin, grp);
     } else {
-      R.cone(a.sh, a.el, 2.6 * r, 2.2 * r, sm, grp, { paint: (x, y, z, p) => { if (o === 'hivis' && y > 5) p.b -= 0.5; if (y > 5.2 && y < 6) p.b -= 0.5; } });
+      R.cone(a.sh, a.el, 2.6 * r, 2.2 * r, sm, grp, { paint: (x, y, z, p) => { if (o === 'hivis' && y > 5) p.b -= 0.5; if (y > 5.2 && y < 6) p.b -= 0.5; if (DECO[spec.pattern]) DECO[spec.pattern](x, y, p, R); } });
       const wr = lerp3(a.el, a.hd, rolled ? 0.32 : 0.86);
       if (rolled) R.cone(a.el, a.hd, 1.8 * L, 1.45 * L, skin, grp);
       const wl = len(sub(wr, a.el));

@@ -88,6 +88,8 @@ try {
   check(await count(page, '.tm-row') === 3 && (await text(page, '.tm-row.me')).includes('Sean'), 'you appear on the board');
   check((await text(page, '.tm-row:first-of-type')).includes('Ana'), 'higher points rank first');
   check((await text(page, '.tm-row.me')).includes('Sean K'), 'account name shown under a chosen name that differs');
+  check(/points behind Ana/.test(await text(page, '#crBody')) && await count(page, '.tm-gain') === 3, 'and the page says how far the next one is and what would close it');
+  await page.screenshot({ path: path.join(OUT, 'round-team-climb.png') });
   await click(page, '.tm-row.me'); check(await count(page, '.tm-det .tm-dl') >= 2, 'a row opens to show best rounds and drills');
   await click(page, '[data-tmmode="week"]'); check((await text(page, '[data-tmmode].on')) === 'This week', 'this-week view');
   await click(page, '[data-tmmode="all"]');

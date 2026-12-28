@@ -14,6 +14,7 @@ import { currentSeason, currentWeather } from '../world/seasons.js';
 import { treeFrameName } from '../world/trees.js';
 import { framePixels } from '../world/density.js';
 import { world } from '../world/state.js';
+import { skyAt } from '../world/mood.js';
 import { MARGIN } from '../art/hd/bake.js';
 import { notes } from '../world/notes.js';
 import { hash2, hashStr, makeCanvas, mulberry32 } from '../world/util.js';
@@ -64,12 +65,9 @@ function glow(c, x, y, rx, ry, col, a) {
   c.save(); c.globalCompositeOperation = 'lighter'; c.translate(x, y); c.scale(1, ry / rx);
   const g = c.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.5, `rgba(${col},${a * 0.4})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(-rx, -rx, 2 * rx, 2 * rx); c.restore();
 }
-// The City's own night: day, then warm dusk, then blue (scenes/City.js updateDarkness).
+// The City's own light (world/mood.js).
 function nightTint(sky) {
-  const d = sky.night * 0.78, day = [255, 255, 255], dusk = [255, 196, 150], nt = [70, 86, 150];
-  let c = d < 0.3 ? blend(day, dusk, d / 0.3) : blend(dusk, nt, Math.min(1, (d - 0.3) / 0.48));
-  if (d < 0.3) { if (sky.weather === 'rain') c = c.map(v => v * 0.86); if (sky.weather === 'snow') c = [c[0] * 0.94, c[1] * 0.96, c[2]]; if (sky.weather === 'fog') c = c.map(v => v * 0.95); }
-  return c;
+  return skyAt(sky.night * 0.78, { ...sky, morning: sky.hour < 12 });
 }
 // The ground seen from indoors: a shade deeper at night than the City's, since your eyes are used to the lit room.
 const groundTint = (sky) => { const k = 1 - 0.36 * Math.max(0, sky.night - 0.3) / 0.7; return nightTint(sky).map((v, i) => v * (i === 2 ? lerp(1, k, 0.8) : k)); };

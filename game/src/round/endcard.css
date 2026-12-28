@@ -9,13 +9,15 @@
 .ec .promo-open { display: grid; justify-items: stretch; gap: 12px; padding: 30px 18px 16px; }
 .ec section { display: grid; justify-items: center; gap: 6px; } .ec section + section { border-top: 1px solid var(--ui-line-2, #ffffff22); padding-top: 12px; }
 .ec section > b { color: var(--gold); } .ec section p { margin: 0; line-height: 1.45; font-size: 15px; } .ec .ec-why { color: var(--ui-dim); font-size: 13px; max-width: 46ch; }
-.ec .ec-med { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; } .ec .ec-med span { display: grid; justify-items: center; width: 74px; } .ec .ec-med small { font-size: 12px; line-height: 1.2; }
-.ec .ec-med canvas { width: 48px; height: 66px; image-rendering: pixelated; } .ec:not(.still) .ec-med canvas { animation: rd-promo-in .16s cubic-bezier(.2, 1.4, .4, 1) both; } .ec:not(.still) .ec-med span:nth-child(2) canvas { animation-delay: .12s; } .ec:not(.still) .ec-med span:nth-child(3) canvas { animation-delay: .24s; } .ec:not(.still) .ec-med span:nth-child(n+4) canvas { animation-delay: .36s; }
+.ec .ec-med { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 6px; } .ec .ec-med span { display: grid; justify-items: center; width: 88px; } .ec .ec-med small { font-size: 12px; line-height: 1.2; }
+.ec .ec-med span { align-content: end; } .rd-promo.ec .promo-card .ec-med .aw-img, .rd-promo.ec .promo-card .ec-near .aw-img { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; } .rd-promo.ec .promo-card .ec-med .aw-b { width: 80px; height: 80px; } .rd-promo.ec .promo-card .ec-med .aw-m { width: 64px; height: 88px; }
+.ec .ec-near { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; justify-items: start; text-align: left; width: min(300px, 100%); } .ec .ec-near > span { width: 100%; font-size: 13px; color: var(--ui-dim); } .ec .ec-near b { display: block; color: var(--ui-ink); } .rd-promo.ec .promo-card .ec-near .aw-b { width: 40px; height: 40px; } .rd-promo.ec .promo-card .ec-near .aw-m { width: 32px; height: 44px; } .ec:not(.still) .ec-med .aw-img { animation: rd-promo-in .16s cubic-bezier(.2, 1.4, .4, 1) both; } .ec:not(.still) .ec-med span:nth-child(2) canvas { animation-delay: .12s; } .ec:not(.still) .ec-med span:nth-child(3) canvas { animation-delay: .24s; } .ec:not(.still) .ec-med span:nth-child(n+4) canvas { animation-delay: .36s; }
 .ec .ec-wear { align-items: center; } .ec .ec-more { font-size: 13px; color: var(--ui-dim); }
-.ec .ec-row { display: flex; justify-content: center; }
+.ec .ec-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 0; } .ec .ec-row:not(:has([data-go])) .go { flex: 0 1 auto; } .ec .ec-row .go { flex: 1 1 100%; }
+.ec .ec-more-db { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; margin: 0; font-size: 14px; line-height: 1.4; }
 body:has(#round .rd-promo.ec) #hud .toast, body:has(#round .rd-promo.ec) .rd-toast { visibility: hidden; }
 @media (max-height: 760px) { .ec .promo-badge { padding: 24px 16px 14px; } .ec .promo-badge img { width: 72px; height: 72px; } .ec .promo-open { gap: 9px; padding: 26px 14px 12px; } }
-@media (prefers-reduced-motion: reduce) { .ec .ec-med canvas { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ec .ec-med .aw-img { animation: none !important; } }
 /* However much you earned, the way on stays in view. */
-.rd-promo.ec { place-items: safe center; } .ec .ec-row { position: sticky; bottom: -16px; margin: 0 -18px -16px; padding: 8px 18px 14px; background: var(--ui-1); z-index: 1; }
-@media (max-width: 600px) { .ec .promo-badge { padding: 22px 16px 12px; } .ec .promo-badge img { width: 72px; height: 72px; } .ec .promo-open { gap: 9px; } .ec .ec-med span { width: 86px; } .ec .ec-med canvas { width: 40px; height: 55px; } }
+.rd-promo.ec { place-items: safe center; } .ec .ec-row { position: sticky; bottom: 0; padding: 8px 0 4px; background: var(--ui-1); z-index: 1; }
+@media (max-width: 600px) { .ec .promo-badge { padding: 22px 16px 12px; } .ec .promo-badge img { width: 72px; height: 72px; } .ec .promo-open { gap: 9px; } .ec .ec-med span { width: 86px; } }

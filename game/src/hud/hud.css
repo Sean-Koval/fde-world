@@ -1,7 +1,7 @@
 /* The street display: what week it is, the town, the small map, the action bubble. City material (docs/UI_STYLE.md). */
 #hud { font-family: var(--pixel); color: var(--ui-ink); }
 #hud .bar { position: absolute; display: flex; gap: 8px; }
-#hud .tl { top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); max-width: min(300px, calc(100 * var(--vw) - 420px)); }
+#hud .tl { top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); max-width: min(372px, calc(100 * var(--vw) - 420px)); } /* room for the longest company name */
 #hud .tr { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); flex-direction: column; align-items: flex-end; }
 #hud .row { display: flex; gap: 6px; align-items: center; }
 /* one frame for every panel on the street */
@@ -34,7 +34,7 @@
 #hud .btn { width: 44px; height: 44px; margin: 3px; padding: 0 0 2px; display: grid; place-items: center; cursor: pointer; background: var(--ui-2);
   box-shadow: 0 -3px 0 var(--lc), 0 3px 0 var(--lc), -3px 0 0 var(--lc), 3px 0 0 var(--lc), 0 6px 0 #0005, inset 0 2px 0 var(--ui-hi), inset 0 -4px 0 #171a33; }
 #hud .btn:hover { background: var(--ui-3); }
-#hud .btn:active { transform: translateY(3px); box-shadow: 0 -3px 0 var(--lc), 0 3px 0 var(--lc), -3px 0 0 var(--lc), 3px 0 0 var(--lc), inset 0 2px 0 #171a33; }
+#hud .btn:active { transform: translateY(3px); background: var(--ui-1); box-shadow: 0 -3px 0 var(--lc), 0 3px 0 var(--lc), -3px 0 0 var(--lc), 3px 0 0 var(--lc), inset 0 2px 0 #171a33; }
 #hud .btn.off { background: var(--ui-well); }
 #hud .btn.off .ui-ic { filter: grayscale(1) brightness(.85); }
 #hud .btn .ui-ic { --s: 24px; }
@@ -86,9 +86,10 @@ body.in-zone #hud .zmini.ready:not(.hidden) { display: block; }
 #hud .act:active { transform: translateY(4px); box-shadow: 0 -3px 0 var(--ui-line), 0 3px 0 var(--ui-line), -3px 0 0 var(--ui-line), 3px 0 0 var(--ui-line), inset 0 2px 0 var(--gold-lo); }
 
 /* what the game says */
-#hud .toast { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(calc(90 * var(--vw)), 480px); padding: 9px 16px 11px; text-align: center; overflow-wrap: anywhere;
+#hud .toast { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: min(calc(90 * var(--vw)), 480px); padding: 9px 16px 11px; display: flex; align-items: center; justify-content: center; gap: 10px; overflow-wrap: anywhere;
   font: 400 var(--t-md)/1.35 var(--pixel); letter-spacing: .3px; opacity: 0; transition: opacity .1s, transform .1s; box-shadow: 0 -3px 0 var(--ui-line), 0 3px 0 var(--ui-line), -3px 0 0 var(--ui-line), 3px 0 0 var(--ui-line), 0 8px 0 #0005, inset 0 2px 0 var(--ui-hi), inset 4px 0 0 var(--gold); }
 body:has(.rd-pill) #hud .toast { bottom: calc(118px + env(safe-area-inset-bottom)); }
+#hud .toast :is(.ui-ic, .ui-gl) { margin-block: -3px; } #hud .toast .ui-gl { color: var(--gold); }
 #hud .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
 #hud .hint { position: absolute; left: 50%; top: calc(110px + env(safe-area-inset-top)); transform: translateX(-50%); max-width: min(520px, calc(100% - 24px)); padding: 7px 14px 9px; text-align: center; font: 500 14px/1.4 var(--body); opacity: 0; transition: opacity .20s; }
 #hud .hint.show { opacity: 1; }

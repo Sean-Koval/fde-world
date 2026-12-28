@@ -4,14 +4,23 @@
 body:has(#hud .gm-back:not(.hidden)) #speech, body[data-rd-sheet=worldmap] #speech { display: none; }
 #hud .gm-back > :focus { outline: none; }
 #hud .gm-panel { width: min(940px, 100%); }
-#hud .gm-body { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 20px; padding: 18px; }
+#hud .gm-body { display: grid; grid-template-columns: 216px minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 16px; }
+
+/* what to do next: one line, the one gold button, and the way back to the street */
+#hud .gm-next { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 2px; padding: 12px 14px; }
+#hud .gm-next > div { flex: 1; min-width: 0; }
+#hud .gm-next b { display: block; margin: 1px 0 2px; font: 400 var(--t-lg)/1.15 var(--pixel-face); letter-spacing: .3px; color: var(--ui-ink); overflow-wrap: anywhere; }
+#hud .gm-next p { margin: 0; font: 500 13px/1.4 var(--body); color: var(--ui-dim); }
+#hud .gm-next .ui-btn { flex: none; min-height: 52px; }
+#hud .gm-next .go { min-width: 176px; }
 
 /* your pass: a paper badge on a lanyard clip */
-#hud .gm-side { display: flex; flex-direction: column; gap: 16px; }
-#hud .gm-pass { position: relative; display: grid; justify-items: center; gap: 2px; padding: 30px 16px 16px; text-align: center; appearance: none; cursor: pointer; font: inherit; }
+#hud .gm-pass { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 2px; padding: 30px 14px 14px; text-align: center; appearance: none; cursor: pointer; font: inherit; }
 #hud .gm-pass::before { content: ''; position: absolute; top: 10px; left: 50%; width: 48px; height: 9px; margin-left: -24px; background: #20223c; box-shadow: inset 0 3px 0 #0b0c14; }
 #hud .gm-pass:hover { background: #fff; }
-#hud .gm-pass .pic { width: 104px; height: 104px; background: #cfe3ee; box-shadow: 0 0 0 1px var(--doc-line-2), inset 0 -14px 0 #b4cddb; overflow: hidden; }
+#hud .gm-pass .ed { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 10px; font: 600 13px/1.4 var(--body); color: var(--doc-accent); }
+#hud .gm-pass:is(:hover, :focus-visible) .ed { text-decoration: underline; text-underline-offset: 3px; }
+#hud .gm-pass .pic { width: 112px; height: 112px; background: #cfe3ee; box-shadow: 0 0 0 1px var(--doc-line-2), inset 0 -14px 0 #b4cddb; overflow: hidden; }
 #hud .gm-pass img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 #hud .gm-pass .nm { margin-top: 10px; font: 650 18px/1.25 var(--body); overflow-wrap: anywhere; }
 #hud .gm-pass .ro { font: 500 13px/1.4 var(--body); color: var(--doc-dim); }
@@ -20,21 +29,14 @@ body:has(#hud .gm-back:not(.hidden)) #speech, body[data-rd-sheet=worldmap] #spee
 #hud .gm-pass .steps i { flex: 1; height: 8px; background: #e4dece; }
 #hud .gm-pass .steps i.on { background: var(--doc-accent); }
 
-/* the job in hand: one line and one button */
-#hud .gm-now { display: grid; gap: 8px; margin: 2px; }
-#hud .gm-now b { font: 400 var(--t-md)/1.25 var(--pixel-face); letter-spacing: .3px; color: var(--ui-ink); }
-#hud .gm-now p { margin: 0; font: 500 13px/1.45 var(--body); color: var(--ui-dim); }
+#hud .gm-set { display: grid; grid-template-rows: auto repeat(4, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+#hud .gm-set .ui-h { margin: 0 3px 2px; }
+#hud .gm-set .ui-ic { --s: 48px; margin: -6px -4px -6px -6px; }
 
-#hud .gm-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-#hud .gm-resume { min-height: 52px; font-size: var(--t-lg); }
-#hud .gm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
-#hud .gm-grid .ui-tile { min-height: 72px; }
-#hud .gm-grid .ui-ic { --s: 48px; margin: -4px -4px -4px -6px; }
-
+#hud .gm-zoom { display: inline-flex; margin-left: 6px; }
 #hud .gm-foot { justify-content: flex-start; gap: 4px 6px; padding: 10px 14px 12px; }
-#hud .gm-foot .gm-sub { flex: 1 1 110px; margin: 0 8px 0 4px; font: 500 12px/1.4 var(--body); color: var(--ui-dim); }
+#hud .gm-foot .gm-sub { flex: 1 1 110px; margin: 0 6px 0 8px; text-align: right; font: 500 12px/1.4 var(--body); color: var(--ui-dim); }
 #hud .gm-foot .gm-sub button { appearance: none; border: 0; background: none; padding: 4px 0; margin: 0; color: var(--gold); font: inherit; text-decoration: underline; cursor: pointer; }
-#hud .gm-foot .ui-btn[aria-pressed=false] .ui-ic { filter: grayscale(1); }
 
 /* city map */
 #hud .gm-map { width: min(1320px, 100%); }
@@ -42,7 +44,7 @@ body:has(#hud .gm-back:not(.hidden)) #speech, body[data-rd-sheet=worldmap] #spee
 #hud .gm-mapbody { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 312px; min-height: 0; height: min(calc(80 * var(--vh)), 860px); }
 #hud .gm-mapwrap { min-width: 0; min-height: 0; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
 #hud .gm-mapwrap .wm-map { flex: 1 1 auto; min-height: 0; margin: 3px; }
-#hud .gm-legend { overflow: auto; height: 0; min-height: 100%; padding: 12px 10px; background: var(--ui-well); box-shadow: -3px 0 0 var(--ui-line); scrollbar-color: var(--ui-3) transparent; scrollbar-width: thin; }
+#hud .gm-legend { overflow: auto; height: 0; min-height: 100%; padding: 12px 10px; background: linear-gradient(transparent, var(--ui-well) 60%) 0 100% / 100% 44px no-repeat local, linear-gradient(transparent, #05060bd9) 0 100% / 100% 20px no-repeat scroll, var(--ui-well); box-shadow: -3px 0 0 var(--ui-line); scrollbar-color: var(--ui-3) transparent; scrollbar-width: thin; }
 #hud .gm-legend .ui-h { margin: 14px 4px 6px; } 
 #hud .gm-co { min-height: 44px; padding: 6px 8px; gap: 10px; font: 500 13px/1.3 var(--body); }
 #hud .gm-map .dot { flex: none; display: inline-block; width: 12px; height: 12px; background: var(--c); box-shadow: 0 0 0 2px var(--ui-line); margin: 0 6px; }
@@ -56,25 +58,15 @@ body:has(#hud .gm-back:not(.hidden)) #speech, body[data-rd-sheet=worldmap] #spee
 #hud .gm-count { display: block; margin: 7px 2px 0; font: 500 12px/1.4 var(--body); color: var(--ui-dim); }
 
 @media (max-width: 760px) {
-  #hud .gm-body { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 10px; }
-  #hud .gm-side { gap: 12px; }
-  #hud .gm-pass { grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; gap: 0 12px; padding: 10px 12px; }
-  #hud .gm-pass::before { display: none; }
+  #hud .gm-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; padding: 12px 10px; }
+  #hud .gm-next { flex-wrap: wrap; } #hud .gm-next > div { flex-basis: 60%; } #hud .gm-next .ui-btn { flex: 1; min-height: 46px; min-width: 0; }
+  #hud .gm-pass { display: grid; grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; gap: 0 12px; padding: 10px 12px; }
+  #hud .gm-pass::before, #hud .gm-pass .up { display: none; }
   #hud .gm-pass .pic { grid-row: 1 / span 3; width: 64px; height: 64px; box-shadow: 0 0 0 1px var(--doc-line-2), inset 0 -9px 0 #b4cddb; }
-  #hud .gm-pass .nm { margin: 0; font-size: 16px; }
-  #hud .gm-pass .up { margin-top: 4px; padding: 0; border: 0; } #hud .gm-pass .up span:not(.steps) { display: none; }
-  #hud .gm-now { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; padding: 8px 10px; }
-  #hud .gm-now p { grid-column: 1; font-size: 12px; } #hud .gm-now .ui-btn { grid-column: 2; grid-row: 1 / span 2; }
-  #hud .gm-main { gap: 10px; }
-  #hud .gm-resume { min-height: 46px; font-size: var(--t-md); }
-  #hud .gm-grid { gap: 5px; } #hud .gm-grid .ui-tile { min-height: 52px; padding: 6px 8px; gap: 0 8px; }
-  #hud .gm-grid .ui-ic { --s: 24px; margin: 0; } #hud .gm-grid small { display: none; }
-  #hud .gm-grid .ui-tile .ui-ic { grid-row: auto; }
-  #hud .gm-foot { padding: 8px 8px 10px; gap: 2px 3px; }
-  #hud .gm-foot .gm-sub { flex-basis: 120px; }
-  #hud .gm-foot [data-a=sound] { display: none; }  /* it is on the street display above */
-  #hud .gm-foot [data-a=hq] .ui-ic { display: none; }
-  #hud .gm-foot [data-a=hints], #hud .gm-foot [data-a=hq], #hud .gm-foot [data-a=reset] { flex: 1 1 auto; } #hud .gm-foot .ui-btn { padding-inline: 10px; }
+  #hud .gm-pass .nm { margin: 0; font-size: 16px; } #hud .gm-pass .ed { margin: 0; }
+  #hud .gm-set .ui-tile { min-height: 52px; padding: 6px 8px; gap: 0 8px; } #hud .gm-set :is(small, .ui-key) { display: none; }
+  #hud .gm-set .ui-ic { --s: 24px; margin: 0; grid-row: auto; }
+  #hud .gm-foot { padding: 8px 8px 10px; gap: 2px 3px; } #hud .gm-foot .ui-btn { padding-inline: 10px; }
   #hud .gm-maphead .ui-btn span.w { display: none; }
   #hud .gm-mapbody { display: block; overflow: auto; height: auto; }
   #hud .gm-mapwrap { padding: 10px 6px; }
@@ -83,8 +75,6 @@ body:has(#hud .gm-back:not(.hidden)) #speech, body[data-rd-sheet=worldmap] #spee
   #hud .gm-legend { height: auto; min-height: 0; overflow: visible; box-shadow: 0 -3px 0 var(--ui-line); }
 }
 @media (min-width: 761px) and (max-height: 720px) {
-  #hud .gm-pass { padding-top: 24px; padding-bottom: 12px; } #hud .gm-pass .pic { width: 80px; height: 80px; }
-  #hud .gm-body { padding: 14px; } #hud .gm-side { gap: 12px; } #hud .gm-grid .ui-tile { min-height: 60px; }
+  #hud .gm-body { padding: 12px 14px; gap: 12px 14px; } #hud .gm-next { padding-block: 8px; } #hud .gm-next .ui-btn { min-height: 46px; }
+  #hud .gm-pass { padding-top: 28px; padding-bottom: 10px; } #hud .gm-pass .pic { width: 88px; height: 88px; } #hud .gm-set .ui-tile { min-height: 58px; padding-block: 6px; }
 }
-/* a phone on its side: the foot keeps to one row so the tiles stay in view */
-@media (max-height: 480px) and (min-width: 601px) { #hud .gm-foot { padding: 6px 10px 8px; flex-wrap: nowrap; } #hud .gm-foot .gm-sub, #hud .gm-foot [data-a=hq] .ui-ic { display: none; } #hud .gm-foot [data-a=save] { margin-right: auto; } }

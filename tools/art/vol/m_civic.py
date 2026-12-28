@@ -2,6 +2,7 @@
 from core import *
 from core import EMIT
 from kit import *
+from faces import head
 
 
 # ------------------------------------------------------------ this module's own parts
@@ -20,9 +21,7 @@ def glow_scene(f, x, y, w, h, k=1.0, warm=(1.2, 1.02, .76), inside=None):
 def figure(f, x, y, coat='u1', hair='w0', skin='w4', h=24, point=0, legs=None):
     """A person seen through glass, 12 px wide, feet (or the desk) at row y. point: an arm out to the left or right."""
     t = y - h
-    f.rect(x + 2, t - 1, 8, 4, hair)
-    f.rect(x + 3, t + 1, 6, 6, skin)
-    f.rect(x + 2, t + 1, 1, 3, hair)
+    head(f, x + 2, t - 2, hair)
     b = h - 8 if not legs else int((h - 8) * .55)
     f.rect(x + 1, t + 8, 10, b, coat)
     f.hline(x + 2, t + 8, 8, lt(coat, .25))
@@ -148,14 +147,15 @@ def pellcounty():
     """Pell County hall: limestone, a blue slate roof, a clock tower with an open belfry and a pyramid spire over a
     three-arched entrance; wide steps, an accessible ramp, banners, the county seal, a notice case."""
     m = Model('co_pellcounty')
-    st, tr = 'c3', 'c4'
+    st, tr = mix('n1', 'n2', .55), mix('n3', 'c4', .5)      # honey sandstone, dressed in a paler cut of the same stone
+    low = mix('n1', 'n0', .30)
     slate = mix('u1', 's1', .5)
     slab(m, 1, 113, -20, 14, 's4')
     # ---- the main range: raised ground floor over a plinth, two storeys
     H = 56
     f = front_face(112, H)
     ashlar(f, 0, 0, f.w, f.h, st, seed=21)
-    ashlar(f, 0, 94, f.w, 18, 'c2', bh=9, bw=34, seed=3)
+    ashlar(f, 0, 94, f.w, 18, low, bh=9, bw=34, seed=3)
     f.rect(0, 92, f.w, 3, tr)
     f.rect(0, 50, f.w, 4, tr)
     f.hline(0, 53, f.w, 'c2')
@@ -164,7 +164,7 @@ def pellcounty():
         window(f, x, 61, w, 28, 'white', cols=2, rows=2, lintel=tr, sill=tr, glow='warm')
     s = side_face(62, H)
     ashlar(s, 0, 0, s.w, s.h, st, bh=10, bw=14, seed=6)
-    ashlar(s, 0, 94, s.w, 18, 'c2', bh=9, bw=14)
+    ashlar(s, 0, 94, s.w, 18, low, bh=9, bw=14)
     s.rect(0, 92, s.w, 3, tr)
     s.rect(0, 50, s.w, 4, tr)
     for i, q in enumerate((6, 19)):
@@ -187,8 +187,8 @@ def pellcounty():
     E0, E1, EY, cx = 13, 83, 7, 48
     EH = 50
     f = front_face(E1 - E0, EH)
-    ashlar(f, 0, 0, f.w, f.h, tr, seed=8, bh=10, bw=30, joint='c2')
-    ashlar(f, 0, 82, f.w, 18, 'c2', bh=9, bw=34, seed=4)
+    ashlar(f, 0, 0, f.w, f.h, tr, seed=8, bh=10, bw=30, joint=dk(st, .1))
+    ashlar(f, 0, 82, f.w, 18, low, bh=9, bw=34, seed=4)
     f.rect(0, 0, f.w, 22, tr)
     f.hline(0, 0, f.w, 'white')
     for i, ax in enumerate((22, 70, 118)):
@@ -225,7 +225,7 @@ def pellcounty():
             f.rect(ax - R, cy + 33, 2 * R, 5, 'c4')
             f.hline(ax - R, cy + 33, 2 * R, 'white')
     s = side_face(9, EH, tr)
-    ashlar(s, 0, 0, s.w, s.h, tr, bh=10, bw=30, joint='c2')
+    ashlar(s, 0, 0, s.w, s.h, tr, bh=10, bw=30, joint=dk(st, .1))
     m.box(E0, E1, EY, 16, 0, EH, front=f, side=s, top='c3', solid=False)
     m.solid.append((E0, E1, EY, 20, 0))
     cornice(m, E0, E1, EY, 16, EH, tr, out=2, dentils=False)
@@ -262,7 +262,7 @@ def pellcounty():
     # ---- the tower
     T0, T1, TY, TB, TZ = 33, 63, 12, 42, 92
     f = front_face(T1 - T0, TZ - EH)
-    ashlar(f, 0, 0, f.w, f.h, tr, seed=14, joint='c2')
+    ashlar(f, 0, 0, f.w, f.h, tr, seed=14, joint=dk(st, .1))
     for x in (0, 53):
         f.rect(x, 0, 7, f.h, 'white')
         f.vline(x + 6, 0, f.h, 'c2')
@@ -274,7 +274,7 @@ def pellcounty():
         a_ = q * math.pi / 6
         f.rect(int(30 + math.sin(a_) * 13 - .5), int(19 - math.cos(a_) * 13 - .5), 2, 2, 'u1' if q % 3 else 'ink')
     s = side_face(TB - TY, TZ - EH)
-    ashlar(s, 0, 0, s.w, s.h, tr, bh=10, bw=14, seed=2, joint='c2')
+    ashlar(s, 0, 0, s.w, s.h, tr, bh=10, bw=14, seed=2, joint=dk(st, .1))
     s.ellipse(7.5, 19, 5, 17, 'y0')
     s.ellipse(7.5, 19, 4, 14, 'white')
     s.vline(7, 8, 12, 'ink')
@@ -438,7 +438,7 @@ def hq():
     # ---- the low wing with the terrace on it
     WZ = 32
     f = front_face(36, WZ, steel)
-    ribs(f, 0, 0, f.w, f.h, steel, 6)
+    ribs(f, 0, 0, f.w, f.h, steel, 12)
     f.rect(0, 58, f.w, 6, 's2')
     f.hline(0, 58, f.w, 's4')
 
@@ -451,7 +451,7 @@ def hq():
         figure(c, 50, h - 6, 't1', 'y0', h=26, legs='s0')
         c.rect(4, h - 13, 22, 3, 'w3'), c.rect(6, h - 10, 2, 7, 'w1'), c.rect(22, h - 10, 2, 7, 'w1')
         c.rect(8, h - 21, 10, 8, 's0'), c.rect(9, h - 20, 8, 5, 'u3')
-    factory_window(f, 5, 12, 62, 42, 9, 9, scene=bench_scene)
+    factory_window(f, 5, 12, 62, 42, 20, 40, scene=bench_scene, vent=False)      # shop glass: you can see the work
     s = side_face(50, WZ, steel)
     m.box(0, 36, 10, 62, 0, WZ, front=f, side=s, top=False)
     deck = top_face(36, 52, 'w3')
@@ -461,7 +461,7 @@ def hq():
     # ---- the tall shed
     X0, X1, Y0, Y1, H = 34, 106, 8, 68, 60
     f = front_face(X1 - X0, H, steel)
-    ribs(f, 0, 0, f.w, f.h, steel, 6)
+    ribs(f, 0, 0, f.w, f.h, steel, 12)
     f.rect(0, 114, f.w, 6, 's2')
     f.hline(0, 114, f.w, 's4')
     f.rect(0, 0, f.w, 3, 'y1')
@@ -485,7 +485,7 @@ def hq():
                 c.vline(q, 3, 4, 'ink2'), c.rect(q - 3, 6, 7, 2, 'y0')
         return sc
     for i in range(3):
-        factory_window(f, 6 + i * 47, 8, 40, 27, 8, 9, scene=loft(i), k=.95)
+        factory_window(f, 6 + i * 47, 8, 40, 27, 13, 25, scene=loft(i), k=.95, vent=False)
 
     def desk_scene(c, w, h):
         room(c, w, h, ('t3', 'c4', .7))
@@ -494,7 +494,7 @@ def hq():
         c.rect(0, h - 13, w, 3, 'w3'), c.rect(3, h - 10, 2, 7, 'w1')
         c.rect(26, h - 23, 11, 9, 's0'), c.rect(27, h - 22, 9, 6, 'u3'), c.rect(31, h - 14, 2, 2, 's0')
         c.rect(4, h - 17, 4, 4, 'white')
-    factory_window(f, 100, 74, 38, 36, 9, 9, scene=desk_scene)
+    factory_window(f, 100, 74, 38, 36, 18, 34, scene=desk_scene, vent=False)
     s = side_face(Y1 - Y0, H, steel)
     ribs(s, 0, 0, s.w, s.h, steel, 4)
     s.rect(0, 0, s.w, 3, 'y0')
@@ -523,9 +523,8 @@ def hq():
         for a in range(0, t.w - 9, 9):
             if hash2(a, i, 4) < .82:
                 t.glow(a + 1, 2, 8, t.h - 4, 'warm', .8 + .2 * hash2(a, i, 2))
-        for a in list(range(0, t.w, 9)) + [t.w - 1]:
-            t.vline(a, 0, t.h, 's5' if a % 36 == 0 else 's1')
-        t.hline(0, t.h // 2, t.w, 's1')
+        for a in list(range(0, t.w, 18)) + [t.w - 1]:
+            t.vline(a, 0, t.h, 's5' if a % 36 == 0 else 'u1')
         t.rect(0, t.h - 2, t.w, 2, dark)
         m.quad((X0, y, H), (X1 - X0, 0, 0), (0, rake, rise), t, (0, -rise, rake))
         # the back of the tooth, and its steel end
@@ -801,9 +800,18 @@ def learn():
     for q in range(26):
         b.glow(1, 3 + q, 54, 1, 'cool', .8)
     raised(m, b, 7, H + 1, TY + 3, 3, 't1')
-    hvac(m, 24, 50, H - 3, 14, 18, 7, 's4')
-    vent(m, 9, 60, H - 3, 7, 2)
-    vent(m, 15, 60, H - 3, 5, 1.6)
+    # behind it a reading deck: warm boards, a parasol over a table, a low shelf and a tree in a tub
+    dk_ = top_face(T1 - T0 - 6, TB - TY - 8)
+    boards(dk_, 0, 0, dk_.w, dk_.h, 'w4', pitch=5, seed=4)
+    m.top(T0 + 3, T1 - 3, TY + 5, TB - 3, H - 2.9, dk_, m.sid())
+    sh = front_face(15, 6)
+    shelves(sh, 0, 0, sh.w, sh.h, 12, seed=6)
+    m.box(5, 20, 67, 71, H - 3, H + 3, front=sh, side='w3', top='white', solid=False, ground=False)
+    m.cylinder(28, 44, 4.5, H + 1, H + 2, 'white', top='white', solid=False, ground=False)
+    m.cylinder(28, 44, .6, H - 3, H + 12, 't0', solid=False, ground=False, top=False)
+    m.cone(28, 44, 9, H + 10, H + 15, 'r3')
+    m.box(33, 38, 62, 67, H - 3, H, front='t1', side='t0', top='w1', solid=False, ground=False)
+    bush(m, 35.5, 64.5, H + 2, 3.8, seed=3, base='g3')
     m.light(21, TY - 2, H + 2, 22, 'cool', .5)
     # ---- the canopy that ties the two together, and the name
     canopy(m, 2, 112, -2, 14, 31, 3, 'w3', 'w4', glow='lamp')

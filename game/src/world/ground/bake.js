@@ -82,6 +82,7 @@ export function* bakeSteps(map) {
     const ti = ty * W + tx, c0 = cls[ti], ox = (tx + X0) * S, oy = (ty + Y0) * S;
     let same = true;
     for (let b = -1; b <= 1 && same; b++) for (let a = -1; a <= 1; a++) if (cl(tx + a, ty + b) !== c0 || bed[Math.max(0, Math.min(H - 1, ty + b)) * W + Math.max(0, Math.min(W - 1, tx + a))] === 2) { same = false; break; }
+    let garden = false; if (map.borders) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (bed[cell(tx + a, ty + b)] === 2) garden = true;
     if (same) {                                            // the middle of something: no edges to work out
       const M = mat[ti], P = M && pattern(M.pat);
       for (let y = 0; y < S; y++) { let o = (ty * S + y) * w + tx * S; for (let x = 0; x < S; x++, o++) {
@@ -142,7 +143,7 @@ export function* bakeSteps(map) {
       } else if (best === WATER_) {
         wet[o] = 1; col = 0;                                 // painted once the whole shore is known
       } else {
-        const isBed = best === LAWN && bdw[1] > bdw[0], dug = best === LAWN && map.borders ? borderShare(px, py) : -9;
+        const isBed = best === LAWN && bdw[1] > bdw[0], dug = garden && best === LAWN ? borderShare(px, py) : -9;
         if (best === LAWN && vote[WATER_] > 0.26) {   // a natural bank: wet mud, then sand and grass
           const e = (0.5 - vote[WATER_] / others) * S + f2 * 0.35; col = e < 0.8 ? soil[1] : e < 2 ? soil[2] : e < 4 ? soft.path.ramp[winter ? 9 : 5] : grass(px, py, -1);
         } else if (dug > -1.5) {                              // the edging: rounded cobbles, lit on top; then turned earth

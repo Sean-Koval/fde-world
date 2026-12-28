@@ -139,6 +139,24 @@ export const CAST = {
   'tc-netops-01/lars': 's0 h=buzz.blonde o=turtleneck.slateblue p=charcoal.dark a=mid f=strong b=broad t=1.07 e=blue beard=short rest=skeptical hold=folder.red',
   'tc-netops-01/nikhil': 's4 h=quiff.black o=bomber.teal.white p=denim.white f=heart b=slim gl=clear beard=stubble lan=mustard rest=proud',
 
+  // ---- the neighbours (data/street.json): dressed for the work they talk about
+  'res-nell': 's4 h=bun.grey o=coverall.forest p=forest.brown boots a=old f=round b=slim t=0.95 gl=round lash gear=toolbelt hold=wrench rest=happy',
+  'res-ari': 's6 h=crop.black o=blazer.navy.white.mustard p=navy.dark tie a=mid f=oval b=mid hat=cap beard=moustache rest=content',
+  'res-kit': 's1 h=halfup.copper o=apron.white.cream.camel p=khaki.white roll f=round b=soft freckles e=green lash rest=happy',
+  'res-bea': 's5 h=curlylong.salt o=cardigan.mustard.white p=plum.brown longskirt a=mid f=heart b=mid gl=red lash ear hold=binder.burgundy',
+  'res-theo': 's2 h=bald.brown o=coverall.denim p=denim.brown boots a=mid f=square b=heavy beard=full hat=workcap.rust gear=toolbelt',
+  'res-jules': 's7 h=locs.black o=turtleneck.black p=black.white f=long b=slim t=1.04 hat=headphones hold=tablet rest=skeptical',
+  'res-remy': 's3 h=ponytail.darkbrown o=apron.olive.cream.forest p=brown.brown boots roll f=oval b=mid hat=strawhat.mustard lash rest=happy',
+  'res-june': 's0 h=highpony.auburn o=polo.slateblue p=navy.white a=mid f=long b=mid lash bag=messenger.navy freckles',
+  'res-otis': 's5 h=crop.white o=vest.brown.cream.forest p=grey.brown tie a=old f=round b=soft gl=half gear=bowtie hold=cane stoop=6 rest=happy',
+  'res-luz': 's4 h=braids.black o=hivis.hivis.navy p=navy.brown boots f=strong b=mid lash hat=helmet gear=toolbelt',
+  'res-kai': 's6 h=spiky.black o=bomber.coral.white p=charcoal.white f=heart b=slim t=0.97 back=courier hat=workcap.teal rest=delight',
+  'res-wes': 's0 h=shag.sand o=overshirt.rust.cream p=denim.brown boots roll a=mid f=strong b=broad t=1.05 beard=short gear=toolbelt hold=rolls',
+  'res-gia': 's2 h=wavy.darkbrown o=apron.burgundy.white.black p=black.dark a=mid f=heart b=soft lash lip=red gear=hoops hold=cup rest=happy',
+  'res-lou': 's7 h=afro.grey o=vest.plum.white.mustard p=charcoal.dark a=old f=oval b=slim gl=gold tie beard=goatee watch',
+  'res-ash': 's3 h=buzz.black o=hoodie.red p=grey.white f=square b=broad beard=stubble hat=headphones back=pack.navy rest=content',
+  'res-edie': 's1 h=lowbun.white o=dress.teal.cream.mustard p=cream.tan a=old f=long b=slim lash lip=berry gl=tortoise gear=necklace neck=mustard',
+
   // ---- side zones
   'yard-dex': 's3 h=mohawk.teal o=coverall.orange p=orange.brown boots f=round b=slim gear=toolbelt lash hold=wrench rest=happy',
   'docks-marlo': 's5 h=crop.salt o=sweater.navy.white pat=stripe p=charcoal.brown boots a=old f=strong b=broad hat=beanie beard=full rest=happy',
@@ -147,6 +165,15 @@ export const CAST = {
   'docks-master': 's2 h=wavy.grey o=trench.navy.white p=navy.dark boots a=old f=square b=broad hat=workcap.navy lash lip=nude rest=proud',
   'works-lead': 's4 h=slick.black o=turtleneck.black p=grey.white a=mid f=long b=slim t=1.05 gl=round beard=short hold=rolls',
   'yard-operator': 's6 h=highpony.rose o=coverall.denim p=denim.red f=round b=slim t=0.95 lash hat=headphones rest=happy',
+
+  // ---- the shops of Harbor Park
+  'cafe-wim': 's5 h=twists.black o=apron.white.cream.teal p=charcoal.dark a=mid f=round b=broad beard=short roll hold=mug rest=happy',
+  'bakery-odile': 's2 h=bun.grey o=apron.white.cream.rust p=brown.brown a=old f=round b=soft lash lip=nude rest=content',
+  'books-casimir': 's1 h=sidepart.salt o=cardigan.forest.cream.burgundy p=brown.brown tie a=old f=long b=slim t=1.05 gl=half hold=binder.brown',
+  'flowers-june': 's6 h=afropuff.black o=apron.sage.cream.forest p=denim.brown f=heart b=mid lash gear=hoops roll rest=happy',
+  'cafe-abel': 's4 h=crop.black o=bomber.navy.white p=charcoal.dark a=mid f=square b=mid beard=moustache rest=content',
+  'hill-pim': 's3 h=curly.brown o=apron.white.sky.navy p=denim.white f=round b=slim t=0.95 roll freckles',
+  'books-remy': 's7 h=locs.black o=trench.camel.navy p=charcoal.brown f=oval b=slim gl=round bag=satchel',
 
   // ---- the Spire: floor masters
   'tw-concierge': 's3 h=lowbun.black o=suit.burgundy.white.mustard p=black.dark f=heart b=slim lash lip=red gear=bowtie rest=happy',

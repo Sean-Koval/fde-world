@@ -189,7 +189,7 @@ function walls(name, at) {
 {
   const t = D.DOCKS_TERRAIN, props = D.docksProps(), solids = [...walls('harbour', D.OFFICE), ...Object.values(D.docksSolids())], at = n => props.find(p => p.name === n);
   const must = { 'the Harbour Master\'s door': [D.OFFICE.cx / T | 0, (D.OFFICE.bottom + 11) / T | 0], 'Marlo': [D.HAND.x / T | 0, (D.HAND.y + 12) / T | 0],
-    'the ship\'s gangway': [21, 21], 'the job board': [at('jobboard').tx, at('jobboard').ty + 1], 'the berth sign': [at('berthsign').tx, at('berthsign').ty + 1],
+    'the ship\'s gangway': [21, 21], 'the job board': [at('jobboard').tx, at('jobboard').ty + 1], 'the cutting yard': [at('cutyard').tx, at('cutyard').ty + 1],
     'the fish market': [D.MARKET.cx / T | 0, 12], 'the warehouse': [D.WAREHOUSE.cx / T | 0, 12], 'the lookout': [D.LOOKOUT.x + 1, D.LOOKOUT.y],
     'the end of the long pier': [20, 25], 'the end of the bent pier': [17, 19], 'the water taxi\'s pier': [36, 20], 'the beach': [5, 20], 'the lighthouse': [15, 25], 'the way to Harbor Park': [39, 13] };
   checkMap('Decomposition Docks', t, props, { spawn: [20, 2], exits: { n: '19,20,21', e: '12,13,14' }, must, solids });

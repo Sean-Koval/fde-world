@@ -73,9 +73,10 @@ async function cross(w, fromEnd, toEnd) {
   await sleep(1400);
   // Walk for 1.5 s of game steps, not wall time. After a frame slower than 200 ms (the software renderer here, loading
   // a map) Phaser moves the game on by at most 1/60 s a frame for the next 120 frames, whatever the clock says, so add up
-  // the steps the game really took.
+  // the steps the game really took, from the moment the key reaches the page: on a loaded machine frames slip by between
+  // starting the count and the key landing, and the player hasn't been told to walk in those.
   const k = KEY[BACK[toEnd.side]], p0 = await where();
-  await page.evaluate(() => { const s = window.__world.mode === 'zone' ? window.__world.zone : window.__world.city; window.__steps = 0; const f = (t, d) => { window.__steps += d; }; s.events.on('postupdate', f); window.__stepsOff = () => s.events.off('postupdate', f); });
+  await page.evaluate(() => { const s = window.__world.mode === 'zone' ? window.__world.zone : window.__world.city; window.__steps = 0; let down = false; window.addEventListener('keydown', () => { down = true; }, { once: true, capture: true }); const f = (t, d) => { if (down) window.__steps += d; }; s.events.on('postupdate', f); window.__stepsOff = () => s.events.off('postupdate', f); });
   await page.keyboard.down(k);
   for (let t = 0; t < 30000; t += 50) { await sleep(50); if (await page.evaluate(() => window.__steps) >= 1500) break; }
   await page.keyboard.up(k); await page.evaluate(() => window.__stepsOff());

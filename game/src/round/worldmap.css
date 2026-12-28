@@ -133,3 +133,29 @@
   .wm-bar .wm-key { display: none; } .wm-views > button { min-height: 38px; } .rd-sheet[data-name="worldmap"] #shB { padding: 8px 12px 6px; }
   .wm-side .wm-chips { flex-wrap: wrap; overflow: visible; } .mv-cart { display: none; }
 }
+
+/* ---- your job, the places and how far you are, what is new */
+.rd-sheet[data-name="worldmap"] #shB { padding-bottom: 10px; }
+.wm-job { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; margin: 0 3px; padding: 6px 8px 8px 6px; background: var(--ui-well); box-shadow: inset 0 0 0 2px var(--gold-lo, #a9762a); }
+.wm-side .wm-jobname { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 2px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.wm-jobname > span { min-width: 0; display: flex; flex-direction: column; } .wm-jobname small, .wm-jobname em { font: 500 12px/1.35 var(--body); color: var(--ui-dim); }
+.wm-jobname b { font: 400 14px/1.2 var(--pixel-face); letter-spacing: .3px; color: var(--gold); } .wm-jobname:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.wm-job .ui-btn { flex: 0 0 auto; margin: 3px; }
+@media (min-width: 861px) { .wm-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 8px; } .wm-side .wm-chip { position: relative; padding: 4px 6px 9px; text-align: center; } .wm-wrap { grid-template-columns: minmax(0, 1fr) 316px; } }
+.wm-chip > i { position: absolute; left: 6px; right: 6px; bottom: 4px; height: 3px; background: linear-gradient(90deg, var(--gold) var(--p, 0%), #0b0c1480 0); }
+.wm-side .wm-chip.on > i { background: linear-gradient(90deg, #1b1726 var(--p, 0%), #1b172640 0); }
+.wm-chip.here > span::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #ff7a59; box-shadow: 0 0 0 1px #fff; vertical-align: 1px; }
+@media (max-width: 860px) { .wm-chip > i { display: none; } }
+.mv-layer .wm-place { position: absolute; } .wm-bar-i { position: absolute; left: 4px; right: 4px; bottom: 2px; height: 3px; background: linear-gradient(90deg, #3f8f5c var(--p, 0%), #4a302033 0); }
+.wm-done { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; font: 600 12px/1.3 var(--body); color: var(--doc-dim); } .wm-done i { flex: 1; height: 6px; background: linear-gradient(90deg, #3f8f5c var(--p, 0%), var(--doc-line) 0); }
+.mv-site.run i { box-shadow: 0 0 0 2px #7ed08a, 0 0 0 4px #1b1726; animation: mv-glow 1.6s ease-in-out infinite; } @keyframes mv-glow { 50% { box-shadow: 0 0 0 3px #c9f7cf, 0 0 0 5px #1b1726; } }
+.mv-name.run { background: #7ed08a; color: #12281a; border-color: #24532f; }
+.mv-tag { position: absolute; left: 0; top: 0; font: 700 11px/13px var(--pixel, monospace); font-style: normal; padding: 0 4px 1px; pointer-events: none; }
+.mv-tag.new { background: #ff7a59; color: #2a0f08; box-shadow: 0 0 0 1px #1b1726; } .mv-tag.run { width: 9px; height: 9px; padding: 0; background: #7ed08a; box-shadow: 0 0 0 1px #fff, 0 0 0 2px #1b1726; border-radius: 50%; }
+.mv-layer .mv-stop { border-radius: 4px; } .mv-stop:hover, .mv-layer .mv-stop.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1b1726; } .mv-layer .mv-stop:focus-visible { box-shadow: 0 0 0 2px #1b1726, 0 0 0 5px #fff; }
+.wm-key .k-round { background: #7ed08a; min-width: 11px; height: 11px; border-radius: 50%; } .wm-key .k-new { background: #ff7a59; min-width: 11px; height: 11px; }
+.wm-list li > b { display: block; margin: 2px 0 1px; } .wm-list li:empty { display: none; }
+.wm-info .wm-co { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 8px; padding: 2px 0 2px 15px; text-decoration: none; } .wm-info .wm-co:hover span { text-decoration: underline; }
+.wm-co em { flex: 0 0 auto; font: 500 12px/1.4 var(--body); color: var(--doc-dim); } .wm-co em svg { height: 9px; width: auto; vertical-align: -1px; } .wm-info .wm-co.shut { color: var(--doc-dim); }
+.wm-co .t-round, .wm-co .t-week { font-weight: 600; padding: 1px 5px; color: #1b1726; background: #f2c14e; } .wm-co .t-round { background: #7ed08a; }
+.wm-state.st-round { background: #7ed08a; }

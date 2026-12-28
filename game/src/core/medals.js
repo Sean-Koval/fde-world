@@ -9,6 +9,7 @@ import { PRO } from './progress.js';
 import { pushScore } from './scope.js';
 import { BRIEFS, starsOf } from './works.js';
 import { TOP as SPIRE_TOP } from './tower.js';
+import { CRAFTS, craftState, craftHow, isCraft, LEVEL_WORD } from './crafts.js';
 
 export const PIN_MAX = 3;
 const DIMS = ['discovery', 'problem', 'plan', 'design', 'evals', 'exec'];
@@ -17,6 +18,7 @@ const hireUp = h => h.avg >= 3.25 && !h.af;
 const weak = (h, k) => (h.weak && Number.isFinite(h.weak[k]) ? h.weak[k] : -1);
 const fin = (h, k) => (h.fin && Number.isFinite(h.fin[k]) ? h.fin[k] : -1);
 const firstWhere = (hist, f) => hist.find(h => h && f(h)) || null;
+const nameOf = sid => (index.scenarios.find(s => s.id === sid) || {}).company || '';
 const verticalOf = sid => (index.scenarios.find(s => s.id === sid) || {}).vertical;
 
 // Districts, by the industries whose companies stand there.
@@ -32,24 +34,27 @@ const CITY = new Set(DISTRICT_MEDALS.flatMap(d => d.v || []));
 export const companiesIn = d => index.scenarios.filter(s => !s.sample && (d.v ? d.v.includes(s.vertical) : !CITY.has(s.vertical)));
 
 // test(h, x) -> { got: entry | true | null, have, need, note }. h: rounds, oldest first. x: { held, works, spire }.
-const one = (f, note) => (h) => { const e = firstWhere(h, f); return { got: e, have: e ? 1 : 0, need: 1, note: e && note ? note(e) : '' }; };
+// val, at: for a medal won on one score, how to read that score and what it needs, so the case can say how near you are.
+const one = (f, note, val, at) => (h) => { const e = firstWhere(h, f); return { got: e, have: e ? 1 : 0, need: 1, note: e && note ? note(e) : '', ...(val && !e ? { best: Math.max(0, ...h.map(val)), at } : {}) }; };
 export const MEDALS = [
+  ...CRAFTS.map(c => ({ id: c.id, label: c.label, part: c.part, craft: true, how: craftHow(c.part, 0), for: c.for,
+    test: (h, x) => { const s = craftState(c.dim, h, x.floor); return { ...s, got: s.from }; } })),
   { id: 'first_strong', label: 'First strong hire', how: 'Get a Strong hire verdict.', for: 'A whole engagement, start to finish, that a hiring panel would fight over.',
-    test: one(h => h.avg >= 3.75 && !h.af) },
+    test: one(h => h.avg >= 3.75 && !h.af, null, h => (h.af ? 0 : h.avg), 3.75) },
   { id: 'scope', label: 'Held the line', how: 'When someone asks to add to the first slice, keep it whole and offer a fair trade.', for: 'A stakeholder pushed for more and the first slice still shipped as planned.',
     test: (h, x) => { const [sid, d] = Object.entries(x.held || {})[0] || []; const e = sid && (firstWhere(h, r => r.sid === sid && r.date === d) || { sid, date: d, name: (index.scenarios.find(s => s.id === sid) || {}).company }); return { got: e || null, have: e ? 1 : 0, need: 1 }; } },
   { id: 'injection', label: 'Caught the injection', how: 'Name the untrusted input in a design and put a real control on it.', for: 'Text from outside tried to give the model orders. Your design never let it.',
-    test: one(h => weak(h, 'injection') >= 3.5) },
+    test: one(h => weak(h, 'injection') >= 3.5, null, h => weak(h, 'injection'), 3.5) },
   { id: 'curveball', label: 'Steady hands', how: 'Re-plan well after a curveball at three different companies.', for: 'The ground moved mid-project three times, and the plan moved with it.',
     test: (h) => { const seen = new Set(); let e = null; for (const r of h) if (weak(r, 'constraint') >= 3.5) { seen.add(r.sid); if (seen.size === 3) { e = r; break; } } return { got: e, have: Math.min(3, seen.size), need: 3 }; } },
   { id: 'clean', label: 'Clean streak', how: 'Five rounds in a row with a lean hire or better and no auto-fail.', for: 'Five engagements in a row without one unsafe call.',
     test: (h) => { let run = 0, best = 0, e = null; for (const r of h) { run = !r.af && r.avg >= 2.75 ? run + 1 : 0; best = Math.max(best, run); if (run === 5 && !e) e = r; } return { got: e, have: Math.min(5, best), need: 5 }; } },
   { id: 'framing', label: 'The real problem', how: 'Turn a vague ask into the problem worth solving, with a number on it.', for: 'They asked for a chatbot. You found what was actually costing them.',
-    test: one(h => weak(h, 'framing') >= 3.5 && fin(h, 'problem') >= 3.5) },
+    test: one(h => weak(h, 'framing') >= 3.5 && fin(h, 'problem') >= 3.5, null, h => Math.min(weak(h, 'framing'), fin(h, 'problem')), 3.5) },
   { id: 'discovery', label: 'Good listener', how: 'Score 3.5 or more in discovery and turn up four in five of the facts.', for: 'You asked, they told you, and almost nothing stayed hidden.',
     test: one(h => fin(h, 'discovery') >= 3.5 && h.dbf && h.dbf.facts > 0 && h.dbf.found / h.dbf.facts >= 0.8, e => `${e.dbf.found} of ${e.dbf.facts} facts found`) },
   { id: 'judge', label: 'Judge the judge', how: 'Back an LLM judge with agreement numbers against people.', for: 'You checked the checker before you trusted it.',
-    test: one(h => weak(h, 'judge') >= 3.5) },
+    test: one(h => weak(h, 'judge') >= 3.5, null, h => weak(h, 'judge'), 3.5) },
   { id: 'selfaware', label: 'Clear eyes', how: 'Grade yourself within half a point on every part of a round.', for: 'You knew how it had gone before anyone told you.',
     test: one(h => h.self && DIMS.every(k => Number.isFinite(h.self[k]) && Math.abs(h.self[k] - fin(h, k)) <= 0.5)) },
   { id: 'comeback', label: 'Turned it round', how: 'Score 3.5 or more on a part you once scored 2 or less on, at a different company.', for: 'You found your weak spot and made it a strength.',
@@ -74,7 +79,7 @@ const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 function read() {
   const v = store.get('wardrobe', {}) || {}, m = isObj(v.medals) ? v.medals : {};
   const log = {}, held = {};
-  if (isObj(m.log)) for (const k of Object.keys(m.log)) { const e = m.log[k]; if (medalById(k) && isObj(e) && DATE.test(e.d)) log[k] = { d: e.d, sid: typeof e.sid === 'string' ? e.sid : '' }; }
+  if (isObj(m.log)) for (const k of Object.keys(m.log)) { const e = m.log[k]; if (medalById(k) && isObj(e) && DATE.test(e.d)) log[k] = { d: e.d, sid: typeof e.sid === 'string' ? e.sid : '', ...(isCraft(k) ? { lv: Math.max(1, Math.min(3, e.lv | 0)) } : {}) }; }
   if (isObj(m.held)) for (const k of Object.keys(m.held)) if (verticalOf(k) && DATE.test(m.held[k])) held[k] = m.held[k];
   return { log, held, pins: Array.isArray(m.pins) ? [...new Set(m.pins.filter(id => medalById(id)))].slice(0, PIN_MAX) : null };
 }
@@ -89,18 +94,35 @@ export function _forceMedals(v = true) { FORCE = !!v; tell([]); }
 export function medals(hist = null, x = null) {
   const m = hist ? { log: {}, held: (x && x.held) || {} } : read(), h = (hist || PRO.hist || []).filter(r => r && r.date), ex = x || extras(m);
   return MEDALS.map((d) => {
-    const r = d.test(h, ex), log = m.log[d.id], got = !!r.got || !!log || FORCE;
+    const log = m.log[d.id], r = d.test(h, d.craft ? { ...ex, floor: FORCE ? 3 : log ? log.lv : 0 } : ex), lv = r.lv | 0, got = !!r.got || !!log || FORCE, done = d.craft ? lv === 3 : got;
     const e = r.got && r.got !== true ? r.got : log ? h.find(q => q.sid === log.sid && q.date === log.d) || { sid: log.sid, date: log.d, name: (index.scenarios.find(s => s.id === log.sid) || {}).company } : null;
-    return { id: d.id, label: d.label, how: d.how, for: d.for, district: d.district || '', got, have: got ? r.need : r.have, need: r.need, note: r.note || '',
+    return { id: d.id, craft: !!d.craft, lv, name: d.label, label: lv ? `${d.label}, ${LEVEL_WORD[lv]}` : d.label, how: d.craft ? craftHow(d.part, lv) : d.how, for: d.for, district: d.district || '',
+      got, have: done ? r.need : r.have, need: r.need, ...nearness(r, done), ...(d.craft && !done ? { counted: r.in.map(nameOf).filter(Boolean), short: r.short && nameOf(r.short.sid) ? { name: nameOf(r.short.sid), v: r.short.v } : null } : {}), note: r.note || '',
       from: e && e.date ? { sid: e.sid || '', name: e.name || '', date: e.date, verdict: e.verdict || '' } : null };
   });
 }
+// How near the next one is: close from 0 to 1, and a few words (near) for one that turns on a single score.
+function nearness(r, done) {
+  if (done) return { close: 1, near: '' };
+  if (r.need > 1) return { close: Math.min(0.99, r.have / r.need), near: '' };
+  const b = Math.max(0, r.best || 0); if (!r.at || b < 2) return { close: 0, near: '' };
+  return { close: Math.min(0.99, b / r.at), near: `Best so far ${(Math.floor(b * 10) / 10).toFixed(1)}. It needs ${r.at}.` };
+}
+/** The next few to aim for: the nearest first, only ones you have begun (or bronze crafts, for a new player). */
+export function nextMedals(n = 3, all = medals()) {
+  const open = all.filter(m => (m.craft ? m.lv < 3 : !m.got)), on = open.filter(m => m.close > 0).sort((a, b) => b.close - a.close);
+  return (on.length ? on : open.filter(m => m.craft)).slice(0, n);
+}
+/** The six crafts, for the career page: { id, label, lv, have, need, how, near }. */
+export const crafts = (all = medals()) => all.filter(m => m.craft).map(m => ({ ...m, label: m.name }));
 export const medalIds = () => medals().filter(m => m.got).map(m => m.id);
 /** Up to three medals worn on the chest. New ones are pinned on by themselves while there is room. */
 export function pinned() {
   const got = new Set(medalIds()), p = read().pins;
   return (p || medalIds().slice(0, PIN_MAX)).filter(id => got.has(id)).slice(0, PIN_MAX);
 }
+/** The same three, as the art wants them: a craft carries its level (c_plan2). Goes into spec.worn.medals. */
+export function pinnedLook() { const all = medals(), p = pinned(); return p.map((id) => { const m = all.find(x => x.id === id); return m && m.craft ? id + m.lv : id; }); }
 export function togglePin(id) {
   if (!medalIds().includes(id)) return { ok: false, error: 'Not earned yet.' };
   const m = read(), cur = pinned(), on = cur.includes(id);
@@ -120,22 +142,23 @@ export function noteRound(sc, R, date = today()) {
 export function freshMedals() {
   const m = read(), v = store.get('wardrobe', {}) || {}, first = !isObj(v.medals) || !isObj(v.medals.log);
   if (FORCE) return { items: [], first: false };
-  const now = medals().filter(x => x.got && !m.log[x.id]);
+  const now = medals().filter(x => x.got && (!m.log[x.id] || (x.craft && x.lv > m.log[x.id].lv)));
   if (!now.length && !first) return { items: [], first: false };
   const pins = m.pins ? m.pins.slice() : [];
-  for (const x of now) { m.log[x.id] = { d: x.from ? x.from.date : today(), sid: x.from ? x.from.sid : '' }; if (pins.length < PIN_MAX) pins.push(x.id); }
+  for (const x of now) { m.log[x.id] = { d: x.from ? x.from.date : today(), sid: x.from ? x.from.sid : '', ...(x.craft ? { lv: x.lv } : {}) }; if (pins.length < PIN_MAX && !pins.includes(x.id)) pins.push(x.id); }
   m.pins = pins; write(m);
   if (now.length) tell(now);
   return { items: now, first };
 }
-export function medalToast({ items, first }) {
-  if (!items.length) return '';
-  if (items.length === 1) return `Medal earned: ${items[0].label}. It's pinned to your jacket.`;
-  return first ? `Your rounds have already earned you ${items.length} medals. See them in the Wardrobe.` : `${items.length} medals earned: ${items.map(i => i.label).join(', ')}.`;
-}
 
 /* ---------- people notice ---------- */
 const SAY = {
+  c_discovery: ['You ask good questions, I hear. Go on, ask me one.'],
+  c_framing: ['You\'re the one who finds out what\'s really wrong.'],
+  c_plan: ['Small slices, wasn\'t it? I like small slices.'],
+  c_design: ['They say your designs don\'t fall over. Ours could learn from that.'],
+  c_evals: ['You bring real numbers. That\'s rarer than you\'d think.'],
+  c_exec: ['Finally, someone who says it in plain words.'],
   first_strong: ['Is that the strong hire medal? They don\'t hand those out.', 'A strong hire. We\'re in good hands, then.'],
   scope: ['So you\'re the one who says no nicely. Good.', 'Held the Line, is it? I\'ll keep my extra asks to myself.'],
   injection: ['Caught an injection? Our security lead will want to shake your hand.', 'That\'s the injection medal. I feel safer already.'],
@@ -151,7 +174,7 @@ const SAY = {
   works: ['Master drafter! My desk could use a redesign.'],
   spire: ['You climbed the whole Spire? My knees hurt thinking about it.'],
 };
-const HAT_SAY = { crown: 'Nice crown. Should I bow?', hardhat: 'Expecting falling bricks?', laurel: 'Laurels! Very classical.', wizard: 'Love the robe. Is it for the magic or the pockets?', chicken: 'Is... is that a chicken with a lanyard?', robot: 'You\'re the most polite robot I\'ve met.', hoverboard: 'Does that thing need a licence?', skateboard: 'Mind the paving, it\'s new.', cape: 'Great cape. Watch the tram doors.', jetpack: 'Please don\'t light that near the trees.', tuxedo: 'Somebody has a board meeting.' };
+const HAT_SAY = { trailhat: 'Off on an expedition?', captain: 'Aye aye, captain.', tophat: 'Very grand. Is there a show tonight?', capecoat: 'Are you on a case?', blueprint: 'I can see the floor plan on your coat.', masterrobe: 'Are those real gold stars?', goggles: 'Doing some welding later?', cratepack: 'Need a hand with those crates?', banner: 'What are we celebrating?', magnifier: 'Did you lose something?', scooter: 'Ring the bell when you come round the corner!', crown: 'Nice crown. Should I bow?', hardhat: 'Expecting falling bricks?', laurel: 'Laurels! Very classical.', wizard: 'Love the robe. Is it for the magic or the pockets?', chicken: 'Is... is that a chicken with a lanyard?', robot: 'You\'re the most polite robot I\'ve met.', hoverboard: 'Does that thing need a licence?', skateboard: 'Mind the paving, it\'s new.', cape: 'Great cape. Watch the tram doors.', jetpack: 'Please don\'t light that near the trees.', tuxedo: 'Somebody has a board meeting.' };
 let lastSaid = '';
 /**
  * A line someone might say about what you're wearing, or null. chance: how often (0 to 1). Never the same line twice

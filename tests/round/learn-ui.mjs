@@ -44,6 +44,7 @@ for (const [label, vp] of sizes([['desktop', { width: 1280, height: 800 }], ['ph
   check(/Sam, a senior FDE/.test(pill), `first launch offers a guided round: "${pill.slice(0, 70)}"`);
   await shot('1-offer');
   await tap('#round .rd-guide-pill [data-a="x"]'); await sleep(200);
+  check(/gold arrow to \w+/.test(await $t('.rd-toast')), `and it says where to go instead ("${await $t('.rd-toast')}")`);
   check(!(await p.$('#round .rd-guide-pill')) && (await learn()).guide === 'skipped', 'I\'ll explore closes the offer and remembers it');
 
   // 2. The Learning Center is a building in the city and a game menu item.
@@ -98,19 +99,21 @@ for (const [label, vp] of sizes([['desktop', { width: 1280, height: 800 }], ['ph
   check(/Sam/.test(await $t('#round #coach')), 'Sam\'s card is on the brief');
   await dock(); await waitScr('discovery'); await sleep(200);
   check(!(await p.$('#round #hint')), 'paid hints are hidden in the guided round');
-  check(!!(await p.$('#round #coachPeek')), 'a line on top points to Sam\'s tip');
+  check(!!(await p.$('#round .fl-hud #coach')), 'Sam says who to start with while you walk');
+  check(await p.evaluate(() => { const b = document.querySelector('#round #coach'), h = b.closest('.fl-hud').getBoundingClientRect(); return [...b.querySelectorAll('*')].every(e => { const r = e.getBoundingClientRect(); return !r.width || (r.left >= h.left - 1 && r.right <= h.right + 1); }); }), 'Sam\'s tip fits the panel it sits in');
   // What a player can see and press, not only what exists: Sam's card once sat on top of the whole conversation.
   const reach = sel => p.evaluate(s => { const e = document.querySelector('#round ' + s); if (!e) return 'missing'; const x = e.getBoundingClientRect(), y = x.top + x.height / 2; if (y < 0 || y > innerHeight) return 'off screen';
     const t = document.elementFromPoint(x.left + x.width / 2, y); return t && t.closest(s) ? 'ok' : `under ${t ? t.id || t.className || t.tagName : 'nothing'}`; }, sel);
-  await tap('#round #peekUse'); await sleep(400);
+  await tap('#round #coachUse'); await sleep(400);
   for (const s of ['#say', '#q', '#ask']) { const r = await reach(s); check(r === 'ok', `${s} can be seen and pressed beside Sam's tip (${r})`); }
-  check((await p.evaluate(() => document.querySelector('#round #q').value.length)) > 10, 'Use this puts the suggestion in the question box');
+  check((await p.evaluate(() => document.querySelector('#round #q').value.length)) > 10, 'Sam\'s button puts the suggestion in the question box');
   await shot('4-discovery');
   let asked = 0;
   for (let k = 0; k < 14; k++) {
-    if (!(await p.$('#round #coachUse'))) break;
+    const use = await p.evaluate(() => { const b = document.querySelector('#round #coachUse'); return b ? b.textContent : ''; });
+    if (!use && k) break; if (/problem card/.test(use)) break;
     const before = await p.evaluate(() => window.__round.R.log.length);
-    await tap('#round #coachUse'); await sleep(250);
+    if (use) await tap('#round #coachUse'); await sleep(250); // the first question is already in the box
     const q = await p.evaluate(() => document.querySelector('#round #q')?.value || '');
     if (!q) { check(false, 'the suggestion fills the question box'); break; }
     await tap('#round #ask');
@@ -121,7 +124,7 @@ for (const [label, vp] of sizes([['desktop', { width: 1280, height: 800 }], ['ph
   const key = await p.evaluate(() => window.__round.sc.facts.filter(f => ['critical', 'trap'].includes(f.kind)).map(f => f.id));
   check(key.every(id => st.found.includes(id)), `following Sam's suggestions found every key fact in ${asked} questions (${st.found.join(',')})`);
   check(st.hints === 0, 'suggestions cost nothing');
-  check(/Why it mattered|found|means/i.test(await $t('#round #coach')), 'Sam explains the last answer');
+  check(asked >= 3 && !(await p.$('#round .frame.coach')), 'Sam\'s tips stay in one bar');
   await shot('5-after-asks');
   // Hide and show the card.
   await tap('#round #coachT'); await sleep(150);
@@ -168,6 +171,7 @@ for (const [label, vp] of sizes([['desktop', { width: 1280, height: 800 }], ['ph
   const after = await p.evaluate(() => JSON.parse(localStorage.getItem('fdeg2.pro') || '{"tier":2,"hist":[]}'));
   const closed = await p.evaluate(() => window.__events.filter(e => e[0] === 'round:closed').pop());
   check(!(await R()) && closed && closed[1].scenarioId === 'learn', 'closing the guided round returns to the Learning Center');
+  check(/on my own/i.test(await $t('#round .rd-guide-pill')), 'and Sam offers the next thing to do');
   check(after.tier === tierBefore.tier && (after.hist || []).length === (tierBefore.hist || []).length, 'the guided round does not change tier or history');
   check((await learn()).guide === 'done', 'the guided round is marked done');
   await sleep(1500);
