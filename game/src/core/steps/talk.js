@@ -85,7 +85,8 @@ export function reply(sc, R, turns, allow = '') {
   const ask = nextAsk(sc, R, turns, allow), t = turns[turns.length - 1], k = turns.length - 1, about = t.about || 'answer', met = metLast(sc, turns), asks = (sc.steps && sc.steps.exec) || [];
   const line = (key, l) => from(l, sc, R, key, k), again = k > 0 && turns.slice(0, k).some(x => flat(x.say) === flat(t.say));
   const gone = asks.length ? missing(sc, turns, asks) : null, best = turns.map(x => bits(sc, x.say, 'number').filter(b => b.about === 'number' || b.about === 'when')[0]).filter(Boolean).sort((a, b) => (b.about === 'number') - (a.about === 'number'))[0], bq = best ? best.q : '';
-  const bye = from(gone ? (bq && gone !== 'answer' ? BYE.part(bq, NEED[gone]) : BYE.open('', NEED[gone])) : bq ? BYE.took(bq) : BYE.good(), sc, R, 'bye');
+  const need = gone === 'number' && turns.some(x => hit(NUM, x.say)) ? 'that number' : NEED[gone]; // they gave a number, only not the one asked for
+  const bye = from(gone ? (bq && gone !== 'answer' ? BYE.part(bq, need) : BYE.open('', need)) : bq ? BYE.took(bq) : BYE.good(), sc, R, 'bye');
   const off = () => { const near = [...asks.map(a => a.ok_re), ...((sc.executive || {}).answer_kw || [])].some(re => hit(re, t.say)); if (near) land = 'mixed'; return near ? line('near', SAID.near) : line('round', SAID.round); }; // it touches the case, or it doesn't
   let nod = '', land = met ? 'good' : 'weak'; const b = again ? null : bits(sc, t.say, about).find(x => ask || !bq || !ANCHOR[x.about]), own = b && MET[b.about](b.q);
   if (!clear(sc, t.say)) nod = line('lost', SAID.lost);
