@@ -2,7 +2,7 @@
 from core import *
 from core import EMIT
 from kit import *
-from faces import head
+from faces import calm_slope, head
 
 
 # ------------------------------------------------------------ this module's own parts
@@ -149,9 +149,24 @@ def larchmont():
         window(s, q, 26, 7, 40, st, cols=1, rows=3, sill=st, lintel=st)
     m.box(0, 110, 12, 70, 0, H, front=f, side=s, top=False)
     cornice(m, 0, 110, 12, 70, H - 3, st, out=2)
-    hip_roof(m, 0, 110, 12, 70, H + 1.5, 25, 's1', over=3, seed=4)
-    ridge_cap(m, (113, 9, H + 1.5), (81, 41, H + 26.5), 's2')
-    m.box(27, 83, 40, 42, H + 26, H + 28, front='t2', side='t1', top='t3', solid=False, ground=False, cast=False)
+    tile = mix('q1', 'q2', .30)                # clay tiles: the only red roof in the district
+    hip_roof(m, 0, 110, 12, 70, H + 1.5, 25, tile, over=3, seed=4)
+    ridge_cap(m, (113, 9, H + 1.5), (81, 41, H + 26.5), 'q2')
+    m.box(27, 83, 40, 42, H + 26, H + 28, front='q2', side='q1', top='q3', solid=False, ground=False, cast=False)
+    # a little belfry on the ridge, white with a copper cap
+    BXX, BYY, BZ = 60, 41, H + 25
+    bf = front_face(12, 12, 'white')
+    bf.rect(0, 0, bf.w, 3, 'c4')
+    bf.hline(0, 3, bf.w, 's4')
+    for q in (3, 13):
+        bf.rect(q, 7, 8, 14, 'ink2')
+        bf.ellipse(q + 3.5, 8, 3.5, 3, 'ink2')
+        bf.glow(q, 7, 8, 14, 'warm', .8)
+    bf.rect(6, 11, 3, 4, 'y2')
+    bf.rect(16, 11, 3, 4, 'y2')
+    m.box(BXX - 6, BXX + 6, BYY - 5, BYY + 5, BZ, BZ + 12, front=bf, side='s5', top='c4', solid=False, ground=False)
+    m.box(BXX - 7, BXX + 7, BYY - 6, BYY + 6, BZ + 12, BZ + 13.5, front='white', side='s4', top='c4', solid=False, ground=False)
+    m.cone(BXX, BYY, 7.5, BZ + 13.5, BZ + 22, 't2')
     doorway(m, 63.5, 0, 12, 15, 26)
     sign(m, 'LARCHMONT', 81, 34.5, 12, face='g1', ink='y3', rim='g3', w=56, shade=False)
     # ---- the gabled bay: arched window onto the tellers
@@ -227,7 +242,8 @@ def larchmont():
     ck = Face(28, 28)
     clock(ck, 14, 14, 13.5, rim='y1', face='c4', t=(10, 9))
     raised(m, ck, 19, H2 + 6.3, BY - 3.6, 2, 'w1')
-    gable_roof(m, B0, B1, BY, 42, H2, 24, 's1', over=3, wall=g, wallside=st, seed=3)
+    gable_roof(m, B0, B1, BY, 42, H2, 24, tile, over=3, wall=g, wallside=st, seed=3)
+    calm_slope(m, tile)
     band(m, B0, B1, BY, 14, H2 - 2, 2.5, st, out=1)
     # weather vane on the gable
     m.box(25.5, 26.5, 0, 1, H2 + 25, H2 + 35, front='ink2', solid=False, ground=False, cast=False)
@@ -273,7 +289,7 @@ def larchmont():
     # ---- roof: a dormer over the name, the chimney
     d = front_face(16, 9, st)
     window(d, 4, 2, 24, 15, 'white', cols=3, rows=1, glow='warm')
-    dormer(m, 74, 90, 17, 34, H + 8, 9, d, rise=8, sidec='s2')
+    dormer(m, 74, 90, 17, 34, H + 8, 9, d, rise=8, base=tile, sidec='s2')
     chimney(m, 93, 46, H + 6, H + 40, 9, 9, br, pots=2, smoke=True)
     return m
 
