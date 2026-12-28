@@ -225,7 +225,8 @@ const DEFLECT = /^\s*(we('| wi)?ll (handle|figure|sort|deal|work|look)|it('?s| w
 // What a probe is about, and what a real answer to it has in it.
 function probeKind(sc, q) {
   const tp = [sc.curveball2 && sc.curveball2.teammate_probe, sc.curveball && sc.curveball.teammate_probe].filter(Boolean);
-  if (tp.includes(q)) return 'curve';
+  if (tp.some(t => q.startsWith(t))) return 'curve';
+  if (/"/.test(q)) return /worst thing/.test(q) ? 'write' : 'own'; // about their own piece, pile or call (samq.js): their words don't say what kind it is
   if (/written in a customer|upload|inject|untrusted|hidden instruction/i.test(q)) return 'inject';
   if (/tools? can write|worst thing/i.test(q)) return 'write';
   if (/how many examples|eval set|where do the labels/i.test(q)) return 'set';
@@ -239,6 +240,8 @@ function probeKind(sc, q) {
 }
 // Does the answer talk about what was asked at all (a shared content word)?
 const onTopic = (q, a) => { const qs = new Set(cw(q)); return cw(a).some(w => qs.has(w)); };
+// What an answer about their own piece, pile or call talks about: the cases that go wrong, who has them, what happens then.
+const OWN = /\b(wrong|miss(es|ed)?|right|cases?|piles?|label\w*|check\w*|review\w*|sampl\w*|by hand|queue\w*|wait(s|ing)?|retr(y|ies)|on call|covers?|stops?|stays?|until|the bar|\d+ ?%|\d+ (of|in) \d+|back (to|up)|fix\w*|notic\w*|alerts?|flag\w*|corrects?)\b/i;
 const specific = a => words(a) >= 12 && (/\d/.test(a) || /because|so that|which means|rules?|person|people|staff/i.test(a));
 function answerHits(sc, kind, a, q) {
   const ck = sc.checks;
@@ -252,6 +255,7 @@ function answerHits(sc, kind, a, q) {
     case 'speed': return saysSpeed(a);
     case 'agent': return /fixed|steps|workflow|in order|predictable|branch|choose|decid/i.test(a);
     case 'loop': return new RegExp(PEOPLE.source + '[^.]{0,40}\\b(approv|review|sign|confirm|decid|check)', 'i').test(a);
+    case 'own': return specific(a) && OWN.test(a);
     case 'cut': return /\b(cut|drop|defer|later|postpone|push back)/i.test(a) && words(a) >= 6;
     default: return specific(a) && onTopic(q, a);
   }
