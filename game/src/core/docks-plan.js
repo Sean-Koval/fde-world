@@ -67,7 +67,9 @@ export function makeVoyage(jobId, seed, opts = {}) {
     v.asks = shuffled(r, [...hidden.map(id => ({ f: id, q: factOf(p, id).q })), ...quiet.map(f => ({ f: f.id, q: f.q, quiet: true })), ...shuffled(r, p.chat).slice(0, 2).map(c => ({ q: c.q, says: c.says, idle: true }))]);
   } else v.asks = [];
   const B = opts.cut && CUTS[p.id];
-  if (B) { const rb = rng(subSeed(seed, 23)), need = rb() < 0.5 ? 0 : 1; v.big = { id: B.crate, need, how: 'whole', base: copy(crateIn(v, B.crate)), ways: shuffled(rb, [0, 1, 'layers']), note: { who: B.slices[need].who, says: B.slices[need].says } }; v.crates = cutCrates(v, need); }
+  if (B) { const rb = rng(subSeed(seed, 23)), need = rb() < 0.5 ? 0 : 1; v.big = { id: B.crate, need, how: 'whole', base: copy(crateIn(v, B.crate)), ways: shuffled(rb, [0, 1, 'layers']), note: { who: B.slices[need].who, says: B.slices[need].says } }; v.crates = cutCrates(v, need);
+    // at level 4 nobody tells you which part they need first: one question brings it out, and you may ask one more
+    if (p.level >= 4) { v.big.ask = true; v.rules = { ...R, asks: R.asks + 1 }; v.asks.splice(Math.floor(rb() * (v.asks.length + 1)), 0, { q: CUT_Q, cut: true }); } }
   v.best = bestPlan(v).day;
   v.deadline = v.best + R.slack;
   v.newsDay = change ? Math.max(3, Math.round(v.deadline * 0.34)) : null;
@@ -104,7 +106,8 @@ export const wellCut = v => (v.big ? cutVoyage(v, v.big.need) : v);
 export const cutRight = v => !v.big || v.big.how === v.big.need;
 export const crateIn = (v, id) => v.crates.find(c => c.id === id) || null;
 export const toldFacts = v => v.facts.filter(id => !v.hidden.includes(id)).map(id => factOf(v.p, id));
-export function answerTo(v, k) { const a = v.asks[k]; if (!a) return null; const f = a.f && factOf(v.p, a.f); return f ? { who: f.who, says: a.quiet ? f.quiet : f.says, useful: !a.quiet } : { who: 'Marlo, dock hand', says: a.says, useful: false }; }
+const CUT_Q = 'If only a part of it could be ready first, whose would it be?';
+export function answerTo(v, k) { const a = v.asks[k]; if (!a) return null; if (a.cut) return { ...v.big.note, useful: true }; const f = a.f && factOf(v.p, a.f); return f ? { who: f.who, says: a.quiet ? f.quiet : f.says, useful: !a.quiet } : { who: 'Marlo, dock hand', says: a.says, useful: false }; }
 export const binOf = c => c.bin;
 export const mustSail = v => v.crates.filter(c => c.bin === 'now').map(c => c.id);
 const live = (v, id) => { const c = crateIn(v, id); return !!c && (c.bin === 'now' || c.bin === 'opt'); };

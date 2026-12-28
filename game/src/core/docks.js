@@ -21,7 +21,7 @@ export const LEVELS = [
   { n: 1, name: 'Deckhand', blurb: 'Read what the customer told you, then sort the crates and put them in order. The chart shows who is waiting for what. A job with two stars comes back with a big crate to cut.' },
   { n: 2, name: 'Loader', blurb: 'One crate is too big to sail whole, so you cut it first. Longer waits, and now and then news once you are under way.' },
   { n: 3, name: 'Mate', blurb: 'The chart stops showing who has to wait, some facts only come out if you ask, and plans change at sea.' },
-  { n: 4, name: 'Harbour master', blurb: 'More to find out, more to load, and news at sea every time.' },
+  { n: 4, name: 'Harbour master', blurb: 'More to find out, more to load, and news at sea every time. Nobody tells you which part of the big crate they need first unless you ask.' },
 ];
 export const puzzleById = id => PUZZLES.find(p => p.id === id) || null;
 export const levelPuzzles = n => PUZZLES.filter(p => p.level === n);
