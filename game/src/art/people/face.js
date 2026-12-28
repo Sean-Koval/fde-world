@@ -121,7 +121,7 @@ function beardStamp(R, spec, J, rel, facing, dab, hair) {
   }
 }
 function glassesStamp(R, spec, J, rel, facing, turn) {
-  const worn = spec.worn || {}, gog = worn.face === 'goggles', shades = worn.face === 'shades' || gog, mono = worn.face === 'monocle', fr = hexRgb(gog ? '#c08030' : mono ? '#d9a13a' : GLASS[spec.glasses] || (shades ? '#1b1726' : '#2e2738'));
+  const worn = spec.worn || {}, gog = worn.face === 'goggles', shades = worn.face === 'shades' || gog, mono = worn.face === 'monocle', fr = hexRgb(gog ? '#6b3a24' : mono ? '#ffe08a' : GLASS[spec.glasses] || (shades ? '#1b1726' : '#2e2738'));
   const fw = J.face.w, H = [1, 2], lens = [70, 78, 112], shine = [190, 225, 245];
   for (const s of [1, -1]) {
     if (mono && s < 0) continue;

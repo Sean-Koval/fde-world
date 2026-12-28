@@ -272,9 +272,13 @@ export function drawHeadwear(R, spec, J, pose) {
       R.cup(at([0, 4.4, -0.6]), at([0, 5.4, -0.6]), 14, 13.4, b, HAT, { side: M[0], paint: (x, y, z, p) => { if (sin(Math.hypot(x, z) * 2.6) < -0.4) p.b -= 0.5; } });
       R.cup(at([0, 5.2, -0.6]), at([0, 11, -0.6]), 9.2, 8.2, b, HAT, { side: M[0], paint: (x, y, z, p, H) => { if (!H.cap && y < 1.8) p.m = band; else if (sin(y * 3) < -0.5) p.b -= 0.5; } }); return;
     }
-    case 'laurel': {
+    case 'laurel': { // two branches of long leaves, meeting at the back, with a gap over the brow
       const g = R.m('gold');
-      for (let i = 0; i < 14; i++) { const a = -PI + (i + 0.5) * 2 * PI / 14, u = Math.abs(a) < 0.5 ? 0 : 1; if (u) R.ell(at([sin(a) * 9.2, 5.6 + (i % 2) * 1.1, cos(a) * 9.2 - 0.6]), [1.5, 1.9, 1.5], M, g, HAT); }
+      for (const sd of [1, -1]) for (let i = 0; i < 7; i++) {
+        const a = sd * (0.34 + i * 0.42), p = [sin(a) * 9.0, 4.4 + i * 0.1, cos(a) * 9.0 - 0.6], f = a - sd * 0.42;
+        R.cone(at(p), at([sin(f) * 9.6, 7.6 + i * 0.1, cos(f) * 9.6 - 0.6]), 1.1, 0.35, g, HAT, { bias: i % 2 ? -0.5 : 0.5 });
+        R.cone(at(p), at([sin(f) * 9.9, 3.0 + i * 0.1, cos(f) * 9.9 - 0.6]), 0.9, 0.3, g, HAT, { bias: -0.5 });
+      }
       return;
     }
     case 'wizard': {

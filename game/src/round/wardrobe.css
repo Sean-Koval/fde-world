@@ -50,7 +50,7 @@
 .rd .wd-slot.pinned::after { content: 'On'; position: absolute; top: 4px; right: 4px; font-family: var(--pixel-face); font-size: 12px; color: #1b1726; background: var(--ok); padding: 2px 4px; }
 .rd .wd-slot.got .aw-img { filter: drop-shadow(2px 4px 0 #0005); }
 
-.rd .wd-shelf.craft { grid-template-columns: repeat(3, 1fr); } .rd .wd-slot .aw-seg { width: 72px; height: 8px; margin: 0; }
+.rd .wd-shelf.craft { grid-template-columns: repeat(3, 1fr); } .rd .wd-shelf.side { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 0; padding-inline: 0; } .rd .wd-slot .aw-seg { width: 72px; height: 8px; margin: 0; } .rd .wd-shelf.side .aw-seg { width: 60px; }
 .rd .wd-near { border-left-color: var(--gold); } .rd .wd-nh { font-family: var(--pixel-face); font-size: 21px; font-weight: 400; color: var(--gold); }
 .rd .wd-nr { appearance: none; display: grid; grid-template-columns: 40px minmax(0, 1fr); justify-items: center; gap: 12px; align-items: center; width: 100%; padding: 6px 4px; border: 0; border-top: 1px solid #ffffff14; background: none; color: inherit; text-align: left; cursor: pointer; }
 .rd .wd-nr > span { width: 100%; } .rd .wd-nr b { font-family: var(--pixel-face); font-size: 14px; font-weight: 400; } .rd .wd-nr small { font-size: 12px; color: var(--ui-dim); } .rd .wd-nr:hover { background: #ffffff0f; }
