@@ -12,10 +12,11 @@ import { BENCH } from './bench-bank.js';
 export { BENCH };
 export const benchOf = id => BENCH[id] || null;
 const mix = (r, a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// One of `list` the player didn't get last time, when there is another.
-const fresh = (r, list, last) => { const free = list.filter(s => !last.includes(s.id)); return (free.length ? mix(r, free) : mix(r, list))[0]; };
+// In the order to deal them: what the player has never had, in any order, then what they had longest ago. last: newest first.
+const queue = (r, list, last) => mix(r, list.filter(s => !last.includes(s.id))).concat(last.slice().reverse().map(id => list.find(s => s.id === id)).filter(Boolean));
+const fresh = (r, list, last) => queue(r, list, last)[0];
 
-// Deal the exercise for a lesson. last: the ids it used on the previous visit (learn.did[id].last).
+// Deal the exercise for a lesson. last: the ids it used on earlier visits, newest first (learn.did[id].last).
 export function makeBench(id, seed = Date.now(), last = []) {
   const B = BENCH[id]; if (!B) return null;
   const r = rng(seed), out = { id, kind: B.kind, verb: B.verb, ic: B.ic || '', ask: B.ask, seed: Number(seed) >>> 0 };
@@ -27,8 +28,7 @@ export function makeBench(id, seed = Date.now(), last = []) {
     return { ...out, scene: s.scene, bins: B.bins, ids: [s.id], items: items.map(([k, t, bin, why, no]) => ({ id: k, t, bin, why, no: no || {} })) };
   }
   if (B.kind === 'weak') {
-    const free = B.sets.filter(s => !last.includes(s.id)), rest = B.sets.filter(s => last.includes(s.id));
-    const sets = mix(r, free).concat(mix(r, rest)).slice(0, B.deal || 2);
+    const sets = queue(r, B.sets, last).slice(0, B.deal || 2);
     return { ...out, ids: sets.map(s => s.id), sets: sets.map(s => ({ ...s, boxes: s.boxes.map(([k, t, kind]) => ({ id: k, t, kind })), fixes: mix(r, s.fixes).map(([t, ok, run]) => ({ t, ok, run })) })) };
   }
   if (B.kind === 'build') { const s = fresh(r, B.sets, last); return { ...out, ids: [s.id], scene: s.scene, reader: B.reader, slots: s.slots.map(x => ({ id: x.id, label: x.label, opts: mix(r, x.opts).map(([t, v, say]) => ({ t, v, say })) })) }; }
