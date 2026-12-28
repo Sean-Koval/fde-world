@@ -144,10 +144,16 @@ export class OfficeScene extends Phaser.Scene {
       ...this.info.screens.map(([x, y, w, h]) => [x + w / 2, y + h / 2 + 8, w * 0.95, 0.42 * dark, 'cool', h * 1.4])];
     // the ceiling lights are on where people still are: a pool in each room, two or three in a long one
     for (const r of this.roomBoxes()) { if (this.plan.rooms[r.k]?.out) continue; const n = Math.max(1, Math.round(r.w / 190)), m = Math.max(1, Math.round(r.h / 170)); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = r.cx + ((i + 0.5) / n - 0.5) * r.w, y = r.cy + ((j + 0.5) / m - 0.5) * r.h; if (this.f.g.at(Math.floor(x / U), Math.floor(y / U)) === r.k) lamps.push([x, y, Math.min(130, r.w / n * 0.72), 0.2 * dark + 0.05, 'room', Math.min(110, r.h / m * 0.72)]); } }
+    // whoever is still at work where none of that reaches gets a little light of their own
+    const lit = (x, y) => lamps.reduce((s, [a, b, r, k, , ry = r]) => { const d = Math.hypot((x - a) / r, (y - b) / ry); return d < 1 && this.f.roomAt(a, b) === this.f.roomAt(x, y) ? s + k * (1 - d) ** 2 : s; }, 0);
+    for (const p of [...Object.values(this.plan.people || {}), ...(this.plan.staff || []).filter(p => p.work && !p.walk), ...(this.plan.extras || []).map(p => (Array.isArray(p) ? { x: p[0], y: p[1] } : p))]) { const x = p.x * U, y = p.y * U - 8; if (lit(x, y) < 0.07 * dark && !this.plan.rooms[this.f.g.at(Math.floor(x / U), Math.floor(y / U))]?.out) lamps.push([x, y, 58, 0.17 * dark, 'room', 44]); }
     const q = nightLight(this.f.g, { dark, lamps, out: k => !!this.plan.rooms[k]?.out });
     this.textures.addCanvas('night_shade', q.shade); this.textures.addCanvas('night_glow', q.glow);
     this.add.image(q.x, q.y, 'night_shade').setOrigin(0).setScale(q.shadeScale).setDepth(9000).setBlendMode(Phaser.BlendModes.MULTIPLY);
-    this.add.image(q.x, q.y, 'night_glow').setOrigin(0).setScale(q.glowScale).setDepth(9001).setBlendMode(Phaser.BlendModes.ADD);
+    // The light lies on the floor and the walls, under everyone: people stand in front of it. A fainter coat over the room
+    // keeps the furniture and their clothes in the same light without washing out a face.
+    const glow = (depth, a) => this.add.image(q.x, q.y, 'night_glow').setOrigin(0).setScale(q.glowScale).setDepth(depth).setBlendMode(Phaser.BlendModes.ADD).setAlpha(a);
+    glow(-6, 0.8); glow(9001, 0.5);
   }
   roomBoxes() {
     if (this._rooms) return this._rooms; const g = this.f.g, m = {};
