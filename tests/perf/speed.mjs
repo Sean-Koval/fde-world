@@ -21,7 +21,7 @@ let bad = 0; const check = (ok, t) => { console.log((ok ? 'ok   ' : 'FAIL ') + t
 const page = readFileSync(path.join(dir, 'index.html'), 'utf8'), files = readdirSync(path.join(dir, 'assets')), size = (f) => statSync(path.join(dir, 'assets', f)).size, zip = (f) => gzipSync(readFileSync(path.join(dir, 'assets', f))).length;
 const first = [...new Set([...page.matchAll(/(?:src|href)="\.\/assets\/([^"]+)"/g)].map(m => m[1]))], kb = Math.round(first.reduce((a, f) => a + zip(f), gzipSync(page).length) / 1024);
 check(files.length < 200, `the published page is ${files.length + 1} files (the host takes 256)`);
-check(kb < 1300, `the code and styles the first street needs: ${kb} KB on the wire (limit 1300)`);
+check(kb < 850, `the code and styles the first street needs: ${kb} KB on the wire (limit 850)`);
 check(!first.some(f => /companies|scenarios|round-|Zone|Office|words/.test(f)), 'company text, the round, insides and side areas are not fetched before the street');
 check(files.filter(f => /^ground_/.test(f)).length === 8 && files.filter(f => /^ground_/.test(f)).every(f => size(f) < 900e3), 'both streets are painted ahead of time, in four seasons');
 
