@@ -135,6 +135,20 @@ function meterHTML(B, d) {
   }
   return out.length ? `<div class="wk-meters">${out.join('')}</div>` : '';
 }
+// Where the time and the money go, part by part: the longest first, with the live target or the cap marked on the bar.
+const twoFigures = v => { const e = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, v))) - 1); return (Math.round(v / e) * e).toLocaleString('en-US'); };
+function spendBar(rows, total, cap, say) {
+  const max = Math.max(total, cap || 0) || 1, top = rows.filter(r => r.v > 0), hue = r => `wk-c-${partById(r.id).color}`;
+  return `<div class="wk-sbar">${top.map(r => `<i class="${hue(r)}" style="width:${(r.v / max * 100).toFixed(2)}%"></i>`).join('')}${cap ? `<b style="left:${(cap / max * 100).toFixed(2)}%"></b>` : ''}</div>
+    <p class="wk-slist">${top.slice(0, 4).map(r => `<span><i class="${hue(r)}"></i>${esc(partById(r.id).name)} ${say(r.v)}</span>`).join('')}${top.length > 4 ? `<span>${top.length - 4} more</span>` : ''}</p>`;
+}
+function spendHTML(B, d) {
+  const L = latencyOf(B, d), K = costOf(B, d), n = B.napkin, month = n ? (n.per === 'day' ? n.n * 30 : n.n) * K.cents / 100 : 0;
+  // Minutes or an hour of waiting has its own event: a bar of it says nothing.
+  const time = B.latency && L.ms && L.ms < 60000 ? `<div class="wk-spend"><div class="wk-sh"><span>Where the time goes</span><span class="${L.ms > B.latency ? 'over' : ''}">${secs(L.ms)} of ${secs(B.latency)} at p95</span></div>${spendBar(L.steps.map(x => ({ id: x.id, v: x.ms })), L.ms, B.latency, v => (v < 100 ? `${v} ms` : secs(v)))}</div>` : '';
+  const money = K.cents ? `<div class="wk-spend"><div class="wk-sh"><span>Where the money goes</span><span class="${B.maxCost != null && K.cents > B.maxCost ? 'over' : ''}">${K.cents.toFixed(2)}${B.maxCost != null ? ` of ${B.maxCost.toFixed(2)}` : ''} cents a request</span></div>${spendBar(K.lines.map(x => ({ id: x.id, v: x.cents })), K.cents, B.maxCost, v => v.toFixed(2))}${month ? `<p class="mute sm">About $${twoFigures(month)} a month at their usual volume.</p>` : ''}</div>` : '';
+  return time + money;
+}
 function briefHTML(b, st) {
   const B = briefNow(b, st.curved), base = new Set(reqChips(st.job ? briefById(st.id) : b)), chips = reqChips(B);
   const curve = st.job ? st.job.notes.map(x => `<div class="wk-curve"><b>${esc(x.who)}:</b> "${esc(x.says)}"</div>`).join('')
@@ -243,7 +257,7 @@ function resultHTML(st) {
   const chips = `<div class="wk-reqs">${reqChips(briefNow(b, st.curved)).map(c => `<span class="wk-req">${esc(c)}</span>`).join('')}</div>`;
   return `<div class="wk-table wk-out2"><div><div class="cr-card wk-bcard"><div class="cr-tag">${st.job ? 'Today\'s commission' : 'Traffic run'} · ${esc(b.company)}</div><div class="wk-btitle">${esc(b.title)}</div>${chips}</div>
     <div class="wk-runwrap">${boardHTML(st.design, { mode: 'view' })}<div class="wk-fly" aria-hidden="true"></div></div>
-    ${meterHTML(B, st.design)}<p class="mute sm wk-key">${done ? (o.weak.length ? 'A red number marks where that event broke the line.' : 'Every event went through.') : 'The day is running.'}</p></div>
+    <p class="mute sm wk-key">${done ? (o.weak.length ? 'A red number marks where that event broke the line.' : 'Every event went through.') : 'The day is running.'}</p>${done ? spendHTML(B, st.design) : meterHTML(B, st.design)}</div>
     <div>${summary}<div class="wk-evs" aria-live="polite">${evs}</div>${skip}${reveal}${done && o.review ? reviewTalk(st, o) : ''}</div></div>`;
 }
 // Number the parts that gave way, with the event that broke them.

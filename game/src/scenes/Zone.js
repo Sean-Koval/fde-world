@@ -196,8 +196,7 @@ export class ZoneScene extends Phaser.Scene {
       if (p.name.startsWith('tree')) this.occ.add({ id: `${p.name}@${p.x},${p.y}`, kind: 'prop', rect: { x: left, y: top, w: m.w, h: m.h }, front: p.y, parts: [obj] });
       if (p.name === 'lamp') {
         const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
-        const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
-        glow.setTint(glowTint(moodAt(this.zoneId).lamp)); this.lamps.push({ obj, glow, pool });
+        glow.setTint(glowTint(moodAt(this.zoneId).lamp)); this.lamps.push({ obj, glow });
       }
     }
     // tall grass, ferns, reeds and wildflowers on the zone's own lawns (outdoors only); they block nobody
@@ -438,7 +437,7 @@ export class ZoneScene extends Phaser.Scene {
     const c = skyAt(dark, this.L.indoor ? undefined : world.sky), lit = litAt(dark);
     this.night.setAmbient(c, lit, dark).setVisible(dark > 0.01 && !this.L.ownLight); // a room with its own lamps lights itself (plan-room.js)
     const glowLit = this.L.indoor ? Math.max(0, Math.min(1, ((world.darkness || 0) - 0.22) / 0.35)) : lit;
-    for (const l of this.lamps) { if (l.sconce) { l.glow.setAlpha(0.25 + glowLit * 0.6); continue; } l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.1); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
+    for (const l of this.lamps) { if (l.sconce) { l.glow.setAlpha(0.25 + glowLit * 0.6); continue; } l.glow.setAlpha(lit * 0.95); const ff = frame('props', lit > 0.2 ? 'lamp_lit' : 'lamp'); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     this.winGlow?.setAlpha(0.3 + lit * 0.7);
     for (const o of this.litParts) o.setAlpha(lit);
   }

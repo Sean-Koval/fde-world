@@ -20,6 +20,14 @@
 .wk-meter.over .wk-bar i { background: var(--no); }
 .wk-mv { flex: 0 0 auto; font: 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .wk-meter.over .wk-mv { color: var(--no); }
+/* where the time and the money go */
+.wk-spend { margin-top: 12px; }
+.wk-sh { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; } .wk-sh :first-child { font: 14px/1.3 var(--pixel-face); color: #b6e1f0; } .wk-sh .over { color: var(--no); font-weight: 600; }
+.wk-sbar { position: relative; display: flex; height: 14px; margin: 5px 0; background: var(--ui-well); border: 2px solid var(--ui-line); }
+.wk-sbar i { flex: 0 0 auto; background: var(--pc); box-shadow: inset 0 2px 0 #ffffff33, inset -1px 0 0 var(--ui-line); }
+.wk-sbar b { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--gold); }
+.wk-slist { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; font-size: 13px; color: var(--ui-dim); } .wk-slist i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; background: var(--pl); }
+.wk-spend .mute { margin: 2px 0 0; }
 /* the menu */
 .wk-level.locked { color: var(--ui-dim); }
 .wk-lh { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .wk-lh .mute { display: inline-flex; align-items: center; gap: 4px; }

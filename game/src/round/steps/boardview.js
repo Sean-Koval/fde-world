@@ -7,7 +7,7 @@ import { esc } from '../../core/text.js';
 import { calmMotion } from '../../core/settings.js';
 import { $, $$, sfx } from '../dom.js';
 import { BW, BH, NW, NH, TW, KINDS, WHOS, MAX_NODES, addNode, addEdge, setWho, removePiece, nodeOf, tidy, tallSpot, costOf, usd } from '../../core/steps/board.js';
-import { boardNext, settleAt, clearSpot, linkNew, splitEdge } from '../../core/steps/boardedit.js';
+import { boardNext, settleAt, clearSpot, linkNew, splitEdge, makeRoom } from '../../core/steps/boardedit.js';
 
 const PALETTE = [['in', null, 'Comes in', 'What starts it'], ['step', 'rules', 'Rules or code', 'Same facts, same result'], ['step', 'model', 'Model', 'Reads, writes, suggests'], ['step', 'person', 'Person', 'Decides or checks'], ['sys', null, 'Their system', 'Where records live'], ['out', null, 'Goes out', 'What someone gets']];
 const HINT = { in: 'What arrives, and from whom?', rules: 'What does it check or do?', model: 'What does it read, and what does it give back?', person: 'Who, and what do they decide?', sys: 'Which system of theirs?', out: 'What goes out, and to whom?' };
@@ -163,7 +163,7 @@ export function mountBoard(el, o) {
     shut(); if (b.nodes.length >= MAX_NODES) { sfx('fail'); say('The board is full.'); if (o.onFull) o.onFull(); return; } snap();
     const from = last && nodeOf(b, last) ? last : (b.nodes.filter(n => n.k !== 'sys').slice(-1)[0] || {}).id, spot = at ? { [X]: at[0], [Y]: at[1] } : tall ? tallSpot(b, from) : {}, n = addNode(b, k, { after: from, ...(w ? { who: w } : {}), ...spot });
     if (o.chain && !at) chain(n);
-    if (at && !tall) { const e = onto && b.edges.find(q => q.id === onto); if (e && splitEdge(b, e.id, n.id)) say('It goes between the two pieces.'); Object.assign(n, clearSpot(b, n.id, n.x, n.y, { h: height() })); }
+    if (at && !tall) { const e = onto && b.edges.find(q => q.id === onto); if (e && splitEdge(b, e.id, n.id)) { makeRoom(b, n.id); say('It goes between the two pieces.'); } else Object.assign(n, clearSpot(b, n.id, n.x, n.y, { h: height() })); }
     sfx('pop'); change('add'); say(`${label(n)} added`); pick(n.id, true); const x = $(`[data-id="${n.id}"]`, nodesEl); if (x) { if (!calmMotion()) x.classList.add('pop'); if (!tall) try { x.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* jsdom */ } }
   }
 
@@ -197,8 +197,11 @@ export function mountBoard(el, o) {
     el.addEventListener('keydown', key); addEventListener('keydown', loose);
   } else nodesEl.onclick = e => { const x = e.target.closest('.bd-n'); if (x && o.onPick) o.onPick(x.dataset.id); };
   const clamp = (v, m) => Math.max(4, Math.min(m - 4, v));
-  // A piece drawn again after an undo has lost the keyboard: the next Ctrl Z still belongs to the board.
-  function loose(e) { if (!dead && !e.defaultPrevented && el.isConnected && document.activeElement === document.body && (e.ctrlKey || e.metaKey) && !document.querySelector('#round .rd-over')) key(e); }
+  // With nothing else holding the keyboard, Ctrl Z and the numbers on the pieces still belong to the board.
+  function loose(e) {
+    if (dead || e.defaultPrevented || !el.isConnected || document.activeElement !== document.body || document.querySelector('.rd-over, .rd-sheet, .ui-back:not(.hidden)')) return;
+    if (e.ctrlKey || e.metaKey) key(e); else if (!e.altKey && !join && !asking && !e.repeat && /^[1-6]$/.test(e.key) && PAL[+e.key - 1]) { e.preventDefault(); add(PAL[+e.key - 1][0], PAL[+e.key - 1][1]); }
+  }
   function key(e) {
     if ((e.ctrlKey || e.metaKey) && ['z', 'y'].includes(e.key.toLowerCase()) && !e.target.matches('input, textarea')) { e.preventDefault(); if (e.shiftKey || e.key.toLowerCase() === 'y') redoOne(); else undoOne(); return; }
     if (e.key === 'Escape' && (join || sel)) { e.stopPropagation(); e.preventDefault(); if (join) { join = null; el.classList.remove('joining'); inspect(); } else pick(null); return; }

@@ -56,6 +56,7 @@ export class Brollies {
 
 const MARKS = {
   '!': ['..##..', '..##..', '..##..', '..##..', '......', '..##..'],
+  heart: ['.#..#.', '######', '######', '.####.', '..##..', '......'],
   note: ['..###.', '..#.#.', '..#...', '.##...', '###...', '.#....'],
 };
 export function emote(scene, sprite, kind) {
@@ -63,7 +64,7 @@ export function emote(scene, sprite, kind) {
   if (!scene.textures.exists(key)) {
     const [c, x] = artCanvas(11, 12), put = (col, a, b, w, h) => { x.fillStyle = col; x.fillRect(a, b, w, h); };
     put(INK, 2, 0, 18, 20); put(INK, 0, 2, 22, 16); put('#fffaf0', 2, 2, 18, 16); put(INK, 9, 20, 5, 2); put('#fffaf0', 10, 18, 3, 2); put(INK, 11, 22, 1, 1);
-    MARKS[kind].forEach((row, r) => [...row].forEach((ch, q) => { if (ch === '#') put(kind === '!' ? '#c2453c' : '#2c6e66', 5 + q * 2, 4 + r * 2, 2, 2); }));
+    MARKS[kind].forEach((row, r) => [...row].forEach((ch, q) => { if (ch === '#') put(kind !== 'note' ? '#c2453c' : '#2c6e66', 5 + q * 2, 4 + r * 2, 2, 2); }));
     addArt(scene.textures, key, c);
   }
   const im = scene.add.image(sprite.x, sprite.y - 33, key).setOrigin(0.5, 1).setDepth(sprite.depth + 40), t0 = scene.time.now;

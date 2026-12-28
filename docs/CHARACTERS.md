@@ -64,7 +64,8 @@ two, a `group` of three, something to `look` at) and `world/activity-art.js` sea
 bubble. What someone wants to do comes from their own habits and the hour (`wishes` in `world/residents.js`); in the rain
 nobody sits, two in three open an umbrella (`world/brolly.js`, with the `brolly` and `brollywalk` movements) and the rest
 hurry. `world/visits.js` sends people into businesses and home at night. `world/streetnews.js` has a neighbour come over after a round, a side
-area or a medal. All words are in `data/street.json`: 100 characters at most, no company's problem, no figures. They come off a shuffled deck
+area or a medal. Two neighbours bring a dog (`art/dog.js`, `world/dogs.js`), and
+people who `wait` on a platform ride the tram (`world/riders.js`). All words are in `data/street.json`: 100 characters at most, no company's problem, no figures. They come off a shuffled deck
 (`draw`), so nothing repeats back to back. A new activity is a spot in `routines.js` plus one `act('...')` line.
 
 ## Portraits

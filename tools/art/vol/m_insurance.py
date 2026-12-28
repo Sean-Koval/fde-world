@@ -659,7 +659,7 @@ def northfield():
     """Northfield Commercial: a brick warehouse under a saw-tooth roof, let to small shops at street level; tank, fire escape, roof cafe."""
     m = Model('co_northfield')
     H, Y, YB, W = 73, 14, 80, 81
-    br = mix('w2', 'r1', .42)
+    br = mix('n0', 'w3', .42)          # buff stock brick, sooted by the works
     slab(m, 4, 101, -10, 24, 's4')
     f = front_face(W, H)
     bricks(f, 0, 0, f.w, f.h, br, seed=5)

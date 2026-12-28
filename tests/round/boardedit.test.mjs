@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { runCase } from '../../game/src/core/steps/cases.js';
 import { emptyBoard, cleanBoard, addNode, addEdge, routes, boardText, NW, NH } from '../../game/src/core/steps/board.js';
-import { boardNext, settleAt, clearSpot, linkNew, splitEdge, cardOrder, placeCard, planNext, pastedCards } from '../../game/src/core/steps/boardedit.js';
+import { boardNext, settleAt, clearSpot, linkNew, splitEdge, makeRoom, cardOrder, placeCard, planNext, pastedCards } from '../../game/src/core/steps/boardedit.js';
 import { planLoad } from '../../game/src/core/steps/planread.js';
 import { newWork, cleanWork, workOf } from '../../game/src/core/steps/work.js';
 import { stepScores } from '../../game/src/core/steps/score.js';
@@ -47,6 +47,11 @@ check(broke > 5 && held > 300, `both kinds were tried (${broke}, ${held})`);
   const o = linkNew(b, c.id, 'out', null, { x: 700, y: 300 }); check(o && b.edges.some(q => q.a === c.id && q.b === o.id), 'a link let go on an empty spot makes the piece and the arrow'); check(!linkNew(b, o.id, 'step', 'rules', {}), 'nothing follows a way out'); check(!linkNew(b, c.id, 'in', null, {}), 'nothing leads to a way in');
 }
 
+{ // room is made between two close pieces, and a full row is laid out again; nothing ever lies on anything
+  const apart = b => b.nodes.every(p => b.nodes.every(q => p === q || Math.abs(p.x - q.x) >= NW || Math.abs(p.y - q.y) >= NH));
+  for (const len of [2, 3, 4, 5, 9]) { const b = emptyBoard(); let was = null; for (let i = 0; i < len; i++) { const q = addNode(b, i ? 'step' : 'in', { after: was, t: 'p' + i, ...(i ? { who: 'rules' } : {}) }); if (was) addEdge(b, was, q.id); was = q.id; }
+    const e = b.edges[0], m = addNode(b, 'step', { who: 'person', t: 'new', x: 200, y: 50 }); splitEdge(b, e.id, m.id); makeRoom(b, m.id); check(apart(b) && b.nodes.every(q => q.x >= 0 && q.x <= 1240 - NW && q.y >= 0 && q.y <= 640 - NH), `${len} in a row: a piece between the first two has room`); }
+}
 /* cards: an order for the eye, never for the score */
 check(cardOrder([3, 3, 9, 1], 4).join() === '3,1,0,2', 'a broken order is mended'); check(cardOrder(undefined, 3).join() === '0,1,2', 'an old save has none');
 check(placeCard([0, 1, 2], 3, 2, 0).join() === '2,0,1' && placeCard([2, 0, 1], 3, 2).join() === '0,1,2' && placeCard(null, 3, 1, 1).join() === '0,2,1', 'a card goes before another, or to the end');
