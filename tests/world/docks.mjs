@@ -168,6 +168,23 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   await stand('mast'); await sleep(250);
   check(await page.evaluate(() => window.__world.zone.active?.kind === 'mast') && brd.flags.length === 4 && brd.flags.every(n => n === 0), 'the signal mast can be read: four levels, no flags filled yet');
 
+  // 3b. the cutting yard: read from in front of it and from behind it, never walked through, and it opens the jobs
+  const yard = () => page.evaluate(() => { const z = window.__world.zone; return { kind: z.active?.kind, y: z.yard.y, x: z.yard.x, py: z.player.y, info: z.L.info(z, { kind: 'yard' }) }; });
+  const yardAt = (dy) => page.evaluate((d) => { const z = window.__world.zone; z.target = null; z.player.body.reset(z.yard.x, z.yard.y + d); }, dy);
+  await yardAt(11); await sleep(300); const front = await yard();
+  await zoneHold('ArrowUp', () => false, 900); const push = await yard();
+  await yardAt(-14); await sleep(300); const back = await yard();
+  check(front.kind === 'yard' && back.kind === 'yard' && front.info.title === 'The cutting yard' && /too big to sail/.test(front.info.status), `the cutting yard can be read from both sides (${front.kind}, ${back.kind})`);
+  check(push.py > push.y, `you can't walk through the big crate (${Math.round(push.py)} against ${push.y})`);
+  await yardAt(11); await sleep(300); await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  check(await waitDom(() => !!document.querySelector('#round [data-job]')), 'pressing E at the cutting yard opens the jobs');
+  await press('#round [data-back]'); await closeSheet(); await sleep(200);
+  await page.evaluate(() => { const r = window.__world.zone.rounds[1]; r.i = r.stops.findIndex(q => q.saw); const q = r.stops[r.i]; r.s.setPosition(q.x, q.y); r.legs = []; r.wait = 6; }); 
+  const saws = await page.waitForFunction(() => { const y = window.__world.zone.yard; return y.on && y.saw.x !== y.sx; }, { timeout: 8000, polling: 50 }).then(() => true, () => false);
+  check(saws, 'the dock hand saws when his round brings him to the yard');
+  // the ship's board hangs on the quay's wall, clear of the ground people walk on
+  check(await page.evaluate(() => { const b = window.__world.zone.berth.img; return b.y - b.displayHeight > 15.6 * 16 && b.depth < 0; }), 'the berth\'s board hangs on the wall over the water, and covers nobody');
+
   // 4. Marlo, the ship and the office door respond
   await stand('hand'); await sleep(300);
   check(await page.evaluate(() => window.__world.zone.active?.kind === 'hand'), 'Marlo can be talked to');

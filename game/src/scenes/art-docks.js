@@ -220,8 +220,8 @@ export const YARD_SAW = [105, 40];                        // where the saw sits 
 S.cutyard = [140, 112, (a) => {
   const D = [14, -12], yT = 54, yB = 92, wood = ['#bb8b59', '#b08050', '#c69765'], e = '#7a5231', el = '#d9ab75';
   // the work lamp on its post, behind the first part, its arm reaching over the cut
-  a.px('#2b303c', 3, 6, 4, 102).px('#5d6880', 3, 6, 1, 102).px('#23252f', 0, 107, 11, 4).px('#4a5264', 0, 107, 11, 1); a.px('#2b303c', 3, 6, 46, 3).px('#5d6880', 3, 6, 46, 1); a.line('#2b303c', 6, 20, 18, 8, 2); a.px('#2b303c', 46, 9, 2, 4);
-  a.poly([[43, 13], [51, 13], [56, 20], [38, 20]], '#2f6a70'); a.px('#4d919a', 43, 13, 8, 1).px('#f7e2a4', 41, 20, 12, 3).px('#fff6d8', 43, 20, 6, 2); if (a.winter) a.px(SNOWC, 42, 11, 10, 2).px(SNOWC, 2, 4, 44, 2);
+  a.px('#2b303c', 3, 21, 4, 87).px('#5d6880', 3, 21, 1, 87).px('#23252f', 0, 107, 11, 4).px('#4a5264', 0, 107, 11, 1); a.px('#2b303c', 3, 21, 42, 3).px('#5d6880', 3, 21, 42, 1); a.line('#2b303c', 6, 33, 16, 23, 2); a.px('#2b303c', 43, 23, 2, 2);
+  a.poly([[40, 25], [48, 25], [53, 31], [35, 31]], '#2f6a70'); a.px('#4d919a', 40, 25, 8, 1).px('#f7e2a4', 38, 31, 12, 3).px('#fff6d8', 40, 31, 6, 2); if (a.winter) a.px(SNOWC, 39, 23, 10, 2).px(SNOWC, 2, 19, 41, 2);
   const horse = (x, dx, dy, k) => { const c = shade('#8a6238', k), y = yB + dy, xx = x + dx; a.line(shade(c, -0.25), xx + 1, y + 1, xx - 4, y + 15, 3); a.line(c, xx + 2, y + 1, xx + 7, y + 15, 3); a.px(shade(c, -0.2), xx - 2, y + 8, 8, 2); };
   for (const x of [16, 34, 70, 90, 106]) horse(x, D[0], D[1], -0.34);
   a.px('#5d3d25', 24, yB - 10, 34, 4).px('#5d3d25', 78, yB - 10, 48, 4);
@@ -242,7 +242,7 @@ S.cutyard = [140, 112, (a) => {
   // which part goes when, stencilled on the wood
   a.text('1ST', 14, yT + 14, '#f8f2e2', 2); a.text('2ND', 68, yT + 8, '#f8f2e2', 2); a.text('3RD', 98, yT + 10, '#f1e3c6', 1);
   // the first part's sling, knotted to a ring on top, ready for the crane
-  a.px('#efe0b4', 38, yT, 2, yB - yT).px('#a98f58', 40, yT, 1, yB - yT); a.line('#efe0b4', 38, yT, 44, yT - 6, 2); a.line('#efe0b4', 13, yT - 3, 30, yT - 7, 2); a.line('#efe0b4', 30, yT - 7, 50, yT - 7, 2); a.oval(31, yT - 11, 5, 5, '#3f4252'); a.oval(31, yT - 11, 3, 3, a.winter ? SNOWC : '#dcb07c'); a.px('#8b97ae', 28, yT - 15, 4, 1);
+  a.px('#efe0b4', 38, yT, 2, yB - yT).px('#a98f58', 40, yT, 1, yB - yT); a.line('#efe0b4', 38, yT, 44, yT - 6, 2); a.line('#efe0b4', 13, yT - 3, 27, yT - 7, 2); a.line('#efe0b4', 27, yT - 7, 50, yT - 7, 2); a.oval(27, yT - 10, 4, 4, '#3f4252'); a.oval(27, yT - 10, 2, 2, a.winter ? SNOWC : '#dcb07c'); a.px('#8b97ae', 25, yT - 13, 3, 1);
   // front trestles, the beam the parts rest on
   a.px('#8a6238', 7, yB, 40, 4).px('#b98a55', 7, yB, 40, 1).px('#8a6238', 61, yB, 58, 4).px('#b98a55', 61, yB, 58, 1); for (const x of [14, 37, 107]) horse(x, 0, 3, 0);
   // offcuts underneath

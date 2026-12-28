@@ -2,7 +2,8 @@
 // props: world/docksmap.js; the ground: side-ground.js; the landmarks' drawings: art-docks.js; what moves:
 // side-life.js). On the quay: the Harbour Master's office, where both games are played, the fish market and the
 // warehouses, the crane over the berth, the cargo ship moored at the long pier (its pennants fill in as you clear jobs,
-// and it sails off when you finish one), a board with the next job on it, and Marlo the dock hand. Up on the lookout a
+// and it sails off when you finish one), the cutting yard, where a crate too big to sail is sawn into parts, a board with
+// the next job on it, and Marlo the dock hand. Up on the lookout a
 // signal mast flies a flag for each level you've cleared. The way back to the city is the path north. A path runs off
 // the east edge onto Harbor Park's boardwalk (parkmap.js WEST_GATE): walk off it to go there, and come back the same
 // way. The Harbor Park tram line crosses the green above the quay, from the north edge to the east edge
@@ -48,7 +49,7 @@ const HAND_LINES = [
 const FADE = (x) => (x > 37.2 ? Math.max(0, 1 - (x - 37.2) / 1.2) : x < 2.6 ? Math.max(0, (x - 1.3) / 1.3) : 1);  // the walls run out into the woods at both ends
 function drawGround(z) {
   const M = { c: { m: 'brick' }, R: { m: 'setts' }, F: { m: 'setts' }, q: { m: 'flags' }, s: { m: 'sand' }, r: { m: 'sand' }, m: { m: 'rock' } };
-  const g = hdGround(z, DOCKS_TERRAIN, { id: 'docks', straight: true, mat: M, walls: { hi: 'stone', mid: 'quay' }, fade: FADE, sandy: true, coping: '#ddd2bd', trod: (x, y) => (y > 10 && y < 14 ? 0.6 : 0.2), over: (ctx, p) => { dressGround(p); ctx.imageSmoothingEnabled = false; ctx.drawImage(railArt(ZW, ZH, docksRails(ZW), docksCut(ZW, ZH)), 0, 0, ZW * TP, ZH * TP); } });      // the tram's rails, and the fenced cuttings at the edges (they block in the terrain: tram only)
+  const g = hdGround(z, DOCKS_TERRAIN, { id: 'docks', straight: true, mat: M, walls: { hi: 'stone', mid: 'quay' }, fade: FADE, sandy: true, coping: '#ddd2bd', trod: (x, y) => (y > 10 && y < 14 ? 0.6 : 0.2), over: (ctx, p) => { raggedGrass(ctx); dressGround(p); ctx.imageSmoothingEnabled = false; ctx.drawImage(railArt(ZW, ZH, docksRails(ZW), docksCut(ZW, ZH)), 0, 0, ZW * TP, ZH * TP); } });      // the tram's rails, and the fenced cuttings at the edges (they block in the terrain: tram only)
   // the sea keeps its depth past the map: the picture's last column and row carried on over the scenery's water, the
   // shallows there running out into deep water within a few tiles
   const key = `${g.key}_far`; if (!z.textures.exists(key)) {
@@ -63,6 +64,19 @@ function drawGround(z) {
   const t = z.textures.get(key), w = ZW * 4, h = ZH * 4; if (!t.has('east')) { t.add('east', 0, w, 72, SKIRT.cols * 4, h - 72); t.add('south', 0, 0, h, w + SKIRT.cols * 4, SKIRT.rows * 4); }
   z.add.image(ZW * T, 18 * T, key, 'east').setOrigin(0, 0).setScale(T / 4).setDepth(-9.6); z.add.image(0, ZH * T, key, 'south').setOrigin(0, 0).setScale(T / 4).setDepth(-9.6);
   z.shore = g.shore.filter(([x, y]) => !PIERS.some(p => x >= p.x0 * TP - 2 && x < (p.x1 + 1) * TP + 2 && y >= p.y0 * TP - 8 && y < (p.y1 + 1) * TP + 26));     // no foam over a deck
+}
+// Where the green runs into the woods or a path, its edge wanders a few px either way: the tiles' straight edges drew the
+// margins of the quay as blocks. Each px between the straight edge and the wandering one takes the colour across it.
+function raggedGrass(ctx) {
+  const soft = ',."-', code = DOCKS_TERRAIN.code, R = 12, wob = (s, k) => { const n = (st, m) => { const i = Math.floor(s / st), f = s / st - i, u = f * f * (3 - 2 * f), h = (q) => (hash2(q, k * 7 + m) % 1000) / 500 - 1; return h(i) * (1 - u) + h(i + 1) * u; }; return Math.round(n(23, 1) * 8 + n(7, 2) * 3 + (hash2(s >> 1, k) % 3) - 1); };
+  const edge = (vertical, line, from, len) => {
+    const [x, y, w, h] = vertical ? [line - R, from, 2 * R, len] : [from, line - R, len, 2 * R], img = ctx.getImageData(x, y, w, h), src = new Uint8ClampedArray(img.data);
+    for (let s = 0; s < len; s++) { const o = Math.max(-R + 1, Math.min(R - 1, wob(from + s, line))); for (let d = Math.min(0, o); d < Math.max(0, o); d++) { const at = (e) => (vertical ? s * w + R + e : (R + e) * w + s) * 4, i = at(d), j = at(-1 - d); for (let n = 0; n < 4; n++) img.data[i + n] = src[j + n]; } }
+    ctx.putImageData(img, x, y);
+  };
+  const differ = (a, b) => a && b && a !== b && soft.includes(a) && soft.includes(b) && [a, b].some(c => c === ',');
+  for (let x = 1; x < ZW; x++) for (let y = 0; y < ZH; y++) if (differ(code[y][x - 1], code[y][x])) { let e = y; while (e < ZH && differ(code[e][x - 1], code[e][x])) e++; edge(true, x * TP, y * TP, (e - y) * TP); y = e; }
+  for (let y = 1; y < ZH; y++) for (let x = 0; x < ZW; x++) if (differ(code[y - 1][x], code[y][x])) { let e = x; while (e < ZW && differ(code[y - 1][e], code[y][e])) e++; edge(false, y * TP, x * TP, (e - x) * TP); x = e; }
 }
 // Everything flat that lies on the ground: steps, the slipway, the piers' decks and legs, ladders and tyres on the quay
 // wall, crane rails, worn paint, puddles.
@@ -214,7 +228,7 @@ function moveCrane(c, dt) {
 function drawYard(z, p, img) {
   const left = p.x - img.displayWidth / 2, top = p.y - img.displayHeight, [sx, sy] = art.YARD_SAW, saw = z.add.image(left + sx / 2, top + sy / 2, art.sawTex(z)).setDepth(p.y + 0.1);
   z.yard = { x: p.x, y: p.y, top, img, saw, sx: saw.x, sy: saw.y, t: 0, dust: z.add.graphics().setDepth(p.y + 0.2) };
-  pool(z, left + 23.5, top + 11, 0.45, 0.4, { a: 0.95 }); pool(z, left + 32, top + 34, 1.5, 0.9, { a: 0.28 }); pool(z, left + 32, p.y + 4, 1.7, 0.6, { a: 0.32 });
+  pool(z, left + 22, top + 16.5, 0.45, 0.4, { a: 0.95 }); pool(z, left + 32, top + 34, 1.5, 0.9, { a: 0.28 }); pool(z, left + 32, p.y + 4, 1.7, 0.6, { a: 0.32 });
 }
 // Back and forth along the cut, with dust falling, while someone is at it.
 function moveSaw(z, dt) {
@@ -229,7 +243,7 @@ function drawSmallProps(z) {
   for (const p of z.props) {
     if (!art.hasSmall(p.name)) continue;
     const key = art.smallTex(z, p.name), img = put(z, key, p.x, p.y, { depth: p.y }); const b = BODIES[p.name]; if (b) z.addStatic(p.x - b[0] / 2, p.y - b[1], b[0], b[1]);
-    if (['cargo', 'cargo2', 'signalmast', 'cutyard'].includes(p.name)) z.occ?.add({ id: `${p.name}@${p.x}`, kind: 'prop', rect: { x: p.x - img.displayWidth / 2, y: p.y - img.displayHeight, w: img.displayWidth, h: img.displayHeight }, front: p.y, parts: p.name === 'cutyard' ? () => [img, z.yard?.saw].filter(Boolean) : [img] });
+    if (['cargo', 'cargo2', 'signalmast', 'cutyard'].includes(p.name)) z.occ?.add({ id: `${p.name}@${p.x}`, kind: 'prop', rect: { x: p.x - img.displayWidth / 2, y: p.y - (p.name === 'cutyard' ? 36 : img.displayHeight), w: img.displayWidth, h: p.name === 'cutyard' ? 36 : img.displayHeight }, front: p.y, parts: p.name === 'cutyard' ? () => [img, z.yard?.saw].filter(Boolean) : [img] });
     blob(z, p.x + 4, p.y - 1, Math.max(12, img.displayWidth * 0.8), 6, 0.2);
     if (p.name === 'parksign') { z.parkSign = { x: p.x, y: p.y, door: { x: p.x, y: p.y + 1 }, top: p.y - 29 }; pool(z, p.x, p.y - 20, 0.6, 0.4, { a: 0.35 }); }
     if (p.name === 'cutyard') drawYard(z, p, img);
