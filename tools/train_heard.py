@@ -25,6 +25,8 @@ def model():
 
 stamp = lambda sid, m, h: hashlib.sha1(json.dumps([m[sid]['from'], hashlib.sha1(m[sid]['v'].encode()).hexdigest(), h.get(sid)], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
 
+fifth = lambda q: hashlib.md5(q.encode()).digest()[0] % 5
+
 if __name__ == '__main__':
     m, h = model(), heard()
     ids = [s for s in m if s[0] != '_']
@@ -46,6 +48,9 @@ if __name__ == '__main__':
         got = [(at.get(k, at['?']), z) for k, z in feats(q).items() if k in at or '_' not in k][:24]
         return [i for i, _ in got], [z for _, z in got]
     data = {s['id']: s for s in json.load(open(os.path.join(ROOT, 'game/src/data/scenarios.json'), encoding='utf8'))['scenarios']}
+    # For tools/train_again.mjs: the same, blind to every fifth line (--without=0 to 4 --to=file).
+    skip = next((int(x[10:]) for x in sys.argv if x.startswith('--without=')), None)
+    dest = next((x[5:] for x in sys.argv if x.startswith('--to=')), OUT)
     out = {}
     for sid in ids:
         rng, sc, w = np.random.default_rng(0), data[sid], wordings(sid)
@@ -63,7 +68,7 @@ if __name__ == '__main__':
         T = np.vstack([raw(m[sid]['v']).reshape(len(topics), -1) * m[sid]['unit'], N])
         own = [i for i, t in enumerate(topics) if t.endswith('+') or t + '+' in topics]
         H, base = T.copy(), T.copy()
-        rows = [(t, q, 1) for t in w for q in w[t]] + [(i + ('+' if k == 'more' else ''), q, NEW) for i, x in (h.get(sid) or {}).items() for k in x for q in x[k]]
+        rows = [(t, q, 1) for t in w for q in w[t]] + [(i + ('+' if k == 'more' else ''), q, NEW) for i, x in (h.get(sid) or {}).items() for k in x for q in x[k] if skip is None or fifth(q) != skip]
         rows = [r for r in rows if r[0] in who]
         L = 24
         X, Z = np.zeros((len(rows), L), int), np.zeros((len(rows), L), np.float32)
@@ -96,7 +101,7 @@ if __name__ == '__main__':
                 H -= RATE * (1 - e / EPOCHS) * (a / (1 - .9 ** step)) / (np.sqrt(b / (1 - .99 ** step)) + 1e-8) * mask
         unit, v = pack(H[own])
         out[sid] = {'from': stamp(sid, m, h), 'topics': [topics[i] for i in own], 'unit': unit, 'v': v}
-    with open(OUT, 'w', encoding='utf8') as fh:
+    with open(dest, 'w', encoding='utf8') as fh:
         json.dump(out, fh, separators=(',', ':'))
         fh.write('\n')
     print(f'learned {sum(len(x["topics"]) for x in out.values())} vectors for what has been heard')
