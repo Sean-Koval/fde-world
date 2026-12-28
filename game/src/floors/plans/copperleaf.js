@@ -56,9 +56,9 @@ export default {
   exec: { x: 25.4, y: 18.6, face: 'left' }, teammate: { x: 15.8, y: 19, face: 'right' }, desk: { x: 23.9, y: 17.2, face: 'up' },
   meet: [[18.6, 17.3, 'down'], [21, 17.3, 'down'], [20, 20.2, 'up']],
   extras: [
-    [2.7, 5.1, 'up', 'type', 'agent'], [9.1, 5.1, 'up', 'type', 'agent'], [2.7, 8.9, 'up', 'type', 'agent'], [14.3, 8.9, 'up', 'type', 'agent'], [9.9, 12.6, 'up', 'type', 'agent'], [22.9, 12.6, 'up', 'type', 'agent'],
+    [2.7, 5.1, 'up', 'type', 'agent'], [9.1, 5.1, 'up', 'type', 'agent'], [14.3, 8.9, 'up', 'type', 'agent'], [9.9, 12.6, 'up', 'type', 'agent'], [22.9, 12.6, 'up', 'type', 'agent'],
     [20.4, 3.4, 'down', 'phone', 'agent'], [27.4, 10.4, 'left', 'eat', 'agent'], [33.6, 6.6, 'up', 'write', 'technician'], [41.3, 7.9, 'left', 'eat', 'agent'],
-    [37.9, 15.6, 'up', 'listen', ''], [31.4, 18, 'up', 'think', ''], [32.6, 17.9, 'up', 'point', 'shop assistant', SHOP], [42.6, 14.4, 'up', 'phone', ''], [41.4, 19.4, 'up', 'read', ''], [31.8, 21.7, 'down', 'sit', ''], [5.6, 19.5, 'down', 'write', 'clerk', APRON],
+    [37.9, 15.6, 'up', 'listen', ''], [32.6, 17.9, 'up', 'point', 'shop assistant', SHOP], [42.6, 14.4, 'up', 'phone', ''], [41.4, 19.4, 'up', 'read', ''], [5.6, 19.5, 'down', 'write', 'clerk', APRON],
   ],
   staff: [
     { id: 'staff1', x: 5.9, y: 5.1, face: 'up', sit: 1, work: 'type' }, { id: 'staff2', x: 14.3, y: 5.1, face: 'up', sit: 1, work: 'type' }, { id: 'staff3', x: 9.1, y: 8.9, face: 'up', sit: 1, work: 'type' }, { id: 'staff4', x: 17.5, y: 8.9, face: 'up', sit: 1, work: 'type' },

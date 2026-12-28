@@ -59,7 +59,7 @@ export default {
   extras: [
     [20.7, 14.1, 'up', 'type', 'operator'], [24.9, 13.9, 'up', 'type', 'operator'], [18.9, 18, 'up', 'type', 'operator'], [28, 17.7, 'up', 'type', 'operator'], [16.3, 12.4, 'right', 'phone', 'operator'], [9, 5.6, 'up', 'write', 'technician'],
     [41, 18, 'down', 'cheer', 'operator'], [39.2, 20.7, 'up', 'idle', 'operator'], [38.1, 17.2, 'right', 'eat', 'operator'],
-    [4.5, 20.7, 'up', 'sit', 'data analyst'], [6.5, 20.7, 'up', 'sit', 'planner'], [33, 23.8, 'up', 'think', ''], { x: 17.7, y: 3.55, face: 'down', do: 'sit', role: 'planner', z: 3.8 }, [24.6, 25.8, 'down', 'sit', ''], [20, 24.9, 'up', 'talk', ''],
+    [4.5, 20.7, 'up', 'sit', 'data analyst'], [6.5, 20.7, 'up', 'sit', 'planner'], [33, 23.8, 'up', 'think', ''], { x: 17.7, y: 3.55, face: 'down', do: 'sit', role: 'planner', z: 3.8 }, [24.6, 25.8, 'down', 'sit', ''],
   ],
   staff: [
     { id: 'staff1', x: 22.7, y: 13.9, face: 'up', sit: 1, work: 'type' }, { id: 'staff2', x: 27.1, y: 14, face: 'up', sit: 1, work: 'type' }, { id: 'staff3', x: 21.1, y: 17.8, face: 'up', sit: 1, work: 'type' }, { id: 'staff4', x: 25.7, y: 17.6, face: 'up', sit: 1, work: 'type' }, { id: 'staff5', x: 30.3, y: 17.9, face: 'up', sit: 1, work: 'type' },

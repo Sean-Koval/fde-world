@@ -60,6 +60,6 @@ export default {
     { id: 'staff7', x: 14.3, y: 16.8, face: 'up' },
   ],
   extras: [[4.3, 5.1, 'up', 'type', 'agent'], [9.5, 8.7, 'up', 'type', 'agent'], [21.8, 5.5, 'up', 'type', 'operator'], [36.4, 20.3, 'left', 'eat', 'line worker'], [31.6, 13.2, 'up', 'write', 'line worker'],
-    [20.8, 18.8, 'up', 'sit', ''], [21.8, 18.8, 'up', 'sit', ''], [26.1, 18.8, 'up', 'sit', ''], [21.3, 20.5, 'up', 'sit', ''], [27.9, 21.5, 'down', 'think', ''], [26.4, 21.5, 'down', 'hand', 'clerk', { outfit: 'apron' }],
-    [3.6, 16.6, 'up', 'talk', ''], [10.5, 15.7, 'left', 'eat', ''], [12.1, 19.7, 'right', 'eat', ''], [15.1, 19.7, 'left', 'sittalk', ''], [9, 22.7, 'down', 'sit', ''], [33.4, 20.3, 'right', 'eat', 'line worker']],
+    [20.8, 18.8, 'up', 'sit', ''], [21.8, 18.8, 'up', 'sit', ''], [26.1, 18.8, 'up', 'sit', ''], [27.9, 21.5, 'down', 'think', ''], [26.4, 21.5, 'down', 'hand', 'clerk', { outfit: 'apron' }],
+    [3.6, 16.6, 'up', 'talk', ''], [10.5, 15.7, 'left', 'eat', ''], [12.1, 19.7, 'right', 'eat', ''], [15.1, 19.7, 'left', 'sittalk', '']],
 };
