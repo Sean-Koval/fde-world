@@ -80,8 +80,16 @@ export default {
   exec, teammate, desk: { x, y, face },                  // where they stand in the project room; desk is you
   meet: [[x, y, face], ...],                             // stakeholders' places while a document is being written
   staff: [ { id, x, y, face, sit, work, walk: [[x, y, face, ms], ...] } ],
+  extras: [ [x, y, face, does, role, look], ... ],       // colleagues at work, see below
 };
 ```
+
+**Colleagues at work** (`extras`) fill the room and never speak: no name, no lines, no E. `does` is any movement in
+`art/people/poses.js`: `type sit sittalk eat` on a seat, `phone read write talk listen think point clap` and the rest on
+their feet. `look` is optional (`{ outfit: 'scrubs' }`); without it their clothes follow the role. Write one as
+`{ x, y, face, do, role, look, z }` when it needs its own depth `z` (tiles), such as someone on an examination bed. They
+come in a moment after the room is up, so they never slow a door. The test keeps them out of furniture and out of the
+places where you stand to talk to someone or look at something.
 
 Give an item or wall piece an `id` to make it something you can look at. One item must have `id: 'desk'` (a whiteboard or
 table in the project room): that is where you start writing the problem card. Names of pieces, materials, floors and wall

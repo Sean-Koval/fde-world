@@ -59,4 +59,5 @@ export default {
     { id: 'staff6', x: 24.4, y: 8.4, face: 'up', walk: [[24.2, 8.4, 'left', 4200], [22.8, 6, 'up', 3800], [16, 8.6, 'up', 1000], [22, 12.4, 'right', 900], [31.6, 12.4, 'right', 5200], [16, 11.8, 'up', 800]] },
     { id: 'staff7', x: 14.3, y: 16.8, face: 'up' },
   ],
+  extras: [[4.3, 5.1, 'up', 'type', 'agent'], [9.5, 8.7, 'up', 'type', 'agent'], [21.8, 5.5, 'up', 'type', 'operator'], [36.4, 20.3, 'left', 'eat', 'line worker'], [31.6, 13.2, 'up', 'write', 'line worker']],
 };

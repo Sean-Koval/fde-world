@@ -6,10 +6,11 @@ import { floorOf, standFor, PLANS } from '../../game/src/floors/index.js';
 import { PIECES } from '../../game/src/art/hd/furniture.js';
 import { MOUNTS } from '../../game/src/art/hd/mounts.js';
 import { FLOORS, WALLS } from '../../game/src/art/hd/grounds.js';
-import { blocked, slide } from '../../game/src/floors/walk.js';
+import { blocked, slide, route } from '../../game/src/floors/walk.js';
 import { takeLook, ledBy, argues, LED_MAX } from '../../game/src/core/floor.js';
 import { newRound } from '../../game/src/core/round-state.js';
 import { scriptedRef } from '../../game/src/core/referee.js';
+import { ANIMS } from '../../game/src/art/people/poses.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), DIR = path.join(ROOT, 'game/src/floors/plans');
 const json = f => JSON.parse(readFileSync(path.join(ROOT, 'game/src/data', f), 'utf8'));
 const KINDS = ['screen', 'chart', 'pile', 'binder', 'board', 'notice', 'shadow'], SAYS = ['fact', 'clue', 'counter', 'color'];
@@ -45,6 +46,14 @@ export function planProblems(id, plan, sc) {
   const inside = (what, q) => { if (!plan.rooms[g.at(Math.floor(q.x), Math.floor(q.y - 0.1))]) say(`${what} stands in a wall`); };
   for (const c of sc ? sc.cast : []) { const q = (plan.people || {})[c.id]; if (!q) say(`${c.id} has no place`); else { near(c.id, q); inside(c.id, q); } }
   for (const s of plan.staff || []) { inside(s.id, s); if (!s.walk) near(s.id, s); else for (const [x, y] of s.walk) { inside(`${s.id}'s walk`, { x, y }); if (!okAt(x * 16, y * 16)) say(`${s.id} walks to ${x}, ${y}, which can't be reached`); } }
+  // the walkers' whole way is clear, not only their stops
+  for (const s of (plan.staff || []).filter(q => q.walk)) s.walk.forEach(([x, y], i) => { const [a, b] = s.walk[(i + 1) % s.walk.length], pts = route(f.nav, x * 16, y * 16, a * 16, b * 16); let [px, py] = [x * 16, y * 16]; if (!pts) return say(`${s.id} finds no way from ${x}, ${y} to ${a}, ${b}`); for (const [qx, qy] of pts) { const d = Math.hypot(qx - px, qy - py), n = Math.ceil(d / 3); for (let k = 1; k <= n; k++) if (blocked(f.solids, px + (qx - px) * k / n, py + (qy - py) * k / n)) { say(`${s.id} walks through something at ${((px + (qx - px) * k / n) / 16).toFixed(1)}, ${((py + (qy - py) * k / n) / 16).toFixed(1)}`); return; } [px, py] = [qx, qy]; } });
+  // colleagues at work: in a room, doing something there is, on a seat if they sit, and never where you stand to talk or look
+  const stands = [...(sc ? sc.cast.map(c => (plan.people || {})[c.id]).filter(Boolean) : []), ...(plan.staff || []).filter(s => !s.walk)].map(q => standFor(f, q)).concat(Object.values(f.spots).filter(s => s.stand).map(s => ({ x: s.stand[0], y: s.stand[1] })));
+  const seats = (plan.items || []).filter(([n]) => /chair|stool|bench|sofa|seat|pew|log|bed|couch|recliner|swing|bean/.test(n));
+  for (const q0 of plan.extras || []) { const q = Array.isArray(q0) ? { x: q0[0], y: q0[1], face: q0[2], do: q0[3] } : q0, what = `colleague at ${q.x}, ${q.y}`, act = q.do || 'type', sit = ['sit', 'sittalk', 'type', 'eat'].includes(act); inside(what, q); if (!ANIMS[act]) say(`${what} does ${act}?`);
+    if (sit && q.z == null && !seats.some(([n, x, y, o = {}]) => q.x > x - 0.3 && q.x < x + (o.w || PIECES[n].fw) + 0.3 && q.y > y - 0.6 && q.y < y + (o.h || PIECES[n].fd) + 1.2)) say(`${what} sits on nothing`); if (!sit && q.z == null && blocked(f.solids, q.x * 16, q.y * 16)) say(`${what} stands in the furniture`);
+    if (!sit && stands.some(s => Math.hypot(s.x - q.x * 16, s.y - q.y * 16) < 13)) say(`${what} stands where you would`); if ([...Object.values(plan.people || {}), ...(plan.staff || [])].some(p => Math.hypot(p.x - q.x, p.y - q.y) < 0.8)) say(`${what} is on top of someone`); }
   for (const k of ['exec', 'teammate', 'desk']) { if (!plan[k]) say(`no place for ${k}`); else { inside(k, plan[k]); if (!okAt(plan[k].x * 16, plan[k].y * 16)) say(`${k}'s place can't be reached`); } }
   if ((plan.meet || []).length < (sc ? sc.cast.length : 2)) say('not enough places round the table'); (plan.meet || []).forEach((m, i) => inside(`meeting place ${i + 1}`, { x: m[0], y: m[1] }));
   if (!f.spots.desk) say("nothing has id 'desk' (where the problem card gets written)");
