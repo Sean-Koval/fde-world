@@ -1,6 +1,6 @@
 // Runs every suite: scenario compile + validation, core simulation, round UI play-throughs, world smoke test, seasons, screenshots, street props, pedestrians, the tram.
 import { execSync, spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
@@ -316,8 +316,10 @@ const cores = os.availableParallelism?.() || os.cpus().length, jobs = Math.max(1
 const limit = (+args['step-timeout'] || 900) * 1000, t0 = Date.now(), secs = (t) => ((Date.now() - t) / 1000).toFixed(0) + 's';
 let finished = 0; const failed = [], unsteady = [], took = [], going = new Set();
 process.on('SIGINT', () => { for (const p of going) try { process.kill(-p.pid); } catch (e) { /* gone */ } process.exit(130); });
+// a script that would build for itself is told not to; the others open game/dist anyway and may read their first word as something else
+const builds = (st) => isBrowser(st) && !/tests\/perf\/|--no-build/.test(st.cmd) && readFileSync(st.cmd.match(/tests\/\S+\.mjs/)[0], 'utf8').includes("'--no-build'");
 const once = (st) => new Promise((res) => {
-  const cmd = isBrowser(st) && !/tests\/perf\//.test(st.cmd) && !/--no-build/.test(st.cmd) ? st.cmd + ' --no-build' : st.cmd, t = Date.now(); let out = '', late = false;
+  const cmd = builds(st) ? st.cmd + ' --no-build' : st.cmd, t = Date.now(); let out = '', late = false;
   const p = spawn('sh', ['-c', cmd], { detached: true, stdio: ['ignore', 'pipe', 'pipe'] }); going.add(p);  // a group of its own, so that stopping it stops its browser too
   const timer = setTimeout(() => { late = true; try { process.kill(-p.pid, 'SIGKILL'); } catch (e) { /* gone */ } }, limit);
   const keep = (d) => { out += d; if (jobs === 1) process.stdout.write(d); }; p.stdout.on('data', keep); p.stderr.on('data', keep);
