@@ -19,6 +19,8 @@ import { SKIRT, skirtTrees, skirtNear, skirtZoom } from '../world/skirt.js';
 import { treeFrameName } from '../world/trees.js';
 import { greenery } from '../world/greenery.js';
 import { startWind, blow, bendOf } from '../world/wind.js';
+import { Beasts } from '../world/beasts.js';
+import { Critters } from '../world/critters.js';
 import { world, chooseZoom, cssZoom, fitView } from '../world/state.js';
 import { held, onControl } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
@@ -82,7 +84,7 @@ export class ZoneScene extends Phaser.Scene {
     world.closeUp = this.L.fit ? (w, h) => Math.max(cssZoom(w, h), Math.min(6, Math.floor(Math.min(w / ww, h / wh) / 2) * 2)) : null;
     fitView(this.game); this.events.once('shutdown', () => { world.closeUp = null; });
     this.colliders = []; this.lamps = []; this.groundArt = null; this.sea = null; this.spills = []; this.passingTram = null; this.fronts = [];
-    this.solids3d = []; this.solids = null; this.wayGrid = null; this.wayFor = null; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
+    this.solids3d = []; this.solids = null; this.wayGrid = null; this.wayFor = null; this.wildflowers = []; this.litParts = []; this.flourishes = []; // what the 3D buildings bring (world/bld3d.js)
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     if (this.L.ground) { this.layer = null; this.L.ground(this); this.physics.world.setBounds(0, 0, this.W * T, this.H * T); }
     else { this.buildGround(); this.buildSkirt(); }
@@ -92,6 +94,7 @@ export class ZoneScene extends Phaser.Scene {
     this.L.guide(this);
     this.buildPlayer();
     this.flair = attachFlair(this, { mode: 'zone' });
+    this.buildBeasts();
     this.buildCamera();
     this.buildInput();
     const shade = this.skirt || { x: 0, y: 0, w: this.W * T, h: this.H * T };   // the skirt is shaded at night too
@@ -173,6 +176,14 @@ export class ZoneScene extends Phaser.Scene {
     this.add.image(-SKIRT.cols * T, -SKIRT.rows * T, forest).setOrigin(0, 0).setDepth(-4);
     this.skirt = { layer, x: -SKIRT.cols * T, y: -SKIRT.rows * T, w: cw * T, h: ch * T };
   }
+  // A cat, squirrels, rabbits, butterflies by day and fireflies by night on the lawns outside, as in the city (world/beasts.js, critters.js).
+  buildBeasts() {
+    this.beasts = null; this.critters = null; if (!this.ground || this.room || this.floor) return;
+    this.wayGrid ||= zoneGrid(zoneRects(this), this.W, this.H);
+    this.beasts = new Beasts(this, { map: { ground: this.ground, W: this.W, H: this.H }, grid: this.wayGrid, trees: this.props.filter(p => p.name.startsWith('tree_') && p.name !== 'tree_seat'), flowers: this.wildflowers, top: NIGHT_DEPTH, few: true,
+      walls: this.occ.list.map(o => ({ ...o.rect, h: o.front - o.rect.y })) });
+    this.critters = new Critters(this, { flowers: this.wildflowers, depth: NIGHT_DEPTH });
+  }
   addStatic(x, y, w, h) {
     const z = this.add.zone(x + w / 2, y + h / 2, w, h);
     this.physics.add.existing(z, true);
@@ -204,7 +215,8 @@ export class ZoneScene extends Phaser.Scene {
     if (!this.ground || this.room || this.floor) return;
     const t = this.terrain, t2 = this.tower, off = [...(this.colliders || [])].map((c) => ({ x: c.x - c.width / 2, y: c.y - c.height / 2, w: c.width, h: c.height }));
     const ok = (x, y) => !(t && t.kind[y][x] !== 'walk') && !(t2 && x * T + 16 > t2.left && x * T < t2.left + t2.w && y * T + 16 > t2.top && y * T < t2.top + t2.h) && !off.some((r) => x * T + 14 > r.x && x * T + 2 < r.x + r.w && y * T + 16 > r.y - 4 && y * T < r.y + r.h);
-    for (const p of greenery({ W: ZW, H: ZH, ground: this.ground, props: this.props, ok })) {
+    const wild = greenery({ W: ZW, H: ZH, ground: this.ground, props: this.props, ok }); this.wildflowers = wild.filter(p => p.name.startsWith('wild_flowers'));
+    for (const p of wild) {
       const f = frame('props', p.name); if (!f) continue;
       const [ox, oy] = originOf(f.meta); this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y).bend = bendOf(p.name);
     }
@@ -331,6 +343,7 @@ export class ZoneScene extends Phaser.Scene {
     this.arriveT = Math.max(0, this.arriveT - dt);
     if (!blocked) { this.checkTargets(); this.checkExit(); }
     this.L.update?.(this, dt);
+    this.beasts?.update(dt, [p]); this.critters?.update(dt, [p]);
     if (this.flourishes.length) updateFlourishes(this.flourishes, time, this.cameras.main.worldView, world.reducedMotion);
     this.zmapT = (this.zmapT || 0) - dt;
     if (this.zmapOn && this.zmapT <= 0) { this.zmapT = 0.1; this.drawZoneMap(time); }
