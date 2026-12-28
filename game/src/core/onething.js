@@ -39,7 +39,7 @@ export function oneThing(sc, R) {
   const low = Math.min(...all.map(([k]) => fin[k])), dk = draftCard(sc, R);
   // Level scores: the one you can rewrite on the spot comes first.
   const k = dk && fin[dk] === low ? dk : all.find(([d]) => fin[d] === low)[0], label = DIMS.find(d => d[0] === k)[1];
-  const line = [(r.add || {})[k], (r.gap || {})[k]].map(x => String(x || '').trim()).find(x => x && !PRAISED.test(x)) || '', id = LESSON_FOR_DIM[k], l = id && lessonOf(id);
+  const line = [(r.add || {})[k], (r.gap || {})[k]].map(x => String(x || '').trim()).find(x => x && !PRAISED.test(x)) || (low >= 4 ? 'Nothing was missing here. Do it again at a harder company.' : 'No single gap. This part was solid, and the others were stronger.'), id = LESSON_FOR_DIM[k], l = id && lessonOf(id);
   return { k, label, score: low, strong: low >= 3.5, said: ownWords(sc, R, k), adds: line, tip: TRY[k], draft: dk === k && !R.guided && !R.d2 && (R.rev || 0) < 2, card: DRAFT_LABEL[k] || '', lesson: l ? { id, title: l.title } : null };
 }
 // A 4's own line for the same part. Only for a player who is past the second draft and already sees a 4's cards.

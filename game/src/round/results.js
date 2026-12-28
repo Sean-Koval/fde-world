@@ -14,7 +14,7 @@ export function oneThingHTML(C, wait) {
   return `<section class="frame rs-one${wait ? ' wait' : ''}" id="oneThing" aria-labelledby="oneH"><div class="tag">${o.strong ? 'Nothing held you back. The one thing to sharpen' : 'The one thing to work on'}</div>
     <h1 id="oneH">${esc(o.label)} <small>${o.score.toFixed(2)} of 4, your lowest part</small></h1>
     <div class="rs-two"><div class="rs-you"><h2>Your words</h2>${own(o.said) || `<p>${o.k === 'discovery' ? 'You asked no questions.' : 'You left this blank.'}</p>`}</div>
-      <div class="rs-add"><h2>What a stronger answer adds</h2><p>${esc(o.adds || 'Nothing was missing here. Do it again at a harder company.')}</p>${own(four)}<small>Try this next time</small><p>${esc(o.tip)}</p></div></div>
+      <div class="rs-add"><h2>What a stronger answer adds</h2><p>${esc(o.adds)}</p>${own(four)}<small>Try this next time</small><p>${esc(o.tip)}</p></div></div>
     ${go ? `<div class="rs-go">${go}</div>` : ''}</section>`;
 }
 export function bindOneThing(C, openDraft) { const b = $('[data-onedraft]', C.main); if (b) b.onclick = () => openDraft(oneThing(C.sc, C.R).k); }

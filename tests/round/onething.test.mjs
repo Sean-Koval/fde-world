@@ -19,10 +19,10 @@ const round = (sc, kind) => {
 };
 const flat = o => JSON.stringify(o).toLowerCase();
 for (const sc of list) for (const kind of ['blank', 'weak', 'strong']) {
-  const R = round(sc, kind), L = `${sc.id} ${kind}`; R.res = await judgeRound(sc, R, null);
+  const R = round(sc, kind), L = `${sc.id} ${kind}`; R.res = (await judgeRound(sc, R, null)).res;
   const o = oneThing(sc, R), fin = R.res.fin, low = Math.min(...DIMS.map(([k]) => fin[k]));
   check(o && fin[o.k] === low && o.score === low, `${L}: names the lowest part (${o && o.k} ${o && o.score}, lowest ${low})`);
-  check(!PRAISED.test(o.adds) && (o.adds.length > 20 || low >= 3.5), `${L}: says what is missing ("${o.adds}")`);
+  check(!PRAISED.test(o.adds) && o.adds.length > 20 && (low >= 3 || !/^No single gap|^Nothing was/.test(o.adds)), `${L}: says what is missing ("${o.adds}")`);
   check(!!o.tip && o.tip === TRY[o.k] && !!o.lesson, `${L}: one move to try and a lesson`);
   check(o.strong === low >= 3.5, `${L}: a strong round is told so`);
   const mine = flat([R.problem, R.plan, R.design, R.exec, R.log]);
