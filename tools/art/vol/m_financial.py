@@ -738,6 +738,30 @@ def anchor(f, cx, cy, c='y3', d=None):
         f.rect(cx + x, cy + y, w, h, c)
 
 
+def lay_light(m, x0, x1, y0, y1, z):
+    """A long low rooflight: a stone curb, copper bars, and glass with one broad gleam across it."""
+    m.box(x0, x1, y0, y1, z, z + 3, front='c4', side='c2', top='c4', solid=False, ground=False)
+    t = top_face(x1 - x0 - 4, y1 - y0 - 4)
+    t.rect(0, 0, t.w, t.h, 'u1')
+    for q in range(t.h):
+        for i in range(t.w):
+            p = (i + q) % (t.w + 14)
+            if p < 7:
+                t.set(i, q, 'u3' if p < 5 else 'u2')
+    t.glow(0, 0, t.w, t.h, 'warm', .8)
+    for i in range(4):
+        t.vline(round(i * (t.w - 1) / 3), 0, t.h, 't2')
+    for i in range(5):
+        t.hline(0, round(i * (t.h - 1) / 4), t.w, 't2')
+    m.top(x0 + 2, x1 - 2, y0 + 2, y1 - 2, z + 3.1, t, m.sid())
+
+
+def urn(m, x, y, z):
+    m.box(x - 2, x + 2, y - 2, y + 2, z, z + 2, front='c4', side='c2', top='c4', solid=False, ground=False)
+    m.cylinder(x, y, .9, z + 2, z + 3.5, 'c3', solid=False, ground=False, top=False)
+    m.dome(x, y, 2.2, z + 4, 2.6, 'c4', half=False)
+
+
 def harborview():
     """Harborview Bank: a harbour city's old temple bank. Colonnade, pediment, copper dome on a drum, a grand flight."""
     m = Model('co_harborview')
@@ -792,8 +816,13 @@ def harborview():
     for i, q in enumerate((6, 22)):
         window(s, q, 20, 7, 44, 'c4', cols=1, rows=4, sill='c4', lintel='c4', glow='warm')
         window(s, q, 82, 7, 26, 'c4', cols=1, rows=2, sill='c4', lintel='c4', k=i)
-    parapet_box(m, 2, 114, 14, 84, 10, 10 + H, f, s, roof='s2', rim='c4', solid=False)
+    parapet_box(m, 2, 114, 14, 84, 10, 10 + H, f, s, roof=mix('c2', 's3', .5), rim='c4', solid=False)
     cornice(m, 2, 114, 14, 84, 62, 'c4', out=2.5)
+    for x0 in (8, 86):                         # the banking hall's two long lay lights, copper framed, lit from below at night
+        lay_light(m, x0, x0 + 22, 27, 78, 66)
+    for x in (4, 112):                         # stone urns where the parapet turns
+        for y in (16, 82):
+            urn(m, x, y, 70)
     doorway(m, 58, 10, 14, 15, 31)
     m.light(58, 4, 26, 30, 'warm', 1.7)
     # portico: six columns, a gilded date band, the name, the pediment
@@ -863,7 +892,6 @@ def harborview():
     flagpole(m, 106, 20, 70, 24, 'u1', 'white')
     lantern(m, 50, 34, 14, 'y0')
     lantern(m, 66, 34, 14, 'y0')
-    hvac(m, 90, 56, 66, 14, 18, 6)
     # clipped trees on the podium's corners
     for x in (13, 101):
         topiary(m, x, 3, 0, 19, 'c1')
