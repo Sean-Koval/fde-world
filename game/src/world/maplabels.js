@@ -2,7 +2,9 @@
 // tests can run it at every window size.
 //
 // items: [{ id, box: [x, y, w, h] what it names, forms: [{ w, h, ... }] the ways to write it, best first, prio (higher
-//          goes first), must (a leader line may carry it further away), inside (it may lie in its own box) }]
+//          goes first), must (a leader line may carry it further away), inside (it may lie in its own box),
+//          near: [x0, y0, x1, y1] where the middle of the name has to stay, so it needs no line }]. A form marked brief (a first word for a whole
+//          name) is a last resort: the order is tried again with that name first.
 // blocks: boxes nothing may cover (buildings, the pin, the buttons on the map). bounds: [x, y, w, h].
 // far: a longer way to write a name may use a short leader line too, before the shorter ways are tried.
 // Returns { placed: [{ id, form (index), x, y, w, h, leader: [x0, y0, x1, y1] | null }], dropped: [id] }.
@@ -44,9 +46,10 @@ export function layoutLabels(items, blocks, bounds, { gap = 3, pad = 2, reach = 
           const x = Math.round(Math.max(bx, Math.min(bx + bw - w, x0))), y = Math.round(y0), r = [x, y, w, h];
           if (y < by || y + h > by + bh || x < bx || x + w > bx + bw) continue;
           if (!far && Math.abs(x - x0) > w * 0.5) continue;
+          if (it.near && (x + w / 2 < it.near[0] || x + w / 2 > it.near[2] || y + h / 2 < it.near[1] || y + h / 2 > it.near[3])) continue;
           if (blocks.some(b => hits(r, b, it.tight ? 0 : 1)) || placed.some(p => hits(r, [p.x, p.y, p.w, p.h], pad))) continue;
           let leader = null;
-          if (far) { // a line from the name to what it names, clear of every other name
+          if (far && !it.near) { // a line from the name to what it names, clear of every other name
             const [ax, ay, aw, ah] = it.box, tx = ax + aw / 2, ty = y > ay + ah ? ay + ah : y + h < ay ? ay : ay + ah / 2;
             const ex = Math.max(x + 4, Math.min(x + w - 4, tx)), ey = y > ay + ah ? y : y + h < ay ? y + h : y + h / 2;
             leader = [ey === y + h / 2 ? (x > tx ? x : x + w) : ex, ey, ey === y + h / 2 ? (x > tx ? ax + aw : ax) : tx, ty];
@@ -60,11 +63,12 @@ export function layoutLabels(items, blocks, bounds, { gap = 3, pad = 2, reach = 
     }
     return { placed, failed };
   };
+  const brief = r => r.placed.filter(p => byId[p.id].forms[p.form].brief).map(p => p.id), byId = Object.fromEntries(items.map(i => [i.id, i]));
   let order = items.slice().sort((a, b) => (b.prio || 0) - (a.prio || 0)), best = null;
-  const score = r => r.placed.reduce((s, p) => s + 10 - p.form * 1.5 - (p.leader ? 2 : 0), 0) - r.failed.reduce((s, i) => s + (i.prio || 0) + (i.must ? 60 : 0), 0);
+  const score = r => r.placed.reduce((s, p) => s + 10 - p.form * 1.5 - (p.leader ? 2 : 0), 0) - brief(r).length * 12 - r.failed.reduce((s, i) => s + (i.prio || 0) + (i.must ? 60 : 0), 0);
   for (let n = 0; n < tries; n++) { // whoever must have a name and found no room goes to the front of the queue, and we try again
     const r = attempt(order); if (!best || score(r) > score(best)) best = r;
-    const up = new Set(r.failed.filter(i => i.must).map(i => i.id)); if (!up.size) break;
+    const lost = r.failed.filter(i => i.must).map(i => i.id), up = new Set(lost.length ? lost : n < 4 ? brief(r) : []); if (!up.size) break;
     order = [...order.filter(i => up.has(i.id)), ...order.filter(i => !up.has(i.id))];
   }
   return { placed: best.placed, dropped: best.failed.map(i => i.id) };

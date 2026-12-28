@@ -77,12 +77,12 @@ for (const vp of sizes([
 
   // 1b. names never cover each other, a building, the pin, the buttons or the edge: whole map, city, park, and closer in
   const names = () => page.evaluate(() => {
-    const map = document.querySelector('#round .wm-map'), o = map.getBoundingClientRect(), L = o.left + map.clientLeft, T = o.top + map.clientTop, mv = window.__world.mapView;
-    const box = e => { const r = e.getBoundingClientRect(); return [r.left - L, r.top - T, r.width, r.height, e.textContent]; }, hit = (a, b) => a[0] < b[0] + b[2] - 0.6 && a[0] + a[2] > b[0] + 0.6 && a[1] < b[1] + b[3] - 0.6 && a[1] + a[3] > b[1] + 0.6;
+    const map = document.querySelector('#round .wm-map'), o = map.getBoundingClientRect(), k = o.width / map.offsetWidth, L = o.left + map.clientLeft * k, T = o.top + map.clientTop * k, mv = window.__world.mapView; // k: a big screen shows the sheet larger
+    const box = e => { const r = e.getBoundingClientRect(); return [(r.left - L) / k, (r.top - T) / k, r.width / k, r.height / k, e.textContent]; }, hit = (a, b) => a[0] < b[0] + b[2] - 0.6 && a[0] + a[2] > b[0] + 0.6 && a[1] < b[1] + b[3] - 0.6 && a[1] + a[3] > b[1] + 0.6;
     const n = [...map.querySelectorAll('.wm-place, .mv-name')].map(box), pin = map.querySelector('.wm-pin b'), solid = [...mv.blocks.map(b => [...b]), ...(pin ? [box(pin)] : [])], bad = [];
     n.forEach((a, i) => { n.forEach((b, j) => { if (j > i && hit(a, b)) bad.push(`${a[4]} / ${b[4]}`); }); if (solid.some(b => hit(a, b))) bad.push(`${a[4]} on a building`); if (a[0] < 0 || a[1] < 0 || a[0] + a[2] > map.clientWidth || a[1] + a[3] > map.clientHeight) bad.push(`${a[4]} past the edge`); });
     const cut = [...map.querySelectorAll('.wm-place, .mv-name')].filter(e => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map(e => e.textContent);
-    return { n: n.length, bad, cut, sites: map.querySelectorAll('.mv-site').length, named: map.querySelectorAll('.mv-site .mv-name').length, dist: map.querySelectorAll('.mv-name.dist').length, dropped: mv.dropped };
+    return { n: n.length, bad, cut, sites: map.querySelectorAll('.mv-site').length, named: map.querySelectorAll('.mv-site .mv-name').length, dist: map.querySelectorAll('.mv-name.dist').length, dropped: mv.dropped, brief: [...map.querySelectorAll('.mv-site .mv-name')].filter(e => { const s = mv.sites.find(s => s.id === e.closest('.mv-site').dataset.id); return s && e.textContent.replace(/\s/g, '') !== s.name.replace(/\s/g, ''); }).map(e => e.textContent), astray: mv.labels.filter(l => l.id.startsWith('d:')).filter(l => { const bs = mv.sites.filter(s => s.district === l.id.slice(2)).map(s => mv.sx(s.x)), c = l.x + l.w / 2; return !bs.length || c < Math.min(...bs) - 190 || c > Math.max(...bs) + 190 || (c < Math.min(...bs) - 70 && c > map.clientWidth * 0.3) || (c > Math.max(...bs) + 110 && c < map.clientWidth * 0.7); }).map(l => l.id.slice(2)) };
   });
   for (const [v, want] of [['world', 0], ['city', 17], ['park', 10]]) {
     await page.evaluate((v) => document.querySelector(`#round .wm-views [data-view="${v}"]`).click(), v); await sleep(650);
@@ -90,8 +90,16 @@ for (const vp of sizes([
     check(l.bad.length === 0 && l.n >= 6, `${v}: ${l.n} names, none covers another name, a building, the pin or the edge${l.bad.length ? ' (' + l.bad.slice(0, 4).join('; ') + ')' : ''}`);
     check(l.cut.length === 0, `${v}: every name fits its plate${l.cut.length ? ' (' + l.cut.slice(0, 3).join(', ') + ')' : ''}`);
     if (want) check(l.sites === want && l.named === want, `${v}: one press names every building one by one (${l.named} of ${want}${l.named < want ? ', missing ' + l.dropped.join() : ''})`);
-    if (want && vp.name !== 'phone') check(l.dist === 5, `${v}: all five districts are named`);
+    if (want && vp.name !== 'phone') { check(l.dist === 5, `${v}: all five districts are named`) }
     if (SHOTS) await page.screenshot({ path: `/tmp/worldmap-${vp.name}-near-${v}.png` });
+  }
+  // at every laptop and desktop size: whole names, and each district's name by its own block
+  if (vp.name === 'desktop') {
+    for (const [width, height] of [[1280, 800], [1366, 768], [1920, 1080], [2560, 1080], [1440, 900]]) {
+      await page.setViewport({ width, height }); await sleep(350);
+      const bad = []; for (const v of ['world', 'city', 'park']) { await page.evaluate((v) => window.__world.mapView.focus(v, true), v); await sleep(200); const l = await names(); bad.push(...l.bad, ...l.cut, ...(v === 'world' ? [] : [...l.brief.map(n => n + ' cut short'), ...l.astray.map(n => n + ' off its block'), ...l.dropped.map(n => n + ' unnamed')])); }
+      check(!bad.length, `${width} x ${height}: every name whole, clear and by its own building${bad.length ? ' (' + bad.slice(0, 4).join('; ') + ')' : ''}`);
+    }
   }
   await page.evaluate(() => { const b = document.querySelector('#round [data-z="in"]'); b.click(); }); await sleep(600);
   { const l = await names(); check(l.bad.length === 0, `closer in still: no name covers anything${l.bad.length ? ' (' + l.bad.slice(0, 4).join('; ') + ')' : ''}`); }
