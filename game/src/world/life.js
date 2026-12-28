@@ -230,18 +230,27 @@ export class Pedestrians {
     if (p.visit && p.dest) {
       const { x, y, extra } = p.dest, onArrive = p.onArrive;
       if (!this.sendTo(p, x, y, extra, onArrive, avoid)) { p.held = 0; p.stall = 0; p.cx = p.s.x; p.cy = p.s.y; this.idle(p, p.dir); }
-      else p.dodge = 900;   // the new route already keeps off the player's tiles: walk it without stopping again
+      else {
+        p.dodge = 900;   // the new route already keeps off the player's tiles
+        if (avoid && !this.opens(p, p.path, player)) { const step = this.nearestAway(p, player, avoid); if (step) this.sendTo(p, x, y, extra, onArrive, avoid, step); }
+      }
+      // you are standing on their very doorstep: after a polite moment they slip past your shoulder
+      if (avoidPlayer && (p.kept = (p.kept || 0) + 1) > 4) { p.kept = 0; p.squeeze = 1100; }
       return;
     }
     if (p.visit) this.dropVisit(p);
     p.rush = 0; p.errand = null;
     // a way whose first steps don't brush past them either; failing that, straight back
-    const clear = r => { const [x, y] = r[0], dx = x - p.s.x, dy = y - p.s.y, l = Math.hypot(dx, dy) || 1, px = player.x - p.s.x, py = player.y - p.s.y; return (px * dx + py * dy) / l <= 0 || Math.abs(px * dy - py * dx) / l >= CLOSEST; };
     p.path = null;
-    for (let i = 0; i < 5 && !p.path; i++) { const r = i < 3 ? this.pickTarget(p, player, avoid, 12) : this.retreat(p, avoid); if (r && (!avoid || clear(r))) p.path = r; }
+    for (let i = 0; i < 5 && !p.path; i++) { const r = i < 3 ? this.pickTarget(p, player, avoid, 12) : this.retreat(p, avoid); if (r && (!avoid || this.opens(p, r, player))) p.path = r; }
     if (!p.path && avoid) { const home = this.nearestAway(p, player, avoid); if (home) p.path = [home]; }
     p.held = 0; p.stall = 0; p.passing = 0; p.cx = p.s.x; p.cy = p.s.y;
     if (!p.path) { p.wait = 300 + this.rnd() * 500; this.idle(p, p.dir); }
+  }
+  // Do the first steps of this route lead clear of the player?
+  opens(p, r, player) {
+    const [x, y] = r[0], dx = x - p.s.x, dy = y - p.s.y, l = Math.hypot(dx, dy) || 1, px = player.x - p.s.x, py = player.y - p.s.y;
+    return (px * dx + py * dy) / l <= 0 || Math.abs(px * dy - py * dx) / l >= CLOSEST;
   }
   // The middle of a tile beside them that is further from the player than they are now.
   nearestAway(p, player, avoid) {
@@ -279,16 +288,17 @@ export class Pedestrians {
   // then walk the last few steps straight (extra: [[x, y], ...] in px). onArrive(p) runs when they get there.
   // Returns false when there is no route, and leaves them as they were.
   // avoid: tile indexes the sidewalk part of the route may not use (the tiles round the player, when rerouting).
-  sendTo(p, x, y, extra, onArrive, avoid = null) {
+  // from: start from this point ([x, y] in px, one step away) instead of from where they stand.
+  sendTo(p, x, y, extra, onArrive, avoid = null, from = null) {
     const W = this.grid.w;
-    let cx = Math.floor(p.s.x / T), cy = Math.floor((p.s.y - 4) / T);
+    let cx = Math.floor((from ? from[0] : p.s.x) / T), cy = Math.floor(((from ? from[1] : p.s.y) - 4) / T);
     if (!this.mask[cy * W + cx]) { const n = this.nearestPed(cx, cy); if (!n) return false; [cx, cy] = n; }
     let tx = Math.floor(x / T), ty = Math.floor((y - 4) / T);
     if (!this.grid.inside(tx, ty) || !this.mask[ty * W + tx]) { const n = this.nearestPed(tx, ty); if (!n) return false; [tx, ty] = n; }
     const path = astar(this.grid, cx, cy, tx, ty, { allow: (i) => this.mask[i] === 1 && !(avoid && avoid.has(i)), maxNodes: 4000 });
     if (!path) return false;
     const pts = (path.length > 1 ? simplify(path).slice(1) : []).map(([px, py]) => [px * T + 8, py * T + 12]);
-    const route = pts.concat(extra || []);
+    const route = (from ? [from] : []).concat(pts, extra || []);
     if (!route.length) return false;
     p.path = route;
     p.goal = [tx, ty]; p.wait = 0; p.held = 0; p.stall = 0; p.passing = 0; p.cx = p.s.x; p.cy = p.s.y;
@@ -387,7 +397,8 @@ export class Pedestrians {
     const px = player.x - s.x, py = player.y - s.y, pd = Math.hypot(px, py);
     // the player is on the way ahead: curve past them while there is still room, and only then wait or turn back
     if (p.dodge > 0) p.dodge -= ms;
-    if (pd < 40 && d > 0) {
+    if (p.squeeze > 0) p.squeeze -= ms;
+    else if (pd < 40 && d > 0) {
       const along = (px * dx + py * dy) / d, off = Math.abs(px * dy - py * dx) / d;
       const inWay = along > 0 && off < CLOSEST + 1.5 && along - CLEAR < d;
       if (inWay && !(p.dodge > 0) && pace < 20) { p.dodge = 450; if (this.bypass(p, player)) return; }
@@ -441,7 +452,7 @@ export class Pedestrians {
     const go = Math.min(d, p.v * dt), nx = s.x + (dx / d) * go, ny = s.y + (dy / d) * go;
     // never a step closer to someone they are already beside
     const nd2 = Math.hypot(player.x - nx, player.y - ny);
-    if (nd2 < CLOSEST && nd2 < pd) { p.held = (p.held || 0) + ms; p.v = 0; this.idle(p, p.dir); if (p.held > 350) this.reroute(p, player, true); return; }
+    if (nd2 < CLOSEST && nd2 < pd && !(p.squeeze > 0)) { p.held = (p.held || 0) + ms; p.v = 0; this.idle(p, p.dir); if (p.held > 350) this.reroute(p, player, true); return; }
     p.held = 0;
     const tram = this.scene.tram || this.scene.passingTram; // it is in the way: wait at its side until it has gone
     if (tram?.hits(nx - 5, ny - 7, 10, 6) && !tram.hits(s.x - 5, s.y - 7, 10, 6)) { p.stall = 0; p.v = 0; this.idle(p, p.dir); return; }

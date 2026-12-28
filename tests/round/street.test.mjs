@@ -81,7 +81,7 @@ assert.ok(jobs('lunch').filter(k => k === 'meal').length > jobs('night').filter(
 assert.ok(jobs('night').includes('home') && !jobs('lunch').includes('home'));
 for (const k of ['bench', 'meal', 'group']) { assert.ok(!S.suits(k, 'rain')); assert.ok(S.suits(k, 'clear')); }
 assert.ok(S.suits('chat', 'rain') && S.suits('errand', 'rain'));
-assert.ok(S.indoors('night', 'clear') > S.indoors('afternoon', 'clear') && S.indoors('lunch', 'rain') > 0 && S.indoors('night', 'rain') <= 0.55);
+assert.ok(S.indoors('night', 'clear') > S.indoors('afternoon', 'clear') && S.indoors('lunch', 'rain') > 0 && S.indoors('night', 'rain') <= 0.45);
 const dry = Array.from({ length: 15 }, (_, i) => S.hasUmbrella(i)).filter(Boolean).length; assert.ok(dry >= 8 && dry <= 12);
 console.log('ok   lunch at noon, home at night, nobody picnics in the rain');
 

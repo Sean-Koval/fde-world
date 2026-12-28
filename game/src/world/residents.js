@@ -43,8 +43,8 @@ export const wishes = (r, period) => [r.day[period], ...(HOURS[period] || HOURS.
 const DRY = new Set(['bench', 'meal', 'group']);
 export const suits = (kind, sky) => !(sky === 'rain' && DRY.has(kind));
 export const hasUmbrella = i => i % 3 !== 1;
-// How many of the town are indoors, out of all of them.
-export function indoors(period, sky) { return Math.min(0.55, (period === 'night' ? 0.4 : period === 'morning' ? 0.1 : 0) + (sky === 'rain' ? 0.25 : 0)); }
+// How many of the town are indoors, out of all of them. Most people play in the evening, so a night street stays lively.
+export function indoors(period, sky) { return Math.min(0.42, (period === 'night' ? 0.24 : period === 'morning' ? 0.1 : 0) + (sky === 'rain' ? 0.2 : 0)); }
 
 export const skyOf = now => (/rain/.test(now) ? 'rain' : /snow/.test(now) ? 'snow' : /fog/.test(now) ? 'fog' : 'clear');
 

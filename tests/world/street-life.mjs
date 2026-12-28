@@ -86,7 +86,7 @@ try {
     for (let i = 0; i < 60 * 60; i++) { P.update(1 / 60, c.player); V.homeT = 1e12; V.update(1 / 60, c.player); }
     return { inside, after: P.list.filter(p => p.away && p.visit?.stay).length, of: P.list.length };
   });
-  assert.ok(night.inside >= 3 && night.after <= 1, JSON.stringify(night));
+  assert.ok(night.inside >= 2 && night.inside <= 8 && night.after <= 1, JSON.stringify(night));
   console.log(`ok   ${night.inside} of ${night.of} indoors at eleven at night, ${night.after} still in by noon`);
 
   // 4. out of a business after a good round: somebody comes over and says so, once

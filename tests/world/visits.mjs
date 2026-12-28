@@ -32,7 +32,7 @@ check(chip && chip.shown && /Grumpy/.test(chip.text) && chip.score === '10', `to
 async function visit(verdict) {
   return page.evaluate(async (verdict) => {
     const c = window.__world.city, V = c.visits, wait = (ms) => new Promise(r => setTimeout(r, ms));
-    V.next = 1e9; V.inside = [600, 700]; V.lastSaid = -1e9;
+    V.next = 1e9; V.homeT = 1e12; V.inside = [600, 700]; V.lastSaid = -1e9; window.__world.forceHour = 12; // people going home at night have doors of their own
     // a visitor keeps quiet when a passer-by has just spoken (3.5 s), so passers-by wait until the visit is over
     const every = V.gossipEvery; V.gossipEvery = 1e12;
     const lot = c.lots.find(l => l.kind === 'company' && l.id === 'fs-dispute-01') || c.lots.find(l => l.kind === 'company');
@@ -44,7 +44,7 @@ async function visit(verdict) {
     await wait(300);
     const before = V.done;
     if (!V.start(c.player, lot)) return { started: false };
-    const p = [...V.active][0];
+    const p = [...V.active].find(q => q.visit.lot === lot && !q.visit.stay);
     // went in: seen by goIn itself (a 100 ms poll can miss a short stay inside on a slow machine)
     let wentIn = false; const goIn = V.goIn; V.goIn = (q) => { if (q === p) wentIn = true; return goIn.call(V, q); };
     // timed on the visits' own game clock (V.clock), with a generous wall-clock cap: a busy machine runs the game slow
@@ -81,7 +81,7 @@ const blocked = await page.evaluate(async () => {
   const started = V.start(c.player, lot);
   parked.forEach(q => { q.away = false; });
   if (!started) return { started: false };
-  const p = [...V.active][0];
+  const p = [...V.active].find(q => q.visit.lot === lot && !q.visit.stay);
   let stood = 0, rerouted = 0; const t0 = performance.now(), g0 = V.clock;
   const orig = P.reroute.bind(P); P.reroute = (q, pl, a) => { if (q === p) rerouted++; return orig(q, pl, a); };
   while (V.clock - g0 < 45000 && performance.now() - t0 < 120000 && V.done === before) {
