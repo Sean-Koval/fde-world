@@ -15,34 +15,35 @@ export const LEVELS = [                 // by Yard rank
 export const HOLDS = 0.995;             // a line holds when this share of the export comes out right
 
 /* ---------- treatments: what you can do to a value on the way across ---------- */
+// `tag`: the same in a few letters, for the box on the cable.
 const HELD = 'held for a person', pad = (n, w = 2) => String(n).padStart(w, '0');
 const ymd = d => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 const slash = (s, a, b) => { const m = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec(s); if (!m) return s === '' ? '' : 'not a date'; const mo = +m[a], d = +m[b]; return mo < 1 || mo > 12 || d > 31 ? 'not a date' : `${m[3]}-${pad(mo)}-${pad(d)}`; };
 const num = s => { const v = Number(String(s).replace(/[$,\s]/g, '')); return s !== '' && Number.isFinite(v) ? v : null; };
 export const TREATS = {
-  asis: { label: 'As it is', fn: c => c },
-  tidy: { label: 'Trim spaces, use capitals', fn: c => c.trim().toUpperCase() },
-  prefix: { label: 'Put the letter prefix in front', fn: (c, row, f) => (c === '' ? '' : f.prefix + c.trim()) },
-  byname: { label: 'Look it up by name', fn: (c, row) => row._byname },
-  cents: { label: 'Divide by 100', fn: c => (num(c) == null ? c : (num(c) / 100).toFixed(2)) },
-  number: { label: 'Drop the $ and commas', fn: c => (num(c) == null ? c : num(c).toFixed(2)) },
-  dmy: { label: 'Read as day/month/year', fn: c => slash(c, 2, 1) },
-  mdy: { label: 'Read as month/day/year', fn: c => slash(c, 1, 2) },
-  epoch: { label: 'Count seconds from 1970', fn: c => (/^\d{9,11}$/.test(c) ? ymd(new Date(+c * 1000)) : 'not a date') },
-  cut: { label: 'Take the day as written', fn: c => (/^\d{4}-\d\d-\d\d/.test(c) ? c.slice(0, 10) : 'not a date') },
-  utcny: { label: 'Shift from UTC to New York', fn: c => { const m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)/.exec(c); return m ? ymd(new Date(Date.parse(`${m[1]}T${m[2]}:00Z`) - 5 * 3600e3)) : 'not a date'; } },
-  codepark: { label: 'Use their code list, hold unknown codes', fn: (c, row, f) => f.map?.[c] ?? HELD },
-  codeother: { label: 'Use their code list, unknown is the last one', fn: (c, row, f) => f.map?.[c] ?? f.last },
-  zero: { label: 'Blank means 0', fn: c => (c === '' ? '0' : c) },
-  minus: { label: '-1 means unknown, leave it empty', fn: c => (c === '-1' ? '' : c) },
-  join: { label: 'Add the second field after it', fn: (c, row, f) => [c, row[f.second]].filter(Boolean).join(' ') },
-  over: { label: 'Second field wins when it\'s filled', fn: (c, row, f) => row[f.second] || c },
-  flip: { label: 'Swap yes and no', fn: c => (c === 'Y' ? 'N' : c === 'N' ? 'Y' : c) },
-  div60: { label: 'Divide by 60', fn: c => (num(c) == null ? c : String(Math.round(num(c) / 60))) },
-  hhmm: { label: 'Read as hours:minutes', fn: c => { const m = /^(\d+):(\d\d)$/.exec(c); return m ? String(+m[1] * 60 + +m[2]) : c; } },
-  ocr: { label: 'Send blank ones to be read by OCR', fn: c => (c === '' ? 'sent to OCR' : c) },
+  asis: { tag: 'as is', label: 'As it is', fn: c => c },
+  tidy: { tag: 'TRIM', label: 'Trim spaces, use capitals', fn: c => c.trim().toUpperCase() },
+  prefix: { tag: 'AB-', label: 'Put the letter prefix in front', fn: (c, row, f) => (c === '' ? '' : f.prefix + c.trim()) },
+  byname: { tag: 'NAME', label: 'Look it up by name', fn: (c, row) => row._byname },
+  cents: { tag: '÷100', label: 'Divide by 100', fn: c => (num(c) == null ? c : (num(c) / 100).toFixed(2)) },
+  number: { tag: 'no $', label: 'Drop the $ and commas', fn: c => (num(c) == null ? c : num(c).toFixed(2)) },
+  dmy: { tag: 'D/M/Y', label: 'Read as day/month/year', fn: c => slash(c, 2, 1) },
+  mdy: { tag: 'M/D/Y', label: 'Read as month/day/year', fn: c => slash(c, 1, 2) },
+  epoch: { tag: '1970+', label: 'Count seconds from 1970', fn: c => (/^\d{9,11}$/.test(c) ? ymd(new Date(+c * 1000)) : 'not a date') },
+  cut: { tag: 'DAY', label: 'Take the day as written', fn: c => (/^\d{4}-\d\d-\d\d/.test(c) ? c.slice(0, 10) : 'not a date') },
+  utcny: { tag: '-5 h', label: 'Shift from UTC to New York', fn: c => { const m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d)/.exec(c); return m ? ymd(new Date(Date.parse(`${m[1]}T${m[2]}:00Z`) - 5 * 3600e3)) : 'not a date'; } },
+  codepark: { tag: 'hold ?', label: 'Use their code list, hold unknown codes', fn: (c, row, f) => f.map?.[c] ?? HELD },
+  codeother: { tag: 'list', label: 'Use their code list, unknown is the last one', fn: (c, row, f) => f.map?.[c] ?? f.last },
+  zero: { tag: '0', label: 'Blank means 0', fn: c => (c === '' ? '0' : c) },
+  minus: { tag: '-1 ×', label: '-1 means unknown, leave it empty', fn: c => (c === '-1' ? '' : c) },
+  join: { tag: '1 + 2', label: 'Add the second field after it', fn: (c, row, f) => [c, row[f.second]].filter(Boolean).join(' ') },
+  over: { tag: '2nd', label: 'Second field wins when it\'s filled', fn: (c, row, f) => row[f.second] || c },
+  flip: { tag: 'Y/N', label: 'Swap yes and no', fn: c => (c === 'Y' ? 'N' : c === 'N' ? 'Y' : c) },
+  div60: { tag: '÷60', label: 'Divide by 60', fn: c => (num(c) == null ? c : String(Math.round(num(c) / 60))) },
+  hhmm: { tag: 'h:mm', label: 'Read as hours:minutes', fn: c => { const m = /^(\d+):(\d\d)$/.exec(c); return m ? String(+m[1] * 60 + +m[2]) : c; } },
+  ocr: { tag: 'OCR', label: 'Send blank ones to be read by OCR', fn: c => (c === '' ? 'sent to OCR' : c) },
   // the row rule: one line of output per value of the source field
-  newest: { label: 'One row each, keep the newest', rows: true }, first: { label: 'One row each, keep the first', rows: true }, all: { label: 'Keep every row', rows: true },
+  newest: { tag: 'LAST', label: 'One row each, keep the newest', rows: true }, first: { tag: '1ST', label: 'One row each, keep the first', rows: true }, all: { tag: 'ALL', label: 'Keep every row', rows: true },
 };
 
 /* ---------- the kinds of trap ---------- */
@@ -272,6 +273,10 @@ function record(seed, i, B, opt) {
   return { i, ent: opt.ent, stamp: opt.stamp, cells, truth };
 }
 
+// From Yard lead on, one line of the customer's note is out of date. Which older version of a field its first records plainly
+// rule out: a price with cents in it isn't in cents, a time that ends in Z isn't New York's.
+export const STALE_FROM = 3;
+export const STALE = { key: { 0: 1, 2: 1 }, money: { 0: 3, 1: 0, 3: 0 }, date: { 0: 1, 1: 0, 2: 3, 3: 1 }, zone: { 0: 1, 1: 0 }, span: { 0: 2, 1: 0 } };
 export const levelRule = lv => LEVELS[Math.max(0, Math.min(LEVELS.length - 1, lv | 0))];
 export function mapBoard(sysId, seed, lv = 0) {
   const E = EXPORTS[sysId], rule = levelRule(lv), r = rng(subSeed(seed, 1));
@@ -293,6 +298,11 @@ export function mapBoard(sysId, seed, lv = 0) {
   }
   if (letters > 0) { const s = order.map(k => fields[k]).filter(f => f.by === 'sample'); for (const f of s.slice(0, letters)) f.by = 'letter'; }
   B.facts = fields.filter(f => f.by === 'letter').map(f => f.note);
+  if (lv >= STALE_FROM) {
+    // One line of the note was true once: it says how another version of this field worked. The first records contradict it.
+    const old = shuffled(r, fields.filter(f => f.by === 'sample' && STALE[f.kind]?.[f.v] != null))[0];
+    if (old) { old.stale = KINDS[old.kind](old.p, r, STALE[old.kind][old.v]).note; B.facts.splice(Math.floor(r() * (B.facts.length + 1)), 0, old.stale); B.stale = old.target; }
+  }
   B.looks = rule.looks;
   B.columns = shuffled(r, [...fields.flatMap(f => f.cols), { name: PLAIN, about: 'Which office it came from. Not much use to you.' }]);
   const by = w => fields.filter(f => f.by === w).map(f => f.target), base = 1 + Math.floor(r() * 5000);
@@ -347,13 +357,20 @@ export function runMap(B, wires) {
       const got = applyOne(B, f.target, w, x), want = x.truth[f.target];
       if (got === want) return;
       wrong++; first = Math.min(first, k);
-      if (bad.length < 3) bad.push({ i: x.i, cell: x.cells[w.src], got, want, text: `${w.src} was ${show(x.cells[w.src])}. It came out as ${show(got)}, and it should be ${show(want)}.`.replace(/([.?!])"\./g, '$1"').replace(/([.?!])",/g, '$1"') });
+      if (bad.length < 3 && !bad.some(b => b.cell === x.cells[w.src])) bad.push({ i: x.i, at: k, cell: x.cells[w.src], got, want, text: `${w.src} was ${show(x.cells[w.src])}. It came out as ${show(got)}, and it should be ${show(want)}.`.replace(/([.?!])"\./g, '$1"').replace(/([.?!])",/g, '$1"') });
     });
     return { target: f.target, ok: wrong / recs.length <= 1 - HOLDS, wrong, of: recs.length, first, bad };
   });
   const broken = lines.filter(l => !l.ok).length;
   return { lines, broken, stars: broken === 0 ? 3 : broken === 1 ? 2 : broken === 2 ? 1 : 0, records: recs.length };
 }
+// The dry run: what a connection does to the records you have seen so far. `ok` is for the feedback, not for the bench.
+export function dryRun(B, target, wire, rows = START_ROWS) {
+  const f = B.fields.find(x => x.target === target); if (!f || f.rows || !wire?.src || !TREATS[wire.treat]) return [];
+  return B.sample.slice(0, rows).map((rec, k) => { const out = applyOne(B, target, wire, rec); return { k, in: rec.cells[wire.src] ?? '', out, ok: out === rec.truth[target] }; });
+}
+// Was the trouble already there in the records you had looked at? The first one that shows it, or -1.
+export const seenBefore = (B, target, wire, rows) => dryRun(B, target, wire, rows).findIndex(x => !x.ok);
 export const show = v => (v === '' ? 'empty' : `"${v}"`);
 export const rightWires = B => Object.fromEntries(B.fields.map(f => [f.target, { src: f.src, treat: f.treat }]));
 

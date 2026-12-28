@@ -89,8 +89,7 @@
 .ym-board { position: relative; z-index: 0; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: clamp(34px, 14%, 130px); align-items: start; margin: 12px 0; padding: 12px; background: var(--ui-well); border: 3px solid var(--line); }
 .ym-cables { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: visible; }
 .ym-cables path { fill: none; stroke-width: 4; stroke-linecap: round; } .ym-cables .sh { stroke: var(--ui-line); stroke-width: 8; } .ym-cables .cb { stroke: var(--c); }
-.ym-cables .loose .cb { stroke-dasharray: 3 9; } .ym-cables .dim { opacity: .35; } .ym-cables .cut .cb { stroke: var(--no); stroke-dasharray: 10 8; } .ym-cables .cut .car { display: none; }
-.ym-cables .car { fill: #fdf6e3; stroke: var(--ui-line); stroke-width: 2; }
+.ym-cables .loose .cb { stroke-dasharray: 3 9; } .ym-cables .dim { opacity: .35; } .ym-cables .cut .cb { stroke: var(--no); stroke-dasharray: 10 8; }
 .ym-side { display: grid; gap: 5px; min-width: 0; align-content: start; } .ym-side.to { gap: 8px; }
 .ym-cap { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 30px; font-family: var(--pixel); font-size: 12px; color: var(--gold); }
 .ym-flip { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; font-family: var(--body, inherit); font-size: 12.5px; color: var(--ui-dim); } .rd .ym-flip button { width: 30px; height: 30px; padding: 0; font-size: 18px; line-height: 1; background: var(--ui-2); color: #fff; border: 2px solid var(--ui-3); cursor: pointer; } .ym-flip button:hover { background: var(--ui-3); }
@@ -166,3 +165,18 @@
 .rd .yd-ln { opacity: .72; } .rd .yd-svc.unmet { opacity: .84; }
 .rd .ym-flip button { width: 38px; height: 38px; }
 @media (pointer: coarse) { .rd .yd-line { min-height: 38px; align-items: center; } }
+
+/* The box on a cable says what happens to the value on the way. Wrong wagons turn red there, tip over and pile up. */
+.ym-tag rect { fill: var(--ui-line); stroke: var(--c); stroke-width: 2; } .ym-tag text { fill: #fff; text-anchor: middle; font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } .loose .ym-tag rect { stroke-dasharray: 3 3; } .cut .ym-tag rect { stroke: var(--no); fill: #4a1f26; }
+.ym-cables .car .bx { fill: #fdf6e3; stroke: var(--ui-line); stroke-width: 2; } .ym-cables .car .wh { fill: #9aa0b8; stroke: var(--ui-line); stroke-width: 1; } .ym-cables .car.bad .bx { fill: var(--no); }
+.ym-cables .jolt { animation: ym-jolt .32s steps(4) 1; } @keyframes ym-jolt { 25% { transform: translate(3px, -2px); } 50% { transform: translate(-3px, 2px); } 75% { transform: translate(2px, 1px); } }
+.ym-got.bad { border-color: #a8331f; color: #a8331f; background: #fff4f1; } .ym-got.bad s { font-weight: 700; } .ym-got.bad b { color: #23653a; font: inherit; font-weight: 700; } .ym-got.bad i { font: italic 12px/1.4 var(--body); color: var(--ink2-dim); }
+.ym-dry { margin-top: 8px; background: var(--ui-well); border: 2px solid var(--ui-3); font: 12.5px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } .ym-dh, .rd .ym-dry button { display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr); gap: 4px; padding: 3px 8px; text-align: left; } .ym-dh { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; font: 12px/1.4 var(--body); color: var(--ui-dim); border-bottom: 1px solid var(--ui-3); }
+.rd .ym-dry button { width: 100%; font: inherit; color: #cdebd5; background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; } .rd .ym-dry button.on { background: var(--ui-2); color: #fff; } .rd .ym-dry button:hover { background: var(--ui-3); } .rd .ym-dry button:focus-visible { outline: 2px solid var(--info); outline-offset: -2px; } .ym-dry button i { align-self: center; height: 2px; background: var(--gold); } .ym-dry em { opacity: .84; }
+.ym-eg { width: 100%; margin: 6px 0; border-collapse: collapse; table-layout: fixed; font: 12.5px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } .ym-eg th { padding: 0 6px 2px 0; text-align: left; font: 12px/1.4 var(--body); color: var(--ui-dim); } .ym-eg td { padding: 2px 6px 2px 0; vertical-align: top; overflow-wrap: anywhere; } .ym-eg .no { color: var(--no); } .ym-eg .ok { color: var(--ok); }
+.ym-fail .ym-could { font-size: 13px; color: var(--ui-dim); } .ym-spot b { color: var(--gold); }
+.rd .ym-why[open] { grid-column: 1 / -1; } .ym-wg { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 2px 20px; }
+/* their note is one sheet of paper beside the board, and a treatment is one line: the dry run stays in sight */
+@media (min-width: 1000px) { .rd .yd-pane .ym-work .sd-facts { gap: 0; } .rd .yd-pane .ym-work .sd-facts > .sd-cap { margin-bottom: 6px; line-height: 1.35; } .rd .yd-pane .ym-work .sd-note { flex: 1 0 100%; padding: 6px 11px; background: var(--cream); box-shadow: none; border-block-width: 0; } .rd .yd-pane .ym-work .sd-note blockquote { font-size: 13px; } .rd .yd-pane .ym-work .sd-note + .sd-note { border-top: 1px solid var(--doc-line, #d9cfb4); } .rd .yd-pane .ym-work .sd-note:nth-of-type(1) { border-top-width: 2px; padding-top: 8px; } .rd .yd-pane .ym-work .sd-note:last-child { border-bottom-width: 2px; padding-bottom: 8px; }
+  .rd .ym-work .ym-treats { gap: 5px; } .rd .ym-work .ym-treats button { min-height: 36px; padding: 5px 8px; font-size: 13px; } .rd .ym-work .ym-bench { padding: 8px 11px; } .ym-work .ym-bh { min-height: 22px; } }
+@media (prefers-reduced-motion: reduce) { .ym-cables .jolt { animation: none; } }
