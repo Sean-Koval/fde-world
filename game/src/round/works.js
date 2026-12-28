@@ -44,7 +44,7 @@ export function openWorks(C, p = {}) {
     const [html, bind] = st.out ? [resultHTML(st), bindResult] : st.rv ? [reviewHTML(st, REVIEW_UI), (c, pane) => bindReview(c, pane, REVIEW_UI)] : [draftHTML(st), bindDraft];
     C.openSheet('works', TITLE, html, wide(pane => bind(C, pane), 'wk-atable')); return;
   }
-  if (st && st.game === 'breaks') { C.openSheet('works', TITLE, breaksHTML(st), wide(pane => bindBreaks(C, pane))); return; }
+  if (st && st.game === 'breaks') { C.openSheet('works', TITLE, breaksHTML(st), wide(pane => bindBreaks(C, pane), 'wk-atable')); return; }
   C.openSheet('works', TITLE, menuHTML(), wide(pane => bindMenu(C, pane), 'wk-atable'));
 }
 function stopTimers(st) { if (st && st.timers) { st.timers.forEach(t => clearTimeout(t)); st.timers = []; } }
@@ -298,52 +298,59 @@ function finishRun(C, st) {
   if (sum) try { sum.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
 }
 /* ---------- Find the Break ---------- */
+const BREAK_EVENTS = 99;   // mark every event of the day at once
 const newBreaks = () => ({ game: 'breaks', seed: newSeed(), i: 0, fixes: [], picks: Array(BREAK_N).fill(null), done: Array(BREAK_N).fill(false), out: null });
 function breaksHTML(st) {
   const cs = breakCase(st.seed);
   if (st.out) {
     const o = st.out;
-    return `<div class="cr-card yd-res ${o.cleared ? 'ok' : ''}"><div class="cr-title">${o.cleared ? 'Sharp eyes' : 'Not yet'}: ${o.right} of ${o.total} found and fixed</div>
-      <div class="mute sm">${o.cleared ? 'You can read a design the way traffic will.' : `${BREAK_CLEAR} of ${BREAK_N} clears it.`}</div></div>
-      ${o.res.map(r => `<div class="note2"><div class="q2">${esc(briefById(r.brief).company)} · ${r.ok ? 'found and fixed' : r.found ? 'found, not fixed' : r.fixed ? 'fixed, not found' : 'missed'}: ${esc(r.name)}</div><span class="sm">${esc(r.flaw)}</span> <span class="yd-card">${esc(r.lesson)}</span></div>`).join('')}
-      <div class="row" style="margin-top:10px"><button class="btn" data-again>New designs</button><button class="btn ghost sm" data-back>Back to the works</button></div>`;
+    return `<div class="wk-table wk-break"><div><div class="cr-card yd-res ${o.cleared ? 'ok' : ''}"><div class="cr-title">${o.cleared ? 'Sharp eyes' : 'Not yet'}: ${o.right} of ${o.total} found and fixed</div>
+      <div class="mute sm">${o.cleared ? 'You can read a design the way traffic will.' : `${BREAK_CLEAR} of ${BREAK_N} clears it. New designs come up every time.`}</div>
+      <div class="row" style="margin-top:12px"><button class="btn" data-again>New designs</button><button class="btn ghost sm" data-back>Back to the works</button></div></div></div>
+      <div>${o.res.map(r => `<div class="wk-ev on set ${r.ok ? 'ok' : 'no'}"><div class="wk-evh"><b>${esc(briefById(r.brief).company)}: ${esc(r.name)}</b><span class="wk-stamp">${r.ok ? 'Found and fixed' : r.found ? 'Found, not fixed' : r.fixed ? 'Fixed, not found' : 'Missed'}</span></div><p class="sm">${esc(r.flaw)}</p><p class="sm wk-lesson">${esc(r.lesson)}</p></div>`).join('')}</div></div>`;
   }
   // Two taps a case: the part that fails first, then the one change that makes the day hold.
   const i = st.i, c = cs[i], b = briefById(c.brief), done = st.done[i], pick = st.picks[i], fix = st.fixes[i], F = done ? breakFixes(c, st.seed + i) : null, all = fix != null;
   const j = done ? judgeBreak(c, pick) : null, fixed = all && fix === F.answer, day = all ? dayWith(c, F.options[fix].d) : null;
+  const trace = j ? traceHTML(c.design, { at: c.at }) : '';
   const reveal = j ? `<div class="reveal cr-rev ${j.ok ? 'ok' : 'no'}"><div class="yd-vd"><b>${j.ok ? 'Found it.' : `Not that one. ${esc(partById(c.at).name)} failed first.`}</b></div>
-      <p class="sm"><b>What happened:</b> ${esc(j.text)}</p>${all ? '' : '</div>'}` : '';
+      ${trace}<p class="sm"><b>What happened:</b> ${esc(j.text)}</p>${all ? '' : '</div>'}` : '';
   const fixer = !j ? '' : !all ? `<p class="wk-fixq" id="wkFixQ"><b>What one change fixes it?</b></p><div class="wk-back" role="group" aria-labelledby="wkFixQ">${F.options.map((o, k) => `<button data-fix="${k}"><i>${k + 1}</i><span>${esc(o.text)}</span></button>`).join('')}</div>`
     : `<p class="sm"><b>The flaw:</b> ${esc(j.flaw)}</p><p class="sm yd-card"><b>Principle:</b> ${esc(j.lesson)}</p></div>
       <div class="wk-demo ${fixed ? 'ok' : 'no'}" role="status"><b>${fixed ? 'Fixed. The day after:' : 'Still broken. The day after your change:'}</b><div class="wk-demos">${day.map(e => `<span class="${e.held ? 'ok' : 'no'}">${esc(e.name)}</span>`).join('')}</div>
       <p>${fixed ? esc(F.options[fix].text) + ', and every event holds.' : `You chose: ${esc(F.options[fix].text.toLowerCase())}. What works: ${esc(F.options[F.answer].text.toLowerCase())}.`}</p></div>`;
   const ok = k => judgeBreak(cs[k], st.picks[k]).ok && st.fixes[k] === breakFixes(cs[k], st.seed + k).answer;
+  const prompt = done ? '' : `<p class="sm" style="margin:10px 0 0">${pick == null ? 'Click the part on the request path that fails first.' : `You picked <b>${esc(partById(c.design.path[pick]).name)}</b>. Click another part to change it.`}</p>`;
+  // Once a change is made the drawing is theirs, with what still breaks marked on it.
   return `<div class="cr-prog">${cs.map((x, k) => `<i class="${k < i ? (ok(k) ? 'ok' : 'no') : k === i ? 'now' : ''}"></i>`).join('')}</div>
-    <div class="cr-card"><div class="cr-tag">Case ${i + 1} of ${cs.length} · ${esc(b.company)}</div>
+    <div class="wk-table wk-break wk-out2"><div><div class="cr-card wk-bcard"><div class="cr-tag">Case ${i + 1} of ${cs.length} · ${esc(b.company)}</div>
       <div class="wk-btitle">${esc(b.title)}</div>
-      <div class="wk-reqs">${reqChips(briefNow(b, true)).map(t => `<span class="wk-req">${esc(t)}</span>`).join('')}</div>
-      <div class="wk-incident"><b>Incident: ${esc(c.event)}.</b> ${esc(c.what)} Something on this line gave way.</div>
-      ${boardHTML(all && fixed ? F.options[fix].d : c.design, { mode: 'pick', pick: all && fixed ? null : pick, judged: all && fixed ? null : j, active: !done })}
-      <p class="sm mute" style="margin:6px 0 0">${done ? '' : pick == null ? 'Click the part on the request path that fails first.' : `You picked ${esc(partById(c.design.path[pick]).name)}. Click another part to change it.`}</p>${reveal}${fixer}</div>
-    <div class="row" style="margin-top:10px">${all ? `<button class="btn" id="wkNext">${i + 1 < cs.length ? 'Next case' : 'See how you did'}</button>` : done ? '' : `<button class="btn" id="wkCheck"${pick == null ? ' disabled' : ''}>Check</button>`}<button class="btn ghost sm" data-back>Leave</button></div>`;
+      <div class="wk-reqs">${reqChips(briefNow(b, true)).map(t => `<span class="wk-req">${esc(t)}</span>`).join('')}</div></div>
+      <div class="wk-runwrap">${boardHTML(all ? F.options[fix].d : c.design, { mode: 'pick', pick: all ? null : pick, judged: all ? null : j, active: !done })}<div class="wk-fly" aria-hidden="true"></div></div>
+      ${all ? `<p class="mute sm wk-key">The drawing after your change.${fixed ? '' : ' A red number marks what still breaks.'}</p>` : ''}</div>
+    <div><div class="wk-incident"><b>${c.ev === 'normal' ? 'Incident on a normal day.' : `Incident: ${esc(c.event)}.`}</b> ${esc(c.what)} Something on this line gave way.</div>${prompt}${reveal}${fixer}
+    <div class="row" style="margin-top:12px">${all ? `<button class="btn" id="wkNext">${i + 1 < cs.length ? 'Next case' : 'See how you did'}</button>` : done ? '' : `<button class="btn" id="wkCheck"${pick == null ? ' disabled' : ''}>Check</button>`}<button class="btn ghost sm" data-back>Leave</button></div></div></div>`;
 }
 function bindBreaks(C, pane) {
   const st = C.works;
   const bk = $('[data-back]', pane); if (bk) bk.onclick = () => { C.works = null; openWorks(C); };
-  if (st.out) { const ag = $('[data-again]', pane); if (ag) ag.onclick = () => { sfx('paper'); C.works = newBreaks(); redraw(C, '[data-pick], [data-slot]'); }; return; }
+  if (st.out) { const ag = $('[data-again]', pane); if (ag) ag.onclick = () => { sfx('paper'); C.works = newBreaks(); redraw(C, '[data-pick], [data-slot]', true); }; return; }
   const i = st.i;
+  if (st.fixes[i] != null) { const c = breakCase(st.seed)[i]; markBoard(pane, simulate(briefById(c.brief), breakFixes(c, st.seed + i).options[st.fixes[i]].d, true), BREAK_EVENTS); }
   $$('[data-slot]', pane).forEach(el => el.onclick = () => { if (st.done[i] || el.disabled) return; st.picks[i] = +el.dataset.slot.slice(1); sfx('click'); redraw(C, `[data-slot="${el.dataset.slot}"]`); });
+  const fly = (held, at) => { const p = $('#round .rd-sheet .pane'); if (p && !calm()) flyPackets(p, { held, breaks: [{ at }] }); };
   const ck = $('#wkCheck', pane);
-  if (ck) ck.onclick = () => { if (st.picks[i] == null || st.done[i]) return; st.done[i] = true; const c = breakCase(st.seed)[i]; sfx(judgeBreak(c, st.picks[i]).ok ? 'success' : 'fail'); redraw(C, '[data-fix]'); bring('.wk-back'); };
+  if (ck) ck.onclick = () => { if (st.picks[i] == null || st.done[i]) return; st.done[i] = true; const c = breakCase(st.seed)[i]; sfx(judgeBreak(c, st.picks[i]).ok ? 'success' : 'fail'); redraw(C, '[data-fix]'); bring('.wk-back'); fly(false, c.at); };
   if (st.done[i] && st.fixes[i] == null) keys(pane, '[data-fix]');
-  $$('[data-fix]', pane).forEach(el => el.onclick = () => { if (st.fixes[i] != null) return; st.fixes[i] = +el.dataset.fix; sfx(st.fixes[i] === breakFixes(breakCase(st.seed)[i], st.seed + i).answer ? 'success' : 'fail'); redraw(C, '#wkNext'); bring('#wkNext'); });
+  $$('[data-fix]', pane).forEach(el => el.onclick = () => { if (st.fixes[i] != null) return; st.fixes[i] = +el.dataset.fix; sfx(st.fixes[i] === breakFixes(breakCase(st.seed)[i], st.seed + i).answer ? 'success' : 'fail'); redraw(C, '#wkNext'); bring('#wkNext');
+    const c = breakCase(st.seed)[i], bad = simulate(briefById(c.brief), breakFixes(c, st.seed + i).options[st.fixes[i]].d, true).events.find(e => !e.held); fly(!bad, bad && bad.breaks[0].at); });
   const nx = $('#wkNext', pane);
   if (nx) nx.onclick = () => {
     sfx('paper');
-    if (st.i + 1 < BREAK_N) { st.i++; redraw(C, '[data-slot]:not(:disabled)'); return; }
+    if (st.i + 1 < BREAK_N) { st.i++; redraw(C, '[data-slot]:not(:disabled)', true); return; }
     st.out = finishBreaks(st.seed, st.picks, st.fixes); syncSoon(); bus.emit('works:progress', {});
     if (st.out.cleared) fx('confetti');
-    openWorks(C);
+    redraw(C, '[data-again]', true);
   };
 }
 

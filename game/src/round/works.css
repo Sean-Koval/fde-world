@@ -74,6 +74,8 @@
 .rd .wk-out2 .wk-slot.wk-bad { border-color: var(--no); padding-top: 12px; } .wk-out2 .wk-end.wk-bad { box-shadow: 0 0 0 2px var(--no); }
 .wk-out2 .wk-look, .wk-out2 .wk-end.hit { outline: 3px solid var(--gold); outline-offset: 2px; }
 .wk-out2 .wk-board { transition: border-color .2s; } .wk-out2 .wk-board.wk-allok { border-color: var(--ok); }
+.wk-break .cr-rev { margin-top: 10px; } .wk-break .cr-rev .wk-mini + .wk-mini::before { background: var(--doc-dim); } .wk-break .cr-rev .wk-mini.stop::after { border-color: var(--doc); }
+.wk-break .wk-ev + .wk-ev { margin-top: 6px; }
 .wk-key { margin: 8px 0 0; }
 .wk-first { margin-top: 10px; padding: 8px 10px; border-left: 3px solid var(--no); background: rgba(220,107,78,.12); } .wk-first p { margin: 4px 0 0; }
 .wk-since { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; font-size: 13px; color: var(--ui-dim); }
@@ -140,7 +142,8 @@
   .wk-atable .wk-table { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 0 18px; align-items: start; }
   .wk-atable .wk-sn { display: none; }
   .wk-draft > div:first-child, .wk-out2 > div:first-child { position: sticky; top: 72px; }
-  .wk-menu > div > :first-child, .wk-out2 > div > :first-child { margin-top: 0; }
+  .wk-break > div:first-child { position: sticky; top: 72px; }
+  .wk-menu > div > :first-child, .wk-out2 > div > :first-child, .wk-break > div > :first-child { margin-top: 0; }
   .wk-draft .wk-pcap:first-child { margin-top: 0; }
 }
 /* on a phone the board stays under the title while you go through the parts below it */
