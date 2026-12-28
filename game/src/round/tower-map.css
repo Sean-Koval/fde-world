@@ -8,7 +8,7 @@
 .rd .tv-wing.w2 { --band: #3fae9c; } .rd .tv-wing.w3 { --band: #5d93d2; } .rd .tv-wing.w4 { --band: #b6d4f0; } .rd .tv-wing.w5 { --band: #f2c14e; --pad: 2px; } .rd .tv-wing.w4 { --pad: 9px; } .rd .tv-wing.w3 { --pad: 16px; } .rd .tv-wing.w2 { --pad: 23px; } .rd .tv-wing.w1 { --pad: 30px; }
 .rd .tv-wing.whole { border-bottom-color: var(--band); } .rd .tv-wing.on { outline: 3px solid var(--gold); outline-offset: -1px; z-index: 1; }
 .rd .tv-wing > div { display: flex; gap: var(--g); justify-content: center; }
-.rd .tv-wing button, .rd .tv-wing i, .rd .tv-key i { appearance: none; box-sizing: border-box; width: var(--w); height: var(--h); padding: 0; display: grid; place-items: center; font: 400 14px/1 var(--pixel-face); color: #a9a5c4; background: #2a2740; border: 1px solid var(--ui-line); }
+.rd .tv-wing button, .rd .tv-wing i, .rd .tv-key i { appearance: none; box-sizing: border-box; width: var(--w); height: var(--h); padding: 0; display: grid; place-items: center; font: 400 14px/1 var(--pixel-face); color: #c9c6de; background: #2a2740; border: 1px solid var(--ui-line); }
 .rd .tv-wing button { cursor: pointer; } .rd .tv-wing button:hover { filter: brightness(1.2); } .rd .tv-wing button:focus-visible { outline: 3px solid #fff; outline-offset: 0; z-index: 2; }
 .rd .tv-wing .boss { border-radius: 9px 9px 0 0; }
 .rd .tv .done, .rd .tv-key .done { background: #f2c14e; color: #3a2708; box-shadow: inset 0 5px 0 #fff1b8; } .rd .tv .full { background: #ffd968; box-shadow: inset 0 5px 0 #fff, 0 0 7px #ffc870aa; }
@@ -17,7 +17,7 @@
 .rd .tv.crowned .tv-roof { border-bottom-color: #f2c14e; }
 .rd .tv-key { display: flex; justify-content: center; gap: 12px; margin: 10px 0 0; color: var(--ui-dim); } .rd .tv-key span { display: inline-flex; align-items: center; gap: 5px; } .rd .tv-key i { --w: 12px; --h: 14px; }
 .rd .tv-list { display: grid; gap: 4px; } .rd .tv-list header { display: flex; justify-content: space-between; align-items: baseline; } .rd .tv-list header b { font: 400 21px/1.2 var(--pixel-face); color: var(--gold); } .rd .tv-list header span { color: var(--ui-dim); font-size: 13px; } .rd .tv-list > p { margin: 0 0 4px; }
-.rd .tv-list .tw-floor { padding: 5px 8px; } .rd .tv-list .tw-floor:not(.done):not(.next) { opacity: .62; } .rd .tv-list .tw-floor .btn.sm { padding-block: 5px; }
+.rd .tv-list .tw-floor { padding: 5px 8px; } .rd .tv-list .tw-floor:not(.done):not(.next) { background: var(--ui-well); color: var(--ui-dim); } .rd .tv-list .tw-floor:not(.done):not(.next) .tw-stars { opacity: .5; } .rd .tv-list .tw-st { opacity: 1; } .rd .tv-list .tw-floor.boss:not(.done) .tw-n { background: #8f4520; color: #fff; } .rd .tv-list .tw-floor:not(.done):not(.boss) .tw-n { color: var(--ui-ink); } .rd .tv-list .tw-floor .btn.sm { padding-block: 5px; }
 @media (max-height: 830px) { .rd .tv:not(.small) { --h: 20px; --g: 4px; } .rd .tv:not(.small) .tv-roof { border-bottom-width: 32px; border-inline-width: 34px; } .rd .tv:not(.small) .tv-wing { padding-block: 5px 6px; } }
 /* the result: the same tower beside the marks, the new window lighting up */
 .rd .tv-res { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 18px; align-items: start; } .rd .tv-res > aside { position: sticky; top: 60px; text-align: center; } .rd .tv-res > aside p { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--ui-dim); } .rd .tv-res > aside p b { display: block; font: 400 28px/1 var(--pixel-face); color: var(--gold); }
