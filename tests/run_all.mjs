@@ -184,6 +184,7 @@ const steps = [
   ['light stays behind people: doors, windows and lamps in every place', 'node tests/world/litpeople.mjs --no-build'],
   ['light stays behind people without WebGL', 'node tests/world/litpeople.mjs --no-build --canvas --only=city,docks'],
   ['seasons and weather: art, settings, R key, motion, minimap', 'node tests/world/seasons.mjs --no-build'],
+  ['small animals: seen, out of the way, gone up the tree when you come close', 'node tests/world/beasts.mjs --no-build'],
   ['screenshots: signs never drawn over, golden street views', 'node tests/world/screens.mjs --no-build'],
   ['character art: eight directions, actions, expressions, outfits and medals move with the body, Wardrobe preview animates', 'node tests/world/charart.mjs --no-build'],
   ['hints in the page, easy and hard', 'node tests/round/hints-ui.mjs'],
