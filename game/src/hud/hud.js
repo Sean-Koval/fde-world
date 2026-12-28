@@ -9,6 +9,7 @@ import { isMuted, setMuted, isMusicOn, setMusic, sfx } from '../audio/audio.js';
 import { GameMenu } from './gamemenu.js';
 import { cityMiniLater, drawExits, drawWay, drawYou } from '../world/minimap.js';
 import { mapTint } from '../world/mood.js';
+import { startJourney } from '../world/journey.js';
 import { speech, spriteAnchor, canvasBounds } from './speech.js';
 import { icon, glyph, readingTime } from '../ui/ui.js';
 import './hud.css';
@@ -45,7 +46,7 @@ export class Hud {
     this.panel = el('div', 'hud-panel hud-hit');
     this.week = el('button', 'weekly', ''); this.week.type = 'button';
     this.week.dataset.tip = 'Show me the way';
-    this.week.addEventListener('click', () => { sfx('click'); bus.emit('hud:locate', {}); });
+    this.week.addEventListener('click', () => { sfx('click'); if (world.mode === 'zone' && world.city?.weeklyCo) startJourney({ id: world.city.weeklyCo.id }); else bus.emit('hud:locate', {}); });
     this.week.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.panel.append(this.week);
     this.tl.append(this.panel);

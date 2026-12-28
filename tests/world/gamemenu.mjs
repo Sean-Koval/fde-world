@@ -186,6 +186,22 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   const r = await page.evaluate(() => ({ view: window.__world.hud.gameMenu.view, pos: localStorage.getItem('fdeg2.world.pos'), p: [window.__world.city.player.x, window.__world.city.player.y], toast: document.body.innerText.includes('Progress reset') }));
   check(r.view === null && (r.pos === null || r.pos === 'null') && Math.hypot(r.p[0] - hq[0], r.p[1] - hq[1]) < 6, 'reset clears your place and puts you at HQ');
 
+  // in a side area the menu's first place is the area itself, and the client's button walks you all the way out
+  if (vp.name === 'desktop') {
+    await page.evaluate(() => window.__bus.emit('zone:enter', { id: 'docks', from: 'city' }));
+    await page.waitForFunction(() => window.__world.mode === 'zone' && window.__world.zone?.player, { timeout: 20000 }); await sleep(900);
+    await page.keyboard.press('Escape'); await sleep(100); await page.keyboard.press('1'); await sleep(350);
+    check(await page.evaluate(() => window.__round.sheet === 'docks'), 'at the Docks, Esc and 1 open what there is to practice there');
+    await page.evaluate(() => window.__round.closeSheet()); await sleep(150);
+    await page.waitForFunction(() => !document.body.classList.contains('rd-sheet-open'));
+    await page.keyboard.press('Escape'); await page.waitForFunction(() => document.activeElement.closest('.gm-next'), { timeout: 5000 }).catch(() => {}); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.__world.journey, { timeout: 5000 }).catch(() => {});
+    const j = await page.evaluate(() => ({ place: window.__world.journey?.place, id: window.__world.journey?.sel?.id, want: window.__world.city.weeklyCo.id }));
+    check(j.id === j.want, `Esc and Enter set off for this week's client from there (${JSON.stringify(j)})`);
+    const out = await page.waitForFunction(() => window.__world.mode === 'city', { timeout: 25000 }).then(() => true, () => false);
+    check(out, 'and the walk leads out of the side area into the city');
+  }
+
   check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
   await page.close();
 }
