@@ -237,6 +237,8 @@ other map, and `create()` resets every per-place field). Places, tram stops and 
   Retail Row (retail, bottom centre) and Freight Yard (logistics, bottom left). Two companies per campus.
 - Buildings are 3D models like the city's (`tools/art/vol/m_park_a.py`, `m_park_b.py`), so doors, signs, padlocks, the weekly
   arrow, walk-behind, night windows and snow work exactly as in the city.
+- Districts: each has a few things and a shrub of its own (`world/park-districts.js` says what and where,
+  `park-district-art.js` draws them at 2x for each season into one canvas, `park_kit`).
 - Life: walkers on the paths, sailboats, a motorboat and a cruising boat, gulls, water glints, a turning wind
   turbine with a red night light, trucks and pallets in the Freight Yard (`world/harbour.js`, `world/park-art.js`).
 - Getting there: the tram (a stop on the green, "Ride to the city" back) or on foot from the Docks' east edge to

@@ -13,6 +13,7 @@
 //      stop's platform beside them;
 //   6. no prop was dropped for want of room, none stands on water or on a lane, and none touches another;
 //   (8, 9: every boat floats along its whole run and clears the pier; the deck at the pier's end is open and furnished)
+//      and every district has at least two things and a shrub that no other has (world/park-districts.js), off the boardwalk;
 //   7. the west gate lines up with the Docks' east path (rows and the y mapping both ways).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -142,6 +143,12 @@ for (const [label, list] of [['all companies', cos], ['three companies', parkCos
     const a = propBase(solid[i]), b = propBase(solid[j]);
     check(!(a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y), `${label}: ${solid[i].name} and ${solid[j].name} don't overlap`);
   }
+
+  const kit = props.filter(p => p.name.startsWith('kit_')), where = new Map();
+  for (const p of kit) where.set(p.name, (where.get(p.name) || new Set()).add(p.district));
+  check([...where.values()].every(s => s.size === 1), `${label}: nothing of one district's stands in another`);
+  if (label === 'all companies') for (const d of PARK_DISTRICTS) { const own = new Set(kit.filter(p => p.district === d.name).map(p => p.name)); check(own.size >= 3, `${d.name} has things and a shrub of its own (${[...own].join(', ')})`); }
+  for (const p of kit.filter(p => PROP_META[p.name].c[2] > 0)) for (const [x, y] of blockedTiles(propBase(p))) check(!g[y][x].startsWith('floor') && g[y][x] !== 'path', `${label}: ${p.name} keeps off the boardwalk and the paths`);
 
   // 7. the way west to the Docks
   const end = park.ends.find(e => e.dir === 'west');

@@ -24,6 +24,7 @@ import { dressLawns } from './streetset.js';
 import { hash2 } from './util.js';
 import { railEnds } from './edges.js';
 import { hamletLots } from './hamlet.js';
+import { dressDistricts, shrubOf } from './park-districts.js';
 import { CITY_VERTICALS, PROP_META, BUILDING_META, FOLIAGE, propBoxes, lotBoxes, blockedTiles, overlaps, isPedTile, districtSignBox } from './citymap.js';
 
 export const PW = 64, PH = 50, T = 16;
@@ -295,14 +296,14 @@ export function buildPark(companies) {
   for (const [x, y] of [[29, 19], [34, 19], [29, 26.4], [34, 26.4]]) P('lamp', x, y, { lamp: true }, [[0, 0]]);
   at('flower_bed', 24 * T + 8, 22 * T + 4); at('flower_bed', 39 * T + 8, 22 * T + 4);
   // round the green, outside the walks: lamps along the lawn edge
-  for (const x of [9, 13, 47, 53, 59]) P('lamp', x, 16, { lamp: true });
+  for (const x of [9, 14, 47, 53, 59]) P('lamp', x, 16, { lamp: true });
   for (const y of [18, 24]) { if (y > 20) P('lamp', GREEN.x0 - 3, y, { lamp: true }); P('lamp', GREEN.x1 + 3, y, { lamp: true }); }
   // the hilltop lawn: a lookout with benches, trees round it
   P('bench', 29, 4, {}, [[0, 0]]); P('bench', 34, 4, {}, [[0, 0]]);
   for (const [x, y] of [[21.2, 3.4], [29, 2.4], [34, 2.4], [41.8, 3.4], [21, 6.6], [42, 6.6]]) at(hash2(x, y) % 3 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
   // the pond garden
   for (const [x, y] of [[3, 18], [3, 23], [17.4, 25], [14, 27], [3.6, 27], [7, 28]]) at(hash2(x, y) % 2 ? 'tree_round' : 'tree_pine', x * T + 8, y * T + 12);
-  P('bench', 11.5, 17.6); P('bench_n', 9, 26.4); P('bin', 13, 18); // both look across the water
+  P('bench_e', 4, 21, {}, [[0, 0]]); P('bench_n', 9, 26.4); P('bin', 14, 19); // both look across the water; the class has the north side
   P('lamp', 14, 24, { lamp: true });
   // Telecom Hill and Power & Grid lawns, between the north walk and the substation
   for (const [x, y] of [[47.6, 19.6], [54, 19.4], [61, 19.6], [50.4, 21]]) at('tree_pine', x * T + 8, y * T + 12);
@@ -314,8 +315,7 @@ export function buildPark(companies) {
   // the Freight Yard: trucks in the bay and on the apron, pallets by the loading doors
   at('truck_v', TRUCK_YARD.x0 * T + 16, 37 * T + 14, { truck: 'a' }, [[0, 0]]);
   at('truck_h', 6 * T, 31 * T + 6, { truck: 'b' }, [[0, 0], [8, 0], [-8, 0]]);
-  P('pallets', 2.6, 30.6); P('pallets', 15.6, 31.6);
-  for (const [x, y] of [[19, 32], [17, 29.6]]) at('tree_pine', x * T + 8, y * T + 12);
+  for (const [x, y] of [[19, 32]]) at('tree_pine', x * T + 8, y * T + 12);
   // Retail Row: a coffee cart by the boardwalk
   at('coffee_cart', 33 * T + 4, 38 * T + 11);
   // bikes park at the tram stop, where people change to the tram (racks only ever serve a stop, a door or a gate)
@@ -342,13 +342,14 @@ export function buildPark(companies) {
     if (y < boardwalkTop(1) - 1 && Math.abs(y - GREEN.y1) > 1) at(hash2(1, y) % 2 ? 'tree_round' : 'tree_pine', 1 * T, y * T + 14, {}, [[0, 0]]);
     if (y < boardwalkTop(W - 2) - 1) at(hash2(62, y) % 2 ? 'tree_round' : 'tree_pine', (W - 2) * T + 16, y * T + 14, {}, [[0, 0]]);
   }
+  dressDistricts(pl); // what each district has of its own
   // foundation planting: a shrub at each front corner of a building where the lawn has room
   for (const lot of lots) {
     const b = lotBoxes(lot); if (!b) continue;
     const yb = b.footprint.y + b.footprint.h - 4;
     for (const x of [b.footprint.x - 10, b.footprint.x + b.footprint.w + 10]) {
       if (!g[Math.floor(yb / T)]?.[Math.floor(x / T)]?.startsWith('grass')) continue;
-      pl.place('bush', x, yb, [[0, 0], [0, -8]], {}, true);
+      pl.place(shrubOf(lot), x, yb, [[0, 0], [0, -8]], { district: lot.district }, true);
     }
   }
 
