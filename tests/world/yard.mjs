@@ -187,6 +187,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   await waitFor(x => x.sheet === 'Integration Yard', 2000);
   await press('#round [data-game="logs"]'); await sleep(150);
   check(await page.evaluate(() => document.querySelectorAll('#round .yd-line').length >= 5 && !document.querySelector('#round [data-fix]')), 'a log shows its lines, and the fixes wait for a line');
+  check(await page.evaluate(() => /What the job did next/.test(document.querySelector('#round .yd-read')?.textContent || '')), 'a newcomer is told how to read a log');
   const reach = await page.evaluate(() => [...document.querySelectorAll('#round .yd-line')].map((b, k) => { const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(e) ? null : `line ${k + 1} under ${e?.className || e?.tagName}`; }).filter(Boolean));
   check(reach.length === 0, `every log line can be clicked, even with Dex talking${reach.length ? ': ' + reach.join(', ') : ''}`);
   const cur = () => page.evaluate(() => { const C = window.__round, st = C.yard, it = window.__yard.logCase(st.seed, st.lv)[st.i]; return { culprit: it.culprit, fix: it.fix, n: it.lines.length, sel: [...document.querySelectorAll('#round .yd-line.sel')].map(b => +b.dataset.line) }; });
@@ -205,6 +206,7 @@ for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: '
   await press('#round #ydCheck');
   const rev1 = await page.evaluate(() => document.querySelector('#round .cr-rev')?.textContent || '');
   check(/^Solved\./.test(rev1), `the right line and the right fix are marked solved (${rev1.slice(0, 40)})`);
+  check(await page.evaluate(() => { const r = [...document.querySelectorAll('#round .yd-log > .rail')]; return r.length >= 2 && r[0].matches('.right.from') && r.at(-1).matches('.trap.to') && /At a customer/.test(document.querySelector('#round .cr-rev').textContent); }), 'a rail runs from where it broke to where somebody noticed, and it says how to spot it at a customer');
   await press('#round #ydNext');
   // log 2: keyboard. Down arrows move your line, a number picks the fix, Enter checks
   L = await cur();

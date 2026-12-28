@@ -13,6 +13,7 @@ import { YARD, SYSTEMS, LEVEL_NAMES, ROUND_STARS, LOG_N, LOG_CLEAR, loadYard, se
   logCase, judgeLog, finishLogs, logStars, setDefended, RANKS, rankOf, MAX_POINTS, recallCard, levelOf } from '../core/yard.js';
 import { rightWires } from '../core/yard-map.js';
 import { logDefence } from '../core/yard-night.js';
+import { spotOf } from '../core/yard-spot.js';
 import { newSeed, defendSet, defended } from '../core/side.js';
 import { $, $$, sfx, fx } from './dom.js';
 import { starRow, seal, defendHTML, bindDefend, refocus } from './side.js';
@@ -88,15 +89,25 @@ function bindFoot(C, pane, fresh) {
 
 /* ---------- Log Detective ---------- */
 // A log line as the terminal shows it: a dim timestamp, then the text.
-function lineText(l) {
-  const m = /^(\d\d:\d\d(?::\d\d)?)\s+(.*)$/.exec(l);
-  return m ? `<span class="yd-ts">${esc(m[1])}</span> ${esc(m[2])}` : esc(l);
-}
+// What a person said stands out from what the machine wrote.
+const lineTime = l => /^(\d\d):(\d\d)(?::(\d\d))?\s+(.*)$/.exec(l);
+const voice = t => esc(t).replace(/&quot;.*?&quot;/g, q => `<q>${q}</q>`);
+function lineText(l) { const m = lineTime(l); return m ? `<span class="yd-ts">${esc(l.slice(0, l.length - m[4].length).trim())}</span><span>${voice(m[4])}</span>` : `<span>${voice(l)}</span>`; }
+// Minutes from one line to another in the same log, over midnight if need be. null when the lines carry no clock.
+export function minutesApart(a, b) { const x = lineTime(a), y = lineTime(b); if (!x || !y) return null; const m = q => +q[1] * 60 + +q[2] + (+q[3] || 0) / 60, d = m(y) - m(x); return d < 0 ? d + 1440 : d; }
+export function spell(m) { const h = Math.floor(m / 60), n = Math.round(m % 60); return h ? `${h} h${n ? ` ${n} min` : ''}` : `${n} min`; }
+const GAP = 45; // a longer silence than this is worth seeing
 function logVerdict(j, a) {
   if (j.ok) return 'Solved.';
   if (j.lineOk) return 'Right line, wrong fix.';
   if (j.fixOk) return `Right fix, but it broke on line ${j.culprit + 1}, not line ${a.line + 1}.`;
   return `Not this time. It broke on line ${j.culprit + 1}.`;
+}
+// The empty half beside a log you haven't answered: how to read one. Shorter once you've got the hang of it.
+function readHTML(lv) {
+  if (lv > 1) return '<p class="mute sm yd-wait">Your three ways to fix it appear here once you have a line.</p>';
+  const row = (c, b, t) => `<li class="${c}"><b>${b}</b><span>${t}</span></li>`;
+  return `<div class="yd-read"><div class="cr-tag">Three kinds of line</div><ul>${row('met', 'What it met', 'A slow answer, an odd record, an expired login. Trouble comes to every job.')}${row('did', 'What the job did next', 'The first line where that was the wrong thing to do is yours.')}${row('saw', 'What people saw', 'Late, loud, and far away from where it began.')}</ul><p class="mute sm">Three ways to fix it appear here once you have a line.</p></div>`;
 }
 function logsHTML(st) {
   const items = logCase(st.seed, st.lv);
@@ -106,7 +117,7 @@ function logsHTML(st) {
     return `<div class="cr-card yd-res ${o.cleared ? 'ok' : ''}"><div class="cr-title">${o.cleared ? 'Case closed' : 'Not yet'}: ${o.right} of ${o.total} logs solved</div>
       <div class="yd-sum">${starRow(o.stars, o.maxStars)}<span class="sm">${o.stars} of ${o.maxStars} stars${o.best ? ', <b>a new best</b>' : ''}</span>${seal(st.def && defended(st.def.qs, st.def.picks))}</div>
       <div class="mute sm">${o.fast ? 'Quick work, too. ' : ''}${o.cleared ? 'The systems you solved go in your service log.' : `${LOG_CLEAR} of ${LOG_N} clears it.`} Stars: the right line, the right fix, and no hint.</div>${rankResult(o)}</div>
-      ${o.res.map(r => `<div class="note2"><div class="q2">${esc(r.name)}: ${r.ok ? 'solved' : r.lineOk ? 'right line, wrong fix' : r.fixOk ? 'right fix, wrong line' : 'missed'} ${starRow(r.stars)}</div><span class="yd-card">${esc(r.card)}</span></div>`).join('')}
+      ${o.res.map(r => `<div class="note2"><div class="q2">${esc(r.name)}: ${r.ok ? 'solved' : r.lineOk ? 'right line, wrong fix' : r.fixOk ? 'right fix, wrong line' : 'missed'} ${starRow(r.stars)}</div><span class="yd-card">${esc(r.card)}</span>${r.ok ? '' : `<p class="sm" style="margin:4px 0 0"><b>At a customer:</b> ${esc(spotOf('log', items.find(x => x.id === r.id)?.made || r.id))}</p>`}</div>`).join('')}
       <div class="row yd-foot"><button class="btn" data-again>New logs</button><button class="btn ghost sm" data-back>Back to the yard</button></div>`;
   }
   // Until you press Check, the line and the fix are both yours to change: tap another line or another fix.
@@ -118,7 +129,9 @@ function logsHTML(st) {
     if (j) cls = k === j.culprit ? 'right' : k === a.line ? 'pick wrong' : k === j.trap ? 'trap' : out ? 'out' : '';
     const tag = !j ? (a.line === k ? '<span class="yd-mark">your pick</span>' : '')
       : k === j.culprit ? '<span class="yd-mark">broke here</span>' : k === a.line ? '<span class="yd-mark">your pick</span>' : k === j.trap ? '<span class="yd-mark">symptom</span>' : '';
-    return `<button class="yd-line ${cls}" data-line="${k}" aria-pressed="${a.line === k}"${done || out ? ' disabled' : ''}><span class="yd-ln">${k + 1}</span><span class="yd-lt">${lineText(l)}</span>${tag}</button>`;
+    // once it's checked, a rail runs from where it broke to where somebody noticed
+    const rail = j && k >= j.culprit && k <= j.trap ? ` rail${k === j.culprit ? ' from' : ''}${k === j.trap ? ' to' : ''}` : '', gap = k ? minutesApart(it.lines[k - 1], l) : null;
+    return `${gap > GAP ? `<div class="yd-gap${j && k > j.culprit && k <= j.trap ? ' rail' : ''}" style="--n:${k}"><span>${spell(gap)} later</span></div>` : ''}<button class="yd-line ${cls}${rail}" style="--n:${k}" data-line="${k}" aria-pressed="${a.line === k}"${done || out ? ' disabled' : ''}><span class="yd-ln">${k + 1}</span><span class="yd-lt">${lineText(l)}</span>${tag}</button>`;
   }).join('');
   const hint = done ? '' : a.hint ? '<p class="sm yd-dex"><b>Dex:</b> "I crossed out the lines that are fine. It broke on one of the three still lit."</p>'
     : '<div class="row yd-ask"><button class="btn ghost sm" data-hint>Ask Dex for a hint</button><span class="mute sm">costs one star</span></div>';
@@ -126,12 +139,15 @@ function logsHTML(st) {
     if (j && k !== j.fix && k !== a.fix) return ''; // once it is checked, only yours and the right one
     let cls = a.fix === k ? 'sel' : ''; if (j) cls = k === j.fix ? 'right' : k === a.fix ? 'pick wrong' : '';
     return `<button data-fix="${k}" class="${cls}" aria-pressed="${a.fix === k}"${done ? ' disabled' : ''}><span class="yd-key">${k + 1}</span>${esc(f)}</button>`; }).join('')}</div>`
-    : '<p class="mute sm" style="margin-top:6px">Read from the top. When you have a line, three ways to fix it appear here.</p>';
+    : readHTML(st.lv);
   const ready = a.line != null && a.fix != null;
+  const away = j && j.trap > j.culprit ? minutesApart(it.lines[j.culprit], it.lines[j.trap]) : null;
   const reveal = j ? `<div class="reveal cr-rev ${j.ok ? 'ok' : 'no'}"><div class="yd-vd"><b>${logVerdict(j, a)}</b>${starRow(logStars(j, a.hint))}</div>
+      ${away >= 5 ? `<p class="yd-away"><b>${spell(away)}</b> went by before anyone could see it.</p>` : ''}
       <p class="sm"><b>Line ${j.culprit + 1}, where it broke:</b> ${esc(j.why)}</p>
       ${j.trap !== j.culprit ? `<p class="sm"><b>Line ${j.trap + 1} is a symptom:</b> ${esc(j.trapWhy)}</p>` : ''}
-      <p class="sm yd-card"><b>Pattern:</b> ${esc(j.card)}</p></div>` : '';
+      <p class="sm yd-card"><b>Pattern:</b> ${esc(j.card)}</p>
+      <p class="sm"><b>At a customer:</b> ${esc(spotOf('log', it.made || it.id))}</p></div>` : '';
   const foot = done ? `<button class="btn" id="ydNext">${i + 1 < items.length ? 'Next log' : 'See how you did'}</button>`
     : `<button class="btn" id="ydCheck"${ready ? '' : ' disabled'}>Check</button>`;
   const said = it.note ? `<p class="yd-said"><b>${esc(it.note.who)}:</b> "${esc(it.note.says)}"</p>` : '';
@@ -144,6 +160,7 @@ function logsHTML(st) {
 }
 function bindLogs(C, pane) {
   const st = C.yard;
+  pane.classList.toggle('yl-pane', !st.out && !st.def);
   if (st.def && !st.said) {
     const keys = bindDefend(pane, st.def, sel => { openYard(C); refocus(sel); }, () => { st.said = true; if (defended(st.def.qs, st.def.picks)) earning(() => st.made.forEach(setDefended)); KIT.progress(); openYard(C); pane.scrollTop = 0; refocus('[data-again]'); });
     pane.onkeydown = e => { keys(e); }; return;
