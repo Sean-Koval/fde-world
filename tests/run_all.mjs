@@ -159,6 +159,7 @@ const steps = [
   ['side zones in the game: a met wagon\'s practice card, the napkin-math board', 'node tests/world/sidegames.mjs --no-build'],
   ['business insides, desktop: walk into the Harbour Master, Drafting Hall and Switch House, talk to everyone, use everything, walk out', 'node tests/world/rooms.mjs --no-build --only=desktop'],
   ['Harbor Park: the tram there and back, every door, a round, the maps and the walk through the Docks', 'node tests/world/park.mjs --no-build'],
+  ['one press on a map takes you all the way: walk, tram, walk, or skip ahead; your job first, new places marked, tram stops to pick', 'node tests/world/journey.mjs --no-build'],
   ['World Map: one painted map, click or tap a place for its details, every way in, each side zone\'s own small map, desktop and Windows window', 'node tests/world/worldmap.mjs --no-build'],
   ['walking behind buildings: fade, outline, door still works', 'node tests/world/behind.mjs --no-build'],
   ['map and building faults from the playtest: bubble off the small map, maps without WebGL, sheets keep their keys, clicks behind buildings', 'node tests/world/mapfaults.mjs --no-build'],

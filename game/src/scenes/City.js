@@ -140,7 +140,7 @@ export class CityScene extends Phaser.Scene {
     const here = this.place === 'park' ? 'Harbor Park' : 'the city';
     const msg = a.tram ? `Welcome to ${here}. ${this.place === 'park' ? 'Five districts round the green; the tram back to the city waits at this stop.' : 'This is Harbor Junction, where the Harbor Park line meets the city loop. Any city stop rides back to Harbor Park.'}`
       : a.zone && this.place === 'park' ? 'Harbor Park. Five districts round the green; the tram on the green runs back to the city.' : '';
-    if (msg) world.hud?.toast(msg, 3600);
+    if (msg && !world.journey) world.hud?.toast(msg, 3600);
   }
 
   // ------------------------------------------------------------------ build

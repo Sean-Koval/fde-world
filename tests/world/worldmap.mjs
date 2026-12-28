@@ -1,5 +1,5 @@
 // The World Map sheet: one painted map with every place on it; names that never cover anything at any size; places and
-// companies you click, tap or reach by keyboard, each with a card, a drawn route and "Walk there"; zoom, drag and pinch;
+// companies you click, tap or reach by keyboard, each with a card, a drawn route and "Go there"; zoom, drag and pinch;
 // the season on the map. Desktop, a short wide Windows-app window, and a phone.
 //   node tests/world/worldmap.mjs [--no-build] [--shots]   (--shots saves /tmp/worldmap-<window>-<place>.png)
 import puppeteer from 'puppeteer';
@@ -132,7 +132,7 @@ for (const vp of sizes([
     const st = await page.evaluate(() => { const i = document.querySelector('#round .wm-info'); return { id: i.dataset.region, text: i.textContent, sel: [...document.querySelectorAll('#round .wm-region.sel')].map(p => p.dataset.region), chip: document.querySelector('#round .wm-chip.on')?.dataset.region, route: [...document.querySelectorAll('#round .mv-route path:not(.o)')].map(p => p.getAttribute('class')).join(), go: !!i.querySelector('[data-go]') }; });
     check(st.id === id && st.text.includes(NAMES[id]) && /What's here/i.test(st.text) && /Get there/i.test(st.text), `${vp.hasTouch ? 'tapping' : 'clicking'} ${NAMES[id]} shows what's there and how to get there`);
     check(st.sel.length === 1 && st.sel[0] === id && st.chip === id, `${NAMES[id]} is outlined on the map and its button is on`);
-    check(id === 'city' ? !st.route && !st.go : /walk/.test(st.route) && st.go && /tram/.test(st.route) === (id === 'park'), id === 'city' ? 'no route to where you already are' : `the way to ${NAMES[id]} is drawn (${st.route}), with a "Walk there" button`);
+    check(id === 'city' ? !st.route && !st.go : /walk/.test(st.route) && st.go && /tram/.test(st.route) === (id === 'park'), id === 'city' ? 'no route to where you already are' : `the way to ${NAMES[id]} is drawn (${st.route}), with a "Go there" button`);
     if (id === 'city') check(/You are here/.test(st.text), 'the city still says "You are here"');
     if (id === 'park') check(/tram/i.test(st.text) && /quay/.test(st.text) && /Retail Row/.test(st.text), 'Harbor Park: its districts, and the tram or the quay walk to get there');
     if (id === 'docks') check(/no stop here/i.test(st.text) && /south/.test(st.text), 'the Docks: the tram runs through without a stop, and you walk south to get there');
@@ -158,7 +158,7 @@ for (const vp of sizes([
   await page.evaluate(() => document.querySelector('#round .wm-chip[data-region="park"]').click()); await sleep(150);
   await page.evaluate(() => document.querySelector('#round .wm-info .wm-co').click()); await sleep(250);
   const card = await page.evaluate(() => { const i = document.querySelector('#round .wm-info'); return { t: i.textContent, id: i.dataset.id, steps: [...i.querySelectorAll('.wm-steps li')].map(l => l.className), route: [...document.querySelectorAll('#round .mv-route path:not(.o)')].map(p => p.getAttribute('class')).join(), sel: document.querySelector('#round .mv-site.sel .mv-name')?.textContent }; });
-  check(/Campus Commons/.test(card.t) && /Tier/.test(card.t) && /Open|Locked|Worked|This week/.test(card.t) && /Walk there/.test(card.t), `a company's card names its district, tier and state (${card.id})`);
+  check(/Campus Commons/.test(card.t) && /Tier/.test(card.t) && /Open|Locked|Worked|This week/.test(card.t) && /Go there/.test(card.t), `a company's card names its district, tier and state (${card.id})`);
   check(card.steps.join() === 'by-walk,by-tram,by-walk' && card.route === 'walk,tram,walk' && !!card.sel, `its way there is listed and drawn: walk, tram, walk (${card.route}), and it is named on the map`);
   const locked = await page.evaluate(() => { const c = window.__world.mapView.sites.find(s => s.state === 'locked'); if (!c) return null; window.__world.mapView.onPick({ id: c.id }); return document.querySelector('#round .wm-info').textContent; });
   check(!locked || /Locked\. It opens at tier \d; you are at tier \d/.test(locked), 'a locked company says what opens it');
@@ -174,11 +174,11 @@ for (const vp of sizes([
   const again = await page.evaluate(() => { const t = performance.now(); window.__bus.emit('hud:worldmap', {}); return Math.round(performance.now() - t); });
   check(again < 300, `opening it again is quick: the painting is kept (${again} ms)`);
 
-  // 4b. "Walk there": to a company on this map, and to a place past the end of a road
-  const go = async (sel) => { await page.evaluate((sel) => { window.__world.city.cancelPath(); window.__bus.emit('hud:worldmap', {}); window.__world.mapView.onPick(sel); document.querySelector('#round .wm-info [data-go]').click(); }, sel); await sleep(150); return page.evaluate(() => { const c = window.__world.city; return { shut: !document.querySelector('#round .rd-sheet'), lot: c.pathLot?.id, end: c.path?.at(-1), toast: document.querySelector('#hud .toast')?.textContent }; }); };
-  let g = await go({ id: 'hc-refill-01' }); check(g.shut && g.lot === 'hc-refill-01', `"Walk there" shuts the map and walks to the company (${g.toast})`);
+  // 4b. "Go there": to a company on this map, and to a place past the end of a road
+  const go = async (sel) => { await page.evaluate((sel) => { window.__world.city.cancelPath(); window.__bus.emit('hud:worldmap', {}); window.__world.mapView.onPick(sel); document.querySelector('#round .wm-info [data-go]').click(); }, sel); await sleep(150); return page.evaluate(() => { const c = window.__world.city; return { shut: !document.querySelector('#round .rd-sheet'), lot: c.pathLot?.id, end: c.path?.at(-1), toast: document.querySelector('#hud .way')?.textContent.replace(/\s+/g, ' ') }; }); };
+  let g = await go({ id: 'hc-refill-01' }); check(g.shut && g.lot === 'hc-refill-01', `"Go there" shuts the map and walks to the company (${g.toast})`);
   g = await go({ region: 'spire' }); check(g.shut && g.end && g.end[1] < 0 && /Spire/.test(g.toast), `to the Spire it walks out along the north road (${g.toast})`);
-  g = await go({ region: 'park' }); check(g.shut && g.end && /tram/i.test(g.toast), `to Harbor Park it walks to the tram (${g.toast})`);
+  g = await go({ region: 'park' }); check(g.shut && g.end && /tram/i.test(g.toast) && /Harbor Park/.test(g.toast), `to Harbor Park it walks to the tram (${g.toast})`);
   await page.evaluate(() => window.__world.city.cancelPath());
 
   // 4c. the season is on the map, and reduced motion keeps it still
@@ -223,8 +223,8 @@ for (const vp of sizes([
     await page.evaluate(() => document.querySelector('#hud .zmini').click()); await sleep(500);
     check(await page.evaluate((id) => document.querySelector('#round .wm-info')?.dataset.region === id && !!document.querySelector(`#round .wm-region.here[data-region="${id}"]`), id), `clicking it opens the World Map on ${NAMES[id]}`);
     if (SHOTS && (id === 'docks' || id === 'spire')) await page.screenshot({ path: `/tmp/worldmap-${vp.name}-zone-${id}.png` });
-    // from a zone, "Walk there" walks you out by its road (one zone is enough: they share the code)
-    if (id === 'spire') { await page.evaluate(() => { document.querySelector('#round .wm-chip[data-region="city"]').click(); document.querySelector('#round .wm-info [data-go]').click(); }); const out = await page.waitForFunction(() => window.__world.mode === 'city', { timeout: 12000 }).then(() => true, () => false); check(out, 'from the Spire, "Walk there" walks back to the city'); await sleep(700); continue; }
+    // from a zone, "Go there" walks you out by its road (one zone is enough: they share the code)
+    if (id === 'spire') { await page.evaluate(() => { document.querySelector('#round .wm-chip[data-region="city"]').click(); document.querySelector('#round .wm-info [data-go]').click(); }); const out = await page.waitForFunction(() => window.__world.mode === 'city', { timeout: 12000 }).then(() => true, () => false); check(out, 'from the Spire, "Go there" walks back to the city'); await sleep(700); continue; }
     await page.evaluate(() => document.querySelector('#round #shX')?.click()); await sleep(250);
     await page.evaluate(() => window.__bus.emit('zone:leave', {}));
     await page.waitForFunction(() => window.__world.mode === 'city' && window.__world.city?.player, { timeout: 15000 }).catch(() => {});
