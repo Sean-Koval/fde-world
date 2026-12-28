@@ -33,7 +33,7 @@ const PLAN = {
     ['home_kitchen', 1.2, 4.6], ['fridge', 5.3, 4.5], ['table_round', 2.4, 8, { m: 'honey', on: 'coffee' }], ['chair', 1.3, 8.4, { dir: 'right', m: 'teal' }], ['chair', 4.6, 8.4, { dir: 'left', m: 'teal' }],
     ['rug', 9.4, 3.4, { w: 5.4, h: 3.6, m: 'teal', kind: 'medallion' }], ['armchair', 8, 4, { m: 'coral' }], ['home_cat', 11.6, 3.9, { id: 'cat' }], ['sofa', 10, 6.4, { m: 'green' }], ['lamp_floor', 14, 5],
     ['desk_up', 10.8, 9.4, { m: 'honey', plant: 1, art: 'map', id: 'desk' }], ['chair', 11.9, 10.6, { dir: 'up', m: 'navy' }], ['bookshelf', 7.2, 9.4, { m: 'honey', seed: 9 }], ['plant_tall', 14, 10.4, { m: 'gold' }], ['mat', 3.5, 11.1, { m: 'char' }], ['coat_rack', 1.1, 10.6], ['plant', 6.2, 10.9, { m: 'white' }],
-    ['home_wardrobe', 20.8, 2.3, { id: 'wardrobe' }], ['home_bed', 19.6, 5.6, { id: 'bed' }], ['shelf_low', 16.2, 8.9, { m: 'honey', seed: 4 }],
+    ['home_wardrobe', 20.8, 2.3, { id: 'wardrobe' }], ['home_bed', 19.6, 5.6, { id: 'bed' }], ['shelf_low', 16.2, 8.9, { m: 'honey', seed: 4 }], ['rug', 16.6, 5, { w: 2.6, h: 2.4, m: 'gold', kind: 'round' }],
   ],
   staff: [],
 };
