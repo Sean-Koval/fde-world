@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), DIST_DIR = path.join(os.tmpdir(), 'fde-round-dist'), SHOTS = (process.argv.find(a => a.startsWith('--shots=')) || '').slice(8);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), DIST_DIR = process.argv.includes('--no-build') ? path.join(ROOT, 'game/dist') : path.join(os.tmpdir(), 'fde-round-dist'), SHOTS = (process.argv.find(a => a.startsWith('--shots=')) || '').slice(8);
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 const SITE = await serveFile(path.join(DIST_DIR, 'index.html'));
 let bad = 0; const check = (ok, m) => { console.log((ok ? 'ok   ' : 'FAIL ') + m); if (!ok) bad++; };
