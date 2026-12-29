@@ -66,3 +66,14 @@ export function rankAsked(sc, q, who, heard = false) {
   // `wide`: the same question against everything anybody here can talk about, so a person can tell that it's a colleague's.
   return { known, list: soft([...room.filter(t => t.who === who || t.fact), nothing]), wide: soft([...room, nothing]) };
 }
+
+// How near two pieces of text are in what they are about, -1 to 1, by the same word vectors.
+const SENT = new Map();
+function sumOf(text) {
+  if (SENT.has(text)) return SENT.get(text);
+  const { at, v } = load(), D = W.dim, h = new Float32Array(D); let m = 0;
+  for (const [k, z] of feats(text)) { const i = at.get(k); if (i !== undefined) for (let d = 0; d < D; d++) h[d] += z * v[i * D + d]; }
+  for (const x of h) m += x * x; m = Math.sqrt(m) || 1; for (let d = 0; d < D; d++) h[d] /= m; if (SENT.size > 4000) SENT.clear(); SENT.set(text, h); return h;
+}
+const sentences = t => String(t || '').split(/(?<=[.!?])\s+/).filter(x => /[a-z]/i.test(x));
+export function nearest(q, text) { const a = sumOf(q); let best = -1; const S = sentences(text); S.forEach((s, i) => { for (const x of i + 1 < S.length ? [s, s + ' ' + S[i + 1]] : [s]) { const b = sumOf(x); let c = 0; for (let d = 0; d < a.length; d++) c += a[d] * b[d]; if (c > best) best = c; } }); return best; }

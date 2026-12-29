@@ -20,6 +20,7 @@ for (const sc of with_) {
     for (const x of nums(k.say)) check(!secret.has(x), `${sc.id} ${k.id} gives away ${x}`);
     check(!/\u2014|\u2013/.test(k.say), `${sc.id} ${k.id}: no dashes`);
     const R = newRound(sc), r = scriptedRef(sc, R, k.sample_questions[0], c.id);
+    if (r.id === 'A_role' && r.also === k.id) { check(!r.hits.length && refText(sc, R, r, c.id).endsWith(k.say), `${k.id} is said as written, after the job`); continue; } // "What is your role here?"
     check(r.id === k.id, `${sc.id} ${c.id}: "${k.sample_questions[0]}" reaches ${k.id} (got ${r.kind} ${r.id || ''})`);
     if (r.id === k.id) { check(r.kind === 'aside' && !r.hits.length, `${k.id} earns nothing`); check(refText(sc, R, r, c.id) === k.say, `${k.id} is said as written`); }
   }

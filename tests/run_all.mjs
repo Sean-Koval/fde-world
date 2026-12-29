@@ -5,7 +5,7 @@ import os from 'node:os';
 const steps = [
   ['compile scenarios', 'python3 tools/compile_scenarios.py'],
   ['question matcher is up to date', 'python3 tools/train_asked.py --check'],
-  ['introductions and repeats: what was learned is up to date', 'python3 tools/train_intro.py --check && python3 tools/train_heard.py --check'],
+  ['introductions and repeats: what was learned is up to date', 'python3 tools/train_intro.py --check && python3 tools/train_heard.py --check && node tools/train_again.mjs --check'],
   ['game master sheets and briefs match the scenarios', 'python3 tools/make_docs.py --check'],
   ['compile company floors', 'python3 tools/compile_floors.py --check'],
   ['validate scenarios', 'node tests/round/validate.test.mjs'],
@@ -242,7 +242,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => {
   return m ? [m[1], m[2] ?? true] : [a, true];
 }));
 const isBuild = (st) => /^npx vite build/.test(st.cmd);
-const isBrowser = (st) => /\.mjs(\s|$)/.test(st.cmd) && !/\.test\.mjs/.test(st.cmd);
+const isBrowser = (st) => /tests\/\S+\.mjs(\s|$)/.test(st.cmd) && !/\.test\.mjs/.test(st.cmd);
 const numbered = steps.map((s, i) => ({ n: i + 1, name: s[0], cmd: s[1] }));
 const kind = (st) => (isBuild(st) ? 'build  ' : isBrowser(st) ? 'browser' : 'node   ');
 const die = (t) => { console.error(t); process.exit(2); };
@@ -255,7 +255,7 @@ const QUICK = /tests\/world\/smoke\.mjs|tests\/round\/engagement\.mjs/;
 const COVERS = [
   [/^scenarios\/|src\/data\/|tools\/(compile|train|make_docs|overrides)/, /tools\/|validate|content|intro|asked|core-sim|golive|grading|wide|play\.mjs --only=a/],
   [/src\/core\/(scor|sense|scope|metric|parts|reactions|rubric|grounding|scraps|skeleton|belief|shape|speed|nearest|understand)|core\/steps\/(planread|score)/, /adversarial|nonsense|scraps|bait|grading|scoring|scope|metric|parts|belief|skeleton|shape|wide|players|reactions|redraft|playtest\.test|shown|evals|steps\.test|efficiency/],
-  [/src\/core\/(intro|asked|referee|demeanor|flow\.|ai)/, /intro|asked|news|topic-list|followup|leads|steer|content|efficiency|gateway|wide/],
+  [/src\/core\/(intro|asked|again|oncemore|referee|demeanor|flow\.|ai)/, /intro|asked|news|topic-list|followup|leads|steer|content|efficiency|gateway|wide/],
   [/src\/core\/(golive|takeaway|redraft)|round\/(golive|endcard)|steps\/debrief/, /golive|takeaway|redraft|engagement\.mjs|round-recovery|windows/],
   [/src\/core\/steps\/|round\/(steps|board|discovery|stage|index|pages|path|dom)|round\/round\.css|steps\.css|round\/screens/, /steps\.test|plainboards|shown|playtest|engagement\.mjs|interface|windows|states|round-recovery|bigscreen|play\.mjs --only=a|visits/],
   [/src\/core\/(career|profile|progress|standing|team|points)|round\/(career|team)/, /career|standing|team|sidesave|cloudsave|round\/visits|windows/],

@@ -7,6 +7,7 @@ import { overlapMatch, isFollow, bareFollow, expand, numberContext, briefWord, s
 import { rankFacts } from './nearest.js';
 import { rankAsked, ownQuestion } from './asked.js';
 import { onceMore } from './oncemore.js';
+import { againScore, roles } from './again.js';
 import { introScore } from './intro.js';
 import { senseOf, offTopic, steerQ, ASKING } from './sense.js';
 
@@ -18,9 +19,10 @@ export const nonsenseQ = (sc, q) => {
   if (steerQ(q)) return { kind: 'nonsense', why: 'steer', steer: true, hits: [] };
   const t = firstQ(q) || q; if (isPitch(t) || isTopicList(sc, t)) return null; // a pitch or a topic list is scored as one
   const s = senseOf(t, 'question', { sc });
-  if (!s.ok) return { kind: 'nonsense', why: s.why, hits: [] };
+  const intro = introOf(q, sc) > INTRO.clear; // "quick one first, whats your title" is no run of keywords
+  if (!s.ok && !(intro && s.why === 'keywords')) return { kind: 'nonsense', why: s.why, hits: [] };
   // A long message about something else that asks nothing.
-  return offTopic(sc, t, 20) && !/\?/.test(t) && !QSTART.test(lc(t).trim()) && !ASKING.test(t) ? { kind: 'nonsense', why: 'offtopic', hits: [] } : null;
+  return offTopic(sc, t, 20) && !/\?/.test(t) && !lc(t).split(/[,;:.]/).some(x => QSTART.test(x.trim())) && !ASKING.test(t) && !intro ? { kind: 'nonsense', why: 'offtopic', hits: [] } : null;
 };
 
 const reqsMet = (f, found) => (f.requires || []).every(r => found.includes(r));
@@ -295,65 +297,59 @@ function askedRef(sc, R, q, who, r) {
   return { kind: knowOf(sc.cast.find(c => c.id === who), top.id) ? 'aside' : 'herring', id: top.id, hits: [], near };
 }
 
-// Word for word what they already asked this person, and it found something: the same answer again, not the detail behind it.
+// Word for word what they already asked this person, and it was answered: the same answer again, not the detail behind it. If the detail
+// was the answer, that.
 const bare = q => (lc(firstQ(q)).match(/[a-z0-9]+/g) || []).join(' ');
-const sameAgain = (R, q, who) => { const t = bare(q), l = bareFollow(lc(firstQ(q))) ? null : (R.log || []).find(l => l.to === who && l.kind === 'fact' && l.id && l.q && bare(l.q) === t); return l && R.found.includes(l.id) ? { kind: 'fact', id: l.id, hits: [l.id] } : null; };
+const sameAgain = (R, q, who) => {
+  const t = bare(q), l = bareFollow(lc(firstQ(q))) ? null : (R.log || []).find(l => l.to === who && ['fact', 'follow'].includes(l.kind) && l.id && l.q && bare(l.q) === t);
+  return !l || !R.found.includes(l.id) ? null : l.kind === 'follow' ? { kind: 'follow', id: l.id, hits: [...l.hits] } : { kind: 'fact', id: l.id, hits: [l.id] };
+};
 
 // ---- something they have already told you ----
-// A question to somebody who has told you something is read against that first: does it ask for the same thing again (the same answer,
-// free) or for what lies behind it (the detail, a new question)? Every topic here is weighed the same way, wherever in the talk it
-// comes, by how people word a question about it (core/asked.js) and by the words of what would be said, with a head start for what this
-// person has told you. When it could be either, they give the detail and it costs nothing: nobody pays for a question that wasn't clear.
-const HEARD = { words: 1, asked: 0.6, fresh: 0.05, start: 1.5, close: 1.6, near: 2 };
-const SAID = new WeakMap();
-function said(sc) {
-  if (SAID.has(sc)) return SAID.get(sc);
-  const text = new Map(), add = (id, ...t) => text.set(id, stems(lc(t.filter(Boolean).join(' '))));
-  for (const f of sc.facts) { add(f.id, f.say, f.short); if (f.follow_up) add(f.id + '+', f.follow_up.say, f.follow_up.text); }
-  for (const d of sc.delivery || []) add(d.id, d.text, d.label);
-  for (const c of sc.cast) { for (const k of c.knows || []) add(k.id, k.say, k.about); for (const r of c.red_herrings || []) add(r.id, r.text); for (const [k, v] of Object.entries(c.asides || {})) add(`A_${c.id}_${k}`, v); }
-  const n = new Map(); for (const set of text.values()) for (const w of set) n.set(w, (n.get(w) || 0) + 1);
-  const out = { text, weight: w => Math.log(1 + text.size / (n.get(w) || 1)) }; SAID.set(sc, out); return out;
-}
+// A question to somebody who has told you something is read against that first. Which of the things they told you is it about, if any
+// (core/asked.js, with a head start for what was told)? And does it ask for the same again (the same answer, free) or for what lies
+// behind it (the detail, a new question)? That is learned from both kinds (core/again.js). When it could be either, they say the answer
+// again and the detail too, free: nobody pays for a question that wasn't clear, and nobody misses the answer they asked to hear again.
+const HEARD = { start: 1.5, near: 3, same: 1.4, more: 2 };
 const WHY = /^(?:(?:so|and|but|ok|okay|sorry),? )*(?:why|how come)\b/;
 function heardRef(sc, R, q, who, r) {
   const mine = sc.facts.filter(f => f.holder === who && R.found.includes(f.id)), t = firstQ(q); if (!mine.length || bareFollow(lc(t))) return null;
   const same = f => ({ kind: 'fact', id: f.id, hits: [f.id] }), exact = ownQuestion(sc, q, who), known = f => f && mine.includes(f);
   if (exact) { const f = factOf(sc, exact.replace(/\+$/, '')); return !known(f) ? null : exact.endsWith('+') ? followRef(f) : same(f); }
   const { known: sure, list } = rankAsked(sc, t, who, true); if (!list.length || sure < SURE_OF.known) return null;
-  const { text, weight } = said(sc), words = [...stems(lc(t))];
-  const share = (on, room) => words.reduce((n, w) => n + (on.has(w) ? weight(w) : 0), 0) / Math.sqrt(room + on.size);
-  // The words of the question that found it count for asking it again, and words in neither that question nor the answer against it.
-  const first = new Map(); for (const l of R.log) if (l.to === who && l.kind === 'fact' && l.id && l.q && !first.has(l.id)) first.set(l.id, stems(lc(firstQ(l.q))));
-  const score = x => { const on = text.get(x.id), f = known(factOf(sc, x.id.replace(/\+$/, ''))), q0 = f && first.get(x.id); return Math.log(x.p + 1e-9) + (on ? HEARD.words * share(on, 12) : 0) + (q0 ? HEARD.asked * share(q0, 2) - HEARD.fresh * (words.reduce((n, w) => n + (q0.has(w) || on?.has(w) ? 0 : weight(w)), 0) - 4) : 0) + (f ? HEARD.start : 0); };
-  const all = list.filter(x => !x.id.endsWith('+') || known(factOf(sc, x.id.slice(0, -1)))).map(x => ({ id: x.id, s: score(x) })).sort((a, b) => b.s - a.s);
-  // Nothing they have told yet comes first: then only over a shrug, and only when it is close.
-  const best = all.find(x => known(factOf(sc, x.id.replace(/\+$/, ''))));
-  if (!best || (best !== all[0] && !(SHRUG.includes(r.kind) && all[0].s - best.s < HEARD.near)) || (r.kind === 'pitch' && !/\?/.test(t))) return null;
-  const f = factOf(sc, best.id.replace(/\+$/, '')), at = id => (all.find(x => x.id === id) || { s: -99 }).s, more = at(f.id + '+') - at(f.id);
-  // Both answers told already, and it could be either: they say both again.
-  if (!hasNewFollow(f, R)) return f.follow_up && Math.abs(more) < HEARD.close ? { ...same(f), both: true } : best.id.endsWith('+') ? followRef(f) : same(f);
-  // "Why?" about an answer that wasn't a reason leans towards what lies behind it.
-  const why = WHY.test(lc(t).trim()) && !R.log.some(l => l.to === who && l.id === f.id && l.kind === 'fact' && WHY.test(lc(l.q || '').trim()));
-  // So does the whole first question with something new on the end of it ("... and how many of those never come back?").
-  const q0 = first.get(f.id), longer = q0 && [...q0].filter(w => words.includes(w)).length >= q0.size * 0.7 && words.some(w => !q0.has(w) && !text.get(f.id).has(w));
-  if (Math.abs(more) < HEARD.close || ((why || longer) && more < 0)) return { ...followRef(f), both: true };
-  return more > 0 ? followRef(f) : same(f);
+  // Which finding: what it points at most, and those already told come first when it is close.
+  const p = id => (list.find(x => x.id === id) || { p: 0 }).p, two = f => p(f.id) + p(f.id + '+');
+  const f = mine.slice().sort((a, b) => two(b) - two(a))[0], open = Math.max(0, ...list.filter(x => !known(factOf(sc, x.id.replace(/\+$/, '')))).map(x => x.p));
+  const near = Math.log(two(f) + 1e-9) - Math.log(open + 1e-9);
+  if ((near < -HEARD.start && !(SHRUG.includes(r.kind) && near > -HEARD.near)) || (r.kind === 'pitch' && !/\?/.test(t))) return null;
+  if (!f.follow_up) return same(f);
+  // The same again, or what lies behind it (core/again.js)? When it could be either, they say both, free.
+  const first = R.log.find(l => l.to === who && l.kind === 'fact' && l.id === f.id && l.q), z = againScore(t, roles(f, first ? firstQ(first.q) : (f.sample_questions || [])[0]), Math.log(p(f.id) + 1e-9) - Math.log(p(f.id + '+') + 1e-9));
+  const why = WHY.test(lc(t).trim()) && !(first && WHY.test(lc(first.q).trim()));
+  if ((z < HEARD.same && z > -HEARD.more) || (why && z > 0)) return hasNewFollow(f, R) ? { ...followRef(f), both: true } : { ...same(f), both: true };
+  return z > 0 ? same(f) : followRef(f);
 }
 
 // "What's your role on the nursing team?" is an introduction, whatever else its words resemble: they say who they are, it costs
 // nothing and finds nothing. "Your role in reviewing refills" is about the work. Which of the two it is, is learned (core/intro.js).
 // A question that nothing here answers needs less to count as one: the other way to take it is a shrug that costs a question. A
 // general starter ("What's going on here?") needs more.
-const INTRO = { sure: 0, starter: 1, shrug: -1 }, SHRUG = ['vague', 'pitch', 'redirect'];
-export const isIntro = (q, sc = null, kind = '') => introScore(firstQ(q), sc) > (SHRUG.includes(kind) ? INTRO.shrug : kind === 'broad' ? INTRO.starter : INTRO.sure);
+const INTRO = { sure: 0, guess: 0.3, starter: 1, shrug: -0.5, clear: 2, day: 3.95, found: 0.85, theirs: 0.5, plain: 0.95 }, SHRUG = ['vague', 'pitch', 'redirect'];
+const introOf = (q, sc) => {
+  // Small talk first, then who are you ("Did you catch the game? Anyway, what do you do?"): the part that asks it counts, unless
+  // another part asks about the work.
+  const parts = String(q || '').split(/(?<=[?!])\s+/).filter(x => /[a-z]/i.test(x)), s = parts.map(x => introScore(x, sc)), best = Math.max(...s);
+  return Math.max(introScore(firstQ(q), sc), parts.length > 1 && best > INTRO.clear ? best : -9);
+};
+export const isIntro = (q, sc = null, kind = '') => introOf(q, sc) > (SHRUG.includes(kind) ? INTRO.shrug : kind === 'broad' ? INTRO.starter : INTRO.sure);
 const INTRO_LINES = [
   r => `${r}. That's what the door says, at least. Ask me about one part of the work and I'll tell you how it really goes.`,
   r => `My title is ${r}. What that comes to depends on the day, so ask me about one part of it.`,
   r => `${r}, on paper. In practice, whatever came in that morning. What would you like to know about the work?`,
   r => `${r} is what my badge says. It's easier to show than to describe, so pick one part of the work and ask me about that.`,
 ];
-const introText = (sc, c) => INTRO_LINES[sc.cast.findIndex(x => x.id === c.id) % INTRO_LINES.length](String(c.role || '').replace(/\s*\([^)]*\)\s*$/, ''));
+const roleOf = c => String(c.role || '').replace(/\s*\([^)]*\)\s*$/, ''), roleLine = c => `${roleOf(c)}.`;
+const introText = (sc, c) => INTRO_LINES[sc.cast.findIndex(x => x.id === c.id) % INTRO_LINES.length](roleOf(c));
 
 // The whole of a question they have answered, with something around it (core/oncemore.js). Asked again it is free, however it is put.
 // Anything asked on top of it, or about a narrower case, is a new question: it gets what it asks about, or the detail behind the
@@ -374,7 +370,12 @@ export function scriptedRef(sc, R, q, who) {
   const r = readRef(sc, R, q, who);
   if (['nonsense', 'list', 'elab'].includes(r.kind)) return r;
   // Their own way of saying who they are (a small answer about just that) is better than the introduction. Nothing else is.
-  if (!ownQuestion(sc, q, who) && isIntro(q, sc, r.kind) && !(knowOf(sc.cast.find(c => c.id === who), r.id)?.sample_questions || []).some(x => isIntro(x, sc))) return { kind: 'aside', id: 'A_role', aside: 'role', hits: [] };
+  const c = sc.cast.find(c => c.id === who), own = ownQuestion(sc, q, who), k = knowOf(c, own || r.id);
+  // "What do you spend your day on?" is how you find something out from the one whose day is the finding.
+  // The same goes for a small answer of their own, or a line of the work, that is plainly the one meant ("What reports do you have?").
+  const at = introOf(q, sc), sure = p => sc.asked && rankAsked(sc, firstQ(q), who).list.filter(x => x.id.replace(/\+$/, '') === (k ? k.id : r.id)).reduce((n, x) => n + x.p, 0) >= p;
+  const theirs = r.kind === 'fact' ? !own && at < (/\b(role|job|title|position|responsibilit)/i.test(q) ? INTRO.clear : INTRO.day) && sure(/\b(day|week)s?\b/i.test(q) ? INTRO.theirs : INTRO.found) : k ? (own && at < INTRO.day) || (at < INTRO.clear && sure(INTRO.plain)) : ['partial', 'herring'].includes(r.kind) && (at < INTRO.guess || (at < INTRO.clear && sure(INTRO.plain)));
+  if ((!own || k) && !theirs && isIntro(q, sc, r.kind)) return { kind: 'aside', id: 'A_role', aside: 'role', hits: [], ...(k && (k.sample_questions || []).some(x => isIntro(x, sc)) ? { also: k.id } : {}) };
   return (sc.asked && (wholeAgain(sc, R, q, who, r) || heardRef(sc, R, q, who, r))) || r;
 }
 function readRef(sc, R, q, who) {
@@ -477,7 +478,7 @@ export function refText(sc, R, ref, who) {
     case 'list': return own(c, 'list', askedOf(R, who), LIST_LINES[askedOf(R, who) % LIST_LINES.length]);
     case 'nonsense': return ref.steer ? steerLine(sc, R, who) : own(c, 'lost', askedOf(R, who), nonsenseLine(sc, R, who));
     case 'fact': { const f = factOf(sc, ref.id); return (R.found.includes(f.id) ? own(c, 'again', askedOf(R, who), 'Like I said.') + ' ' : '') + f.say + (ref.both ? ' ' + (f.follow_up.say || f.follow_up.text) : ''); }
-    case 'follow': { if (ref.both) return `That's what I told you, and here's the rest of it. ${factOf(sc, ref.id).follow_up.say || factOf(sc, ref.id).follow_up.text}`; const fu = factOf(sc, ref.id).follow_up; return (isRecap(sc, R, ref) ? own(c, 'again', askedOf(R, who), 'Like I said.') + ' ' : '') + (fu.say || fu.text); }
+    case 'follow': { if (ref.both) return `Like I said. ${factOf(sc, ref.id).say} And there's more to it. ${factOf(sc, ref.id).follow_up.say || factOf(sc, ref.id).follow_up.text}`; const fu = factOf(sc, ref.id).follow_up; return (isRecap(sc, R, ref) ? own(c, 'again', askedOf(R, who), 'Like I said.') + ' ' : '') + (fu.say || fu.text); }
     case 'partial': return factOf(sc, ref.id).partial.text;
     case 'herring': return c.red_herrings.find(r => r.id === ref.id).text;
     case 'delivery': return deliveryOf(sc, ref.id).text;
@@ -488,7 +489,7 @@ export function refText(sc, R, ref, who) {
       return `That's more ${fn}'s area. ${fn} sits ${where}.`;
     }
     case 'aside': {
-      const k = knowOf(c, ref.id); if (!k) return ref.aside === 'role' ? introText(sc, c) : c.asides[ref.aside];
+      const k = knowOf(c, ref.id); if (!k) return ref.aside === 'role' ? (ref.also && knowOf(c, ref.also) ? `${roleLine(c)} ${knowOf(c, ref.also).say}` : introText(sc, c)) : c.asides[ref.aside];
       return (R.log.some(l => l.to === who && l.id === k.id) ? own(c, 'again', askedOf(R, who), 'Like I said.') + ' ' : '') + k.say;
     }
     case 'broad': return (ref.aside && (c.asides || {})[ref.aside]) || c.broad || c.vague[0];

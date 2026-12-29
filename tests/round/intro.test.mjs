@@ -83,3 +83,24 @@ const exam = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8')),
   console.log(`exam: asked again and free ${pct(got.again)}, four questions later ${pct(got.later)}; asked for more and told ${pct(got.more)}, of those that cost nothing ${got.paid[1] - got.paid[0]}`);
   assert.ok(got.again[0] / got.again[1] >= .93 && got.later[0] / got.later[1] >= .93 && got.more[0] / got.more[1] >= .9, 'asked again told from asked for more');
 }
+
+// ---- the third exam ----
+// Written the same way by two more people, and read by nobody while the code was changed. It goes by what the reply says: an introduction
+// says what they do here, an answer asked for again is that answer, and a new question gets what lies behind it, also with the whole
+// first question in front of it (`plus`).
+{
+  const X = exam('./asked_exam3.json'), role = c => String(c.role).replace(/\s*\([^)]*\)\s*$/, ''), got = Object.fromEntries(['intro', 'work', 'again', 'free', 'more', 'plus'].map(k => [k, [0, 0]])), put = (k, ok) => { got[k][1]++; if (ok) got[k][0]++; };
+  for (const k of ['intro', 'work']) for (const line of X[k]) for (const sc of S) for (const c of sc.cast) {
+    const x = line.replace(/\{first\}/g, c.name.split(' ').find(w => !/\./.test(w))).replace(/\{name\}/g, c.name).replace(/\{company\}/g, sc.company).replace(/\{role\}/g, role(c)), r = ask(sc, newRound(sc), c.id, x);
+    put(k, k === 'intro' ? r.free && !r.got.length && r.a.includes(role(c)) : r.id !== 'A_role');
+  }
+  for (const e of X.facts) {
+    const sc = S.find(s => s.id === e.company), f = sc.facts.find(f => f.id === e.id), deep = f.follow_up.say || f.follow_up.text;
+    const start = () => { const R = newRound(sc); R.found = [...(f.requires || [])]; ask(sc, R, f.holder, f.sample_questions[0]); return R; };
+    for (const x of e.again) { const r = ask(sc, start(), f.holder, x); put('again', r.free && r.a.includes(f.say)); put('free', r.free); }
+    for (const k of ['more', 'plus']) for (const x of e[k]) put(k, ask(sc, start(), f.holder, x).a.includes(deep));
+  }
+  console.log(`third exam: introductions ${pct(got.intro)}, work ${pct(got.work)}; asked again and told again ${pct(got.again)}, free ${pct(got.free)}; asked for more ${pct(got.more)}, with the first question in front ${pct(got.plus)}`);
+  const least = { intro: .97, work: .99, again: .95, free: .97, more: .96, plus: .95 };
+  for (const [k, v] of Object.entries(least)) assert.ok(got[k][0] / got[k][1] >= v, `third exam: ${k} ${pct(got[k])}`);
+}
