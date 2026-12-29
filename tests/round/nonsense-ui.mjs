@@ -36,7 +36,7 @@ async function play(sid) {
   for (let i = 0; i < 4 && (await state(p)).scr === 'discovery'; i++) { await dockOn(p); await sleep(80); } await until(p, 'framing');
   for (let i = 0; i < 40 && await has(p, '#deckTop'); i++) { await p.keyboard.press('1'); await sleep(20); }
   for (let i = 0; i < 3; i++) { const q = await p.$('#round [data-pin][aria-pressed="false"]'); if (q) await press(p, '[data-pin][aria-pressed="false"]'); }
-  for (const k of ['problem', 'metric', 'base', 'target', 'how', 'g1', 'g2', 'assume', 'ins', 'outs']) await put(p, '#f_' + k, X());
+  for (const k of ['problem', 'metric', 'base', 'target', 'how', 'g1', 'g2', 'assume', 'ins', 'outs']) await put(p, '#f_' + k, k === 'problem' ? X().replace(/\bmodel\b/g, 'queue') : X()); // a problem statement that names the technology is sent back, rightly
   for (let i = 0; i < 6 && (await state(p)).scr === 'framing'; i++) { if (!(await p.evaluate(() => document.querySelector('#round .rd-dock .btn').disabled))) await dockOn(p); await sleep(400); } await until(p, 'plan');
   await news(p); const t = await p.$$eval('#round [data-t]', l => l.map(b => b.dataset.t)); if (t.length) { await press(p, `[data-t="${t[1]}"]`); await press(p, `[data-t="${t[2]}"]`); }
   for (const k of ['slice', 'exit']) await put(p, '#f_' + k, X());
