@@ -1,0 +1,24 @@
+/* The catch card and the harbor log (harbourcard.js). Tokens from ui/ui.css. */
+#harbor-card { z-index: 8; zoom: var(--k); padding: 24px; }
+.hb-win { outline: none; width: 420px; max-width: 100%; max-height: calc(88 * var(--vh)); }
+.hb-win:has(.log) { width: 620px; }
+.hb-body { display: grid; gap: var(--s4); align-content: start; }
+.hb-pic { display: block; width: 112px; height: 72px; image-rendering: pixelated; user-select: none; }
+.hb-pic.big { width: 224px; height: 144px; }
+.hb-pic.dark { filter: brightness(0) invert(.3) sepia(.4) hue-rotate(190deg); }
+.hb-sea { position: relative; display: grid; place-items: center; padding: 20px 0; box-shadow: inset 0 0 0 3px var(--ui-line);
+  background: repeating-linear-gradient(0deg, transparent 0 12px, #ffffff12 12px 14px) 0 5px, linear-gradient(#3f8abf 0 34%, #3474b0 34% 68%, #2b5f9e 68%); }
+.hb-new { position: absolute; top: 12px; right: 12px; }
+.hb-text { margin: 0; font: 400 16px/1.5 var(--body); color: var(--ui-ink); text-wrap: pretty; }
+.hb-when { display: flex; align-items: center; gap: var(--s2); margin: calc(-1 * var(--s2)) 0 0; color: var(--ui-dim); }
+.ui-doc.hb-note { padding: 20px 24px; transform: rotate(-.6deg); }
+.ui-doc.hb-note p { margin: 0; font: 500 17px/1.5 var(--body); text-wrap: pretty; }
+.hb-count { display: flex; align-items: center; gap: var(--s3); color: var(--ui-dim); }
+.hb-count > span:first-child { flex: none; } .hb-count .ui-meter { flex: 1; }
+.hb-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
+.hb-grid li { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 10px 6px; text-align: center; }
+.hb-grid li b { font: 400 14px/1.2 var(--pixel-face); } .hb-grid li span { font-size: 12px; color: var(--ui-dim); }
+.hb-grid li.off b { color: var(--ui-dim); }
+.ui-doc.hb-notes { padding: 16px 24px; } .hb-notes ol { margin: 0; padding-left: 22px; display: grid; gap: 10px; font-size: 15px; line-height: 1.5; }
+.hb-more, .hb-fine { margin: 0; color: var(--ui-dim); } .hb-fine { margin-right: auto; }
+.hb-none { display: grid; justify-items: center; gap: var(--s2); padding: 28px; } .hb-none p { margin: 0; max-width: 34ch; }

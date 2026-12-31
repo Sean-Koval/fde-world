@@ -1,0 +1,27 @@
+# Player brief for en-field-01. Safe to show the player. Written by tools/make_docs.py.
+id: en-field-01
+title: Kestrel Ridge Power, field inspection triage
+vertical: energy
+tier: 3
+flavor: openai
+company: Kestrel Ridge Power, a made-up electric utility serving 610,000 customers across foothill and valley towns.
+situation: Contract inspectors file pole and line findings with notes and photos faster than engineers clear them,
+  and the state utility commission is about to audit how the utility sets repair priorities.
+stated_ask: Use a model to read every inspection report and its photos and set the repair priority automatically,
+  so engineers can stop reviewing findings.
+cast:
+- id: gail
+  role: VP of Asset Management
+- id: tomas
+  role: Inspection Program Manager
+- id: priya
+  role: Principal Distribution Engineer
+- id: ben
+  role: Asset Data Platform Lead
+public_numbers:
+- About 410,000 poles, each inspected every 5 years
+- About 24,000 findings a year, with 2 to 6 photos each
+- 9,400 findings waiting for engineer review
+- 3 engineers review findings
+question_budget: 12
+time_box_minutes: 50

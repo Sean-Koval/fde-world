@@ -1,11 +1,12 @@
-# Player brief for fs-wealth-01. Safe to show the player.
+# Player brief for fs-wealth-01. Safe to show the player. Written by tools/make_docs.py.
 id: fs-wealth-01
 title: Pellham Wealth Partners, client follow-ups
 vertical: financial services
 tier: 4
 flavor: openai
 company: Pellham Wealth Partners, a made-up wealth manager.
-situation: Clients say they wait days for follow-ups after meetings, and the firm wants advisors to look more responsive.
+situation: Clients say they wait days for a follow-up after a meeting. The advisors have a theory about why, compliance
+  has another, and the firm wants it fixed this year.
 stated_ask: A copilot that writes advisors' follow-up emails after client meetings.
 cast:
 - id: michelle

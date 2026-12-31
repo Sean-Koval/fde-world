@@ -31,7 +31,7 @@ const WHO = { live: 'Someone is waiting on each answer', minutes: 'This has to m
 // One debrief line when speed costs points, or ''. The debrief comes after the round, so it can quote the target.
 export function speedGap(sc, text) {
   const s = speedOf(sc), v = speedScore(sc, text); if (!s || v === null || v >= 4) return '';
-  if (!saysSpeed(text)) return `Say how fast each case has to finish, next to the cost. ${WHO[s.need]}: ${s.target}`;
+  if (!saysSpeed(text)) return `Say how fast each case has to finish. ${WHO[s.need]}: ${s.target}`;
   if (s.need === 'live' || s.need === 'minutes') return `Your design runs slower than the job allows. ${WHO[s.need]}: ${s.target}`;
   return `${WHO[s.need]}, so it doesn't need seconds. ${s.target}`;
 }

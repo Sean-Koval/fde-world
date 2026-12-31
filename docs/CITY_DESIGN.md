@@ -24,21 +24,40 @@ Status: **done** in this pass, **next** for a later pass.
    of those, `bike_rack_v*` (nose-on) along north-south walks and on east-west platforms. A rack stands within a few
    tiles of a door or at a tram stop, on the door's side of the promenade. No bike is ever drawn outside a rack.
 4. **Bins at the end of a bench, never in front of it;** one at each tram stop and food stall.
-5. **Map posts at decision points.** One `wayfinder` design city-wide (slim post, green stripe, heads-up map with a
-   red you-are-here dot) at each tram stop, in squares with an open middle, and in the plaza by the east gate.
+5. **No map posts.** Taken out on 2026-12-23: the minimap and the M key show the map, and the posts took walking room.
+   Squares stay open; their mosaics carry no lamps or posts.
+   **Beds are laid out from their middle** (citymap.js, "Promenade furniture"): a lamp or tree in the centre, shrubs the
+   same distance either side, a bench or rack centred on the bed. Nothing is nudged; what doesn't fit is left out.
 6. **Fountains are nodes.** The plaza fountain stands where the plaza's north-south and east-west axes cross, with
    seats round it two tiles out and gaps lined up with every way in.
 7. **Lamps and trees keep a rhythm.** Shady runs alternate tree, lamp, tree down the strip; sitting runs put a lamp at
    one end. Lamps never stand under a canopy.
 8. **Vignettes, not scatter.** Things come in groups that say who uses the place: bench + bin + lamp + low planting;
-   rack + shelter + map post; cafe tables + planter in front of a cafe. Plain paving between groups.
+   rack + shelter; cafe tables + planter in front of a cafe. Plain paving between groups.
 9. **One light, one view.** Every sprite is drawn in the same 3/4 view, lit from the upper left, with the palette's
    own darker outline and a small soft shadow (`tools/art/pix.py`). The new street props are in
-   `tools/art/streetprops.py` and land in the props atlas through `npm run art`.
+   `tools/art/furniture.py` and land in the props atlas through `npm run art`.
 
 ## City (`game/src/world/citymap.js`)
 
-**Promenades, east-west (rows 13, 32, 49).** Doors are only on the north side (buildings face south).
+**Straight streets, uneven layout.** Streets, paving, kerbs, planks and railings are always drawn dead straight. We tried
+bending them (PRs 182 and 187): stones and planks bent with the street and the city looked like a stretched picture, so
+Sean asked for it to go. Do not warp drawn ground again. What keeps the city from being a grid of level boxes is its
+layout, always in whole tiles:
+- Buildings stand at different depths (`SETBACK` in `citymap.js`); the paving in front of one that stands back is its
+  forecourt, so the street is wider there. A door never faces lawn.
+- The buildings of a block stand a few px aside (`ASIDE`), so a walk or an alley runs through every block but one row: from
+  Halvorsen to Ridgeview is 25 tiles on foot, not 45.
+- Each square has its own paving, medallion shape and name (`city.squares[].name`, cut into the stone): Tree Ring, Sun Cross, Tide
+  Cross, Clover Cross, Gear Cross, Diamond Cross.
+- Garden borders (`city.borders`: dug beds with a stone edging, painted by `ground/bake.js`) mark the plaza's corners, each
+  a different shape, the place under each district's sign and the lawns along the main street. The way to the Spire is a
+  planted avenue; the west street ends in a garden court with a pool.
+- Down the north-south streets the beds are two tiles wide and shift from side to side (`city.wideBeds`).
+- A street's tile is `promTile(street, along, across)`. `tests/world/layout.test.mjs` checks all of this, and that the
+  painted edges run straight.
+
+**Promenades, east-west (rows 13, 32, 51).** Doors are only on the north side (buildings face south).
 - Sitting runs: low planting in the strip; north side `bench_n` facing the shopfronts, south side `bench` facing
   the lawns and lane, offset when both sides get one; a bin at the bench's end. **done**
 - A run within four tiles of a door is always a sitting run, and its north side gets a bike rack at the end nearest the
@@ -53,19 +72,19 @@ Status: **done** in this pass, **next** for a later pass.
 `bench_e` east), both sides on long runs offset along the strip; a planter on the other side of short runs; a bin
 below the bench. **done**
 
-**Squares (where promenades meet).** Features unchanged: tree rings at (22,13), (47,32), (47,49); flower beds at
-(47,13); a mosaic at (22,32); a fountain at (22,49). A map post on a free corner of the middle where the feature leaves
+**Squares (where promenades meet).** Features unchanged: tree rings at (22,13), (47,32), (47,51); flower beds at
+(47,13); a mosaic at (22,32); a fountain at (22,51). A map post on a free corner of the middle where the feature leaves
 room (the flower and mosaic squares). **done** Next: a low sittable ring round the tree-ring squares' trees. **next**
 
 **B2 Plaza (HQ).** Before: a small fountain off to one side, benches facing south away from it, flower beds in a row.
 Now: the two-tier `fountain_lg` (with a sittable rim) on the crossing of the north-south gates and the east gate;
 `bench` pair north of it and `bench_n` pair south of it, all looking at the water, the north-south axis left open
 between each pair; lamps either side of the fountain; a coffee cart in the north-east corner as a second reason to
-stop; bins at the outer ends of the bench pairs; a map post by the east gate; planters flanking HQ's door. **done**
+stop; bins at the outer ends of the bench pairs;  **done**
 
-**Tram stops.** The shelter has the seats. East-west platforms: map post at one end, a nose-on rack at the other
+**Tram stops.** The shelter has the seats. East-west platforms: a nose-on rack at one end
 (the shelter's roof reaches over the furniture zone beside it). North-south platforms: the shelter fills the
-platform, so the rack and the map post stand in the furniture zone beside it. Bin at the platform end. **done**
+platform, so the rack stands in the furniture zone beside it. Bin at the platform end. **done**
 
 **A2 Financial park.** Benches already face the gravel walk with pines behind them. **done** (kept)
 
@@ -82,6 +101,10 @@ their doors, benches facing their shopfronts). Next: per-district palette touche
 **Edges.** Tree border unchanged. The gateways stay clear (side-map edges are another thread's work).
 
 ## Harbor Park (`game/src/world/parkmap.js`)
+
+**Straight walks, uneven layout.** As in the city: walks, planks and railing are straight. Some companies stand a tile back
+behind a paved forecourt (the fourth value of a slot), and the quay steps in whole tiles (`SHORE`): out into two lookout
+decks, and south round the point.
 
 - **The green.** North pair of benches face south onto the cross walk and the fountain; south pair now `bench_n`,
   facing back toward it; bins beside each pair. **done** Next: the green's fountain could move to `fountain_lg` if the
@@ -120,7 +143,7 @@ engineering and an FDE's view, then two cross-reviews) replaced them. What every
 - **Arrive with a view.** You come in where you can see what the zone is for (the Yard's knoll looks down on the
   Switch House and both tracks; the Works' way in faces the Test Rig's packets), and the paving or a ramp leads on.
 - **Loops, not dead ends.** Each map has two ways round between its levels, so you never walk back the way you came.
-- **Progress in the world.** Yard: wagon lamps per system met, a signal mast with a lamp per Yard rank. Works:
+- **Progress in the world.** Yard: wagon lamps per system met, a red card on a wagon whose last round went wrong (off once you get it right), a cable from every wagon to the Switch House that carries once you get its system right and ends in sparks while it has a red card (`scenes/yard-cables.js`), a signal mast with a lamp per Yard rank. Works:
   pinned sheets and a lantern per open level at the tables, pennants over the Test Rig for your best Find the Break.
 - **Woods are solid**, drawn dense; only the path in reaches the edge you leave by. Faces that meet a map edge carry
   on past it, and the tracks run off the Yard's east edge.
@@ -131,7 +154,7 @@ terrace, where the top track runs beside a platform (yellow safety line) behind 
 drops from the knoll to the meadow and the apron (level 1) where the Switch House stands and Dex waits by the door;
 stairs in the wall join the apron to the platform. The bottom track lies in a cutting (level 0, stairs down at x
 29-30) and runs east under a brick overbridge that leads to a lookout on the south bank (`bench_n` pair looking down
-into the cutting). Vignettes: the way in (sign, lamps, map post), the overlook (bench, lamp, bin), Dex's corner
+into the cutting). Vignettes: the way in (sign, lamps), the overlook (bench, lamp, bin), Dex's corner
 (bench looking at the door, bin, a rack by the door), the break spot (coffee cart, bench, bin, lamp), the lookout.
 
 **Blueprint Works** (`world/worksmap.js`). Purpose: design AI systems, then break them on purpose. The way in from
@@ -181,7 +204,7 @@ side-map work; nothing here moves an edge exit.
   Lane's lamps are black heritage iron with brass trim (`lamp_iron`), the Insurance Quarter's carry hanging flower
   baskets (`lamp_basket`), the Financial District's banks have brass-banded bollards by their doors (`dbollard`),
   Health Row's clinics planters, Civic Center's hall two flagpoles on its front lawn. **done** (layout chunk 1)
-  Underfoot too (layout chunk 2, `world/paving.js`, colours in `PAVING`): where a promenade crosses to a company's
+  Underfoot too (`world/ground/`: materials per district in `materials.js`, artwork in `artwork.js`): where a promenade crosses to a company's
   door it is paved in that district's setts (grey granite for Financial, pale stone with mint joints for Health Row,
   warm brick for Insurance, dark setts with a bronze edge for Legal Lane, limestone with a blue edge for Civic), and a
   band of the same setts runs along the walking lane in front of each building. A tram platform or a square that
@@ -200,7 +223,7 @@ Pictures in `docs/city-design/` (made with `node tools/map-shots.mjs`): `plaza.p
 `layout1-financial-district.png`; layout chunk 2: `layout2-before-city.png` / `layout2-after-city.png` (whole map),
 `layout2-*-financial.png`, `layout2-*-south.png`, `layout2-park-point.png`.
 
-## Art added (`tools/art/streetprops.py`)
+## Art added (`tools/art/furniture.py`)
 
 `bench_n`, `bench_w`, `bench_e`; `bike_rack`, `bike_rack_b`, `bike_rack_c` (three hoops, two or three bikes, side
 view); `bike_rack_v`, `bike_rack_v_b` (two hoops, nose-on bikes); `planter` (a granite trough with a clipped shrub,

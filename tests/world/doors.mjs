@@ -3,6 +3,7 @@
 // the law firm) with the doorway opening there, not on the steps below it. Desktop and phone.
 //   node tests/world/doors.mjs [--no-build] [--shots]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -18,7 +19,7 @@ let fails = 0;
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
 
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }])) {
   console.log(`--- ${vp.name}`);
   const page = await browser.newPage();
   await page.setViewport(vp);
@@ -71,7 +72,8 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
       const iris = window.__world.hud.iris; window.__world.hud.iris = () => new Promise(() => {}); window.__doorsTest.iris = iris;
       c.enterDoor(lot);
     }, l.id);
-    await sleep(1100);
+    // slow machines take their time over the steps: wait until you stand still in the doorway
+    await page.waitForFunction((id) => { const c = window.__world.city, l = c.lots.find(x => (x.id || x.kind) === id), p = c.player, t = window.__doorsTest, still = t.y === p.y && t.x === p.x; t.x = p.x; t.y = p.y; return still && l.doorFx.visible && l.doorFx.alpha > 0.5 && p.y < l.stand.y - 4; }, { timeout: 9000, polling: 250 }, l.id).catch(() => {});
     const st = await page.evaluate((id) => {
       const c = window.__world.city, lot = c.lots.find(x => (x.id || x.kind) === id), p = c.player, b = lot.doorFx.getBounds();
       return { px: p.x, py: p.y, pDepth: p.depth, depth: lot.depth, fxVis: lot.doorFx.visible && lot.doorFx.alpha > 0.5, fx: { x: b.x, y: b.y, w: b.width, h: b.height }, hidden: c.occ.hiddenBy };

@@ -9,16 +9,17 @@ import { YARD, loadYard, SYSTEMS } from '../../game/src/core/yard.js';
 import { WORKS, loadWorks, BRIEFS } from '../../game/src/core/works.js';
 import { DOCKS, loadDocks, PUZZLES } from '../../game/src/core/docks.js';
 import { LEARN, LESSONS, reloadLearn, markRead, answerCheck, setGuide } from '../../game/src/core/lessons.js';
+import { VISITS, solved, loadVisits } from '../../game/src/core/visits.js';
 import { WARDROBE, ITEMS, reloadWardrobe, setWorn, freshUnlocks } from '../../game/src/core/cosmetics.js';
 
 export async function run(assert) {
   let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }; const eq = (a, b, m) => { assert.deepEqual(a, b, m); n++; };
   const reload = () => { loadTower(); loadYard(); loadWorks(); loadDocks(); reloadLearn(); reloadWardrobe(); };
-  const snap = () => JSON.parse(JSON.stringify({ TOWER: { ...TOWER, run: null }, YARD, WORKS, DOCKS, LEARN, worn: WARDROBE.worn }));
+  const snap = () => JSON.parse(JSON.stringify({ TOWER: { ...TOWER, run: null }, YARD, WORKS, DOCKS, LEARN, shops: loadVisits(), worn: WARDROBE.worn }));
   const blank = snap();
   for (const k of SIDE_KEYS) { ok(SIDE_LABELS[k], `${k} has a name for the page`); ok(SAVE_KEYS.includes(k), `${k} is a cloud save key too`); }
   // every cloud save key is in the file one way or another, bar the drill and score card in progress
-  const own = ['pro', 'drills', 'settings', 'profile', 'round'], left = ['drill', 'roundsc'];
+  const own = ['pro', 'drills', 'settings', 'profile', 'round', 'parked'], left = ['drill', 'roundsc'];
   eq(SAVE_KEYS.filter(k => ![...own, ...left, ...SIDE_KEYS].includes(k)), [], 'a new cloud save key also needs a place in the save file');
 
   const empty = JSON.parse(exportText()); ok(empty.side && typeof empty.side === 'object', 'a new player still gets a side part');
@@ -29,6 +30,8 @@ export async function run(assert) {
   store.set('yard', { sys: { [SYSTEMS[0].id]: { seen: 4, right: 3 } }, wire: { tries: 2, best: 3, clears: 1, stars: 3 }, logs: { tries: 1, best: 2, clears: 0, stars: 4 } });
   store.set('works', { briefs: Object.fromEntries(BRIEFS.map(b => [b.id, { stars: 2, tries: 1 }])), breaks: { tries: 3, best: 2, clears: 1 } });
   store.set('docks', { best: Object.fromEntries(PUZZLES.map(p => [p.id, 3])), tries: 5, drill: { tries: 1, best: 2 } });
+  solved('shop_cafe', VISITS.shop_cafe.cases[1].id); solved('shop_flowers', VISITS.shop_flowers.cases[0].id);
+  store.set('harbour', { got: { dab: 2, n3: 1 } });
   reload();
   for (const l of LESSONS) markRead(l.id);
   answerCheck(LESSONS[0].id, LESSONS[0].check.correct); setGuide('done');

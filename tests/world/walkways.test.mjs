@@ -13,7 +13,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { buildCity, PROP_META, FOLIAGE, lotBoxes, blockedTiles, isPedTile, W, H, T } from '../../game/src/world/citymap.js';
+import { buildCity, PROP_META, FOLIAGE, lotBoxes, blockedTiles, isPedTile, promTile, W, H, T } from '../../game/src/world/citymap.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const index = JSON.parse(readFileSync(path.join(ROOT, 'game/src/data/index.json'), 'utf8'));
@@ -40,9 +40,10 @@ for (const [label, list] of [['all companies', cos], ['first five companies', co
   check(!props.some(p => p.name === 'hydrant'), `${label}: there is a hydrant, but the city has no roads`);
 
   // 1 + 2. promenades
-  const xy = (p, pos, off) => p.axis === 'h' ? [pos, p.at + off] : [p.at + off, pos];
+  const xy = promTile;
   const inSquare = (x, y) => city.squares.some(s => x >= s.x0 && x <= s.x1 && y >= s.y0 && y <= s.y1);
   let laneTiles = 0;
+  const planted = new Set(city.borders.map(String)); // garden beds, where a street stops at the trees
   for (const p of city.promenades) {
     for (let pos = p.from; pos <= p.to; pos++) {
       for (const off of p.lanes) {
@@ -53,7 +54,7 @@ for (const [label, list] of [['all companies', cos], ['first five companies', co
       for (const off of [0, 2]) { // the paving either side of the planting strip: furniture only, never a tree
         const [x, y] = xy(p, pos, off); if (!inMap(x, y) || inSquare(x, y)) continue;
         const q = prop[idx(x, y)];
-        check(!q || !FOLIAGE.has(q.name), `${label}: ${q?.name} on the paving beside the planting strip of ${p.id} at ${name(x, y)}`);
+        check(!q || !FOLIAGE.has(q.name) || planted.has(`${x},${y}`), `${label}: ${q?.name} on the paving beside the planting strip of ${p.id} at ${name(x, y)}`);
       }
     }
   }

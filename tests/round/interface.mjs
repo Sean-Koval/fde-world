@@ -9,6 +9,8 @@
 //   11. news shown above a card reads dark on its white note
 //   node tests/round/interface.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { PHONES, LAPTOP } from '../sizes.mjs';
+import { lockProblem } from './steps-ui.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -18,11 +20,11 @@ import os from 'node:os';
 import { firstName } from '../../game/src/core/text.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const DIST_DIR = path.join(os.tmpdir(), 'fde-interface-dist'), DIST = path.join(DIST_DIR, 'index.html');
+const DIST_DIR = process.argv.includes('--no-build') ? path.join(ROOT, 'game/dist') : path.join(os.tmpdir(), 'fde-interface-dist'), DIST = path.join(DIST_DIR, 'index.html');
 if (!process.argv.includes('--no-build')) execSync(`npx vite build game --outDir ${JSON.stringify(DIST_DIR)} --emptyOutDir --logLevel warn`, { cwd: ROOT, stdio: 'inherit' });
 if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
 const URL = pathToFileURL(DIST).href;
-const PHONE = { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
+const PHONE = PHONES ? { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : LAPTOP;
 const DESK = { width: 1280, height: 800 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let failed = false; const errors = [];
@@ -69,9 +71,10 @@ try {
   /* 1: the curveball letter and typing (keyboard, desktop) */
   {
     const page = await open(DESK, { mode: 'scripted' });
-    await enter(page, 'ins-uw-01', 'plan');
-    await page.click('#round #pp0'); await page.keyboard.type('Measure where submissions wait');
-    await page.click('#round #pp1'); await page.keyboard.type('Sort new', { delay: 20 });
+    await enter(page, 'ins-uw-01', 'plan'); const into = async sel => { await page.$eval('#round ' + sel, e => e.scrollIntoView({ block: 'center' })); await sleep(80); await page.click('#round ' + sel); }; // off from under the bar at the bottom
+    await into('#pp0'); await page.keyboard.type('Measure where submissions wait'); await setVal(page, '#f_slice', 'Sort one line of business as it arrives.');
+    { await into('#pp1'); await page.keyboard.type('Draft'); await sleep(1800); const q = await st(page); check(!q.curve && !q.overlay, `1: no surprise before there is a first draft of the plan (${JSON.stringify(q)})`); await setVal(page, '#pp1', ''); await setVal(page, '#f_exit', 'Nine in ten land with the right person.'); }
+    await into('#pp1'); await page.keyboard.type('Sort new', { delay: 20 });
     let s = await st(page);
     check(s.curve === 1 && !s.overlay && s.active === 'pp1', `1: the curveball is due but waits while you type (${JSON.stringify(s)})`);
     await page.keyboard.type(' in order', { delay: 20 });
@@ -89,7 +92,8 @@ try {
     check((await st(page)).overlay, '1: Space on the button does not close it');
     await page.keyboard.press('Enter'); await sleep(100);
     s = await st(page);
-    check(!s.overlay && s.curve === 2 && s.active === 'pp1', `1: Enter on the button closes it and gives the field back (${JSON.stringify(s)})`);
+    const seen = await visible(page, '#round #stopH');
+    check(!s.overlay && s.curve === 2 && s.active === 'stopH' && seen, `1: Enter on the button closes it onto the news and its question (${JSON.stringify(s)})`);
     await page.close();
   }
   /* 1 on a phone: the new requirement on the design card waits for the field to lose focus */
@@ -100,11 +104,14 @@ try {
     check(await page.evaluate(() => (window.__round.R.newsAck || []).length >= 1), '7: design news needed an acknowledgement');
     // A person lifts their finger before typing: give the tap a moment to settle, or Chrome can drop the first keys.
     const tap = async sel => { const el = await page.$('#round ' + sel); await el.evaluate(e => e.scrollIntoView({ block: 'center' })); await el.tap(); await sleep(200); };
-    await tap('#f_flow'); await page.keyboard.type('Read the submission', { delay: 10 });
-    await tap('#f_tools'); await page.keyboard.type('appetite rules', { delay: 10 });
+    // Four pieces on the board, typing in the last: the requirement comes once there is something to change.
+    for (const [k, t] of [['in', 'Submission email'], ['model', 'Read the submission'], ['rules', 'Appetite rules'], ['person', 'Underwriter checks']]) {
+      if (await page.$('#round .bd-x2')) { await page.evaluate(() => document.querySelector('#round .bd-x2').click()); await sleep(120); }
+      await tap(`.bd-add.k-${k}`); await tap('#bdT'); await page.keyboard.type(t, { delay: 10 });
+    }
     let s = await page.evaluate(() => ({ c2: window.__round.R.curve2, ov: !!window.__round.overlayEl, typing: document.querySelector('#round .rd').classList.contains('rd-typing') }));
-    check(s.c2 === 1 && !s.ov, `1: the second requirement waits while you type on a phone (${JSON.stringify(s)})`);
-    check(s.typing, '2: the dock steps aside while a field has focus on a touch screen');
+    check(s.c2 === 1 && !s.ov, `1: the second requirement waits while you type (${JSON.stringify(s)})`);
+    if (PHONES) check(s.typing, '2: the dock steps aside while a field has focus on a touch screen');
     await page.evaluate(() => document.activeElement.blur()); await sleep(400);
     s = await page.evaluate(() => ({ ov: !!window.__round.overlayEl, typing: document.querySelector('#round .rd').classList.contains('rd-typing') }));
     check(s.ov && !s.typing, `1: it lands once the field loses focus, and the dock is back (${JSON.stringify(s)})`);
@@ -118,7 +125,7 @@ try {
     await page.evaluate(() => { document.querySelector('#round').scrollTop = 0; }); await dock(page); await sleep(300);
     const a = await page.evaluate(() => document.activeElement && document.activeElement.id);
     check(await visible(page, '#round #perr .err') && a === 'f_problem', `3: the refusal is on screen and the problem statement focused (${a})`);
-    await setVal(page, '#f_problem', 'Members wait days to open an account and many give up.'); await dock(page); await sleep(400);
+    await setVal(page, '#f_problem', 'Members wait days to open an account and many give up.'); await lockProblem(page); await sleep(400);
     await page.waitForFunction(() => window.__round.R.scr === 'plan');
     for (let i = 0; i < 3 && (await page.$('#round #newsok')); i++) { await page.waitForSelector('#round #newsok:not([disabled])'); await page.evaluate(() => document.querySelector('#round #newsok').click()); await sleep(60); }
     await setVal(page, '#pp0', 'Measure where applications wait');
@@ -135,10 +142,12 @@ try {
     const left = await page.evaluate(() => window.__round.R.budget);
     check(t === `Finish with ${left} questions left?` && (await page.evaluate(() => window.__round.R.scr)) === 'discovery', `4: the confirm says how many questions are left ("${t}")`);
     await page.evaluate(() => window.__round.pickPerson('chris')); await sleep(100);
-    for (let i = 0; i < 6; i++) { await setVal(page, '#q', `What do brokers say about our response times, part ${i}?`); await page.evaluate(() => document.querySelector('#round #ask').click()); await page.waitForFunction(n => !window.__round.busy && window.__round.R.log.length > n, {}, i); await sleep(80); }
+    // Six different questions, some of them small talk that costs nothing: the sixth brings the news.
+    const six = ['What does a normal Monday look like for you?', 'How do brokers usually reach you?', 'Who do you hand a file to when you are done with it?', 'What software do you have open all day?', 'What was the last complaint you heard?', 'Who covers for you when you are away?'], lastQ = six[5];
+    for (const q of six) { const n = await page.evaluate(() => window.__round.R.log.length); await setVal(page, '#q', q); await page.evaluate(() => document.querySelector('#round #ask').click()); await page.waitForFunction(n => !window.__round.busy && window.__round.R.log.length > n, {}, n); await sleep(80); }
     await page.waitForSelector('#round #sayNews', { timeout: 4000 }).catch(() => {});
     const d = await page.evaluate(() => ({ you: (document.querySelector('#round #dlgbox .mute') || {}).textContent || '', news: !!document.querySelector('#round #sayNews') }));
-    check(d.news && /part 5/.test(d.you), `6: news lands under the answer and "You:" stays (${JSON.stringify(d)})`);
+    check(d.news && d.you.includes(lastQ), `6: news lands under the answer and "You:" stays (${JSON.stringify(d)})`);
     const steps = await page.evaluate(() => [...document.querySelectorAll('#round .rd-steps .st')].map(s => s.textContent));
     check(steps.includes('Review') && steps.includes('Exec'), `10: the phase bar has Review and Exec (${steps.join(' ')})`);
     await page.close();

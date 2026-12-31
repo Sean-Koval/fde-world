@@ -2,6 +2,8 @@
 // guided round with Sam from the brief to the debrief, where Study next links back to lessons. Desktop and phone.
 // Needs a built page (npm run build). Usage: node tests/round/learn-ui.mjs [--shots dir] [--dist path/to/index.html]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
+import { lockProblem, stampCards, passEvals, meet, goLive } from './steps-ui.mjs';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +18,8 @@ let fails = 0;
 const check = (ok, msg) => { if (!ok) { fails++; console.log('FAIL ' + msg); } else console.log('ok   ' + msg); };
 const b = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
 
-for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
+// Desktop is wide enough (5:4 or more) for the staged layout, where discovery is a tray under the office.
+for (const [label, vp] of sizes([['desktop', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]])) {
   console.log('--- ' + label);
   const p = await b.newPage(); await p.setViewport(vp);
   const errs = []; p.on('pageerror', e => errs.push(String(e)));
@@ -41,6 +44,7 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   check(/Sam, a senior FDE/.test(pill), `first launch offers a guided round: "${pill.slice(0, 70)}"`);
   await shot('1-offer');
   await tap('#round .rd-guide-pill [data-a="x"]'); await sleep(200);
+  check(/gold arrow to \w+/.test(await $t('.rd-toast')), `and it says where to go instead ("${await $t('.rd-toast')}")`);
   check(!(await p.$('#round .rd-guide-pill')) && (await learn()).guide === 'skipped', 'I\'ll explore closes the offer and remembers it');
 
   // 2. The Learning Center is a building in the city and a game menu item.
@@ -84,6 +88,10 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   await tap('.rd-sheet #lcBack'); await sleep(250);
   check(/1 of \d+ read/.test(await $t('.rd-sheet .lc h2')), `the list counts it as read (${(await $t('.rd-sheet .lc h2')).trim()})`);
 
+  // the "Read" tag once took the round screen's own class, and with it a dark box as tall as the card
+  const tag = await p.evaluate(() => { const e = document.querySelector('.rd-sheet .lc-item[data-l="discovery"] .lc-st'), s = getComputedStyle(e); return { h: e.offsetHeight, bg: s.backgroundColor, rd: e.classList.contains('rd') }; });
+  check(tag.h < 40 && /rgba\(0, 0, 0, 0\)|transparent/.test(tag.bg) && !tag.rd, `a lesson's tag is a plain word (${tag.h} px high, ${tag.bg})`);
+
   // 4. The guided round: Sam on every screen, free suggestions that find the key facts.
   await tap('.rd-sheet #lcGuide'); await waitScr('brief'); await sleep(300);
   let st = await R();
@@ -91,13 +99,21 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   check(/Sam/.test(await $t('#round #coach')), 'Sam\'s card is on the brief');
   await dock(); await waitScr('discovery'); await sleep(200);
   check(!(await p.$('#round #hint')), 'paid hints are hidden in the guided round');
-  check(!!(await p.$('#round #coachPeek')), 'a line on top points to Sam\'s tip');
+  check(!!(await p.$('#round .fl-hud #coach')), 'Sam says who to start with while you walk');
+  check(await p.evaluate(() => { const b = document.querySelector('#round #coach'), h = b.closest('.fl-hud').getBoundingClientRect(); return [...b.querySelectorAll('*')].every(e => { const r = e.getBoundingClientRect(); return !r.width || (r.left >= h.left - 1 && r.right <= h.right + 1); }); }), 'Sam\'s tip fits the panel it sits in');
+  // What a player can see and press, not only what exists: Sam's card once sat on top of the whole conversation.
+  const reach = sel => p.evaluate(s => { const e = document.querySelector('#round ' + s); if (!e) return 'missing'; const x = e.getBoundingClientRect(), y = x.top + x.height / 2; if (y < 0 || y > innerHeight) return 'off screen';
+    const t = document.elementFromPoint(x.left + x.width / 2, y); return t && t.closest(s) ? 'ok' : `under ${t ? t.id || t.className || t.tagName : 'nothing'}`; }, sel);
+  await tap('#round #coachUse'); await sleep(400);
+  for (const s of ['#say', '#q', '#ask']) { const r = await reach(s); check(r === 'ok', `${s} can be seen and pressed beside Sam's tip (${r})`); }
+  check((await p.evaluate(() => document.querySelector('#round #q').value.length)) > 10, 'Sam\'s button puts the suggestion in the question box');
   await shot('4-discovery');
   let asked = 0;
   for (let k = 0; k < 14; k++) {
-    if (!(await p.$('#round #coachUse'))) break;
+    const use = await p.evaluate(() => { const b = document.querySelector('#round #coachUse'); return b ? b.textContent : ''; });
+    if (!use && k) break; if (/problem card/.test(use)) break;
     const before = await p.evaluate(() => window.__round.R.log.length);
-    await tap('#round #coachUse'); await sleep(250);
+    if (use) await tap('#round #coachUse'); await sleep(250); // the first question is already in the box
     const q = await p.evaluate(() => document.querySelector('#round #q')?.value || '');
     if (!q) { check(false, 'the suggestion fills the question box'); break; }
     await tap('#round #ask');
@@ -108,7 +124,7 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   const key = await p.evaluate(() => window.__round.sc.facts.filter(f => ['critical', 'trap'].includes(f.kind)).map(f => f.id));
   check(key.every(id => st.found.includes(id)), `following Sam's suggestions found every key fact in ${asked} questions (${st.found.join(',')})`);
   check(st.hints === 0, 'suggestions cost nothing');
-  check(/Why it mattered|found|means/i.test(await $t('#round #coach')), 'Sam explains the last answer');
+  check(asked >= 3 && !(await p.$('#round .frame.coach')), 'Sam\'s tips stay in one bar');
   await shot('5-after-asks');
   // Hide and show the card.
   await tap('#round #coachT'); await sleep(150);
@@ -117,9 +133,9 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   // Finish discovery and play the rest with the testing fills.
   st = await R(); if (st.budget > 0) await dock(); await dock(); await waitScr('framing');
   check(!!(await p.$('#round #coach')), 'Sam is on the problem card');
-  await tap('#round [data-fill="strong"]'); await sleep(80); await dock(); await waitScr('plan');
+  await tap('#round [data-fill="strong"]'); await sleep(80); await lockProblem(p); await waitScr('plan');
   check(!!(await p.$('#round #coach')), 'Sam is on the plan');
-  await tap('#round [data-fill="strong"]'); await p.waitForSelector('#round #gotit:not([disabled])', { timeout: 5000 }); await tap('#round #gotit'); await sleep(80);
+  await tap('#round [data-fill="strong"]'); await p.waitForSelector('#round #gotit:not([disabled])', { timeout: 5000 }); await tap('#round #gotit'); await sleep(80); await stampCards(p);
   await dock();
   // The guided scenario has a scope push: a stakeholder asks to add to v1 as the plan locks. Hold the slice.
   if (await p.evaluate(() => !!window.__round.sc.scope_push)) {
@@ -129,11 +145,11 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   }
   await waitScr('design');
   check(!!(await p.$('#round #coach')), 'Sam is on the design');
-  await tap('#round [data-fill="strong"]'); await sleep(80); await dock(); await waitScr('review');
+  await tap('#round [data-fill="strong"]'); await sleep(80); await dock(); await passEvals(p); await waitScr('review');
   await p.waitForSelector('#round [data-a="0"]', { timeout: 20000 });
   for (const k of [0, 1]) await p.evaluate(k => { const e = document.querySelector(`#round [data-a="${k}"]`); e.value = 'Uploads are untrusted data; rules check every field and staff sign the decision. We compare the grader with two reviewers on 100 labelled cases.'; e.dispatchEvent(new Event('input', { bubbles: true })); }, k);
   if (await p.$('#round #jca')) await tap('#round [data-jfill="strong"]');
-  await dock(); await p.waitForSelector('#round .react.reply', { timeout: 5000 }); await dock(); await waitScr('exec'); await tap('#round #smS'); await sleep(80); await dock();
+  await dock(); await p.waitForSelector('#round .react.reply', { timeout: 5000 }); await dock(); await waitScr('exec'); await tap('#round #smS'); await sleep(80); await meet(p); await goLive(p, 4);
   await p.waitForFunction(() => ['selfgrade', 'judging', 'debrief'].includes(window.__round.R.scr), { timeout: 5000 });
   if ((await R()).scr === 'selfgrade') { for (const d of ['discovery', 'problem', 'plan', 'design', 'evals', 'exec']) await tap(`#round [data-d="${d}"][data-n="3"]`); await dock(); }
   await waitScr('debrief', 30000); await sleep(400);
@@ -155,6 +171,7 @@ for (const [label, vp] of [['desktop', { width: 1100, height: 900 }], ['phone', 
   const after = await p.evaluate(() => JSON.parse(localStorage.getItem('fdeg2.pro') || '{"tier":2,"hist":[]}'));
   const closed = await p.evaluate(() => window.__events.filter(e => e[0] === 'round:closed').pop());
   check(!(await R()) && closed && closed[1].scenarioId === 'learn', 'closing the guided round returns to the Learning Center');
+  check(/on my own/i.test(await $t('#round .rd-guide-pill')), 'and Sam offers the next thing to do');
   check(after.tier === tierBefore.tier && (after.hist || []).length === (tierBefore.hist || []).length, 'the guided round does not change tier or history');
   check((await learn()).guide === 'done', 'the guided round is marked done');
   await sleep(1500);

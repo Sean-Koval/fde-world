@@ -7,6 +7,7 @@
 import { world } from './state.js';
 import { hashStr } from './util.js';
 import { seasonAtlas, CHANGES } from './seasons-art.js';
+import { refreshArt } from './density.js';
 
 export const SEASONS = ['spring', 'summer', 'fall', 'winter'];
 export const SEASON_LABEL = { spring: 'Spring', summer: 'Summer', fall: 'Fall', winter: 'Winter' };
@@ -52,20 +53,21 @@ const cache = {};  // `${kind}:${variant}` -> ImageData
 const shown = {};  // kind -> variant now in the texture
 
 // Called once at boot, after the art atlases became canvas textures.
-export function initSeasons(textures, tilesJson) {
+// frames: A.frames from assets.js; a frame's meta.px says whether it was drawn at 2x or is old 1x art enlarged.
+export function initSeasons(textures, tilesJson, artFrames = {}) {
   for (const kind of ['tiles', 'props', 'buildings']) {
     const key = 'art_' + kind;
     if (!textures.exists(key)) continue;
     const tex = textures.get(key);
-    const canvas = tex.getSourceImage();
+    const canvas = tex.customData.big || tex.getSourceImage(), density = tex.customData.density || 1;
     if (!canvas || !canvas.getContext) continue;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     let meta;
     if (kind === 'tiles') meta = { json: tilesJson || {}, cols: Math.floor(canvas.width / 16) };
     else {
       const frames = {};
-      for (const name of tex.getFrameNames()) { const f = tex.get(name); frames[name] = { x: f.cutX, y: f.cutY, w: f.cutWidth, h: f.cutHeight }; }
-      meta = { frames };
+      for (const name of tex.getFrameNames()) { const f = tex.get(name); frames[name] = { x: f.cutX, y: f.cutY, w: f.cutWidth, h: f.cutHeight, px: artFrames[kind]?.[name]?.meta?.px || 1 }; }
+      meta = { frames, density };
     }
     base[kind] = { img: ctx.getImageData(0, 0, canvas.width, canvas.height), meta, tex, ctx };
     shown[kind] = 'summer';
@@ -92,7 +94,7 @@ export function applySeasonArt(season, holiday = false) {
       img = cache[ck];
     }
     b.ctx.putImageData(img, 0, 0);
-    b.tex.refresh();
+    refreshArt(b.tex);
     shown[kind] = v; changed = true;
   }
   world.seasonArt = { ...shown };

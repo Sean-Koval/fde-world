@@ -4,6 +4,7 @@
 // losing its pointer (hidden or covered mid-drag). Plus the plain cases still work: hold, release, WASD, Shift.
 //   node tests/world/heldkeys.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { PHONES } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -113,8 +114,8 @@ for (const where of ['city', 'zone']) {
   await page.close();
 }
 
-console.log('--- phone, touch joystick');
-{
+if (PHONES) {
+  console.log('--- phone, touch joystick');
   const { page, errors } = await open({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await toOpenGround(page); await sleep(150);
   const a = await st(page);

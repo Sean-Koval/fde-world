@@ -1,8 +1,10 @@
 // UI screenshot tour (a design aid, not a test): every round stage, the sheets and the game menu, at desktop and phone size.
-//   node tools/ui-shots.mjs [--no-build] [--out=dir] [--sizes=desk,phone,tablet]
+//   node tools/ui-shots.mjs [--no-build] [--audit: also print faint, tiny, cut or unnamed things on each screen] [--out=dir] [--sizes=desk,phone,tablet]
 // Writes PNGs named <size>-<nn>-<stage>.png to tests/out/ui (or --out). Plays Larchmont (or --id=scenario) scripted with the
 // card's sample fills, so the screens hold real text.
 import puppeteer from 'puppeteer';
+import { lockProblem, stampCards, passEvals, sendNote, meet } from '../tests/round/steps-ui.mjs';
+import { look } from '../tests/round/look.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -19,12 +21,13 @@ if (!existsSync(path.join(DIST_DIR, 'index.html'))) { console.error('no build');
 const URL = pathToFileURL(path.join(DIST_DIR, 'index.html')).href;
 const PLAY = arg('play', 'strong'); // which sample fills the design card: strong or weak (weak gets the second draft)
 const ID = arg('id', 'fs-onboard-01'); // the company to play
-const SIZES = {
+const SIZES = { laptop14: { width: 1440, height: 900 }, hd: { width: 1920, height: 1080 }, qhd: { width: 2560, height: 1440 }, ultra: { width: 3440, height: 1440 },
   desk: { width: 1280, height: 800 },
   phone: { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
   tablet: { width: 1024, height: 768, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
   wide: { width: 1920, height: 1080 },
 };
+const AUDIT = process.argv.includes('--audit');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const errors = [];
 
@@ -44,7 +47,8 @@ async function tour(browser, size) {
   // Testing buttons fill the cards; keep them out of the pictures.
   await page.addStyleTag({ content: '.rd .testing, .rd [data-fill], .rd #fireC, .rd #fireC2 { display: none !important; }' });
   let n = 0;
-  const shot = async name => { await sleep(250); await page.screenshot({ path: path.join(OUT, `${size}-${String(++n).padStart(2, '0')}-${name}.png`) }); };
+  const shot = async name => { await sleep(250); if (AUDIT) { const v = await page.evaluate(look, '#round'); for (const [k, l] of Object.entries(v || {})) if (Array.isArray(l) && k !== 'box' && l.length) console.log(`${size} ${name} ${k}: ${[...new Set(l)].slice(0, 9).join(' | ')}`); }
+    await page.screenshot({ path: path.join(OUT, `${size}-${String(++n).padStart(2, '0')}-${name}.png`) }); };
   const ev = (fn, ...a) => page.evaluate(fn, ...a);
   const dock = (i = 0) => ev(i => { const b = document.querySelectorAll('#round .rd-dock .btn')[i]; if (b && !b.disabled) b.click(); return b && b.textContent; }, i);
   const fill = async (sel, get) => { const v = await ev(get); await ev((sel, v) => { const t = document.querySelector(sel); t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }, sel, v); };
@@ -76,21 +80,24 @@ async function tour(browser, size) {
   await ev(() => window.__round.menu()); await shot('round-menu'); await ev(() => window.__round.closeSheet());
   for (let i = 0; i < 3 && !(await ev(() => window.__round.R.scr === 'framing')); i++) { await dock(0); await sleep(300); }
   await waitScr('framing'); await click('#round [data-fill="strong"]'); await sleep(200); await shot('problem');
-  await dock(0); await sleep(900); await shot('react-problem');
-  await waitScr('plan'); await ack(); await click('#round [data-fill="strong"]'); await sleep(1600); await shot('curveball'); await ack();
+  await lockProblem(page); await sleep(900); await shot('react-problem');
+  await waitScr('plan'); await ack(); await click('#round [data-fill="strong"]'); await sleep(1600); await shot('curveball'); await ack(); await shot('stamps'); await stampCards(page);
   await shot('plan');
   await dock(0); await sleep(500);
-  if (await ev(() => !!document.querySelector('#pushAns'))) { await shot('scope-push'); await fill('#pushAns', () => window.__round.sc.scope_push.good_hold); await click('#pushSend'); }
+  if (await ev(() => !!document.querySelector('#pushAns'))) { await shot('scope-push'); await fill('#pushAns', () => window.__round.sc.scope_push.good_hold); await click('.pl-ask [data-v="later"]'); await click('#pushSend'); }
   await waitScr('design'); await ack(); await click(`#round [data-fill="${PLAY}"]`); await sleep(300); await ack(); await shot('design');
-  await dock(0); await waitScr('review'); await ack();
+  await ev(() => document.querySelector('#runTop')?.click()); await sleep(3500); await shot('design-run'); await ev(() => document.querySelector('.stp-skip')?.click()); await sleep(1200);
+  await dock(0); await waitScr('evals'); await sleep(500); await click('#round [data-fill="strong"]'); await sleep(200); await shot('evals'); await click('#round #evGo'); await sleep(2600); await shot('evals-run'); await passEvals(page, { fill: null }); await ack();
   await page.waitForSelector('#round [data-a="0"]', { timeout: 20000 }).catch(() => null);
   await ev(() => document.querySelectorAll('#round [data-a]').forEach(t => { t.value = 'Rules check every field and a person reviews anything the model is unsure of.'; t.dispatchEvent(new Event('input', { bubbles: true })); }));
   if (await ev(() => !!document.querySelector('#round #jca'))) await click('#round [data-jfill="strong"]');
   await shot('review');
-  await dock(0); await sleep(1200); await dock(0); await waitScr('exec'); await click('#round #smS'); await sleep(200); await shot('exec');
-  await dock(0); await sleep(700);
-  if (await ev(() => !!document.querySelector('#badAns'))) { await shot('bad-news'); await fill('#badAns', () => window.__round.sc.bad_news.good_note); await click('#badSend'); await sleep(700); await dock(0); }
+  await dock(0); await sleep(1200); await dock(0); await waitScr('exec'); await sleep(400);
+  if (await ev(() => !!document.querySelector('#badAns'))) { await shot('bad-news'); await fill('#badAns', () => window.__round.sc.bad_news.good_note); await sendNote(page); await sleep(400); }
+  await click('#round #smS'); await sleep(200); await shot('exec');
+  await dock(0); await sleep(1500); await shot('exec-asks'); await meet(page);
   await sleep(2500);
+  if (await ev(() => window.__round.R.scr === 'golive')) { await shot('golive'); await dock(0); await sleep(600); await shot('golive-week'); await ev(() => [...document.querySelectorAll('#round .rd-dock .btn')].find(b => /Skip/.test(b.textContent))?.click()); await sleep(900); }
   if (await ev(() => window.__round.R.scr === 'selfgrade')) {
     for (const d of ['discovery', 'problem', 'plan', 'design', 'evals', 'exec']) await click(`#round [data-d="${d}"][data-n="3"]`);
     await shot('selfgrade'); await dock(0);

@@ -1,0 +1,132 @@
+looks:
+  - id: inbox
+    at: inbox
+    kind: screen
+    title: The screen above the station
+    source: Shared portal inbox, on the wall of the nurses' hall
+    says: clue
+    about: F2
+    data:
+      cols: ["Received", "First line", "Status"]
+      rows:
+        - ["Fri 4:41 pm", "Need my lisinopril again please", "Unread"]
+        - ["Fri 4:52 pm", "Tight feeling across my chest since lunch", "Unread"]
+        - ["Fri 5:03 pm", "Is the flu shot free this year", "Unread"]
+        - ["Fri 5:20 pm", "pharmacy says you never sent it??", "Unread"]
+        - ["Fri 5:38 pm", "Thank you all for being so kind to dad", "Unread"]
+      foot: "Sorted by: time received. Other sort options: none"
+    remark: The second one is under the first one. That's all the inbox knows about it.
+    note: The shared inbox sorts by time received and nothing else, so a message about a tight chest sat unread between a refill and a flu shot question.
+  - id: protocol_card
+    at: protocol
+    kind: board
+    title: A laminated card on the low shelf
+    source: Refill steps, on the shelf behind Grace's desk
+    says: fact
+    about: F3
+    data:
+      lines: ["Open the chart  1 min", "Last visit, last labs  3 min", "Queue it for the prescriber  2 min", "Prescriber signs  every one, no exceptions", "Total for you  6 min", "Total for the patient  ask Kevin"]
+    remark: The last line is in a different pen.
+    note: A laminated card puts one refill at 6 minutes of nurse time, with a prescriber signing every one.
+  - id: not_renewed
+    at: labs
+    kind: notice
+    title: A printed page with a coffee ring
+    source: Quarterly count on the table in the lab
+    says: fact
+    about: F5
+    data:
+      head: "Refill requests we didn't renew, last quarter"
+      text: "18% of requests. Reason, nearly all: overdue for a lab or a visit. What the patient was told, and when: 'Nurse called.' Written underneath by hand: Could we just book them in?"
+    note: 18% of refill requests aren't renewed because the patient is overdue for a lab or a visit, and they find out when a nurse calls.
+  - id: refill_pile
+    at: charts
+    kind: pile
+    title: A folder marked FOR TRAINING
+    source: Printed messages on the records cart in the nurses' hall
+    says: clue
+    about: T1
+    data:
+      cards:
+        - { head: Refill request, lines: ["more of the water pill please", "ankles are big again and I'm sleeping in the chair"], stamp: REFILL }
+        - { head: Refill request, lines: ["metformin, same as always", "say hi to the lady with the dog calendar"], stamp: REFILL }
+        - { head: Refill request, lines: ["the blue inhaler", "third one this month, is that ok"], stamp: REFILL }
+    remark: Three stamps, all the same. Somebody has put a question mark on two of them.
+    note: Messages stamped "refill" also mentioned swollen ankles, sleeping in a chair, and a third inhaler in a month.
+  - id: kiosk
+    at: kiosk
+    kind: screen
+    title: The kiosk with a note on its frame
+    source: Kiosk in the waiting room
+    says: color
+    data:
+      cols: ["To ask for a refill", "Tap"]
+      rows:
+        - ["1", "Medications"]
+        - ["2", "Find the drug (search is off)"]
+        - ["3", "More ..."]
+        - ["4", "Request renewal"]
+      foot: "Sticky note on the frame: Easier to just send us a message! :)"
+    remark: The sticky note is laminated too.
+    note: The portal's own refill form is four taps deep, and a note from the front desk tells people to send a message instead.
+  - id: billing_tray
+    at: cabinet
+    kind: notice
+    title: A label on the filing cabinet
+    source: Cabinet behind the check-in desk
+    says: counter
+    about: F1
+    against: { who: kevin, id: R1 }
+    data: { head: "Billing messages go here", text: "About 5 in every 100. We forward them and that's the end of it for us. Please stop putting the shouty one on top." }
+    note: Billing questions are about 5 in every 100 messages, and nurses only forward them.
+  - id: signing_hours
+    at: board
+    kind: chart
+    title: A chart pinned to the corkboard
+    source: Prescriptions signed by hour, on the corkboard in the nurses' hall
+    says: counter
+    about: F3
+    against: { who: grace, id: R2 }
+    data: { type: bars, labels: ["8", "9", "10", "11", "12", "1", "2", "3", "4", "5", "6", "7"], values: [2, 3, 2, 3, 5, 2, 2, 3, 4, 31, 38, 5], mark: [9, 10], unit: "%", foot: "All fourteen clinics, last month" }
+    remark: Nobody signs anything at lunch.
+    note: About two thirds of prescriptions are signed between 5 and 7 in the evening, whatever time the patient wrote.
+  - id: triage_hour
+    at: staff1
+    kind: shadow
+    title: A quarter of an hour with Tova
+    source: Beside Tova Brandt at the nurses' station
+    says: color
+    data:
+      steps:
+        - { t: "10:06", do: "Tova opens the oldest message first. It's from Tuesday.", say: "I start at the bottom. Somebody has to be the bottom." }
+        - { t: "10:09", do: "A refill. She opens the chart, then the labs, then a second window for the last visit.", say: "I could do this one asleep. I have to look like I'm not." }
+        - { t: "10:15", do: "The phone rings. She answers a question about parking.", say: "They call to ask if we got the message." }
+        - { t: "10:17", do: "Back to the refill. The chart has logged her out.", say: "Every time. Every single time." }
+        - { t: "10:19", do: "She queues it for the doctor and takes the next one.", say: "That goes in tonight's pile. The doctor's, I mean. Mine's this one." }
+    note: One routine refill took Tova about ten minutes with a phone call in the middle, and then went into the pile the doctors sign in the evening.
+  - id: fish
+    at: tank
+    kind: notice
+    title: The fish tank
+    source: Card taped to the tank in the waiting room
+    says: color
+    data: { head: "Our fish are fine", text: "The orange one is called Doctor. The one who hides is called Doctor's Assistant. Please don't tap, and please don't ask the front desk to weigh them again." }
+    note: The waiting room fish are fine. Somebody has asked for them to be weighed.
+staff:
+  - { id: staff1, name: Tova Brandt, role: Triage nurse, look: triage_hour, lines: ["Pull up a stool. Not one from the lab, those are for blood draws.", "I like the messages, mostly. People say things they'd never say to your face.", "We had an alert on the word 'pain' one year. It went off all day, so we stopped looking at it."] }
+  - { id: staff2, name: Yusra Kamal, role: Nurse, lines: ["Tova starts at the bottom and I start at the top. We've never met in the middle.", "Sorry, one second. I've got a man on hold and a man at the desk, and I think it's the same man."] }
+  - { id: staff3, name: Dr. Iris Halloran, role: Family doctor, lines: ["I sign at six, all of them, with a yogurt. It's the calmest part of my day.", "Nobody's told me people were waiting on that. How long are they waiting?"] }
+  - { id: staff4, name: Leopold Zabel, role: Lab technician, lines: ["Every tube has a name on it. I say good morning to the ones I know.", "They ring to ask if the lab's done. Half the time nobody ever booked the lab."] }
+  - { id: staff5, name: Nerys Caddick, role: Medication nurse, lines: ["This room's for what we give in the clinic. Your refill comes from the pharmacy, love.", "I count the shelves twice. Once for the clinic and once so I can sleep."] }
+  - { id: staff6, name: Desmond Achterberg, role: Front desk, lines: ["I tell everybody to use the message box. It's the only button I can find.", "The kiosk froze in October. We still say good morning to it."] }
+  - { id: staff7, name: Walt Pruitt, role: "Patient, waiting", lines: ["I'm early. I'm always early, it's them that's late.", "I sent them a message Monday. Then I figured I'd come and be the message."] }
+  - { id: staff8, name: Marisol Quint, role: "Medical assistant, on the phones", lines: ["You want to know about refills? I could do the form with my eyes shut.", "Grace counted them with stickers. We ran out of the green ones."] }
+back:
+  grace: Hi again. I have a few minutes. What else do you need?
+  kevin: Back already? Tell me it's a number.
+overheard:
+  - "No, honey, we got it. It's in the pile. No, it's a good pile."
+  - "Who's got the green stickers?"
+  - "He spelled it with a K, that's why you can't find it."
+  - "It says she's logged in at two clinics. She's in the bathroom."
+  - "Is six o'clock late or is that just when he does them?"

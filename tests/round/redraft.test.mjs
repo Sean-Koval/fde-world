@@ -57,7 +57,7 @@ for (const sc of list) {
   }
   for (const s of list) {
     const r = { ...base(s), push: { ans: s.scope_push.weak_answers[0].text } };
-    const same = scoreDraft(s, r, 'plan', {}), held = scoreDraft(s, r, 'plan', { 'push.ans': s.scope_push.good_hold });
+    const same = scoreDraft(s, r, 'plan', {}), held = scoreDraft(s, r, 'plan', { 'push.ans': (s.scope_push.take_it || {}).good_yes || s.scope_push.good_hold });
     check(held.after > same.after, `${s.id}: rewriting the answer to the scope push moves the plan (${same.after} -> ${held.after})`);
   }
   R.res = { fin: { problem: 3.6, plan: 3.75, design: 3.5, evals: 4, exec: 3.9 } };

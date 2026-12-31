@@ -1,0 +1,128 @@
+looks:
+  - id: fix_log
+    at: fixes
+    kind: screen
+    title: A laptop open at the corrections log
+    source: Shared table in the loft
+    says: fact
+    about: F4
+    data:
+      cols: ["Catalog corrections", "Count"]
+      rows: [["Fixed by hand each week", "3,000"], ["Undone by a supplier feed within a month", "!about a third"], ["Logged since March, before and after", "120,000"], ["Most fixed listing", "Nursery lamp, moon shape"], ["Times fixed", "!11"]]
+      foot: "Supplier feeds reload in full every night at 1:00"
+    remark: Somebody has drawn a small moon next to the eleven.
+    note: Catalog operations fixes about 3,000 listings a week and logs each one, 120,000 since March. About a third are overwritten by the nightly supplier feed within a month.
+  - id: freeze_tape
+    at: racks
+    kind: notice
+    title: A notice taped to the servers
+    source: Server rack in the feed room
+    says: fact
+    about: F5
+    data: { head: "Code freeze, November 1 to January 5", text: "40% of the year goes through here in one quarter. If it isn't on fire, it waits. If it is on fire, ring first. The tape across the door is real tape." }
+    note: There's a code freeze from November 1 to January 5, because the fourth quarter is 40% of yearly sales.
+  - id: sample_shelf
+    at: samples
+    kind: pile
+    title: Ravi's rack of twins
+    source: Sample rack in the loft
+    says: clue
+    about: F1
+    data:
+      cards:
+        - { head: "Two beds, both 60 cm", lines: ["One is for a spaniel", "One is for a doll. Asked for: breed size"], stamp: MOVED }
+        - { head: "Two plastic bins", lines: ["One is storage", "One is toy storage. Asked for: capacity in liters"], stamp: MOVED }
+        - { head: "Two tablet cases", lines: ["One has ears", "Asked for: laptop size"], stamp: MOVED BACK }
+    remark: The third pair has been moved twice.
+    note: Products on the wrong shelf had been asked for the wrong details, like a doll's bed listed with a dog breed.
+  - id: flat_feed
+    at: feeds
+    kind: screen
+    title: The feed, going past
+    source: Big screen in the feed room
+    says: clue
+    about: F3
+    data:
+      cols: ["Listing", "What changed"]
+      rows: [["Garden hose, green", "stock, one fewer"], ["Bath mat", "price, down a cent"], ["Bath mat", "price, up a cent"], ["Cot sheet, stars", "stock"], ["Patio heater", "!description"], ["Bath mat", "price, down a cent"], ["Doormat", "stock"], ["Garden hose, green", "stock, one fewer"]]
+      foot: "One queue. Everything waits its turn."
+    remark: Somebody is having an argument with a bath mat.
+    note: Nearly every update going past in the feed room was a price or a stock number, all in one queue.
+  - id: blank_page
+    at: inbox
+    kind: screen
+    title: The same thing printed two ways
+    source: Printouts on a table in the loft
+    says: clue
+    about: T1
+    data:
+      cols: ["What a shopper sees", "What the supplier sent"]
+      rows: [["Wooden stacking rings", "Wooden stacking rings"], ["Smooth, bright, fun for all", "Smooth, bright, fun for all"], ["(nothing)", "!A comment, addressed to whoever is reading this by machine"]]
+      foot: "Status: live. Time from feed to site: under a minute."
+    remark: Somebody has circled the last line in green and written "cute".
+    note: One live description holds a hidden comment written for software, which shoppers can't see.
+  - id: intern_summer
+    at: report
+    kind: chart
+    title: A chart on the loft kiosk
+    source: Kiosk in the loft
+    says: counter
+    about: M1
+    against: { who: celeste, id: M1 }
+    data: { type: bars, labels: ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"], values: [2.6, 2.6, 2.5, 2.5, 2.5, 2.5, 2.4], mark: [2, 3, 4], unit: "%", foot: "Marked: the summer the titles were rewritten by hand" }
+    remark: The marked months are the pretty ones.
+    note: Sales per visit didn't move during the summer when four interns rewrote titles by hand.
+  - id: claims_board
+    at: recalls
+    kind: pile
+    title: Three printouts and a lot of red pins
+    source: Corkboard in the product test corner
+    says: clue
+    about: F2
+    data:
+      cards:
+        - { head: "Teething ring, frog", lines: ["The listing says: non-toxic", "What they sent when asked: a photo of a leaf"], stamp: ASKED TWICE }
+        - { head: "Bath seat, blue", lines: ["The listing says: tested", "What they sent when asked: \"by my sister\""], stamp: HELD }
+        - { head: "Night light, owl", lines: ["The listing says: safe for babies", "What they sent when asked: nothing yet"], stamp: ASKED TWICE }
+    remark: The frog looks innocent.
+    note: Pinned up in the test corner are three children's listings that make a safety claim, with what the supplier sent when asked to back it up.
+  - id: imogen_hour
+    at: staff1
+    kind: shadow
+    title: Sit with Imogen while she does lighting
+    source: Beside Imogen Clarke at the shared table
+    says: color
+    data:
+      steps:
+        - { t: "9:02", do: "Imogen opens her list. The moon lamp is at the top.", say: "Good morning, moon." }
+        - { t: "9:03", do: "She moves it from Outdoor Lighting to Nursery and fills in bulb, height and plug.", say: "Somebody typed 'garden theme'. So the feed thinks it lives outside." }
+        - { t: "9:09", do: "She opens a lamp with no height. She measures it off the photo, against a mug.", say: "That's a guess, so I leave it blank and write to them. They won't answer." }
+        - { t: "9:16", do: "She checks the next one against the supplier's PDF, line by line.", say: "This one's for a child's room, so I read it. I don't skim those." }
+    note: Imogen moved the same nursery lamp again, left a height blank instead of guessing it, and read a child's item line by line.
+  - id: framed_listing
+    at: cases
+    kind: notice
+    title: A framed page, turned toward the chair
+    source: Joanna's desk in the product test corner
+    says: color
+    data: { head: "Vintage-style baby furniture, lovely condition", text: "A printed product page. Four stars. In pencil, across the bottom: who read this?" }
+    note: Joanna keeps an old listing for baby furniture framed on her desk, facing her own chair.
+staff:
+  - { id: staff1, name: Imogen Clarke, role: Lighting and nursery specialist, look: imogen_hour, lines: ["I've got a chair and a moon. Sit down.", "If I don't know the height, I don't put a height.", "I used to do ceramics. Nothing in ceramics glows."] }
+  - { id: staff2, name: Tomasz Bielak, role: Kitchen specialist, lines: ["Is it a garlic press or a lemon press? The supplier says yes.", "I fixed this one on Monday. I'm fixing it again now."] }
+  - { id: staff3, name: Aoife Brennan, role: Seller relations, lines: ["I'm the one they ring. Please don't bounce their files on a Friday.", "The big sellers have a contract about nearly everything. I'd read it before you touch a word."] }
+  - { id: staff4, name: Noor Sabbagh, role: Pipeline engineer, lines: ["Hugo says it's fine. When Hugo says it's fine I bring a charger.", "I sit out here because the servers hum in B flat."] }
+  - { id: staff5, name: Felix Grant, role: Photographer, lines: ["I make the hoses look good. Somebody has to believe in the hoses.", "That chair on the blue paper has had more portraits than I have."] }
+  - { id: staff6, name: Barnaby Thwaite, role: Product tester, lines: ["The rig sits down in that high chair all day so a baby doesn't have to go first.", "If it squeaks I write it down. If it stops squeaking I write that down too.", "Joanna reads my notes. All of them. She asks about the commas."] }
+  - { id: staff7, name: Queenie Abbott, role: Snack bar cook, lines: ["Soup's tomato. It's listed as soup, under soup.", "Catalog people order the same lunch every day. I think it's restful for them."] }
+back:
+  celeste: You're back! Did anybody say yes to anything?
+  ravi: Welcome back. What would you like to see?
+  joanna: Come in. What have you found out?
+  hugo: Hello again. Still green. Don't touch anything.
+overheard:
+  - "It says 'one size'. One size of what?"
+  - "Is a gnome lighting or garden?"
+  - "They've sent the file as a photograph of the file."
+  - "No, the other spiralizer."
+  - "Who put sleigh under furniture?"

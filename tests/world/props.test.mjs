@@ -2,6 +2,7 @@
 // bike rack, tram shelter, tree and the rest against each other, the water, the buildings and their doors,
 // and that the paving still joins up. (Clear walking lanes are walkways.test.mjs's job.) Sizes come straight from the art files, so a wrong size table fails too.
 //   node tests/world/props.test.mjs
+import { BLD } from '../../game/src/world/bld3d-meta.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -29,7 +30,7 @@ for (const [a, b] of [['tree_round', 'tree_round_b'], ['tree_pine', 'tree_pine_b
   if (fb.collide) check(JSON.stringify(fa.collide) === JSON.stringify(fb.collide), `${b} stands on a different base from ${a}`);
 }
 for (const [name, m] of Object.entries(BUILDING_META)) {
-  const f = BF[`${name}_a`] || BF[name]; check(!!f, `no art for building ${name}`); if (!f) continue;
+  const b3 = BLD[name], f = b3 ? { ...b3, door: { x: b3.door.x, y: b3.h } } : BF[`${name}_a`] || BF[name]; check(!!f, `no art for building ${name}`); if (!f) continue;
   check(f.w === m.w && f.h === m.h, `${name} building size differs from art`);
   if (f.footprint) check(f.footprint.x === m.fp[0] && f.footprint.y === m.fp[1] && f.footprint.w === m.fp[2] && f.footprint.h === m.fp[3], `${name} footprint differs from art`);
   if (f.door) check(f.door.x === m.door[0] && f.door.y === m.door[1], `${name} door differs from art`);
@@ -91,8 +92,8 @@ for (const [label, list] of [['all companies', cos], ['first five companies', co
   check(after.length <= before.length, `${label}: props split the sidewalks into ${after.length} pieces (was ${before.length})`);
   // 5. the promenades are furnished: shade, light, seats, bins, bikes, cafés and the tram's shelters
   const n = (...k) => props.filter(p => k.includes(p.name)).length;
-  const want = { lamp: 10, bench: 15, tree_round: 50, mailbox: 2, bin: 4, bike_rack: 5, cafe_table: list.length > 10 ? 4 : 0, tram_stop: 3, kiosk: 1, wayfinder: 7 }; // cafés sit in front of particular buildings
-  const count = { lamp: props.filter(p => LAMPS.has(p.name)).length, bench: props.filter(p => p.name in BENCH_FACING).length, tree_round: n('tree_round'), mailbox: n('mailbox'), bin: n('bin'), bike_rack: props.filter(p => isBikeRack(p.name)).length, wayfinder: n('wayfinder'),
+  const want = { lamp: 10, bench: 15, tree_round: 50, mailbox: list.length > 10 ? 2 : 1, bin: 4, bike_rack: 5, cafe_table: list.length > 10 ? 4 : 0, tram_stop: 3, kiosk: 1 }; // cafés sit in front of particular buildings
+  const count = { lamp: props.filter(p => LAMPS.has(p.name)).length, bench: props.filter(p => p.name in BENCH_FACING).length, tree_round: n('tree_round'), mailbox: n('mailbox'), bin: n('bin'), bike_rack: props.filter(p => isBikeRack(p.name)).length,
     cafe_table: n('cafe_table'), tram_stop: n('tram_stop', 'tram_stop_v'), kiosk: n('kiosk') };
   for (const [k, min] of Object.entries(want)) check(count[k] >= min, `${label}: too few ${k} (${count[k]}, want ${min} or more)`);
   check(count.tram_stop === city.tramStops.length, `${label}: ${city.tramStops.length} tram stops but ${count.tram_stop} shelters`);

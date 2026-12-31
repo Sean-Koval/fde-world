@@ -3,7 +3,7 @@
 // round/worldmap.js paints it (each place's own ground, from the same tile functions the game walks on) and makes
 // each place clickable.
 //
-// Units are tiles. Every place keeps its real size (the city 72 x 55, Harbor Park 64 x 50, each side zone 40 x 28)
+// Units are tiles. Every place keeps its real size (the city 72 x 58, Harbor Park 64 x 50, each side zone 40 x 28)
 // and sits the way the game joins them:
 //
 //                    [ The Spire ]
@@ -29,7 +29,7 @@ export const WORLD = { w: 212, h: 164 };
 
 // x, y: the place's top-left tile on the shared map
 export const REGIONS = [
-  { id: 'city', name: 'The city', dir: 'Centre', x: 60, y: 40, w: CW, h: CH },
+  { id: 'city', name: 'The city', dir: 'Center', x: 60, y: 40, w: CW, h: CH },
   { id: 'spire', name: 'The Spire', dir: 'North', x: 76, y: 5, w: ZW, h: ZH },
   { id: 'works', name: 'Blueprint Works', dir: 'West', x: 10, y: 54, w: ZW, h: ZH },
   { id: 'yard', name: 'Integration Yard', dir: 'East', x: 142, y: 50, w: ZW, h: ZH },
@@ -37,17 +37,6 @@ export const REGIONS = [
   { id: 'docks', name: 'Decomposition Docks', dir: 'South', x: 60 + LINE.a.at - LINE.b.at, y: 104, w: ZW, h: ZH, round: 3.5 },
   { id: 'park', name: 'Harbor Park', dir: 'South-east', x: 138, y: 100, w: PW, h: PH },
 ];
-// The side zones' buildings and landmarks, in each zone's tiles [x, y, w, h, colour, roof]: the Spire's tower,
-// the Harbour Master's office, the ship and the crane, the Switch House and its wagons, the Drafting Hall and the
-// Test Rig (positions from scenes/zone-*.js).
-export const LANDMARKS = {
-  spire: [[17.5, 5, 6, 7, '#5d5478', '#f2c14e']],
-  docks: [[5.5, 10.3, 6, 3.7, '#efe6cf', '#2f6f5a'], [22.4, 20.5, 13, 4, '#7a4a3a', '#efe6cf'], [30, 14.5, 2.5, 2, '#e0a33a', '#3b3d4c']],
-  yard: [[21.5, 12.8, 7, 4.2, '#a0503c', '#3b3d4c'],
-    ...[10, 15, 20, 25, 30].map((x, i) => [x, 5.5, 3.5, 1.4, ['#3c6db0', '#c0504d', '#3f8f50', '#8a6a3a', '#6a4f7a'][i], null]),
-    ...[12, 18, 24, 30].map((x, i) => [x, 20.5, 3.5, 1.4, ['#4a6a8a', '#4f7a6a', '#7a6a4a', '#b0603c'][i], null])],
-  works: [[8.5, 7.8, 9, 5.2, '#8a5a48', '#7fa8e8'], [19.5, 7.4, 10, 1.6, '#5a6a7a', '#c9c7d2'], ...[7, 12, 17, 22].map(x => [x - 1, 18.2, 2, 0.8, '#5d93b2', null])],
-};
 
 export const regionById = id => REGIONS.find(r => r.id === id) || null;
 // A tile in a place's own coordinates, on the shared map.
@@ -164,7 +153,6 @@ export function linkPoints(l, step = 0.25) {
   out.push(P[P.length - 1]);
   return out;
 }
-export const linkPath = l => { const p = linkPoints(l, 1.5); return 'M' + p.map(([x, y]) => `${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`).join('L'); };
 
 // ------------------------------------------------------------------ getting from one place to another
 // Each way out, as you'd do it from that place. The tram rides between the city and Harbor Park; on foot, the park

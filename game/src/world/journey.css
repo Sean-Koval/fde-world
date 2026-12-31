@@ -1,0 +1,19 @@
+/* Where you're heading: a line at the top of the street (world/journey.js) */
+#hud .way { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 6px 8px 8px 14px; max-width: min(620px, calc(100 * var(--vw) - 680px)); min-width: 0; z-index: 4;
+  --lc: var(--ui-line); background: #1f2241f2; color: var(--ui-ink); box-shadow: 0 -3px 0 var(--lc), 0 3px 0 var(--lc), -3px 0 0 var(--lc), 3px 0 0 var(--lc), inset 0 2px 0 var(--ui-hi); animation: way-in .18s ease-out; }
+#hud .way-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+#hud .way-t span { font: 500 12px/1.3 var(--body); color: var(--ui-dim); }
+#hud .way-t b { font: 400 14px/1.2 var(--pixel-face); letter-spacing: .3px; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hud .way-l { list-style: none; display: flex; gap: 14px; margin: 0; padding: 0; }
+#hud .way-l li { position: relative; display: flex; align-items: center; opacity: .5; }
+#hud .way-l li span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#hud .way-l li + li::before { content: ''; position: absolute; left: -11px; top: 50%; width: 8px; height: 2px; background: var(--ui-faint, #5a5f86); }
+#hud .way-l li.now { opacity: 1; box-shadow: 0 5px 0 -2px var(--gold); } #hud .way-l li.done { opacity: .28; }
+#hud .way .ui-btn { flex: 0 0 auto; white-space: nowrap; }
+@keyframes way-in { from { opacity: 0; transform: translate(-50%, -10px); } }
+@media (max-width: 1150px) { #hud .way-l { display: none; } #hud .way { gap: 8px; padding-left: 10px; } }
+@media (max-width: 940px) { #hud .way { top: auto; bottom: 84px; max-width: calc(100 * var(--vw) - 24px); } }
+@media (prefers-reduced-motion: reduce) { #hud .way { animation: none; } }
+/* what the arrow at the edge of the screen points at */
+#hud .arrow-n { position: absolute; left: 0; top: 0; height: 22px; padding: 0 8px; pointer-events: none; font: 400 12px/21px var(--pixel-face); letter-spacing: .3px; white-space: nowrap; color: var(--gold); background: #1f2241e6; box-shadow: 0 0 0 2px var(--ui-line); }
+#hud .arrow-n.hidden { display: none; } #hud .arrow-n.off { visibility: hidden; }

@@ -22,6 +22,7 @@ export function waterFx(z, spec) {
   const season = currentSeason(), winter = season === 'winter';
   const still = z.add.graphics().setDepth(-9.45);      // things that don't move (ice, pad shadows)
   const g = z.add.graphics().setDepth(-9.4);           // redrawn every frame
+  const sea = !!(z.groundArt?.depth && z.game.renderer?.gl);   // world/water.js already moves the water: here only what floats, falls or splashes
   const rows = spec.rows || 28, skirt = spec.skirt || 0;
   const pondSet = new Set(), flowSet = new Set();
   for (const p of spec.ponds || []) for (const [x, y] of p.tiles) pondSet.add(`${x},${y}`);
@@ -38,7 +39,7 @@ export function waterFx(z, spec) {
     }
     return { ...f, X0, X1, Y0, Y1, along, across, streaks, speed: (f.speed || 26) * (winter ? 0.6 : 1) };
   });
-  const isWater = (px, py) => { const x = Math.floor(px / T), y = Math.floor(py / T); return pondSet.has(`${x},${y}`) || flowSet.has(`${x},${y}`); };
+  const isWater = (px, py) => { if (sea) { const d = z.groundArt.depth, X = Math.floor(px - z.groundArt.img.x), Y = Math.floor(py - z.groundArt.img.y); return X >= 0 && Y >= 0 && X < d.w && Y < d.h && d.data[Y * d.w + X] > 1; } const x = Math.floor(px / T), y = Math.floor(py / T); return pondSet.has(`${x},${y}`) || flowSet.has(`${x},${y}`); };
 
   // ponds: lily pads at fixed spots (none in winter, when the pond is iced over)
   const lilies = [];
@@ -49,7 +50,7 @@ export function waterFx(z, spec) {
       lilies.push({ x: x * T + 3 + h % 9, y: y * T + 4 + (h >> 4) % 8, flower: i % 3 === 0, ph: i * 1.7 });
     }
   }
-  if (winter) {
+  if (winter && !sea) {
     for (const p of spec.ponds || []) for (const [x, y] of p.tiles) {
       const X = x * T, Y = y * T, h = hash2(x, y);
       still.fillStyle(ICE, 0.78).fillRect(X, Y, T, T);
@@ -88,7 +89,7 @@ export function waterFx(z, spec) {
     g.clear();
     const t = clock;
     // running water: light and dark streaks carried along, wobbling a little, flecks of foam at the banks
-    for (const f of flows) {
+    if (!sea) for (const f of flows) {
       for (const s of f.streaks) {
         const d = (s.ph + t * f.speed * s.v) % f.along, wob = Math.round(Math.sin((d + s.lane * 3) / 7) * 1);
         if (f.dir === 'e') g.fillStyle(s.dark ? DEEP : LIGHT, s.dark ? 0.28 : 0.55).fillRect(f.X0 + d, f.Y0 + s.lane + wob, s.len, 1);
@@ -122,7 +123,7 @@ export function waterFx(z, spec) {
       if (!winter && Math.floor(t * 4) !== Math.floor((t - 0.016) * 4) && pondSet.has(`${w.x0},${w.y + 1}`)) ring(X0 + (X1 - X0) / 2, Y + 15, 6, 1.1, 0.6);
     }
     // ponds: glints that come and go, bobbing lily pads, rings
-    if (!winter) for (const p of spec.ponds || []) {
+    if (!winter && !sea) for (const p of spec.ponds || []) {
       p.tiles.forEach(([x, y], i) => {
         const h = hash2(x * 11, y * 3), a = Math.max(0, Math.sin(t * 1.3 + h % 7));
         if (a > 0.6) g.fillStyle(0xffffff, (a - 0.6) * 1.6).fillRect(x * T + 3 + h % 9 + Math.round(Math.sin(t * 0.5 + i)), y * T + 5 + (h >> 4) % 7, 3, 1);

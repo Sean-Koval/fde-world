@@ -1,0 +1,43 @@
+/* The line between steps and Sam's bar (round/coach.js). They sit between the top bar and the document, on the city side. */
+.gd { display: contents; }
+.gd-join, .gd-tip { width: calc(100% - 24px); max-width: 840px; margin: 12px auto 0; }
+.gd ~ .rd-main.rd-main.rd-main { padding-top: 12px !important; }
+body.rd-wide .gd-join, body.rd-wide .gd-tip { max-width: 1476px; }
+body.rd-full .gd-join, body.rd-full .gd-tip { max-width: 976px; } body.rd-full .gd[data-s="golive"] > * { max-width: 1212px; }
+.gd-join { display: flex; align-items: center; gap: 8px; min-height: 22px; font: 400 14px/1.4 var(--body); color: var(--ui-dim); text-shadow: 0 1px 0 #0b0c14, 0 0 6px #0b0c14, 0 0 6px #0b0c14; }
+.gd-join > .ui-gl, .gd-join > :first-child { flex: none; color: var(--ok); } .gd-join span { flex: 1; min-width: 0; color: inherit; } .gd-join span:first-child { flex: none; }
+.gd-join b { color: var(--ui-ink); font-weight: 650; } .gd-join small { flex: none; font: 400 var(--t-xs, 12px)/1.2 var(--pixel); color: var(--ui-dim); }
+.gd-tip { position: sticky; top: calc(var(--top-h, 54px) + 6px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 6px 10px 6px 6px; background: #22402c; color: #e8f6ea; box-shadow: inset 0 2px 0 #3c6a4a, 0 0 0 3px var(--ui-line), 0 8px 16px #0006; }
+.gd-join + .gd-tip { margin-top: 8px; }
+.rd .gd-tip .por { width: 40px; height: 40px; margin: 0; flex: none; image-rendering: pixelated; }
+.gd-w { flex: 1 1 0; min-width: 0; } .gd-w b { display: block; font: 400 12px/1.3 var(--pixel); color: #8fd694; } .gd-w b small { margin-left: 10px; font: inherit; color: #bcd9c2; } .gd-w p { margin: 0; font: 400 15px/1.4 var(--body); color: inherit; }
+.gd-w p.in { animation: gd-in .16s ease-out both; } @keyframes gd-in { from { opacity: 0; transform: translateX(10px); } }
+.gd-b { flex: none; display: flex; align-items: center; gap: 2px; } .gd-b .btn { margin-right: 6px; }
+.gd-t { appearance: none; border: 0; background: none; color: #bfe6c6; min-height: 36px; padding: 0 8px; font: 500 13px/1 var(--body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } .gd-t:hover { color: #fff; }
+.gd-join .gd-t { flex: none; min-height: 24px; padding: 0 0 0 4px; }
+.gd-tip.off { width: max-content; margin-right: max(12px, calc(50% - 420px)); padding: 0 4px 0 0; } body.rd-wide .gd-tip.off { margin-right: max(12px, calc(50% - 738px)); } .rd .gd-tip.off .por { width: 28px; height: 28px; } .gd-tip.off .gd-t { display: flex; align-items: center; gap: 8px; padding: 2px 6px 2px 2px; }
+.gd-more { flex: 1 0 100%; max-height: calc(38 * var(--vh)); overflow: auto; padding: 8px 8px 6px 52px; border-top: 2px solid #3c6a4a; font: 400 14px/1.45 var(--body); } .gd-more[hidden] { display: none; }
+.gd-more p { margin: 0 0 8px; max-width: 90ch; } .gd-more ul { margin: 0 0 8px; padding-left: 18px; } .gd-more li { margin: 3px 0; max-width: 90ch; } .gd-ls { display: flex; flex-wrap: wrap; gap: 8px; }
+/* A note from the city goes where the round's own notes go: top right, off the fields and the buttons. */
+@media (min-aspect-ratio: 5/4) and (min-width: 820px) { body.in-round:not(.look-calm) #hud .toast { top: calc(var(--top-h, 54px) + 56px); bottom: auto; left: auto; right: 14px; max-width: min(320px, calc(40 * var(--vw))); transform: none; } }
+/* One "next" at a time: the work cards ask for theirs once the slice above them is written. */
+.rd:is([data-part="#today"], [data-part^="#f_"]) #kanNext:not(.whole) { visibility: hidden; } .rd:is([data-part="#today"], [data-part^="#f_"]) .pl-c.ask { outline: 0; border-color: var(--doc-line-2); box-shadow: none; }
+/* In the room: the bar tops the conversation tray, and folds into the list of people while you walk. */
+.gd-tip.talk, .gd-tip.walk { position: static; width: auto; max-width: none; margin: 0; z-index: auto; }
+.gd-tip.talk p { max-height: 4.2em; overflow: auto; }
+.gd-tip.walk { flex-direction: column; align-items: stretch; padding: 8px; gap: 6px; pointer-events: auto; } .gd-tip.walk > .por { display: none; } .gd-tip.walk .gd-w { flex: none; } .gd-tip.walk .gd-w p { font-size: 14px; } .gd-tip.walk .gd-b { justify-content: space-between; } .gd-tip.walk.off { align-self: flex-start; }
+.fl-goal b { font-weight: 650; }
+@media (min-aspect-ratio: 5/4) and (min-width: 820px) {
+  body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .gd-tip { grid-row: 1; } body.in-round.rd-talk:not(.look-calm) .rd-main .wrap > .gd-tip ~ .frame { grid-row: 2 / span 3; }
+}
+@media (min-aspect-ratio: 5/4) and (min-width: 1180px) { body.in-round.rd-doc[data-rd-sheet="notebook"] .gd-join, body.in-round.rd-doc[data-rd-sheet="notebook"] .gd-tip { margin-left: 12px; width: calc(100% - 404px); } }
+/* The step bar: point at a step to read what it is. */
+.rd-steps .st { cursor: default; } .rd-steps .st:hover > span { color: var(--ui-ink); }
+.rd-steps button.st { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; } .rd-steps button.st:hover i { background: var(--ok); } .rd-steps button.st:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.rd-steps.moved .st.now i { animation: gd-fill .32s steps(8) both; } @keyframes gd-fill { from { clip-path: inset(-2px 100% -2px -2px); } to { clip-path: inset(-2px -2px -2px -2px); } } body.ui-still .rd-steps.moved .st.now i { animation: none; }
+/* Your own cards in the notebook. */
+.rd-sheet .nb-w { scroll-margin-top: 118px; background: var(--doc); color: var(--doc-ink); padding: 10px 14px 12px; margin: 0 0 10px; box-shadow: 0 1px 0 var(--doc-line-2); } .rd-sheet .nb-w h2 { margin: 0 0 6px; font: 650 15px/1.3 var(--body); color: var(--doc-ink); }
+.nb-w dl { margin: 0; } .nb-w dl > div { display: grid; grid-template-columns: 104px 1fr; gap: 2px 12px; padding: 5px 0; border-top: 1px solid var(--doc-line); font: 400 14px/1.4 var(--body); } .nb-w dt { font-weight: 600; font-size: 13px; color: var(--doc-dim); overflow-wrap: anywhere; } .nb-w dd { margin: 0; overflow-wrap: anywhere; } .nb-w[data-step="Review"] dl > div { grid-template-columns: 1fr; }
+@media (prefers-reduced-motion: reduce) { .gd-w p.in, .rd-steps.moved .st.now i { animation: none; } } body.ui-still .gd-w p.in { animation: none; }
+/* With the notebook beside it, the document gives up the room, so nothing is hidden under the notebook. */
+@media (min-aspect-ratio: 5/4) and (min-width: 1180px) { body.in-round.rd-doc.rd-wide:not(.look-calm)[data-rd-sheet="notebook"] .rd-main.rd-main .wrap { width: calc(100% - 384px); margin-right: 0; } }

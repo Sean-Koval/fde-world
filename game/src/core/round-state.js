@@ -1,9 +1,9 @@
 // Round state: plain JSON so it can be saved and resumed.
 import { test } from './text.js';
-export const PH = { brief: 0, discovery: 1, framing: 2, plan: 3, design: 4, review: 4, exec: 4, selfgrade: 5, judging: 5, debrief: 5 };
+export const PH = { brief: 0, discovery: 1, framing: 2, plan: 3, design: 4, evals: 4, review: 4, exec: 4, golive: 5, selfgrade: 5, judging: 5, debrief: 5 };
 export const PHNAME = ['Brief', 'Discovery', 'Problem', 'Plan', 'Design', 'Debrief'];
 export const PHMIN = { discovery: 15, framing: 5, plan: 10, design: 15 };
-export const PHASES = ['brief', 'discovery', 'framing', 'plan', 'design', 'review', 'exec', 'selfgrade', 'judging', 'debrief'];
+export const PHASES = ['brief', 'discovery', 'framing', 'plan', 'design', 'evals', 'review', 'exec', 'golive', 'selfgrade', 'judging', 'debrief'];
 
 export function newRound(sc, opts = {}) {
   return {
@@ -11,7 +11,7 @@ export function newRound(sc, opts = {}) {
     log: [], found: [], pins: [], pitches: [], with: null, greeted: [], hintUsed: false, hints: [], errs: 0, draft: '',
     problem: {}, problemAtLock: null, cardEdits: 0, refusals: 0, plan: { parts: ['', '', '', '', ''], st: ['Now', 'Now', 'Now', 'Now', 'Now'], slice: '', exit: '' },
     planBefore: null, curve: 0, curveAt: 0, replanStart: 0, replanSecs: null, design: {}, probes: [], probeAns: [],
-    curve2: 0, curve2At: 0, redesignStart: 0, redesignSecs: null, designBefore: null, judgeCall: '', push: null, bad: null,
+    curve2: 0, curve2At: 0, redesignStart: 0, redesignSecs: null, designBefore: null, judgeCall: '', push: null, bad: null, live: null,
     exec: '', self: null, res: null, ship: null, shipOrder: null, take: '', started: Date.now(), locks: {}, shiftAt: {}, rev: 0,
     mode: opts.mode || 'scripted', practice: !!opts.practice,
   };
@@ -21,6 +21,10 @@ export function upgradeRound(R, sc) {
   if (!R || !sc) return null;
   const base = newRound(sc, { mode: R.mode });
   const out = Object.assign(base, R, { v: 2 });
+  // a save that lost its shape somewhere: whatever isn't the kind of thing it should be starts fresh, the rest is kept
+  const kind = v => Array.isArray(v) ? 'list' : v === null ? 'null' : typeof v;
+  for (const k of Object.keys(base)) if (kind(base[k]) !== 'null' && kind(out[k]) !== kind(base[k])) out[k] = base[k];
+  out.log = out.log.filter(l => l && typeof l === 'object'); out.probes = out.probes.filter(Boolean);
   if (out.scr === 'self') out.scr = 'selfgrade';
   if (!out.plan || !Array.isArray(out.plan.parts)) out.plan = base.plan;
   return out;
@@ -32,9 +36,10 @@ export const curve2On = (sc, SET) => !!sc && !!sc.curveball2 && curveOn(sc, SET)
 export const designParts = R => ['flow', 'tools', 'safety', 'evals', 'cost'].filter(k => String((R.design || {})[k] || '').trim()).length;
 export const planParts = R => R.plan.parts.filter(p => String(p || '').trim()).length;
 
-// Discovery news fires after the Nth question, when the holder is the person being asked.
+// Discovery news fires after the Nth question, when the holder is the person being asked. A question about the everyday
+// things around the work costs nothing but is still a question asked, so it brings the news closer.
 export function discoveryShift(sc, R, who) {
-  return (sc.shifts || []).find(x => x.phase === 'discovery' && x.holder === who && x.after_q != null && R.log.filter(l => !l.free).length > x.after_q - 1 && !R.found.includes(x.id)) || null;
+  return (sc.shifts || []).find(x => x.phase === 'discovery' && x.holder === who && x.after_q != null && R.log.filter(l => !l.free || l.kind === 'aside' || l.kind === 'redirect').length > x.after_q - 1 && !R.found.includes(x.id)) || null;
 }
 // Phase news: 'framing' fires when the problem card locks, 'decomposition' when the plan locks, 'design' on the design screen.
 export function fireShifts(sc, R, phase) {

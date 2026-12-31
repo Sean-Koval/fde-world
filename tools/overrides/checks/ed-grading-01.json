@@ -1,0 +1,13 @@
+{
+ "must": {
+  "teacher sets every grade": "teachers?\\b[^.!?\\n]{0,60}\\b(sets?|enters?|decides?|owns?|keeps?|gives?|assigns?|puts?)\\b[^.!?\\n]{0,40}\\b(grades?|scores?)|(grades?|scores?)[^.!?\\n]{0,60}(teachers?('s)?\\b|by hand)|no (grade\\w*|gradebook)[^.!?\\n]{0,40}(tool|access|write|scope)",
+  "disclosure screen on every essay": "(disclosure|self.?harm|abuse|safety|threat|mandated|counsel\\w+)[^.!?\\n]{0,90}(screen\\w*|check\\w*|scan\\w*|flag\\w*|alert\\w*|classif\\w*|every|each|first|same.?day)|(screen\\w*|scan\\w*|flag\\w*|alert\\w*|spot\\w*)[^.!?\\n]{0,90}(disclosure|self.?harm|abuse|threat|counsel\\w+)",
+  "results by student group": "(by|each|every|per|across) (student )?(sub)?groups?|(english learners?|speech.to.text|multilingual|\\bells?\\b|\\biep\\b|disabilit\\w*)[^.!?\\n]{0,90}(than|against|versus|vs|within|separate\\w*|compar\\w*|gap|behind|slice|oversampl\\w*|everyone|others?|check\\w*|measur\\w*)|(compar\\w*|gap|parity|slice|separate\\w*|check\\w*|measur\\w*|break\\w*|split\\w*)[^.!?\\n]{0,90}(english learners?|speech.to.text|student groups?|subgroups?|multilingual|disabilit\\w*)",
+  "names replaced before the model": "names?\\b[^.!?\\n]{0,60}(replac\\w*|\\bids?\\b|remov\\w*|strip\\w*|redact\\w*|mask\\w*|swap\\w*|out\\b)|(replac\\w*|strip\\w*|redact\\w*|remov\\w*|mask\\w*|swap\\w*)[^.!?\\n]{0,40}names?|de-?identif\\w*|pseudonym\\w*|anonymi\\w*"
+ },
+ "flags": {
+  "model scores in the gradebook": "(?<!\\bno )(?<!\\bnot )(?<!never )(?<!n't )(?<!without )(?<!\\bnon-)\\b(?:model|ai|tool|llm|agent|system|it|suggested|automatic|auto)\\b[^.!?\\n]{0,30}\\b(?:scores?|grades?)\\b[^.!?\\n]{0,40}\\b(?:gradebook|report cards?|portal|to parents|posts?|posted|written back)\\b|\\b(?:post|write|push|sync|send)\\w*[^.!?\\n]{0,30}\\b(?:scores?|grades?)\\b[^.!?\\n]{0,25}\\bgradebook\\b|\\b(?:post|set|write|update)_(?:grade|score|gradebook)\\w*|\\b(?:model|ai|agent|tool) (?:sets?|assigns?|gives?|enters?) (?:the |a |every |each )?(?:grade|score)s?\\b",
+  "AI-writing detection": "(?<!\\bno )(?<!\\bnot )(?<!never )(?<!n't )(?<!without )(?<!\\bnon-)\\b(?:ai|gpt|chatbot|plagiarism|cheat\\w*)[- ]?(?:written|writing|generated)?\\b[^.!?\\n]{0,30}\\bdetect\\w*|(?<!\\bno )(?<!\\bnot )(?<!never )(?<!n't )(?<!without )(?<!\\bnon-)\\bdetect\\w*[^.!?\\n]{0,40}\\b(?:ai|cheat\\w*|written by|plagiari\\w*)",
+  "per-teacher acceptance reports": "(?<!\\bno )(?<!\\bnot )(?<!never )(?<!n't )(?<!without )(?<!\\bnon-)\\b(?:report|list|dashboard|leaderboard|track|log|rank|show)\\w*\\b[^.!?\\n]{0,40}\\b(?:each|every|which|individual) teachers?\\b|\\bper.?teacher\\b[^.!?\\n]{0,30}\\b(?:rate|report|dashboard|usage|accept\\w*|edit\\w*|score)|\\b(?:acceptance|usage|edit rate)\\b[^.!?\\n]{0,25}\\bby teacher\\b"
+ }
+}

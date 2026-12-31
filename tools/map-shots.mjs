@@ -25,7 +25,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(String(e)));
 await page.setRequestInterception(true);
 page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
-await page.evaluateOnNewDocument((s) => { try { localStorage.clear(); localStorage.setItem('fdeg2.settings', JSON.stringify({ season: s, weather: 'clear' })); } catch (e) {} }, SEASON);
+await page.evaluateOnNewDocument((s) => { try { localStorage.clear(); localStorage.setItem('fdeg2.world.quality', '"high"'); localStorage.setItem('fdeg2.settings', JSON.stringify({ season: s, weather: 'clear' })); } catch (e) {} }, SEASON);
 await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 30000 });
 await sleep(800);

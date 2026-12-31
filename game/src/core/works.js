@@ -289,6 +289,7 @@ export function costOf(b, d) {
 /* ---------- running traffic ---------- */
 // Each weakness: what it's called and the principle it teaches. Events below say what happened in this brief.
 export const WEAK = {
+  'raw-cache': { name: 'Raw text kept in the cache', lesson: 'Whatever sits before the redaction step sees and keeps the real names. Mask first, then save.' },
   'no-model': { name: 'Nothing answers', lesson: 'Every line needs a step that does the work: an LLM call when the input is free text, or a rules check when it is fields and a written policy.' },
   'model-for-rules': { name: 'A model doing a rule\'s job', lesson: 'When the input is already fields and the policy is written down, plain code gives the same answer every time, costs next to nothing and can name the rule it used. Save the model for text that rules can\'t read, and tell the customer so, even if they asked for AI.' },
   'no-retrieval': { name: 'Answers from memory', lesson: 'A model alone makes up plausible policy. Put a retriever in front of it so answers come from the customer\'s own documents, and can cite them.' },
@@ -368,6 +369,7 @@ function runEvent(ev, b, d) {
     if (before(d, 'cache', 'llm')) out.push(brk('cache-leak', 'cache', 'The second customer got the first customer\'s answer, with their bill amount in it.'));
   } else if (ev === 'pii') {
     if (!before(d, 'pii', 'llm')) out.push(brk('pii-leak', has(d, 'pii') ? 'pii' : (before(d, 'retriever', 'llm') ? 'retriever' : llm), has(d, 'pii') ? 'Redaction runs after the model, so the raw text was already sent.' : 'The full text, with the account number and health detail, went to the model provider and the logs.'));
+    else if (before(d, 'cache', 'pii')) out.push(brk('raw-cache', 'cache', 'The cache saves each question before the names are masked, so it now holds a pile of personal data.'));
   } else if (ev === 'injection') {
     const tool = has(d, 'tool');
     if (!before(d, 'guard', 'llm')) out.push(brk('no-guard', llm, tool ? 'The model read the hidden instruction as an order and planned to follow it.' : 'The model followed the hidden instruction and repeated it in its answer.'));
@@ -402,19 +404,43 @@ export function simulate(b, design, curved = false) {
   return { events, weak, stars: starsFor(weak.length), latency: latencyOf(B, d), cost: costOf(B, d), brief: B, extra: placed.filter(id => !needed.has(id)) };
 }
 
+// How far requests got in a break: the parts they passed, and the one where it went wrong (null: the line ran to the end,
+// and the gap only shows afterwards). Parts on the watch rail stand beside the line, so they stop nothing.
+export function traceOf(design, x) {
+  const p = line(cleanDesign(design)), i = p.indexOf(x.at);
+  return { passed: i < 0 ? p : p.slice(0, i), stop: i < 0 ? null : x.at };
+}
+// What changed between two runs of the same brief: weaknesses gone, still there and new.
+export const sinceLast = (was, now) => ({ fixed: was.filter(w => !now.includes(w)), still: now.filter(w => was.includes(w)), fresh: now.filter(w => !was.includes(w)) });
+
 /* ---------- saved state ---------- */
-const fresh = () => ({ briefs: {}, breaks: { tries: 0, best: 0, clears: 0 } });
+const fresh = () => ({ briefs: {}, breaks: { tries: 0, best: 0, clears: 0 }, days: {}, sealed: 0, drawings: {} });
+// The design review's part of a brief's record: its best result, the seal, and the questions asked last time.
+function cleanRv(r) {
+  if (!r || typeof r !== 'object') return {};
+  const kept = Array.isArray(r.kept) ? r.kept.filter(k => k && typeof k.id === 'string' && k.score >= 3 && k.score <= 4).slice(0, 3).map(k => ({ id: k.id, score: +k.score, gone: !!k.gone, text: String(k.text || '').slice(0, 400) })) : [];
+  return { rv: { best: Math.max(0, Math.min(3, r.best | 0)), def: !!r.def, asked: (Array.isArray(r.asked) ? r.asked : []).filter(x => typeof x === 'string' && x.length < 24).slice(-8), kept } };
+}
 export const WORKS = fresh();
 export function loadWorks() {
   const s = store.get('works', null);
   Object.assign(WORKS, fresh());
   if (s && typeof s === 'object') {
-    if (s.briefs && typeof s.briefs === 'object') for (const [id, v] of Object.entries(s.briefs)) if (briefById(id) && v && typeof v === 'object') WORKS.briefs[id] = { stars: Math.max(0, Math.min(3, v.stars | 0)), tries: Math.max(0, v.tries | 0) };
+    if (s.briefs && typeof s.briefs === 'object') for (const [id, v] of Object.entries(s.briefs)) if (briefById(id) && v && typeof v === 'object') WORKS.briefs[id] = { stars: Math.max(0, Math.min(3, v.stars | 0)), tries: Math.max(0, v.tries | 0), ...cleanRv(v.rv) };
     if (s.breaks && typeof s.breaks === 'object') WORKS.breaks = { tries: Math.max(0, s.breaks.tries | 0), best: Math.max(0, Math.min(BREAK_N, s.breaks.best | 0)), clears: Math.max(0, s.breaks.clears | 0) };
+    // Today's commission (core/works-daily.js): the last weeks' stamps, and how many days ended in one.
+    if (s.days && typeof s.days === 'object') for (const [d, v] of Object.entries(s.days).slice(-35)) if (/^\d{4}-\d\d-\d\d$/.test(d) && v && briefById(v.id)) WORKS.days[d] = { id: v.id, lv: v.lv === 3 ? 3 : 2, stars: Math.max(0, Math.min(3, v.stars | 0)), runs: Math.max(0, v.runs | 0) };
+    WORKS.sealed = Math.max(0, s.sealed | 0);
+    if (s.drawings && typeof s.drawings === 'object') for (const [id, d] of Object.entries(s.drawings)) { const c = briefById(id) && d && typeof d === 'object' ? cleanDesign(d) : null; if (c && partsOn(c) > 1) WORKS.drawings[id] = c; }
   }
   return WORKS;
 }
 const save = () => store.set('works', WORKS);
+export const saveWorks = save;
+// The last drawing of each brief, kept as it is drawn, so closing the game or coming back a week later loses nothing.
+const partsOn = d => d.path.filter(Boolean).length + d.side.filter(Boolean).length;
+export function keepDrawing(id, design) { const d = cleanDesign(design); if (!briefById(id) || partsOn(d) < 2) return; WORKS.drawings[id] = d; save(); }
+export const lastDrawing = id => (WORKS.drawings[id] ? cleanDesign(WORKS.drawings[id]) : null);
 export function resetWorks() { Object.assign(WORKS, fresh()); store.del('works'); }
 loadWorks();
 
@@ -438,7 +464,25 @@ export function finishDraft(id, design, curved = false) {
   out.best = out.stars > v.stars; out.first = !v.tries;
   v.tries++; v.stars = Math.max(v.stars, out.stars);
   save();
-  recordDrill({ kind: 'works', seed: BRIEFS.indexOf(b) + 1 }, out.stars, 3, { misses: out.weak.slice(0, 4) });
+  // Practice: it counts as a day's work, and not as evidence of system design (a design you defended does).
+  recordDrill({ kind: 'works', seed: BRIEFS.indexOf(b) + 1 }, out.stars, 3, { misses: out.weak.slice(0, 4), tag: 'practice' });
+  return out;
+}
+export const isDefended = id => !!WORKS.briefs[id]?.rv?.def;
+// Answers they accepted on the last visit, while the brief isn't defended yet: a second go picks up from them.
+export const keptBefore = id => { const r = WORKS.briefs[id]?.rv; return r && !r.def && Array.isArray(r.kept) ? r.kept : []; };
+export const askedBefore = id => WORKS.briefs[id]?.rv?.asked || [];
+// Keep a design review's result (core/worksreview.js judges it). Stars earned before the review existed stay.
+export function finishReview(id, out, asked = [], kept = []) {
+  const b = briefById(id); if (!b || !out || !out.review) return null;
+  const v = WORKS.briefs[id] || (WORKS.briefs[id] = { stars: 0, tries: 0 }), r = v.rv || { best: 0, def: false };
+  out.first = !v.rv; out.best = out.stars > r.best; out.sealed = out.stars === 3 && !r.def;
+  v.tries++; v.stars = Math.max(v.stars, out.stars);
+  v.rv = { best: Math.max(r.best, out.stars), def: r.def || out.stars === 3, asked: asked.slice(-8), kept: r.def || out.stars === 3 ? [] : kept.slice(0, 3) };
+  save();
+  // Skill-map evidence: how well the answers went, and at most a 2 when the design itself didn't hold.
+  const m = out.review.holds ? out.review.mean : Math.min(2, out.review.mean);
+  recordDrill({ kind: 'works', seed: BRIEFS.indexOf(b) + 1 }, Math.round((m - 1) / 3 * 20), 20, { misses: out.weak.slice(0, 4), tag: 'review' });
   return out;
 }
 
@@ -494,13 +538,46 @@ export function judgeBreak(c, slot) {
   const flawText = c.flaw === 'remove' ? `${partById(c.part).name} was missing.` : c.flaw === 'move' ? `${partById(c.part).name} was in the wrong place.` : c.flaw === 'swap' ? `${partById(c.part).name} was doing a job for plain rules.` : `${partById(c.part).name} should not be on this line.`;
   return { ok, answer: c.answer, at: c.at, flaw: flawText, text: c.text, lesson: c.lesson, name: c.name };
 }
-export function finishBreaks(seed, picks) {
+// Then they fix it: one change that makes the whole day hold, and two that sound right and don't (the day is run for
+// each, so none of them is a matter of opinion). Which wrong ones: the parts people reach for when they see that break.
+const REACH = { 'no-queue': ['fallback', 'gateway', 'cache', 'router'], 'no-gateway': ['queue', 'guard', 'fallback'], 'no-fallback': ['queue', 'router', 'gateway'], 'cache-leak': ['pii', 'gateway', 'audit'], 'raw-cache': ['guard', 'region'],
+  'pii-leak': ['guard', 'region', 'audit'], 'no-guard': ['pii', 'rules', 'gateway', 'audit'], 'no-approval': ['guard', 'audit', 'evals', 'rules'], 'no-region': ['pii', 'audit', 'gateway'], 'no-audit': ['evals', 'review', 'rules'], 'no-evals': ['audit', 'review'],
+  'no-retrieval': ['router', 'cache', 'evals', 'guard'], slow: ['queue', 'fallback', 'gateway'], 'over-budget': ['queue', 'fallback', 'gateway'], 'batch-live': ['queue', 'router', 'fallback'], 'no-tool': ['rules', 'review'], 'model-for-rules': ['evals', 'guard', 'audit'], 'no-model': ['retriever', 'rules'] };
+export function breakFixes(c, seed) {
+  const b = briefById(c.brief), d = c.design, core = b.rules ? 'rules' : 'llm', coreName = core === 'llm' ? 'model' : 'rules check', r = rng((seed ^ 0x51ab) >>> 0), P = d.path.filter(Boolean), S = d.side.filter(Boolean);
+  const name = id => partById(id).name, holds = x => !simulate(b, x, true).weak.length, still = x => simulate(b, x, true).events.some(e => e.ev === c.ev && !e.held);
+  const add = id => {
+    if (P.includes(id) || S.includes(id)) return null;
+    if (partById(id).lane === 'side') return S.length < SIDE_N ? { text: `Add ${name(id)} to the watch rail`, d: pack(P, [...S, id]) } : null;
+    if (P.length >= PATH_N) return null;
+    const p = P.slice(), to = id === 'tool' ? p.length : id === 'review' ? (p.includes('tool') ? p.indexOf('tool') : p.length) : Math.max(0, p.indexOf(core)); p.splice(to, 0, id);
+    return { text: `Add ${name(id)} ${id === 'tool' ? 'at the end' : id === 'review' ? 'just before the write' : `in front of the ${coreName}`}`, d: pack(p, S) };
+  };
+  const off = id => ({ text: `Take ${name(id)} off the drawing`, d: P.includes(id) ? pack(P.filter(x => x !== id), S) : pack(P, S.filter(x => x !== id)) });
+  const ref = refDesign(b), where = c.part === 'review' ? 'in front of the write' : `in front of the ${coreName}`;
+  const right = c.flaw === 'remove' ? (c.part === core ? { text: `Add ${name(core)} to the path`, d: ref } : { ...(add(c.part) || {}), d: ref }) : c.flaw === 'move' ? { text: `Move ${name(c.part)} ${where}`, d: ref } : c.flaw === 'swap' ? { text: `Swap the model for ${name('rules')}`, d: ref } : { text: `Take ${name(c.part)} off the drawing`, d: ref };
+  const seen = new Set([right.text]), bad = [], take = x => { if (bad.length < 2 && x && !seen.has(x.text) && !holds(x.d) && still(x.d)) { seen.add(x.text); bad.push(x); } };
+  const reach = REACH[c.w] || [], mix = a => a.map(x => ({ x, k: r() })).sort((m, n) => m.k - n.k).map(o => o.x);
+  const back = id => { const p = P.filter(x => x !== id); p.splice(p.indexOf(core) + 1, 0, id); return P.indexOf(id) < P.indexOf(core) ? { text: `Move ${name(id)} behind the ${coreName}`, d: pack(p, S) } : null; };
+  // A right answer that says "move" or "take off" has company: the kind of change is no clue either.
+  const other = P.filter(x => x !== core && x !== c.part);
+  if (c.flaw === 'move') for (const id of mix(other)) { take(back(id)); if (bad.length) break; } else if (c.flaw === 'add' || c.flaw === 'swap') for (const id of mix(other)) { take(off(id)); if (bad.length) break; }
+  for (const id of mix(reach)) if (id !== c.part) take(add(id));
+  for (const id of mix(P.filter(x => x !== core))) take(off(id));
+  for (const x of mix(PARTS.map(x => x.id))) if (x !== c.part) take(add(x));
+  const list = mix([right, ...bad]);
+  return { options: list.map(x => ({ text: x.text, d: x.d })), answer: list.indexOf(right) };
+}
+// A day through the drawing as they changed it.
+export const dayWith = (c, d) => simulate(briefById(c.brief), d, true).events.map(e => ({ name: e.name, held: e.held }));
+// fixes: the change picked for each case. A case counts when they found the break and fixed it.
+export function finishBreaks(seed, picks, fixes = null) {
   const cs = breakCase(seed);
-  const res = cs.map((c, i) => ({ brief: c.brief, ...judgeBreak(c, picks[i]) }));
+  const res = cs.map((c, i) => { const j = judgeBreak(c, picks[i]), fixed = !fixes || fixes[i] === breakFixes(c, seed + i).answer; return { brief: c.brief, ...j, found: j.ok, fixed, ok: j.ok && fixed }; });
   const right = res.filter(x => x.ok).length, cleared = right >= BREAK_CLEAR;
   WORKS.breaks.tries++; WORKS.breaks.best = Math.max(WORKS.breaks.best, right); if (cleared) WORKS.breaks.clears++;
   save();
-  recordDrill({ kind: 'works', seed }, right, cs.length, { misses: res.filter(x => !x.ok).map(x => x.brief) });
+  recordDrill({ kind: 'works', seed }, right, cs.length, { misses: res.filter(x => !x.ok).map(x => x.brief), tag: 'practice' });
   return { res, right, total: cs.length, cleared };
 }
 
@@ -531,10 +608,15 @@ function napkinLatency(r, b) {
   const slips = [
     { v: look + m, why: `That counts one model call. Each call waits for the one before, so all ${k} add up.` },
     { v: k * m, why: 'That leaves out the look-up. The person waits on every step, so it counts too.' },
+    { v: m, why: `That is one model call and nothing else. The look-up and all ${k} calls come one after another.` },
     { v: k * (look + m), why: 'That runs the look-up before every call. It runs once, at the start.' },
+    { v: look + (k + 1) * m, why: `That is one model call too many. There are ${k}.` },
+    { v: look + k * m + T, why: 'That adds the target on top. The target is what you compare with, not part of the wait.' },
   ];
-  const right = secs(total), seen = new Set([right]);
-  const wrong = slips.map(x => ({ why: x.why, o: secs(x.v) })).filter(x => !seen.has(x.o) && seen.add(x.o));
+  const right = secs(total), seen = new Set([right]), under = Math.floor(r() * 4);
+  const pool = shuffleN(r, slips.length).map(i => ({ ...slips[i], o: secs(slips[i].v) })).filter(x => !seen.has(x.o) && seen.add(x.o));
+  const lo = pool.filter(x => x.v < total), hi = pool.filter(x => x.v > total), low = Math.max(Math.min(under, lo.length), 3 - hi.length);
+  const wrong = [...lo.slice(0, low), ...hi.slice(0, 3 - low)];
   const all = [{ o: right, ok: true, why: 'Right.' }, ...wrong], opts = shuffleN(r, all.length).map(i => all[i]);
   const gap = Math.abs(total - T), miss = total > T;
   const steps = [
@@ -554,18 +636,30 @@ export function napkinCase(seed) {
   if (kind >= 2 / 3 && b.latency) return napkinLatency(r, b);
   const tokens = kind >= 1 / 3, tk = tokens ? napkinTokens(r, b.llm.cost) : null;
   const cents = tk ? tk.cents : b.llm.cost, perMonth = b.napkin.per === 'day' ? b.napkin.n * 30 : b.napkin.n, bill = perMonth * cents / 100;
-  const period = b.napkin.per === 'day' ? { v: bill / 30, why: 'That is one day\'s bill. A month is about 30 days of it.' } : { v: bill * 12, why: 'That is a year of bills. The invoices are already counted per month.' };
+  const day = b.napkin.per === 'day';
+  // More slips than a card needs. How many of the wrong ones sit below the right one is drawn first, so its place in the
+  // order gives nothing away.
   const slips = tk ? [
     { v: perMonth * tk.tin * NAPKIN_PRICE.in / 1e6, why: 'That leaves out the output tokens. Each one costs five times an input token, so they are a big part of the bill.' },
-    { v: bill * 1000, why: 'A thousand times too high: the prices are per million tokens, not per thousand.' },
-    period,
+    { v: perMonth * tk.tout * NAPKIN_PRICE.out / 1e6, why: 'That leaves out the input tokens. They are cheap each, but there are far more of them.' },
+    { v: bill / 10, why: 'Ten times too low: a zero went missing somewhere in the volume or the tokens.' },
+    { v: perMonth * (tk.tin + tk.tout) * NAPKIN_PRICE.out / 1e6, why: 'That charges every token at the output price. Input tokens cost a fifth of that.' },
+    { v: bill * 10, why: 'Ten times too high: check the zeros. The prices are per million tokens.' },
+    { v: bill * 12, why: 'That is a year of bills. They asked for a month.' },
+    ...(day ? [{ v: bill / 30, why: 'That is one day\'s bill. A month is about 30 days of it.' }] : []),
   ] : [
-    { v: bill * 10, why: 'Ten times too high: the price is in cents, so divide by 100 to get dollars.' },
+    { v: bill * 100, why: 'A hundred times too high: the price is in cents, so divide by 100 to get dollars.' },
+    { v: bill * 10, why: 'Ten times too high: check the zeros. Cents to dollars is two places, not one.' },
+    { v: bill * 12, why: 'That is a year of bills. They asked for a month.' },
     { v: bill / 10, why: 'Ten times too low: a zero went missing somewhere in the volume or the price.' },
-    period,
+    { v: bill / 4, why: 'That is about a week. Count every day of the month.' },
+    // A volume given by the month has no daily figure to slip on, so it gets another way to land low.
+    day ? { v: bill / 30, why: 'That is one day\'s bill. A month is about 30 days of it.' } : { v: bill / 30, why: 'That is one day\'s share. The volume they gave is already for a whole month.' },
   ];
-  const right = niceDollars(bill), seen = new Set([right]);
-  const wrong = slips.map(x => ({ ...x, v: niceDollars(x.v) })).filter(x => !seen.has(x.v) && seen.add(x.v));
+  const right = niceDollars(bill), seen = new Set([right]), under = Math.floor(r() * 4);
+  const pool = shuffleN(r, slips.length).map(i => ({ ...slips[i], v: niceDollars(slips[i].v) })).filter(x => !seen.has(x.v) && seen.add(x.v));
+  const lo = pool.filter(x => x.v < right), hi = pool.filter(x => x.v > right), low = Math.max(Math.min(under, lo.length), 3 - hi.length);
+  const wrong = [...lo.slice(0, low), ...hi.slice(0, 3 - low)];
   const all = [{ v: right, ok: true, why: 'Right.' }, ...wrong];
   const order = shuffleN(r, all.length);
   const opts = order.map(i => all[i]);

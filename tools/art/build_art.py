@@ -72,12 +72,14 @@ def build_tiles():
     return sheet, index
 
 
-def build_atlas(mod, fname, width):
+def build_atlas(mod, fname, width, density=1):
     frames = mod.build()  # list of (name, canvas, meta)
-    at = Atlas(width, pad=1)
+    at = Atlas(width, pad=1, density=density)
     metas = {}
     for name, cv, meta in frames:
         at.add(name, cv)
+        if cv.d > 1:
+            meta = {**meta, 'px': cv.d}      # drawn at 2x (a frame without it is old 1x art, enlarged)
         metas[name] = meta
     sheet, rects = at.pack()
     out = {}
@@ -107,13 +109,13 @@ def main():
 
     tsheet, tindex = build_tiles()
 
-    psheet, pframes = build_atlas(props, 'props', 256)
-    save_json({'_meta': props.META, 'frames': pframes}, os.path.join(ASSETS, 'props.json'))
-    preview(psheet, 'props_4x.png')
+    psheet, pframes = build_atlas(props, 'props', 512, density=2)
+    save_json({'_meta': {**props.META, 'density': 2}, 'frames': pframes}, os.path.join(ASSETS, 'props.json'))
+    preview(psheet, 'props_4x.png', k=2)
 
-    bsheet, bframes = build_atlas(buildings, 'buildings', 520)
-    save_json({'_meta': buildings.META, 'frames': bframes}, os.path.join(ASSETS, 'buildings.json'))
-    preview(bsheet, 'buildings_4x.png', k=2)
+    bsheet, bframes = build_atlas(buildings, 'buildings', 520, density=2)
+    save_json({'_meta': {**buildings.META, 'density': 2}, 'frames': bframes}, os.path.join(ASSETS, 'buildings.json'))
+    preview(bsheet, 'buildings_4x.png', k=1)
 
     usheet, uframes = build_atlas(ui, 'ui', 192)
     save_json({'_meta': ui.META, 'frames': uframes}, os.path.join(ASSETS, 'ui.json'))

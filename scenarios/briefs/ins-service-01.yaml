@@ -1,4 +1,4 @@
-# Player brief for ins-service-01. Safe to show the player.
+# Player brief for ins-service-01. Safe to show the player. Written by tools/make_docs.py.
 id: ins-service-01
 title: Bayline Life & Annuity, policyholder service
 vertical: insurance
@@ -20,5 +20,6 @@ cast:
 public_numbers:
 - 600,000 policyholders, many over 70
 - 45,000 service emails and web messages a month
+- 70% automation promised to the board
 question_budget: 8
 time_box_minutes: 60

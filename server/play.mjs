@@ -104,7 +104,7 @@ export function createBridge(opts = {}) {
       if (url.pathname.startsWith('/bridge/v1/board/')) {
         if (!board) return fail(res, 409, 'no_board', 'Start the bridge with --server and a token to use the team board.');
         const rest = url.pathname.slice('/bridge/v1/board'.length);
-        if (!/^\/(practice|rounds(\/[A-Za-z0-9_-]+(\/(ask|submit|hint|react|probes))?)?|scenarios\/[A-Za-z0-9_-]+\/open|save|me)$/.test(rest)) return fail(res, 404, 'not_found');
+        if (!/^\/(practice|rounds(\/[A-Za-z0-9_-]+(\/(ask|submit|hint|react|probes|step))?)?|scenarios\/[A-Za-z0-9_-]+\/open|save|me)$/.test(rest)) return fail(res, 404, 'not_found');
         const fetchFn = board.fetchFn || fetch;
         const body2 = rest === '/save' ? body : Object.assign({}, body, { client: { backend, model: opts.model || '' } }, /\/ask$/.test(rest) ? { voice: false } : {});
         let r;

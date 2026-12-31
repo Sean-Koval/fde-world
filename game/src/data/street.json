@@ -1,0 +1,130 @@
+{
+ "_about": "What people on the street say. residents: sixteen neighbours, each with a job, the hours they like to do things (day), what their hands do when they stand about (habit), (dog: who they bring along) and short stories. A story is one or two lines about their own work that happens to hold a piece of craft (topic). Nothing here names a company's problem, a hidden fact, a number to discover or a design. {company} is only used in 'after' lines and names the place you just came out of. Every line fits a small bubble: 100 characters at most. Tests: tests/round/street.test.mjs.",
+ "residents": [
+  { "name": "Nell", "job": "Fixes bicycles", "habit": "think", "day": { "morning": "errand", "lunch": "bench", "evening": "chat" }, "stories": [
+   { "topic": "ask", "lines": ["A man told me his brakes were bad, so I had him ride a lap. It was the tire.", "I get people to show me now. They tell it wrong, and they don't mean to."] },
+   { "topic": "test", "lines": ["I ride every bike round the square before I give it back.", "Then once down the hill. The square never finds the wobble."] },
+   { "topic": "scope", "lines": ["A kid wanted gears, lights and a horn by Saturday. I asked what was on Saturday.", "It was a race. We did the gears."] } ] },
+  { "name": "Ari", "job": "Drives the tram", "habit": "phone", "day": { "morning": "meal", "lunch": "look", "evening": "bench" }, "stories": [
+   { "topic": "launch", "lines": ["When my route changed, one tram ran the new way for a week. The rest of us kept to the old one.", "It found a corner it couldn't take. One tram, one corner, nobody late."] },
+   { "topic": "ask", "lines": ["People ask me when the next tram is.", "I ask where they've got to be. Sometimes the answer is to walk."] },
+   { "topic": "design", "lines": ["There's a handle in my cab that stops everything. I've pulled it twice.", "I wouldn't drive one without it."] } ] },
+  { "name": "Kit", "job": "Bakes bread", "habit": "idle", "day": { "morning": "bench", "lunch": "chat", "evening": "errand" }, "stories": [
+   { "topic": "test", "lines": ["I bake six of anything new before I bake sixty.", "And I use the bad corner of the oven. If it works there, it works."] },
+   { "topic": "scope", "lines": ["A couple wanted a cake with five flavors. I asked which one they'd fight over.", "Lemon. So they got lemon, and it was very good."] },
+   { "topic": "ask", "lines": ["I used to ask people if they liked my rolls. Everybody said yes.", "Now I ask what they did with the last one. That's how I found out about the ducks."] } ] },
+  { "name": "Bea", "job": "Runs the library desk", "habit": "read", "day": { "morning": "look", "lunch": "meal", "afternoon": "bench" }, "stories": [
+   { "topic": "ask", "lines": ["Someone wants a book and all they know is that it's blue.", "I ask where they were when they last read it. We nearly always get there."] },
+   { "topic": "split", "lines": ["We moved the whole library one shelf at a time and never closed.", "We started with the shelf people borrow from most."] },
+   { "topic": "test", "lines": ["I keep a box of the questions I got wrong.", "New helpers start with the box. They hate it, and they get good fast."] } ] },
+  { "name": "Theo", "job": "Plumber", "habit": "cross", "day": { "morning": "errand", "lunch": "bench", "evening": "meal" }, "stories": [
+   { "topic": "ask", "lines": ["They said the sink was broken. It was the bath, one floor up.", "I always go and look at the room nobody mentioned."] },
+   { "topic": "exec", "lines": ["I tell people the price and the bad news first. Then they can hear the rest.", "I used to save the bad news for the end. That never went well."] },
+   { "topic": "scope", "lines": ["Somebody wanted the whole house redone over one drip.", "I fixed the drip. They call me for everything now."] } ] },
+  { "name": "Jules", "job": "Stage manager", "habit": "write", "day": { "afternoon": "chat", "evening": "errand", "night": "meal" }, "stories": [
+   { "topic": "split", "lines": ["We don't start with the first scene. We start with the one that scares us.", "Once that works, everyone sleeps."] },
+   { "topic": "launch", "lines": ["Someone always asks what happens if the lead gets ill.", "I've got a name, a phone number and which tram they'd catch."] },
+   { "topic": "ask", "lines": ["The director says make it sadder. I ask which minute.", "There's always one minute."] } ] },
+  { "name": "Remy", "job": "Looks after the green", "habit": "idle", "day": { "morning": "look", "lunch": "bench", "evening": "chat" }, "stories": [
+   { "topic": "scope", "lines": ["I asked for a week to do the green and got a day. So I did the gate.", "Everybody comes in by the gate."] },
+   { "topic": "test", "lines": ["A new plant gets one bed for one season.", "Twice it was eaten overnight. I was glad it was only the one bed."] },
+   { "topic": "ask", "lines": ["They told me the grass was dying. I went and found whoever mows it.", "They'd been told to skip the wet corner. Nobody had passed it on."] } ] },
+  { "name": "June", "job": "Delivers the mail", "habit": "read", "day": { "morning": "errand", "lunch": "meal", "evening": "bench" }, "stories": [
+   { "topic": "ask", "lines": ["The map says there are nine doors on my lane. There are eleven.", "If you want to know how a place runs, walk it with whoever does it every day."] },
+   { "topic": "design", "lines": ["Easy letters go through the slot. For the odd ones, I knock.", "I don't guess with the odd ones. People mind about those."] },
+   { "topic": "launch", "lines": ["When we got new sorting shelves, we kept the old ones two more weeks.", "We needed them twice. I slept fine."] } ] },
+  { "name": "Otis", "dog": "scruff", "job": "Retired bookkeeper", "habit": "think", "day": { "morning": "bench", "lunch": "meal", "afternoon": "look" }, "stories": [
+   { "topic": "exec", "lines": ["My old boss read one page, so I wrote one page.", "What it costs, what it saves, what I needed. It got signed in the hallway."] },
+   { "topic": "ask", "lines": ["I'd ask what a thing cost them last month. If they didn't know, I asked who did.", "There's always a Margaret. Find Margaret."] },
+   { "topic": "scope", "lines": ["One year we wrote down everything we weren't going to do.", "People argued with it. That's how we found out what they cared about."] } ] },
+  { "name": "Luz", "job": "Electrician", "habit": "write", "day": { "morning": "errand", "lunch": "chat", "night": "look" }, "stories": [
+   { "topic": "design", "lines": ["I label every switch, even the ones I'd remember.", "It's for whoever comes at two in the morning after I've moved away."] },
+   { "topic": "test", "lines": ["I test with the kettle, the heater and the oven all on.", "Nobody ever calls me about a quiet Tuesday."] },
+   { "topic": "split", "lines": ["Power first, then lights, then the pretty lamps.", "I started with the lamps once. I had to open the wall back up."] } ] },
+  { "name": "Kai", "job": "Bike courier", "habit": "phone", "day": { "morning": "errand", "lunch": "bench", "evening": "errand" }, "stories": [
+   { "topic": "ask", "lines": ["A shop told me deliveries were slow, so I stood by their door for an hour.", "The doorbell was broken. That was all it was."] },
+   { "topic": "launch", "lines": ["My first week in a new part of town, I carry half a bag.", "I learn the dogs. Then I carry the lot."] },
+   { "topic": "scope", "lines": ["They asked if I could also do Sundays, parcels and fish.", "I said parcels now, and we'd talk about the fish."] } ] },
+  { "name": "Wes", "dog": "bramble", "job": "Carpenter", "habit": "cross", "day": { "morning": "meal", "lunch": "chat", "afternoon": "errand" }, "stories": [
+   { "topic": "ask", "lines": ["People ask me for a shelf. I ask what's on the floor right now.", "Half the time it's a cupboard they're after."] },
+   { "topic": "split", "lines": ["I cut the piece everything else leans on first.", "If that one's off, the rest is firewood."] },
+   { "topic": "design", "lines": ["I could make it clever. I make it so their cousin can fix it.", "I won't be there when the hinge goes."] } ] },
+  { "name": "Gia", "job": "Runs a cafe", "habit": "phone", "day": { "morning": "errand", "afternoon": "bench", "evening": "chat" }, "stories": [
+   { "topic": "test", "lines": ["Before we opened, I had a friend come in and be the worst customer she could.", "She sent back the water. We learned a lot."] },
+   { "topic": "ask", "lines": ["I ask whoever washes up what people leave on their plates.", "The menu got a lot shorter after that."] },
+   { "topic": "launch", "lines": ["We opened with four tables and a rope across the rest.", "The rope came down after three days with nobody in tears."] } ] },
+  { "name": "Lou", "job": "Mends clocks", "habit": "think", "day": { "morning": "look", "lunch": "bench", "night": "chat" }, "stories": [
+   { "topic": "ask", "lines": ["They tell me the clock's slow. I ask, slow next to what?", "Once it was right, and every other clock in the house was fast."] },
+   { "topic": "design", "lines": ["Some clocks need a new spring. Most need winding.", "I try winding first. It's a cheaper day for everybody."] },
+   { "topic": "exec", "lines": ["I say what I know, what I'm guessing, and which day I'll be sure.", "People can wait if they know what for."] } ] },
+  { "name": "Ash", "job": "Coaches the under-nines", "habit": "clap", "day": { "afternoon": "chat", "evening": "look", "lunch": "meal" }, "stories": [
+   { "topic": "split", "lines": ["They can't learn the whole game by Saturday. They can learn to pass.", "Next week we'll do something with the ball after we've got it."] },
+   { "topic": "test", "lines": ["I count one thing a week, or I'm only shouting.", "This week it's who looked up before they kicked."] },
+   { "topic": "exec", "lines": ["When we lose, I ring the parents before the kids get home.", "It's a short call. They've been nicer to me ever since."] } ] },
+  { "name": "Edie", "job": "Tailor", "habit": "idle", "day": { "morning": "bench", "lunch": "errand", "evening": "look" }, "stories": [
+   { "topic": "ask", "lines": ["A bride told me she wanted something classic. I put out three photos and watched her face.", "She picked the one with pockets."] },
+   { "topic": "scope", "lines": ["I pin it before I cut it.", "Pins come out. I've never managed to uncut anything."] },
+   { "topic": "test", "lines": ["I make people sit down in it. Everyone looks fine standing up.", "You'd be amazed what goes at the seat."] } ] }
+ ],
+ "chats": [
+  { "when": ["night"], "lines": ["I swear that bakery was dark a minute ago.", "The first batch goes in while the rest of us are asleep.", "Can you tell what they're making?"], "reply": ["Cinnamon, you think?", "I'll get up early. Save us a place in line."] },
+  { "when": ["night"], "lines": ["There's the light again, over the roofs.", "Three flashes. Is someone taking pictures?", "What do you think it is?"], "reply": ["The tram? Let's wait and see.", "There! Three windows going past. Good eye."] },
+  { "when": ["park"], "lines": ["A gull took my sandwich right out of the bag.", "That one on the post? It's got lettuce on its head.", "Should we guard the other half?"], "reply": ["Good idea. You watch the sky.", "I'll split what's left three ways."] },
+  { "when": ["morning"], "lines": ["The flower stall was empty when I came through.", "I saw someone carrying armfuls of tulips toward the tram.", "Did you see where they went?"], "reply": ["The platform? That makes sense.", "It's the driver's last run today. We should go and wave."] },
+  { "when": ["evening"], "lines": ["We've walked this block twice. Where did we leave the bikes?", "We sat by the fountain first. Then we came here.", "Any ideas?"], "reply": ["You saw us on the tram?", "Oh, of course. The bikes are at home."] },
+  { "when": ["lunch", "afternoon"], "lines": ["I'm trying to sketch the clock tower.", "You've drawn everything except the clock.", "Will you keep an eye on the time for me?"], "reply": ["You're right, we can hear it from here.", "Listen for the bell. That's the end of our break."] },
+  { "when": ["morning", "lunch", "afternoon", "evening"], "lines": ["They asked for a faster boat. I asked where it was going.", "And?", "Across the pond. What would you have asked?"], "reply": ["What they do once they're across. I like that.", "They'd have said lunch. We could've built a bench."] },
+  { "when": ["morning", "lunch", "afternoon", "evening"], "lines": ["I made a list of forty things to fix in the hall.", "Which one would people notice by Friday?", "That's what I'm asking you both."], "reply": ["The door that sticks. Everyone uses that door.", "Right. Door this week. The list can wait."] },
+  { "when": ["morning", "lunch", "afternoon", "evening"], "lines": ["The new oven works every time I try it.", "What do you try it with?", "Toast. Is that enough, do you think?"], "reply": ["The worst thing on the menu? Oh. The souffle.", "I'll do ten and count the flat ones."] },
+  { "when": ["morning", "lunch", "afternoon", "evening"], "lines": ["We're late with the bandstand. I haven't told the mayor.", "When were you going to?", "Would you say it now, or wait until I know more?"], "reply": ["Now, with the new date and why. All right.", "I'd want to be told now, if it were me."] },
+  { "when": ["afternoon", "evening"], "lines": ["Everyone in the office says the form is easy.", "Did you ask anyone who fills it in?", "Who'd you go to first?"], "reply": ["Whoever did it this morning. That's quick.", "I'll take a seat next to them and keep quiet."] },
+  { "when": ["rain"], "lines": ["You said it wouldn't rain.", "I said it might not.", "Does that count as being right?"], "reply": ["Only if I'd said how sure I was? Fair.", "Six in ten. I'll say it next time."] }
+ ],
+ "doing": {
+  "bench": [["This is my favorite seat. I can hear the tram bell from here."], ["Five minutes sitting down, and I've remembered what I came out for."], ["There's room if you need a minute, too."], ["I do my best thinking here. Then I forget to write it down."]],
+  "meal": [["I asked for extra pickles. I think I got the whole jar.", "Want one?"], ["The baker saves the end of the loaf for me. It's the best part."], ["I missed the tram, so I ordered soup. I might miss the next one too."], ["I always say I'll try something new. Then I get the soup."]],
+  "fish": [["See that red float? Watch how it dips just before a bite."], ["Best catch I've had here was a pair of reading glasses.", "They fit, too."], ["You can't hurry it. You can pick a better spot, though."], ["If it goes under, give me a nudge. Last time I dozed off."]],
+  "wait": [["It's due. It's always due."], ["I can see it from here, two streets away. It can see me too."], ["I like the seat by the front window. Don't tell anyone."], ["If I miss it I walk, and I get there first about half the time."]],
+  "look": [["I've lived here for years and I still check the map."], ["Someone polished this. You notice when a thing gets looked after."], ["I'm meeting a friend here. One of us is early, or one of us is lost."], ["I like to stand here a minute before I go in anywhere."]]
+ },
+ "small": {
+  "rain": ["Everyone says they like the rain until it gets in their shoes.", "I left my umbrella on the tram. I leave them all on the tram.", "Smell that? That's the paving stones."],
+  "snow": ["Mind the step by the fountain. I found it earlier.", "I caught one on my tongue. I'm not sorry.", "It's quiet when it snows. You can hear people thinking."],
+  "fog": ["I said good morning to a lamp post.", "I know the way by the smell of the bakery.", "If you lose the street, listen for the tram."],
+  "night": ["Long day? You've got the look.", "I like the windows at night. You can see who's still at it.", "Last tram's not for a while. No need to run."],
+  "morning": ["Morning! You're up before the pigeons.", "First coffee. Ask me anything after the second.", "I like it before the doors open. Everybody's still nice."],
+  "lunch": ["If you haven't eaten, eat. Nobody asks good questions hungry.", "The line's short if you go now.", "I'm on my break. So is the pigeon."],
+  "afternoon": ["It goes quiet about now. Good time to knock on a door.", "I had a plan for today. It had three things on it.", "You look like you're off to ask somebody something."],
+  "evening": ["Everyone tells you more on the way out of the door.", "I wrote down what I got done today. It was more than I thought.", "Lamps are coming on. That's me finished."]
+ },
+ "again": ["You again! Good.", "Hello, you. How did it go?", "Back this way? Nice to see you.", "I was telling someone about you."],
+ "after": {
+  "good": ["Did you hear? {company} is a different place today.", "You're the one who was at {company}. They won't stop smiling.", "Whatever you did in there, do it again somewhere else!", "I saw you come out of {company}. That's a good walk you've got."],
+  "mixed": ["{company} says it's a start. From them, that's kind.", "I heard you gave {company} plenty to think about.", "Not bad in there! Go back when you've slept on it."],
+  "low": ["Tough one at {company}? They're a hard room.", "Everybody has one like that. Read your notes and go again.", "I'd get a coffee first. Then I'd look at what they told you."],
+  "left": ["Out for some air? They'll keep your chair.", "Good idea. I think better when I'm walking too."],
+  "learn": ["Been practicing? It shows. You're counting on your fingers.", "The lights are always on in the Learning Center. I like that."],
+  "works": ["You've got pencil on your nose. Been at the Works?", "I heard the whistle from the Works. Was that you?"],
+  "docks": ["You smell of rope. Been down at the Docks?", "Did they let you load a boat? I've always wanted to."],
+  "yard": ["You've been in the Yard. You've got that wire-counting look.", "Did you get two things talking to each other over there?"],
+  "spire": ["You've been up the Spire! What can you see from there?", "My legs hurt just looking at the Spire."],
+  "medal": ["Is that new? It suits you.", "Look at that shine! You'll need a bigger jacket."]
+ },
+ "passing": [
+  "I asked who does the job when they're off sick. That's who I went to see.",
+  "She drew it on a napkin first. Everyone finally talked about the same thing.",
+  "We picked the smallest piece that somebody would miss.",
+  "I asked how they do it today. It took an hour, and I'm glad I did.",
+  "He said yes to everything. Now he's got eleven things and no Friday.",
+  "I like someone who tells me what won't be ready.",
+  "Ask what happened last time. There's always a last time.",
+  "They let two streets try it before the rest of us.",
+  "I said how we'd switch it off before I said what it does.",
+  "Who's going to look after it once you've gone? Nobody ever asks that.",
+  "I tried it on the worst day we had, and it held up.",
+  "She said, tell me what I'd see if it was working. Good question, that.",
+  "I read it back to them in my own words. They changed half of it.",
+  "If a rule would do it, I'd use the rule."
+ ],
+ "run": ["Whoa! Where's the fire?", "Go on, go on!", "Somebody's late.", "I felt the wind off that!"]
+}

@@ -35,7 +35,7 @@ export async function run(assert) {
       ok(c.wait === c.look + c.calls * c.ms, `${c.id}: the wait is the look-up plus every call in a row`);
       ok(c.options[c.answer] === (c.wait / 1000).toFixed(1) + ' s', `${c.id}: the answer is the right wait`);
       ok(c.options.length >= 3 && new Set(c.options).size === c.options.length, `${c.id}: three or four different waits`);
-      ok(c.whys.every((w, i) => i === c.answer || /one model call|leaves out the look-up|before every call/.test(w)), `${c.id}: every wrong wait says which slip it is`);
+      ok(c.whys.every((w, i) => i === c.answer || /one model call|leaves out the look-up|before every call|adds the target/.test(w)), `${c.id}: every wrong wait says which slip it is`);
       ok(c.steps.length === 3 && c.steps.every(s => s.length < 100), `${c.id}: the working is three short lines`);
       ok(c.miss === c.wait > c.target && (c.miss ? /misses/ : /fits/).test(c.steps[1]), `${c.id}: says whether it meets the target`);
       ok(JSON.stringify(napkinCase(seed)) === JSON.stringify(c), `${c.id}: the same seed gives the same card`);
@@ -49,7 +49,7 @@ export async function run(assert) {
     ok(Math.abs(c.bill - exact) / exact < 0.06, `${c.id}: the bill (${c.bill}) is the volume times the price (${exact})`);
     ok(c.options.length >= 3 && new Set(c.options).size === c.options.length, `${c.id}: three or four different bills to pick from`);
     ok(c.options[c.answer] === '$' + c.bill.toLocaleString('en-US'), `${c.id}: the answer is the right bill`);
-    ok(c.whys.every((w, i) => i === c.answer || (c.mode === 'tokens' ? /output tokens|thousand|one day|a year/i : /ten times|one day|a year/i).test(w)), `${c.id}: every wrong bill says which slip it is`);
+    ok(c.whys.every((w, i) => i === c.answer || (c.mode === 'tokens' ? /output (tokens|price)|input tokens|ten times|one day|a year/i : /ten times|hundred times|one day|a week|a year/i).test(w)), `${c.id}: every wrong bill says which slip it is`);
     ok(c.steps.length === 3 && c.steps.every(s => s.length < 100), `${c.id}: the working is three short lines`);
   }
   ok(modes.has('cents') && modes.has('tokens') && modes.has('latency'), 'the board gives cents-a-request, token and latency cards');

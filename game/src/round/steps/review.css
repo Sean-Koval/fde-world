@@ -1,0 +1,21 @@
+/* Sam's review: the question in hand, the player's own words in it, and the piece or the numbers it is about. The violet is
+   the ring Sam's pointing already has on the board, so a marked word and a ringed piece read as one thing. */
+.rv-two { --sam: #7a4fb5; --sam-soft: #ece2f7; }
+.rv-c { transition: box-shadow .15s; } .rv-c.on { box-shadow: 0 0 0 2px var(--sam), 0 2px 6px #0003; }
+.rd mark.rv-own { background: var(--sam-soft); color: var(--doc-ink); font-weight: 600; padding: 1px 4px; border-bottom: 2px solid var(--sam); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* the piece stays easy to find once the ring stops moving: the rest of the board steps back */
+.rv-b .bd-n { transition: filter .2s; } .rv-b:has(.bd-n.pointed) .bd-n:not(.pointed) { filter: saturate(.4) contrast(.7) brightness(1.18); }
+
+/* the exhibit: one row of the results, the way the evals step draws it */
+.rv-ex { margin: 10px 0 12px; padding: 8px 12px 10px; background: var(--doc-2); border: 1px solid var(--doc-line); }
+.rv-ex figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 13px; color: var(--doc-dim); } .rv-ex figcaption b { font-weight: 650; color: var(--doc-ink); }
+.rv-ext { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 4px 0; font-size: 14px; line-height: 1.4; } .rv-ext b { font-weight: 650; overflow-wrap: anywhere; } .rv-ext span { color: var(--doc-dim); white-space: nowrap; }
+.rv-ex .ev-w { margin: 6px 0 4px; }
+.rv-exk { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 0; font-size: 13px; color: var(--doc-dim); } .rv-bar::before { content: ''; display: inline-block; width: 3px; height: 12px; margin-right: 6px; vertical-align: -1px; background: #b4322c; }
+@media (prefers-reduced-motion: reduce) { .rv-c, .rv-b .bd-n { transition: none; } }
+.rv-ex p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; } .rv-ex .rv-exk { font-size: 13px; } .rv-ex .rv-fail { color: var(--doc-dim); } .rv-fail b { font-weight: 650; }
+.rd .rv-c > .say { margin-bottom: 8px; } .rd .stp-wide > #dlgbox .say { min-height: 1.6em; }
+.rv-ex.k-rules { --k: #1f7a77; } .rv-ex.k-model { --k: #b3611f; } .rv-ex.k-person { --k: #a5476c; } .rv-ex.k-sys { --k: #3a5f97; } .rv-ex.k-in { --k: #5d5468; } .rv-ex.k-out { --k: #3a7d46; } .rv-ex figcaption b::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: var(--k, transparent); } .rv-ex:not([class*="k-"]) figcaption b::before { display: none; }
+/* the board stays beside the questions: a pointed piece is in view while you answer about it */
+@media (min-width: 1181px) { .rv-two:not(.one) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } .rv-two:not(.one) .rv-b { position: sticky; top: calc(var(--top-h, 54px) + 10px); } .rd-main:has(.gd-tip) .rv-two:not(.one) .rv-b, #round:has(.gd-tip) .rv-two:not(.one) .rv-b { top: calc(var(--top-h, 54px) + 74px); } .rv-two:not(.one) .rv-q { grid-template-columns: minmax(0, 1fr); } }

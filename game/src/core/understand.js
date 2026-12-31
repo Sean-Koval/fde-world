@@ -156,6 +156,7 @@ export const briefWord = (sc, w) => { const st = stems(w); return st.size > 0 &&
 // with "that" or "it": the player is asking about the last answer.
 const FOLLOW = /^(and |so |ok,? |okay,? |hmm,? )?(why( is that| not| so)?|how come|how so|how many|how much|how often|how long|since when|what for|says who|who|which ones?|what else|is that (normal|a lot|typical|good|bad|new)|where (does|did) (that|this|the [\w%,.$]+)( number| figure| stat| data| estimate)? come from|how do you know( that)?|how (is|was) (that|it) (counted|measured|calculated))[?.! ]*$/;
 const DEIXIS = /\b(that|this|it|those|these|them|there)\b|^where does (the|all the|all that) time go/;
+export const bareFollow = q => FOLLOW.test(lc(q).trim()); // nothing in it but "why is that?"
 export const isFollow = q => { const t = lc(q).trim(); return FOLLOW.test(t) || (toks(t).length <= 6 && DEIXIS.test(t)); };
 
 // Numbers the player quotes ("where does the 41% come from?"). extra: the brief's public-number lines that contain

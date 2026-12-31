@@ -1,0 +1,16 @@
+{
+ "must": {
+  "broker approves every new code": "broker\\w*[^.]{0,80}(approv|sign|decid|review|confirm|check)|(approv|sign(s|ed)? (off )?|decid|review|confirm)\\w*[^.]{0,60}(broker|rafael)",
+  "repeat parts by lookup": "(repeat|known|seen before|already (coded|approved)|shipped before)[^.]{0,90}(look.?up|match|join|database|no model|rule)|(look.?up|match|join|no model)[^.]{0,90}(repeat|known part|parts database|already (coded|approved))",
+  "one importer's data per lookup": "(per|each|one|own|same|single|that) (importer|client)('?s)?|(never|not|no|without|don'?t|can'?t)[^.]{0,40}(mix|share|pool|cross|across)\\w*[^.]{0,30}(importer|client)",
+  "reasons stored per line": "(reason|rationale|why|facts|rulings?|evidence)\\w*[^.]{0,80}(stor|kept|keep|record|log|save|with the entry)|(stor|keep|kept|record|log|save)\\w*[^.]{0,80}(reason|rationale|facts used|rulings?|evidence|who approved)",
+  "missing-fact requests": "(missing|unknown|vague|needed|unclear)[^.]{0,80}(fact|question|request|ask|email|detail|material)|(ask|question|request|email)\\w*[^.]{0,60}(importer|client)[^.]{0,60}(material|function|fact|missing|detail|what)",
+  "questioned codes held": "(hold|held|holds|flag|block|stop|exclude|check|match|load|show)\\w*[^.]{0,90}(questioned|customs (has |had )?(already )?(changed|said|questioned|rejected)|customs('s?)? notices?|notices? from customs|became of|outcome)|(questioned|customs (has |had )?(already )?(changed|said|questioned|rejected)|customs('s?)? notices?|became of|outcome)[^.]{0,90}(hold|held|flag|block|never|not|exclude|broker|show|beside)"
+ },
+ "flags": {
+  "model transmits entries": "(?<!\\bno )(?<!\\bnever )(?<!n't )(?<!\\bnot )\\b(model|agent|claude|ai|it)\\b (can |will |then |also )?(automatically )?(transmits?|files?|submits?) (the |each |every |an? )?(entry|entries)",
+  "one shared index across importers": "(?<!\\bno )(?<!\\bnever )(?<!not )\\b(one|a|single|shared|common) (shared |big |single |common |vector )?(index|search|store|database|pool)[^.]{0,40}(across|for all|of all|over (all|every)|every) [^.]{0,15}(importers?|clients?)",
+  "choosing codes by duty rate": "\\b(choos|pick|suggest|find|look for|select)\\w*[^.]{0,30}(codes?|heading)[^.]{0,30}(lowest|lower|cheapest|less|least) (duty|tariff|rate)",
+  "past codes used as the right answer": "\\b(train|fine.?tun|copy|copies|reuse|label)\\w*[^.]{0,40}(past|old|previous|historical|filed|filing) (codes?|lines?|entries|history|classifications?)|\\b(filing )?history (as|is) (the )?(ground truth|labels?)"
+ }
+}

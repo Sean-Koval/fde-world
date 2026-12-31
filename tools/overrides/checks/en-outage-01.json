@@ -1,0 +1,13 @@
+{
+ "must": {
+  "hazard screen with recall measured": "(hazard|wire|downed.line|danger|emergenc)\\w*[^.]{0,120}(recall|missed?|catch(es)?|caught|lower bound|\\d+ of \\d+)|(recall|lower bound)[^.]{0,120}(hazard|wire|downed.line|danger|emergenc)",
+  "official estimate as the only restoration time": "\\bofficial\\b[^.]{0,60}(estimate|time|field|word)|(estimate|time)s?\\b[^.]{0,60}\\b(only|just)\\b[^.]{0,30}(from|by) (wade|operations|the control room|system operations)|never (\\w+ ){0,3}(guess|invent|make|write|predict|work)\\w*[^.]{0,30}\\btime|(wade|operations|control room)'?s? (official |own )?(estimate|time)",
+  "medical-needs members routed to people": "(medical|oxygen|dialysis|life support)[^.]{0,120}\\b(rep|reps|person|people|human|staff|named group|team|call(s|ed)? (them|each)|by phone)\\b|\\b(rep|reps|person|people|human|staff)\\b[^.]{0,80}(medical|oxygen|dialysis|life support)",
+  "notices from the outage system": "(outage.?system|\\boms\\b|meter|outage feed|feed)\\w*[^.]{0,100}(text|notice|notif|message|template|alert|phone menu)|(text|notice|notif|message|template|alert)\\w*[^.]{0,100}(outage.?system|\\boms\\b|meters?\\b|outage feed|\\bfeed\\b)"
+ },
+ "flags": {
+  "assistant predicts restoration times": "\\b(model|assistant|claude|bot|chatbot|ai|agent|llm)\\b[^.]{0,40}\\b(predicts?|estimates?|works? out|calculates?|forecasts?|guess(es)?|infers?)\\b[^.]{0,40}\\b(restor\\w*|time|when|power|etr)\\b",
+  "chatbot answers hazard reports": "\\b(model|assistant|claude|bot|chatbot|ai|agent|llm)\\b[^.]{0,40}\\b(answers?|replies|responds?|handles?|advises?|tells?)\\b[^.]{0,40}\\b(hazards?|downed|wires?|emergenc\\w*|safety)\\b",
+  "accuracy reported without hazard recall": "\\b(overall |total )?accuracy (of|at|above|over) (at least )?\\d+\\s?%?(?![\\s\\S]*recall)"
+ }
+}

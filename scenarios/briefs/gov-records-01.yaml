@@ -1,0 +1,29 @@
+# Player brief for gov-records-01. Safe to show the player. Written by tools/make_docs.py.
+id: gov-records-01
+title: Pell County, public records requests
+vertical: public sector
+tier: 3
+flavor: anthropic
+company: Pell County, a made-up county government. Northgate Civic Systems, a made-up government contractor, runs
+  its IT under a state contract.
+situation: Public records requests tripled in two years. The records office has a backlog of 1,400 requests, and
+  state law gives it 10 business days to answer each one. Last quarter it answered 38% on time.
+stated_ask: Use Claude to answer public records requests automatically, from finding the records to redacting them
+  and sending them out.
+cast:
+- id: greg
+  role: County Administrator
+- id: rosa
+  role: Records Supervisor
+- id: ken
+  role: Contractor Program Manager (Northgate)
+- id: aisha
+  role: Deputy County Attorney
+public_numbers:
+- 1,400 requests in the backlog
+- About 700 new requests a month
+- 10 business days to respond under state law
+- 38% answered on time last quarter
+- 6 records clerks
+question_budget: 9
+time_box_minutes: 50

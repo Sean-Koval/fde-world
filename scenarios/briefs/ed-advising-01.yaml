@@ -1,0 +1,26 @@
+# Player brief for ed-advising-01. Safe to show the player. Written by tools/make_docs.py.
+id: ed-advising-01
+title: Wynmoor Community College District, transfer and course planning
+vertical: education
+tier: 3
+flavor: anthropic
+company: Wynmoor Community College District, a made-up district of four community colleges.
+situation: Students wait about three weeks for an advising appointment, and students who transfer to a four-year
+  university keep losing credits on the way.
+stated_ask: Use Claude to give every student an advising assistant that builds their course plan and tells them
+  which credits will transfer, so advisors can focus on the hard cases.
+cast:
+- id: lorraine
+  role: Vice Chancellor of Student Success
+- id: ines
+  role: Lead Transfer Advisor
+- id: szabo
+  role: District Registrar
+- id: hollis
+  role: Director of Enterprise Applications
+public_numbers:
+- 31,000 students across four campuses
+- 34 academic advisors
+- About 1,150 students transfer to a four-year university each year
+question_budget: 12
+time_box_minutes: 50

@@ -28,8 +28,46 @@ held still, so pictures repeat exactly.
   pixels in magenta when a view fails. When an art or layout change is wanted, look at the new pictures, then
   `node tests/world/screens.mjs --no-build --update` saves them as the new goldens; commit those with the change.
 
-The minimap and the full City Map follow the season too (`game/src/world/minimap-colors.js`): fresh lawns with
-blossoms in spring, olive lawns with fallen leaves in fall, snow, a frozen pond and snowy roofs in winter.
+### 3D buildings, walls and light
+
+One model per building (`tools/art/vol`, see its README) gives everything the game knows about it, so what you see and what
+stops you always agree. `python3 tools/art/vol/export.py` writes the pictures and `world/bld3d-meta.js`.
+
+- `world/bld3d.js` stands a building in the city (`standBuilding`) or a side area (`standInZone`): day picture, lit windows
+  after dark, snow, shadows that turn with the hour, smoke and beacons.
+- `world/solid.js` is feet against walls, with no Phaser in it: `SolidIndex.hits` (can feet stand here?), `wallsAhead` (never
+  walk into a wall), `cornerSlip` (round a clipped corner), `atEntrance` (at the door, by its own steps), `feetBetween` (the
+  walk grid's check for walls thinner than a tile).
+- `lot.door` is the foot of a building's steps and `lot.sill` the top of them.
+- `world/bldlights.js` paints each building's pool of light on the ground; `lightsOf()` gives the same lights as data.
+- `floors/outside.js` paints what a company's office windows look out on: its real street, live (docs/FLOORS.md).
+- `world/zoneway.js` finds the way round things for a tap in a side area. The city has its own walk grid.
+- `world/hamlet.js` holds Harbor Park's homes and shops: what stands where, and what you hear when you knock.
+- The tram and its shelters come from `tools/art/vol/tram.py` (`world/tram-meta.js`).
+
+Tests: `boundaries.test.mjs` walks every wall, rail and step pixel by pixel with no browser; `boundaries.mjs` does it with the
+game's own movement; `entrance.mjs`, `doors.mjs` and `zoneway.test.mjs` cover steps, doors and taps.
+
+### The painted maps
+
+The World Map, the City Map (M), the minimap and the side zones' small maps are one painting at different sizes:
+
+- `world/mapdata.js` lists what stands where on the shared map (`worldgeo.js` tiles) and how you stand with each company
+  (`weekly`, `played`, `open`, `locked`; one to three stars for Lean hire, Hire, Strong hire).
+- `world/mapart.js` paints any window of it at any number of pixels a tile. `terrain()` works out the lie of the land,
+  the sea, the stream, the roads and the woods once per page; `paintMap()` draws a window of that. Its colours are the
+  ramps in `minimap-colors.js` (`mapPalette(season)`); the state colours every map shares are there too.
+- `world/mapicons.js` brings each building's 3D art (`bld3d-meta.js`, the `bld_*.png` atlases) down to icon size and keeps
+  it crisp. A plain block stands in for the moment before the art has loaded.
+- `world/maplabels.js` finds a spot for every name so none covers another, a building, the pin or the edge (pure).
+- `world/maproute.js` works out the way from where you stand to any place or door, on foot and by tram (pure).
+- `world/mapview.js` is the map you can use: pan, zoom, pinch, arrow keys, names as buttons, the pin and the route. The
+  World Map sheet (`round/worldmap.js`) and the City Map (`hud/gamemenu.js`) each hold one. `world/minimap.js` draws the
+  two small maps.
+
+Paintings are kept (the last eight), so opening a map again costs no painting. The season is in every colour ramp: fresh
+lawns and blossom in spring, rust and gold woods in fall, snow, a frozen pond and white roofs in winter.
+Tests: `tests/world/maplabels.test.mjs` (names and routes, no browser), `worldmap.mjs`, `gamemenu.mjs`.
 
 ### Walkways and the tram (`tests/world/walkways.test.mjs`, `tests/world/tram.mjs`)
 
@@ -49,7 +87,7 @@ once they step off, stands still (see-through) with the player inside it, and le
 | Walk to a spot | Click the ground (A* path, dotted trail, target marker) | Tap |
 | Walk to a building | Click the building (goes to its door) | Tap |
 | Enter / interact | E, Space or Enter at a door; or click the bubble | Tap the bubble or the ENTER button |
-| Minimap | M, or the MAP button; click the map to enlarge | MAP button |
+| Minimap | MAP button; click the map (or M) for the City Map | MAP button; tap the map |
 | Notebook / menu | N / Esc (emit `hud:notes` / `hud:menu`) | buttons top right |
 | Rain toggle | R | - |
 | Sound / music / fullscreen | buttons top right | buttons top right (no fullscreen) |
@@ -58,10 +96,10 @@ once they step off, stands still (see-through) with the player inside it, and le
 Sound starts only after the first key or tap. Mute and music choice persist in localStorage
 (`fdeg2.world.mute`, `fdeg2.world.music`, `fdeg2.world.minimap`), all wrapped in try/catch.
 
-## Map legend (72 x 55 tiles of 16 px)
+## Map legend (72 x 58 tiles of 16 px)
 
-- The city is for walking: no roads and no cars. Where the roads were (rows 13, 32, 49 and columns 22, 47) run
-  paved promenades. Across each one, from the buildings on one side to the other: a two-tile walking lane, a
+- The city is for walking: no roads and no cars. Where the roads were (rows 13, 32, 51 and columns 22, 47) run
+  paved promenades. They run dead straight; the buildings along them stand at different depths (docs/CITY_DESIGN.md). Across each one, from the buildings on one side to the other: a two-tile walking lane, a
   furniture zone, a planting strip down the middle (grass with trees), a second furniture zone and a second
   walking lane. The bottom promenade has one lane on its south side. The walking lanes hold nothing at all; trees
   stand only in the strip; lamps, benches, bins, bike racks, café tables (in front of a few buildings) and two small
@@ -105,7 +143,7 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
 2. Placement is by vertical. A vertical with a slot in `DISTRICT_SLOTS` (`game/src/world/citymap.js`, block + slot
    index; each block has two slots 9 tiles wide) goes in the city; a vertical listed in `PARK_DISTRICTS`
    (`game/src/world/parkmap.js`) goes in Harbor Park, in the next free lot of its district (two each). A new
-   vertical needs a slot in one of them (and, for the park, a building drawn in `world/park-art.js`); anything with
+   vertical needs a slot in one of them (and, for the park, a 3D model in `tools/art/vol`); anything with
    no slot is left out with a console warning. `world/places.js placeOf(co)` says where a company stands.
 3. Run the smoke test and look at `tests/out/city-desktop.png`. Long names wrap to two sign lines; trailing words
    such as "Inc" are dropped first if the sign is still too narrow.
@@ -114,20 +152,39 @@ Sound starts only after the first key or tap. Mute and music choice persist in l
 
 The door of the Docks' Harbour Master's office, the Works' Drafting Hall and the Yard's Switch House takes you into a
 room: the same Zone scene restarted with `room: 'inside'` (`zone:goto {id, room, from}`, `z.goRoom(room, from)`).
-Rooms are in `game/src/scenes/zone-rooms.js` (`ROOM_LAYOUTS`), 26 x 16 tiles, drawn to match the outside (its windows,
-colours and sign), with `fit: true` so the camera zooms in until the room fills the screen. Walk down through the
-doorway, or use the door spot, to come back out at the door (`from: 'inside'` spawns there, with no hint).
+Rooms are in `game/src/scenes/zone-rooms.js` (`ROOM_LAYOUTS`). The Harbour Master's office and the Switch House are drawn
+in `room-harbour.js` and `room-switch.js`, on `room-kit.js`: one angled room each, 26 x 16 tiles, with `fit: true` so the
+camera zooms in until it fills the screen. The Drafting Hall is a floor plan (`game/src/floors/side/works.js`, same format
+as the companies', see `FLOORS.md`), drawn and walked by `scenes/plan-room.js`; `floors/side/` also holds plans for the
+other two, whose people work in the drawn rooms. Everyone at work inside has a line or two of their own. Walk down through
+the doorway, or use the door spot, to come back out at the door (`from: 'inside'` spawns there, with no hint).
 
 - Harbour Master's office: Captain Ines Vale at the desk (talks about the jobs you have cleared), the manifest board
   (opens the job list, `hud:docks {view:'jobs'}`), the chart table (First Crate, `view:'drill'`) and the harbour log.
 - Drafting Hall: Teo Halden, design lead, the big drafting board (Draft and Test), the incident wall (Find the Break,
   `hud:works {game:'breaks'}`) and the plan chest (stars per level).
-- Switch House: Juno Okafor, switch operator (talks about your Yard rank), the signal board, the console (the Yard's
-  menu), the patch panel (Wire It Up, `hud:yard {game:'wire'}`), the log printer (Log Detective, `game:'logs'`) and the
-  service log cabinet (Career > Systems).
+- Switch House: Juno Okafor, switch operator (talks about your Yard rank), the console (the Yard's
+  menu), the patch panel (Map the Fields, `hud:yard {game:'map'}`), the night clock (Night Run, `game:'night'`), the log
+  printer (Log Detective, `game:'logs'`) and the service log cabinet (Career > Systems).
+
+The office and the Switch House are painted at 2x from a plan (`PLAN` in each file): the foot of the back wall and the
+edge of the front wall as points, so walls slant, step back or make a bay, and the wall's face is laid along them.
+`room-kit.js` turns the same points into what stops your feet (`wallSolids`), cuts windows as holes over a view that
+keeps the hour and the season, and stands furniture (`piece`) with its depth at its base; a base given as a `poly`
+stands at an angle. Raised floors are solid along their edge but for the steps. `def.draw(z, t)` draws what moves; with
+reduced motion it is drawn once and holds still.
 
 Tests: `node tests/world/rooms.mjs [--no-build] [--shots]` walks into each room, to every spot, uses each one and walks
 out, on desktop and phone.
+
+## The camera outdoors (`world/camera.js`)
+
+You stay near the middle of the window, with about as much to see ahead as behind, in the city, Harbor Park and the side
+zones. The camera rests while you move inside a small box, then glides after you at the same rate at any frame rate
+(`easeCamera`), and it never runs ahead of you. A place may lean the view toward what it is about, only through
+`leanOver()`, which keeps a lean small and spreads it over a long walk: 24 px over ten rows at the Docks, the tower at the
+Spire. A layout's `headroom` and `footroom` let the view look past the map's top or foot, so you aren't at the edge of the
+window at the end of a pier. Tests: `camera.test.mjs`, `docksview.test.mjs`.
 
 ## Side zones: Decomposition Docks (south)
 
@@ -138,24 +195,34 @@ Layout in `game/src/scenes/zone-docks.js`, logic in `game/src/core/docks.js`, th
   (rows 9 to 17), water below with a long pier (columns 20 and 21) and a short one (7 and 8). The Harbour Master's
   office (west) is a room you walk into (see "Business insides" above); the cargo ship MV First Slice is moored east of the long pier (stand by the gangway
   to load); a crane stands over the berth. Office, crane and ship use the occluders, so you can walk behind them.
+- What stands on the quay keeps to four groups against a wall, a building or the water (`docksProps` in `docksmap.js`), and
+  the walking lanes between them stay clear (`docksview.test.mjs`). Add to a group, not to the open ground.
 - Marlo, the dock hand, stands by the long pier with seven lines about decomposition and scoping.
 - The east edge (rows 11 to 15 of the quay path, `HARBOR_PARK` in zone-docks.js) leads to Harbor Park: walk off it
   and you come out on the park's west gate at the same height (`gateToDocksY` / `docksToGateY` in parkmap.js map
   the rows). The "Harbor Park" sign says so.
 - The ship carries one pennant per job, lit once you clear it (two stars or more); after a sailed job (`docks:sail`)
   the ship sails off east and a fresh one comes in. `docks:progress` redraws the pennants.
-- Load the Ship: 12 jobs at fictional companies in four levels (Deckhand, Loader, Mate, Harbour master). Load the v1
-  crates, leave the decoys (gold-plating, out of scope, premature optimisation, needs a customer decision), load
-  each crate after what it needs, and fit the hold in days. Levels 1 and 2 show what each crate needs; level 3 jobs
-  change when you first press Sail (the hold shrinks, crates are cut, blocked or added); level 4 jobs hide one
-  dependency that one of Marlo's three questions reveals. Stars: no mistakes 3, one mistake 2, more 1. A level opens
-  when two jobs of the level before have two stars or more. Keys: crates are buttons (Tab, Enter), S sails,
-  Backspace unloads the last crate.
-- First Crate: eight quick picks, "which of these two crates loads first?", from the jobs' dependencies.
-- Saved in `fdeg2.docks` (best stars per job, First Crate best). Both games add `decomp` entries to the skill map's
-  "Decomposition and first slice".
-- Tests: `node tests/round/docks.test.mjs` (every job solvable, the reference earns three stars, decoys, order,
-  changes and hidden dependencies caught) and `node tests/world/docks.mjs` (desktop and phone play-through).
+- Load the Ship: 12 jobs at fictional companies in four levels (Deckhand, Loader, Mate, Harbour master). Each voyage
+  draws two to four facts the customer told you, and each fact moves crates, so last time's answer doesn't fit. Every
+  crate goes in one of three places: now (v1 needs it), blocked (somebody has to say yes) or later. The "now" crates
+  are put in order on a chart of days with three lanes: your crew, their people (one thing at a time each) and requests
+  that wait on their own. `core/docks-plan.js` runs the days: a crate waits for what it needs (`after`), is done twice
+  when started before its measure is agreed (`redo`), or reaches people unmeasured (`harm`). The sailing day is the best
+  plan it can find plus a day or two. Levels 1 and 2 show the waits on the chart. From level 3 the chart doesn't,
+  one or two facts only come out if you ask (two or three questions), and news lands about a third of the way in:
+  what is done or under way is locked and you plan the rest again. One star each for a working first release, the right
+  cargo (one mistake allowed) and being on the day with nothing done twice or too early. Then two questions about your own
+  choices; three stars and both right marks the job Defended (`dv` in the save). A level opens when two jobs of the
+  level before have two stars or more. Keys: N, B and L sort the crate you are on, the arrow keys move the picked
+  crate, S sets sail; crates on the chart can be dragged.
+- First Crate: eight quick calls. One thing the customer said and two crates: which goes first, or both at the same time?
+- Content is in `core/docks-jobs.js` (crates, facts, changes per job), words in `core/docks-tell.js`, the harbour picture in
+  `core/docks-scene.js`, and `core/docks-bots.js` holds players made of rules that the tests use.
+- Saved in `fdeg2.docks` (best stars per job, First Crate best, defended marks). Both games add `decomp` entries to the
+  skill map's "Decomposition and first slice".
+- Tests: `node tests/round/docks.test.mjs` (every job can be sailed for three stars, each mistake costs its own star, the
+  news, old saves, and a careful reader against six shortcuts) and `node tests/world/docks.mjs` (desktop and phone).
 
 ## Harbor Park (second business park)
 
@@ -168,21 +235,19 @@ other map, and `create()` resets every per-place field). Places, tram stops and 
   central green with a fountain sits inside the tram loop, and five campuses hang off one ring of paths, each with a
   signpost: Campus Commons (education, top left), Telecom Hill (telecom, top right), Power & Grid (energy, right),
   Retail Row (retail, bottom centre) and Freight Yard (logistics, bottom left). Two companies per campus.
-- Buildings are drawn in code into the `park_art` canvas texture (`world/park-art.js`) with the same frame data as
-  the atlas (door, footprint, sign plate, lit windows), so doors, signs, padlocks, the weekly arrow, walk-behind
-  and night windows work exactly as in the city: an outdoor goods store with a kayak, a catalog warehouse with
-  parcel lockers, a freight shed with roll-up doors, a stone customs house, a substation yard with its control
-  house, a solar depot, a copper broadband office with dishes, glass offices under a lattice mast, a college with a
-  clock tower and a school with a bell cupola. Snow is painted onto the roofs in winter (`applyParkSeason`).
+- Buildings are 3D models like the city's (`tools/art/vol/m_park_a.py`, `m_park_b.py`), so doors, signs, padlocks, the weekly
+  arrow, walk-behind, night windows and snow work exactly as in the city.
+- Districts: each has a few things and a shrub of its own (`world/park-districts.js` says what and where,
+  `park-district-art.js` draws them at 2x for each season into one canvas, `park_kit`).
 - Life: walkers on the paths, sailboats, a motorboat and a cruising boat, gulls, water glints, a turning wind
-  turbine with a red night light, trucks and pallets in the Freight Yard (`Harbour` class in park-art.js).
+  turbine with a red night light, trucks and pallets in the Freight Yard (`world/harbour.js`, `world/park-art.js`).
 - Getting there: the tram (a stop on the green, "Ride to the city" back) or on foot from the Docks' east edge to
   the park's west gate on the boardwalk (and back). The ride: press E at the stop, the tram glides in if it is
   not already standing there (at most about 0.7 s, real time), you step aboard, the screen irises closed and the
   other place opens with you on its platform. Any key or tap skips the glide. Under 2 s in all.
 - The weekly marker, the HUD arrow and Locate point at the stop you ride from when this week's company is in the
   other place, and the HUD weekly label adds "by tram". "Go to" from the full map walks to the tram stop. Back to
-  HQ from the park rides you home. The World Map has a Harbor Park cell (route text, "You are here"), the full map
+  HQ from the park rides you home. The World Map shows Harbor Park (its companies, the route, "You are here"), the full map
   and the minimap show the place you are in, and the career map shows the park's districts under the city's.
 - Position is saved with its place (`fdeg2.world.pos`), so a reload in the park resumes in the park.
 - Tests: `node tests/world/park.test.mjs` (map logic: placement, lanes, doors reach the paths, one network from the
@@ -255,14 +320,14 @@ in `townsfolk.json`.
 
 Walk off a west road end of the city. Files: `game/src/scenes/zone-works.js` (layout), `game/src/core/works.js`
 (rules and saved state, no DOM), `game/src/round/works.js` + `works.css` (the sheet, bus `hud:works`).
-Tests: `node tests/round/works.test.mjs` (logic) and `node tests/world/works.mjs [--no-build] [--shots]` (in the page).
+Tests: `node tests/round/works.test.mjs` and `worksreview.test.mjs` (logic) and `node tests/world/works.mjs [--no-build] [--shots]` (in the page).
 
 - Layout (40 x 28 tiles): a paved campus with the Drafting Hall (a room you walk into, see "Business insides"), the Test Rig (a wind tunnel
   where packets of traffic stream through and now and then one drops; its console opens Find the Break), four blueprint
   tables (one per level, covered until the level opens; star pips show progress) and Wren, the chief draftsperson
   (six lines on AI system design). The way back is the path east; walking off the right edge returns you to the same
   west road. The hall and the rig block only their ground base (walk-behind occluders), like the Yard's Switch House.
-- Draft and Test: 12 fictional customer briefs in 4 levels (Drafting basics, Load and trust, Regulated, Curveballs).
+- Draft and Test: 14 fictional customer briefs in 4 levels (Drafting basics, Load and trust, Regulated, Curveballs).
   Each brief states requirements (live latency target, cost cap, documents, writes, approvals, untrusted input,
   personal data, account-specific answers, public access, spikes, slow model, EU residency, audit, proof of quality).
   The board has an 8-slot request path (order matters: users left, done right) and a 4-slot watch rail. Parts:
@@ -270,12 +335,38 @@ Tests: `node tests/round/works.test.mjs` (logic) and `node tests/world/works.mjs
   tool write; rail: evals + monitoring, audit log, EU region lock, timeouts + fallback. Place by tap-then-tap, drag
   (pointer events, works with touch), or keys (Enter on a part then a slot; Delete removes). Live meters show p95
   latency and cents per request against the brief's targets.
+- Design review, on every brief: `core/worksreview.js` (rules and grading), `core/worksreview-data.js` and
+  `worksreview-more.js` (people, numbers, questions, strong answers), `round/worksreview.js` (the screen). Before any
+  traffic runs, three people from the customer each ask one question, with a pin on the part they mean. The player answers
+  in their own words, takes the part off, or once a review shows them a day without it. A half answer gets one follow-up.
+  Scripted grading listens for ideas (what it does here, where it shows in their business, what it costs) and Claude's
+  grade moves it by a point at most, with a real quote. Three stars: it holds, nothing on it is spare, and two of three
+  answers held up. Stars from before stay; the `defended` seal and the skill map only come from reviews. Find the Break is
+  practice (`tag` on the drill record, `core/career.js`).
+  - Right words, wrong idea: `core/worksreview-mix.js` lists what people get wrong about each part ("evals fix the bad
+    ones") with one line that puts it right. An answer built on one fails, and the player reads that line.
+  - Said back: an answer that passes is said back three ways (`core/worksreview-back.js`) and the player taps the one they
+    mean. A wrong one takes back the pass. It is skipped when Claude graded the answer.
+  - A second go keeps the answers that were accepted, as long as the drawing under them still fits (`kept` in the save).
+  - Tests: `node tests/round/worksreview.test.mjs`. `worksreview.answers.json` has been tuned against.
+    `worksreview.fresh.json` (392 answers, all briefs, by a writer who never saw the grader) has not: strong 87 of 98,
+    filler 2 of 98, wrong 50 of 196 pass on words alone. In a trial where a reader who believed each wrong answer picked
+    the version they meant, about 21 of the 196 would have got through. Don't tune on it, or replace it if you do.
+- Live traffic (`core/flow.js`, drawn by `runFlow` in `round/board.js`, see `docs/BOARD.md`): requests
+  run along the drawing at the customer's real rate while it is being drawn. A dial goes from a normal day to their worst
+  rush. It shows, and judges nothing: `simulate()` in `core/works.js` still decides what holds.
 - Run traffic: the brief's events run one by one (normal day, spike, flood, timeout, two customers same words, personal
   data, prompt injection, a write that matters, residency, audit, quality question, cost audit). Packets fly along the
   path to DONE, or stop red at the part that failed. Each break names the weakness and the principle. Stars by distinct
   weaknesses: none 3, one 2, more 1. A level opens when two briefs of the level before have 2+ stars. Level 4 briefs
   drop a curveball (a new requirement) once enough parts are placed, or before the first run.
 - Find the Break: four seeded cases, each a working design with one part removed, misplaced or added where it hurts,
-  and an incident. Pick the part that fails first (often not the missing one). 3 of 4 clears it.
+  and an incident. Pick the part that fails first (often not the missing one), then the one change that fixes it. Each
+  change is run for a whole day, so exactly one of the three holds (`breakFixes`). A case counts when both are right, and
+  3 of 4 clears it.
+- Napkin board: a bill or a wait to work out. How many of the wrong figures sit below the right one is drawn first, so its
+  place among the four says nothing.
+- Look: `art/works-art.js` paints the hall, rig, tables, lanterns, beds and paving with `art/paint.js` (see
+  `docs/ART_CONTRACT.md`); `world/worksmap.js` holds the layout and the planting.
 - Saved in `fdeg2.works` (best stars per brief, Find the Break tries); both games count toward System design on the
   skill map (practice kind `works`). Test hook: `window.__works`.

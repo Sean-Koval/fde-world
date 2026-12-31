@@ -1,0 +1,128 @@
+/* Go-live: the numbers on the left, this week's story on the right; one column on a phone. */
+.rd .gl { display: grid; gap: 12px; align-items: start; }
+.rd .gl-story { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.rd .gl-weeks { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; margin-bottom: 10px; }
+.rd .gl-weeks i { font: 650 13px var(--body); text-align: center; padding: 4px 0; border: 2px solid var(--doc-line); background: var(--doc); color: var(--doc-dim); }
+.rd .gl-weeks i.done { background: var(--doc-line); color: var(--doc-ink); }
+.rd .gl-weeks i.now { background: var(--gold); color: var(--doc-ink); }
+.rd .gl-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.rd .gl-nums small { display: block; font-size: 13px; line-height: 1.3; color: var(--doc-dim); }
+.rd .gl-nums b { font-family: var(--pixel); font-size: 24px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.rd .gl-chart { display: block; width: 100%; height: auto; margin-top: 8px; }
+.rd .gl-chart text { font: 14px var(--body); fill: var(--doc-dim); }
+.rd .gl-chart .now { font-weight: 700; font-size: 14px; fill: var(--doc-ink); }
+.rd .gl-chart .ax { stroke: var(--doc-line-2); stroke-width: 1; }
+.rd .gl-chart .ref { stroke: var(--doc-line-2); stroke-width: 1; stroke-dasharray: 3 4; }
+.rd .gl-chart .ref.goal { stroke: var(--ok-d); stroke-width: 2; stroke-dasharray: 6 4; }
+.rd .gl-chart .ln { fill: none; stroke: var(--info-d); stroke-width: 2.5; }
+.rd .gl-chart .pt { fill: var(--info-d); stroke: var(--doc); stroke-width: 2; }
+.rd .gl-chart .seen { fill: var(--info-d); }
+.rd .gl-chart .held { fill: none; stroke: var(--info-d); stroke-width: 2; stroke-dasharray: 3 2; }
+.rd .gl-chart .back { fill: var(--no-d); }
+.rd .gl-chart .hit { fill: transparent; cursor: pointer; outline: none; }
+.rd .gl-chart .hit:focus-visible { stroke: var(--info-d); stroke-width: 3; }
+.rd .gl-chart .hit.kept { stroke: var(--doc-ink); stroke-width: 2; }
+.rd .gl-sum { margin: 4px 0 8px; } .rd .gl-sum small { display: block; font-size: 13px; line-height: 1.3; color: var(--doc-dim); }
+.rd .gl-cost { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; line-height: 1.4; }
+.rd .gl-cost li { display: flex; align-items: center; gap: 5px; }
+.rd .gl-cost li::before { content: ''; width: 10px; height: 10px; flex: none; }
+.rd .gl-cost .seen::before { background: var(--info-d); } .rd .gl-cost .back::before { background: var(--no-d); } .rd .gl-cost .held::before { border: 2px dashed var(--info-d); box-sizing: border-box; }
+.rd .gl-chart .hit.on { fill: color-mix(in srgb, var(--info-d) 10%, transparent); }
+.rd .gl-read { margin: 2px 0 10px; min-height: 1.5em; }
+.rd .gl .sm { font-size: 13px; }
+.rd .gl-faces { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 8px; }
+.rd .gl-faces > div { display: flex; gap: 8px; align-items: center; font-size: 13px; line-height: 1.3; }
+.rd .gl-faces b { display: block; }
+.rd .gl-faces .por { width: 40px; height: 40px; border-width: 2px; }
+.rd .gl-beat:focus, .rd .gl-end:focus { outline: none; }
+.rd .gl-mark { display: inline-grid; place-items: center; width: 24px; height: 24px; margin: -4px 6px -4px 0; vertical-align: middle; flex: none; }
+.rd .gl .from, .rd .gl-end .from { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.rd .gl-say { font-size: 15px; line-height: 1.5; margin: 6px 0 8px; max-width: 86ch; }
+.rd .gl-why { background: var(--doc-2); padding: 9px 12px; font-size: 15px; }
+.rd .gl-why.good { background: color-mix(in srgb, var(--ok-d) 10%, var(--doc)); }
+.rd .gl-why.bad { background: color-mix(in srgb, var(--no-d) 10%, var(--doc)); }
+.rd .gl-why small { font-size: 13px; color: var(--doc-dim); }
+.rd .gl-why q { font-style: italic; }
+.rd .gl-opts button { min-height: 44px; font-size: 15px; }
+.rd .gl-opts button:hover:not(:disabled) { background: color-mix(in srgb, var(--gold) 22%, var(--doc)); }
+.rd .gl-opts button:enabled:focus { outline: 3px solid var(--info-d); outline-offset: 2px; }
+.rd .gl-since:focus { outline: none; }
+.rd .gl-since .gl-pick { font-size: 14px; line-height: 1.45; margin: 4px 0 0; padding-left: 10px; border-left: 3px solid var(--gold-d, var(--gold)); }
+.rd .gl-news .gl-from { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd .gl-news li > div { min-width: 0; }
+.rd .gl-beat h2 { margin: 12px 0 6px; }
+.rd .gl-result { font-size: 15px; line-height: 1.5; margin: 8px 0 0; max-width: 86ch; }
+.rd .gl-since h2 { margin: 12px 0 0; }
+.rd .gl-news { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 20px; }
+.rd .gl-news li { display: flex; font-size: 14px; line-height: 1.45; }
+.rd .gl-news .gl-mark { margin: 0 8px 0 0; }
+.rd .gl-news p { margin: 2px 0 0; }
+.rd .gl-paper { background: var(--doc); border: 2px solid var(--doc-line); text-align: center; padding: 8px 12px 12px; margin: 8px 0 14px; }
+.rd .gl-paper small { display: block; font: 12px Georgia, serif; border-bottom: 1px solid var(--doc-line-2); padding-bottom: 5px; margin-bottom: 8px; }
+.rd .gl-paper b { font: 700 21px/1.25 Georgia, serif; text-wrap: balance; }
+.rd .gl-list { margin: 0; padding-left: 20px; }
+.rd .gl-list small { color: var(--doc-dim); font-size: 13px; }
+.rd .gl-past { padding: 4px 25px; }
+.rd .gl-past summary::before { content: '+'; width: 1em; font: 400 var(--t-md)/1 var(--pixel); }
+.rd .gl-past[open] summary::before { content: '-'; }
+.rd .gl-past summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 14px; }
+.rd .gl-past ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.rd .gl-log { display: grid; gap: 16px; padding-bottom: 14px; }
+.rd .gl-log h3 { margin: 0 0 8px; font: 400 var(--t-md)/1.2 var(--pixel); padding-bottom: 5px; border-bottom: 2px solid var(--doc-line); }
+.rd .gl-past p { margin: 2px 0 0; max-width: 66ch; }
+.rd .gl-past .gl-pick { padding-left: 10px; border-left: 3px solid var(--gold-d, var(--gold)); margin-top: 6px; }
+.rd .gl-past .gl-then { padding-left: 13px; color: var(--doc-dim); }
+.rd .gl-past li { display: flex; font-size: 14px; line-height: 1.45; }
+.rd .gl-story .in { animation: rd-rise .13s ease-out both; }
+.rd.calm-motion .gl-story .in { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rd .gl-story .in { animation: none; } }
+@media (min-width: 860px) { .rd .gl { grid-template-columns: minmax(340px, 400px) 1fr; } .rd .gl-board { position: sticky; top: calc(var(--top-h, 54px) + 8px); } }
+@media (max-width: 859px) { .rd .gl-board > .mute:last-child { display: none; } }
+
+.rd .gl-beat .from { margin: 0 0 8px; } .rd .gl-beat .from .tag { margin: 0 0 auto auto; }
+.rd .gl-case { margin: var(--s2) 0; padding: 9px 12px; border-left: 3px solid var(--doc-line-2); background: var(--doc-2); }
+.rd .gl-case p { margin: var(--s1) 0 0; font-size: 15px; line-height: 1.45; }
+.rd .gl-beat, .rd .gl-end, .rd .gl-board { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 859px) {
+  .rd .gl-story { grid-row: 1; }
+  .rd .gl-opts { grid-template-columns: 1fr; }
+}
+/* Keep both actions on one row so they leave room for the choices. */
+@media (max-width: 360px) {
+  .rd-main:has(.gl-opts) + .rd-dock .btn { padding-inline: var(--s2); }
+}
+
+/* What the person says now, and what the player's own board does about it: the two things to weigh before choosing. */
+.rd .gl-now { margin: 8px 0 0; }
+.rd .gl-guard { margin: 6px 0 0; padding-left: 10px; border-left: 3px solid var(--no-d); font-size: 15px; line-height: 1.45; }
+.rd .gl-guard.ok { border-left-color: var(--ok-d); }
+/* Room for the story and its four choices side by side, so a decision fits a laptop screen without scrolling. */
+@media (min-width: 1180px) {
+  body.in-round.rd-full .rd .wrap:has(> .gl), body.in-round.rd-full .rd-main:has(.gl) + .rd-dock .row { max-width: 1240px; }
+  .rd .gl-opts, .rd .gl-news.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rd .gl-opts:has(:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rd .gl-since .gl-pick { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rd .gl-story > .frame { padding-block: 14px; }
+}
+@media (min-width: 1180px) and (max-height: 860px) {
+  .rd .gl-story { gap: 10px; } .rd .gl-story > .frame { padding-block: 12px; } .rd .gl-opts button { padding-block: 8px; }
+  .rd .gl-beat .from { margin-bottom: 6px; } .rd .gl-beat .from .por { width: 42px; height: 42px; } .rd .gl-beat h2 { margin: 8px 0 5px; }
+}
+
+/* The question stays in the window. When a story is taller than the room above the bar, its choices rest on the bar and the
+   story scrolls behind them, so a decision never starts out of sight on a laptop. */
+@media (min-width: 860px) {
+  .rd .gl-ask { position: sticky; bottom: var(--dock-h, 68px); z-index: 1; margin: 0 -8px -12px; padding: 0 8px 12px; background: var(--doc); }
+  .rd .gl-ask::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 12px; background: linear-gradient(to top, var(--doc), transparent); pointer-events: none; }
+  .rd .gl-ask h2 { padding-top: 6px; }
+}
+/* A short window (most laptops with a browser's own bars): what came of the last choice moves over the numbers on the left, and the
+   decision has the whole height on the right. */
+@media (min-width: 1180px) and (max-height: 860px) {
+  .rd .gl { grid-template-columns: 360px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 10px 12px; }
+  .rd .gl-story { display: contents; }
+  .rd .gl-since { grid-area: 1 / 1; } .rd .gl .gl-board { grid-area: 2 / 1 / span 2; } .rd .gl:not(:has(.gl-since)) .gl-board { grid-row: 1 / span 3; }
+  .rd .gl-beat, .rd .gl .gl-end { grid-area: 1 / 2 / span 2; } .rd .gl-past { grid-area: 3 / 2; }
+  .rd .gl > .frame, .rd .gl-story > .frame { padding-inline: 20px; }
+  .rd .gl-news.two { grid-template-columns: minmax(0, 1fr); } .rd .gl-since .gl-pick { overflow: visible; white-space: normal; }
+}

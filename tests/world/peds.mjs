@@ -36,10 +36,10 @@ await sleep(500);
 const trials = await page.evaluate(async (x, y) => {
   const c = window.__world.city, out = [];
   // Hold business visits during the trials: a visit can take a test walker mid-walk and send it to a door,
-  // so it never reaches the player (seen as "never"). Use people who are on the street and not on an errand.
+  // so it never reaches the player (seen as "never"). Use people on the street with no errand and no outing with a friend.
   const nextVisit = c.visits ? c.visits.next : null;
   if (c.visits) c.visits.next = 1e12;
-  const peds = c.peds.list.filter(p => !p.away && !p.visit && p.s.visible).slice(0, 4);
+  const peds = c.peds.list.filter(p => !p.away && !p.visit && !p.activity && p.s.visible).slice(0, 4);
   if (c.peds.__clock == null) { const up = c.peds.update.bind(c.peds); c.peds.__clock = 0; c.peds.update = (dt, pl) => { c.peds.__clock += dt; return up(dt, pl); }; }
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
   for (let k = 0; k < peds.length; k++) {
@@ -71,12 +71,20 @@ console.log(`people walking into the standing player got by or turned back withi
 // 2 and 3. let the street run with the player standing still
 await page.evaluate(() => {
   const c = window.__world.city;
-  window.__pd = { longest: 0, near: [], clumps: 0, samples: 0, since: new Map() };
+  window.__pd = { longest: 0, near: [], clumps: 0, samples: 0, since: new Map(), rails: new Map(), tramWait: 0 };
   const tick = () => {
     const now = c.peds.__clock * 1000, P = window.__pd;   // the people's own clock, as in part 1
+    // waiting beside the rails until the tram has gone is what they should do: it counts apart, and only up to 12 s
+    const forTram = (p) => { const [x, y] = p.path[0] || [p.s.x, p.s.y], d = Math.hypot(x - p.s.x, y - p.s.y) || 1;
+      return !!c.tram?.hits(p.s.x + (x - p.s.x) / d * 2 - 5, p.s.y + (y - p.s.y) / d * 2 - 7, 10, 6); };
     c.peds.list.forEach((p, i) => {
       const s = P.since.get(i);
-      if (!p.path) { P.since.delete(i); return; }
+      if (!p.path) { P.since.delete(i); P.rails.delete(i); return; }
+      if (forTram(p)) {
+        if (!P.rails.has(i)) P.rails.set(i, now);
+        P.tramWait = Math.max(P.tramWait, (now - P.rails.get(i)) / 1000); P.since.delete(i); return;
+      }
+      P.rails.delete(i);
       if (!s || Math.hypot(p.s.x - s.x, p.s.y - s.y) > 6) { P.since.set(i, { x: p.s.x, y: p.s.y, t: now }); return; }
       P.longest = Math.max(P.longest, (now - s.t) / 1000);
     });
@@ -92,9 +100,9 @@ await page.evaluate(() => {
   }, 500);
 });
 await sleep(SECONDS * 1000);
-const r = await page.evaluate(() => { const P = window.__pd; const near = P.near.slice().sort((a, b) => a - b); return { longest: P.longest, nearMax: near[near.length - 1], nearP90: near[Math.floor(near.length * 0.9)], clumps: P.clumps, samples: P.samples, count: window.__world.city.peds.list.length }; });
-console.log(`${r.count} people over ${SECONDS} s: longest standstill with somewhere to go ${r.longest.toFixed(1)} s; people within 2 tiles of the standing player: most ${r.nearMax}, usually at most ${r.nearP90}; ${r.clumps} times two people stood on the same spot (${r.samples} looks)`);
-if (r.longest > 3.5 || r.nearP90 > 2 || r.nearMax > 3 || r.clumps > r.samples * 0.1) failed = true;
+const r = await page.evaluate(() => { const P = window.__pd; const near = P.near.slice().sort((a, b) => a - b); return { longest: P.longest, tramWait: P.tramWait, nearMax: near[near.length - 1], nearP90: near[Math.floor(near.length * 0.9)], clumps: P.clumps, samples: P.samples, count: window.__world.city.peds.list.length }; });
+console.log(`${r.count} people over ${SECONDS} s: longest standstill with somewhere to go ${r.longest.toFixed(1)} s, waiting for the tram ${r.tramWait.toFixed(1)} s; people within 2 tiles of the standing player: most ${r.nearMax}, usually at most ${r.nearP90}; ${r.clumps} times two people stood on the same spot (${r.samples} looks)`);
+if (r.longest > 3.5 || r.tramWait > 12 || r.nearP90 > 2 || r.nearMax > 3 || r.clumps > r.samples * 0.1) failed = true;
 if (errors.length) { console.log('page errors:', errors.slice(0, 3).join(' | ')); failed = true; }
 await browser.close();
 console.log(failed ? 'FAIL people on the street get stuck or bunch up' : 'ok   people on the street keep moving');

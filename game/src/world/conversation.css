@@ -1,0 +1,76 @@
+/* Shared script bubble, with room for a third action at a street meeting. */
+#speech .town-script {
+  background: var(--doc);
+  color: var(--doc-ink);
+  border-color: var(--ui-line);
+  box-shadow: 0 4px 0 var(--ui-line);
+  padding: var(--s3);
+  font: 15px/1.45 var(--body);
+  transition: none;
+}
+#speech .town-script .sp-face {
+  image-rendering: pixelated;
+  background: var(--doc-2);
+  border-color: var(--ui-line);
+}
+#speech .town-script .sp-name, #speech .town-script .sp-n {
+  color: var(--doc-ink);
+  font: 21px/1 var(--pixel-face);
+  letter-spacing: normal;
+}
+#speech .town-script .sp-n { color: var(--doc-dim); font-size: 14px; }
+#speech .town-script .sp-role {
+  display: block;
+  font: 13px/1.3 var(--body);
+  color: var(--doc-dim);
+}
+#speech .town-script .sp-foot { gap: var(--s2); flex-wrap: wrap; }
+#speech .town-script .sp-foot:has(.act:not([hidden])) { justify-content: space-between; }
+#speech .town-script .sp-foot:has(.act:not([hidden])) .sp-dots { display: none; }
+#speech .town-script .sp-foot:has(.act:not([hidden])) .sp-b { padding-inline: var(--s2); }
+#speech .town-script .sp-b, #speech .town-script .sp-x {
+  color: var(--doc-ink);
+  background: var(--doc-2);
+  border-color: var(--doc-line-2);
+  font: 21px/1 var(--pixel-face);
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--s1) var(--s3);
+}
+#speech .town-script .sp-x { display: grid; place-items: center; border-color: transparent; background: transparent; padding: 0; box-shadow: none; margin: 0; }
+#speech .town-script .sp-x:hover { background: var(--doc-2); }
+#speech .town-script .sp-b[hidden] { display: none; }
+#speech .town-script .sp-b.flat { --lc: var(--doc-line-2); }
+#speech .town-script .sp-b.flat:hover { --lc: var(--doc-ink); }
+#speech .town-script .sp-b:hover { color: var(--doc-ink); background: var(--doc-line); }
+#speech .town-script .sp-b.go { color: var(--gold-ink); background: var(--gold); border-color: var(--ui-line); }
+#speech .town-script .sp-b.go:hover { background: var(--gold-hi); }
+#speech .town-script .sp-b kbd { font-size: 14px; }
+#speech .town-script .sp-text { max-height: min(calc(34 * var(--vh)), max(60px, calc(var(--sp-maxh, calc(100 * var(--vh))) - 112px))); }
+#speech .town-script button:focus-visible { outline: 3px solid var(--info-d); }
+#speech .town-script.above .sp-tail { border-top-color: var(--ui-line); }
+#speech .town-script.below .sp-tail { border-bottom-color: var(--ui-line); }
+#speech .town-script.above .sp-tail::after { border-top-color: var(--doc); }
+#speech .town-script.below .sp-tail::after { border-bottom-color: var(--doc); }
+#speech .town-script .sp-dots i { background: var(--doc-line); }
+#speech .town-script .sp-dots i.was { background: var(--gold); }
+#speech .town-script .sp-dots i.on { background: var(--doc-accent); }
+@media (max-width: 430px) {
+  #speech .town-script .sp-dots { display: none; }
+  #speech .town-script .sp-foot { justify-content: flex-end; }
+  #speech .town-script .sp-b { padding-inline: var(--s2); }
+}
+@media (max-height: 460px) {
+  #speech .town-script { padding: var(--s1) var(--s2); }
+  #speech .town-script .sp-head, #speech .town-script .sp-foot { margin: 0; }
+}
+
+/* A short talk (three lines or fewer): bigger words, smaller buttons, no dots, and Back only once there is a way back. */
+#speech .town-script.brief { font-size: 17px; line-height: 1.4; padding: 10px 12px 10px; cursor: pointer; }
+#speech .town-script.brief .sp-head { align-items: flex-start; margin-bottom: 2px; }
+#speech .town-script.brief .sp-dots, #speech .town-script.brief .prev[disabled] { display: none; }
+#speech .town-script.brief .sp-foot { justify-content: flex-end; margin-top: 6px; }
+#speech .town-script.brief .sp-b { min-height: 36px; padding-block: 2px; }
+#speech .town-script.brief .sp-x { min-width: 36px; min-height: 36px; margin: -4px -4px 0 0; }
+#speech .town-script.brief .sp-n { padding-top: 5px; }
+#speech .town-script.brief.above { transform-origin: 50% 100%; }

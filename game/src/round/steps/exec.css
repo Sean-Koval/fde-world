@@ -1,0 +1,17 @@
+/* The meeting as a talk across a table: who you are talking to on the left, the talk on the right, their latest line large
+   with your answer right under it. Shared .ex-* pieces (the clock, the letter's thread) are in steps.css. */
+.rd .wrap:has(> .ex-talk), body.in-round.rd-doc:not(.look-calm) .rd .wrap:has(> .ex-talk) { max-width: 960px; }
+body.in-round:not(.look-calm):not(.rd-talk) .rd-main:has(.ex-talk) + .rd-dock .row { max-width: 960px; }
+.ex-talk { display: grid; grid-template-columns: 208px minmax(0, 1fr); }
+.ex-who { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 16px; text-align: center; background: var(--doc-2); border-right: 1px solid var(--doc-line); }
+.rd .ex-who .por.lg { width: 144px; height: 144px; margin: 0; } .ex-who .np { font-weight: 650; font-size: 15px; line-height: 1.3; }
+.ex-who .np small { display: block; margin-top: 4px; font-family: var(--body); font-weight: 400; font-size: 13px; color: var(--doc-dim); } .ex-who .ex-clock { margin-top: auto; }
+.ex-side { display: flex; flex-direction: column; min-width: 0; background: var(--doc); }
+.ex-past { max-height: calc(38 * var(--vh)); overflow-y: auto; padding: 12px 24px; border-bottom: 1px solid var(--doc-line); background: var(--doc-2); font-size: 13px; line-height: 1.45; }
+.ex-past > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; padding: 2px 0; } .ex-past .me { padding-bottom: 8px; } .ex-past .me:last-child { padding-bottom: 2px; }
+.ex-past b { font-weight: 650; overflow: hidden; text-overflow: ellipsis; } .ex-past .them span { color: var(--doc-dim); } .ex-past .them b { color: var(--doc-dim); }
+.ex-now { padding: 16px 24px 8px; } .ex-now:last-child { padding-bottom: 24px; } .rd .ex-now .say { margin: 0; min-height: 2.8em; font-size: 21px; line-height: 1.4; font-weight: 500; text-wrap: pretty; }
+.ex-talk .ex-in { padding: 4px 24px 12px; } .ex-talk .testing { padding: 0 24px 12px; }
+.ex-under { display: flex; justify-content: space-between; gap: 16px; min-height: 20px; margin-top: 6px; font-size: 13px; color: var(--doc-dim); } .ex-key { margin-left: auto; white-space: nowrap; }
+.ex-key kbd { font: inherit; font-weight: 600; color: var(--doc-ink); padding: 0 4px; border: 1px solid var(--doc-line-2); border-radius: 3px; background: var(--doc); }
+@media (max-width: 760px) { .ex-talk { grid-template-columns: minmax(0, 1fr); } .ex-who { flex-direction: row; padding: 10px; text-align: left; border-right: 0; } .rd .ex-who .por.lg { width: 64px; height: 64px; } .ex-who .ex-clock { margin: 0 0 0 auto; } .rd .ex-now .say { font-size: 17px; } .ex-key { display: none; } }

@@ -45,27 +45,29 @@ const PROBE = (xt) => {
   const sum = (k) => { const d = data(k).data; let h = 2166136261; for (let i = 0; i < d.length; i += 3) { h ^= d[i]; h = Math.imul(h, 16777619); } return h >>> 0; };
   const hex = (d, i) => '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join('');
   const colours = (k, x0, y0, wd, ht) => { const img = data(k), out = {}; for (let y = y0; y < y0 + ht; y++) for (let x = x0; x < x0 + wd; x++) { const i = (y * img.width + x) * 4; if (img.data[i + 3] !== 255) continue; const c = hex(img.data, i); out[c] = (out[c] || 0) + 1; } return out; };
-  const fr = (k, n) => { const f = T.get(k).get(n); return [f.cutX, f.cutY, f.cutWidth, f.cutHeight]; };
+  const fr = (k, n) => { const f = T.get(k).get(n), D = T.get(k).customData.density || 1; return [f.cutX * D, f.cutY * D, f.cutWidth * D, f.cutHeight * D]; };
   const label = document.querySelector('#hud .clock em')?.textContent || '';
   // the minimap base: the colour at the first plain lawn tile and the first open-water tile (2 px per tile)
   const mini = (() => {
     const b = w.hud?.miniBase; if (!b) return null;
     const g = w.city.city.ground, md = b.getContext('2d').getImageData(0, 0, b.width, b.height);
     const at = (pred) => { for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if (pred(g[y][x])) { const i = ((y * 2 + 1) * b.width + x * 2) * 4; return hex(md.data, i); } return null; };
-    // lawn: the most common colour over every plain lawn tile (a few carry a one-pixel fleck)
+    // lawn: the most common colour over every plain lawn tile that no building's block is drawn over (a few carry a one-pixel fleck)
+    const under = (x, y) => w.city.lots.some(l => x * 16 + 24 > l.left && x * 16 - 8 < l.left + l.w && y * 16 + 24 > l.top && y * 16 - 8 < l.top + l.h);
     const cnt = {};
-    for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x] === 'grass') for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = hex(md.data, ((y * 2 + dy) * b.width + x * 2 + dx) * 4); cnt[c] = (cnt[c] || 0) + 1; }
+    for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x] === 'grass' && !under(x, y)) for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = hex(md.data, ((y * 2 + dy) * b.width + x * 2 + dx) * 4); cnt[c] = (cnt[c] || 0) + 1; }
     const grass = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
     return { season: w.miniSeason, grass, water: at(n => n.startsWith('water')) };
   })();
   return {
     season: w.season, weather: w.weatherNow, art: w.seasonArt,
-    sums: { tiles: sum('art_tiles'), props: sum('art_props'), buildings: sum('art_buildings') },
+    sums: { tiles: sum('art_tiles'), props: sum('art_props'), buildings: w.city.lots.filter(l => l.snowParts?.some(x => x.visible)).length },
+    flat: w.city.lots.filter(l => l.kind !== 'decor' && !l.vol).map(l => l.id || l.kind),
     grass: colours('art_tiles', 0, 0, 16, 16),
     lush: xt.lush == null ? null : colours('art_tiles', (xt.lush % 16) * 16, Math.floor(xt.lush / 16) * 16, 16, 16),
     edge: xt.edge == null ? null : colours('art_tiles', (xt.edge % 16) * 16, Math.floor(xt.edge / 16) * 16, 16, 16),
     water: colours('art_tiles', (53 % 16) * 16, Math.floor(53 / 16) * 16, 16, 16),
-    tree: colours('art_props', ...fr('art_props', 'tree_round')), pine: colours('art_props', ...fr('art_props', 'tree_pine')),
+    tree: colours('art_props', ...fr('art_props', 'tree_round')), cherry: colours('art_props', ...fr('art_props', 'tree_round_d')), pine: colours('art_props', ...fr('art_props', 'tree_pine')),
     rain: w.city.rain.emitting, snow: w.city.snow.emitting, fog: w.city.fog.visible, label, mini,
   };
 };
@@ -78,7 +80,7 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
   const { page, errors } = await open({ season: 'summer', weather: 'clear' });
   const base = await page.evaluate(PROBE, XT);
   check(base.season === 'summer' && base.weather === 'clear', `settings pick summer + clear at load (${base.season}, ${base.weather})`);
-  check(base.art.tiles === 'summer' && base.art.props === 'summer' && base.art.buildings === 'summer', 'summer uses the art as drawn');
+  check(base.art.tiles === 'summer' && base.art.props === 'summer' && base.sums.buildings === 0, 'summer uses the art as drawn');
   check(/Summer/.test(base.label), `HUD shows the season (${base.label})`);
   await shot(page, 'summer');
   const seen = {};
@@ -92,7 +94,8 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
     if (p.mini?.water) check((p.mini.water === '#b6e1f0') === (s === 'winter'), `${s}: minimap pond ${s === 'winter' ? 'frozen' : 'open'} (${p.mini.water})`);
     if (s !== 'summer') {
       check(p.sums.tiles !== base.sums.tiles && p.sums.props !== base.sums.props, `${s}: tiles and props differ from summer`);
-      check((p.sums.buildings !== base.sums.buildings) === (s === 'winter'), `${s}: buildings ${s === 'winter' ? 'get snow on the roofs' : 'keep the summer art'}`);
+      check((p.sums.buildings >= 15) === (s === 'winter') && (s === 'winter' || !p.sums.buildings), `${s}: ${s === 'winter' ? `${p.sums.buildings} buildings get snow on the roofs` : 'no snow on any roof'}`);
+      check(p.flat.length === 0, `every building on the street is a 3D one (${p.flat.join(', ') || 'yes'})`);
       await shot(page, `${s}_${wx}`);
     } else check(JSON.stringify(p.sums) === JSON.stringify(base.sums), 'back to summer restores the original pixels exactly');
   }
@@ -102,10 +105,13 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
   check(!w.water['#3f7cba'], 'winter pond is frozen (no open water colour)');
   if (w.lush) check(share(w.lush, ['#e6e7ec', '#fbf7ef', '#c4c7d3']) > 0.6, 'winter covers the lush lawn patches too');
   if (w.edge) check(!w.edge['#3f7cba'], 'winter freezes the pond edge tiles too');
-  check(share(w.pine, ['#fbf7ef', '#e6e7ec']) > 0.1, 'winter pines carry snow');
-  check(!f.tree['#6aa84f'] && !f.tree['#3f8443'] && share(f.tree, ['#e89a3c', '#f5c85a', '#c06a2b', '#dc6b4e', '#b2463f']) > 0.4, 'fall round trees turned orange, gold and red');
-  check(f.pine['#3f8443'] > 0, 'fall pines stay green');
-  check(share(sp.tree, ['#f2aebe', '#d9779a']) > 0.08, 'spring round trees blossom');
+  // the trees are drawn per season (tools/art/flora.py), so ask what kind of colour they are, not which one
+  const part = (counts, ok) => { let n = 0, k = 0; for (const [c, v] of Object.entries(counts)) { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); n += v; if (ok(r, g, b)) k += v; } return k / (n || 1); };
+  const snowy = (r, g, b) => Math.min(r, g, b) > 180, green = (r, g, b) => g > r + 8 && g > b, warm = (r, g, b) => r > g + 15 && g >= b - 10 && r > 110, pink = (r, g, b) => r > 170 && r > g + 12 && b > g;
+  check(part(w.pine, snowy) > 0.1, 'winter pines carry snow');
+  check(part(f.tree, green) < 0.1 && part(f.tree, warm) > 0.4, 'fall round trees turned orange, gold and red');
+  check(part(f.pine, green) > 0.3, 'fall pines stay green');
+  check(part(sp.cherry, pink) > 0.08, 'spring cherry trees blossom');
   // the R key turns rain on and off (over the Settings pick; a test's forced weather would win, so drop it)
   await setSeason(page, 'summer', null);
   await page.evaluate(() => document.querySelector('canvas').focus());
@@ -158,7 +164,7 @@ const share = (counts, cols) => { const n = Object.values(counts).reduce((a, b) 
   const { page, errors } = await open({ season: 'winter', weather: 'snow' });
   await page.evaluate(() => { window.__world.forceNight = 0.7; window.__world.city.updateDarkness(true); });
   const p = await page.evaluate(PROBE, XT);
-  check(p.art.tiles === 'winter' && p.art.buildings === 'winter', 'winter art from a saved setting at load');
+  check(p.art.tiles === 'winter' && p.sums.buildings >= 15, 'winter art from a saved setting at load');
   check(p.art.props === (new Date().getMonth() === 11 ? 'winter_holiday' : 'winter'), `lamp wreaths only in December (${p.art.props})`);
   await shot(page, 'winter_night');
   check(errors.length === 0, `no console errors (${errors.slice(0, 3).join(' | ')})`);

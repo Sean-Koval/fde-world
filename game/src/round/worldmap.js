@@ -1,167 +1,57 @@
-// The World Map sheet: every place on one map. The city in the middle, the Spire north, Blueprint Works west, the
+// The World Map sheet: every place on one painted map. The city in the middle, the Spire north, Blueprint Works west, the
 // Integration Yard east, the Decomposition Docks south on the harbour and Harbor Park along the shore to the
-// south-east, with the roads that join them, the tram line from the city through the Docks to the park, and woods
-// and sea between. Each place is painted from the same tiles you walk on (the city and park layouts, the zones' own
-// tile functions), its edge is a rounded wobbly outline, and clicking or tapping a place (or its button under the
-// map) shows what is there and how to get there from where you are.
-// Opened from the map sign by HQ, the M key in a zone, or the game menu (bus 'hud:worldmap').
-// The geography (places, outlines, roads, tram, routes) is world/worldgeo.js.
+// south-east, with the roads that join them, the tram line, and hills, woods and sea between. One press looks at the
+// city or Harbor Park up close, where every company has its name. Pick a place or a company and its card says what it
+// is, how you stand with it and how to get there; the way is drawn on the map, and "Walk there" sets you off.
+// Opened from the M key in a zone, or the game menu (bus 'hud:worldmap').
+// The map itself is world/mapview.js (painting world/mapart.js, names world/maplabels.js, routes world/maproute.js).
 import './tower.css';
 import './worldmap.css';
 import { esc } from '../core/text.js';
-import { listCompanies } from '../core/progress.js';
+import { listCompanies, openTier, TIERS } from '../core/progress.js';
 import { zoneById } from '../world/zones.js';
 import { TOWER, TOP, loadTower } from '../core/tower.js';
 import { world } from '../world/state.js';
+import { startJourney, whereNow } from '../world/journey.js';
+import { lookedAt } from '../world/mapnew.js';
+import { progressOf } from '../world/mapprogress.js';
+import { icon } from '../ui/ui.js';
 import { yardLine } from '../core/yard.js';
 import { docksLine } from '../core/docks.js';
 import { worksLine } from '../core/works.js';
-import { placeOf, TRAM_NETWORK } from '../world/places.js';
-import { buildCity, DISTRICTS, BUILDING_META } from '../world/citymap.js';
-import { buildPark, PARK_DISTRICTS } from '../world/parkmap.js';
-import { docksRails } from '../world/docksline.js';
-import { minimapColour, minimapFleck } from '../world/minimap-colors.js';
-import { currentSeason } from '../world/seasons.js';
-import { hash2 } from '../world/util.js';
-import { zoneTile, zoneProps } from '../scenes/Zone.js';
-import { yardTile, yardProps } from '../scenes/zone-yard.js';
-import { worksTile, worksProps } from '../scenes/zone-works.js';
-import { docksTile, docksProps } from '../scenes/zone-docks.js';
-import { REGIONS, WORLD, ZW, LANDMARKS, regionById, outlineOf, regionAt, inBox, inPoly, coastRow, LINKS, linkPoints, smoothPath, routeText, neighbours } from '../world/worldgeo.js';
-
-const S = 4; // canvas pixels per tile
-const T = 16;
-const LABEL = { city: ['The city'], spire: ['The Spire'], works: ['Blueprint', 'Works'], yard: ['Integration', 'Yard'], docks: ['Decomposition', 'Docks'], park: ['Harbor Park'] };
-// where each place's name sits, in its own tiles
-const LABEL_AT = { city: [36, 6.5], spire: [20, 22], works: [16, 22], yard: [22, 25.5], docks: [12, 22.5], park: [32, 9] };
-// ------------------------------------------------------------------ painting
-let cache = null;
-function places(companies) {
-  const key = companies.map(c => c.id + c.tier).join();
-  if (cache && cache.key === key) return cache;
-  cache = { key, city: buildCity(companies), park: buildPark(companies), img: {} };
-  return cache;
-}
-const PROPS = { spire: zoneProps, yard: yardProps, works: worksProps, docks: docksProps };
-const groundFn = (id, P) => ({
-  city: (x, y) => P.city.ground[y][x], park: (x, y) => P.park.ground[y][x],
-  spire: zoneTile, yard: yardTile, works: worksTile, docks: docksTile,
-})[id];
-
-function paint(season, P) {
-  if (P.img[season]) return P.img[season];
-  const c = document.createElement('canvas'); c.width = WORLD.w * S; c.height = WORLD.h * S;
-  const ctx = c.getContext('2d');
-  const px = (x, y, col, w = S, h = S) => { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); };
-  const sea = minimapColour('water', season), deep = season === 'winter' ? '#8fc6dc' : '#2f6aa8', foam = season === 'winter' ? '#e7f4fa' : '#7fb3e6';
-  const sand = season === 'winter' ? '#e8e2d2' : '#d9c48f';
-  const hedge = season === 'winter' ? '#7d9a86' : season === 'fall' ? '#5c6e34' : '#2f5c32', hedgeL = season === 'winter' ? '#f4f6fa' : '#4f8a43';
-  const roads = new Set(), rails = new Set();
-  for (const l of LINKS) for (const [x, y] of linkPoints(l, 0.2)) {
-    if (l.kind === 'tram') rails.add(Math.floor(y) * WORLD.w + Math.floor(x));
-    else for (const [dx, dy] of [[-0.6, -0.6], [0.6, 0.6], [-0.6, 0.6], [0.6, -0.6]]) roads.add(Math.floor(y + dy) * WORLD.w + Math.floor(x + dx));
-  }
-  // the land and the sea, woods on the land between the places: smooth patches of forest with clearings
-  const noise = (x, y, sc) => {
-    const cx = Math.floor(x / sc), cy = Math.floor(y / sc), fx = (x % sc) / sc, fy = (y % sc) / sc, sm = t => t * t * (3 - 2 * t);
-    const v = (a, b) => (hash2(a + 131, b + 71) % 1000) / 1000;
-    const top = v(cx, cy) + (v(cx + 1, cy) - v(cx, cy)) * sm(fx), bot = v(cx, cy + 1) + (v(cx + 1, cy + 1) - v(cx, cy + 1)) * sm(fx);
-    return top + (bot - top) * sm(fy);
-  };
-  const tree = (X, Y, h) => { // a round tree crown, seen from above, three tiles to a clump
-    const dark = season === 'winter' ? '#2b4f33' : '#2a5330', mid2 = season === 'fall' && h % 4 === 0 ? '#b9782f' : season === 'fall' && h % 4 === 1 ? '#a8553a' : '#3d7340';
-    px(X, Y + 1, dark, S, S - 1); px(X + 1, Y, dark, S - 2, 1);
-    px(X + 1, Y + 1, mid2, 2, 2);
-    px(X + 1, Y + 1, season === 'winter' ? '#f4f6fa' : season === 'spring' && h % 7 === 0 ? '#f2aebe' : '#5c9a4e', 1, 1);
-  };
-  for (let y = 0; y < WORLD.h; y++) for (let x = 0; x < WORLD.w; x++) {
-    const X = x * S, Y = y * S, coast = coastRow(x), h = hash2(x + 911, y + 307);
-    if (y >= coast) { px(X, Y, y - coast > 5 ? deep : sea); if (h % 23 === 0) px(X + 1, Y + 1, foam, 2, 1); continue; }
-    if (y === coast - 1) { px(X, Y, sand); continue; }
-    px(X, Y, minimapColour('grass', season));
-    const f = minimapFleck('grass', season, x, y); if (f) px(X + (h & 3), Y + ((h >> 2) & 3), f, 1, 1);
-    const i = y * WORLD.w + x;
-    if (roads.has(i)) { px(X, Y, minimapColour('path', season)); continue; }
-    if (rails.has(i) || y >= coast - 2 || regionAt(x, y)) continue;
-    const woods = noise(x, y, 7) * 0.7 + noise(x + 300, y, 3) * 0.3;
-    if (woods > 0.62 || (woods > 0.45 && h % 7 === 0) || (woods > 0.52 && h % 2 === 0)) tree(X, Y, h);
-  }
-  // the tram line between the places
-  for (const i of rails) { const x = i % WORLD.w, y = (i / WORLD.w) | 0; px(x * S, y * S, '#8a857f'); px(x * S + 1, y * S, '#5f5b66', 1, S); px(x * S + 2, y * S, '#5f5b66', 1, S); }
-  // each place, from its own tiles, inside its outline
-  for (const r of REGIONS) {
-    const g = groundFn(r.id, P);
-    const out = outlineOf(r.id);
-    for (let ty = -3; ty < r.h + 3; ty++) for (let tx = -3; tx < r.w + 3; tx++) {
-      const wx = r.x + tx, wy = r.y + ty;
-      if (wx < 0 || wy < 0 || wx >= WORLD.w || wy >= WORLD.h || !inPoly(out, wx + 0.5, wy + 0.5)) continue;
-      if (wy >= coastRow(wx) && !inBox(r, wx, wy)) continue; // the sea, past the place's own tiles
-      const own = inBox(r, wx, wy), wi = wy * WORLD.w + wx;
-      if (!own && rails.has(wi)) continue; // the tram line runs on in to the place's edge
-      let name = own ? g(tx, ty) : roads.has(wi) ? 'path' : 'grass';
-      if (name === 'grass_dark') name = 'grass'; // the dark border tiles: the woods outside take their place
-      const X = wx * S, Y = wy * S;
-      px(X, Y, minimapColour(name, season));
-      const f = minimapFleck(name, season, tx + 50, ty + 50); if (f) px(X + (wx + wy) % 3, Y + (wx * 3 + wy) % 3, f, 1, 1);
-      if (name.startsWith('water') && hash2(tx + 5, ty + 9) % 19 === 0) px(X + 1, Y + 1, foam, 2, 1);
-      // the edge: a hedge line that follows the wavy outline, and a fringe of trees just inside it on the grass, so
-      // the place reads as its own shape and fades into the woods round it (not along the shore)
-      const green = name.startsWith('grass'), h = hash2(wx + 17, wy + 29);
-      const edge = d => [[-d, 0], [d, 0], [0, -d], [0, d]].some(([dx, dy]) => !inPoly(out, wx + 0.5 + dx, wy + 0.5 + dy) && wy + dy < coastRow(wx + dx));
-      if (green && edge(0.9)) { px(X, Y, hedge); px(X + (h & 3), Y + ((h >> 2) & 3), hedgeL, 1, 1); }
-      else if (green && h % 3 !== 0 && edge(2.2)) tree(X, Y, h);
-    }
-    const inside = (x, y) => inPoly(out, r.x + x, r.y + y);
-    const block = (x, y, w, h, col, roof) => { // a building, seen from above, outlined like the minimap's
-      if (!inside(x + w / 2, y + h / 2)) return;
-      const X = Math.round((r.x + x) * S), Y = Math.round((r.y + y) * S), Wd = Math.max(2, Math.round(w * S)), Hd = Math.max(2, Math.round(h * S));
-      px(X - 1, Y - 1, '#0b0c14', Wd + 2, Hd + 2); px(X, Y, col, Wd, Hd);
-      if (roof) px(X, Y, roof, Wd, Math.max(1, Math.round(Hd / 4)));
-      if (season === 'winter') px(X, Y, '#fbf7ef', Wd, 1);
-    };
-    const railSet = r.id === 'city' ? P.city.tram.rails : r.id === 'park' ? P.park.tram.rails : r.id === 'docks' ? docksRails(ZW) : [];
-    for (const [x, y] of railSet) if (inside(x + 0.5, y + 0.5)) { const X = (r.x + x) * S, Y = (r.y + y) * S; px(X, Y, '#8a857f'); px(X + 1, Y + 1, '#5f5b66', 2, 2); }
-    const stops = r.id === 'city' ? P.city.tramStops : r.id === 'park' ? P.park.tramStops : [];
-    for (const s of stops) px((r.x + s.x) * S - 2, (r.y + s.y) * S - 2, '#2f6f5a', S + 4, S + 4);
-    const props = r.id === 'city' ? P.city.props : r.id === 'park' ? P.park.props : (PROPS[r.id] || (() => []))();
-    for (const p of props) {
-      if (!/^tree|^bush/.test(p.name)) continue;
-      const tx = Math.floor(p.x / T), ty = Math.floor((p.y - 4) / T);
-      if (tx < 0 || ty < 0 || tx >= r.w || ty >= r.h || !inside(tx + 0.5, ty + 0.5)) continue;
-      tree((r.x + tx) * S, (r.y + ty) * S, hash2(tx, ty));
-    }
-    const lots = r.id === 'city' ? P.city.lots : r.id === 'park' ? P.park.lots : [];
-    for (const lot of lots) {
-      const m = BUILDING_META[lot.style] || { w: 112, h: 120 };
-      const col = lot.kind === 'company' ? districtColour(lot.company.vertical) : lot.kind === 'hq' ? '#f08a4b' : lot.kind === 'learn' ? '#8fd694' : '#8a8798';
-      block((lot.cx - m.w / 2) / T, (lot.bottom - m.h * 0.7) / T, m.w / T, (m.h * 0.7) / T, col, null);
-    }
-    for (const [x, y, w, h, col, roof] of LANDMARKS[r.id] || []) block(x, y, w, h, col, roof);
-  }
-  const url = c.toDataURL('image/png');
-  P.img[season] = url;
-  return url;
-}
-const districtColour = v => (DISTRICTS.find(d => d.vertical === v) || PARK_DISTRICTS.find(d => d.vertical === v) || {}).color || '#c9c6d2';
+import { placeOf, TRAM_NETWORK, tramRoute, districtOf } from '../world/places.js';
+import { DISTRICTS } from '../world/citymap.js';
+import { PARK_DISTRICTS } from '../world/parkmap.js';
+import { STATE_TEXT } from '../world/minimap-colors.js';
+import { REGIONS, regionById, routeText, neighbours } from '../world/worldgeo.js';
+import { MapView, whereYouAre } from '../world/mapview.js';
+import { planRoute, routeLength } from '../world/maproute.js';
+import { glyphSvg } from '../world/mapart.js';
+import { includesQuery, areaWords } from '../world/destinations.js';
 
 // ------------------------------------------------------------------ what is in each place
 function companiesIn(list, vertical) {
   return list.filter(c => c.vertical === vertical).sort((a, b) => a.tier - b.tier || a.company.localeCompare(b.company));
 }
+// how you stand with it, in a word: the same marks as on the map
+function coMark(c) {
+  if (c.open) return '<b class="t-round">Round open</b>'; if (c.weekly) return '<b class="t-week">This week</b>';
+  if (c.verdict) return stars(c) || 'Worked'; return c.unlocked ? `Tier ${c.tier}` : `${glyphSvg('lock', 'currentColor')} Tier ${c.tier}`;
+}
 function districtList(list, districts) {
   return `<ul class="wm-list">${districts.map(d => {
     const cos = companiesIn(list, d.vertical);
-    return `<li><span class="wm-sw" style="background:${d.color}"></span><b>${esc(d.name)}</b>${cos.length ? `: ${cos.map(c => `${esc(c.company)} <span class="mute">(tier ${c.tier})</span>`).join(', ')}` : ' <span class="mute">(no companies yet)</span>'}</li>`;
+    return `<li><b><span class="wm-sw" style="background:${d.color}"></span>${esc(d.name)}</b>${cos.length ? cos.map(c => `<button type="button" class="wm-co${c.unlocked ? '' : ' shut'}" data-id="${esc(c.id)}"><span>${esc(c.company)}</span><em>${coMark(c)}</em></button>`).join('') : '<span class="mute">No companies yet.</span>'}</li>`;
   }).join('')}</ul>`;
 }
 const stopNames = arr => arr.map(s => esc(s.name)).join(', ');
-function regionInfo(id, here, list) {
+function regionInfo(id, here, list, done) {
   const r = regionById(id), z = zoneById(id);
   const n = list.filter(c => placeOf(c) === id).length;
   let what = '', blurb = '', tram = '', open = true;
   if (id === 'city') {
     blurb = `${n} client compan${n === 1 ? 'y' : 'ies'} in five districts round the plaza, with your HQ and the fountain in the middle.`;
-    what = `${districtList(list, DISTRICTS)}<p class="sm">Also here: HQ on the plaza, the Learning Center on the plaza's north side, and the map sign by HQ.</p>`;
+    what = `${districtList(list, DISTRICTS)}<p class="sm">Also here: HQ on the plaza, and the Learning Center on the plaza's north side.</p>`;
     tram = `A loop round the plaza with four stops: ${stopNames(TRAM_NETWORK.city)}. The Harbor Park line leaves the loop at ${esc(TRAM_NETWORK.city.find(s => s.id === TRAM_NETWORK.junction).name)} and runs south through the Docks.`;
   } else if (id === 'park') {
     blurb = `${n} more client compan${n === 1 ? 'y' : 'ies'} in five districts round a green, on the harbour shore.`;
@@ -175,7 +65,7 @@ function regionInfo(id, here, list) {
     blurb = z ? z.blurb : '';
     what = {
       spire: '<ul class="wm-list"><li><b>The tower</b>: sixty floors, each with a master and their questions; a lift inside goes to any floor you have reached.</li><li><b>The keeper</b>, by the tower door.</li><li>A small park with a pond.</li></ul>',
-      yard: '<ul class="wm-list"><li><b>The Switch House</b>: Wire It Up and Log Detective, with Juno Okafor at the track diagram.</li><li><b>Dex</b>, an integration engineer, out in the yard.</li><li>Nine wagons on two tracks, one per system; a wagon\'s lamp lights once you have met it.</li></ul>',
+      yard: '<ul class="wm-list"><li><b>The Switch House</b>: Map the Fields, Night Run and Log Detective, with Juno Okafor at the track diagram.</li><li><b>Dex</b>, an integration engineer, out in the yard.</li><li>Nine wagons on two tracks, one per system; a wagon\'s lamp lights once you have met it.</li></ul>',
       docks: '<ul class="wm-list"><li><b>The Harbour Master\'s office</b>: Load the Ship and First Crate, with Captain Ines Vale.</li><li><b>Marlo</b>, the dock hand, on the quay.</li><li>The ship at the pier, the crane, and the Harbor Park line crossing on the grass above the quay.</li></ul>',
       works: '<ul class="wm-list"><li><b>The Drafting Hall</b>: Draft and Test and Find the Break, with Teo Halden.</li><li><b>The Test Rig</b> and its wind tunnel.</li><li><b>Wren</b>, the chief draftsperson, and four blueprint tables outside.</li></ul>',
     }[id] + `<p class="sm">${esc(line)}</p>`;
@@ -186,6 +76,8 @@ function regionInfo(id, here, list) {
   const nb = neighbours(id), walk = nb.filter(o => o.by === 'walk').map(nm), ride = nb.filter(o => o.by === 'tram' && o.id !== 'docks' && id !== 'docks').map(nm);
   const near = [walk.length ? `On foot to ${walk.join(' and ')}` : '', ride.length ? `by tram to ${ride.join(' and ')}` : ''].filter(Boolean);
   return `<div class="wm-head"><span class="wm-dir">${esc(r.dir)}${open ? '' : ' · Coming soon'}</span><h3 class="wm-name">${esc(r.name)}</h3>${here === id ? '<span class="wm-here">You are here</span>' : ''}</div>
+    <div class="wm-acts">${here === id ? '' : '<button type="button" class="ui-btn go sm" data-go>Go there</button>'}${id === 'city' || id === 'park' ? `<button type="button" class="ui-btn sm" data-look="${id}">See the companies</button>` : ''}</div>
+    ${done ? `<div class="wm-done"><i style="--p:${Math.round(100 * done[0] / done[1])}%"></i><span>${done[0]} of ${done[1]} ${done[2]}</span></div>` : ''}
     <p class="sm">${esc(blurb)}</p>
     ${z ? `<p class="sm mute">Practises: ${esc(z.skill)}</p>` : ''}
     <div class="wm-sec"><b class="wm-k">What's here</b>${what}</div>
@@ -194,62 +86,144 @@ function regionInfo(id, here, list) {
     <div class="wm-sec"><b class="wm-k">Joins</b><p class="sm">${near.join('; ')}.</p></div>`;
 }
 
-// ------------------------------------------------------------------ the sheet
-// Where the player stands on the shared map, in tiles: their spot in the city or the park, the middle of a zone.
-function pinAt(here) {
-  const r = regionById(here);
-  const p = (here === 'city' || here === 'park') ? world.city?.player : (world.zone && !world.zone.room && !world.zone.floor ? world.zone.player : null);
-  if (p && Number.isFinite(p.x) && Number.isFinite(p.y)) {
-    const x = Math.max(1, Math.min(r.w - 1, p.x / T)), y = Math.max(1, Math.min(r.h - 1, p.y / T));
-    return [r.x + x, r.y + y];
-  }
-  return [r.x + r.w / 2, r.y + r.h / 2];
+// ------------------------------------------------------------------ a company's card
+const GOOD = { 'Lean hire': 1, Hire: 2, 'Strong hire': 3 };
+export const stars = c => (GOOD[c.verdict] ? `<span class="wm-stars" aria-hidden="true">${Array(GOOD[c.verdict]).fill(glyphSvg('star', '#ffd86a')).join('')}</span>` : '');
+function standing(s) {
+  const c = s.co; if (!c) return s.id === 'hq' ? 'Home base. Rounds and your team.' : 'Lessons and a guided first round.';
+  if (!c.unlocked) return `Locked. It opens at tier ${c.tier}; you are at tier ${openTier()}.`;
+  const best = c.verdict ? `Best result: ${c.verdict}${c.plays > 1 ? `, over ${c.plays} rounds` : ''}.` : "You haven't worked here yet.";
+  return `${c.open ? 'Your round here is open, just as you left it. ' : ''}${c.weekly ? "This week's engagement. " : ''}${best}`;
 }
-export function worldMapHTML(here, selected = here) {
-  let list = []; try { list = listCompanies(); } catch (e) { /* not loaded */ }
-  let img = ''; try { img = paint(currentSeason(), places(list)); } catch (e) { console.warn('[worldmap] paint', e); }
-  const lab = REGIONS.map(r => {
-    const [lx, ly] = LABEL_AT[r.id], lines = LABEL[r.id];
-    return `<text class="wm-label" x="${r.x + lx}" y="${r.y + ly - (lines.length - 1) * 2.6}">${lines.map((l, i) => `<tspan x="${r.x + lx}" dy="${i ? 5.2 : 0}">${esc(l)}</tspan>`).join('')}</text>`;
-  }).join('');
-  const [pxx, pyy] = pinAt(here);
-  const shapes = REGIONS.map(r => `<path class="wm-region${r.id === selected ? ' sel' : ''}${r.id === here ? ' here' : ''}" data-region="${r.id}" d="${smoothPath(outlineOf(r.id))}" tabindex="0" role="button" aria-label="${esc(r.name)}: show what's here"><title>${esc(r.name)}</title></path>`).join('');
-  return `<p class="sm wm-intro">Click or tap a place to see what's there and how to get there. <span class="wm-key"><i class="k-road"></i>path <i class="k-tram"></i>tram line <i class="k-stop"></i>tram stop</span></p>
-    <div class="wm-wrap">
-      <div class="wm-map"><svg class="wm-svg" viewBox="0 0 ${WORLD.w} ${WORLD.h}" role="group" aria-label="Map of the city and the places round it">
-        ${img ? `<image href="${img}" x="0" y="0" width="${WORLD.w}" height="${WORLD.h}" preserveAspectRatio="none" class="wm-img"/>` : `<rect width="${WORLD.w}" height="${WORLD.h}" fill="#2f6aa8"/>`}
-        <g class="wm-regions">${shapes}</g>
-        <g class="wm-labels" aria-hidden="true">${lab}</g>
-        <g class="wm-pin" aria-hidden="true" transform="translate(${pxx.toFixed(1)} ${pyy.toFixed(1)})"><circle r="4" class="wm-pulse"/><circle r="1.8"/><text y="-3.6" class="wm-pin-t">You are here</text></g>
-      </svg></div>
+const far = n => (n < 14 ? 'a few steps' : n < 34 ? 'a short walk' : 'right across the map');
+// The way there, a step a line: [{ by: 'walk' | 'tram', text }]
+function stepsTo(rt, s, here) {
+  if (!rt) return [];
+  const out = [], hop = rt.hops, to = s ? s.name : regionById(hop[hop.length - 1]).name;
+  if (rt.board) {
+    for (const [i, id] of hop.slice(1, -1).entries()) if (id === 'city') out.push({ by: 'walk', text: `${WAY_WORDS[`${hop[i]}>city`] || 'Walk back to the city'}.` });
+    out.push({ by: 'walk', text: `Walk to the ${rt.board.name} stop.` }, { by: 'tram', text: `Ride the tram to ${rt.alight.name}.` });
+    const last = hop[hop.length - 1]; if (last !== rt.alight.place) out.push({ by: 'walk', text: routeText(rt.alight.place, last) }); else if (s) out.push({ by: 'walk', text: `Walk to ${to}.` });
+  } else if (hop.length === 1) out.push({ by: 'walk', text: `Walk to ${to}: ${far(routeLength(rt))} from where you stand.` });
+  else { out.push({ by: 'walk', text: routeText(here, hop[hop.length - 1]) }); if (s) out.push({ by: 'walk', text: `Then walk to ${to}.` }); }
+  return out;
+}
+const WAY_WORDS = { 'spire>city': 'Take the path south back to the city', 'works>city': 'Take the path east back to the city', 'yard>city': 'Take the path west back to the city', 'docks>city': 'Take the path north back to the city' };
+const stepList = st => `<ol class="wm-steps">${st.map(x => `<li class="by-${x.by}">${esc(x.text)}</li>`).join('')}</ol>`;
+function companyInfo(s, here, rt) {
+  const c = s.co, st = s.state;
+  return `<div class="wm-head"><span class="wm-dir">${s.district ? `<i class="wm-sw" style="background:${s.color}"></i>${esc(s.district)} · ` : ''}${esc(regionById(s.place).name)}</span><h3 class="wm-name">${esc(s.name)}</h3>${c?.open ? '<span class="wm-state st-round">Round open</span>' : `<span class="wm-state st-${st}">${st === 'locked' ? glyphSvg('lock', 'currentColor') : ''}${STATE_TEXT[st]}</span>`}${c ? stars(c) : ''}</div>
+    <div class="wm-acts"><button type="button" class="ui-btn go sm" data-go>Go there</button><button type="button" class="ui-btn sm" data-region="${s.place}">About ${esc(s.place === 'city' ? 'the city' : regionById(s.place).name)}</button></div>
+    <p class="sm">${esc(standing(s))}</p>
+    ${c ? `<div class="wm-sec"><b class="wm-k">Tier</b><p class="sm"><span class="wm-pips" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i${i <= c.tier ? ' class="on"' : ''}></i>`).join('')}</span> ${c.tier}, ${esc(TIERS[c.tier - 1] || '')}</p></div>` : ''}
+    <div class="wm-sec"><b class="wm-k">Get there</b>${stepList(stepsTo(rt, s, here))}</div>`;
+}
+
+// ------------------------------------------------------------------ a tram stop's card, and your job on top
+function stopInfo(id, place, here, rt) {
+  const st = TRAM_NETWORK[place].find(s => s.id === id), way = tramRoute(place, id);
+  return `<div class="wm-head"><span class="wm-dir">Tram stop · ${esc(regionById(place).name)}</span><h3 class="wm-name">${esc(st.name)}</h3></div>
+    <div class="wm-acts"><button type="button" class="ui-btn go sm" data-go>Go there</button></div>
+    <p class="sm">The tram from here runs to ${esc(way.slice(1).join(', then '))}.${place === 'city' ? ` It also goes round the plaza: ${TRAM_NETWORK.city.filter(s => s.id !== id).map(s => esc(s.name)).join(', ')}.` : ''}</p>
+    <div class="wm-sec"><b class="wm-k">Get there</b>${stepList(stepsTo(rt, { name: `the ${st.name} stop` }, here))}</div>`;
+}
+// The one thing you most likely came for: the round you left open, else this week's client.
+export const jobOf = list => list.find(c => c.open && !c.sample) || list.find(c => c.weekly) || null;
+function jobHTML(c) {
+  if (!c) return '';
+  const d = districtOf(c.vertical);
+  return `<div class="wm-job"><button type="button" class="wm-jobname" data-id="${esc(c.id)}" aria-label="Show ${esc(c.company)} on the map">${icon(c.open ? 'bolt' : 'flag')}<span><small>${c.open ? 'Your open round' : "This week's client"}</small><b>${esc(c.company)}</b><em>${esc(d?.name || '')}, ${placeOf(c) === 'park' ? 'Harbor Park' : 'the city'}</em></span></button><button type="button" class="ui-btn go sm" data-job="${esc(c.id)}">Go there</button></div>`;
+}
+
+// Everything the search finds: { name, detail, aliases, sel: what to pick }
+function directory(sites, list) {
+  const out = sites.map(s => ({ name: s.id === 'hq' ? 'Forward Deployed HQ' : s.name, detail: s.district ? `${s.district}, tier ${s.tier}` : regionById(s.place).name, aliases: `${s.co?.vertical || ''} ${s.id} ${regionById(s.place).name}`, sel: { id: s.id } }));
+  for (const r of REGIONS) out.push({ name: r.name, detail: zoneById(r.id)?.skill || 'Companies and a tram', aliases: areaWords[r.id] || '', sel: { region: r.id } });
+  for (const place of ['city', 'park']) for (const s of TRAM_NETWORK[place]) { out.push({ name: s.name, detail: `Tram stop, ${regionById(place).name}`, aliases: 'tram station platform', sel: { stop: s.id, region: place } }); }
+  return out;
+}
+
+// ------------------------------------------------------------------ the sheet
+const KEY = [['you', 'You'], ['round', 'Round open'], ['weekly', 'This week', 'flag', '#1b1726'], ['new', 'New'], ['played', 'Worked, best result', 'star', '#ffd86a'], ['open', 'Open'], ['locked', 'Locked', 'lock', '#c9c6d2'], ['tram', 'Tram']];
+export const legendHTML = (skip = []) => `<ul class="wm-key" aria-label="Key">${KEY.filter(k => !skip.includes(k[0])).map(([k, t, g, c]) => `<li><i class="k-${k}">${g ? glyphSvg(g, c) : ''}</i>${t}</li>`).join('')}</ul>`;
+const VIEWS = [['world', 'Whole map'], ['city', 'The city'], ['park', 'Harbor Park']];
+export function worldMapHTML(here, list = [], done = {}) {
+  return `<div class="wm-wrap">
+      <div class="wm-main">
+        <div class="wm-bar"><div class="wm-views ui-seg" role="radiogroup" aria-label="Look at">${VIEWS.map(([v, t]) => `<button type="button" role="radio" data-view="${v}" aria-checked="${v === 'world'}">${t}</button>`).join('')}</div><span class="wm-zoomto"></span>${legendHTML()}</div>
+        <div class="wm-map"></div>
+      </div>
       <div class="wm-side">
-        <div class="wm-chips" role="group" aria-label="Places">${REGIONS.map(r => `<button class="wm-chip${r.id === selected ? ' on' : ''}" data-region="${r.id}" aria-pressed="${r.id === selected}">${esc(r.name)}${r.id === here ? ' ·' : ''}</button>`).join('')}</div>
-        <div class="wm-info" aria-live="polite" data-region="${selected}">${regionInfo(selected, here, list)}</div>
+        <div class="wm-search"><input type="search" class="ui-in" aria-label="Find a place on the world map" autocomplete="off" placeholder="Find a company or place">
+          <div class="wm-results" aria-live="polite"></div></div>
+        ${jobHTML(jobOf(list))}
+        <div class="wm-chips" role="group" aria-label="Places">${REGIONS.map(r => { const p = done[r.id]; return `<button type="button" class="wm-chip${r.id === here ? ' here' : ''}" data-region="${r.id}" aria-pressed="false"${p ? ` aria-label="${esc(r.name)}, ${p[0]} of ${p[1]} ${p[2]}" data-tip="${p[0]} of ${p[1]} ${p[2]}"` : ''}><span>${esc(r.name)}</span>${p ? `<i style="--p:${Math.round(100 * p[0] / p[1])}%"></i>` : ''}</button>`; }).join('')}</div>
+        <div class="wm-info" aria-live="polite" data-region="${here}"></div>
       </div>
     </div>`;
 }
-function bindMap(pane, here) {
-  pane.classList.add('wm-pane');
-  let list = []; try { list = listCompanies(); } catch (e) { /* not loaded */ }
-  const info = pane.querySelector('.wm-info');
-  const pick = (id) => {
-    if (!regionById(id) || !info) return;
-    info.dataset.region = id; info.innerHTML = regionInfo(id, here, list);
-    pane.querySelectorAll('.wm-region').forEach(p => p.classList.toggle('sel', p.dataset.region === id));
-    pane.querySelectorAll('.wm-chip').forEach(b => { const on = b.dataset.region === id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
-    // on a narrow screen the details sit under the map: bring them into view
-    if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) info.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+let open = null;
+function bindMap(C, pane, here, list, done) {
+  pane.classList.add('wm-pane'); open?.destroy(); open = null;
+  const info = pane.querySelector('.wm-info'), at = () => { const w = whereYouAre(here), r = regionById(here); return [w.x - r.x, w.y - r.y]; };
+  let sel = { region: here };
+  const live = () => (world.mode === 'city' && world.city?.place === here ? world.city.grid : null);
+  const map = open = new MapView(pane.querySelector('.wm-map'), { here, list, title: 'Places on the map', zoomTo: pane.querySelector('.wm-zoomto'), onPick: s => pick(s), onGo: () => set(sel), done });
+  world.mapView = map;
+  map.onFocus = name => pane.querySelectorAll('.wm-views button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.view === name)));
+  const pick = (s) => {
+    const site = s.id ? map.sites.find(x => x.id === s.id) : null; if (!site && !regionById(s.region)) return;
+    const stop = s.stop && map.P[s.region].stops.find(t => t.id === s.stop);
+    sel = site ? { id: site.id } : stop ? { stop: s.stop, region: s.region } : { region: s.region };
+    if (site) { lookedAt(site.id); map.fresh.delete(site.id); }
+    let rt = null; const place = site ? site.place : s.region;
+    if (site || stop || place !== here) { try { rt = planRoute(map.P, here, at(), { place, lot: site ? map.P[place].lots.find(l => (l.id || l.kind) === site.id) : null, at: stop ? [stop.x, stop.y] : null }, live()); } catch (e) { console.warn('[worldmap] route', e); } }
+    info.dataset.region = place; if (site) info.dataset.id = site.id; else delete info.dataset.id;
+    info.innerHTML = site ? companyInfo(site, here, rt) : stop ? stopInfo(s.stop, place, here, rt) : regionInfo(s.region, here, list, done[s.region]); info.scrollTop = 0; pane.querySelector('.wm-side').scrollTop = 0;
+    pane.querySelectorAll('.wm-chip').forEach(b => { const on = !site && !stop && b.dataset.region === place; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    map.sel = site ? site.id : stop ? 's:' + s.stop : 'r:' + place; map.route = rt; map.spot = stop ? [regionById(place).x + stop.x + 0.5, regionById(place).y + stop.y + 0.5] : null; map.draw();
   };
-  pane.querySelectorAll('.wm-region').forEach(p => {
-    p.addEventListener('click', () => pick(p.dataset.region));
-    // the game listens for Enter and Space too (talk, open): a key used here stops here
-    p.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); pick(p.dataset.region); } });
+  const set = s => { C.closeSheet(); startJourney(s, list); };
+  // Find: companies by name, district or line of work; places by what and who is there; tram stops
+  const input = pane.querySelector('.wm-search input'), results = pane.querySelector('.wm-results'), dir = directory(map.sites, list);
+  const take = item => {
+    pick(item.sel); input.value = item.name; results.replaceChildren();
+    const lot = item.sel.id && map.sites.find(x => x.id === item.sel.id), r = regionById(lot ? lot.place : item.sel.region);
+    if (map.spot) map.lookAt(...map.spot, Math.max(map.cam.s, map.fit(map.boxOf(r.id)).s * 1.15)); else if (lot) map.lookAt(...map.middleOf(lot), Math.max(map.cam.s, map.fit(map.boxOf(r.id)).s * 1.15)); else map.focus(r.id);
+    (info.querySelector('[data-go]') || input).focus({ preventScroll: true });
+  };
+  input.addEventListener('input', () => {
+    results.replaceChildren(); if (!input.value.trim()) return;
+    const hits = dir.filter(i => includesQuery(i, input.value)).slice(0, 8);
+    if (!hits.length) { results.textContent = 'No matches. Try a district or a tram stop.'; return; }
+    for (const i of hits) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ui-row'; b.innerHTML = `<span>${esc(i.name)}</span><em>${esc(i.detail)}</em>`; b.addEventListener('click', e => { e.stopPropagation(); take(i); }); results.append(b); }
   });
-  pane.querySelectorAll('.wm-chip').forEach(b => b.addEventListener('click', () => pick(b.dataset.region)));
-  pane.querySelector('.wm-wrap')?.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+  input.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== 'ArrowDown') return; e.preventDefault(); e.stopPropagation();
+    const first = results.querySelector('button'); if (e.key === 'Enter') first?.click(); else first?.focus();
+  });
+  // looking at a place up close turns the card to it, unless the card is already on something there
+  const look = v => { if (v !== 'world' && info.dataset.region !== v) pick({ region: v }); map.focus(v); }, radios = [...pane.querySelectorAll('.wm-views button')];
+  pane.querySelector('.wm-views').addEventListener('keydown', e => { // arrows move between the three views
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], i = radios.indexOf(document.activeElement); if (!step || i < 0) return;
+    e.preventDefault(); e.stopPropagation(); const b = radios[(i + step + radios.length) % radios.length]; b.focus(); look(b.dataset.view);
+  });
+  pick(sel);
+  pane.querySelectorAll('.wm-views button').forEach(b => b.addEventListener('click', () => look(b.dataset.view)));
+  pane.querySelector('.wm-side').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ('go' in b.dataset) { set(sel); return; }
+    if (b.dataset.job) { set({ id: b.dataset.job }); return; }
+    if (b.dataset.look) { look(b.dataset.look); return; }
+    if (b.dataset.id) { pick({ id: b.dataset.id }); if (b.closest('.wm-job')) map.lookAt(...map.middleOf(map.sites.find(x => x.id === b.dataset.id)), Math.max(map.cam.s, map.fit(map.boxOf(info.dataset.region)).s)); } else if (b.dataset.region) pick({ region: b.dataset.region });
+    if (b.closest('.wm-info')) info.querySelector('button')?.focus({ preventScroll: true });
+  });
+  // the game listens for Enter and Space too (talk, open): a key used on the map stops here
+  pane.querySelector('.wm-wrap').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
 }
 
 export function openWorldMap(C) {
-  const here = world.mode === 'zone' ? (world.zone?.zoneId || 'spire') : world.city?.place === 'park' ? 'park' : 'city';
-  C.openSheet('worldmap', 'World map', worldMapHTML(here), pane => bindMap(pane, here));
+  const here = whereNow();
+  let list = [], done = {}; try { list = listCompanies(); done = progressOf(list); } catch (e) { console.warn('[worldmap]', e); }
+  C.openSheet('worldmap', 'World map', worldMapHTML(here, list, done), pane => bindMap(C, pane, here, list, done));
 }

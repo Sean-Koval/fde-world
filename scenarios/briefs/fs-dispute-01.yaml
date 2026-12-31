@@ -1,14 +1,14 @@
-# Player brief for fs-dispute-01. Safe to show the player.
+# Player brief for fs-dispute-01. Safe to show the player. Written by tools/make_docs.py.
 id: fs-dispute-01
 title: Harborview Bank, card disputes
 vertical: financial services
 tier: 3
 flavor: anthropic
 company: Harborview Bank, a made-up regional bank with 1.1 million debit and credit card accounts.
-situation: Dispute volume is up, customers complain about slow answers, and the bank had a regulatory finding last
-  year.
-stated_ask: A Claude agent that handles card disputes end to end - talks to the customer, decides, and issues the
-  credit.
+situation: Dispute volume is up, customers complain that nobody tells them anything, and last year's exam ended
+  in a written finding.
+stated_ask: A Claude agent that handles card disputes end to end. It talks to the customer, decides, and issues
+  the credit.
 cast:
 - id: teresa
   role: VP of Card Operations

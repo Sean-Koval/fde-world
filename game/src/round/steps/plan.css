@@ -1,0 +1,15 @@
+/* The plan's cards (round/steps/plan.js): undo, the next line, the place a dragged card would take, and quiet empty cards.
+   The rest of the plan's look is in steps.css. */
+.stp-h:has(.pl-tools) { flex-wrap: wrap; } .pl-tools { margin-left: auto; display: inline-flex; gap: 6px; }
+.rd .pl-tools button { appearance: none; min-height: 32px; padding: 3px 11px; border: 1px solid var(--doc-line-2); background: var(--doc); color: var(--doc-ink); font: 650 12.5px var(--body); cursor: pointer; } .rd .pl-tools button:disabled { opacity: .45; cursor: default; } .rd .pl-tools button:not(:disabled):hover { background: var(--doc-2); }
+.rd .pl-next { margin: 8px 0 0; padding: 7px 12px; background: #fff6c8; border-left: 4px solid #e9973b; font-size: 14.5px; line-height: 1.35; } .pl-next b { color: #8c4a1c; margin-right: 4px; } .rd .pl-next.whole { background: none; border-color: #3f8f50; color: var(--doc-dim); }
+.rd .stp .pl-g { appearance: none; min-height: 0; padding: 0; border: 0; border-right: 1px solid var(--doc-line-2); } .pl-c:hover .pl-g, .pl-g:focus-visible { background-color: #f6dfae; } .rd .pl-g:focus-visible { outline: 3px solid #e9973b; outline-offset: -1px; }
+.pl-c { transition: box-shadow .1s; } .pl-c:not(.drag):hover { box-shadow: 0 2px 7px #0003; } .pl-c.ask { border-color: #e9973b; box-shadow: 0 0 0 2px #e9973b66; }
+.pl-c .pl-m, .pl-c { cursor: grab; } .pl-c.drag { cursor: grabbing; }
+.rd .stp .pl-c textarea { min-height: 26px; padding-right: 24px; }
+.pl-c.bare .pl-m, .pl-c.bare .pl-nd, .pl-c.bare .pl-w { display: none; } .pl-c.bare { padding-top: 11px; padding-bottom: 11px; }
+.rd .pl-x { appearance: none; position: absolute; right: 2px; top: 2px; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0; background: none; color: var(--doc-dim); font: 650 13px var(--body); cursor: pointer; opacity: 0; } .pl-c:hover .pl-x, .pl-x:focus-visible { opacity: 1; } .rd .pl-x:hover { color: #b4322c; } .pl-c.hit .pl-x { top: auto; bottom: 2px; }
+.rd .stp .pl-c.hit textarea { padding-right: 92px; }
+.pl-bar { display: block; height: 6px; margin: 1px 0 9px; background: #e9973b; }
+.pl-today.picking .pl-st { cursor: pointer; } .rd .pl-st.maybe { background: #fff6c8; box-shadow: 0 0 0 2px #e9973b99; }
+@media (pointer: coarse) { .rd .pl-x { opacity: 1; } }

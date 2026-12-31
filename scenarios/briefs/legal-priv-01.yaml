@@ -1,4 +1,4 @@
-# Player brief for legal-priv-01. Safe to show the player.
+# Player brief for legal-priv-01. Safe to show the player. Written by tools/make_docs.py.
 id: legal-priv-01
 title: Ashby Kerr LLP, privilege review for a court production
 vertical: legal
@@ -6,7 +6,8 @@ tier: 4
 flavor: anthropic
 company: Ashby Kerr LLP, a made-up litigation firm, defending Corvane Medical, a made-up device maker, in a product
   liability case.
-situation: A court ordered production in 10 weeks, and the client's budget is tight.
+situation: A court ordered Corvane to hand over its documents in 10 weeks, and the client's budget is tight. Anything
+  privileged has to be held back and accounted for.
 stated_ask: Use Claude for first-pass privilege review on all 2.1 million documents.
 cast:
 - id: helen

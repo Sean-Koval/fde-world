@@ -4,6 +4,7 @@
 // state forced on purpose (Esc menu > Back to HQ must always rescue it). Desktop and phone.
 //   node tests/world/stuck.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { serveFile } from '../serve.mjs';
 import { execSync } from 'node:child_process';
@@ -22,7 +23,7 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (
 // Served over http, not file://: steps 5, 6 and 9 reload and need the saved round back (see tests/serve.mjs).
 const site = await serveFile(DIST);
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }])) {
   console.log(`--- ${vp.name}`);
   const page = await browser.newPage();
   await page.setViewport(vp);
@@ -35,7 +36,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const unseed = await seedFirstLoad(page, () => { try { localStorage.clear(); } catch (e) {} });
   const load = async () => {
     await page.goto(site.url, { waitUntil: 'load' }); await unseed();
-    await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 20000 });
+    await page.waitForFunction(() => window.__round && window.__world?.city?.player && window.__world.mode === 'city', { timeout: 20000 });
     await sleep(500);
   };
   const snap = () => page.evaluate(() => {
@@ -179,18 +180,21 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   await page.evaluate(() => document.querySelector('#lvSave')?.click());
   s = await waitCity(); check(sigCity(s), `8d left from the round menu (${JSON.stringify(s)})`);
 
-  // 9. a round saved at one company, then walking into another: the reception screen stays and Leave works
+  // 9. a round saved at one company, then walking into another: it opens its own brief, Leave works, and both are kept
   const two = await page.evaluate(() => window.__world.city.lots.filter(l => l.kind === 'company' && l.company.unlocked).map(l => l.id).slice(0, 2));
   const enterId = (id) => page.evaluate((id) => { const c = window.__world.city; const lot = c.lots.find(l => l.id === id); c.cancelPath(); c.player.body.reset(lot.stand.x, lot.stand.y); c.active = lot; window.__bus.emit('hud:interact', {}); }, id);
   await enterId(two[0]); await waitOffice(); await page.evaluate(() => window.__round.go('discovery')); await leave(); await waitCity();
   await enterId(two[1]); s = await waitOffice();
-  check(s.dock.some(d => /^Resume /.test(d)), `9 second company asks which round (${JSON.stringify(s.dock)})`);
+  check(s.dock.includes('Start discovery') && await page.evaluate(id => window.__round.sc.id === id, two[1]), `9 the second company opens its own brief (${JSON.stringify(s.dock)})`);
   await page.evaluate(() => { window.__round.render(); });
   await sleep(300); s = await snap();
-  check(s.mode === 'office' && s.dock.includes('Leave'), `9 a redraw keeps the reception screen (${JSON.stringify(s.dock)})`);
+  check(s.mode === 'office' && s.dock.includes('Leave'), `9 a redraw keeps its screen (${JSON.stringify(s.dock)})`);
   await page.evaluate(() => [...document.querySelectorAll('#round .rd-dock button')].find(b => b.textContent.trim() === 'Leave')?.click());
+  await sleep(150); await page.evaluate(() => document.querySelector('#lvSave')?.click());
   s = await waitCity(); check(sigCity(s), `9 Leave gets you out (${JSON.stringify(s)})`);
-  await page.evaluate(() => localStorage.removeItem('fdeg2.round'));
+  await enterId(two[0]); await waitOffice(); await sleep(300);
+  check(await page.evaluate(id => window.__round.sc?.id === id && (window.__round.R?.scr === 'discovery' || !!document.querySelector('#round [data-a="resume"], #round .rd-dock')), two[0]), `9 the first company's round is still there (${await page.evaluate(() => window.__round.R?.scr)})`);
+  await page.evaluate(() => { const C = window.__round; C.dropSaved?.(); C.R = null; C.exitOffice(); }); await waitCity();
 
   check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''}`);
   await page.close();

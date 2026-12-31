@@ -41,6 +41,7 @@ npm install
 npm run scenarios   # compile scenarios/*.yaml into game/src/data/scenarios.json
 npm run art         # regenerate the pixel art atlases (Python 3 + Pillow)
 npm run build       # one file: game/dist/index.html
+npm run build:web     # the published page: game/dist-web/, a small index.html and its files (docs/SPEED.md)
 npm run build:public  # the team server's page: no facts or answer keys (game/dist-public/index.html)
 npm test            # scenario validation, core simulation, UI play-throughs and the world smoke test in headless Chrome
 npm test -- --list  # number the steps; a full run takes over 25 min, so run it in parts:

@@ -25,7 +25,8 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
 | `game/src/core/progress.js` | tier ladder, history, company list for the city (contract API) |
 | `game/src/round/index.js` | controller: routing, events, save/resume, clock, keyboard, sheets |
 | `game/src/round/screens.js` | the round's screens, brief to debrief |
-| `game/src/round/pages.js` | calm company list, progress ladder, notebook, menu |
+| `game/src/round/notebook.js`, `core/steps/notes.js` | the notebook: filing answers, the sheet, the slips beside the problem card |
+| `game/src/round/pages.js` | calm company list, progress ladder, menu |
 | `game/src/round/dom.js`, `round.css` | UI art (9-slice from ART's ui.png, CSS fallback), portraits, typewriter, toasts |
 | `tools/compile_scenarios.py` | YAML to `data/scenarios.json`, keyword derivation, validation |
 | `tools/overrides/*.json` | hand-tuned data for Larchmont and Meridian; hand regexes for the auto scenarios |
@@ -40,12 +41,19 @@ The round is a DOM UI in `#round` (no Phaser). The world calls `initRound({root}
 2. **Discovery**: pick a stakeholder (chips, keys 1 to 9), ask one question (Enter). Each question costs one of the
    budget. A referee decides what the question earns: a fact, a follow-up (needs the fact first), a vague answer to a
    loosely related question, a red herring, a redirect to the right person, or a reaction to a pitch. Tier 1 and 2 flag
-   new findings and the notebook collects them; tier 3 and up flag nothing and the player pins answers. Discovery news
+   new findings and the notebook collects them; tier 3 and up flag nothing. Discovery news
    (shifts) arrive after the Nth question to a person. A hint costs a little (tier 1 and 2).
+   **The notebook** (`core/steps/notes.js`, `round/notebook.js`): under each answer the player files it under one of five
+   headings, the same at every company, and can add a line of their own. The walking list and the sheet show which headings
+   are still empty, counted from what was filed and never from the scenario. It is never scored. On the problem card each
+   part shows what was filed for it: the player's own lines, first guess and figures go in with a click, and what somebody
+   else said can be read there but not pasted. A dot on a name means unread news, never that a question landed.
 3. **Problem card**: problem, metric, baseline, target, guardrails, assumptions, scope. A problem statement that names
    technology is refused with a shake. Locking stamps the card; framing news may arrive.
-4. **Plan card**: up to five parts on a Now / Blocked / Later board, first slice, exit criteria. The curveball envelope
-   lands once two parts are written (tier 3+, or tier 2 with the setting on) or after five minutes; a two-minute
+4. **Plan card**, in three numbered parts: where the first slice sits in their work, the slice and its test in words, then
+   up to five cards on a Now / Blocked / Later board. The curveball envelope lands once there is a first draft (two cards,
+   the slice and its test; tier 3+, or tier 2 with the setting on), on Lock, or after five minutes. It closes onto one
+   panel at the top: the news, what it stops, and which stopped cards still read as they did. A two-minute
    re-plan clock runs. Locking fires decomposition news.
 5. **Design card**: shape (five choices: fixed workflow, workflow with one agent step, single call, agent, human with a draft assist; scored by fit to the scenario, see core/shape.js), flow, tools, safety, evals, cost, with a price sheet. Design news arrives.
    At tier 3+ a second requirement (`curveball_2` in the scenario YAML) lands mid-build: once two design fields have
@@ -63,8 +71,8 @@ no chime and shows no +FINDING emote, so the room doesn't give away what the rou
 Reactions (feedback only, never scored): locking the problem card draws a line from the sponsor (first in the cast),
 the plan from whoever owns delivery, the design from Sam, as a speech bubble with a mood portrait over the office band
 for about 2.5 s (tap to dismiss; no animation in fast mode or reduced motion; plain text at the top of the next card in
-the calm look). In review, the first press of "Bring in the executive" has Sam reply under each answer and the judge
-check (answers then lock); the button reads "Bring them in" and a second press brings the executive in. After Send the
+the calm look). In review, the first press ("Hear Sam's reply") has Sam reply under each answer and the judge
+check (answers then lock); the button then names the executive and a second press brings the executive in. After Send the
 executive answers with a mood portrait for about 2 s (skipped in fast mode, reduced motion and the calm look, where the
 line shows on the next screen). Each reaction is `{speakerId, mood, tone, line}`, saved in `R.reacts`, and emits
 `round:speaker` with `mood` (`happy` as `lean_in`, `think`, `worried` as `vague`). Lines are fixed templates that never
@@ -78,7 +86,13 @@ quote the answer key or name a fact the player hasn't found (`tests/round/reacti
    scored under 3.5, the player can rewrite the weakest one once, with a three-minute clock, before seeing a 4. The
    scripted checks score it before and after; the committee's score, tier and record don't change. Then
    facts found and missed, a strong question path, mid-round changes, the player's cards beside a 4, the ship
-   question, and a takeaway (required to close). Closing records the round, moves the tier, emits `round:closed`.
+   question, and a takeaway. The verdict stands beside **the one thing to work on** (`core/onething.js`, `round/results.js`): the
+   lowest part, the player's own words, what a stronger answer adds, and the rewrite or the lesson that acts on it. It shows
+   nothing from a 4's card before "Compare with a 4". The round can be closed at any point: closing records it, moves the
+   tier and emits `round:closed` at once, and the whole debrief is kept (`core/debriefs.js`, the latest twelve) to finish
+   from the closing card or Career, History. A round opened again that way has `R.shut`: `C.save` writes it to its own
+   place, and the takeaway, ship answer or second draft join its line in the history (`amendRound`), never a score, the
+   tier or the date. The closing card's buttons come from `core/standing.js`: the next company or drill.
    The ship question's options are written per scenario at about the same length, and show in an order seeded by the
    company and the round's start (`R.shipOrder`, so a resume keeps it). `tests/round/mcq-bias.test.mjs` checks that
    no multiple choice in the game (ship questions, lesson checks, drills) can be answered by picking the longest.
@@ -139,6 +153,32 @@ answer).
   I didn't follow that" (four lines in turn), earns nothing and costs no question; the model is never asked. Real
   answers are untouched: no field of any sample, middling, weak or playtester answer and none of 2,941 real questions
   is thrown out (`tests/round/adversarial.test.mjs`).
+  Made-up words are told by their letters (`core/letters.js`, built by `tools/letters.mjs`): words typed on the home row
+  that aren't words, and three-letter runs English doesn't have. Names with a capital, short codes in capitals and the
+  customer's own words are left alone. The words on the hands-on pieces (a pile's name, a drawn step, a turn in the
+  meeting) go through the same check (`core/steps/sensework.js`), and what the game composes from them is written again
+  without the noise. `sense.share` says how much of each card says something: the hands-on score counts for that share,
+  a card that is half noise or more can't score above its share, and one box in five or fewer is an empty card. An empty
+  card also puts 1 on the skill-map areas it feeds, and the debrief's replay doesn't call it good
+  (`tests/round/nonsense.test.mjs`, and `nonsense-ui.mjs` in the real page).
+- **Scraps** (`core/scraps.js`): real words that still say nothing (a work word in each box, a few at random, bits of the
+  case pasted in). Every box passes on its own, so this looks at the whole card: does any box say a whole thing, do small
+  words hold it together (about four in ten in real writing, terse or not), is it copied from the case. A very short eval
+  set is read by what each box is for. Such a card, and the skills read off it, stay under 2 and Claude can't lift them.
+  Discovery with nothing asked, only words dropped on people, stays under 2 too. `tests/round/scraps.test.mjs` holds the
+  other side: no strong, middling, casual, terse or plain-worded answer may be called scraps
+  (`tests/round/answers/evalsteps.json`: the evals step by 100 players who saw only the case facts).
+  Three more kinds count as scraps, all read off the whole card: over half of it lifted from what they were told in runs of
+  four words or more ("copied"), hardly a word that is this customer's or about work ("away"), and under 32 words naming
+  nothing of theirs ("bare"). `tests/round/fresh.test.mjs` plays 250 whole rounds by blind writers (strong, middling, vague,
+  copied, nonsense): every strong one is hired, and next to none of the others' cards reach 2. Labels aren't scraps: figures,
+  commas and their words side by side show that somebody wrote them, so a terse expert keeps their score.
+- **What the game writes isn't graded.** Text composed from the board and the eval set was checked piece by piece, so the
+  joins the game adds ("If it breaks:") never make a careful drawing read as shuffled words.
+- **Discovery** adds asking well (few questions, no early pitch, the hidden risks) to what was found, but only in full
+  from about three key facts. One lucky question scores under 2.
+- **A low ship bar** (75% or less, set by hand on the evals step) earns half for the bar and little for a "ship" call,
+  and the debrief says how many in 100 it would get wrong. A company whose own rule lives with such a number is left out.
 - **Grounding check** (`core/grounding.js`, works with or without Claude). Reviewers found that one template pasted
   into every card scored Hire on 13 of 15 scenarios: the checks reward vocabulary. So each card (problem, plan,
   design with the answers to Sam, evals with the judge call, explanation) must use enough of *this* engagement:
@@ -182,7 +222,7 @@ answer).
   after the problem starts folded (`<details>`).
 
 Rounded to quarter points. Auto-fails (a write path the facts rule out with no control; an LLM judge nobody checked
-against people; a template round) cap the average at 2.5. Verdicts:
+against people; a template round) cap the average at 2.5. So does a problem, plan, design or eval card under 2: five good cards don't buy back a failed one, and the debrief names it (`failedLine`). A drawing with almost nothing of the customer's on it keeps the design card under 2. Verdicts:
 < 1.75 Strong no, < 2.75 Lean no, < 3.25 Lean hire, < 3.75 Hire, else Strong hire.
 
 Tiers: start at 2. Up after two rounds of 3.25+ with no auto-fail on different days at or above the current tier.
@@ -250,7 +290,18 @@ found went from 22 (34%) to 35 (54%); on 1,150 off-topic questions (25 per cast 
 there is one; a question of six words or more is never answered as "too broad" (tier 1 and 2 name a topic the person
 can speak to, tier 3 and up just say it isn't theirs); asking again about a fact the player already has, with no
 follow-up left, gets a short recap tagged "(you have this)" and costs no question, and discovery efficiency ignores
-those recaps. Auto scenarios still say "best with Claude" in the list and the brief.
+those recaps. With a follow-up left, the repeat costs no question either. The same question word for word to the same person gets the same finding, never the detail behind it. A question
+only a colleague can answer (their `knows`, read by `core/asked.js` against everything anybody at the company can talk about)
+sends the player to that colleague by name and costs no question, as the small answer itself would have; a colleague's
+*finding* still costs one. A question about the person themselves (their job, their day) is never passed on that way. `isFree`
+in `core/referee.js` is the one list of what costs nothing, for the page and the server. Auto scenarios still say "best with Claude" in the list and the brief.
+
+A good open question that names no topic ("Walk me through the last case that went wrong") gets a **lead**
+(`leadFor` in `understand.js`), only when everything above found nothing: the person's own general line (the `partial`)
+on the weightiest fact they hold that speaks to what the question is after (where it hurts, how the work runs, how
+long, how many, rules, tools, who decides). It earns nothing; asking why, or asking them to go further, earns the
+fact. Traps are never brought up. On five open questions put to all 89 people, answers that get somewhere went from 92
+of 445 (21%) to 333 (75%), and facts given away stayed at 25 (`tests/round/leads.test.mjs`).
 
 ## Tests
 
@@ -274,3 +325,21 @@ those recaps. Auto scenarios still say "best with Claude" in the list and the br
   (d) v1 migration and resume; (e) calm look; (f) a template round shows the grounding cap. Part (b) plays one Claude
   round with the old grader reply and one with the new (a wrong quote on design must be ignored). Screenshots:
   `tests/out/round-*.png`.
+
+## The Learning Center
+
+Thirteen lessons. Each opens on its **bench**: an exercise that answers the player's own choice. Practice only: it saves
+a mark in `learn.did` (times finished, last result, which words it used) and nothing reads that for scores, tier or medals.
+
+| Piece | Where |
+|---|---|
+| Lessons, what is read and passed | `core/lessons.js`; more check questions in `core/lesson-checks.js` |
+| Exercise rules, no page code, dealt from a seed | `core/bench.js` |
+| Every word in the exercises | `core/bench-bank.js` |
+| The bench on the page | `round/bench.js`, `bench.css` |
+| The room over the lesson list | `round/learnroom.js`, drawn with the offices' furniture |
+| Checks | `tests/round/bench.test.mjs` (fair, solvable, not by luck), `tests/round/bench-ui.mjs` (plays all 13) |
+
+To add material, add a set or a job to the lesson in `bench-bank.js`. The test holds it to the same rules: one place for
+each note and a reason for each wrong one, a best answer that random pressing doesn't find, a right choice that isn't
+usually the longest, and nothing from a company in the game.

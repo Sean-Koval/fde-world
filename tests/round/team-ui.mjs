@@ -3,6 +3,7 @@
 // new look and the walking sprite changes. A third page has no window.claude and says the board needs claude.ai.
 //   node tests/round/team-ui.mjs   (uses game/dist from the build step)
 import puppeteer from 'puppeteer';
+import { PHONES, LAPTOP } from '../sizes.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -16,7 +17,7 @@ const URL = pathToFileURL(DIST).href;
 const errors = []; let failed = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failed = true; };
-const PHONE = { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
+const PHONE = PHONES ? { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : LAPTOP; // the plain list's page
 const DESK = { width: 1280, height: 800 };
 const HIST = [{ sid: 'fs-onboard-01', name: 'Larchmont Credit Union', tier: 2, date: '2026-12-15', at: Date.UTC(2026, 11, 15), verdict: 'Hire', avg: 3.4,
   fin: {}, weak: {}, af: 0, mode: 'scripted', take: '' }];
@@ -72,9 +73,9 @@ try {
   check(await count(page, '.tm-row') === 2, 'teammates listed before you join');
   check(!(await page.$('.tm-row b b')), 'names are shown as text, not markup');
   await click(page, '[data-crgo="profile"]');
-  check(!!(await page.$('#tmSprite')) && !!(await page.$('#tmPor')), 'profile maker shows sprite and portrait');
+  check(!!(await page.$('#tmStage canvas')) && !!(await page.$('#tmPor')), 'profile maker shows sprite and portrait');
   const por0 = await page.$eval('#tmPor', el => el.src);
-  await click(page, '[data-next="hair"]'); await click(page, '[data-next="top"]'); await click(page, '[data-acc="glasses"]');
+  await click(page, '[data-pick="hair"][data-v="bob"]'); await click(page, '[data-pick="top"][data-v="navy"]'); await click(page, '[data-acc="glasses"]');
   check((await page.$eval('#tmPor', el => el.src)) !== por0, 'changing parts redraws the portrait');
   await click(page, '#tmSave');
   check((await text(page, '#tmMsg')).includes('name'), 'saving without a name asks for one');
@@ -87,6 +88,8 @@ try {
   check(await count(page, '.tm-row') === 3 && (await text(page, '.tm-row.me')).includes('Sean'), 'you appear on the board');
   check((await text(page, '.tm-row:first-of-type')).includes('Ana'), 'higher points rank first');
   check((await text(page, '.tm-row.me')).includes('Sean K'), 'account name shown under a chosen name that differs');
+  check(/points behind Ana/.test(await text(page, '#crBody')) && await count(page, '.tm-gain') === 3, 'and the page says how far the next one is and what would close it');
+  await page.screenshot({ path: path.join(OUT, 'round-team-climb.png') });
   await click(page, '.tm-row.me'); check(await count(page, '.tm-det .tm-dl') >= 2, 'a row opens to show best rounds and drills');
   await click(page, '[data-tmmode="week"]'); check((await text(page, '[data-tmmode].on')) === 'This week', 'this-week view');
   await click(page, '[data-tmmode="all"]');
@@ -107,9 +110,9 @@ try {
   await sleep(800);
   const k0 = await p2.evaluate(() => window.__world.city && window.__world.city.pkey);
   check(/^ppl_player_/.test(k0 || ''), 'city player uses the profile look');
-  await p2.evaluate(() => window.__bus.emit('hud:menu')); await sleep(200);
-  await click(p2, '[data-cr="profile"]');
-  await click(p2, '[data-next="outfit"]'); await click(p2, '#tmSave'); await sleep(300);
+  await p2.evaluate(() => window.__world.hud.gameMenu.open()); await sleep(200);
+  await click(p2, '#hud .gm-item[data-a="character"]');
+  await click(p2, '[data-pick="outfit"][data-v="hoodie"]'); await click(p2, '#tmSave'); await sleep(300);
   const k1 = await p2.evaluate(() => window.__world.city && window.__world.city.pkey);
   check(k1 && k1 !== k0, 'saving a new look swaps the walking sprite');
   await click(p2, '[data-crtab="team"]'); await sleep(200);

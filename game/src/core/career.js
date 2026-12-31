@@ -1,13 +1,14 @@
 // Career layer over progress.js (no UI): drill history, the skill map, career titles, streaks, badges, unlocks and the
 // save file (export / import JSON). Everything persists under fdeg2.* in localStorage via store.
 import index from '../data/index.json';
-import { store } from './storage.js';
+import { store, openRounds, parked, roundId } from './storage.js';
 import { SET, saveSettings } from './settings.js';
 import { PRO, TIERS, savePro, _reload, isUnlocked } from './progress.js';
 import { today } from './text.js';
 import { DRILL_KINDS, PRACTICE_KINDS, drillScore } from './drills.js';
 import { PROFILE, saveProfile, cleanName, cleanLook } from './profile.js';
 import { exportSide, parseSide, importSide } from './sidesave.js';
+import { keptBadges, before } from './badge-keep.js';
 
 export const TITLES = ['Associate FDE', 'FDE', 'Senior FDE', 'Staff FDE', 'Principal FDE'];
 export const titleOf = tier => TITLES[Math.max(1, Math.min(5, tier || 2)) - 1];
@@ -15,9 +16,13 @@ export const titleOf = tier => TITLES[Math.max(1, Math.min(5, tier || 2)) - 1];
 /* ---------- drill history ---------- */
 export const DRILLS = { hist: store.get('drills', []) };
 export function loadDrills() { const v = store.get('drills', []); DRILLS.hist = Array.isArray(v) ? v : []; return DRILLS.hist; }
+// Blueprint Works marks its results: 'practice' never counts as skill evidence, and of 'review' results only the latest
+// for each brief does. Results from before the marks count as they always did.
+export const DRILL_TAGS = ['practice', 'review'];
 export function recordDrill(d, correct, total, extra = {}) {
   const e = { kind: d.kind, seed: d.seed, date: extra.date || today(), at: extra.at || Date.now(), correct, total, score: drillScore(correct, total),
     misses: (extra.misses || []).slice(0, 4) };
+  if (DRILL_TAGS.includes(extra.tag)) e.tag = extra.tag;
   DRILLS.hist.push(e);
   if (DRILLS.hist.length > 400) DRILLS.hist.splice(0, DRILLS.hist.length - 400);
   store.set('drills', DRILLS.hist);
@@ -41,6 +46,14 @@ export const SKILLS = [
   { id: 'integration', label: 'Integrating with customer systems', area: 'Integration', drill: 'integration', yard: true, hint: 'Find each system\'s quirk before it bites: freshness, access, limits under load, what a field really holds.' },
   { id: 'exec', label: 'Explaining to executives', area: 'Communication', fin: 'exec', hint: 'One number they care about, who stays in charge, no jargon, under 120 words.' },
 ];
+// What each skill is, in a line, for someone who hasn't shown it yet.
+export const SKILL_WHAT = {
+  discovery: 'Finding out what is really going on: who to ask, what to ask, and when you know enough.', framing: 'Turning a request into the problem behind it, with a number that says when it is solved.',
+  decomp: 'Splitting the work into parts, in order, with a first piece small enough to prove something.', constraint: 'Changing the plan fast when a rule, a date or a system changes under you.',
+  design: 'Choosing how the parts fit: what the model does, what plain code does, who checks, what it costs.', injection: 'Keeping text from outside away from anything that can act on it.',
+  evaldesign: 'Building the test that says whether it works, before launch and after.', judge: 'Knowing when a model can grade another model, and proving it agrees with people.',
+  stats: 'Telling a real improvement from luck.', integration: 'Working with the systems a customer already has, and the surprises inside them.', exec: 'Saying it to someone with two minutes and a budget.',
+};
 export const LEVELS = ['Not yet seen', 'Beginner', 'Developing', 'Competent', 'Strong', 'Interview-ready'];
 
 export function evidence(skill, hist = PRO.hist, drills = DRILLS.hist) {
@@ -51,7 +64,8 @@ export function evidence(skill, hist = PRO.hist, drills = DRILLS.hist) {
     if (skill.fin && h.fin && h.fin[skill.fin] != null) ev.push({ v: +h.fin[skill.fin], t, w: rw, src: 'round', name: h.name, date: h.date, rep: !!h.rep });
     if (skill.weak && h.weak && h.weak[skill.weak] != null) ev.push({ v: +h.weak[skill.weak], t: t + 0.1, w: (skill.fin ? 0.5 : 1) * rw, src: 'round', name: h.name, date: h.date, rep: !!h.rep });
   });
-  if (skill.drill) (drills || []).filter(d => d.kind === skill.drill).forEach((d, i) => ev.push({ v: +d.score, t: d.at || Date.parse(d.date) || i, w: 0.7, src: 'drill', date: d.date }));
+  const later = d => d.tag === 'review' && (drills || []).some(x => x !== d && x.kind === d.kind && x.tag === 'review' && x.seed === d.seed && (x.at || 0) > (d.at || 0));
+  if (skill.drill) (drills || []).filter(d => d.kind === skill.drill && d.tag !== 'practice' && !later(d)).forEach((d, i) => ev.push({ v: +d.score, t: d.at || Date.parse(d.date) || i, w: 0.7, src: 'drill', date: d.date }));
   return ev.filter(e => Number.isFinite(e.v)).sort((a, b) => a.t - b.t);
 }
 export const REPLAY_W = 0.3, RUSTY_DAYS = 30;
@@ -84,7 +98,8 @@ export function skillMap(hist = PRO.hist, drills = DRILLS.hist, now = today()) {
 export function suggestDrill(map = skillMap()) {
   const done = k => DRILLS.hist.filter(d => d.kind === k).length;
   const c = DRILL_KINDS.map(k => ({ k, s: map.find(m => m.id === k.skill) })).filter(x => x.s);
-  c.sort((a, b) => (a.s.level || 0) - (b.s.level || 0) || (a.s.mean ?? 0) - (b.s.mean ?? 0) || done(a.k.id) - done(b.k.id));
+  c.sort((a, b) => (a.s.level || 0) - (b.s.level || 0) || (a.s.mean ?? 0) - (b.s.mean ?? 0) || done(a.k.id) - done(b.k.id)
+    || (b.k.id === 'framing') - (a.k.id === 'framing')); // nothing to go by: finding the real problem comes first in the work too
   return c.length ? c[0].k : DRILL_KINDS[0];
 }
 
@@ -97,7 +112,7 @@ export function streak(now = today(), hist = PRO.hist, drills = DRILLS.hist) {
   return n;
 }
 // Practice days without a chain to break: how many different days you practised in the last `span` days, and the
-// most you have fitted into any `span`-day window. The seven-day badge asks for 7 days within any 14.
+// most you have fitted into any `span`-day window. The old seven-day badge asked for 7 days within any 14.
 export function practiceDays(now = today(), span = 14, hist = PRO.hist, drills = DRILLS.hist) {
   const days = activeDays(hist, drills).map(dayN), n = dayN(now);
   const recent = days.filter(d => d > n - span && d <= n).length;
@@ -119,32 +134,55 @@ export function nextUnlock() {
 export const unlockedIds = () => index.scenarios.filter(isUnlocked).map(s => s.id);
 
 /* ---------- badges ---------- */
+// Each asks for work done well. was: the rule before Dec 28 2026, for the ones that used to count how much you played.
+const industries = h => new Set(h.map(x => (index.scenarios.find(s => s.id === x.sid) || {}).vertical).filter(Boolean)).size;
+const wellDrilled = x => x.total > 0 && x.correct / x.total >= 0.75;
 export const BADGES = [
-  { id: 'first', label: 'First engagement', how: 'Close your first round.', test: (h) => h.length >= 1 },
+  { id: 'first', label: 'First engagement', how: 'Close a round with at least one part at 3 or more.', test: (h) => h.some(x => x.fin && Object.values(x.fin).some(v => v >= 3)), was: (h) => h.length >= 1 },
   { id: 'hire', label: 'Hire', how: 'Get a Hire verdict or better.', test: (h) => h.some(x => x.avg >= 3.25 && !x.af) },
   { id: 'strong', label: 'Strong hire', how: 'Get a Strong hire verdict.', test: (h) => h.some(x => x.avg >= 3.75 && !x.af) },
-  { id: 'clean3', label: 'No auto-fails x3', how: 'Three rounds in a row without an auto-fail.', test: (h) => h.length >= 3 && h.slice(-3).every(x => !x.af) },
+  { id: 'clean3', label: 'Three safe rounds', how: 'Three rounds in a row at Lean hire or better with no auto-fail.', test: (h) => h.some((x, i) => i > 1 && h.slice(i - 2, i + 1).every(q => !q.af && q.avg >= 2.75)), was: (h) => h.length >= 3 && h.slice(-3).every(x => !x.af) },
   { id: 'curve', label: 'Calm under curveballs', how: 'Recover from a curveball cleanly (re-plan score 3.5+).', test: (h) => h.some(x => x.weak && x.weak.constraint >= 3.5) },
   { id: 'judged', label: 'Judge checked', how: 'Back an LLM judge with agreement numbers in a design.', test: (h) => h.some(x => x.weak && x.weak.judge >= 3) },
   { id: 'inject', label: 'Injection named', how: 'Name and control untrusted input in a design.', test: (h) => h.some(x => x.weak && x.weak.injection >= 3.5) },
-  { id: 'verticals', label: 'Three industries', how: 'Play rounds in three different industries.', test: (h) => new Set(h.map(x => (index.scenarios.find(s => s.id === x.sid) || {}).vertical).filter(Boolean)).size >= 3 },
-  { id: 'drill5', label: 'Five drills', how: 'Finish five drills.', test: (h, d) => d.length >= 5 },
+  { id: 'verticals', label: 'Three industries', how: 'Get a Lean hire or better in three different industries.', test: (h) => industries(h.filter(x => x.avg >= 2.75 && !x.af)) >= 3, was: (h) => industries(h) >= 3 },
+  { id: 'drill5', label: 'Five drills', how: 'Get three in four right, or better, in five drills.', test: (h, d) => d.filter(wellDrilled).length >= 5, was: (h, d) => d.length >= 5 },
   { id: 'perfect', label: 'Perfect drill', how: 'Get every question in a drill right.', test: (h, d) => d.some(x => x.correct === x.total && x.total) },
-  { id: 'alldrills', label: 'All four drills', how: 'Finish each kind of drill once.', test: (h, d) => DRILL_KINDS.every(k => d.some(x => x.kind === k.id)) },
-  { id: 'streak7', label: 'Seven practice days', how: 'Practice on seven different days within any two weeks.', test: (h, d) => practiceDays(today(), 14, h, d).best >= 7 },
+  { id: 'alldrills', label: 'All four drills', how: 'Get three in four right, or better, in every kind of drill.', test: (h, d) => DRILL_KINDS.every(k => d.some(x => x.kind === k.id && wellDrilled(x))), was: (h, d) => DRILL_KINDS.every(k => d.some(x => x.kind === k.id)) },
+  { id: 'streak7', label: 'Better second draft', how: 'Rewrite your weakest card after a round: lift it a full point, to 3 or more.', test: (h) => h.some(x => x.dbf && x.dbf.d2 && x.dbf.d2.a >= 3 && x.dbf.d2.a - x.dbf.d2.b >= 1), was: (h, d) => practiceDays(today(), 14, h, d).best >= 7 },
 ];
-export const badges = (hist = PRO.hist, drills = DRILLS.hist) => BADGES.map(b => ({ id: b.id, label: b.label, how: b.how, got: !!b.test(hist || [], drills || []) }));
+export function badges(hist = PRO.hist, drills = DRILLS.hist) {
+  const h = hist || [], d = drills || [], h0 = before(h), d0 = before(d), old = (b, x, y) => !!b.was && !!b.was(x, y);
+  const kept = h === PRO.hist && d === DRILLS.hist ? keptBadges(() => BADGES.filter(b => old(b, h, d)).map(b => b.id), !h.length && !d.length) : [];
+  return BADGES.map(b => ({ id: b.id, label: b.label, how: b.how, got: !!b.test(h, d) || kept.includes(b.id) || old(b, h0, d0) }));
+}
 export const earnedIds = () => badges().filter(b => b.got).map(b => b.id);
 
 /* ---------- save file ---------- */
 export const SAVE_APP = 'fde-world';
-export function exportSave() {
+// Every engagement under way goes in the file, so another device can carry on with it. A round the team server referees
+// stays with that server.
+export function exportSave(round = store.get('round', null)) {
+  const all = [...(round && round.sid ? [round] : []), ...openRounds().map(x => x.round)], ids = new Set();
+  const open = all.filter(r => { const id = roundId(r); if (r.srv || ids.has(id)) return false; ids.add(id); return true; }).slice(0, 12);
   return { app: SAVE_APP, v: 1, exported: new Date().toISOString(), pro: JSON.parse(JSON.stringify(PRO)), drills: DRILLS.hist.slice(),
-    settings: Object.assign({}, SET), round: store.get('round', null), profile: PROFILE.p ? { name: PROFILE.p.name, look: PROFILE.p.look, board: PROFILE.p.board } : null, side: exportSide() };
+    settings: Object.assign({}, SET), round, open, profile: PROFILE.p ? { name: PROFILE.p.name, look: PROFILE.p.look, board: PROFILE.p.board } : null, side: exportSide() };
 }
-export const exportText = () => JSON.stringify(exportSave(), null, 1);
+export const exportText = round => JSON.stringify(exportSave(round), null, 1);
 const num = (v, d, lo, hi) => { v = Number(v); return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
 const str = (v, n = 400) => typeof v === 'string' ? v.slice(0, n) : '';
+// A round from a file: plain values only, no markup, bounded in depth and size. Text you wrote keeps its words.
+const plainText = s => s.slice(0, 6000).replace(/<(?=[a-z!/?])/gi, '< ').replace(/"/g, '\u201d');
+function plainValue(v, depth) {
+  if (v === null || typeof v === 'boolean') return v; if (typeof v === 'number') return Number.isFinite(v) ? v : undefined; if (typeof v === 'string') return plainText(v);
+  if (typeof v !== 'object' || depth <= 0) return undefined; if (Array.isArray(v)) return v.slice(0, 400).map(x => plainValue(x, depth - 1)).filter(x => x !== undefined);
+  const out = {}; for (const k of Object.keys(v).slice(0, 200)) { if (!/^[\w .:-]{1,60}$/.test(k) || ['__proto__', 'constructor', 'prototype'].includes(k)) continue; const x = plainValue(v[k], depth - 1); if (x !== undefined) out[k] = x; } return out;
+}
+export function cleanRound(r) {
+  if (!r || typeof r !== 'object' || Array.isArray(r) || r.srv || !index.scenarios.some(s => s.id === r.sid)) return null;
+  const o = plainValue(r, 9); if (!Array.isArray(o.log) || !Array.isArray(o.found) || typeof o.scr !== 'string' || !o.plan || typeof o.plan !== 'object' || !(+o.started > 0)) return null;
+  o.awardId = roundId(o); if (!/^[\w .:-]{1,128}$/.test(o.awardId)) return null; o.imp = true; return o;
+}
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 function cleanScores(o, keys) { const out = {}; if (o && typeof o === 'object') for (const k of keys) if (o[k] != null && Number.isFinite(+o[k])) out[k] = num(o[k], 1, 0, 4); return out; }
 const DIMK = ['discovery', 'problem', 'plan', 'design', 'evals', 'exec'], WEAKK = ['framing', 'injection', 'judge', 'stats', 'constraint'];
@@ -155,6 +193,7 @@ function cleanHist(h) {
   if (h.self && typeof h.self === 'object') e.self = cleanScores(h.self, DIMK);
   if (Number.isFinite(+h.at)) e.at = +h.at;
   if (h.rep) e.rep = true;
+  if (typeof h.awardId === 'string') e.awardId = str(h.awardId, 128);
   e.imp = true; // loaded from a save file: kept for your history, but it doesn't score on the team board
   if (h.dbf && typeof h.dbf === 'object') {
     const g = {}; if (h.dbf.gap && typeof h.dbf.gap === 'object') DIMK.forEach(k => { if (typeof h.dbf.gap[k] === 'string') g[k] = str(h.dbf.gap[k], 400); });
@@ -171,7 +210,7 @@ function cleanDrill(d) {
   if (!d || typeof d !== 'object' || ![...DRILL_KINDS, ...PRACTICE_KINDS].some(k => k.id === d.kind) || !DATE.test(d.date)) return null;
   const total = num(d.total, 0, 0, 20), correct = num(d.correct, 0, 0, total);
   return { kind: d.kind, seed: num(d.seed, 1, 0, 4294967295), date: d.date, at: num(d.at, 0, 0, 1e15), correct, total, score: drillScore(correct, total),
-    misses: Array.isArray(d.misses) ? d.misses.map(x => str(x, 40)).slice(0, 4) : [], imp: true };
+    misses: Array.isArray(d.misses) ? d.misses.map(x => str(x, 40)).slice(0, 4) : [], ...(DRILL_TAGS.includes(d.tag) ? { tag: d.tag } : {}), imp: true };
 }
 // Parse and validate a save file. Returns {ok, error?, data?, summary?}. Does not write anything.
 export function parseSave(text) {
@@ -185,17 +224,19 @@ export function parseSave(text) {
   if (s.mode === 'claude' || s.mode === 'scripted') settings.mode = s.mode;
   for (const k of ['sound', 'reducedMotion', 'fast', 'testing', 'curveT2', 'practiceAll']) if (typeof s[k] === 'boolean') settings[k] = s[k];
   const pf = o.profile && typeof o.profile === 'object' && cleanName(o.profile.name) ? { name: cleanName(o.profile.name), look: cleanLook(o.profile.look), board: o.profile.board !== false } : null;
-  const side = parseSide(o.side);
-  return { ok: true, data: { pro, drills, settings, profile: pf, side }, summary: { tier: pro.tier, rounds: hist.length, drills: drills.length, side: Object.keys(side), exported: str(o.exported, 40) } };
+  const side = parseSide(o.side), had = new Set(hist.map(h => h.awardId).filter(Boolean)), ids = new Set();
+  const open = [o.round, ...(Array.isArray(o.open) ? o.open : [])].map(cleanRound).filter(r => { if (!r || had.has(r.awardId) || ids.has(r.awardId)) return false; ids.add(r.awardId); return true; }).slice(0, 12);
+  return { ok: true, data: { pro, drills, settings, profile: pf, side, open }, summary: { open: open.map(r => index.scenarios.find(s => s.id === r.sid).company), tier: pro.tier, rounds: hist.length, drills: drills.length, side: Object.keys(side), exported: str(o.exported, 40) } };
 }
-// Replace progress, drills, settings and the side games the file has with a parsed save. The round in progress is left
-// alone. The page reloads the side games' own state after this (round/career.js).
+// Replace progress, drills, settings and the side games the file has with a parsed save. Engagements under way here are
+// left alone, and the file's join them. The page reloads the side games' own state after this (round/career.js).
 export function importSave(text) {
   const r = parseSave(text); if (!r.ok) return r;
   store.set('pro', r.data.pro); store.set('drills', r.data.drills);
   Object.assign(SET, r.data.settings); saveSettings();
   if (r.data.profile && !PROFILE.p) saveProfile(r.data.profile);
   importSide(r.data.side);
+  { const here = new Set(openRounds().map(x => x.id)), add = r.data.open.filter(x => !here.has(x.awardId)); if (add.length) store.set('parked', [...parked(), ...add.map(x => ({ id: x.awardId, round: x }))].slice(0, 12)); }
   loadDrills(); _reload();
   return r;
 }

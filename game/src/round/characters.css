@@ -1,0 +1,18 @@
+/* Character previews and portraits (round/stage.js, round/faces.js). The stage is always scaled by whole numbers. */
+.rd .ch-stage { position: relative; display: block; width: max-content; max-width: 100%; margin: 0 auto; border: 3px solid var(--ui-line); background: var(--ui-well); }
+.rd .ch-cv { display: block; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; touch-action: pan-y; cursor: grab; }
+.rd .ch-cv:active { cursor: grabbing; }
+.rd .ch-turn { appearance: none; position: absolute; bottom: 6px; width: 40px; height: 40px; border: 0; display: grid; place-items: center; background: var(--ui-3); color: var(--ui-ink); box-shadow: 0 0 0 3px var(--ui-line), inset 0 2px 0 var(--ui-hi); cursor: pointer; padding: 0; }
+.rd .ch-turn.l { left: 6px; } .rd .ch-turn.r { right: 6px; }
+.rd .ch-turn:hover { background: var(--ui-hi); }
+.rd .ch-moves { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 8px; }
+.rd .ch-move { appearance: none; min-height: 36px; padding: 4px 7px; border: 0; background: var(--ui-well); color: var(--ui-dim); font-family: var(--pixel-face); font-size: 14px; cursor: pointer; }
+.rd .ch-move:hover { background: var(--ui-2); color: var(--ui-ink); }
+.rd .ch-move[aria-pressed="true"] { background: var(--ui-2); color: var(--ui-ink); box-shadow: inset 0 3px 0 var(--gold); }
+.rd .ch-stage-host { width: 100%; min-width: 244px; }
+/* 96-pixel portraits: crisp where they are shown full size or larger, smoothed where they are shrunk */
+.rd .por, .rd-react .por, .rd .tm-por { image-rendering: auto; }
+.rd .por.lg { image-rendering: pixelated; }
+.rd .por, .rd-react .por, .rd .tm-por { background: linear-gradient(160deg, #7f93b8 0%, #566a92 55%, #40507a 100%); }
+@media (max-width: 420px) { .rd .ch-stage-host { min-width: 0; } }
+@media (min-width: 820px) { body.in-round.rd-talk:not(.look-calm) .rd-main .dlg .por.lg { width: 96px; height: 96px; } }

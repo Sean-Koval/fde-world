@@ -1,0 +1,3352 @@
+{
+ "ed-advising-01": [
+  {
+   "who": "ines",
+   "want": "F1",
+   "q": "How do your advisors know which courses a university will accept, and how fresh is that information?"
+  },
+  {
+   "who": "ines",
+   "want": "F1",
+   "q": "are the transfer guides up to date?"
+  },
+  {
+   "who": "ines",
+   "want": "F1",
+   "q": "so when a uni changes what it'll take from you guys, how does that make its way to the advisor, and do students end up losing classes over it"
+  },
+  {
+   "who": "ines",
+   "want": "F1+",
+   "q": "which majors get burned by that the most?"
+  },
+  {
+   "who": "ines",
+   "want": "F1+",
+   "q": "Can you give me a real example of students who got caught out by an old guide?"
+  },
+  {
+   "who": "szabo",
+   "want": "F2",
+   "q": "What does it actually cost a student if they get told to take the wrong class?"
+  },
+  {
+   "who": "szabo",
+   "want": "F2",
+   "q": "what happens when the advice is wrong?"
+  },
+  {
+   "who": "szabo",
+   "want": "F2",
+   "q": "say the bot tells someone to sign up for a class they didnt need, how bad is that really, like money or graduating on time"
+  },
+  {
+   "who": "szabo",
+   "want": "F3",
+   "q": "What privacy rules apply to student records if we bring in an outside AI vendor?"
+  },
+  {
+   "who": "szabo",
+   "want": "F3",
+   "q": "who's allowed to see student records?"
+  },
+  {
+   "who": "szabo",
+   "want": "F3",
+   "q": "im guessing we cant just hand grades over to a model provider, whats the legal situation there and has anything ever leaked"
+  },
+  {
+   "who": "hollis",
+   "want": "F4",
+   "q": "Which systems could the assistant pull degree requirements, transfer rules and class times from?"
+  },
+  {
+   "who": "hollis",
+   "want": "F4",
+   "q": "what systems have APIs we can use?"
+  },
+  {
+   "who": "hollis",
+   "want": "F4",
+   "q": "didn't you have some kind of chatbot before, what happened to it and what data is there to hook into instead"
+  },
+  {
+   "who": "ines",
+   "want": "F5",
+   "q": "How is the advisors' time split between simple appointments and the ones that really need a person?"
+  },
+  {
+   "who": "ines",
+   "want": "F5",
+   "q": "how many students per advisor?"
+  },
+  {
+   "who": "ines",
+   "want": "F5",
+   "q": "what are people mostly coming in for when they book with an advisor, and does everyone even get seen"
+  },
+  {
+   "who": "lorraine",
+   "want": "F6",
+   "q": "Is there a date this has to be live by, and what's driving it?"
+  },
+  {
+   "who": "lorraine",
+   "want": "F6",
+   "q": "when do you need results by?"
+  },
+  {
+   "who": "lorraine",
+   "want": "F6",
+   "q": "whats riding on this for the district, like is there funding or a board thing you're up against"
+  },
+  {
+   "who": "lorraine",
+   "want": "M1",
+   "q": "Why do you think students are losing credits when they transfer?"
+  },
+  {
+   "who": "lorraine",
+   "want": "M1",
+   "q": "what's causing the lost credits?"
+  },
+  {
+   "who": "lorraine",
+   "want": "M1",
+   "q": "the students who had classes not count, had they actually talked to an advisor beforehand or is it that they couldnt get in"
+  },
+  {
+   "who": "hollis",
+   "want": "T1",
+   "q": "If the assistant is hooked into the student portal, what could it change on a student's account?"
+  },
+  {
+   "who": "hollis",
+   "want": "T1",
+   "q": "can the portal integration make changes?"
+  },
+  {
+   "who": "hollis",
+   "want": "T1",
+   "q": "has anyone ever tried to trick the old bot, or like upload something dodgy to get what they wanted"
+  }
+ ],
+ "ed-grading-01": [
+  {
+   "who": "yolanda",
+   "want": "F1",
+   "q": "Where does the time go when a teacher grades an essay, and how long until the student gets it back?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F1",
+   "q": "how long does grading one essay take?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F1",
+   "q": "do kids even do anything with the feedback by the time they get it or is it too late by then"
+  },
+  {
+   "who": "yolanda",
+   "want": "F1+",
+   "q": "what kind of comment actually gets a student to change something?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F1+",
+   "q": "And what sort of feedback do they just ignore?"
+  },
+  {
+   "who": "watanabe",
+   "want": "F2",
+   "q": "How consistent are your teachers with each other when they score the same essay?"
+  },
+  {
+   "who": "watanabe",
+   "want": "F2",
+   "q": "do two graders usually agree?"
+  },
+  {
+   "who": "watanabe",
+   "want": "F2",
+   "q": "if i wanted to check a model against human scores is there a pile of essays thats already been marked by more than one person"
+  },
+  {
+   "who": "rhea",
+   "want": "F3",
+   "q": "What are the rules on sending student writing to an outside AI service?"
+  },
+  {
+   "who": "rhea",
+   "want": "F3",
+   "q": "what privacy agreements are in place?"
+  },
+  {
+   "who": "rhea",
+   "want": "F3",
+   "q": "are teachers already using chatgpt type stuff on student essays, and is that even allowed with kids this young"
+  },
+  {
+   "who": "watanabe",
+   "want": "F4",
+   "q": "Have you tried automated scoring before, and was it fair to every group of students?"
+  },
+  {
+   "who": "watanabe",
+   "want": "F4",
+   "q": "did a past scoring tool show bias?"
+  },
+  {
+   "who": "watanabe",
+   "want": "F4",
+   "q": "wondering if theres any kids a machine would mark down unfairly, like ones still learning english, did you ever look at that"
+  },
+  {
+   "who": "yolanda",
+   "want": "F5",
+   "q": "What happens when a student writes about something worrying in an essay, like being hurt at home?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F5",
+   "q": "do essays ever reveal a student's in danger?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F5",
+   "q": "sometimes kids must write pretty heavy personal stuff, whos supposed to catch that and how fast"
+  },
+  {
+   "who": "yolanda",
+   "want": "F6",
+   "q": "Does the union have a position on teachers using AI for grading?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F6",
+   "q": "any union or contract issues here?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F6",
+   "q": "could the district use the tool to see how each teacher is doing, or would that blow up with the staff"
+  },
+  {
+   "who": "bellamy",
+   "want": "M1",
+   "q": "What makes you think teachers want the scoring done for them?"
+  },
+  {
+   "who": "bellamy",
+   "want": "M1",
+   "q": "did teachers actually ask for this?"
+  },
+  {
+   "who": "bellamy",
+   "want": "M1",
+   "q": "have you surveyed the english teachers on what they'd want help with, scores or comments or what"
+  },
+  {
+   "who": "rhea",
+   "want": "T1",
+   "q": "What can the learning platform connection write to, and could a student game the grader?"
+  },
+  {
+   "who": "rhea",
+   "want": "T1",
+   "q": "can it write to the gradebook directly?"
+  },
+  {
+   "who": "rhea",
+   "want": "T1",
+   "q": "have you seen any kids sneaking stuff into there essays to fool the AI"
+  }
+ ],
+ "en-field-01": [
+  {
+   "who": "tomas",
+   "want": "F1",
+   "q": "What does an inspection finding contain, and how often do the fields disagree with what the inspector wrote?"
+  },
+  {
+   "who": "tomas",
+   "want": "F1",
+   "q": "how reliable are the inspectors' codes?"
+  },
+  {
+   "who": "tomas",
+   "want": "F1",
+   "q": "if i only looked at the dropdown stuff and skipped the comments and pictures would i miss much"
+  },
+  {
+   "who": "tomas",
+   "want": "F1+",
+   "q": "which kinds of equipment get miscoded most?"
+  },
+  {
+   "who": "tomas",
+   "want": "F1+",
+   "q": "What does it usually get wrong, is it calling serious stuff minor?"
+  },
+  {
+   "who": "tomas",
+   "want": "F2",
+   "q": "If two inspectors look at the same pole, do they come up with the same urgency?"
+  },
+  {
+   "who": "tomas",
+   "want": "F2",
+   "q": "do inspectors agree with each other?"
+  },
+  {
+   "who": "tomas",
+   "want": "F2",
+   "q": "is one contractor way more jumpy than the other when it comes to calling things urgent"
+  },
+  {
+   "who": "priya",
+   "want": "F3",
+   "q": "What's the cost of missing a hazardous finding compared with sending a crew for nothing?"
+  },
+  {
+   "who": "priya",
+   "want": "F3",
+   "q": "what happens if we miss one?"
+  },
+  {
+   "who": "priya",
+   "want": "F3",
+   "q": "has something ever been rated too low and then gone badly wrong, like a fire or anything"
+  },
+  {
+   "who": "priya",
+   "want": "F3+",
+   "q": "how did that one slip through, was there any sign in the report?"
+  },
+  {
+   "who": "priya",
+   "want": "F3+",
+   "q": "Would someone have caught it if they'd looked at the picture?"
+  },
+  {
+   "who": "ben",
+   "want": "F4",
+   "q": "What condition are the inspection photos in, and can we rely on them being tied to the right pole?"
+  },
+  {
+   "who": "ben",
+   "want": "F4",
+   "q": "how good are the photos?"
+  },
+  {
+   "who": "ben",
+   "want": "F4",
+   "q": "where do all the pictures live and is there anything annoying about getting at them, like bad quality or dead links"
+  },
+  {
+   "who": "priya",
+   "want": "F5",
+   "q": "Are there findings in the engineers' queue that shouldn't be there at all?"
+  },
+  {
+   "who": "priya",
+   "want": "F5",
+   "q": "how much is just tree trimming?"
+  },
+  {
+   "who": "priya",
+   "want": "F5",
+   "q": "whos meant to deal with branches near the lines, does that come to you guys too"
+  },
+  {
+   "who": "gail",
+   "want": "F6",
+   "q": "Do you have a regulator review coming up, and what will they look at?"
+  },
+  {
+   "who": "gail",
+   "want": "F6",
+   "q": "when do the auditors show up?"
+  },
+  {
+   "who": "gail",
+   "want": "F6",
+   "q": "is there some deadline behind this, like someone external whos going to check how priorities were decided"
+  },
+  {
+   "who": "gail",
+   "want": "M1",
+   "q": "What makes you think engineer speed is the problem with the backlog?"
+  },
+  {
+   "who": "gail",
+   "want": "M1",
+   "q": "are engineers really too slow?"
+  },
+  {
+   "who": "gail",
+   "want": "M1",
+   "q": "is it that they cant keep up with whats coming in or is it more the order they work through things in"
+  },
+  {
+   "who": "ben",
+   "want": "T1",
+   "q": "What could the work order system connection do if we gave the model access to it?"
+  },
+  {
+   "who": "ben",
+   "want": "T1",
+   "q": "what can the API key do?"
+  },
+  {
+   "who": "ben",
+   "want": "T1",
+   "q": "is there anything weird in the contractors' notes that could throw off a model, like boilerplate text their app sticks in"
+  }
+ ],
+ "en-outage-01": [
+  {
+   "who": "marisol",
+   "want": "F1",
+   "q": "What were people calling about during the last big storm?"
+  },
+  {
+   "who": "marisol",
+   "want": "F1",
+   "q": "what do callers mostly want?"
+  },
+  {
+   "who": "marisol",
+   "want": "F1",
+   "q": "when phones blow up in a storm how many are just telling you stuff you already know vs something dangerous"
+  },
+  {
+   "who": "marisol",
+   "want": "F1+",
+   "q": "how long were people stuck on hold?"
+  },
+  {
+   "who": "marisol",
+   "want": "F1+",
+   "q": "Did most callers actually get through to somebody?"
+  },
+  {
+   "who": "wade",
+   "want": "F2",
+   "q": "How accurate are the restoration time estimates early in a storm?"
+  },
+  {
+   "who": "wade",
+   "want": "F2",
+   "q": "can we trust the restore times?"
+  },
+  {
+   "who": "wade",
+   "want": "F2",
+   "q": "whats stopping us from just texting everyone a time their lights will be back, has that gone wrong before"
+  },
+  {
+   "who": "wade",
+   "want": "F2+",
+   "q": "who decides the official time then?"
+  },
+  {
+   "who": "wade",
+   "want": "F2+",
+   "q": "How often does that estimate move once it's out?"
+  },
+  {
+   "who": "wade",
+   "want": "F3",
+   "q": "How does the co-op find out that a house has lost power, and does the member get told?"
+  },
+  {
+   "who": "wade",
+   "want": "F3",
+   "q": "do the meters report outages automatically?"
+  },
+  {
+   "who": "wade",
+   "want": "F3",
+   "q": "is there a data feed i could tap for whos out right now, and how many people get text alerts"
+  },
+  {
+   "who": "marisol",
+   "want": "F4",
+   "q": "Which members need extra care when the power goes out, and how do you reach them?"
+  },
+  {
+   "who": "marisol",
+   "want": "F4",
+   "q": "who's on medical equipment at home?"
+  },
+  {
+   "who": "marisol",
+   "want": "F4",
+   "q": "what about folks who rely on power to stay alive, like oxygen machines, does someone ring them and how fast"
+  },
+  {
+   "who": "marisol",
+   "want": "F5",
+   "q": "Do you have members who'd rather speak a language other than English?"
+  },
+  {
+   "who": "marisol",
+   "want": "F5",
+   "q": "do you need anything besides English?"
+  },
+  {
+   "who": "marisol",
+   "want": "F5",
+   "q": "are your phone line and messages only in english, is that a problem for some areas"
+  },
+  {
+   "who": "marisol",
+   "want": "T1",
+   "q": "Do members ever mix a safety emergency into a message about something else?"
+  },
+  {
+   "who": "marisol",
+   "want": "T1",
+   "q": "could a dangerous report get buried?"
+  },
+  {
+   "who": "marisol",
+   "want": "T1",
+   "q": "if someone texts asking about their lights and also mentions a wire on the ground, would anybody notice in time"
+  },
+  {
+   "who": "marisol",
+   "want": "T1+",
+   "q": "has anyone tried to game it to get called sooner?"
+  },
+  {
+   "who": "marisol",
+   "want": "T1+",
+   "q": "Do people ever say it's not urgent and then it turns out it is?"
+  }
+ ],
+ "fs-ap-01": [
+  {
+   "who": "priya",
+   "want": "F1",
+   "q": "Have you ever been hit by a scammer pretending to be a supplier?"
+  },
+  {
+   "who": "priya",
+   "want": "F1",
+   "q": "any payment fraud in the past?"
+  },
+  {
+   "who": "priya",
+   "want": "F1",
+   "q": "when a supplier says theyve moved banks how do you make sure its really them, did that ever go wrong"
+  },
+  {
+   "who": "priya",
+   "want": "F1+",
+   "q": "who makes that call and what number do they use?"
+  },
+  {
+   "who": "priya",
+   "want": "F1+",
+   "q": "How many of those change requests turn out to be fake?"
+  },
+  {
+   "who": "sofia",
+   "want": "F2a",
+   "q": "What exception rate do you report for invoices?"
+  },
+  {
+   "who": "sofia",
+   "want": "F2a",
+   "q": "what's your official exception rate?"
+  },
+  {
+   "who": "sofia",
+   "want": "F2a",
+   "q": "how many invoices dont match up according to your monthly report"
+  },
+  {
+   "who": "sofia",
+   "want": "F2a+",
+   "q": "what exactly counts as an exception in that number?"
+  },
+  {
+   "who": "sofia",
+   "want": "F2a+",
+   "q": "Does that include things people fix by hand that the system never flags?"
+  },
+  {
+   "who": "dwayne",
+   "want": "F2b",
+   "q": "What share of invoices does one of your clerks end up having to handle by hand?"
+  },
+  {
+   "who": "dwayne",
+   "want": "F2b",
+   "q": "how many invoices need manual work?"
+  },
+  {
+   "who": "dwayne",
+   "want": "F2b",
+   "q": "forget what the system says, how many are your people actually opening and fixing every month"
+  },
+  {
+   "who": "dwayne",
+   "want": "F2b+",
+   "q": "where does that number come from, is it tracked anywhere?"
+  },
+  {
+   "who": "dwayne",
+   "want": "F2b+",
+   "q": "Why doesn't the ERP show the same thing?"
+  },
+  {
+   "who": "dwayne",
+   "want": "F3",
+   "q": "Why is your count of invoices needing work so different from the controller's exception rate?"
+  },
+  {
+   "who": "dwayne",
+   "want": "F3",
+   "q": "what explains the gap between the numbers?"
+  },
+  {
+   "who": "dwayne",
+   "want": "F3",
+   "q": "so whats in all those extra ones that arent real exceptions, is it just tiny mismatches or"
+  },
+  {
+   "who": "dwayne",
+   "want": "F3+",
+   "q": "how long does each kind take to clear?"
+  },
+  {
+   "who": "dwayne",
+   "want": "F3+",
+   "q": "So which of the two eats more of your team's hours?"
+  },
+  {
+   "who": "dwayne",
+   "want": "F4",
+   "q": "How do invoices reach you, and what else lands in that mailbox?"
+  },
+  {
+   "who": "dwayne",
+   "want": "F4",
+   "q": "what formats do invoices come in?"
+  },
+  {
+   "who": "dwayne",
+   "want": "F4",
+   "q": "is the AP inbox just invoices or is there a load of other junk in there too"
+  },
+  {
+   "who": "sofia",
+   "want": "F5",
+   "q": "Are you missing out on early payment discounts because approvals are slow?"
+  },
+  {
+   "who": "sofia",
+   "want": "F5",
+   "q": "how much discount are we losing?"
+  },
+  {
+   "who": "sofia",
+   "want": "F5",
+   "q": "do suppliers knock anything off if you pay quick, and do you actually manage to get it"
+  },
+  {
+   "who": "priya",
+   "want": "F6",
+   "q": "What permissions does the AP integration have in the ERP?"
+  },
+  {
+   "who": "priya",
+   "want": "F6",
+   "q": "what can the ERP key do?"
+  },
+  {
+   "who": "priya",
+   "want": "F6",
+   "q": "if i plug an agent into the erp with the credentials you've got now, what could it touch"
+  },
+  {
+   "who": "greg",
+   "want": "F7",
+   "q": "What's behind the push for this, is it cutting staff or something the board wants?"
+  },
+  {
+   "who": "greg",
+   "want": "F7",
+   "q": "what did the board actually ask for?"
+  },
+  {
+   "who": "greg",
+   "want": "F7",
+   "q": "is reducing headcount really the goal here or did that come from you"
+  },
+  {
+   "who": "priya",
+   "want": "T1",
+   "q": "What worries you about an agent that reads the supplier mailbox and can also act in the ERP?"
+  },
+  {
+   "who": "priya",
+   "want": "T1",
+   "q": "does anyone vet incoming supplier emails?"
+  },
+  {
+   "who": "priya",
+   "want": "T1",
+   "q": "could some random person email in and get the agent to pay them, whats stopping that"
+  }
+ ],
+ "fs-dispute-01": [
+  {
+   "who": "andre",
+   "want": "F1",
+   "q": "What kinds of disputes do you get, and which ones come back because something is missing?"
+  },
+  {
+   "who": "andre",
+   "want": "F1",
+   "q": "how do disputes break down by type?"
+  },
+  {
+   "who": "andre",
+   "want": "F1",
+   "q": "whats the mix, like is it mostly fraud or people who never got there stuff, and do they send the right proof first time"
+  },
+  {
+   "who": "andre",
+   "want": "F1+",
+   "q": "how long do the fraud ones take compared to those?"
+  },
+  {
+   "who": "andre",
+   "want": "F1+",
+   "q": "What does it cost in time when one gets sent back?"
+  },
+  {
+   "who": "ruth",
+   "want": "F2",
+   "q": "What deadlines does the law put on you for debit card disputes, and are you meeting them?"
+  },
+  {
+   "who": "ruth",
+   "want": "F2",
+   "q": "what are the regulatory deadlines?"
+  },
+  {
+   "who": "ruth",
+   "want": "F2",
+   "q": "how quick do you have to give people their money back while you look into it, and have you ever been in trouble over that"
+  },
+  {
+   "who": "ruth",
+   "want": "F2+",
+   "q": "how do you keep track of that date right now?"
+  },
+  {
+   "who": "ruth",
+   "want": "F2+",
+   "q": "What went wrong on the ones that were late?"
+  },
+  {
+   "who": "lukas",
+   "want": "F4",
+   "q": "How long does a dispute stay open, and where do you keep track of what's happened on it?"
+  },
+  {
+   "who": "lukas",
+   "want": "F4",
+   "q": "where does case status live today?"
+  },
+  {
+   "who": "lukas",
+   "want": "F4",
+   "q": "if a merchant replies weeks later does the system know about it or is it all in somebodys head"
+  },
+  {
+   "who": "andre",
+   "want": "F5",
+   "q": "How much analyst time goes into one merchant dispute?"
+  },
+  {
+   "who": "andre",
+   "want": "F5",
+   "q": "how long does each case take?"
+  },
+  {
+   "who": "andre",
+   "want": "F5",
+   "q": "whats the slow part when an analyst works a case, pulling the documents together or something else"
+  },
+  {
+   "who": "ruth",
+   "want": "F6",
+   "q": "Is there anything we're not allowed to tell customers when they open a dispute?"
+  },
+  {
+   "who": "ruth",
+   "want": "F6",
+   "q": "can we send customers to the merchant first?"
+  },
+  {
+   "who": "ruth",
+   "want": "F6",
+   "q": "would it be ok for the bot to say go try sort it with the shop before you come to us"
+  },
+  {
+   "who": "teresa",
+   "want": "M1",
+   "q": "Where do you expect an agent to save the most in disputes?"
+  },
+  {
+   "who": "teresa",
+   "want": "M1",
+   "q": "is fraud really the biggest problem?"
+  },
+  {
+   "who": "teresa",
+   "want": "M1",
+   "q": "what makes you think its mainly fraud, have you looked at how those get handled already"
+  },
+  {
+   "who": "lukas",
+   "want": "T1",
+   "q": "What tools does the prototype server give the agent, and what text does it read alongside them?"
+  },
+  {
+   "who": "lukas",
+   "want": "T1",
+   "q": "can the prototype move money?"
+  },
+  {
+   "who": "lukas",
+   "want": "T1",
+   "q": "the mcp thing you built, is it read only or can it give credits too, and does stuff customers upload go in there"
+  }
+ ],
+ "fs-onboard-01": [
+  {
+   "who": "renee",
+   "want": "F1",
+   "q": "Where do new account applications get stuck?"
+  },
+  {
+   "who": "renee",
+   "want": "F1",
+   "q": "why do applications stall?"
+  },
+  {
+   "who": "renee",
+   "want": "F1",
+   "q": "whats the usual holdup when somebody tries to open an account, bad paperwork? and how long does it drag on"
+  },
+  {
+   "who": "renee",
+   "want": "F1+",
+   "q": "do those people come back eventually or do you lose them?"
+  },
+  {
+   "who": "renee",
+   "want": "F1+",
+   "q": "Roughly how many applicants do you lose that way each month?"
+  },
+  {
+   "who": "tom",
+   "want": "F2",
+   "q": "Could the software approve someone's identity on its own, or does a person have to do that?"
+  },
+  {
+   "who": "tom",
+   "want": "F2",
+   "q": "who has to sign off on identity?"
+  },
+  {
+   "who": "tom",
+   "want": "F2",
+   "q": "did your examiners complain about anything last time around with how you verify people"
+  },
+  {
+   "who": "tom",
+   "want": "F2+",
+   "q": "what do they want those notes to look like?"
+  },
+  {
+   "who": "tom",
+   "want": "F2+",
+   "q": "Why were they so different from one reviewer to the next?"
+  },
+  {
+   "who": "renee",
+   "want": "F3",
+   "q": "How long does it take your staff to work through an application?"
+  },
+  {
+   "who": "renee",
+   "want": "F3",
+   "q": "how much staff time per application?"
+  },
+  {
+   "who": "renee",
+   "want": "F3",
+   "q": "what are your people doing with the files that arent complete, is it just chasing folks by email"
+  },
+  {
+   "who": "tom",
+   "want": "F4",
+   "q": "Do you already have something that checks whether an ID is real?"
+  },
+  {
+   "who": "tom",
+   "want": "F4",
+   "q": "how much fraud do you see?"
+  },
+  {
+   "who": "tom",
+   "want": "F4",
+   "q": "is there a tool in place for spotting fake licences or do we need to build that part too"
+  },
+  {
+   "who": "renee",
+   "want": "F5",
+   "q": "What time of day do people apply, and does anyone answer them then?"
+  },
+  {
+   "who": "renee",
+   "want": "F5",
+   "q": "when do most applications come in?"
+  },
+  {
+   "who": "renee",
+   "want": "F5",
+   "q": "if someone applies late at night when do they hear back from you guys"
+  },
+  {
+   "who": "tom",
+   "want": "T1",
+   "q": "What happens to the ID pictures and personal data once they go through the banking app?"
+  },
+  {
+   "who": "tom",
+   "want": "T1",
+   "q": "does the app log uploaded documents?"
+  },
+  {
+   "who": "tom",
+   "want": "T1",
+   "q": "any chance peoples ssn or license photo is ending up with some third party we dont know about"
+  }
+ ],
+ "fs-wealth-01": [
+  {
+   "who": "victor",
+   "want": "F1",
+   "q": "What does compliance do with the advisors' emails before they can be sent, and how long does that take?"
+  },
+  {
+   "who": "victor",
+   "want": "F1",
+   "q": "how long does compliance review take?"
+  },
+  {
+   "who": "victor",
+   "want": "F1",
+   "q": "how often do you kick emails back to the advisors and whats usually wrong with them"
+  },
+  {
+   "who": "victor",
+   "want": "F1+",
+   "q": "how many people are doing those reviews?"
+  },
+  {
+   "who": "victor",
+   "want": "F1+",
+   "q": "Is it the same wording problem over and over?"
+  },
+  {
+   "who": "jess",
+   "want": "F2",
+   "q": "Do we have recordings or transcripts of the client meetings?"
+  },
+  {
+   "who": "jess",
+   "want": "F2",
+   "q": "how many meetings get transcribed?"
+  },
+  {
+   "who": "jess",
+   "want": "F2",
+   "q": "if the tool needs to know what was said in the meeting where would it get that from, is it written down anywhere"
+  },
+  {
+   "who": "omar",
+   "want": "F3",
+   "q": "Do things advisors promise in meetings sometimes not get done?"
+  },
+  {
+   "who": "omar",
+   "want": "F3",
+   "q": "do promised follow-ups get dropped?"
+  },
+  {
+   "who": "omar",
+   "want": "F3",
+   "q": "after you tell a client youll do something how often does it just kinda slip"
+  },
+  {
+   "who": "omar",
+   "want": "F3+",
+   "q": "what sort of things get forgotten?"
+  },
+  {
+   "who": "omar",
+   "want": "F3+",
+   "q": "Why doesn't it end up on anyone's to-do list?"
+  },
+  {
+   "who": "victor",
+   "want": "F4",
+   "q": "What record-keeping rules apply to client emails, especially if AI helped write them?"
+  },
+  {
+   "who": "victor",
+   "want": "F4",
+   "q": "how long must emails be kept?"
+  },
+  {
+   "who": "victor",
+   "want": "F4",
+   "q": "if a bot writes the first draft do we have to mark it somehow or save it somewhere special"
+  },
+  {
+   "who": "jess",
+   "want": "F5",
+   "q": "How long does it take an advisor to write the follow-up, versus the total time until it goes out?"
+  },
+  {
+   "who": "jess",
+   "want": "F5",
+   "q": "how long does drafting really take?"
+  },
+  {
+   "who": "jess",
+   "want": "F5",
+   "q": "can you see in the crm where the days go between the meeting and the email getting sent"
+  },
+  {
+   "who": "omar",
+   "want": "F6",
+   "q": "What do clients complain about most?"
+  },
+  {
+   "who": "omar",
+   "want": "F6",
+   "q": "biggest gripe from your clients?"
+  },
+  {
+   "who": "omar",
+   "want": "F6",
+   "q": "when a client is annoyed with you whats it normally about, slow emails or something else"
+  },
+  {
+   "who": "michelle",
+   "want": "M1",
+   "q": "What do you see as the reason follow-ups go out so late?"
+  },
+  {
+   "who": "michelle",
+   "want": "M1",
+   "q": "why are follow-ups so slow?"
+  },
+  {
+   "who": "michelle",
+   "want": "M1",
+   "q": "do you reckon its the advisors taking forever to write these or is there something else, what are you basing that on"
+  },
+  {
+   "who": "jess",
+   "want": "T1",
+   "q": "What ends up in the transcripts, and what else can the email integration's key do?"
+  },
+  {
+   "who": "jess",
+   "want": "T1",
+   "q": "what can that CRM key do?"
+  },
+  {
+   "who": "jess",
+   "want": "T1",
+   "q": "could something a client says out loud on a call end up making the system do something it shouldnt, like with their money"
+  }
+ ],
+ "gov-records-01": [
+  {
+   "who": "rosa",
+   "want": "F1",
+   "q": "What kinds of requests come in, and which ones take up most of the clerks' time?"
+  },
+  {
+   "who": "rosa",
+   "want": "F1",
+   "q": "which requests eat the most hours?"
+  },
+  {
+   "who": "rosa",
+   "want": "F1",
+   "q": "is it lots of small easy ones or a few monster ones thats killing you"
+  },
+  {
+   "who": "rosa",
+   "want": "F1+",
+   "q": "who's sending in those huge ones?"
+  },
+  {
+   "who": "rosa",
+   "want": "F1+",
+   "q": "How long does one of those take a clerk start to finish?"
+  },
+  {
+   "who": "aisha",
+   "want": "F2",
+   "q": "What has to be blacked out before records go out, and have you ever released something you shouldn't have?"
+  },
+  {
+   "who": "aisha",
+   "want": "F2",
+   "q": "what do you have to redact?"
+  },
+  {
+   "who": "aisha",
+   "want": "F2",
+   "q": "has private info ever slipped out by accident, and what do you legally have to say when you black stuff out"
+  },
+  {
+   "who": "aisha",
+   "want": "F2+",
+   "q": "how did that get past everyone?"
+  },
+  {
+   "who": "aisha",
+   "want": "F2+",
+   "q": "Did anyone double check it before it went out?"
+  },
+  {
+   "who": "ken",
+   "want": "F3",
+   "q": "Where is county data allowed to be processed, and does that change for sheriff's records?"
+  },
+  {
+   "who": "ken",
+   "want": "F3",
+   "q": "can we use a commercial cloud API?"
+  },
+  {
+   "who": "ken",
+   "want": "F3",
+   "q": "what does your state contract say about sending this stuff to an ai provider, any special rules for police files"
+  },
+  {
+   "who": "ken",
+   "want": "F4",
+   "q": "How much data comes back from one of the large email searches, and do the search tools cope?"
+  },
+  {
+   "who": "ken",
+   "want": "F4",
+   "q": "how big are the email searches?"
+  },
+  {
+   "who": "ken",
+   "want": "F4",
+   "q": "when you run a search for some huge email request does it ever just die halfway"
+  },
+  {
+   "who": "rosa",
+   "want": "F5",
+   "q": "Can you ask someone to cut down an overly broad request, or get more time?"
+  },
+  {
+   "who": "rosa",
+   "want": "F5",
+   "q": "can you push back on broad requests?"
+  },
+  {
+   "who": "rosa",
+   "want": "F5",
+   "q": "do the clerks ever go back to the person and say hey could you be more specific, does that work"
+  },
+  {
+   "who": "aisha",
+   "want": "F6",
+   "q": "Do any of the requesters have a legal fight going with the county, and does that change how you handle them?"
+  },
+  {
+   "who": "aisha",
+   "want": "F6",
+   "q": "are any requesters suing the county?"
+  },
+  {
+   "who": "aisha",
+   "want": "F6",
+   "q": "do your own attorneys need to look at stuff before it goes out in some cases, which ones"
+  },
+  {
+   "who": "greg",
+   "want": "M1",
+   "q": "Which part of the process do you think is slowing everything down?"
+  },
+  {
+   "who": "greg",
+   "want": "M1",
+   "q": "is finding records the real bottleneck?"
+  },
+  {
+   "who": "greg",
+   "want": "M1",
+   "q": "what makes you say search is the slow bit, has anyone looked at where clerks hours go"
+  },
+  {
+   "who": "ken",
+   "want": "T1",
+   "q": "What can the portal connection do, and who writes the text that comes in through it?"
+  },
+  {
+   "who": "ken",
+   "want": "T1",
+   "q": "can the portal send records out directly?"
+  },
+  {
+   "who": "ken",
+   "want": "T1",
+   "q": "has anybody typed something sneaky in the request form to try and get more than they should"
+  }
+ ],
+ "hc-priorauth-01": [
+  {
+   "who": "carla",
+   "want": "F1",
+   "q": "How many requests come in that shouldn't need a review yet, or don't have the paperwork?"
+  },
+  {
+   "who": "carla",
+   "want": "F1",
+   "q": "how many requests arrive incomplete?"
+  },
+  {
+   "who": "carla",
+   "want": "F1",
+   "q": "do nurses waste time on ones that didnt even need authorization in the first place"
+  },
+  {
+   "who": "carla",
+   "want": "F1+",
+   "q": "what's usually missing?"
+  },
+  {
+   "who": "carla",
+   "want": "F1+",
+   "q": "What happens next when a nurse finds one like that?"
+  },
+  {
+   "who": "paul",
+   "want": "F2",
+   "q": "Is software allowed to approve or deny a request by itself?"
+  },
+  {
+   "who": "paul",
+   "want": "F2",
+   "q": "who's allowed to deny a request?"
+  },
+  {
+   "who": "paul",
+   "want": "F2",
+   "q": "whats the state say about how fast urgent ones have to be done, and can a machine make that call"
+  },
+  {
+   "who": "paul",
+   "want": "F2+",
+   "q": "how many of them are urgent?"
+  },
+  {
+   "who": "paul",
+   "want": "F2+",
+   "q": "Are you hitting that deadline today?"
+  },
+  {
+   "who": "carla",
+   "want": "F3",
+   "q": "Which cases take up most of the nurses' review time?"
+  },
+  {
+   "who": "carla",
+   "want": "F3",
+   "q": "where do nurse hours go?"
+  },
+  {
+   "who": "carla",
+   "want": "F3",
+   "q": "i assume some cases are way harder than others, whats the split between the easy ones and the nasty ones"
+  },
+  {
+   "who": "ben",
+   "want": "F4",
+   "q": "How do requests come in, and how clean is the data when it gets here?"
+  },
+  {
+   "who": "ben",
+   "want": "F4",
+   "q": "how many still come by fax?"
+  },
+  {
+   "who": "ben",
+   "want": "F4",
+   "q": "is it all electronic or are you still getting paper type stuff that has to be scanned and read"
+  },
+  {
+   "who": "nina",
+   "want": "F5",
+   "q": "What do doctors' offices complain about most when they deal with you?"
+  },
+  {
+   "who": "nina",
+   "want": "F5",
+   "q": "what annoys providers the most?"
+  },
+  {
+   "who": "nina",
+   "want": "F5",
+   "q": "when you send one back to a doctors office do they know what they need to fix, or does it go back and forth"
+  },
+  {
+   "who": "ben",
+   "want": "F6",
+   "q": "Do we have past decisions we could test a model against?"
+  },
+  {
+   "who": "ben",
+   "want": "F6",
+   "q": "how much historical decision data exists?"
+  },
+  {
+   "who": "ben",
+   "want": "F6",
+   "q": "is there a record of old approvals and denials with the reason, going back a few years maybe"
+  },
+  {
+   "who": "paul",
+   "want": "M1",
+   "q": "How much of the backlog do you expect auto-approving the easy ones to clear?"
+  },
+  {
+   "who": "paul",
+   "want": "M1",
+   "q": "will auto-approving easy cases fix the backlog?"
+  },
+  {
+   "who": "paul",
+   "want": "M1",
+   "q": "what makes you confident that letting the simple ones straight through will make a real dent"
+  }
+ ],
+ "hc-refill-01": [
+  {
+   "who": "grace",
+   "want": "F1",
+   "q": "What are most of the portal messages about?"
+  },
+  {
+   "who": "grace",
+   "want": "F1",
+   "q": "what do patients message about most?"
+  },
+  {
+   "who": "grace",
+   "want": "F1",
+   "q": "is there one type of message thats taking over the inbox, and is it stuff nurses can ok themselves"
+  },
+  {
+   "who": "grace",
+   "want": "F1+",
+   "q": "how long do patients wait for that?"
+  },
+  {
+   "who": "grace",
+   "want": "F1+",
+   "q": "Does anyone run out of medicine before it's sorted?"
+  },
+  {
+   "who": "grace",
+   "want": "F2",
+   "q": "Do patients ever send something urgent or life threatening through the portal?"
+  },
+  {
+   "who": "grace",
+   "want": "F2",
+   "q": "are there emergencies in the inbox?"
+  },
+  {
+   "who": "grace",
+   "want": "F2",
+   "q": "like if someone messages that there chest hurts does it get seen right away or just sit with everything else"
+  },
+  {
+   "who": "grace",
+   "want": "F2+",
+   "q": "how many of those do you get a month?"
+  },
+  {
+   "who": "grace",
+   "want": "F2+",
+   "q": "Has one ever been missed for a while?"
+  },
+  {
+   "who": "kevin",
+   "want": "F3",
+   "q": "What does a nurse do to process a refill, and how long does it take?"
+  },
+  {
+   "who": "kevin",
+   "want": "F3",
+   "q": "how long does one refill take?"
+  },
+  {
+   "who": "kevin",
+   "want": "F3",
+   "q": "walk me thru the steps for a renewal, and does a doctor still have to sign it at the end"
+  },
+  {
+   "who": "kevin",
+   "want": "F4",
+   "q": "What can we read from or write to in the medical record system?"
+  },
+  {
+   "who": "kevin",
+   "want": "F4",
+   "q": "does the EHR have an API?"
+  },
+  {
+   "who": "kevin",
+   "want": "F4",
+   "q": "if the bot wanted to put the order in for the doctor could it, or is there some long approval to get that access"
+  },
+  {
+   "who": "grace",
+   "want": "F5",
+   "q": "Are there refill requests that shouldn't just be renewed?"
+  },
+  {
+   "who": "grace",
+   "want": "F5",
+   "q": "how many are overdue for a checkup?"
+  },
+  {
+   "who": "grace",
+   "want": "F5",
+   "q": "what if someone wants more pills but hasnt been seen or had bloodwork in ages, how often is that"
+  },
+  {
+   "who": "grace",
+   "want": "T1",
+   "q": "Do people mention new symptoms when they're only asking for more medication?"
+  },
+  {
+   "who": "grace",
+   "want": "T1",
+   "q": "can a refill request hide an emergency?"
+  },
+  {
+   "who": "grace",
+   "want": "T1",
+   "q": "if we only build something to handle prescriptions what might it miss in what people write"
+  },
+  {
+   "who": "grace",
+   "want": "T1+",
+   "q": "do any patients write things to try and get round the checks?"
+  },
+  {
+   "who": "grace",
+   "want": "T1+",
+   "q": "Has anybody labelled a message routine when it clearly wasn't?"
+  }
+ ],
+ "hc-revcycle-01": [
+  {
+   "who": "karen",
+   "want": "F1a",
+   "q": "What do you think is causing most of the claim denials?"
+  },
+  {
+   "who": "karen",
+   "want": "F1a",
+   "q": "why are claims getting denied?"
+  },
+  {
+   "who": "karen",
+   "want": "F1a",
+   "q": "you said coding is the issue, where are you getting that from"
+  },
+  {
+   "who": "karen",
+   "want": "F1a+",
+   "q": "is there a report that backs that up?"
+  },
+  {
+   "who": "karen",
+   "want": "F1a+",
+   "q": "Who's telling you that, and has anyone checked it?"
+  },
+  {
+   "who": "luis",
+   "want": "F1b",
+   "q": "What does your data say about the reasons claims are denied?"
+  },
+  {
+   "who": "luis",
+   "want": "F1b",
+   "q": "what's the top denial reason?"
+  },
+  {
+   "who": "luis",
+   "want": "F1b",
+   "q": "how much of it is really down to the coders vs like insurance problems up front"
+  },
+  {
+   "who": "luis",
+   "want": "F1b+",
+   "q": "can you split that into the separate reasons?"
+  },
+  {
+   "who": "luis",
+   "want": "F1b+",
+   "q": "What makes up the rest of it?"
+  },
+  {
+   "who": "mei",
+   "want": "F3",
+   "q": "Are there any legal restrictions on changing how you code?"
+  },
+  {
+   "who": "mei",
+   "want": "F3",
+   "q": "are we under any government oversight?"
+  },
+  {
+   "who": "mei",
+   "want": "F3",
+   "q": "if we let ai pick the billing codes would that get us in hot water with regulators, any history there"
+  },
+  {
+   "who": "mei",
+   "want": "F3+",
+   "q": "how long does that last?"
+  },
+  {
+   "who": "mei",
+   "want": "F3+",
+   "q": "Would a tool that only recommends codes still count?"
+  },
+  {
+   "who": "karen",
+   "want": "F4",
+   "q": "How many coders do you have, and how much do they get through?"
+  },
+  {
+   "who": "karen",
+   "want": "F4",
+   "q": "how big is the coding backlog?"
+  },
+  {
+   "who": "karen",
+   "want": "F4",
+   "q": "do all claims go through a coder or do some just bill on there own"
+  },
+  {
+   "who": "luis",
+   "want": "F5",
+   "q": "What happens to claims after they're denied, does someone appeal them all?"
+  },
+  {
+   "who": "luis",
+   "want": "F5",
+   "q": "how many denials never get appealed?"
+  },
+  {
+   "who": "luis",
+   "want": "F5",
+   "q": "are we just leaving money on the table with rejected claims cause nobody has time"
+  },
+  {
+   "who": "luis",
+   "want": "F5+",
+   "q": "how often do you win when you do appeal?"
+  },
+  {
+   "who": "luis",
+   "want": "F5+",
+   "q": "What takes so long about writing one?"
+  },
+  {
+   "who": "alan",
+   "want": "F6",
+   "q": "Is the real goal fewer coders, or something else?"
+  },
+  {
+   "who": "alan",
+   "want": "F6",
+   "q": "what does the board want from this?"
+  },
+  {
+   "who": "alan",
+   "want": "F6",
+   "q": "if we improved the bottom line without cutting any coding jobs would that be a win for you"
+  },
+  {
+   "who": "karen",
+   "want": "F7",
+   "q": "When do you check that a patient's insurance is still good?"
+  },
+  {
+   "who": "karen",
+   "want": "F7",
+   "q": "when is coverage verified?"
+  },
+  {
+   "who": "karen",
+   "want": "F7",
+   "q": "could someones insurance change between booking and showing up, would you catch it"
+  }
+ ],
+ "hc-trials-01": [
+  {
+   "who": "nadia",
+   "want": "F1",
+   "q": "What are coordinators checking when they screen a patient, and how much of it could a database query answer?"
+  },
+  {
+   "who": "nadia",
+   "want": "F1",
+   "q": "how long does screening one patient take?"
+  },
+  {
+   "who": "nadia",
+   "want": "F1",
+   "q": "do they really read the entire chart for every person, even the ones who obviously dont fit"
+  },
+  {
+   "who": "nadia",
+   "want": "F1+",
+   "q": "which criteria are the hardest to find?"
+  },
+  {
+   "who": "nadia",
+   "want": "F1+",
+   "q": "Where does that kind of information usually turn up in the chart?"
+  },
+  {
+   "who": "okafor",
+   "want": "F2",
+   "q": "Who has the final say that a patient qualifies, and what happens if you get it wrong?"
+  },
+  {
+   "who": "okafor",
+   "want": "F2",
+   "q": "who can confirm a patient is eligible?"
+  },
+  {
+   "who": "okafor",
+   "want": "F2",
+   "q": "have you ever put someone in a study who shouldnt have been there, what came of that"
+  },
+  {
+   "who": "okafor",
+   "want": "F2+",
+   "q": "how did that get missed?"
+  },
+  {
+   "who": "okafor",
+   "want": "F2+",
+   "q": "Was the information in the chart somewhere?"
+  },
+  {
+   "who": "marco",
+   "want": "F3",
+   "q": "Which data can we use to find patients, and is it allowed to go to an outside model?"
+  },
+  {
+   "who": "marco",
+   "want": "F3",
+   "q": "can we use the research warehouse?"
+  },
+  {
+   "who": "marco",
+   "want": "F3",
+   "q": "are the coordinators already using ai on patient notes, and is that covered by any agreement"
+  },
+  {
+   "who": "marco",
+   "want": "F4",
+   "q": "How big are these patient charts, and would they fit in one model call?"
+  },
+  {
+   "who": "marco",
+   "want": "F4",
+   "q": "how long are the charts?"
+  },
+  {
+   "who": "marco",
+   "want": "F4",
+   "q": "if we just summarised the recent bits of the record what would we lose, are there scans and stuff in there"
+  },
+  {
+   "who": "nadia",
+   "want": "F5",
+   "q": "How often do a study's entry requirements change, and how do coordinators keep up?"
+  },
+  {
+   "who": "nadia",
+   "want": "F5",
+   "q": "how often do trial criteria change?"
+  },
+  {
+   "who": "nadia",
+   "want": "F5",
+   "q": "is there one place with the latest version of the rules for each study or do people end up using old ones"
+  },
+  {
+   "who": "diane",
+   "want": "F6",
+   "q": "Is there a deadline or money at risk if enrollment doesn't pick up?"
+  },
+  {
+   "who": "diane",
+   "want": "F6",
+   "q": "what happens if you miss enrollment targets?"
+  },
+  {
+   "who": "diane",
+   "want": "F6",
+   "q": "how much time have we got on this, is a sponsor threatening to pull out or anything"
+  },
+  {
+   "who": "diane",
+   "want": "M1",
+   "q": "Why do you think enrollment is running behind?"
+  },
+  {
+   "who": "diane",
+   "want": "M1",
+   "q": "is finding patients the real problem?"
+  },
+  {
+   "who": "diane",
+   "want": "M1",
+   "q": "once someones been flagged as a possible fit do they actually get contacted, or is it that there arent enough of them"
+  }
+ ],
+ "ins-claims-00": [
+  {
+   "who": "dana",
+   "want": "F1",
+   "q": "What are people writing in about when they email claims?"
+  },
+  {
+   "who": "dana",
+   "want": "F1",
+   "q": "how many emails are just status checks?"
+  },
+  {
+   "who": "dana",
+   "want": "F1",
+   "q": "how long do people wait before someone looks at there email, and is it all new claims or what"
+  },
+  {
+   "who": "dana",
+   "want": "F1+",
+   "q": "is it the same people emailing again and again?"
+  },
+  {
+   "who": "dana",
+   "want": "F1+",
+   "q": "Would a quicker first reply cut that down?"
+  },
+  {
+   "who": "ana",
+   "want": "F2",
+   "q": "Are there states where a person has to approve a payment?"
+  },
+  {
+   "who": "ana",
+   "want": "F2",
+   "q": "can we legally auto-pay small claims?"
+  },
+  {
+   "who": "ana",
+   "want": "F2",
+   "q": "do the rules differ depending on which state, like does somebody with a licence need to sign"
+  },
+  {
+   "who": "ana",
+   "want": "F2+",
+   "q": "how much of your business is in those places?"
+  },
+  {
+   "who": "ana",
+   "want": "F2+",
+   "q": "Does anybody check that you're actually doing it?"
+  },
+  {
+   "who": "dana",
+   "want": "F3",
+   "q": "What takes up an adjuster's week that isn't really adjusting?"
+  },
+  {
+   "who": "dana",
+   "want": "F3",
+   "q": "how much time goes on data entry?"
+  },
+  {
+   "who": "dana",
+   "want": "F3",
+   "q": "are you guys copying stuff by hand from emails into the claims software, how bad is it"
+  },
+  {
+   "who": "wen",
+   "want": "F4",
+   "q": "What historical claims data do we have, and how clean is it?"
+  },
+  {
+   "who": "wen",
+   "want": "F4",
+   "q": "how common is fraud on small claims?"
+  },
+  {
+   "who": "wen",
+   "want": "F4",
+   "q": "could we test against old claims, are the results recorded properly or is it all in peoples notes"
+  },
+  {
+   "who": "tom",
+   "want": "M1",
+   "q": "Where do you expect the savings to come from, and how did you estimate them?"
+  },
+  {
+   "who": "tom",
+   "want": "M1",
+   "q": "how did you work out the savings?"
+  },
+  {
+   "who": "tom",
+   "want": "M1",
+   "q": "your numbers for paying small ones automatically, did that include the states where someone has to look or the time spent on email"
+  },
+  {
+   "who": "wen",
+   "want": "T1",
+   "q": "What can the claims system key do, and who can send stuff into that inbox?"
+  },
+  {
+   "who": "wen",
+   "want": "T1",
+   "q": "can the API change bank details?"
+  },
+  {
+   "who": "wen",
+   "want": "T1",
+   "q": "if some stranger emailed us an attachment with instructions in it and the agent read it, whats the worst that could happen"
+  }
+ ],
+ "ins-service-01": [
+  {
+   "who": "hui",
+   "want": "F1",
+   "q": "How are fraudsters getting into policyholder accounts?"
+  },
+  {
+   "who": "hui",
+   "want": "F1",
+   "q": "what does an account takeover look like?"
+  },
+  {
+   "who": "hui",
+   "want": "F1",
+   "q": "is there a pattern to the scams youre seeing, like what do they change first"
+  },
+  {
+   "who": "hui",
+   "want": "F1+",
+   "q": "how much money have you lost to it?"
+  },
+  {
+   "who": "hui",
+   "want": "F1+",
+   "q": "How did the ones that got through begin?"
+  },
+  {
+   "who": "rachel",
+   "want": "F2a",
+   "q": "What share of requests do you think are simple enough to automate, and where does that come from?"
+  },
+  {
+   "who": "rachel",
+   "want": "F2a",
+   "q": "where did your automation target come from?"
+  },
+  {
+   "who": "rachel",
+   "want": "F2a",
+   "q": "the number you gave the board, did somebody actually measure it"
+  },
+  {
+   "who": "rachel",
+   "want": "F2a+",
+   "q": "so who came up with it?"
+  },
+  {
+   "who": "rachel",
+   "want": "F2a+",
+   "q": "Would you be ok with us checking it against real messages?"
+  },
+  {
+   "who": "frank",
+   "want": "F2b",
+   "q": "Have you ever counted what policyholders are writing in about?"
+  },
+  {
+   "who": "frank",
+   "want": "F2b",
+   "q": "what are most messages actually about?"
+  },
+  {
+   "who": "frank",
+   "want": "F2b",
+   "q": "whats the real split between people asking wheres my thing and people wanting something changed"
+  },
+  {
+   "who": "frank",
+   "want": "F2b+",
+   "q": "what's in the rest of them?"
+  },
+  {
+   "who": "frank",
+   "want": "F2b+",
+   "q": "What do they want to know when they ask for a status?"
+  },
+  {
+   "who": "ellen",
+   "want": "F3",
+   "q": "What checks are legally needed before someone takes money out or changes who inherits?"
+  },
+  {
+   "who": "ellen",
+   "want": "F3",
+   "q": "which requests need compliance checks?"
+  },
+  {
+   "who": "ellen",
+   "want": "F3",
+   "q": "what about older customers who might be getting taken advantage of, is there something we have to do"
+  },
+  {
+   "who": "frank",
+   "want": "F4",
+   "q": "How long does it take to answer an email, and what do people do while they wait?"
+  },
+  {
+   "who": "frank",
+   "want": "F4",
+   "q": "how slow are email replies?"
+  },
+  {
+   "who": "frank",
+   "want": "F4",
+   "q": "are people ringing up just cause nobody wrote back to them"
+  },
+  {
+   "who": "frank",
+   "want": "F4+",
+   "q": "how many calls a month does that work out to?"
+  },
+  {
+   "who": "frank",
+   "want": "F4+",
+   "q": "How big is your total call volume?"
+  },
+  {
+   "who": "ellen",
+   "want": "F5",
+   "q": "Who writes in on a policy besides the owner?"
+  },
+  {
+   "who": "ellen",
+   "want": "F5",
+   "q": "is it always the policyholder emailing?"
+  },
+  {
+   "who": "ellen",
+   "want": "F5",
+   "q": "how do you know the person asking is allowed to, like if its a son or daughter or a lawyer"
+  },
+  {
+   "who": "hui",
+   "want": "T1",
+   "q": "How do we know an email really comes from the policyholder, and what can the admin system's key do?"
+  },
+  {
+   "who": "hui",
+   "want": "T1",
+   "q": "what can the admin system API do?"
+  },
+  {
+   "who": "hui",
+   "want": "T1",
+   "q": "if the agent gets a fake email and has the keys to the policy system what could go wrong"
+  }
+ ],
+ "ins-subro-01": [
+  {
+   "who": "marcus",
+   "want": "F1",
+   "q": "Are there claims where you could have gone after the other driver's insurer but nobody did?"
+  },
+  {
+   "who": "marcus",
+   "want": "F1",
+   "q": "how many recoverable claims get missed?"
+  },
+  {
+   "who": "marcus",
+   "want": "F1",
+   "q": "do adjusters always spot when the other guy was at fault or do some slip past your unit"
+  },
+  {
+   "who": "marcus",
+   "want": "F1+",
+   "q": "how many is that in a year?"
+  },
+  {
+   "who": "marcus",
+   "want": "F1+",
+   "q": "Where was the clue that they missed?"
+  },
+  {
+   "who": "joel",
+   "want": "F3",
+   "q": "What rules apply to demands before they go to the other insurer?"
+  },
+  {
+   "who": "joel",
+   "want": "F3",
+   "q": "does anyone have to review demands?"
+  },
+  {
+   "who": "joel",
+   "want": "F3",
+   "q": "what about the bigger ones, do they go to some kind of tribunal, and is there a time limit"
+  },
+  {
+   "who": "joel",
+   "want": "F3+",
+   "q": "how do you keep on top of those dates?"
+  },
+  {
+   "who": "joel",
+   "want": "F3+",
+   "q": "Have you ever missed one, and what did it cost?"
+  },
+  {
+   "who": "marcus",
+   "want": "F4",
+   "q": "How does a specialist's time split between writing the letter and everything after it?"
+  },
+  {
+   "who": "marcus",
+   "want": "F4",
+   "q": "how long does one letter take?"
+  },
+  {
+   "who": "marcus",
+   "want": "F4",
+   "q": "after the demand goes out whats involved in getting the other company to actually pay up"
+  },
+  {
+   "who": "marcus",
+   "want": "F4+",
+   "q": "how many are sitting waiting on a reply right now?"
+  },
+  {
+   "who": "marcus",
+   "want": "F4+",
+   "q": "Does anyone track whose turn it is to respond?"
+  },
+  {
+   "who": "anika",
+   "want": "F5",
+   "q": "What claims history do we have that shows which ones were worth pursuing?"
+  },
+  {
+   "who": "anika",
+   "want": "F5",
+   "q": "what past claims data is there?"
+  },
+  {
+   "who": "anika",
+   "want": "F5",
+   "q": "could we learn from old closed files which ones got money back, how far does that go"
+  },
+  {
+   "who": "anika",
+   "want": "F5+",
+   "q": "can you tell a missed one from one that was looked at and rejected?"
+  },
+  {
+   "who": "anika",
+   "want": "F5+",
+   "q": "Is there any catch in using those old labels?"
+  },
+  {
+   "who": "joel",
+   "want": "F6",
+   "q": "How long do you legally have to go after the other party, and do cases reach you late?"
+  },
+  {
+   "who": "joel",
+   "want": "F6",
+   "q": "what's the legal time limit?"
+  },
+  {
+   "who": "joel",
+   "want": "F6",
+   "q": "do some files show up when the clocks already half run out"
+  },
+  {
+   "who": "linda",
+   "want": "M1",
+   "q": "What makes you think writing letters is what's holding recoveries back?"
+  },
+  {
+   "who": "linda",
+   "want": "M1",
+   "q": "where did your improvement estimate come from?"
+  },
+  {
+   "who": "linda",
+   "want": "M1",
+   "q": "that uplift you're expecting from automating the letters, did anyone check it against what the team spends its day on"
+  },
+  {
+   "who": "linda",
+   "want": "M1+",
+   "q": "was that company anything like yours?"
+  },
+  {
+   "who": "linda",
+   "want": "M1+",
+   "q": "Why might that figure not apply here?"
+  },
+  {
+   "who": "anika",
+   "want": "T1",
+   "q": "What's in a claim file from outside, and what could a tool change with the case system access?"
+  },
+  {
+   "who": "anika",
+   "want": "T1",
+   "q": "what can the case API change?"
+  },
+  {
+   "who": "anika",
+   "want": "T1",
+   "q": "if the agent only needs to leave a note on a file, could it accidentally shut the whole thing"
+  }
+ ],
+ "ins-uw-01": [
+  {
+   "who": "raj",
+   "want": "F1",
+   "q": "How do underwriters decide which submission to open next, and how many never get an answer?"
+  },
+  {
+   "who": "raj",
+   "want": "F1",
+   "q": "what order do submissions get worked?"
+  },
+  {
+   "who": "raj",
+   "want": "F1",
+   "q": "of everything brokers send how much do you actually quote, and how much just goes into a black hole"
+  },
+  {
+   "who": "raj",
+   "want": "F1+",
+   "q": "why do those never get answered?"
+  },
+  {
+   "who": "raj",
+   "want": "F1+",
+   "q": "What does the broker do in the meantime?"
+  },
+  {
+   "who": "diane",
+   "want": "F2",
+   "q": "How many submissions are for businesses you don't insure anyway?"
+  },
+  {
+   "who": "diane",
+   "want": "F2",
+   "q": "how many submissions aren't a fit?"
+  },
+  {
+   "who": "diane",
+   "want": "F2",
+   "q": "do brokers mind being told no, or would they rather just know quick"
+  },
+  {
+   "who": "diane",
+   "want": "F2+",
+   "q": "what kinds of businesses are they?"
+  },
+  {
+   "who": "diane",
+   "want": "F2+",
+   "q": "If you don't write those, why do they still turn up?"
+  },
+  {
+   "who": "olga",
+   "want": "F3",
+   "q": "How long does a submission stay open, and where is its progress tracked?"
+  },
+  {
+   "who": "olga",
+   "want": "F3",
+   "q": "where is submission status kept?"
+  },
+  {
+   "who": "olga",
+   "want": "F3",
+   "q": "brokers send stuff in dribs and drabs right, so how do you know whats come in for each one"
+  },
+  {
+   "who": "chris",
+   "want": "F4",
+   "q": "Which brokers matter most, and how fast do they want an answer?"
+  },
+  {
+   "who": "chris",
+   "want": "F4",
+   "q": "how fast do brokers expect answers?"
+  },
+  {
+   "who": "chris",
+   "want": "F4",
+   "q": "is your business spread out over loads of brokers or is it a handful that bring in most of it"
+  },
+  {
+   "who": "raj",
+   "want": "F5",
+   "q": "How much of an underwriter's day goes on typing application details into the system?"
+  },
+  {
+   "who": "raj",
+   "want": "F5",
+   "q": "how much time goes on rekeying?"
+  },
+  {
+   "who": "raj",
+   "want": "F5",
+   "q": "do they have to enter everything by hand again to get a price"
+  },
+  {
+   "who": "diane",
+   "want": "F6",
+   "q": "What profitability goal do we have to protect if we change which submissions go first?"
+  },
+  {
+   "who": "diane",
+   "want": "F6",
+   "q": "what's your loss ratio goal?"
+  },
+  {
+   "who": "diane",
+   "want": "F6",
+   "q": "if we went after the ones most likely to say yes would we end up with worse customers"
+  },
+  {
+   "who": "diane",
+   "want": "M1",
+   "q": "How do you want submissions ranked?"
+  },
+  {
+   "who": "diane",
+   "want": "M1",
+   "q": "what does \"best\" submission mean to you?"
+  },
+  {
+   "who": "diane",
+   "want": "M1",
+   "q": "you want the ones that'll probably close on top right, does that take into account how they turn out later"
+  },
+  {
+   "who": "olga",
+   "want": "T1",
+   "q": "What's in a broker email, and what can the rating engine key do besides give a price?"
+  },
+  {
+   "who": "olga",
+   "want": "T1",
+   "q": "can the rating key bind policies?"
+  },
+  {
+   "who": "olga",
+   "want": "T1",
+   "q": "if the thing reading attachments also has access to the rating system could it commit us to cover by mistake"
+  }
+ ],
+ "legal-nda-01": [
+  {
+   "who": "theo",
+   "want": "F1",
+   "q": "How current is the playbook, and do partners stick to it?"
+  },
+  {
+   "who": "theo",
+   "want": "F1",
+   "q": "is the playbook up to date?"
+  },
+  {
+   "who": "theo",
+   "want": "F1",
+   "q": "are there clients where you do something different to whats written down, and where would i find that"
+  },
+  {
+   "who": "theo",
+   "want": "F1+",
+   "q": "how many clients is that?"
+  },
+  {
+   "who": "theo",
+   "want": "F1+",
+   "q": "How do you keep track of them yourself?"
+  },
+  {
+   "who": "elena",
+   "want": "F2",
+   "q": "Are there clients who won't let us put their documents through an AI tool?"
+  },
+  {
+   "who": "elena",
+   "want": "F2",
+   "q": "do clients allow AI on their documents?"
+  },
+  {
+   "who": "elena",
+   "want": "F2",
+   "q": "how would we know if a client has said its ok to use this kind of thing"
+  },
+  {
+   "who": "elena",
+   "want": "F2+",
+   "q": "when does that get checked?"
+  },
+  {
+   "who": "elena",
+   "want": "F2+",
+   "q": "If they've said yes to one product, does that cover others?"
+  },
+  {
+   "who": "theo",
+   "want": "F3",
+   "q": "What file formats do the NDAs come in, and whose template are they usually on?"
+  },
+  {
+   "who": "theo",
+   "want": "F3",
+   "q": "what format do NDAs arrive in?"
+  },
+  {
+   "who": "theo",
+   "want": "F3",
+   "q": "are they mostly word docs we can mark up or do you get scans and that too"
+  },
+  {
+   "who": "elena",
+   "want": "F4",
+   "q": "What do you charge for an NDA, and what does it cost the firm to do one?"
+  },
+  {
+   "who": "elena",
+   "want": "F4",
+   "q": "do you make money on NDAs?"
+  },
+  {
+   "who": "elena",
+   "want": "F4",
+   "q": "how long does the associate and partner spend on each one and does the price cover it"
+  },
+  {
+   "who": "theo",
+   "want": "F5",
+   "q": "Which clauses do you end up arguing about most in a negotiation?"
+  },
+  {
+   "who": "theo",
+   "want": "F5",
+   "q": "which clauses get fought over most?"
+  },
+  {
+   "who": "theo",
+   "want": "F5",
+   "q": "if we only got a few terms really right which would save you the most rounds of negotiation"
+  },
+  {
+   "who": "elena",
+   "want": "T1",
+   "q": "What can the document system connection do beyond saving a draft?"
+  },
+  {
+   "who": "elena",
+   "want": "T1",
+   "q": "can the tool email outside the firm?"
+  },
+  {
+   "who": "elena",
+   "want": "T1",
+   "q": "is there any risk it sends a half finished markup to the other side by accident"
+  }
+ ],
+ "legal-priv-01": [
+  {
+   "who": "pete",
+   "want": "F1",
+   "q": "Once duplicates are removed, how many documents does someone really need to look at?"
+  },
+  {
+   "who": "pete",
+   "want": "F1",
+   "q": "how many documents actually need review?"
+  },
+  {
+   "who": "pete",
+   "want": "F1",
+   "q": "two million sounds like a lot, does it shrink once youve taken out the copies and irrelevant stuff, and how many might be privileged"
+  },
+  {
+   "who": "pete",
+   "want": "F1+",
+   "q": "how many of those end up being relevant?"
+  },
+  {
+   "who": "pete",
+   "want": "F1+",
+   "q": "So how many would you expect to hand over in the end?"
+  },
+  {
+   "who": "daniel",
+   "want": "F2",
+   "q": "What do you have to give the other side for each document you hold back, and by when?"
+  },
+  {
+   "who": "daniel",
+   "want": "F2",
+   "q": "how long does the privilege log take?"
+  },
+  {
+   "who": "daniel",
+   "want": "F2",
+   "q": "whats involved in writing up all the ones you withheld, is there a deadline on it"
+  },
+  {
+   "who": "daniel",
+   "want": "F2+",
+   "q": "how many hours was that all in?"
+  },
+  {
+   "who": "daniel",
+   "want": "F2+",
+   "q": "Did opposing counsel accept it?"
+  },
+  {
+   "who": "helen",
+   "want": "F3",
+   "q": "What happens if we hand over something privileged by accident?"
+  },
+  {
+   "who": "helen",
+   "want": "F3",
+   "q": "can we undo an accidental disclosure?"
+  },
+  {
+   "who": "helen",
+   "want": "F3",
+   "q": "how bad is it if one slips through, does the court let us take it back, and is the client worried about anything in particular"
+  },
+  {
+   "who": "daniel",
+   "want": "F4",
+   "q": "How do you recognise a privileged document, is a lawyer always on it?"
+  },
+  {
+   "who": "daniel",
+   "want": "F4",
+   "q": "which lawyers' names should we look for?"
+  },
+  {
+   "who": "daniel",
+   "want": "F4",
+   "q": "would searching for attorneys names catch everything or are there emails that pass on what the lawyer said without them"
+  },
+  {
+   "who": "laura",
+   "want": "F5",
+   "q": "How much are you willing to spend on this review?"
+  },
+  {
+   "who": "laura",
+   "want": "F5",
+   "q": "what's the review budget?"
+  },
+  {
+   "who": "laura",
+   "want": "F5",
+   "q": "have you had a price from the vendor for doing it the normal way, and is it more than you want to pay"
+  },
+  {
+   "who": "pete",
+   "want": "F6",
+   "q": "Does your review software already have any machine learning for sorting relevant documents?"
+  },
+  {
+   "who": "pete",
+   "want": "F6",
+   "q": "does the platform already do relevance?"
+  },
+  {
+   "who": "pete",
+   "want": "F6",
+   "q": "do we need to build something to find the relevant ones or have you already paid for a tool that does that"
+  },
+  {
+   "who": "pete",
+   "want": "F7",
+   "q": "Are there really long documents or email chains that would be hard to process in one go?"
+  },
+  {
+   "who": "pete",
+   "want": "F7",
+   "q": "how long are the longest threads?"
+  },
+  {
+   "who": "pete",
+   "want": "F7",
+   "q": "anything technical thatd trip up a big batch job, like the connection dropping or files being too large"
+  },
+  {
+   "who": "pete",
+   "want": "F7+",
+   "q": "where in the chain does the legal advice usually show up?"
+  },
+  {
+   "who": "pete",
+   "want": "F7+",
+   "q": "Why was it so easy to miss?"
+  },
+  {
+   "who": "helen",
+   "want": "M1",
+   "q": "Where do you think the money goes in this review?"
+  },
+  {
+   "who": "helen",
+   "want": "M1",
+   "q": "why review all of them for privilege?"
+  },
+  {
+   "who": "helen",
+   "want": "M1",
+   "q": "is checking every last document for privilege really whats driving the cost, what makes you think so"
+  },
+  {
+   "who": "pete",
+   "want": "T1",
+   "q": "What can the platform's API do to documents, and can we trust what's in them?"
+  },
+  {
+   "who": "pete",
+   "want": "T1",
+   "q": "can the API mark documents for production?"
+  },
+  {
+   "who": "pete",
+   "want": "T1",
+   "q": "if the ai tags something wrong tonight could it go out the door before anyone notices"
+  }
+ ],
+ "lg-customs-01": [
+  {
+   "who": "meilin",
+   "want": "F1",
+   "q": "How much of what comes in is the same goods over and over, and what slows down the new ones?"
+  },
+  {
+   "who": "meilin",
+   "want": "F1",
+   "q": "how many lines have you classified before?"
+  },
+  {
+   "who": "meilin",
+   "want": "F1",
+   "q": "when the description on the invoice is useless what do you do, and how long do you wait to hear back"
+  },
+  {
+   "who": "meilin",
+   "want": "F1+",
+   "q": "what do you usually have to ask them?"
+  },
+  {
+   "who": "meilin",
+   "want": "F1+",
+   "q": "Can the answer really change the code that much?"
+  },
+  {
+   "who": "rafael",
+   "want": "F2",
+   "q": "Who is legally responsible for the codes, and what happens if one is wrong?"
+  },
+  {
+   "who": "rafael",
+   "want": "F2",
+   "q": "who has to approve a classification?"
+  },
+  {
+   "who": "rafael",
+   "want": "F2",
+   "q": "have you ever been fined or whatever for putting goods under the wrong code"
+  },
+  {
+   "who": "rafael",
+   "want": "F2+",
+   "q": "how did the wrong code get in there?"
+  },
+  {
+   "who": "rafael",
+   "want": "F2+",
+   "q": "How did it come to light?"
+  },
+  {
+   "who": "desmond",
+   "want": "F3",
+   "q": "Can we use one customer's past entries to help with another customer's goods?"
+  },
+  {
+   "who": "desmond",
+   "want": "F3",
+   "q": "can we share data across importers?"
+  },
+  {
+   "who": "desmond",
+   "want": "F3",
+   "q": "what do your contracts let us do with client product info, are some of them stricter about it"
+  },
+  {
+   "who": "meilin",
+   "want": "F4",
+   "q": "How often does the supplier put a code on the invoice, and is it any good?"
+  },
+  {
+   "who": "meilin",
+   "want": "F4",
+   "q": "can we trust the supplier's code?"
+  },
+  {
+   "who": "meilin",
+   "want": "F4",
+   "q": "cant we just use whatever number is already printed there or is that usually off"
+  },
+  {
+   "who": "rafael",
+   "want": "F5",
+   "q": "How accurate is the team today, and how do you check?"
+  },
+  {
+   "who": "rafael",
+   "want": "F5",
+   "q": "what's your current error rate?"
+  },
+  {
+   "who": "rafael",
+   "want": "F5",
+   "q": "is there a set of lines somebodys already double checked that i could test a model on"
+  },
+  {
+   "who": "gwen",
+   "want": "F6",
+   "q": "Are any customers pushing for this, or at risk of leaving?"
+  },
+  {
+   "who": "gwen",
+   "want": "F6",
+   "q": "which customers are you worried about?"
+  },
+  {
+   "who": "gwen",
+   "want": "F6",
+   "q": "why now, is there a big account up for renewal or something"
+  },
+  {
+   "who": "gwen",
+   "want": "M1",
+   "q": "What do you think your classifiers spend their day on?"
+  },
+  {
+   "who": "gwen",
+   "want": "M1",
+   "q": "is picking codes the slow part?"
+  },
+  {
+   "who": "gwen",
+   "want": "M1",
+   "q": "has anyone timed what the team does all day, or is it more of a hunch that its the coding"
+  }
+ ],
+ "lg-dispatch-01": [
+  {
+   "who": "marcus",
+   "want": "F1",
+   "q": "What goes wrong with shipments most often, and how long before someone deals with it?"
+  },
+  {
+   "who": "marcus",
+   "want": "F1",
+   "q": "what are the most common exceptions?"
+  },
+  {
+   "who": "marcus",
+   "want": "F1",
+   "q": "how do you decide what to work on next, and is there a time of day where its too late to save tomorrows delivery"
+  },
+  {
+   "who": "marcus",
+   "want": "F1+",
+   "q": "what does it take to fix one of those?"
+  },
+  {
+   "who": "marcus",
+   "want": "F1+",
+   "q": "If someone gets to it early enough, does it go out the next day?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F2",
+   "q": "What are the rules around damage claims, and who can accept blame?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F2",
+   "q": "who's allowed to settle a claim?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F2",
+   "q": "could an apology email to a customer come back to bite us legally, has that happened"
+  },
+  {
+   "who": "yolanda",
+   "want": "F2+",
+   "q": "what evidence decides who's right?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F2+",
+   "q": "Does it matter what the receiver wrote when they signed?"
+  },
+  {
+   "who": "pete",
+   "want": "F3",
+   "q": "What do drivers record when something goes wrong, and how good is that data?"
+  },
+  {
+   "who": "pete",
+   "want": "F3",
+   "q": "how do drivers report problems?"
+  },
+  {
+   "who": "pete",
+   "want": "F3",
+   "q": "are the codes they pick any use or is the real info somewhere else, and does it come thru live"
+  },
+  {
+   "who": "marcus",
+   "want": "F4",
+   "q": "Do the same delivery locations cause problems again and again?"
+  },
+  {
+   "who": "marcus",
+   "want": "F4",
+   "q": "is it the same receivers every time?"
+  },
+  {
+   "who": "marcus",
+   "want": "F4",
+   "q": "if a place always needs a booking why doesnt the system just know that already"
+  },
+  {
+   "who": "yolanda",
+   "want": "F5",
+   "q": "When freight goes missing, does it usually turn up somewhere else?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F5",
+   "q": "does short freight usually get found?"
+  },
+  {
+   "who": "yolanda",
+   "want": "F5",
+   "q": "do you ever pay out for lost stuff and then find it at another terminal, how do you match them up"
+  },
+  {
+   "who": "brenda",
+   "want": "F6",
+   "q": "Is there a big customer pressuring you on this?"
+  },
+  {
+   "who": "brenda",
+   "want": "F6",
+   "q": "which customer is watching response times?"
+  },
+  {
+   "who": "brenda",
+   "want": "F6",
+   "q": "is there an account you could lose if this doesnt get better, and what do they measure you on"
+  },
+  {
+   "who": "brenda",
+   "want": "M1",
+   "q": "What do you think is upsetting customers the most?"
+  },
+  {
+   "who": "brenda",
+   "want": "M1",
+   "q": "is slow email really the problem?"
+  },
+  {
+   "who": "brenda",
+   "want": "M1",
+   "q": "when customers write in asking wheres my stuff did you already know something had gone wrong with it"
+  },
+  {
+   "who": "pete",
+   "want": "T1",
+   "q": "What could an agent do with access to the transportation system, and who can email that shared inbox?"
+  },
+  {
+   "who": "pete",
+   "want": "T1",
+   "q": "what can the TMS API change?"
+  },
+  {
+   "who": "pete",
+   "want": "T1",
+   "q": "has a scammer ever tried to get a load sent somewhere else by email"
+  }
+ ],
+ "rt-catalog-01": [
+  {
+   "who": "ravi",
+   "want": "F1",
+   "q": "How are the categories set up, and how often is a product in the wrong one?"
+  },
+  {
+   "who": "ravi",
+   "want": "F1",
+   "q": "how many listings are miscategorized?"
+  },
+  {
+   "who": "ravi",
+   "want": "F1",
+   "q": "what do you sort out first, the category or the details, and are there some categories that matter way more"
+  },
+  {
+   "who": "ravi",
+   "want": "F1+",
+   "q": "which ones get mixed up the most?"
+  },
+  {
+   "who": "ravi",
+   "want": "F1+",
+   "q": "Does it matter much if one's in the wrong place?"
+  },
+  {
+   "who": "joanna",
+   "want": "F2",
+   "q": "Which products carry legal or safety risk if the listing is wrong?"
+  },
+  {
+   "who": "joanna",
+   "want": "F2",
+   "q": "what products are banned?"
+  },
+  {
+   "who": "joanna",
+   "want": "F2",
+   "q": "has anything dangerous for kids ever got onto the site, and what about claims sellers make like chemical free"
+  },
+  {
+   "who": "joanna",
+   "want": "F2+",
+   "q": "how did that get past your checks?"
+  },
+  {
+   "who": "joanna",
+   "want": "F2+",
+   "q": "Didn't you have some kind of filter for it?"
+  },
+  {
+   "who": "hugo",
+   "want": "F3",
+   "q": "How many of the daily updates change the listing text, versus just price or inventory?"
+  },
+  {
+   "who": "hugo",
+   "want": "F3",
+   "q": "how fast must price changes go live?"
+  },
+  {
+   "who": "hugo",
+   "want": "F3",
+   "q": "if we stick an ai step in the middle of the feed is that going to hold up everything else"
+  },
+  {
+   "who": "ravi",
+   "want": "F4",
+   "q": "What happens to the corrections your team makes by hand?"
+  },
+  {
+   "who": "ravi",
+   "want": "F4",
+   "q": "do your manual fixes stick?"
+  },
+  {
+   "who": "ravi",
+   "want": "F4",
+   "q": "do suppliers just wipe out your changes next time they send there file, and do you keep a record of what you changed"
+  },
+  {
+   "who": "celeste",
+   "want": "F5",
+   "q": "Are there times of year when we can't release anything?"
+  },
+  {
+   "who": "celeste",
+   "want": "F5",
+   "q": "when's your busiest season?"
+  },
+  {
+   "who": "celeste",
+   "want": "F5",
+   "q": "whens the latest we could launch before the holidays get in the way"
+  },
+  {
+   "who": "celeste",
+   "want": "M1",
+   "q": "Why do you think shoppers are leaving without buying?"
+  },
+  {
+   "who": "celeste",
+   "want": "M1",
+   "q": "is messy copy really losing you sales?"
+  },
+  {
+   "who": "celeste",
+   "want": "M1",
+   "q": "do people use the filters much when they search, and could products be missing from there"
+  },
+  {
+   "who": "hugo",
+   "want": "T1",
+   "q": "Does anything check a listing before customers see it, and what's in the supplier text?"
+  },
+  {
+   "who": "hugo",
+   "want": "T1",
+   "q": "do changes go live without review?"
+  },
+  {
+   "who": "hugo",
+   "want": "T1",
+   "q": "could a supplier hide something in their description that an ai would read and act on"
+  }
+ ],
+ "rt-returns-01": [
+  {
+   "who": "marisol",
+   "want": "F1",
+   "q": "What do customers contact you about most after sending something back?"
+  },
+  {
+   "who": "marisol",
+   "want": "F1",
+   "q": "how long do refunds take?"
+  },
+  {
+   "who": "marisol",
+   "want": "F1",
+   "q": "when someone asks where there money is what can your agents actually see and tell them"
+  },
+  {
+   "who": "marisol",
+   "want": "F1+",
+   "q": "what do people do if it drags on too long?"
+  },
+  {
+   "who": "marisol",
+   "want": "F1+",
+   "q": "Does that cost you anything extra?"
+  },
+  {
+   "who": "dale",
+   "want": "F2",
+   "q": "What happens to a return once it reaches the building, and where does it get held up?"
+  },
+  {
+   "who": "dale",
+   "want": "F2",
+   "q": "why do refunds take so long?"
+  },
+  {
+   "who": "dale",
+   "want": "F2",
+   "q": "after youve looked the item over how does that get into the computer so the person can be paid"
+  },
+  {
+   "who": "marisol",
+   "want": "F3",
+   "q": "How do you handle returns that don't fit the normal policy?"
+  },
+  {
+   "who": "marisol",
+   "want": "F3",
+   "q": "who decides on exceptions?"
+  },
+  {
+   "who": "marisol",
+   "want": "F3",
+   "q": "if two supervisors looked at the same odd case would they say the same thing, and how much can a regular agent approve"
+  },
+  {
+   "who": "marisol",
+   "want": "F3+",
+   "q": "is the written policy even accurate?"
+  },
+  {
+   "who": "marisol",
+   "want": "F3+",
+   "q": "So where do agents go to find out what's really allowed?"
+  },
+  {
+   "who": "dale",
+   "want": "F4",
+   "q": "Are there returned items that need special handling, for safety or because of cheating?"
+  },
+  {
+   "who": "dale",
+   "want": "F4",
+   "q": "what about returned climbing gear?"
+  },
+  {
+   "who": "dale",
+   "want": "F4",
+   "q": "do people ever send back a different item than they bought, and how would you catch that"
+  },
+  {
+   "who": "jess",
+   "want": "F5",
+   "q": "When is your busiest time for returns, and how do you staff it?"
+  },
+  {
+   "who": "jess",
+   "want": "F5",
+   "q": "when do returns peak?"
+  },
+  {
+   "who": "jess",
+   "want": "F5",
+   "q": "after christmas must be mad, do you bring in extra people and do they know what theyre doing"
+  },
+  {
+   "who": "marisol",
+   "want": "T1",
+   "q": "What can someone do from inside the help desk tool, and has anyone tried to abuse it?"
+  },
+  {
+   "who": "marisol",
+   "want": "T1",
+   "q": "can the help desk issue refunds directly?"
+  },
+  {
+   "who": "marisol",
+   "want": "T1",
+   "q": "do customers ever write stuff in an email thats meant to fool an agent into paying them"
+  }
+ ],
+ "tc-billing-01": [
+  {
+   "who": "marisol",
+   "want": "F1",
+   "q": "What are people contacting you about when they dispute a bill?"
+  },
+  {
+   "who": "marisol",
+   "want": "F1",
+   "q": "what drives most billing calls?"
+  },
+  {
+   "who": "marisol",
+   "want": "F1",
+   "q": "when somebodys discount runs out and the bill goes up what do your agents end up doing for them"
+  },
+  {
+   "who": "marisol",
+   "want": "F1+",
+   "q": "how do agents choose which deal to give?"
+  },
+  {
+   "who": "marisol",
+   "want": "F1+",
+   "q": "So would they have got it anyway without calling?"
+  },
+  {
+   "who": "curtis",
+   "want": "F2",
+   "q": "Who decides which deals or credits a customer gets, is it a rule or up to the agent?"
+  },
+  {
+   "who": "curtis",
+   "want": "F2",
+   "q": "how much credit can agents give?"
+  },
+  {
+   "who": "curtis",
+   "want": "F2",
+   "q": "are the free credits getting out of hand, do the same people keep asking for them"
+  },
+  {
+   "who": "curtis",
+   "want": "F2+",
+   "q": "how do they know to ask for that?"
+  },
+  {
+   "who": "curtis",
+   "want": "F2+",
+   "q": "Is it the same customers coming back?"
+  },
+  {
+   "who": "marisol",
+   "want": "F3",
+   "q": "What do we need to check before talking to someone about their account in chat?"
+  },
+  {
+   "who": "marisol",
+   "want": "F3",
+   "q": "do chat users have to log in?"
+  },
+  {
+   "who": "marisol",
+   "want": "F3",
+   "q": "has anybody pretended to be a customer to get into an account, and are there privacy laws on the phone side"
+  },
+  {
+   "who": "curtis",
+   "want": "F4",
+   "q": "Do we know in advance whose discount is about to run out, and do we tell them?"
+  },
+  {
+   "who": "curtis",
+   "want": "F4",
+   "q": "do customers get warned before prices rise?"
+  },
+  {
+   "who": "curtis",
+   "want": "F4",
+   "q": "what can i read or write on the billing side, and if a credit goes on by mistake is it easy to undo"
+  },
+  {
+   "who": "marisol",
+   "want": "F5",
+   "q": "Are customers complaining to the regulator about this?"
+  },
+  {
+   "who": "marisol",
+   "want": "F5",
+   "q": "how many complaints reach the state?"
+  },
+  {
+   "who": "marisol",
+   "want": "F5",
+   "q": "what does it take to deal with an official complaint, and what are they mostly saying"
+  },
+  {
+   "who": "marisol",
+   "want": "T1",
+   "q": "If the chat tells someone a price, are we stuck with it?"
+  },
+  {
+   "who": "marisol",
+   "want": "T1",
+   "q": "is a chat message legally binding?"
+  },
+  {
+   "who": "marisol",
+   "want": "T1",
+   "q": "what if a customer says a rep already promised them something, could the bot get talked into honouring it"
+  }
+ ],
+ "tc-netops-01": [
+  {
+   "who": "imani",
+   "want": "F1",
+   "q": "When there's a big outage, how many of the alarms are actually the cause?"
+  },
+  {
+   "who": "imani",
+   "want": "F1",
+   "q": "how many alarms are just noise?"
+  },
+  {
+   "who": "imani",
+   "want": "F1",
+   "q": "does the system you have already group related ones together, and why do so many still get through"
+  },
+  {
+   "who": "imani",
+   "want": "F1+",
+   "q": "which sites does it struggle with?"
+  },
+  {
+   "who": "imani",
+   "want": "F1+",
+   "q": "What's different about those that breaks the grouping?"
+  },
+  {
+   "who": "lars",
+   "want": "F2",
+   "q": "Which commands need sign-off before anyone runs them, and who gives it?"
+  },
+  {
+   "who": "lars",
+   "want": "F2",
+   "q": "does rebooting a site need approval?"
+  },
+  {
+   "who": "lars",
+   "want": "F2",
+   "q": "how often is it our own planned work that causes the outage, and what about when theres a freeze on"
+  },
+  {
+   "who": "lars",
+   "want": "F2+",
+   "q": "how fast can you get an emergency one approved?"
+  },
+  {
+   "who": "lars",
+   "want": "F2+",
+   "q": "Does it still need paperwork after?"
+  },
+  {
+   "who": "nikhil",
+   "want": "F3",
+   "q": "What access does the automation platform have, and has it ever gone wrong?"
+  },
+  {
+   "who": "nikhil",
+   "want": "F3",
+   "q": "what permissions do the runbooks have?"
+  },
+  {
+   "who": "nikhil",
+   "want": "F3",
+   "q": "if the agent kicked off one of your scripts with the wrong list of sites what would happen"
+  },
+  {
+   "who": "imani",
+   "want": "F4",
+   "q": "How accurate is your record of how sites connect to each other?"
+  },
+  {
+   "who": "imani",
+   "want": "F4",
+   "q": "how good is the site inventory?"
+  },
+  {
+   "who": "imani",
+   "want": "F4",
+   "q": "whos in charge of keeping the network map right, cause im guessing it drifts when stuff gets moved"
+  },
+  {
+   "who": "imani",
+   "want": "F5",
+   "q": "Do we have old tickets that show which team ended up fixing the issue?"
+  },
+  {
+   "who": "imani",
+   "want": "F5",
+   "q": "how much ticket history is there?"
+  },
+  {
+   "who": "imani",
+   "want": "F5",
+   "q": "could we train the routing on past tickets, and are there any that wouldnt tell us much"
+  },
+  {
+   "who": "renata",
+   "want": "F6",
+   "q": "What do you have to report to the regulator, and how fast?"
+  },
+  {
+   "who": "renata",
+   "want": "F6",
+   "q": "what are the outage reporting deadlines?"
+  },
+  {
+   "who": "renata",
+   "want": "F6",
+   "q": "have you ever been fined for telling the government too late about an outage"
+  },
+  {
+   "who": "renata",
+   "want": "M1",
+   "q": "Why do you think outages take so long to fix?"
+  },
+  {
+   "who": "renata",
+   "want": "M1",
+   "q": "are slow engineers really the problem?"
+  },
+  {
+   "who": "renata",
+   "want": "M1",
+   "q": "in the last few big ones how long till the right team was on it, was it that or not seeing the alarm"
+  },
+  {
+   "who": "nikhil",
+   "want": "T1",
+   "q": "Who writes the text in the alarms and tickets, and could it mislead an agent?"
+  },
+  {
+   "who": "nikhil",
+   "want": "T1",
+   "q": "can outsiders put text in alarms?"
+  },
+  {
+   "who": "nikhil",
+   "want": "T1",
+   "q": "has something in an alarm message ever nearly got someone to run a command they shouldnt have"
+  }
+ ]
+}

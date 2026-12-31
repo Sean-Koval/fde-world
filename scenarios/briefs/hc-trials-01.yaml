@@ -1,0 +1,25 @@
+# Player brief for hc-trials-01. Safe to show the player. Written by tools/make_docs.py.
+id: hc-trials-01
+title: Halvorsen Health Research, clinical trial prescreening
+vertical: healthcare
+tier: 4
+flavor: openai
+company: Halvorsen Health Research, the made-up research arm of a six-hospital health system.
+situation: Eleven of its 18 active drug trials are behind on enrollment, and one sponsor has warned it may close
+  the site.
+stated_ask: Use a model to read patient charts, find everyone who qualifies for a trial, and enroll them automatically.
+cast:
+- id: diane
+  role: VP of Research Operations
+- id: nadia
+  role: Lead Clinical Research Coordinator
+- id: okafor
+  role: Principal Investigator
+- id: marco
+  role: Research Data Platform Lead
+public_numbers:
+- 18 active trials, 11 behind their enrollment targets
+- 9 research coordinators
+- About 400 charts read by hand each month to prescreen patients
+question_budget: 10
+time_box_minutes: 55

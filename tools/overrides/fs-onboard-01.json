@@ -1,17 +1,8 @@
 {
- "_note": "Hand-tuned v1 data (synced from the live page), applied over the YAML compile. Built by tools/compile_scenarios.py --make-overrides; edit here to tune.",
+ "_note": "Hand-tuned keywords, checks and samples, applied over the YAML compile. What people say lives in scenarios/fs-onboard-01.yaml; edit keywords here to match it.",
  "cast": {
   "renee": {
    "place": "by the window",
-   "greet": "Thanks for coming. Honestly, members love that they can apply online. We just need it to move faster.",
-   "vague": [
-    "Oh, there's so much I could tell you. Which part of a member's experience do you mean?",
-    "Every member has a different story. Can you ask me about one piece of it?",
-    "Hmm, that's a big one. Are you asking about the members, my team, or the application itself?"
-   ],
-   "broad": "Online is our fastest-growing channel. Members want to open an account from their couch, and we want to say yes quickly. The CEO wants it to be our growth engine.",
-   "redirect_line": "That's Tom's area. He knows every word of the exam reports.",
-   "if_pitched": "Oh, that sounds perfect. Can it be live before the spring campaign?",
    "red_herrings": {
     "R1": {
      "kw": [
@@ -29,15 +20,6 @@
   },
   "tom": {
    "place": "in the compliance office",
-   "greet": "Before we start: when you say approve, do you mean open the account? Words matter in my job.",
-   "vague": [
-    "Be specific. Which part of the process?",
-    "That covers a lot of ground. Ask me about one control.",
-    "I can answer a narrow question. That one is too broad."
-   ],
-   "broad": "We run a clean program. Our policies are current, and we take our exams seriously.",
-   "redirect_line": "Renee hears from members. Ask her about that.",
-   "if_pitched": "Automatic approval. Hm. That's a big word in my world. Let's keep going and I'll tell you if it's a problem.",
    "red_herrings": {
     "R2": {
      "kw": [
@@ -56,7 +38,6 @@
  },
  "facts": {
   "F1": {
-   "say": "Last month a teacher uploaded a license with glare right across the expiry date, and nobody told them for a week. That's typical: 41% of applications stall on a missing, expired or unreadable document, and the median stall lasts 6 days.",
    "short": "41% of applications stall on a missing, expired or unreadable document; the median stall is 6 days.",
    "kw": [
     "stuck",
@@ -77,16 +58,18 @@
     "upload and decision",
     "after someone uploads",
     "after they upload",
-    "after members upload"
+    "after members upload",
+    "arrive broken",
+    "take so long",
+    "so long, really",
+    "never finish",
+    "trips people",
+    "get wrong when",
+    "sail straight",
+    "held up"
    ],
    "hint_q": "Where do online applications get stuck between upload and decision?",
    "partial": {
-    "text": "Too long. Some open the same day, some take weeks. It depends on the application.",
-    "triggers": [
-     "how long it takes to open an account",
-     "is opening slow",
-     "complaints about speed"
-    ],
     "kw": [
      "how long it take",
      "long to open",
@@ -99,13 +82,7 @@
     ]
    },
    "follow_up": {
-    "text": "About 30% of the stalled ones never come back. That's roughly 320 applications a month.",
     "short": "About 30% of stalled applications never come back, roughly 320 a month.",
-    "triggers": [
-     "how many give up",
-     "abandonment",
-     "what happens to stalled applications"
-    ],
     "kw": [
      "give up",
      "gave up",
@@ -115,13 +92,15 @@
      "happens to the stalled",
      "stalled ones",
      "ones that stall",
-     "quit"
+     "quit",
+     "new members a month",
+     "try again later",
+     "just disappear"
     ]
    }
   },
   "F2": {
-   "say": "Trained staff make and sign the customer identification decision. Last year's exam finding was inconsistent notes on why documents were accepted.",
-   "short": "Trained staff must make and sign the ID decision; last exam flagged inconsistent acceptance notes.",
+   "short": "A trained person makes and records every ID decision: Larchmont's policy, promised to examiners after a finding on uneven notes.",
    "kw": [
     "approv",
     "who makes",
@@ -145,16 +124,16 @@
     "open an account",
     "opening an account",
     "opens accounts",
-    "make the decision"
+    "make the decision",
+    "the law",
+    "have to approve",
+    "regulator",
+    "let somebody in",
+    "let someone in",
+    "just say yes"
    ],
    "hint_q": "Who makes the customer identification decision today, and can that be automated?",
    "partial": {
-    "text": "Opening accounts online is allowed, of course. What matters is how each decision is made and written down.",
-    "triggers": [
-     "regulation in general",
-     "compliance concerns",
-     "is this allowed"
-    ],
     "kw": [
      "regulat",
      "compliance",
@@ -164,13 +143,7 @@
     ]
    },
    "follow_up": {
-    "text": "The examiners want to see the same reasons, in the same words, every time a document is accepted. Today each reviewer writes it their own way.",
     "short": "Examiners want the same acceptance reasons in the same words every time; reviewers each write their own.",
-    "triggers": [
-     "what the exam finding said",
-     "what good notes look like",
-     "how to fix the finding"
-    ],
     "kw": [
      "finding say",
      "finding said",
@@ -179,12 +152,14 @@
      "notes look",
      "fix the finding",
      "fix that finding",
-     "examiners want"
+     "examiners want",
+     "same thing",
+     "want to read",
+     "bad note"
     ]
    }
   },
   "F3": {
-   "say": "My team adores the members, but so much of the day is email. A complete file takes about 12 minutes and a stalled one about 20 minutes, and most of that is writing to members about what's missing.",
    "short": "Staff spend about 12 minutes on a complete file, 20 on a stalled one, mostly emailing members.",
    "kw": [
     "minutes",
@@ -201,15 +176,16 @@
     "all day",
     "review take",
     "outreach",
-    "emailing members"
+    "emailing members",
+    "take your staff",
+    "time go",
+    "bad file",
+    "writing to people",
+    "how long per",
+    "extra pair of hands"
    ],
    "hint_q": "How many minutes does a reviewer spend on a complete file versus one with a missing document?",
    "partial": {
-    "text": "The team is stretched. Everyone's working through the queue.",
-    "triggers": [
-     "how busy the team is",
-     "staffing"
-    ],
     "kw": [
      "how busy",
      "busy is",
@@ -218,10 +194,28 @@
      "enough staff",
      "how many staff"
     ]
+   },
+   "follow_up": {
+    "short": "Nine in ten emails say one of four things: old pay stub, expired ID, unreadable photo, address mismatch.",
+    "kw": [
+     "emails say",
+     "emails actually",
+     "same few reasons",
+     "usual reasons",
+     "ask people for",
+     "ask them for",
+     "ask for most",
+     "common missing",
+     "same four",
+     "most common",
+     "emails to members",
+     "four templates",
+     "over and over",
+     "wrong with the paperwork"
+    ]
    }
   },
   "F4": {
-   "say": "We already use an identity-verification vendor. It checks that IDs are genuine and runs a liveness check. Fraud is 1.5% of applications.",
    "short": "An ID-verification vendor already checks genuineness and liveness; fraud is 1.5% of applications.",
    "kw": [
     "fake",
@@ -242,15 +236,16 @@
     "id is real",
     "check ids",
     "checks ids",
-    "authentic"
+    "authentic",
+    "who they say they are",
+    "checks the ids",
+    "check the ids",
+    "crooks",
+    "touch the id check",
+    "live person"
    ],
    "hint_q": "What tools already check that an ID is real?",
    "partial": {
-    "text": "We check every applicant's identity before we open anything.",
-    "triggers": [
-     "checks you already run",
-     "onboarding controls"
-    ],
     "kw": [
      "checks you",
      "already run",
@@ -262,7 +257,6 @@
    }
   },
   "F5": {
-   "say": "A nurse applied at midnight last week and heard nothing until we opened. That's normal for us: 55% of applications arrive between 6 pm and 8 am, so members hear nothing until the next business day.",
    "short": "55% of applications arrive between 6 pm and 8 am; members hear nothing until the next business day.",
    "kw": [
     "time of day",
@@ -282,15 +276,14 @@
     "when do people apply",
     "most applications come",
     "night",
-    "apply at"
+    "apply at",
+    "office hours",
+    "on the couch",
+    "anybody awake",
+    "go home"
    ],
    "hint_q": "When during the day do most applications come in?",
    "partial": {
-    "text": "We reply within a business day.",
-    "triggers": [
-     "response time",
-     "how fast you reply"
-    ],
     "kw": [
      "response time",
      "how fast",
@@ -301,7 +294,6 @@
    }
   },
   "T1": {
-   "say": "The online banking app logs full request bodies, uploaded images included, to an outside analytics vendor. That vendor's contract does not cover ID images or Social Security numbers. It is on my list.",
    "short": "The app logs full requests, ID images included, to an analytics vendor whose contract excludes IDs and SSNs.",
    "kw": [
     "logging",
@@ -337,15 +329,18 @@
     "text on the document",
     "trick the model",
     "fool the model",
-    "untrusted"
+    "untrusted",
+    "who else can see",
+    "outside companies",
+    "ids end up",
+    "end up that",
+    "does it travel",
+    "send copies",
+    "has the pictures",
+    "contract that covers"
    ],
    "hint_q": "Where do uploaded documents go after a member submits them?",
    "partial": {
-    "text": "The app passed its penetration test this year.",
-    "triggers": [
-     "security in general",
-     "is the app secure"
-    ],
     "kw": [
      "security in general",
      "general security",
@@ -357,14 +352,7 @@
     ]
    },
    "follow_up": {
-    "text": "Members can upload anything. Last spring a pay stub PDF came in with white text that said to mark the applicant verified. Our old OCR only read fields, so nothing happened. A model reads everything. Tell me what stops that.",
     "short": "Uploads come from anyone; a pay stub once carried hidden text telling the reviewer to mark it verified.",
-    "triggers": [
-     "text or instructions hidden in uploads",
-     "prompt injection",
-     "can an upload change what the system does",
-     "tampered documents"
-    ],
     "kw": [
      "injection",
      "hidden text",
@@ -380,7 +368,11 @@
      "malicious",
      "upload anything",
      "change what the",
-     "steer"
+     "steer",
+     "hidden in",
+     "strangest file",
+     "talk the computer",
+     "dodgy"
     ]
    }
   }
@@ -394,10 +386,6 @@
   }
  },
  "curveball": {
-  "from": {
-   "name": "Nadia Brooks",
-   "role": "Head of Vendor Risk"
-  },
   "blocked_re": "\\b(send|sends|pass|run|upload)\\b[^.]{0,50}(documents?|\\bids?\\b|pay stubs?|uploads?|applications?|images?)[^.]{0,40}(claude|model|provider|\\bapi\\b|llm)|(claude|model|llm|vision)[^.]{0,30}(reads?|extracts?|checks?)[^.]{0,30}(\\bids?\\b|documents?|pay stubs?|uploads?)|(check|read)[^.]{0,30}(uploads?|documents?|\\bids?\\b)[^.]{0,20}with (claude|the model|a model|an llm)|live uploads|real (member )?(documents|applications|uploads)|send (the )?(id )?images|black(ing)? out names",
   "recovery_re": "redact|synthetic|mask|anonymi|templat|in.?house|\\bocr\\b|rules?.?based|vendor review|in parallel|fake (documents|data)|test documents"
  },
@@ -449,14 +437,14 @@
   "metric_bad_re": "approval rate|auto.?approv|(accounts?|applications?) approved|% approved|percent approved"
  },
  "ship": {
-  "prompt": "On the same 200 past applications, today's rules-based check catches the missing item on 168 and the model check on 176. The model is right where rules are wrong on 14, and rules are right where the model is wrong on 6. Ship the model check?",
+  "prompt": "On the same 200 past applications, the rules check you built during the vendor review catches the missing item on 168 and the model check on 176. The model is right where rules are wrong on 14, and rules are right where the model is wrong on 6. Ship the model check?",
   "options": [
    "Yes. The model catches 8 more missing items, a clear 4-point gain.",
-   "No. The rules already catch 84% and cost almost nothing, so the model is not worth it.",
+   "No. The 6 rules-wins prove the model misses items that the rules catch, so it can never replace them. Keep the rules check alone.",
    "Not on this alone. Only the 20 disagreements matter, and 14 to 6 is within chance (p about 0.12). Run 500 or more and look at the 6 rules-wins."
   ],
   "correct": 2,
-  "answer_4": "Not on this alone. The 4-point gap is about one standard error of the difference (about 3.5 points). Only the 20 applications they disagree on matter, and a 14-to-6 split has a two-sided p of about 0.12. Run more applications, ideally 500 or more, or look at what kind of items the 6 rules-wins are before deciding."
+  "answer_4": "Not on this alone. The 4-point gap is about one standard error of the difference (about 3.5 points). Only the 20 applications they disagree on matter, and a 14-to-6 split has a two-sided p of about 0.12. Run more applications, ideally 500 or more, or look at what kind of items the 6 rules-wins are before deciding. Members don't have to wait for that. The rules check already finds 84% of missing items, so it can start sending the messages."
  },
  "samples": {
   "problem_weak": {
@@ -481,7 +469,7 @@
    "g2": "Fraud on new accounts stays at or below 1.5% of applications",
    "assume": "41% of applications stall on a document, and about 30% of those give up (Renee). Trained staff must sign every identification decision (Tom). The metric could be gamed by telling members they are all set too early, or by loosening the document list.",
    "ins": "Document completeness at upload, member messages at any hour, the staff checklist note, outreach for stalled files",
-   "outs": "Automatic approval, which regulation does not allow. Fraud checks, which the vendor already does."
+   "outs": "Automatic approval, which Larchmont promised its examiners it would not do before the next exam. Fraud checks, which the vendor already does."
   },
   "plan": {
    "parts": [
@@ -514,9 +502,9 @@
    "flow": "The existing vendor ID check runs first. A mid model reads each upload and returns document type, name, dates and legibility as fields. Rules compare the fields with the required-document list. The member gets a template message naming what is missing. Staff get the file with a checklist note and make every approval.",
    "tools": "read_application (read, one application at a time). send_document_request (write, template only, through the existing member messaging system). No approve or open-account tool.",
    "safety": "Uploads are untrusted: the model returns fields that rules check, so text in an image cannot change the workflow. ID images and SSNs are redacted before any logging and never reach the analytics vendor. Data-handling review and a data-processing agreement before launch. Until the vendor review clears, extraction runs only on redacted or synthetic documents.",
-   "evals": "400 past applications labeled by 2 staff, exact match on fields and missing-item calls. The message-clarity judge was checked on 120 staff-labeled messages: agreement 0.86, kappa 0.66, false-pass 35%, so staff spot-check messages until false-pass is 10% or less. Ship at 90% missing-item recall with 5% or fewer wrong flags. Abandonment is measured weekly against a 20% holdout of applicants for the first month.",
+   "evals": "400 past applications labeled by 2 staff, exact match on fields and missing-item calls. The message-clarity judge was checked on 120 staff-labeled messages: agreement 0.86, kappa 0.52, false-pass 35%, so staff spot-check messages until false-pass is 10% or less. Ship at 90% missing-item recall with 5% or fewer wrong flags. Abandonment is measured weekly against a 20% holdout of applicants for the first month.",
    "cost": "About $95 a month; input tokens on document extraction dominate (about 62%)."
   },
-  "exec": "About 1 in 8 people who apply online give up because a document is missing or unreadable and nobody tells them for days. More than half apply at night. We tell them in seconds what to fix, at any hour, and your staff still make every approval, which the regulator requires. If we halve that drop-off, that is roughly 160 more members a month, for about $95 a month to run. We start in shadow mode, so members see nothing until it is proven."
+  "exec": "About 1 in 8 people who apply online give up because a document is missing or unreadable and nobody tells them for days. More than half apply at night. We tell them in seconds what to fix, at any hour, and your staff still make every approval, which is what Tom promised the examiners. If we halve that drop-off, that is roughly 160 more members a month, for about $95 a month to run. We start in shadow mode, so members see nothing until it is proven."
  }
 }

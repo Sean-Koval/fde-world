@@ -5,17 +5,21 @@
 // asked, defend an eval plan, and absorb a new requirement mid-build). Companies in the examples are made up.
 // DOM-free so tests can read it.
 import { store } from './storage.js';
+import { MORE_CHECKS } from './lesson-checks.js';
 
 export const LESSONS = [
   {
-    id: 'engagement', title: 'How an engagement runs', short: 'The six steps of a round and what the committee looks for in each.',
+    id: 'engagement', title: 'How an engagement runs', short: 'What you do at each step of a round, and what the committee scores.',
     tips: [
       'Brief: read what they asked for, and notice when the ask is already a solution ("build us an agent").',
-      'Discovery: you get a fixed number of questions. Spend them finding the real problem, not pitching.',
-      'Problem card: say what the customer needs in their terms, with one number that says it worked.',
-      'Plan: break the work into parts, mark what can start now, and pick the smallest slice that proves value.',
-      'Design: the shape of the system, its tools, what keeps it safe, how you will test it and what it costs.',
-      'Debrief: a hiring committee scores six phases from 1 to 4. A 4 is what a strong hire would do.',
+      'Discovery: walk the floor, talk to people and look at what is on the desks. You have a fixed number of questions, so spend them on the real problem, not on a pitch.',
+      'Problem card: build it from what you found, in the customer\'s terms, with one number that says it worked.',
+      'Plan: break the work into parts, mark what can start now, and pick the smallest slice that proves value. News will arrive halfway, and so may a request for more.',
+      'Design: draw the system on the board. Give each step to a rule, a model or a person, and watch real cases run through it.',
+      'Evals: choose the cases you would test on, and the score it must reach before anyone relies on it.',
+      'Review and explain-back: Sam asks about weak spots on your board, then you explain it to an executive in plain words.',
+      'Go-live: eight weeks with your system at work. It doesn\'t change your score, but it shows what your choices cost.',
+      'Debrief: a hiring committee scores six things from 1 to 4: discovery, framing, plan, design, evals and explaining. A 4 is what a strong hire would do.',
     ],
     example: {
       setup: 'Pinecrest Utilities asks: "Build a chatbot that answers billing questions."',
@@ -39,6 +43,8 @@ export const LESSONS = [
       'Follow the pain to a number: how many, how long, how often, what it costs, what a mistake costs.',
       'Ask about constraints early: data they cannot send out, rules they must follow, systems you must not write to.',
       'Ask what they have tried before and why it stopped. That is where the traps are.',
+      'Look round while you are there. A whiteboard, a sticky note or five minutes beside somebody working will sometimes disagree with what you were just told. Ask about it.',
+      'Check a claim by asking who counted it. The person at the top isn\'t always wrong, and the person at the desk isn\'t always right.',
       'When an answer stays general, ask a narrower follow-up on the same thing. The detail is usually one question deeper.',
       'Stop pitching. A question that describes what you would build teaches you nothing and costs a question.',
     ],
@@ -87,6 +93,7 @@ export const LESSONS = [
       'Cut by risk and value: keep what proves the core value; defer what is risky, rare or nice to show.',
       'Keep a person in the loop for anything costly or hard to undo, at least at first.',
       'Say no with a reason and an alternative: "Not in the first slice, because X. Here is when we add it."',
+      'Some asks deserve a yes. If it is cheap, carries no new risk and helps on day one, take it, and say the one condition that keeps it cheap.',
       'Write the out-of-scope list down. It protects you when the scope tries to grow.',
     ],
     example: {
@@ -152,7 +159,7 @@ export const LESSONS = [
   {
     id: 'design', title: 'System design for LLM apps', short: 'Shape, retrieval, tools, guardrails, human review, cost and latency.',
     tips: [
-      'Pick the simplest shape that works: a fixed workflow when you can name the steps, an agent only when the next step really depends on what it finds.',
+      'Pick the simplest shape that works: one call when one read is enough, a fixed workflow when you can name the steps, a person with a draft beside them when the judgment is theirs, and an agent only when the next step really depends on what it finds.',
       'Retrieval: say where the knowledge lives, how you find the right piece, and how you keep it current.',
       'Tools: list each one and whether it reads or writes. Writes get a person or a hard check in front of them.',
       'Guardrails: say what stops the worst outcome, not just "add a filter". Name the failure first, then the control.',
@@ -173,6 +180,30 @@ export const LESSONS = [
       correct: 1, why: 'Agents add cost, latency and risk. Use one when a fixed workflow cannot do the job.',
     },
     drill: 'injection',
+  },
+  {
+    id: 'simpler', title: 'When the answer is less AI', short: 'Try the rule, the form and the changed process first, and give the model what is left.',
+    tips: [
+      'Before you draw a model, ask what a better form, a lookup, a fixed template or a changed rota would do. Say how much of the problem each one removes.',
+      'Do the arithmetic out loud. If a rule clears 80% of the pile, the model only has to earn its place on the other 20%.',
+      'Use a rule where the answer is written down (a date, a code, a limit). Use a model where someone has to read something nobody wrote for a computer.',
+      'Set a baseline that isn\'t "nothing". Test the model against the rule, the keyword list or the checklist, on the same cases.',
+      'Count the reading. If a person checks every output, their minutes are part of the cost, often the biggest part.',
+      'Saying "you don\'t need us for this bit" buys trust for the part where they do.',
+    ],
+    example: {
+      setup: 'Fernhill Water gets 900 leak reports a week. Staff type each one into a work order. 700 come from the website form.',
+      weak: '"A model reads every report and fills in the work order. At 95% accuracy that saves 60 hours a week."',
+      strong: '"The website form already has the address and the meter number, so 700 reports can go straight in with no model. That leaves 200 emails and voicemails. A model drafts those, and staff check each one, about a minute apiece."',
+      why: 'Most of the saving comes from connecting a form. The model gets the part that needs reading, and there are only 200 to check instead of 900.',
+    },
+    mistake: 'Running everything through the model because it can do it. Then somebody has to check 900 answers, and 700 of them were never in doubt.',
+    check: {
+      q: 'Half the calls to a clinic are people asking whether their form arrived. What would you ship first?',
+      options: ['A voice agent that looks up each form and tells the caller where it stands', 'An automatic text when a form arrives, then see how many of those calls are left', 'A model that sorts calls by topic, so that form questions reach the right desk sooner'],
+      correct: 1, why: 'A text with no model in it may remove most of the calls. Whatever is left tells you if a voice agent is worth building.',
+    },
+    drill: 'framing',
   },
   {
     id: 'untrusted', title: 'Untrusted input and tools', short: 'Text from customers and documents can try to steer the model. Keep it away from actions.',
@@ -222,6 +253,30 @@ export const LESSONS = [
       correct: 1, why: 'Agreement is mostly easy passes. What matters for a gate is catching failures, and it missed 40%.',
     },
     drill: 'judge',
+  },
+  {
+    id: 'prize', title: 'Is it worth it? Sizing the prize', short: 'Work out what it saves, what it costs to run and to check, and what would make you stop.',
+    tips: [
+      'Volume times minutes gives you hours. Ask for both, and ask who counted them.',
+      'Count what the new way adds: checking drafts, fixing wrong ones, somebody to own it after you leave.',
+      'Hours saved are only money if something changes: fewer temps, no overtime, a backlog that clears. Ask which.',
+      'Compare the model bill with the people. It is usually the small number, so don\'t spend the meeting on it.',
+      'Say the sum with its weakest guess in it. "It depends on whether 60% of drafts go out as they are, and we find that out in week two."',
+      'Agree beforehand what result would make you stop.',
+    ],
+    example: {
+      setup: 'A claims team writes 4,000 letters a month at 12 minutes each. A model can draft them.',
+      weak: '"4,000 letters at 12 minutes is 800 hours a month saved."',
+      strong: '"800 hours go into letters now. Reading a draft takes 4 minutes, and about a quarter need 10 minutes of fixing. That leaves about 430 hours, so it saves around 370. If reading takes 9 minutes instead of 4, we\'re close to nothing, so I\'d time that first."',
+      why: 'It takes off what the new way costs in people\'s time, and it names the one guess that decides whether the project is worth doing.',
+    },
+    mistake: 'Claiming every minute of the old way as saved. The customer knows somebody has to read the drafts, and stops believing the rest.',
+    check: {
+      q: 'Drafts cut writing from 10 minutes to 0, and checking takes 6. There are 3,000 a month. What do you tell the customer it saves?',
+      options: ['About 500 hours a month, since the writing time goes away', 'About 200 hours a month, if checking stays at 6 minutes', 'Nothing yet, until the checking step can be taken out'],
+      correct: 1, why: '10 minutes less 6 is 4, and 3,000 times 4 minutes is 200 hours. Say what it hangs on, because checking time is the number most likely to be wrong.',
+    },
+    drill: null,
   },
   {
     id: 'explain', title: 'Explaining it to an executive', short: 'Plain words, the outcome, the cost, the risk, and what stays with people.',
@@ -292,20 +347,26 @@ export function lessonsForRound(res, max = 3) {
 
 /* ---------- what the player has read and answered ---------- */
 export const LEARN = load();
-function load() { const v = store.get('learn', null); return { read: (v && v.read) || {}, check: (v && v.check) || {}, guide: (v && v.guide) || null }; }
-export function reloadLearn() { const v = load(); LEARN.read = v.read; LEARN.check = v.check; LEARN.guide = v.guide; return LEARN; }
-const save = () => store.set('learn', { read: LEARN.read, check: LEARN.check, guide: LEARN.guide });
+function load() { const v = store.get('learn', null); return { read: (v && v.read) || {}, check: (v && v.check) || {}, guide: (v && v.guide) || null, did: (v && v.did && typeof v.did === 'object' && v.did) || {} }; }
+export function reloadLearn() { const v = load(); LEARN.read = v.read; LEARN.check = v.check; LEARN.guide = v.guide; LEARN.did = v.did; return LEARN; }
+const save = () => store.set('learn', { read: LEARN.read, check: LEARN.check, guide: LEARN.guide, did: LEARN.did });
 export function markRead(id) { if (!LESSON_BY[id] || LEARN.read[id]) return false; LEARN.read[id] = Date.now(); save(); return true; }
-// Record an answer to a lesson's check. Returns { ok, why } or null for an unknown lesson or option.
-export function answerCheck(id, k) {
-  const l = LESSON_BY[id]; if (!l || !(k >= 0 && k < l.check.options.length)) return null;
-  const ok = k === l.check.correct;
-  LEARN.check[id] = { k, ok, at: Date.now() }; LEARN.read[id] = LEARN.read[id] || Date.now(); save();
-  return { ok, why: l.check.why };
+// Every lesson has a few check questions. The first is its own; another visit asks the next one.
+export const checksOf = id => (LESSON_BY[id] ? [LESSON_BY[id].check, ...(MORE_CHECKS[id] || [])] : []);
+// Record an answer to a lesson's check. Returns { ok, why } or null for an unknown lesson or option. A lesson that was
+// passed stays passed: a later question only moves on which one comes next.
+export function answerCheck(id, k, q = 0) {
+  const c = checksOf(id)[q]; if (!c || !(k >= 0 && k < c.options.length)) return null;
+  const ok = k === c.correct, was = LEARN.check[id];
+  LEARN.check[id] = was && was.ok ? { ...was, q } : { k, ok, q, at: Date.now() }; LEARN.read[id] = LEARN.read[id] || Date.now(); save();
+  return { ok, why: c.why };
 }
 export function clearCheck(id) { if (LEARN.check[id]) { delete LEARN.check[id]; save(); } }
 // After a wrong answer the right option stays hidden until the player asks for it (or tries again).
 export function revealCheck(id) { const c = LEARN.check[id]; if (!c || c.shown) return false; c.shown = true; save(); return true; }
+// The exercise on a lesson's bench: how often it was finished, how the last go went, and which words it used, newest first,
+// so the next visits deal the others. For the player's own list only; no score, tier or medal reads it.
+export function markDid(id, r, of, last) { if (!LESSON_BY[id]) return false; const d = LEARN.did[id]; LEARN.did[id] = { n: ((d && d.n) || 0) + 1, r, of, last: [...new Set([...(last || []), ...((d && d.last) || [])])].slice(0, 12), at: Date.now() }; LEARN.read[id] = LEARN.read[id] || Date.now(); save(); return true; }
 // The first-launch offer of a guided round: 'offered' once shown, 'started', 'done' or 'skipped'.
 export function setGuide(state) { LEARN.guide = state; save(); }
 export const progressLine = () => { const n = LESSONS.filter(l => LEARN.read[l.id]).length; return `${n} of ${LESSONS.length} read`; };

@@ -49,6 +49,8 @@ export function lastAnswerNote(sc, R) {
   if (l.kind === 'pitch') return `That was a pitch: you described what you would build. ${fn} answered politely, but you learned nothing about the problem. Ask about their work instead.`;
   if (l.kind === 'nonsense') return `${fn} couldn't find a question in that, so it earned nothing. It cost no question. Ask about one thing in plain words.`;
   if (l.kind === 'list') return `That was a list of topics in one question. ${fn} wouldn't answer any of them, and it still cost a question. Ask about one thing, then follow the answer.`;
+  if (l.kind === 'aside' && /^K_/.test(l.id || '')) return `A fair question, and it cost you nothing. It's background, so there's nothing to write down. Listen for who or what ${fn} mentions, and ask about that.`;
+  if (l.kind === 'aside') return `A good question to ask anyone, and it cost you nothing. Now use what it tells you: go after the one thing in that answer you'd want a number for.`;
   if (l.kind === 'delivery') return `Good delivery question. It cost no question. Who pays, how long data access takes, who owns it after launch and who signs off decide when a plan can start.`;
   if (l.kind === 'herring') return `That is a side issue. It sounds important, but it is not what stalls the work. Don't spend more questions on it.`;
   if (l.kind === 'partial') return `${fn} stayed general. That usually means you are close. Ask a narrower question on the same subject.`;
@@ -67,7 +69,7 @@ export function coachFor(sc, R) {
     out.title = 'Welcome. I will walk you through this one.';
     out.say = [
       `I'm Sam, a senior FDE. ${sc.company} asked for something specific. Read it, then notice: the ask is already a solution. Our job is to find the problem behind it before we build anything.`,
-      'A round has six steps: brief, discovery, problem card, plan, design, debrief. I will suggest what to do at each one. My suggestions are free and this round is practice, so it will not change your tier.',
+      'A round goes brief, discovery, problem, plan, design, evals, review, the executive, debrief. I will suggest what to do at each one. My suggestions are free and this round is practice, so it will not change your tier.',
       `You get ${R.max} questions. Most strong rounds use about half.`,
     ];
     out.lessons = ['engagement'];
@@ -94,8 +96,8 @@ export function coachFor(sc, R) {
   }
   if (scr === 'framing') {
     out.title = 'Write the problem, not the solution.';
-    out.say = ['Say what the client needs in their words, with no technology in it. Then one number that says it worked, where it is today, and where it should get to.',
-      'Guardrails are what must not get worse. Assumptions include how someone could game your number. Write scope both ways: in, and out for now.'];
+    out.say = ['Sort what you heard first: solid if somebody counted it, unchecked if they only believe it. Pin up to three cards that back your statement, and click a number on them to use it as today\'s.',
+      'Then say what the client needs in their words, with no technology in it, and the one number that says it worked. Three people will try to hit your number without helping anyone, so think about what must not get worse.'];
     out.list = found.filter(f => f.kind !== 'trap').map(f => f.short);
     if (out.list.length) out.say.push('What you found that belongs on this card:');
     out.lessons = ['problem', 'scoping'];
@@ -103,7 +105,7 @@ export function coachFor(sc, R) {
   }
   if (scr === 'plan') {
     out.title = 'Break it into parts, then pick a thin slice.';
-    out.say = ['Write 3 to 5 parts that each produce something. Mark each Now, Blocked or Later; a blocked part should say what it waits on.',
+    out.say = ['Click where your first slice starts and stops in the way they work today. Then make 3 to 5 cards that each produce something, size them, and keep the first two weeks inside the line. A card that waits on somebody should say who.',
       'Put the eval set early: real past cases with the right answers. Then pick the smallest end-to-end slice you could run with real users, cheap to undo, and write the numbers that say it worked.'];
     out.list = found.map(impactOf).filter(Boolean).slice(0, 4);
     if (out.list.length) out.say.push('What your findings mean for the plan:');
@@ -111,14 +113,21 @@ export function coachFor(sc, R) {
     return out;
   }
   if (scr === 'design') {
-    out.title = 'Design the first slice, and name the risks.';
-    out.say = ['Pick the simplest shape that works. If people must make the decision, the model drafts or checks and a person decides.',
-      'List each tool and whether it reads or writes. Say what stops the worst thing happening, how you will test it, and what it costs a month on the price sheet.'];
+    out.title = 'Draw it, run it, fix it.';
+    out.say = ['Put down what comes in, then each thing that happens to it, and join them with arrows. Give each piece to rules, a model or a person. If people must make the decision, the model drafts or checks and a person decides.',
+      'Say what happens when a piece breaks, and mark whether an arrow to a system reads or changes it. Then run the real cases. A case that breaks shows you the piece to fix, and you have three dry runs.'];
     out.list = found.map(f => impactOf(f)).filter(Boolean);
     const inj = (sc.facts || []).find(f => f.follow_up && /inject|hidden|instruction|untrusted/i.test((f.follow_up.triggers || []).join(' ') + ' ' + f.follow_up.text));
     if (inj && (R.found || []).includes(inj.id)) out.list.push('Uploads are untrusted text. The step that reads them must not be able to approve or change anything.');
     if (out.list.length) out.say.push('Your design should answer each of these:');
     out.lessons = ['design', 'untrusted'];
+    return out;
+  }
+  if (scr === 'evals') {
+    out.title = 'Decide what would prove it.';
+    out.say = ['Split your test set into kinds of cases, and give the hard kind enough of them to say something. Set a bar this many cases can show, then run version one.',
+      'Read the low end of each range, kind by kind, before you make the call. A good average can hide the one kind that fails.'];
+    out.lessons = ['evals'];
     return out;
   }
   if (scr === 'review') {
@@ -131,6 +140,12 @@ export function coachFor(sc, R) {
     out.title = 'Explain it to the executive.';
     out.say = ['Lead with what changes for them and by when. Say what it costs, what stays with people, and the one thing you need from them. Plain words: if a word is highlighted, swap it for an everyday one.'];
     out.lessons = ['explain'];
+    return out;
+  }
+  if (scr === 'golive') {
+    out.title = 'Now it runs without you in the room.';
+    out.say = ['Eight weeks, one week at a time. When something goes wrong, look at the line of yours it quotes: that is where it was decided. Then pick what you would really do on Monday morning.'];
+    out.lessons = [];
     return out;
   }
   if (scr === 'selfgrade') {
@@ -155,3 +170,55 @@ export function coachFor(sc, R) {
   }
   return null;
 }
+
+/* ---------- one tip at a time ---------- */
+// The tip for the part you are on. Steps name their next empty part by where it is on the page (`at`, steps/ui.js nextUp),
+// so the tip moves on by itself when you fill it in. General craft only: nothing here comes from a company's hidden sheet.
+export const TIPS = {
+  brief: [[/./, "The ask is already a solution. Read for the problem behind it, and click any line you'd want to check yourself."]],
+  discovery: [[/./, 'Start with someone who does the work. Ask what happened with the last case, not what they think of AI.']],
+  framing: [
+    [/^#deckTop/, 'Is it solid or not? Solid means somebody counted it. If they only believe it, call it unchecked.'],
+    [/^#f_problem/, "Say what hurts, for whom and how much. Leave out anything you'd build."],
+    [/^#f_metric/, 'Pick the one number that moves only if the customer is better off.'],
+    [/^#f_base/, "Use a number somebody told you. If nobody did, say it's a guess and how you'd check it."],
+    [/^#f_target/, 'Choose a target you could defend: far enough to matter, near enough to reach.'],
+    [/^#f_g1/, 'What could get worse while your number gets better? That goes here.'],
+    [/^#tryIt/, "People will try to hit your number without helping anyone. Better you see how now than after launch."],
+    [/^#f_(ins|outs)/, "Name one thing you're leaving out. Saying no here saves you a fight later."],
+  ],
+  plan: [
+    [/^#stamps/, 'Read the news again, then mark only the cards it really stops.'],
+    [/^#pp/, 'Each card should leave something behind that someone could look at.'],
+    [/^#today/, 'Follow the work as it runs today. Pick the shortest stretch that would help on its own.'],
+    [/^#f_slice/, 'Who uses it, for which cases, and what happens differently on day one?'],
+    [/^#f_exit/, "Write what you'd need to see to carry on, and what would make you stop."],
+    [/^#kan/, 'Put gathering real past cases early. Everything after it leans on them.'],
+    [/^\[data-size/, 'Size it in days. A card you cannot size is usually two cards.'],
+  ],
+  design: [
+    [/^#bd/, 'Start with what comes in, then one piece for each thing that happens to it.'],
+    [/^\.bd-n/, 'Say what this piece does in a few words, and who does it: rules, a model or a person.'],
+    [/^#runTop/, 'Run it before you polish it. The case that breaks shows you the piece to fix.'],
+    [/^#nv/, 'Name the one thing it must never do, even when someone asks it to.'],
+    [/^#f_trade/, 'Every design gives something up. Say what, before Sam asks.'],
+  ],
+  evals: [
+    [/^#es/, 'Give the hard kind of case plenty of rows. An average hides it otherwise.'],
+    [/^#ev_from/, 'The right answers should come from people who do this work today.'],
+    [/^\[data-g/, 'Rules are cheap and exact. People judge best. A model marker needs checking against people first.'],
+    [/^#ev_(pct|bar)/, 'Set the bar before you see the score, at the level the customer could live with.'],
+    [/^#evGo/, "Run it. Then read the low end of each range before you decide."],
+    [/^#(evCall|ev_why)/, 'Look at the weakest kind first. Is it ready to go live, or does a person keep it for now? Say why.'],
+    [/^#ev_after/, 'Name a person and how often they look. "The team" is nobody.'],
+  ],
+  review: [
+    [/^#jca/, 'Count the failures that got past the judge, not how often everyone agreed.'],
+    [/./, 'Name the risk, what stops it, and how you would know it worked. Two sentences are plenty.'],
+  ],
+  exec: [[/./, 'Open with what changes for them and by when. Finish with the one thing you need from them.']],
+  golive: [[/./, 'When something goes wrong, look at the line of yours it quotes. That is where it was decided.']],
+  selfgrade: [[/./, 'Guess before you look. Knowing where your own work is thin is a skill they hire for.']],
+  debrief: [[/./, 'Open the lowest score first, and compare your card with the 4. Then write down one thing to do differently.']],
+};
+export function tipFor(scr, at = '') { const l = TIPS[scr]; if (!l) return ''; const hit = l.find(([re]) => re.test(at || ' ')); return (hit || l[l.length - 1])[1]; }

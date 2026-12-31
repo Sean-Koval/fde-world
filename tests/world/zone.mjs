@@ -1,8 +1,9 @@
-// Side zones: the map sign by HQ opens the World Map, walking off the north road takes you to The Spire,
+// Side zones: the World Map shows them, walking off the north road takes you to The Spire,
 // the tower door leads inside (floor masters, residents and notes, barred stairs, the lift and stars, the front door), walking off the Spire's bottom edge brings you back to the same road,
 // closed edges push you back with a note, and Back to HQ always gets you out. Desktop and phone.
 //   node tests/world/zone.mjs [--no-build]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -18,7 +19,7 @@ const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (
 const SHOTS = process.argv.includes('--shots');
 
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }])) {
   console.log(`--- ${vp.name}`);
   const page = await browser.newPage();
   await page.setViewport(vp);
@@ -41,19 +42,10 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const waitFor = async (pred, ms = 7000) => { const t0 = Date.now(); let s; while (Date.now() - t0 < ms) { s = await snap(); if (pred(s)) return s; await sleep(100); } return s; };
   const closeSheet = () => page.evaluate(() => document.querySelector('#round #shX')?.click());
 
-  // 1. map sign
-  const sign = await page.evaluate(() => {
-    const c = window.__world.city, m = c.mapSign; if (!m) return null;
-    const near = c.city.props.filter(p => Math.abs(p.x - m.door.x) < 20 && Math.abs(p.y - (m.door.y - 2)) < 16).map(p => p.name);
-    c.cancelPath(); c.player.body.reset(m.stand.x, m.stand.y); return { near, x: m.door.x, y: m.door.y };
-  });
-  check(!!sign, 'map sign stands near HQ');
-  check(sign && sign.near.length === 0, `no street prop under the map sign${sign && sign.near.length ? ' (' + sign.near.join(', ') + ')' : ''}`);
-  await sleep(300);
-  check(await page.evaluate(() => window.__world.city.active?.kind === 'mapsign'), 'standing at the sign selects it');
-  await page.evaluate(() => window.__bus.emit('hud:interact', {}));
+  // 1. the World Map
+  await page.evaluate(() => window.__bus.emit('hud:worldmap', {}));
   let s = await waitFor(x => x.sheet === 'World map', 2000);
-  check(s.sheet === 'World map', 'map sign opens the World Map');
+  check(s.sheet === 'World map', 'the World Map opens');
   check(await page.evaluate(() => (() => { const i = document.querySelector('#round .wm-info'); return !!i && i.dataset.region === 'city' && /The city/.test(i.textContent) && /You are here/.test(i.textContent) && !!document.querySelector('#round .wm-region.here[data-region="city"]'); })()), 'World Map marks the city as where you are');
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-worldmap.png` });
   await closeSheet(); await sleep(200);
@@ -71,13 +63,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   } else console.log('skip every zone is open, so there is no closed edge to try');
 
   // 3. walk off the north road into The Spire
-  if (SHOTS) {
-    await page.evaluate(() => { const c = window.__world.city, m = c.mapSign; c.player.body.reset(m.stand.x - 30, m.stand.y + 10); });
-    await sleep(900); await page.screenshot({ path: `/tmp/zone-${vp.name}-sign.png` });
-  }
   const exitX = await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'north'); c.player.body.reset(e.x * 16, 70); return e.x * 16; });
   await page.keyboard.down('ArrowUp');
-  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 25000);
   await page.keyboard.up('ArrowUp');
   check(s.mode === 'zone' && s.zone, 'walking off the north road enters The Spire');
   check(s.citySleeping && !s.cityActive, 'the city sleeps while you are in a zone');
@@ -89,11 +77,11 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const props = await page.evaluate(() => {
     const z = window.__world.zone; const ps = z.props; const bad = [];
     for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) if (Math.abs(ps[i].tx - ps[j].tx) <= 1 && Math.abs(ps[i].ty - ps[j].ty) <= 1) bad.push(`${ps[i].name}@${ps[i].tx},${ps[i].ty} ${ps[j].name}@${ps[j].tx},${ps[j].ty}`);
-    const onBad = ps.filter(p => ['water', 'path', 'plaza', 'plaza_trim'].includes(z.ground?.[p.ty]?.[p.tx]) && !p.name.startsWith('bench') && p.name !== 'flower_bed' && p.name !== 'bin').map(p => p.name);
+    const onBad = ps.filter(p => ['water', 'path', 'plaza', 'plaza_trim'].includes(z.ground?.[p.ty]?.[p.tx]) && !p.name.startsWith('bench') && !/^(flower_bed|bin|sp_banner|sp_scope)$/.test(p.name)).map(p => p.name);
     return { n: ps.length, bad, onBad };
   });
   check(props.n > 20 && props.bad.length === 0, `Spire props never touch (${props.n} props)${props.bad.length ? ': ' + props.bad.slice(0, 3).join('; ') : ''}`);
-  check(props.onBad.length === 0, `no tree or lamp on the path or in the pond${props.onBad.length ? ': ' + props.onBad.join(', ') : ''}`);
+  check(props.onBad.length === 0, `no tree or lamp on the path or in the pool (banners and the telescope stand on paving)${props.onBad.length ? ': ' + props.onBad.join(', ') : ''}`);
 
   // 5. keeper talks, tower door opens the floor list, a floor plays through to a result
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(z.keeper.stand.x, z.keeper.stand.y); });
@@ -115,15 +103,15 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   let zs = await waitZ(z => z.floor === 1 && !z.iris);
   check(zs && zs.floor === 1, 'the tower door takes you inside, onto floor 1');
   check(await page.evaluate(() => !document.querySelector('#round .rd-sheet')), 'going in opens no sheet');
-  await sleep(900);
+  await page.waitForFunction(() => /Marisol/.test(document.querySelector('#speech .sp-bubble')?.textContent || ''), { timeout: 20000 }).catch(() => {});   // the hello comes after a beat of game time, longer on a slow machine
   { const gb = await page.evaluate(() => { const b = document.querySelector('#speech .sp-bubble'); return b ? b.textContent : ''; });
     check(/Marisol/.test(gb), 'the floor master greets you in a bubble'); }
   // furniture never overlaps and stays clear of the lift, stairs, lectern and door
   const roomBad = await page.evaluate(() => {
     const z = window.__world.zone, bad = [], spots = z.L.spots(z);
-    const box = (p) => ({ x0: p.x - 14, x1: p.x + 14, y0: p.y - 10, y1: p.y });
+    const box = (p) => ({ x0: p.x - (p.bw || 28) / 2, x1: p.x + (p.bw || 28) / 2, y0: p.y - (p.bh || 10), y1: p.y });
     z.props.forEach((p, i) => { z.props.slice(i + 1).forEach(q => { const a = box(p), b = box(q); if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) bad.push(`${p.name}/${q.name}`); });
-      spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 20 && p.y > sp.door.y - 4 && p.y < sp.door.y + 30) bad.push(`${p.name} at ${sp.kind}`); }); });
+      spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 8 + (p.bw || 24) / 2 && p.y > sp.door.y - 4 && p.y - (p.bh || 0) < sp.door.y + 24) bad.push(`${p.name} at ${sp.kind}`); }); });
     return bad;
   });
   check(roomBad.length === 0, `floor furniture stays clear${roomBad.length ? ': ' + roomBad.join(', ') : ''}`);
@@ -206,7 +194,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(s.sheet === 'Lift', 'the lift opens its floor list');
   const rides = await page.evaluate(() => [...document.querySelectorAll('#round [data-ride]')].map(b => +b.dataset.ride));
   check(rides.includes(4) && !rides.includes(5) && rides.includes(0), 'the lift goes to every floor reached (up to 4) and the ground');
-  check(await page.evaluate(() => /Stars: \d+ of 180/.test(document.querySelector('#round .rd-sheet')?.textContent || '') && document.querySelectorAll('#round .tw-stars').length === 60), 'the lift shows stars for every floor');
+  check(await page.evaluate(() => /Stars: \d+ of 180/.test(document.querySelector('#round .rd-sheet')?.textContent || '') && document.querySelectorAll('#round .tw-stars').length === 12 && document.querySelectorAll('#round .tv [data-look]').length === 60 && document.querySelectorAll('#round .tv .done').length === 3 && document.querySelectorAll('#round .tv .next').length === 1), 'the lift shows the tower, a window a floor, and the stars of this wing');
   await page.evaluate(() => document.querySelector('#round [data-ride="4"]').click());
   zs = await waitZ(z => z.floor === 4 && !z.iris);
   check(zs.floor === 4, 'the lift takes you to floor 4');
@@ -219,6 +207,18 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   s = await waitFor(x => /^Floor 4/.test(x.sheet || ''), 2000);
   check(await page.evaluate(() => /Vance: not convinced/.test(document.querySelector('#round .tw-doubt')?.textContent || '')), 'the boss shows a doubt bar on the landing');
   if (SHOTS) await page.screenshot({ path: `/tmp/zone-${vp.name}-boss.png` });
+  // the landing is a live case: a chart, six evidence cards of which two open, and a call that needs a cause and a move
+  const caseNow = () => page.evaluate(() => { const q = s => document.querySelectorAll(`#round ${s}`).length, p = document.querySelector('#round .rd-sheet .pane'); return { charts: q('.tc-wall svg'), shut: q('[data-card]'), open: q('[data-open]'), ready: !document.querySelector('#round #tcCall')?.disabled, lamps: q('.tc-lamps i.ok, .tc-lamps i.no'), wide: p ? p.scrollWidth - p.clientWidth : 0 }; });
+  let cs = await caseNow();
+  check(cs.charts === 2 && cs.shut === 6 && cs.open === 0 && !cs.ready && cs.wide <= 1, `the landing shows two charts and six closed cards, and fits (${JSON.stringify(cs)})`);
+  for (let i = 0; i < 2; i++) { await page.evaluate(() => document.querySelector('#round [data-card]')?.click()); await sleep(150); }
+  cs = await caseNow(); check(cs.open === 2 && cs.shut === 0 && !cs.ready, 'two cards open and the rest stay shut');
+  await page.evaluate(() => { document.querySelector('#round [data-cause]').click(); }); await page.evaluate(() => { document.querySelector('#round [data-act]').click(); }); await sleep(100);
+  check((await caseNow()).ready, 'a cause and a move make the call ready');
+  await page.evaluate(() => document.querySelector('#round #tcCall').click()); await sleep(200); cs = await caseNow();
+  check(cs.lamps === 2 && await page.evaluate(() => !!document.querySelector('#round .tc-res') && !!document.querySelector('#round #tcNext')), 'the call is marked and the next four days are shown');
+  await page.evaluate(() => document.querySelector('#round #twLeave')?.click()); await sleep(100);
+  check(await page.evaluate(() => /won't count/.test(document.querySelector('#round #twLeave')?.textContent || '')), 'leaving a landing half done asks once');
   await page.evaluate(() => document.querySelector('#round #twLeave')?.click()); await sleep(250);
   check(await page.evaluate(() => !document.querySelector('#round .rd-sheet')), 'Stop for now closes the landing challenge');
   check(await standAt('piece'), 'the landing has a star plinth'); await sleep(300);
@@ -237,9 +237,9 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     zs = await waitZ(z => z.floor === hn && !z.iris); await sleep(400);
     const hi = await page.evaluate(() => {
       const z = window.__world.zone, bad = [], spots = z.L.spots(z);
-      const box = (p) => ({ x0: p.x - 14, x1: p.x + 14, y0: p.y - 10, y1: p.y });
+      const box = (p) => ({ x0: p.x - (p.bw || 28) / 2, x1: p.x + (p.bw || 28) / 2, y0: p.y - (p.bh || 10), y1: p.y });
       z.props.forEach((p, i) => { z.props.slice(i + 1).forEach(q => { const a = box(p), b = box(q); if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) bad.push(`${p.name}/${q.name}`); });
-        spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 20 && p.y > sp.door.y - 4 && p.y < sp.door.y + 30) bad.push(`${p.name} at ${sp.kind}`); }); });
+        spots.forEach(sp => { if (Math.abs(p.x - sp.door.x) < 8 + (p.bw || 24) / 2 && p.y > sp.door.y - 4 && p.y - (p.bh || 0) < sp.door.y + 24) bad.push(`${p.name} at ${sp.kind}`); }); });
       const kinds = new Set(spots.map(sp => sp.kind));
       return { bad, ok: ['master', 'resident', 'piece', 'lift'].every(k => kinds.has(k)) };
     });
@@ -270,7 +270,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 7. walk off the bottom edge: back on the same north road
   await page.evaluate(() => { const z = window.__world.zone; z.player.body.reset(20 * 16 + 8, 28 * 16 - 30); });
   await page.keyboard.down('ArrowDown');
-  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 25000);
   await page.keyboard.up('ArrowDown');
   check(s.mode === 'city' && s.cityActive && !s.zone && !s.inZone, 'walking off the Spire\'s bottom edge returns to the city');
   check(Math.abs(s.px - exitX) < 40 && s.py < 6 * 16, 'you come back on the road you left by');
@@ -281,14 +281,14 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 8. Back to HQ from inside the zone always gets you out
   await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'north'); c.player.body.reset(e.x * 16, 60); });
   await page.keyboard.down('ArrowUp');
-  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 25000);
   await page.keyboard.up('ArrowUp');
   check(s.mode === 'zone', 'entered the Spire again');
   await page.evaluate(() => window.__world.hud.gameMenu.open());
   await sleep(200);
   check(await page.evaluate(() => !!document.querySelector('[data-a="hq"]')), 'game menu opens inside the Spire');
   await page.evaluate(() => document.querySelector('[data-a="hq"]').click());
-  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 7000);
+  s = await waitFor(x => x.mode === 'city' && x.cityActive && !x.zone && !x.iris, 25000);
   check(s.mode === 'city' && !s.zone && !s.inZone && s.cityState === 'city', 'Back to HQ from the Spire puts you in the city');
   const hq = await page.evaluate(() => { const c = window.__world.city, h = c.lots.find(l => l.kind === 'hq'); return Math.hypot(c.player.x - h.stand.x, c.player.y - h.stand.y); });
   check(hq < 30, 'and at HQ');

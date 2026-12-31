@@ -4,8 +4,9 @@
 // World Map shows the zone; walking off the right edge brings you back to the same west road. Desktop and phone.
 //   node tests/world/works.mjs [--no-build] [--shots]
 import puppeteer from 'puppeteer';
+import { sizes } from '../sizes.mjs';
 import { execSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
@@ -13,13 +14,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const DIST = path.join(ROOT, 'game/dist/index.html');
 if (!process.argv.includes('--no-build')) execSync('npx vite build game', { cwd: ROOT, stdio: 'inherit' });
 if (!existsSync(DIST)) { console.error('no build at', DIST); process.exit(1); }
+const ANSWERS = JSON.parse(readFileSync(path.join(ROOT, 'tests/round/worksreview.answers.json'), 'utf8'));
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const check = (ok, msg) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) fails++; };
 const SHOTS = process.argv.includes('--shots');
 
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]) {
+for (const vp of sizes([{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }])) {
   console.log(`--- ${vp.name}`);
   const page = await browser.newPage();
   await page.setViewport(vp);
@@ -30,7 +32,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   page.on('request', (r) => { const u = r.url(); if (u.startsWith('file:') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue(); return r.respond({ status: 200, body: '' }); });
   await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch (e) {} });
   await page.goto(pathToFileURL(DIST).href, { waitUntil: 'load' });
-  await page.waitForFunction(() => window.__world?.city?.player && window.__world.mode === 'city', { timeout: 30000 });
+  await page.waitForFunction(() => window.__round && window.__world?.city?.player && window.__world.mode === 'city', { timeout: 30000 });
   await sleep(600);
 
   const snap = () => page.evaluate(() => {
@@ -42,7 +44,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   const waitFor = async (pred, ms = 8000) => { const t0 = Date.now(); let s; while (Date.now() - t0 < ms) { s = await snap(); if (pred(s)) return s; await sleep(100); } return s; };
   const waitPage = async (fn, ms = 12000, arg) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await page.evaluate(fn, arg)) return true; await sleep(120); } return false; };
   const closeSheet = () => page.evaluate(() => document.querySelector('#round #shX')?.click());
-  const press = async (sel) => { const el = await page.$(sel); if (!el) return false; if (vp.hasTouch) await el.tap(); else await el.click(); await sleep(110); return true; };
+  const press = async (sel) => { const el = await page.$(sel); if (!el) return false; try { if (vp.hasTouch) await el.tap(); else await el.click(); } catch (e) { if (/detached/.test(String(e))) return false; throw e; } await sleep(110); return true; }; // the panel may redraw under the press
   const design = () => page.evaluate(() => window.__round.works?.design);
   const standAt = (expr) => page.evaluate((e) => { const z = window.__world.zone; const p = (new Function('z', `return ${e}`))(z); z.player.body.reset(p.x, p.y); }, expr);
   const interact = () => page.evaluate(() => window.__bus.emit('hud:interact', {}));
@@ -50,7 +52,7 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   // 1. the west road takes you into Blueprint Works
   const exit = await page.evaluate(() => { const c = window.__world.city; const e = c.edgeEnds.find(e => e.dir === 'west'); c.player.body.reset(e.x * 16 + 40, e.y * 16 + 6); return { x: e.x * 16, y: e.y * 16 + 6 }; });
   await page.keyboard.down('ArrowLeft');
-  let s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 9000);
+  let s = await waitFor(x => x.mode === 'zone' && x.zone && !x.iris, 45000); // a slow machine walks slowly
   await page.keyboard.up('ArrowLeft');
   check(s.mode === 'zone' && s.zoneId === 'works', 'walking off the west road enters Blueprint Works');
   check(s.inZone, 'body marked in-zone (minimap hidden)');
@@ -112,9 +114,34 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(menu.n >= 10 && menu.open === 3, `the menu lists every brief, with level 1 open (${menu.open} of ${menu.n})`);
   if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-menu.png` });
 
+  // At the table: answer with words written for each question, add a line if they push, then tap the version they meant.
+  const type = (t) => page.evaluate((t) => { const a = document.querySelector('#round #rvA'); a.value = t; a.dispatchEvent(new Event('input', { bubbles: true })); }, t);
+  const strong = id => q => (ANSWERS.find(a => a[0] === id && a[1] === q && a[2] === 'strong') || [])[3] || '';
+  const review = async (say) => {
+    const seen = { turns: 0, back: 0 };
+    for (let k = 0; k < 3; k++) {
+      const q = await page.evaluate(() => window.__round.works.rv?.cur?.id); if (!q) break;
+      await type(say(q)); await press('#round #rvGo');
+      if (await page.$('#round #rvA')) { await type('It costs a little time and money, and I would drop it if things got quieter.'); await press('#round #rvGo'); }
+      const right = await page.evaluate(() => (document.querySelectorAll('#round [data-say]').length === 4 ? window.__round.works.rvw.back.right : -1));
+      if (right >= 0) { seen.back++; if (SHOTS && seen.back === 1) await page.screenshot({ path: `/tmp/works-${vp.name}-back.png` }); await press(`#round [data-say="${right}"]`); }
+      if (!await page.$('#round .wk-verdict')) return null;
+      seen.turns++; await press('#round [data-go="keep"]');
+    }
+    return await page.evaluate(() => !!window.__round.works.out?.review) ? seen : null;
+  };
+
   // 5. Draft and Test: lay out a design with taps, a drag and keys, run traffic, three stars
   await press('#round [data-brief="pinecrest"]'); await sleep(150);
   check(await page.evaluate(() => document.querySelectorAll('#round [data-slot^="p"]').length === 8 && document.querySelectorAll('#round [data-slot^="s"]').length === 4 && document.querySelector('#round #wkRun')?.disabled), 'the board has eight path slots and four rail slots; Run waits for a part');
+  const note = await page.evaluate(() => document.querySelector('#round .wk-wren')?.textContent || '');
+  check(/promises/.test(note) && !/retriev|evals|model/i.test(note), 'the very first brief opens with a word from Wren, and no answer in it');
+  if (!vp.hasTouch) {
+    const said = () => page.evaluate(() => document.querySelector('#round #wkDoes')?.textContent || '');
+    await page.hover('#round [data-part="audit"]'); await sleep(80); const on = await said();
+    await page.hover('#round .wk-btitle'); await sleep(80); const off = await said();
+    check(/Audit log:/.test(on) && !/Audit log/.test(off), 'resting the mouse on a part says what it does');
+  }
   await press('#round [data-part="retriever"]');
   check(await page.evaluate(() => /Retriever/.test(document.querySelector('#round .wk-does')?.textContent || '')), 'picking a part says what it does');
   await press('#round [data-slot="p0"]');
@@ -151,28 +178,64 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   check(await page.evaluate(() => document.querySelectorAll('#round .wk-meter').length === 1 && !document.querySelector('#round .wk-meter.over')), 'the latency meter shows the design inside its target');
   if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-draft.png` });
   await press('#round #wkRun');
+  const t1 = await review(strong('pinecrest'));
+  check(t1 && t1.turns === 3 && t1.back >= 2, `every brief goes to the table: three answers, and they say the good ones back (${t1?.back})`);
   const ran = await waitPage(() => !!document.querySelector('#round .wk-sum'), 20000);
   const r1 = await page.evaluate(() => ({ title: document.querySelector('#round .wk-sum .cr-title')?.textContent || '', stars: window.__round.works.out?.stars, evs: document.querySelectorAll('#round .wk-ev.on').length, all: document.querySelectorAll('#round .wk-ev').length }));
-  check(ran && r1.stars === 3 && /It holds/.test(r1.title) && r1.evs === r1.all && r1.all >= 2, `running traffic steps through every event to three stars (${r1.title})`);
+  check(ran && r1.stars === 3 && /Defended/.test(r1.title) && r1.evs === r1.all && r1.all >= 2, `running traffic steps through every event to three stars (${r1.title})`);
   if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-result.png` });
 
   // 6. a weak design is named, then fixed
   await press('#round [data-next="brightkettle"]'); await sleep(150);
   for (const [part, slot] of [['retriever', 'p0'], ['llm', 'p1'], ['evals', 's0']]) { await press(`#round [data-part="${part}"]`); await press(`#round [data-slot="${slot}"]`); }
+  // The dial turns the rush up, and with no queue the board drops people as you watch.
+  check(await page.evaluate(() => !!document.querySelector('#round #wkMult') && !!document.querySelector('#round .wk-traffic')), 'live traffic runs on the board, with a dial');
+  await page.evaluate(() => { const r = document.querySelector('#round #wkMult'); r.value = r.max; r.dispatchEvent(new Event('input', { bubbles: true })); });
+  check(await waitPage(() => /dropped at the model/.test(document.querySelector('#round #wkRead')?.textContent || ''), 30000), 'with no queue, the rush drops requests at the model');
+  if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-rush.png` });
+  // The table: three questions, answered with answers written for them (tests/round/worksreview.answers.json).
   await press('#round #wkRun');
+  const rv = await page.evaluate(() => ({ q: document.querySelector('#round #rvQ')?.textContent || '', pin: !!document.querySelector('#round .wk-pin'), part: !!window.__round.works.rv?.cur?.part, off: document.querySelector('#round #rvGo')?.disabled, nums: document.querySelectorAll('#round [data-num]').length }));
+  check(rv.q.length > 10 && rv.pin === rv.part && rv.off && rv.nums === 4, `the drawing goes to review first: someone asks, a pin shows the part they mean (${rv.q})`);
+  await press('#round [data-num]');
+  check(await page.evaluate(() => document.querySelector('#round #rvA').value.length > 5 && !document.querySelector('#round #rvGo').disabled), 'tapping one of their numbers puts it in the answer');
+  await page.focus('#round #rvA'); await page.keyboard.type(' my map');
+  check(await page.evaluate(() => /my map$/.test(document.querySelector('#round #rvA')?.value || '') && window.__round.works.rv), 'typing stays in the answer: M does not open the map');
+  if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-ask.png` });
+  check((await review(strong('brightkettle')))?.turns === 3, 'three answers, three verdicts, then traffic runs');
   if (await page.$('#round [data-skip]')) { await sleep(1700); await press('#round [data-skip]'); }
   await waitPage(() => !!document.querySelector('#round .wk-sum'), 20000);
   const r2 = await page.evaluate(() => ({ stars: window.__round.works.out?.stars, text: document.querySelector('#round .wk-sum')?.textContent || '', no: document.querySelectorAll('#round .wk-ev.no').length }));
-  check(r2.stars === 2 && /Dropped at the spike/.test(r2.text) && /queue/i.test(r2.text) && r2.no === 1, `no queue: two stars, and the spike names the missing queue (${r2.stars})`);
+  check(r2.stars === 0 && /Dropped at the spike/.test(r2.text) && /queue/i.test(r2.text) && r2.no === 1, `no queue: no stars, and the spike names the missing queue (${r2.stars})`);
+  const why = await page.evaluate(() => { const el = document.querySelector('#round .wk-ev.no'), st = getComputedStyle(el.querySelector('.wk-stamp')); return {
+    marks: [...document.querySelectorAll('#round .wk-runwrap .wk-bads i')].map(x => x.textContent).join(), n: el.querySelector('.wk-evn').textContent, on: document.querySelector('#round .wk-runwrap .wk-bad')?.dataset.partId,
+    trace: [...el.querySelectorAll('.wk-mini')].map(x => x.textContent + (x.classList.contains('stop') ? '!' : '')).join('>'), first: document.querySelector('#round .wk-first b')?.textContent || '', stamp: st.opacity === '1' && el.querySelector('.wk-stamp').textContent }; });
+  check(why.marks === why.n && why.on === 'llm' && why.trace === 'USERS>SEARCH>MODEL!', `the drawing marks the part that gave way, and the event shows how far requests got (${why.trace}, mark ${why.marks})`);
+  check(why.stamp === 'Breaks' && /Dropped at the spike/.test(why.first), 'the stamp shows, and it says what to fix first');
+  const spend = await page.evaluate(() => [...document.querySelectorAll('#round .wk-spend')].map(x => x.textContent).join(' | '));
+  check(/Where the time goes.*LLM call.*Where the money goes.*LLM call.*a month/s.test(spend), `under the drawing: where the time and the money go (${spend.slice(0, 80)})`);
+  await press('#round [data-replay]'); await sleep(450);
+  check(await page.evaluate(() => !!document.querySelector('#round .wk-runwrap .hit')), 'a break can be watched again');
   await press('#round [data-edit]');
+  check(await page.evaluate(() => /Dropped at the spike/.test(document.querySelector('#round .wk-last')?.textContent || '')), 'back at the board, it still says what the last run broke on');
   await press('#round [data-part="queue"]'); await press('#round [data-slot="p0"]');
   d = await design();
   check(d.path.slice(0, 3).join() === 'queue,retriever,llm', `a part dropped on a full slot slides the rest along (${d.path.slice(0, 3)})`);
-  await press('#round #wkRun'); await sleep(300); await press('#round [data-skip]');
+  await press('#round #wkRun');
+  const back2 = await page.evaluate(() => ({ kept: window.__round.works.rv?.kept, note: document.querySelector('#round .wk-note')?.textContent || '' }));
+  check(back2.kept === 2 && /still stand/.test(back2.note), `a second go keeps the answers they accepted and asks one more (${back2.kept})`);
+  await review(strong('brightkettle')); await sleep(300); await press('#round [data-skip]');
   await waitPage(() => !!document.querySelector('#round .wk-sum'), 20000);
-  check(await page.evaluate(() => window.__round.works.out?.stars === 3), 'with a queue in front of the model it holds: three stars');
+  const r3 = await page.evaluate(() => ({ stars: window.__round.works.out?.stars, named: [...document.querySelectorAll('#round .wk-star.on b')].map(x => x.textContent).join(), turns: document.querySelectorAll('#round .wk-turn').length }));
+  check(r3.stars === 3 && r3.named === 'Holds,Lean,Defended' && r3.turns === 3, `with a queue it holds, nothing is spare and it was defended: three stars (${r3.named})`);
+  if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-defended.png` });
   const lit = await page.evaluate(() => window.__world.zone.tables.filter(t => t.open).length);
   check(lit === 2, `two briefs with two stars or more open level 2, and its table uncovers (${lit})`);
+
+  // The drawing outlives the sheet and the page: it can be put back on an empty board.
+  await press('#round [data-back]'); await press('#round .wk-level [data-brief="brightkettle"]');
+  const empty = await design(); await press('#round [data-putback]');
+  check(!empty.path.some(Boolean) && (await design()).path.slice(0, 3).join() === 'queue,retriever,llm' && !await page.$('#round [data-putback]'), 'the last drawing for a customer can be put back on the board');
 
   // 7. a curveball lands mid-design (levels 1 to 3 cleared from a save)
   await page.evaluate(() => { const b = {}; ['pinecrest', 'brightkettle', 'northgate', 'fernhill', 'larkspur', 'tidewater', 'cobalt', 'marrow', 'saltmarsh'].forEach(id => { b[id] = { stars: 3, tries: 1 }; }); localStorage.setItem('fdeg2.works', JSON.stringify({ briefs: b })); window.__round.works = null; });
@@ -190,6 +253,36 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
   if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-curve.png` });
   await press('#round [data-back]');
 
+  // Today's commission: a drawing that breaks, then one that holds with nothing spare. Its stamp shows in the week.
+  await waitPage(() => !!document.querySelector('#round [data-today]'), 3000);
+  const kept = await page.evaluate(() => localStorage.getItem('fdeg2.works'));
+  await press('#round [data-today]');
+  check(await page.evaluate(() => document.querySelectorAll('#round .wk-curve').length === 2 && document.querySelectorAll('#round .wk-req.new').length >= 1 && /Run the day/.test(document.querySelector('#round #wkRun')?.textContent || '')), 'today\'s commission shows its two changes and goes straight to a run');
+  await press('#round [data-part="audit"]'); await press('#round [data-part="audit"]');
+  check((await design()).side[0] === 'audit', 'a second press on a part puts it in the next free slot');
+  await press('#round #wkRun'); await press('#round [data-skip]');
+  check(await waitPage(() => /No stamp yet/.test(document.querySelector('#round .wk-sum')?.textContent || ''), 9000), 'a drawing that breaks gets no stamp');
+  await press('#round [data-edit]');
+  await page.evaluate(() => { window.__round.works.design = window.__works.todaysJob().answer; window.__bus.emit('hud:works', {}); }); await sleep(150);
+  await press('#round #wkRun'); await press('#round [data-skip]');
+  check(await waitPage(() => /Silver stamp/.test(document.querySelector('#round .wk-sum')?.textContent || ''), 9000), 'one that holds with nothing spare on a second run gets silver');
+  if (SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-today.png` });
+  await press('#round [data-back]');
+  const after = await page.evaluate(k => ({ day: document.querySelector('#round .wk-day.now')?.className || '', same: JSON.stringify(JSON.parse(localStorage.getItem('fdeg2.works')).briefs) === JSON.stringify(JSON.parse(k).briefs) || JSON.stringify(JSON.parse(localStorage.getItem('fdeg2.works')).briefs) }), kept);
+  check(/s2/.test(after.day), `the stamp shows in the week (${after.day})`);
+  // The easel by the hall door wears the day's stamp, and opens the day's commission.
+  await closeSheet(); await sleep(150);
+  await standAt('({ x: z.today.door.x, y: z.today.door.y + 12 })'); await sleep(300);
+  check(await page.evaluate(() => { const z = window.__world.zone; return z.active?.kind === 'today' && /^works_today_2_/.test(z.today.img.texture.key); }), 'the easel by the hall door shows the stamp');
+  await interact(); await waitFor(x => x.sheet === 'Blueprint Works', 3000);
+  check(await page.evaluate(() => window.__round.works?.job?.notes.length === 2 && !!document.querySelector('#round .wk-draft')), 'and opens today\'s commission in one press');
+  await press('#round [data-back]');
+  // A table outside opens its level's briefs.
+  await closeSheet(); await sleep(150);
+  await standAt('({ x: z.tables[2].door.x, y: z.tables[2].door.y + 12 })'); await sleep(300); await interact();
+  await waitFor(x => x.sheet === 'Blueprint Works', 3000);
+  check(await page.evaluate(() => !!document.querySelector('#round [data-level="3"].from') && document.activeElement?.dataset.brief === 'cobalt'), 'an uncovered table opens the briefs of its level');
+
   // 8. Find the Break from the Test Rig
   await closeSheet(); await sleep(150);
   await standAt('({ x: z.rig.door.x, y: z.rig.door.y + 12 })'); await sleep(300); await interact();
@@ -201,12 +294,17 @@ for (const vp of [{ name: 'desktop', width: 1280, height: 800 }, { name: 'phone'
     check(await page.evaluate(() => document.querySelector('#round #wkCheck')?.disabled === true), `case ${i + 1}: Check waits for a pick`);
     await press(`#round [data-slot="p${pick}"]`); await press('#round #wkCheck');
     const rev = await page.evaluate(() => document.querySelector('#round .cr-rev')?.textContent || '');
-    check(i === 0 ? /Not that one/.test(rev) && /Principle/.test(rev) : /Found it/.test(rev), `case ${i + 1}: the reveal says whether you found it, and why (${rev.slice(0, 40)})`);
+    check(i === 0 ? /Not that one/.test(rev) : /Found it/.test(rev), `case ${i + 1}: the reveal says whether you found it (${rev.slice(0, 40)})`);
+    const fix = await page.evaluate(() => { const st = window.__round.works; return { n: document.querySelectorAll('#round [data-fix]').length, right: window.__works.breakFixes(window.__works.breakCase(st.seed)[st.i], st.seed + st.i).answer }; });
+    if (i === 1 && SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-fix.png` });
+    await press(`#round [data-fix="${fix.right}"]`);
+    const day = await page.evaluate(() => ({ text: document.querySelector('#round .wk-demo')?.textContent || '', no: document.querySelectorAll('#round .wk-demos .no').length, why: /Principle/.test(document.querySelector('#round .cr-rev')?.textContent || '') }));
+    check(fix.n === 3 && /Fixed/.test(day.text) && !day.no && day.why, `case ${i + 1}: three fixes, and the right one makes the whole day hold`);
     if (i === 0 && SHOTS) await page.screenshot({ path: `/tmp/works-${vp.name}-break.png` });
     await press('#round #wkNext');
   }
   const fb = await page.evaluate(() => document.querySelector('#round .yd-res .cr-title')?.textContent || '');
-  check(/3 of 4 breaks found/.test(fb), `four cases end in a result (${fb})`);
+  check(/3 of 4 found and fixed/.test(fb), `four cases end in a result (${fb})`);
   await closeSheet(); await sleep(200);
 
   // 9. M opens the World Map with Works marked

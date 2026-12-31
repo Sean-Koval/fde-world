@@ -40,9 +40,49 @@ Existing fields stay: `id, name, role, persona, goals, speaking_style, holds, if
 |---|---|
 | `triggers` | Unchanged: topics a question must touch to get the full fact. |
 | `partial` | `{triggers, text}`. A question on the right area that is too broad gets this answer: the shape of the problem, no number. It does not count as found. A sharper next question on the same topic gets the full fact. Partial triggers are never generic starter questions ("what does success look like", "what are your goals", "do you have data", "what worries you"); those get the person's `broad_answer`. |
-| `sample_questions` | 2 to 3 questions that get the full fact. For the referee and the GM. |
+| `sample_questions` | 4 to 8 questions that get the full fact, in different everyday words. The referee learns from them. |
 | `follow_up` | `{triggers, text}`. Extra detail given only when the next question builds on this fact. Scored under Listening, not as a new fact. |
 | `requires` | Optional list of fact ids. The fact stays hidden until those are found. Used from tier 4 up to make question chains. |
+
+### How people talk (added Dec 22)
+
+`docs/CONTENT_BAR.md` says what good looks like. These fields carry it:
+
+| Field | Where | Meaning |
+|---|---|---|
+| `say` | facts, traps, `follow_up`, red herrings, asides | The spoken line. `text` stays the plain record that the notebook, the grader and the sheets use. Without `say`, `text` is spoken. |
+| `lines` | stakeholders | Lists of small lines in that person's voice: `vague` (they need a narrower question), `lost` (they didn't understand), `unsure`, `again` (you asked that already), `list` (you asked five things at once), `expand` (you ask for more and there is none), `send` (go and see `{name}`), `done`, `bye`. |
+| `asides` | stakeholders | Small talk that answers a question about them, the town or the office. Free, and never a fact. |
+| `knows` | stakeholders | Optional list of `{id, about, say, sample_questions}` (id `K_<who>_…`): small true answers to good questions that hold no fact, so a precise question doesn't get a shrug. Free, no finding, no fact's number, no hint at the design. Asked of somebody else, the player is sent to this person, also free. Needs wordings in `scenarios/asked/<id>.yaml` to be found, then training (below). |
+| `follow_up.sample_questions` | facts, traps | Questions that earn the follow-up, in different everyday words. |
+| `scope_push.take_it` | hidden | True where taking the extra ask is the right call. The rest hold or trade. |
+| `design.shape_fit` | answer key | `{fixed, step, single, agent, assist}`, each 1 to 4: how well each shape serves this customer. More than one can score 4. `shape_note` says why in one or two sentences, and shows only when the shape cost points. |
+
+`sample_questions` also teach the referee: `game/src/core/nearest.js` compares a question with every fact's triggers, sample
+questions and own words, so write them the way five different people would ask. A company can go further with
+`scenarios/asked/<id>.yaml`: 20 or more real wordings for every fact, follow-up (`F1+`), red herring and `knows` entry, and
+optionally for delivery facts (`D_<topic>`) and asides (`A_<who>_<kind>`). `scenarios/asked/_none.yaml` holds messages that
+should get a shrug: off topic, empty, nonsense. `tools/train_asked.py` learns from all of them what a question is after, and
+`core/asked.js` uses the result; the keyword lists stand in when it isn't sure. After changing any of these files, a fact's
+sample questions or a `knows` entry, run
+
+    python3 tools/compile_scenarios.py && python3 tools/train_asked.py && python3 tools/compile_scenarios.py
+
+(two to three minutes, needs numpy). `tests/round/asked/<id>.json` has labeled questions per company: the even lines are learned
+from, the odd ones are the exam in `tests/round/asked.test.mjs`, which also holds that empty and off-topic messages
+(`tests/round/asked_none.json`) find next to nothing. Write exam questions before you look at the wordings.
+
+Two more things are learned the same way. `scenarios/asked/_intro.yaml` holds introductions ("what do you look after here?") and
+questions about the work that sound like one; `tools/train_intro.py` learns to tell them apart for `core/intro.js`.
+`scenarios/asked/_heard.yaml` holds, for every finding with a follow-up, ways to ask for the answer `again` and ways to ask for
+`more`; `tools/train_heard.py` learns from it, after `train_asked.py`, and the compiler puts the result into `scenarios.json`.
+`tools/train_again.mjs`, run last, learns from the same lines what "the same again" and "what lies behind it" look like at any company,
+for `core/again.js`. A new finding with a follow-up needs lines there. The exams are `tests/round/asked_intro.json`,
+`tests/round/asked_again.json` and `tests/round/asked_exam3.json`, in `tests/round/intro.test.mjs`: have somebody write them who hasn't seen the wordings, and never move a line from an exam to the lessons.
+
+Patterns a scenario needs beyond the generated ones go in `tools/overrides/checks/<id>.json`. After changing a scenario run
+`python3 tools/compile_scenarios.py` and `python3 tools/make_docs.py` (the game master sheets and the player briefs are
+written from the scenarios, never by hand).
 
 ### hidden.curveball (new optional fields)
 

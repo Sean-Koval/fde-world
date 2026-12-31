@@ -1,7 +1,7 @@
 // Progress: tier ladder, round history, the company list for the city. Contract API (docs/ARCHITECTURE.md):
-// listCompanies() -> [{id, company, title, vertical, tier, unlocked, verdict|null, weekly, sample}], onProgress(fn).
+// listCompanies() -> [{id, company, title, vertical, tier, unlocked, verdict|null, weekly, open, sample}], onProgress(fn).
 import index from '../data/index.json';
-import { store, migrateV1 } from './storage.js';
+import { store, migrateV1, clearDraft, endRound, openRounds } from './storage.js';
 import { SET, reloadSettings } from './settings.js';
 import { today } from './text.js';
 
@@ -12,9 +12,9 @@ reloadSettings();
 export const FLOOR = Math.min(...index.scenarios.filter(s => !s.sample).map(s => s.tier));
 export const TIERS = ['Guided', 'Practice', 'Interview', 'Senior', 'Staff'];
 export let PRO = loadPro();
-export function loadPro() { const p = Object.assign({ tier: 2, hist: [], seen: false, up: [], down: 0 }, store.get('pro', {})); if (!(p.tier >= FLOOR)) p.tier = FLOOR; return p; }
+export function loadPro() { const s = store.get('pro', {}), p = Object.assign({ tier: 2, hist: [], seen: false, up: [], down: 0 }, s && typeof s === 'object' ? s : {}); p.hist = (Array.isArray(p.hist) ? p.hist : []).filter(h => h && typeof h === 'object' && h.sid); if (!Array.isArray(p.up)) p.up = []; if (!(p.tier >= FLOOR)) p.tier = FLOOR; return p; }
 export function savePro() { store.set('pro', PRO); _notify(); }
-export function resetProgress() { PRO = { tier: 2, hist: [], seen: false, up: [], down: 0 }; store.set('pro', PRO); store.del('round'); _notify(); }
+export function resetProgress() { PRO = { tier: 2, hist: [], seen: false, up: [], down: 0 }; store.set('pro', PRO); endRound(...openRounds().map(x => x.id)); clearDraft(); store.del('parked'); _notify(); }
 export function _reload() { PRO = loadPro(); _notify(); }
 
 const listeners = new Set();
@@ -65,11 +65,11 @@ export function weeklyId(now = new Date()) {
   return cands[0];
 }
 export function listCompanies(now) {
-  const w = weeklyId(now);
+  const w = weeklyId(now), under = new Map(openRounds().filter(x => !x.round.guided).map(x => [x.round.sid, x.round.scr]));
   return index.scenarios.map(s => {
     const h = bestPlay(s.id), l = lastPlay(s.id);
     return { id: s.id, company: s.company, title: s.title, vertical: s.vertical, tier: s.tier, unlocked: isUnlocked(s),
-      verdict: h ? h.verdict : null, last: l ? l.verdict : null, plays: PRO.hist.filter(x => x && x.sid === s.id).length, weekly: s.id === w, sample: !!s.sample };
+      verdict: h ? h.verdict : null, last: l ? l.verdict : null, plays: PRO.hist.filter(x => x && x.sid === s.id).length, weekly: s.id === w, open: under.get(s.id) || null, sample: !!s.sample };
   });
 }
 export function onProgress(fn) { listeners.add(fn); return () => listeners.delete(fn); }
@@ -82,9 +82,12 @@ export function _notify() { const l = listCompanies(); for (const fn of listener
 // moves the tier either way. The tier never drops below the lowest one with companies (FLOOR). Eval-statistics evidence comes from the round's evals score, never from the one ship pick.
 export function recordRound(sc, R, extra = {}) {
   const r = R.res, d = extra.date || today();
+  const awardId = R.awardId;
+  if (awardId && PRO.hist.some(h => h?.awardId === awardId)) return 'duplicate';
+  const before = { tier: PRO.tier, up: [...PRO.up], down: PRO.down };
   const rep = seenBefore(sc.id);
   const weak = Object.assign({}, r.weak); if (weak.stats == null) delete weak.stats;
-  PRO.hist.push(Object.assign({ sid: sc.id, name: sc.company, tier: sc.tier, date: d, verdict: r.verdict, avg: r.avg, fin: r.fin,
+  PRO.hist.push(Object.assign({ ...(awardId ? { awardId } : {}), sid: sc.id, name: sc.company, tier: sc.tier, date: d, verdict: r.verdict, avg: r.avg, fin: r.fin,
     weak, self: R.self, take: R.take, af: r.af.length,
     mode: R.mode, judged: r.judged, at: extra.at || Date.now(), dbf: debriefSnapshot(sc, R) }, rep ? { rep: true } : {}));
   let moved = '';
@@ -96,7 +99,13 @@ export function recordRound(sc, R, extra = {}) {
   }
   if (PRO.up.length >= 2 && PRO.tier < 5) { PRO.tier++; PRO.up = []; PRO.down = 0; moved = 'up'; }
   else if (PRO.down >= 2 && PRO.tier > FLOOR) { PRO.tier--; PRO.up = []; PRO.down = 0; moved = 'down'; }
-  savePro();
+  // Do not notify badge, wardrobe or team listeners until the history write
+  // succeeds. A retry must see the original streak and tier.
+  if (!store.set('pro', PRO)) {
+    PRO.hist.pop(); Object.assign(PRO, before);
+    return 'failed';
+  }
+  _notify();
   return moved;
 }
 // What the history screen needs to show a past debrief without the round: gaps, auto-fails, missed facts, cards.
@@ -114,5 +123,12 @@ export function debriefSnapshot(sc, R) {
     pn: cut(r.problem_note, 400), xn: cut(r.exec_note, 400),
     ...(R.d2 && R.d2.done ? { d2: { k: cut(R.d2.k, 12), b: R.d2.before, a: R.d2.after } } : {}),
   };
+}
+// A closed round read further: what the player added since goes on the same line. The scores, the tier and the date never move.
+export function amendRound(sc, R) {
+  const h = R && R.awardId && PRO.hist.find(x => x && x.awardId === R.awardId); if (!h) return false;
+  const s = debriefSnapshot(sc, R), was = { take: h.take, dbf: h.dbf };
+  h.take = R.take || ''; h.dbf = { ...(h.dbf || s), ship: s.ship, ...(s.d2 ? { d2: s.d2 } : {}) };
+  if (store.set('pro', PRO)) return true; Object.assign(h, was); return false;
 }
 export const selfGradeDue = () => PRO.hist.length % 10 === 0;

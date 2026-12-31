@@ -1,36 +1,66 @@
 // The city: tilemap ground, buildings, props, the player, life, day/night, doors into client companies.
 // One scene walks two places: the city (citymap.js) and Harbor Park (parkmap.js). Which one it builds is
 // this.place; the tram ride and the walk through the Docks restart the scene in the other one (places.js).
+import { viewOf } from '../world/pixel-quad.js';
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { listCompanies, onProgress } from '../core/progress.js';
 import { townMood } from '../core/town.js';
-import { buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
+import { lotBoxes, propBoxes, buildCity, doorOpening, T, SOLID_TILES } from '../world/citymap.js';
 import { buildPark } from '../world/parkmap.js';
 import { PLACES, placeOf, otherPlace, verticalColor, wayTo, tramRoute } from '../world/places.js';
-import { ensureParkArt, applyParkSeason, Harbour, addTurbineBlades } from '../world/park-art.js';
+import { addTurbineBlades } from '../world/park-art.js';
+import { ensurePierArt } from '../world/pier-art.js';
+import { parkKit } from '../world/park-district-art.js';
 import { Occluders, groundBase } from '../world/occlude.js';
-import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet } from '../world/assets.js';
+import { cullOffscreen } from '../world/cull.js';
+import { doorSwing } from '../world/doorswing.js';
+import { HOUSES, enterHouse } from '../world/housedoor.js';
+import { frontDepth, isVolume, onBuilding, standBuilding, GroundShadows, addFlourishes, updateFlourishes, SolidIndex, cornerSlip, wallsAhead, atEntrance, feetBetween } from '../world/bld3d.js';
+import { BLD } from '../world/bld3d-meta.js';
+import { warmSpill } from '../world/bldlights.js';
+import { addArt, artCanvas, crispCamera, framePixels } from '../world/density.js';
+import { A, tileGid, frame, originOf, ensurePerson, ensurePlayer, fitFeet, allArt } from '../world/assets.js';
+import { stepPerson, dir4 } from '../world/people.js';
 import { attachFlair } from '../world/flair.js';
 import { Grid, astar, simplify } from '../world/pathfind.js';
 import { Pedestrians } from '../world/life.js';
 import { Visits } from '../world/visits.js';
-import { Tram, drawStreetArt } from '../world/tram.js';
-import { drawPaving } from '../world/paving.js';
+import { Tram } from '../world/tram.js';
+import { cityGround, groundAhead, loadGround, groundWaits } from '../world/ground/layer.js';
+import { Harbour } from '../world/harbour.js';
+import { PierLine } from '../world/pierline.js';
+import { PierScope } from '../world/pierscope.js';
+import { signpost, signLights } from '../world/signpost.js';
+import { STREET_TALL } from '../world/streetset.js';
+import { Beasts } from '../world/beasts.js';
+import { Critters } from '../world/critters.js';
+import { movingWater } from '../world/water.js';
+import { PondLife } from '../world/pond-life.js';
+import { nightLight, spillFrom, LIGHT } from '../world/light.js';
+import { converse } from '../world/conversation.js';
+import { PLAQUE } from '../data/plaque.js';
 import { treeFrameName } from '../world/trees.js';
-import { world, chooseZoom } from '../world/state.js';
-import { held } from '../world/held.js';
+import { greenery, forest } from '../world/greenery.js';
+import { startWind, blow, bendOf } from '../world/wind.js';
+import { world, chooseZoom, cssZoom, fitView, isLite } from '../world/state.js';
+import { held, keysTaken, onControl } from '../world/held.js';
 import { sfx } from '../audio/audio.js';
-import { makeCanvas, hashStr, store } from '../world/util.js';
+import { makeCanvas, hash2, hashStr, store } from '../world/util.js';
 import { drawText, textWidth, signName } from '../world/pixelfont.js';
 const isLight = (hex) => { const n = parseInt(String(hex).slice(1), 16); return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 150; };
 import * as FX from '../world/fx.js';
 import { ZONES, zoneByDir, zoneById } from '../world/zones.js';
 import { currentSeason, currentWeather, applySeasonArt, isHoliday, SEASON_LABEL } from '../world/seasons.js';
 import { minimapColour, minimapFleck, roofSnow, ROOF_SNOW } from '../world/minimap-colors.js';
+import { legTo } from '../world/follow.js';
+import { REST, DEADZONE, easeCamera } from '../world/camera.js';
+import { LIT, litScene, lightPeople } from '../world/lit.js';
+import { skyAt, litAt, lateBy, moodAt, glowTint } from '../world/mood.js';
+import { cloudShadows } from '../world/clouds.js';
 
 const NIGHT_DEPTH = 9000;
-const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'turbine', 'truck_v', 'truck_h']); // props you can stand behind
+const TALL_PROPS = new Set(['tree_round', 'tree_pine', 'flagpole', 'tram_stop', 'tram_stop_v', 'coffee_cart', 'kiosk', 'statue', 'turbine', 'truck_v', 'truck_h', 'pier_light', 'kit_containers', 'kit_stand', 'kit_class', ...STREET_TALL]); // props you can stand behind
 const WALK = 74, RUN = 128;
 const LEARN_COLOR = '#8fd694';
 const POS_KEY = 'fdeg2.world.pos';
@@ -38,10 +68,17 @@ const POS_KEY = 'fdeg2.world.pos';
 let W = 64, H = 50;
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
 
+// What glows besides the street lamps: a pool of light at each of these after dark.
+const GLOWS = {
+  fountain_lg: { rx: 70, ry: 46, a: 0.7, y: -8, color: LIGHT.cool }, fountain: { rx: 40, ry: 26, a: 0.6, color: LIGHT.cool }, statue: { rx: 52, ry: 56, a: 1, y: -18, color: LIGHT.shop },
+  pier_light: { rx: 92, ry: 48, a: 0.9, x: -14, y: 6, color: LIGHT.lamp }, kiosk: { rx: 46, ry: 30, a: 0.75, y: 4, color: LIGHT.shop }, coffee_cart: { rx: 40, ry: 26, a: 0.7, y: 4, color: LIGHT.lamp }, bus_stop: { rx: 40, ry: 24, a: 0.6, color: LIGHT.cool }, tram_stop: { rx: 44, ry: 26, a: 0.65, color: LIGHT.shop },
+  kit_stand: { rx: 34, ry: 22, a: 0.6, y: 4, color: LIGHT.lamp }, kit_relay: { rx: 26, ry: 16, a: 0.4, color: LIGHT.cool },
+};
 export class CityScene extends Phaser.Scene {
   constructor() { super('City'); }
 
   create(data = {}) {
+    litScene(this);
     this.state = 'city';
     world.mode = 'city';
     this.companies = listCompanies();
@@ -52,11 +89,12 @@ export class CityScene extends Phaser.Scene {
     this.city = this.place === 'park' ? buildPark(this.companies) : buildCity(this.companies);
     W = this.city.W; H = this.city.H;
     world.place = this.place;
-    if (this.place === 'park') ensureParkArt(this, currentSeason());
-    this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = []; this.tramSpots = [];
+    if (this.place === 'park') ensurePierArt(this, currentSeason());
+    if (this.place === 'park') parkKit(this, currentSeason());
+    this.fronts = []; this.colliders = []; this.blockRects = []; this.lamps = []; this.trees = []; this.lots = []; this.tramSpots = [];
     this.active = null; this.weekly = null; this.weeklyCo = null; this.weeklyAway = null; this.path = null; this.riding = false;
     // the scene object outlives a restart: nothing from the other place may carry over
-    this.harbour = null; this.turbines = []; this.mapSign = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
+    this.groundArt = null; this.sea = null; this.pondLife = null; this.critters = null; this.beasts = null; this.night = null; this.harbour = null; this.turbines = []; this.statue = null; this.marker = null; this.markerTween = null; this.enteredLot = null;
     this.zoneExit = null; this.edgeCool = 0; this._dark = null; this.miniSeason = null; this.birdsFlying = false;
     this.occ = new Occluders(this, { ghostDepth: NIGHT_DEPTH - 2 });
     this.buildGround();
@@ -66,7 +104,10 @@ export class CityScene extends Phaser.Scene {
     this.buildDistrictSigns();
     this.buildEdges();
     for (const [x, y] of this.city.tram.cut || []) this.addStatic(x * T, y * T, T, T); // no way out along the rails
+    this.solids = new SolidIndex(this.blockRects);
+    this.walls = { hits: (x, y, w, h) => this.solids.hits(x, y, w, h) || !!this.tram?.hits(x, y, w, h) }; // what stops your feet: everything that stands, and the tram where it is now
     this.buildGrid();
+    this.grid.feet = feetBetween(this.solids);
     this.buildPlayer();
     this.buildCamera();
     this.buildInput();
@@ -77,6 +118,11 @@ export class CityScene extends Phaser.Scene {
     this.tram = new Tram(this, this.city, { nightDepth: NIGHT_DEPTH });
     if (this.arriveBy?.tram) this.tram.standAt(PLACES[this.place].tramStop, 2.6); // arrived() runs it in along the line
     if (this.place === 'park') this.harbour = new Harbour(this, this.city, { nightDepth: NIGHT_DEPTH });
+    this.pierLine = this.place === 'park' ? new PierLine(this, this.city) : null; this.pierScope = this.place === 'park' ? new PierScope(this, this.city) : null;
+    this.critters = new Critters(this, { tiles: this.peds.tiles.filter(i => this.openSquare(i)).map(i => [i % W, (i / W) | 0]), flowers: this.wildflowers, depth: NIGHT_DEPTH });
+    this.beasts = new Beasts(this, { map: this.city, grid: this.grid, trees: this.city.props.filter(p => p.name.startsWith('tree_') && p.name !== 'tree_seat'), flowers: this.wildflowers, top: NIGHT_DEPTH,
+      walls: [...this.city.lots.map(lotBoxes), ...this.city.props.map(p => propBoxes(p.name, p.x, p.y))].filter(Boolean).map(b => { const f = b.footprint || b.base; return { ...b.sprite, h: f.y + f.h - b.sprite.y }; }), near: this.lots.find(l => l.kind === 'hq')?.stand });
+    { const other = this.place === 'park' ? 'city' : 'park'; groundAhead(this, other, () => (other === 'park' ? buildPark(this.companies) : buildCity(this.companies))); }
     this.buildMinimap();
     this.refreshProgress();
 
@@ -97,18 +143,18 @@ export class CityScene extends Phaser.Scene {
     bus.emit('world:ready', {});
     world.hud?.hint(world.touch ? 'Drag the stick or tap to walk. Tap a door bubble to enter.' : 'WASD / arrows to walk, Shift to run, E to enter. Click to walk there.', 6000);
   }
-  onWake() { this.input.keyboard.resetKeys(); this.lastT = 0; }
+  onWake() { this.input.keyboard.resetKeys(); this.lastT = 0; if (isLite(this.game)) this.onResize(); }
   // Just come into this place by tram, on foot from the Docks or straight to HQ: say where you are.
   arrived() {
     const a = this.arriveBy || {};
     sfx(a.tram ? 'bell' : 'whoosh');
     bus.emit('world:place', { place: this.place, by: a.tram ? 'tram' : a.zone ? 'walk' : 'jump' });
-    if (a.tram || a.hq) world.hud?.iris('open', ...this.toScreen(this.player.x, this.player.y - 12), a.quick ? 160 : 320);
+    if (a.tram || a.hq) world.hud?.iris('open', ...this.toScreen(this.player.x, this.player.y - 12), a.quick ? 90 : 130);
     if (a.tram && !a.quick && !world.reducedMotion) this.tramIn();
     const here = this.place === 'park' ? 'Harbor Park' : 'the city';
     const msg = a.tram ? `Welcome to ${here}. ${this.place === 'park' ? 'Five districts round the green; the tram back to the city waits at this stop.' : 'This is Harbor Junction, where the Harbor Park line meets the city loop. Any city stop rides back to Harbor Park.'}`
       : a.zone && this.place === 'park' ? 'Harbor Park. Five districts round the green; the tram on the green runs back to the city.' : '';
-    if (msg) world.hud?.toast(msg, 3600);
+    if (msg && !world.journey) world.hud?.toast(msg, 3600);
   }
 
   // ------------------------------------------------------------------ build
@@ -124,7 +170,7 @@ export class CityScene extends Phaser.Scene {
       if (SOLID_TILES.has(g[y][x])) solid.add(gid);
     }
     layer.setCollision([...solid]);
-    layer.setDepth(-10);
+    layer.setDepth(-10).setVisible(false);      // for collisions; what you see is world/ground
     this.map = map; this.layer = layer;
     // Ground under the map and a few tiles past every edge (each edge tile repeated outward), never walked: the camera
     // stays inside the map, but on a scaled display the map's layer can round a pixel off its edge, and that gap
@@ -140,18 +186,34 @@ export class CityScene extends Phaser.Scene {
     this.underLayer = under;
     this.physics.world.setBounds(0, 0, W * T, H * T);
   }
-  // rails, the squares' paving and the platforms' edges, painted over the ground (world/tram.js)
+  // The ground you see: paving by district, kerbs, lawns, water, rails and the artwork in the squares, baked as one
+  // picture at two art pixels per unit (world/ground).
   buildStreetArt() {
-    const key = 'street_art_' + this.place;
-    if (!this.textures.exists(key)) this.textures.addCanvas(key, drawStreetArt(this.city));
-    this.streetArt = this.add.image(0, 0, key).setOrigin(0, 0).setDepth(-9.5);
-    // each district's own paving at its doors (world/paving.js), under the rails and the squares
-    if (this.city.paving) {
-      const pk = 'paving_' + this.place;
-      if (!this.textures.exists(pk)) this.textures.addCanvas(pk, drawPaving(this.city));
-      this.paving = this.add.image(0, 0, pk).setOrigin(0, 0).setDepth(-9.6);
-    }
+    this.groundArt?.img.destroy();
+    this.groundArt = cityGround(this, this.city);
+    this.groundSeason = currentSeason();
   }
+  // The water moves (world/water.js); after dark the lamps and lit windows are painted onto the night (world/light.js).
+  buildWater() {
+    this.sea?.destroy();
+    this.sea = movingWater(this, this.groundArt, { season: this.groundSeason, night: this.night });
+    this.pondLife?.destroy(); this.pondLife = new PondLife(this, this.groundArt, this.sea);
+  }
+  paintNight() {
+    const lights = [], spills = [];
+    for (const l of this.lamps) { const { x, y } = l.obj, color = moodAt(this.place, x / T, y / T).lamp; lights.push({ x, y: y - 1, rx: 74, ry: 48, a: 0.92, color }, { x, y: y - 30, rx: 30, ry: 26, a: 0.34, color }); }
+    for (const p of this.city.props) { const g = GLOWS[p.name]; if (g) lights.push({ ...g, x: p.x + (g.x || 0), y: p.y + (g.y || 0) }); }
+    for (const lot of this.lots) {
+      if (lot.spill) { spills.push(lot.spill); lights.push({ x: lot.door.x, y: lot.door.y + 2, rx: 34, ry: 22, a: 0.42, color: LIGHT.shop }); } // and every way in is lit
+      if (!lot.lit) continue;
+      const f = lot.lit.frame, m = lot.art?.meta, w = f.width, h = f.height, base = m?.footprint ? m.footprint.y + m.footprint.h : h, px = framePixels(f), k = px.h / h;
+      const row = spillFrom({ ...px, h: Math.min(px.h, base * k) }, w, Math.min(h, base)); if (row) spills.push({ x: lot.lit.x, y: lot.lit.y + base - 2, w, h: 52, row });
+      if (lot.door) lights.push({ x: lot.door.x, y: Math.max(lot.door.y, lot.lit.y + base) + 6, rx: 30, ry: 20, a: 0.6, color: LIGHT.shop });
+    }
+    this.night.paint([...lights, ...signLights(this)], spills);
+  }
+  // paving with paving all round it: where a flock of birds may land
+  openSquare(i) { const x = i % W, y = (i / W) | 0, g = this.city.ground; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const n = g[y + b]?.[x + a]; if (!n || n.startsWith('grass') || n.startsWith('water') || n.startsWith('rail')) return false; } return true; }
   addStatic(x, y, w, h) {
     const z = this.add.zone(x + w / 2, y + h / 2, w, h);
     this.physics.add.existing(z, true);
@@ -162,10 +224,14 @@ export class CityScene extends Phaser.Scene {
   buildBuildings() {
     // soft cast shadows: one graphics layer under everything that stands, light from the upper left
     const sh = this.add.graphics().setDepth(-5);
+    this.sunShade = new GroundShadows(this, W * T, H * T, -5); // the 3D buildings' shadows follow the clock
+    this.flourishes = [];
     for (const lot of this.city.lots) {
-      const names = lot.style === 'hq' ? ['hq', 'hq_a'] : lot.kind === 'learn' ? ['hq_b', 'hq', 'hq_a'] : [`${lot.style}_${lot.variant}`, lot.style, `${lot.style}_a`];
+      const names = lot.style === 'hq' ? ['hq', 'hq_a'] : lot.kind === 'learn' ? ['learn', 'hq_b', 'hq', 'hq_a'] : [lot.style, `${lot.style}_${lot.variant}`, `${lot.style}_a`];
       const f = frame('buildings', ...names);
       if (!f) continue;
+      if (isVolume(f)) { this.standVolume(lot, f); continue; }
+      // a flat drawing: only a company added without a 3D model of its own gets here
       const m = f.meta, w = m.w, h = m.h;
       const left = Math.round(lot.cx - w / 2), top = lot.bottom - h;
       Object.assign(lot, { left, top, w, h });
@@ -184,7 +250,7 @@ export class CityScene extends Phaser.Scene {
       lot.door = m.door ? { x: left + m.door.x, y: top + m.door.y } : { x: lot.cx, y: lot.bottom - 2 };
       lot.stand = { x: lot.door.x, y: Math.max(lot.door.y, top + fp.y + fp.h) + 10 };
       const lit = m.windows_lit && frame('buildings', m.windows_lit);
-      if (lit) lot.lit = this.add.image(left, top, lit.key, lit.frame).setOrigin(0, 0).setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setAlpha(0);
+      if (lit) lot.lit = this.add.image(left, top, lit.key, lit.frame).setOrigin(0, 0).setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setAlpha(0);
       // the door as drawn: the doorway opens there, which is up the steps on the bank and the law firm
       lot.opening = doorOpening(m, left, top, lot.door);
       const op = lot.opening;
@@ -198,11 +264,36 @@ export class CityScene extends Phaser.Scene {
       this.lots.push(lot);
     }
   }
+  // A 3D building (world/bld3d.js): its pieces, its own footprint as the thing you bump into, its door up the steps.
+  standVolume(lot, f) {
+    const m = f.meta, left = Math.round(lot.cx - m.w / 2), top = lot.bottom - m.h;
+    Object.assign(lot, { left, top, w: m.w, h: m.h, vol: true });
+    const b = standBuilding(this, f.frame.split('|')[0], left, top, { nightDepth: NIGHT_DEPTH });
+    lot.art = f.frame.split('|')[0]; lot.parts = b.parts; lot.img = b.parts[0]; lot.litParts = b.lit; for (const p of b.lit) p.setTint(moodAt(this.place, lot.cx / T, lot.bottom / T).glass); lot.snowParts = b.snow; lot.spill = b.spill;
+    lot.rise = f.meta.door.y - f.meta.sill.y; lot.sill = { x: left + m.sill.x, y: top + m.sill.y };
+    lot.depth = lot.sill.y - 1;
+    lot.solid = b.rects;
+    for (const r of b.rects) this.addStatic(r.x, r.y, r.w, r.h);
+    const fp = m.footprint; lot.base = { x: left + fp.x, y: top + fp.y, w: fp.w, h: fp.h };
+    lot.door = { x: left + m.door.x, y: lot.bottom };
+    lot.stand = { x: lot.door.x, y: lot.bottom + 10 };
+    lot.opening = { x: left + m.opening.x, y: top + m.opening.y, w: m.opening.w, h: m.opening.h };
+    const op = lot.opening;
+    lot.doorFx = this.add.image(op.x + op.w / 2, op.y + op.h, 'fx_door').setOrigin(0.5, 1).setDepth(lot.depth + 0.3).setVisible(false);
+    lot.ds = [Math.max(4, op.w - 1) / 14, Math.max(6, op.h - 1) / 20];
+    lot.doorFx.setScale(lot.ds[0], lot.ds[1]);
+    if (m.sign) { lot.signBox = { x: left + m.sign.x, y: top + m.sign.y, w: m.sign.w, h: m.sign.h }; lot.signTop = lot.signBox.y - 2; }
+    else lot.signTop = op.y - 8;
+    this.sunShade.add(m.cast, left, top + m.base);
+    this.flourishes.push(...addFlourishes(this, f.frame.split('|')[0], left, top, Math.max(...b.parts.map(p => p.depth)), lot));
+    this.occ.add({ id: lot.id || lot.kind, rect: { x: left, y: top, w: m.w, h: m.h }, front: top + fp.y + 4, parts: () => [...lot.parts, ...lot.snowParts, lot.badge], covers: (x, y) => onBuilding(this, lot.art, x - left, y - top) });
+    this.lots.push(lot);
+  }
   makeSign(lot, name, accent = '#f2c14e') {
     // The sign is painted onto the blank plate the building art leaves for it: same size, same face colour, one
     // line of the brand name, so it never spills over windows, columns or the roofline. Art without a plate gets a
     // small hanging board over the door. The full name shows in the door bubble and on the map.
-    const m = frame('buildings', lot.img.frame.name)?.meta;
+    const m = lot.facade;
     const plate = m?.sign && m.sign.w ? m.sign : null;
     let bw = plate ? plate.w : Math.min(lot.w - 14, 64); const bh = plate ? plate.h : 9;
     const face = plate?.face || '#23243a', ink = plate?.text || '#f4f1e8';
@@ -231,7 +322,7 @@ export class CityScene extends Phaser.Scene {
   }
   // ------------------------------------------------------------------ edges and side zones
   // Every promenade runs off the map through a clear gateway. Paint where each one leads on the paving there
-  // (no props, so nothing to collide), and stand a map sign by HQ that opens the World Map.
+  // (no props, so nothing to collide).
   buildEdges() {
     const ends = this.city.ends;
     this.edgeEnds = ends;
@@ -241,22 +332,24 @@ export class CityScene extends Phaser.Scene {
       const label = z.short;
       if (!this.textures.exists(key)) {
         const w = Math.max(textWidth(label), 9) + 6, h = 16;
-        const [c, ctx] = makeCanvas(w, h);
+        const [c, ctx] = artCanvas(w, h); ctx.scale(2, 2);
         const ink = z.open ? 'rgba(244,241,232,0.85)' : 'rgba(244,241,232,0.45)';
         // a chunky arrow, then the zone's name, painted on the paving
         const ax = Math.floor(w / 2);
         ctx.fillStyle = ink;
         const tri = (pts) => { ctx.beginPath(); ctx.moveTo(...pts[0]); for (const q of pts.slice(1)) ctx.lineTo(...q); ctx.closePath(); ctx.fill(); };
-        if (e.dir === 'north') tri([[ax, 0], [ax + 4, 5], [ax - 4, 5]]);
-        if (e.dir === 'south') tri([[ax, 6], [ax + 4, 1], [ax - 4, 1]]);
-        if (e.dir === 'west') tri([[ax - 5, 3], [ax, 0], [ax, 6]]);
-        if (e.dir === 'east') tri([[ax + 5, 3], [ax, 0], [ax, 6]]);
+        if (e.dir === 'north') tri([[ax, 0], [ax + 5, 4.5], [ax + 5, 7], [ax, 2.5], [ax - 5, 7], [ax - 5, 4.5]]);
+        if (e.dir === 'south') tri([[ax, 7], [ax + 5, 2.5], [ax + 5, 0], [ax, 4.5], [ax - 5, 0], [ax - 5, 2.5]]);
+        if (e.dir === 'west') tri([[ax - 4, 3.5], [ax, 0], [ax + 3, 0], [ax - 1, 3.5], [ax + 3, 7], [ax, 7]]);
+        if (e.dir === 'east') tri([[ax + 4, 3.5], [ax, 0], [ax - 3, 0], [ax + 1, 3.5], [ax - 3, 7], [ax, 7]]);
         drawText(ctx, label, Math.floor((w - textWidth(label)) / 2), 9, ink);
-        this.textures.addCanvas(key, c);
+        ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = 'rgba(0,0,0,0.7)';     // feet have worn it
+        for (let k = 0; k < w * 2.2; k++) { const r = hash2(k, w); ctx.fillRect((r % (w * 2)) / 2, ((r >> 9) % (h * 2)) / 2, k % 3 ? 0.5 : 1, 0.5); }
+        ctx.globalCompositeOperation = 'source-over';
+        addArt(this.textures, key, c, 2);
       }
       this.add.image(Math.round(e.x * T), Math.round(e.y * T), key).setOrigin(0.5).setDepth(-9);
     }
-    this.buildMapSign();
     this.buildTramSpots();
   }
   // The zone an end of the roads leads to: named on the end (Harbor Park's west end leads to the Docks), else the
@@ -274,43 +367,6 @@ export class CityScene extends Phaser.Scene {
       this.tramSpots.push({ kind: 'tram', id: 'tram_' + st.id, stop: st, ride: st.id === ride, through: st.id !== ride && !!this.city.tram.branch, rect: { x0: pf.x0 - 1, x1: pf.x1 + 1, y0: pf.y0 - 1, y1: pf.y1 + 1 },
         door: { x, y: y + 2 }, stand: { x, y: y + 12 }, signTop: y - 34 });
     }
-  }
-  buildMapSign() {
-    const hq = this.lots.find(l => l.kind === 'hq'); if (!hq) return;
-    const key = 'map_sign';
-    if (!this.textures.exists(key)) {
-      const w = 22, h = 28;
-      const [c, ctx] = makeCanvas(w, h);
-      ctx.fillStyle = '#3b3d4c'; ctx.fillRect(4, 17, 2, 11); ctx.fillRect(16, 17, 2, 11); // legs
-      ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, w, 19);
-      ctx.fillStyle = '#e9dcb8'; ctx.fillRect(1, 1, w - 2, 17);
-      ctx.fillStyle = '#c86b3c'; ctx.fillRect(1, 1, w - 2, 6);
-      drawText(ctx, 'MAP', 5, 1, '#f4f1e8');
-      // a tiny city: two roads, a road across, a gold dot for you, a blue mark north for the Spire, orange east for the Yard
-      ctx.fillStyle = '#8a8798'; ctx.fillRect(3, 12, 16, 1); ctx.fillRect(7, 8, 1, 9); ctx.fillRect(14, 8, 1, 9);
-      ctx.fillStyle = '#f2c14e'; ctx.fillRect(10, 13, 2, 2);
-      ctx.fillStyle = '#7fa8e8'; ctx.fillRect(6, 8, 3, 1);
-      ctx.fillStyle = '#f08a4b'; ctx.fillRect(19, 11, 1, 3);
-      this.textures.addCanvas(key, c);
-    }
-    const g = this.city.ground;
-    const clear = (x, y) => {
-      for (const [px, py] of [[x - 9, y - 2], [x + 9, y - 2], [x, y + 8]]) {
-        const n = g[Math.floor(py / T)]?.[Math.floor(px / T)];
-        if (!n || n.startsWith('road') || n.startsWith('crosswalk') || SOLID_TILES.has(n)) return false;
-      }
-      for (const p of this.city.props) if (Math.abs(p.x - x) < 22 && Math.abs(p.y - y) < 20) return false;
-      for (const r of this.blockRects) if (x + 12 > r.x && x - 12 < r.x + r.w && y + 10 > r.y && y - 22 < r.y + r.h) return false;
-      for (const l of this.lots) if (l.stand && Math.abs(l.stand.x - x) < 20 && Math.abs(l.stand.y - y) < 18) return false;
-      return true;
-    };
-    const cands = [[40, 20], [-40, 20], [44, 34], [-44, 34], [56, 18], [-56, 18], [30, 46], [-30, 46], [64, 40], [-64, 40], [80, 24], [-80, 24]];
-    let at = null;
-    for (const [dx, dy] of cands) { const x = Math.round(hq.stand.x + dx), y = Math.round(hq.stand.y + dy); if (clear(x, y)) { at = { x, y }; break; } }
-    if (!at) { console.warn('[world] no clear spot for the map sign'); return; }
-    this.add.image(at.x, at.y, key).setOrigin(0.5, 1).setDepth(at.y);
-    this.addStatic(at.x - 9, at.y - 4, 18, 4);
-    this.mapSign = { kind: 'mapsign', id: 'mapsign', door: { x: at.x, y: at.y + 2 }, stand: { x: at.x, y: at.y + 12 }, signTop: at.y - 30 };
   }
   // Walking off a road end: the open zone takes you in; the others say they're still being built.
   checkEdges(dt) {
@@ -331,7 +387,7 @@ export class CityScene extends Phaser.Scene {
     if (z.open) { this.enterZone(z, dir); return; }
     this.edgeCool = 3;
     sfx('blip');
-    world.hud?.toast(`${z.name} is still being built. The map sign by HQ shows what's coming.`, 3200);
+    world.hud?.toast(`${z.name} is still being built. The World Map shows what's coming (press M).`, 3200);
     const push = { north: [0, 14], south: [0, -14], west: [14, 0], east: [-14, 0] }[dir];
     this.cancelPath();
     p.body.reset(p.x + push[0], p.y + push[1]);
@@ -371,14 +427,15 @@ export class CityScene extends Phaser.Scene {
   arriveFromZone(id, opts = {}) {
     const p = this.player; if (!p) return;
     const to = opts.to === 'park' || opts.to === 'city' ? opts.to : 'city';
-    if (to !== this.place) return this.switchPlace(to, { zone: id, y: opts.y });
+    if (to !== this.place) return this.switchPlace(to, opts.door ? { door: opts.door } : { zone: id, y: opts.y });
+    if (opts.door) return this.returnToDoor(opts.door);   // out of a home or a shop
     const z = zoneById(id) || zoneById('spire');
     const same = this.zoneExit?.id === z.id;
     const back = this.zoneLanding(z, opts.y == null && same ? this.zoneExit.x : null, opts.y != null ? opts.y : same ? this.zoneExit.y : null);
     this.tweens.killTweensOf(p); p.setAlpha(1);
     p.body.reset(back.x, back.y);
     this.facing = back.facing; p.play(`${this.pkey}_idle_${back.facing}`, true);
-    this.cameras.main.centerOn(p.x, p.y);
+    this.cameras.main.centerOn(p.x, p.y - REST);
     this.input.keyboard.resetKeys();
     this.state = 'city'; world.mode = 'city';
     this.edgeCool = 1;
@@ -390,10 +447,10 @@ export class CityScene extends Phaser.Scene {
     if (place !== 'park' && place !== 'city') return Promise.resolve();
     this.cancelPath?.();
     clearTimeout(this._enterTimer);
-    return new Promise((res) => {
+    return Promise.all([allArt(this.textures), loadGround(this.textures, place)]).then(() => new Promise((res) => {
       this.events.once('create', () => res());
       this.scene.restart({ place, arrive });
-    });
+    }));
   }
   // Where to stand when the scene starts: as arrived, else where the save says, else outside HQ (or the park's stop).
   startSpot() {
@@ -403,11 +460,11 @@ export class CityScene extends Phaser.Scene {
     if (a?.zone) { const z = zoneById(a.zone); if (z) return this.zoneLanding(z, null, a.y ?? null); }
     if (a?.door) { const l = lot(l => l.id === a.door); if (l) return { x: l.stand.x, y: l.stand.y + 4, facing: 'down' }; }
     if (a?.hq) { const l = lot(l => l.kind === 'hq'); if (l) return { x: l.stand.x, y: l.stand.y + 6, facing: 'down' }; }
-    if (!a) { const saved = this.savedPosition(); if (saved) return saved; }
-    const hq = lot(l => l.kind === 'hq');
-    if (hq) return { x: hq.stand.x, y: hq.stand.y + 6, facing: 'down' };
-    const s = this.tramSpots.find(t => t.ride);
-    return s ? this.platformSpot(s) : { x: W * T / 2, y: H * T / 2, facing: 'down' };
+    const hq = lot(l => l.kind === 'hq'), s = this.tramSpots.find(t => t.ride);
+    const home = hq ? { x: hq.stand.x, y: hq.stand.y + 6, facing: 'down' } : s ? this.platformSpot(s) : { x: W * T / 2, y: H * T / 2, facing: 'down' };
+    // the map may have changed since the save: wherever it says, you can walk from there
+    const saved = !a && this.savedPosition(), tile = (p) => [Math.floor(p.x / T), Math.floor((p.y - 3) / T)];
+    return saved && (!this.grid || astar(this.grid, ...tile(saved), ...tile(home))) ? saved : home;
   }
   // A walkable point on a stop's platform, beside its shelter, facing the rails.
   platformSpot(spot) {
@@ -426,6 +483,7 @@ export class CityScene extends Phaser.Scene {
 
   buildProps() {
     const fountainFrames = [];
+    this.stopLit = []; this.stopSnow = []; this.kits = []; // kits: what turns or blinks in the park's districts (world/park-districts.js)
     for (const p of this.city.props) {
       const f = frame('props', treeFrameName(p.name, p.x, p.y)) || frame('props', p.name); if (!f) continue;
       const m = f.meta; const [ox, oy] = originOf(m);
@@ -434,35 +492,57 @@ export class CityScene extends Phaser.Scene {
         const ak = 'anim_' + p.name;
         if (!this.anims.exists(ak)) this.anims.create({ key: ak, frames: m.anim.map(n => { const ff = frame('props', n); return { key: ff.key, frame: ff.frame }; }), frameRate: 6, repeat: -1 });
         obj = this.add.sprite(p.x, p.y, f.key, f.frame).play(ak);
-        fountainFrames.push(obj);
+        if (p.name.startsWith('kit_')) this.kits.push(obj); else fountainFrames.push(obj);
       } else obj = this.add.image(p.x, p.y, f.key, f.frame);
-      obj.setOrigin(ox, oy).setDepth(p.y);
+      obj.setOrigin(ox, oy).setDepth(p.y); obj.bend = bendOf(p.name);
       const left = p.x - ox * m.w, top = p.y - oy * m.h;
+      if (p.name === 'statue') this.addStatue(p, obj, f, top);
       if (m.collide) this.addStatic(left + m.collide.x, top + m.collide.y, m.collide.w, m.collide.h);
       if (p.lamp) {
-        const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0);
-        const pool = this.add.image(p.x, p.y - 2, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(NIGHT_DEPTH + 1).setScale(1.3, 0.7).setAlpha(0);
-        this.lamps.push({ obj, glow, pool, lit: frame('props', p.name + '_lit', 'lamp_lit'), off: frame('props', p.name, 'lamp') });
+        const glow = this.add.image(p.x, top + 4, 'fx_glow').setBlendMode(LIT).setDepth(NIGHT_DEPTH + 1).setScale(0.55).setAlpha(0).setTint(glowTint(moodAt(this.place, p.x / T, p.y / T).lamp));
+        this.lamps.push({ obj, glow, lit: frame('props', p.name + '_lit', 'lamp_lit'), off: frame('props', p.name, 'lamp') });
       }
       if (p.name === 'tree_seat') { this.addSeatTree(p, obj, top); continue; }
       if (p.name.startsWith('tree')) this.trees.push({ x: p.x, y: top + 10, pine: p.name === 'tree_pine' });
       let parts = [obj];
+      for (const o of m.over || []) { // a tram stop's lit panes and its snow lie over it
+        const im = this.add.image(left + o.x, top + o.y, f.key, o.frame).setOrigin(0, 0);
+        if (o.kind === 'lit') { im.setDepth(NIGHT_DEPTH + 1).setBlendMode(LIT).setAlpha(0); this.stopLit.push(im); }
+        else { im.setDepth(p.y + 0.1).setVisible(false); this.stopSnow.push(im); parts.push(im); }
+      }
       if (p.turbine) { const t = addTurbineBlades(this, p, NIGHT_DEPTH); this.turbines = (this.turbines || []).concat(t); parts = [obj, t.blades]; }
       if (TALL_PROPS.has(p.name)) this.occ.add({ id: `${p.name}@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: left, y: p.turbine ? top - 20 : top, w: m.w, h: m.h + (p.turbine ? 20 : 0) }, front: p.y, parts });
     }
     this.fountains = fountainFrames;
+    // what grows by itself, and the depth of the woods behind the border trees: nothing here blocks anyone
+    startWind(this.game);
+    const wild = greenery(this.city); this.wildflowers = wild.filter(p => p.name.startsWith('wild_flowers'));
+    for (const p of [...forest(this.city), ...wild]) {
+      const f = frame('props', treeFrameName(p.name, p.x, p.y)); if (!f) continue;
+      const [ox, oy] = originOf(f.meta); this.add.image(p.x, p.y, f.key, f.frame).setOrigin(ox, oy).setDepth(p.y).bend = bendOf(p.name);
+    }
+  }
+  // The statue on Harbor Park's green: walk up to its plaque and read it, like talking to someone.
+  addStatue(p, obj, f, top) {
+    const key = 'statue_face', m = f.meta;
+    if (!this.textures.exists(key)) { // the bronze head, for the bubble (converse() shows the top half of frame 0)
+      const [c, ctx] = artCanvas(18, 36), fr = framePixels(this.textures.getFrame(f.key, f.frame)), k = fr.w / m.w;
+      ctx.drawImage(fr.img, fr.x + 15 * k, fr.y + 7 * k, 18 * k, 18 * k, 0, 0, 36, 36);
+      addArt(this.textures, key, c).add(0, 0, 0, 0, 18, 36);
+    }
+    this.statue = { kind: 'statue', id: 'statue', person: { s: obj, key }, door: { x: p.x, y: p.y + 2 }, stand: { x: p.x, y: p.y + 13 }, signTop: top - 2 };
   }
   // A tree-ring square's tree: the round seat's back half and its bed lie on the ground, the tree stands in the bed,
   // and the seat's front half is drawn over the trunk. Only the tree turns see-through when you walk behind it; the
   // seat stays put on the ground.
   addSeatTree(p, back, top) {
-    const cy = p.y - 8; // the bed's middle (tools/art/trees.py: the seat's centre is 8 px above its feet)
+    const cy = p.y - 8; // the bed's middle (tools/art/furniture.py: the seat's centre is 8 px above its feet)
     back.setDepth(cy - 7);
     const tf = frame('props', treeFrameName('tree_round', p.x, p.y)) || frame('props', 'tree_round');
     let tree = null;
     if (tf) {
       const [tx, ty] = originOf(tf.meta);
-      tree = this.add.image(p.x, cy + 1, tf.key, tf.frame).setOrigin(tx, ty).setDepth(cy + 1);
+      tree = this.add.image(p.x, cy + 1, tf.key, tf.frame).setOrigin(tx, ty).setDepth(cy + 1); tree.bend = bendOf('tree_round');
       const ttop = cy + 1 - ty * tf.meta.h;
       this.trees.push({ x: p.x, y: ttop + 10, pine: false });
       this.occ.add({ id: `tree_seat@${Math.round(p.x)},${Math.round(p.y)}`, kind: 'prop', rect: { x: p.x - tx * tf.meta.w, y: ttop, w: tf.meta.w, h: tf.meta.h - 10 }, front: cy + 1, parts: [tree] });
@@ -474,17 +554,8 @@ export class CityScene extends Phaser.Scene {
   buildDistrictSigns() {
     for (const d of this.city.districts || []) {
       const label = d.name.toUpperCase();
-      const key = 'district_' + hashStr(label);
-      const tw = textWidth(label), bw = tw + 10, bh = 12, H2 = bh + 14;
-      if (!this.textures.exists(key)) {
-        const [c, ctx] = makeCanvas(bw, H2);
-        ctx.fillStyle = '#3b3d4c'; ctx.fillRect(Math.floor(bw / 2) - 1, bh, 3, H2 - bh);
-        ctx.fillStyle = '#0b0c14'; ctx.fillRect(0, 0, bw, bh);
-        ctx.fillStyle = '#2b4a3c'; ctx.fillRect(1, 1, bw - 2, bh - 2);
-        ctx.fillStyle = d.color; ctx.fillRect(1, bh - 3, bw - 2, 2);
-        drawText(ctx, label, 5, 3, '#f4f1e8');
-        this.textures.addCanvas(key, c);
-      }
+      const key = 'district_' + hashStr(label) + (currentSeason() === 'winter' ? '_w' : '');
+      signpost(this.textures, key, label, d.color, { snow: currentSeason() === 'winter' });
       const x = d.x * T + 8, y = d.y * T + 14;
       this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y);
       this.addStatic(x - 2, y - 4, 4, 4);
@@ -552,18 +623,27 @@ export class CityScene extends Phaser.Scene {
   buildCamera() {
     const cam = this.cameras.main;
     cam.setBounds(0, 0, W * T, H * T);
-    cam.setRoundPixels(true);
+    crispCamera(cam); cullOffscreen(this, cam);
     this.onResize();
-    cam.startFollow(this.player, true, 0.12, 0.12, 0, 8);
-    cam.centerOn(this.player.x, this.player.y);
+    cam.startFollow(this.player, true, 0.12, 0.12, 0, REST);
+    cam.centerOn(this.player.x, this.player.y - REST);
     this.scale.on('resize', this.onResize, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.onResize, this));
   }
   onResize() {
-    const cam = this.cameras.main; const { width, height } = this.scale.gameSize;
+    const cam = this.cameras.main, by = this.zoomSteps || 0;
+    // Drawn at one canvas pixel per art pixel, the street comes nearer by making the canvas smaller, not the zoom bigger.
+    if (isLite(this.game)) {
+      if (this.sys.isSleeping()) return; // inside a building the room sets the size; onWake sees to the street
+      const was = world.closeUp; world.closeUp = by ? (w, h) => cssZoom(w, h) + by : null;
+      if (by || was) fitView(this.game);
+      cam.setSize(this.scale.gameSize.width, this.scale.gameSize.height); cam.setZoom(chooseZoom(0, 0, 'city')); cam.setDeadzone(DEADZONE.w, DEADZONE.h); return;
+    }
+    const { width, height } = this.scale.gameSize;
     cam.setSize(width, height);
-    cam.setZoom(chooseZoom(width, height, 'city'));
-    cam.setDeadzone(Math.round(28), Math.round(18));
+    const base = chooseZoom(width, height, 'city'), step = base % 2 ? 1 : 2; // stay on even zooms where the view does (density.js)
+    cam.setZoom(Math.max(step, base + step * by));
+    cam.setDeadzone(DEADZONE.w, DEADZONE.h);
   }
   buildInput() {
     const KC = Phaser.Input.Keyboard.KeyCodes;
@@ -575,12 +655,17 @@ export class CityScene extends Phaser.Scene {
       if (world.mode === 'transition' && e.key === 'Escape' && !isTyping(e.target) && this.stuckInDoor()) { e.preventDefault(); world.hud?.gameMenu?.open(); return; }
       if (world.mode !== 'city' || isTyping(e.target)) return;
       if (world.paused && !world.hud?.gameMenu?.isOpen) world.paused = false; // a pause with no menu showing is left over
-      if (world.paused) return; // the game menu or full map is open and handles its own keys
+      if (world.paused || keysTaken()) return; // the game menu, the full map or a sheet is open and handles its own keys
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
       if (e.repeat || !this.sys.isActive() || e.ctrlKey || e.metaKey || e.altKey) return;
       // one-shot keys are read from DOM events so a very quick tap is never missed
       const k = e.key.toLowerCase();
-      if (k === 'e' || k === ' ' || k === 'enter') this.interact();
+      if (['+', '=', '-', '0'].includes(k)) {
+        this.zoomSteps = k === '0' ? 0 : Phaser.Math.Clamp((this.zoomSteps || 0) + (k === '-' ? -1 : 1), -1, 1);
+        this.onResize();
+        return;
+      }
+      if (k === 'e' || ((k === ' ' || k === 'enter') && !onControl(e))) this.interact();
       else if (k === 'm') world.hud?.gameMenu ? world.hud.gameMenu.openMap(false) : world.hud?.toggleMap();
       else if (k === 'escape' && !e.defaultPrevented && !document.body.classList.contains('rd-sheet-open')) world.hud?.gameMenu ? world.hud.gameMenu.toggle() : bus.emit('hud:menu', {});
       else if (k === 'n') bus.emit('hud:notes', {});
@@ -590,19 +675,24 @@ export class CityScene extends Phaser.Scene {
     this.events.once('shutdown', () => window.removeEventListener('keydown', onKey));
     this.input.on('pointerdown', (p) => { this.down = { x: p.x, y: p.y, t: p.downTime }; });
     this.input.on('pointerup', (p) => {
-      if (!this.down || this.state !== 'city' || world.paused) { this.down = null; return; }
+      if (world.hud?.speech?.tookTap() || !this.down || this.state !== 'city' || world.paused || keysTaken()) { this.down = null; return; }
       const moved = Math.hypot(p.x - this.down.x, p.y - this.down.y);
-      if (moved < 12 && p.upTime - this.down.t < 450) this.tapMove(p.worldX, p.worldY);
+      if (moved < 12 * world.px && p.upTime - this.down.t < 450) this.tapMove(p.worldX, p.worldY);
       this.down = null;
     });
   }
   buildAmbience() {
-    this.night = this.add.rectangle(0, 0, 10, 10, 0xffffff).setOrigin(0, 0).setDepth(NIGHT_DEPTH).setBlendMode(Phaser.BlendModes.MULTIPLY).setVisible(false);
+    this.night = nightLight(this, NIGHT_DEPTH, { x: 0, y: 0, w: W * T, h: H * T, place: this.place }); lightPeople(this, this.night);
+    this.clouds = cloudShadows(this, W * T, H * T, NIGHT_DEPTH - 1);
+    this.paintNight();
+    this.buildWater();
     this.rainZone = new Phaser.Geom.Rectangle(0, 0, 100, 10);
     this.rain = this.add.particles(0, 0, 'fx_rain', {
       emitZone: { type: 'random', source: this.rainZone }, speedY: { min: 250, max: 320 }, speedX: { min: -50, max: -35 },
-      lifespan: 1400, quantity: 3, frequency: 30, alpha: { start: 0.65, end: 0.25 }, emitting: false,
+      lifespan: 1400, quantity: 3, frequency: 22, alpha: { start: 0.95, end: 0.6 }, emitting: false,
     }).setDepth(NIGHT_DEPTH + 3);
+    // where drops land: small crowns that open into rings, on the ground under everyone's feet
+    this.splash = Array.from({ length: 26 }, (_, i) => { const im = this.add.image(0, 0, 'fx_splash0').setDepth(-3).setVisible(false); im.t = i * 0.037; return im; });
     // snow: slow flakes in two sizes that drift and fade in and out anywhere in view (they fall too slowly to come
     // only from the top: walking south would outrun them); the heavy kind falls faster and thicker
     this.snowZone = new Phaser.Geom.Rectangle(0, 0, 100, 100);
@@ -612,7 +702,7 @@ export class CityScene extends Phaser.Scene {
       alpha: { values: [0, 0.95, 0.95, 0.9, 0], interpolation: 'linear' }, emitting: false,
     }).setDepth(NIGHT_DEPTH + 3);
     // light fog: a pale veil under the night tint
-    this.fog = this.add.image(0, 0, 'fx_white').setOrigin(0, 0).setDepth(NIGHT_DEPTH - 0.5).setTint(0xdfe3ec).setAlpha(0.24).setVisible(false);
+    this.fog = this.add.image(0, 0, 'fx_white').setOrigin(0, 0).setDepth(NIGHT_DEPTH - 0.5).setTint(0xdfe3ec).setAlpha(0.24).setVisible(false); this.fog.followsView = true;
     this.leaves = this.add.particles(0, 0, 'fx_leaf', {
       speedX: { min: -14, max: 14 }, speedY: { min: 4, max: 14 }, gravityY: 6, lifespan: 3400, rotate: { min: 0, max: 360 },
       alpha: { start: 1, end: 0 }, emitting: false,
@@ -625,20 +715,26 @@ export class CityScene extends Phaser.Scene {
   // only does work when the season actually changes.
   refreshWeather() {
     const season = currentSeason();
+    // another season's street is a picture to fetch first; everything changes together once it is here
+    if (this.groundSeason !== season && groundWaits(this.textures, this.place, season)) { loadGround(this.textures, this.place, season).then(() => { if (this.sys.isActive() || this.sys.isSleeping()) this.refreshWeather(); }); return; }
     applySeasonArt(season, isHoliday(season));
-    if (this.place === 'park') applyParkSeason(this, season);
+    if (this.place === 'park') ensurePierArt(this, season);
+    if (this.place === 'park') parkKit(this, season);
+    if (this.groundSeason !== season) { this.buildStreetArt(); if (this.night) this.buildWater(); }
     const wx = currentWeather(season);
+    for (const lot of this.lots) for (const p of lot.snowParts || []) p.setVisible(season === 'winter');
+    for (const p of this.stopSnow) p.setVisible(season === 'winter');
     this.season = season; this.weather = wx;
     this.rainOn = wx.kind === 'rain'; this.snowOn = wx.kind === 'snow'; this.fogOn = wx.kind === 'fog';
     world.season = season; world.weatherNow = wx.kind + (wx.heavy ? ' heavy' : '');
-    this.rain?.setFrequency(wx.heavy ? 20 : 30, wx.heavy ? 4 : 3);
+    this.rain?.setFrequency(wx.heavy ? 16 : 22, wx.heavy ? 5 : 3);
     if (this.snow) { this.snow.setFrequency(wx.heavy ? 30 : 50, wx.heavy ? 3 : 2); this.snow.speedY = wx.heavy ? { min: 28, max: 52 } : { min: 14, max: 30 }; this.snow.lifespan = wx.heavy ? 3500 : 5000; }
     if (!this.rainOn) this.rain?.stop();
     if (!this.snowOn) this.snow?.stop();
     this.fog?.setVisible(this.fogOn).setAlpha(wx.heavy ? 0.36 : 0.28);
     for (const f of this.fountains || []) { if (season === 'winter') f.anims.pause(); else f.anims.resume(); }
     this.clockT = 0;
-    if (this.night) this.updateDarkness(true);
+    if (this.night) { this.paintNight(); this.updateDarkness(true); }
     if (this.miniSeason && this.miniSeason !== season) this.buildMinimap();
   }
   // The small map and the full City Map share this base; it follows the season (minimap-colors.js) and is rebuilt
@@ -714,18 +810,30 @@ export class CityScene extends Phaser.Scene {
   }
   update(time, delta) {
     const dt = Math.min(0.05, delta / 1000);
+    blow(time);
     const p = this.player, body = p.body;
+    if (this.cameras.main._follow === p) easeCamera(this.cameras.main, delta / 1000, world.reducedMotion);
     if (world.paused && world.hud?.gameMenu && !world.hud.gameMenu.isOpen) world.paused = false; // never frozen with no menu showing
     if (this.state === 'city') {
-      const inp = world.paused ? { x: 0, y: 0, run: false, analog: 1, active: false } : this.readInput();
-      let tx = 0, ty = 0, run = inp.run;
+      const blocked = world.paused || keysTaken(); // a sheet over the street: nobody walks behind it
+      const inp = blocked ? { x: 0, y: 0, run: false, analog: 1, active: false } : this.readInput();
+      let tx = 0, ty = 0, run = inp.run, steer = 0, landed = false;
       if (inp.active) { this.cancelPath(); tx = inp.x * inp.analog; ty = inp.y * inp.analog; }
-      else if (this.path) {
-        const [wx, wy] = this.path[0];
-        const dx = wx - p.x, dy = wy - p.y, d = Math.hypot(dx, dy);
-        if (d < 3) { this.path.shift(); if (!this.path.length) this.arrive(); }
-        else { tx = dx / d; ty = dy / d; run = run || this.pathRun; if (d < 10 && this.path.length === 1) { tx *= d / 10; ty *= d / 10; } }
-        this.pathStuck = (this.pathStuck || 0) + (body.speed < 6 ? dt : -dt);
+      else if (this.path && !blocked) {
+        const top = ((run = run || this.pathRun) ? RUN : WALK) * (world.ride || 1);
+        let leg = legTo(p, ...this.path[0], top, delta);
+        while (this.path.length > 1 && leg.d < 3) { this.path.shift(); leg = legTo(p, ...this.path[0], top, delta); } // corners cost no pause
+        if (leg.d < 3) { this.path.shift(); this.arrive(); landed = leg.long; }
+        else {
+          tx = leg.tx; ty = leg.ty;
+          if (leg.long) steer = leg.speed;
+          else if (leg.d < 10 && this.path.length === 1) { tx *= leg.d / 10; ty *= leg.d / 10; }
+        }
+        const byTram = this.path && this.tram.hits(body.x + tx * 4, body.y + ty * 4, body.width, body.height);
+        if (!byTram) this.tramWait = 0;
+        // the tram is in the way: round it when it stands, or let it go by
+        if (byTram && (this.tramWait = (this.tramWait || 0) + dt) < 8) { this.pathStuck = 0; if (this.tram.v < 1 && time > (this.detourAt || 0)) { this.detourAt = time + 700; this.roundTram(); } }
+        else this.pathStuck = (this.pathStuck || 0) + (body.speed < 6 ? dt : -dt);
         if (this.pathStuck > 0.8) this.cancelPath();
         for (const t of this.trail) if (t.visible && Math.hypot(t.x - p.x, t.y - p.y) < 9) t.setVisible(false);
       }
@@ -734,65 +842,72 @@ export class CityScene extends Phaser.Scene {
       const moving = tx || ty;
       const k = 1 - Math.exp(-(moving ? 14 : 22) * dt);
       let vx = vx0 + (tx * speed - vx0) * k, vy = vy0 + (ty * speed - vy0) * k;
+      if (steer) { vx = tx * steer; vy = ty * steer; }
+      else if (landed) { vx = 0; vy = 0; }
       if (!moving && Math.hypot(vx, vy) < 4) { vx = 0; vy = 0; }
+      if (moving && this.solids) { const slip = cornerSlip(this.walls, body, tx * speed, ty * speed); if (slip) { vx += slip.x; vy += slip.y; } } // round the small steps of a slanted wall
+      if (this.solids && (vx || vy)) ({ x: vx, y: vy } = wallsAhead(this.walls, body, vx, vy, Math.max(Math.min(0.2, delta / 1000), 1 / 60) + 1 / 60));
       body.setVelocity(vx, vy);
       this.animatePlayer(vx, vy, tx, ty, dt, run);
+      if (moving) this.warmAt = time + 1500; else if (time > (this.warmAt ??= time + 1500)) this.warmAt = warmSpill(this, BLD) ? time + 120 : Infinity; // standing still: get the other place's lights ready
       this.checkDoors();
       this.checkEdges(dt);
     } else {
       body.setVelocity(0, 0);
     }
-    p.setDepth(p.y);
+    p.setDepth(frontDepth(this.fronts, p.x, p.y));
     this.occ.update(dt, p, world.reducedMotion);
     this.peds.update(dt, p);
     this.visits.update(dt, p);
+    this.pierLine?.update(p);
     if (this.moodRise && world.mode === 'city') {
       const m = this.moodRise; this.moodRise = null;
       world.hud?.setMood?.(m, true);
       world.hud?.toast(`The town is happier: ${m.label} (${m.score} of 100). Listen to people coming out of the businesses you helped.`, 4200);
     }
     this.tram.update(dt, p, this.peds);
-    this.harbour?.update(dt);
+    this.harbour?.update(dt); this.pondLife?.update(dt, p);
+    { const near = [this.player, ...this.peds.list.map(p => ({ x: p.s.x, y: p.s.y, gentle: true }))]; this.critters?.update(dt, near); this.beasts?.update(dt, near); }
+    updateFlourishes(this.flourishes, time, this.cameras.main.worldView, world.reducedMotion);
     this.updateAmbience(time, delta);
     this.updateHud(time, delta);
   }
   animatePlayer(vx, vy, tx, ty, dt, run) {
     const p = this.player, spd = Math.hypot(vx, vy);
+    // Eight directions, turning, walking and running come from world/people.js; facing stays one of the plain four.
+    this.facing = dir4(stepPerson(p, vx, vy, { run, dt, still: world.reducedMotion }), this.facing);
     if (spd > 10) {
-      let dir = this.facing;
-      const ax = Math.abs(vx), ay = Math.abs(vy);
-      const hor = vx < 0 ? 'left' : 'right', ver = vy < 0 ? 'up' : 'down';
-      if (ax > ay * 1.25) dir = hor; else if (ay > ax * 1.25) dir = ver;
-      else if (dir !== hor && dir !== ver) dir = hor;
-      this.facing = dir;
-      const key = `${this.pkey}_walk_${dir}`;
-      if (p.anims.currentAnim?.key !== key) p.play(key, true);
-      p.anims.timeScale = Math.max(0.6, spd / WALK);
       this.stepDist += spd * dt;
-      if (this.stepDist > (run ? 20 : 15)) {
+      if (this.stepDist > (run ? 24 : 18)) {
         this.stepDist = 0;
         sfx('step', { vol: run ? 0.11 : 0.08 });
         if (!world.reducedMotion) this.dust.emitParticleAt(p.x + (Math.random() * 4 - 2), p.y - 1, run ? 3 : 1);
       }
-    } else {
-      const key = `${this.pkey}_idle_${this.facing}`;
-      if (p.anims.currentAnim?.key !== key) { p.play(key, true); p.anims.timeScale = 1; }
     }
   }
   // ------------------------------------------------------------------ tap to move
-  tapMove(wx, wy) {
-    const lot = this.lots.find(l => l.kind !== 'decor' && wx >= l.left && wx <= l.left + l.w && wy >= l.top && wy <= l.bottom);
+  // The building a tap is on. Its picture's frame has open ground in its corners, and behind a roof there may be a path:
+  // so the frontmost building whose own pixels are under the tap, or, where it touches no building, one whose frame it
+  // is in only if you couldn't walk to that spot anyway.
+  lotAt(wx, wy) {
+    const near = this.lots.filter(l => l.kind !== 'decor' && wx >= l.left && wx <= l.left + l.w && wy >= l.top && wy <= l.bottom).sort((a, b) => b.bottom - a.bottom);
+    return near.find(l => !l.vol || onBuilding(this, l.art, wx - l.left, wy - l.top))
+      || (near.length && !this.grid.walkable(Math.floor(wx / T), Math.floor((wy - 3) / T)) ? near[0] : null);
+  }
+  // to: the building to go to, when that is known already (the maps' "walk there")
+  tapMove(wx, wy, to = null) {
+    const lot = to || this.lotAt(wx, wy);
     const gx = lot ? lot.stand.x : wx, gy = lot ? lot.stand.y : wy;
     const p = this.player;
     const s = this.grid.nearestWalkable(Math.floor(p.x / T), Math.floor((p.y - 3) / T));
     const g = this.grid.nearestWalkable(Math.floor(gx / T), Math.floor((gy - 3) / T), 4);
     if (!s || !g) { sfx('click'); return; }
-    const raw = astar(this.grid, s[0], s[1], g[0], g[1], { maxNodes: 9000 });
+    const raw = astar(this.grid, s[0], s[1], g[0], g[1], { maxNodes: 9000, near: lot ? 0 : 4 }); // (a patch behind a thin wall: as near as you can stand)
     if (!raw) { world.hud?.toast("Can't get there from here."); return; }
     sfx('click');
     const pts = simplify(raw).slice(1).map(([x, y]) => [x * T + 8, y * T + 11]);
-    const fx = lot ? lot.stand.x : (this.grid.walkable(Math.floor(gx / T), Math.floor((gy - 3) / T)) ? gx : g[0] * T + 8);
-    const fy = lot ? lot.stand.y : (this.grid.walkable(Math.floor(gx / T), Math.floor((gy - 3) / T)) ? gy : g[1] * T + 11);
+    const [ex, ey] = raw[raw.length - 1], exact = ex === Math.floor(gx / T) && ey === Math.floor((gy - 3) / T); // (the very spot you clicked)
+    const fx = lot ? lot.stand.x : exact ? gx : ex * T + 8, fy = lot ? lot.stand.y : exact ? gy : ey * T + 11;
     if (pts.length) pts[pts.length - 1] = [fx, fy]; else pts.push([fx, fy]);
     this.path = pts; this.pathLot = lot || null; this.pathStuck = 0; this.pathRun = raw.length > 22;
     this.trail.forEach(t => t.setVisible(false));
@@ -803,22 +918,23 @@ export class CityScene extends Phaser.Scene {
     this.target.setPosition(Math.round(fx), Math.round(fy)).setVisible(true).setScale(1.6);
     if (!world.reducedMotion) { this.tweens.killTweensOf(this.target); this.tweens.add({ targets: this.target, scale: 1, duration: 260, ease: 'Back.easeOut' }); }
   }
-  // Walk to a company or HQ by id (the full map's list and buildings use this). One in the other place: walk to
-  // the tram stop that goes there and say so (returns 'tram').
+  // The walk you're on, by another way than through the standing tram. No other way: stay, it moves on by itself.
+  roundTram() {
+    const g = this.grid, p = this.player, end = this.path[this.path.length - 1], was = [];
+    for (const [x, y] of this.city.tram.rails) if (this.tram.hits(x * T, y * T, T, T) && g.walkable(x, y)) { was.push([x, y, g.cost[g.idx(x, y)]]); g.set(x, y, 0); }
+    const s = g.nearestWalkable(Math.floor(p.x / T), Math.floor((p.y - 3) / T)), e = [Math.floor(end[0] / T), Math.floor((end[1] - 3) / T)];
+    const raw = s && g.walkable(...e) ? astar(g, s[0], s[1], e[0], e[1], { maxNodes: 9000 }) : null;
+    for (const [x, y, c] of was) g.set(x, y, c);
+    if (!raw) return false;
+    this.path = [...simplify(raw).map(([x, y]) => [x * T + 8, y * T + 11]).slice(0, -1), end];
+    return true;
+  }
+  // Walk to a company or HQ by id that stands in this place; world/journey.js takes you further.
   walkToLot(id) {
     if (this.state !== 'city') return false;
     const lot = this.lots?.find(l => l.id === id || (id === 'hq' && l.kind === 'hq'));
-    if (!lot) {
-      const co = id === 'hq' ? { company: 'HQ', vertical: 'financial services' } : this.companies.find(c => c.id === id);
-      const p = this.player, near = (t) => Math.hypot(t.door.x - p.x, t.door.y - p.y);
-      const spot = this.tramSpots.filter(t => t.ride || t.through).sort((u, v) => near(u) - near(v))[0]; // the nearest stop that rides there
-      if (!co || !spot) return false;
-      const there = PLACES[otherPlace(this.place)].name;
-      this.tapMove(spot.door.x, spot.door.y + 6);
-      world.hud?.toast(id === 'hq' ? `HQ is in the city. Walking to the tram: ride it back from here.` : `${co.company} is in ${there}. Walking to the tram that goes there.`, 3600);
-      return 'tram';
-    }
-    this.tapMove(lot.left + lot.w / 2, lot.bottom - 1); // a point inside the lot, so the path ends at its door
+    if (!lot) return false;
+    this.tapMove(lot.stand.x, lot.stand.y, lot);
     return !!this.path || Math.hypot(this.player.x - lot.stand.x, this.player.y - lot.stand.y) < 24;
   }
   backToHQ() {
@@ -828,17 +944,17 @@ export class CityScene extends Phaser.Scene {
     this.cancelPath();
     if (!hq) { // in Harbor Park: HQ is in the city
       this.state = 'transition'; world.mode = 'transition';
-      Promise.resolve(world.hud?.iris('close', null, null, 200)).then(() => this.switchPlace('city', { hq: true }));
+      Promise.resolve(world.hud?.iris('close')).then(() => this.switchPlace('city', { hq: true }));
       return;
     }
     p.body.reset(hq.stand.x, hq.stand.y + 6);
     this.facing = 'down'; p.play(`${this.pkey}_idle_down`, true);
-    this.cameras.main.centerOn(p.x, p.y);
+    this.cameras.main.centerOn(p.x, p.y - REST);
   }
   // ------------------------------------------------------------------ the tram ride between the city and the park
   // At any stop that rides to the other place: the tram pulls in, you step aboard, it runs off the loop at the
   // junction and out along the Harbor Park line past the map's edge, and in the other place it comes in along that
-  // place's end of the line and you step off at its stop. Under two seconds to the other place; any key, click or
+  // place's end of the line and you step off at its stop. About half a second to the other place; any key, click or
   // tap skips the rest.
   async rideTram(from = null) {
     if (this.state !== 'city' || this.riding) return;
@@ -857,25 +973,25 @@ export class CityScene extends Phaser.Scene {
     try {
       bus.emit('world:ride', { from: this.place, to });
       sfx('bell');
-      await (rm ? Promise.resolve(this.tram.skipGlide()) : this.tram.glideTo(spot.stop.id, 420));
+      await (rm ? Promise.resolve(this.tram.skipGlide()) : this.tram.glideTo(spot.stop.id, 150));
       // step to the doors (the middle of the tram, on the rails) and fade in through them
       const rail = spot.stop.rail;
       const door = this.tram.pointAt(this.tram.s - 33);
       const dx = (door?.x ?? rail.x), dy = (door?.y ?? rail.y) + 4;
       const dir = Math.abs(dx - p.x) > Math.abs(dy - p.y) ? (dx < p.x ? 'left' : 'right') : (dy < p.y ? 'up' : 'down');
       this.facing = dir; p.play(`${this.pkey}_walk_${dir}`, true);
-      await tween({ targets: p, x: (p.x + dx) / 2, y: (p.y + dy) / 2, alpha: 0, duration: 200, ease: 'Sine.easeIn' });
+      await tween({ targets: p, x: (p.x + dx) / 2, y: (p.y + dy) / 2, alpha: 0, duration: 90, ease: 'Sine.easeIn' });
       p.setAlpha(0);
-      if (skipped || rm) { const [sx, sy] = this.toScreen(dx, dy - 10); await world.hud?.iris('close', sx, sy, 120); }
+      if (skipped || rm) { const [sx, sy] = this.toScreen(dx, dy - 10); await world.hud?.iris('close', sx, sy); }
       else {
         // off it goes: round to the junction and down the line, the camera riding along; the fade closes on it
         this.cameras.main.startFollow(this.tram.cars[0].s, true, 0.2, 0.2, 0, 8);
         // (the fade, not the run, says when to go: the run carries on behind it until the other place is built)
-        this.tram.runLine(this.tram.lineOut(), { ms: 520, out: true });
+        this.tram.runLine(this.tram.lineOut(), { ms: 260, out: true });
         const slow = world.tramSlow || 1; // tests slow the ride down to take pictures of it
-        await new Promise(res => setTimeout(res, skipped ? 0 : 200 * slow));
+        await new Promise(res => setTimeout(res, skipped ? 0 : 120 * slow));
         const lead = this.tram.at(0), [sx, sy] = this.toScreen(lead.x, lead.y - 10);
-        await world.hud?.iris('close', sx, sy, skipped ? 120 : 320 * slow);
+        await world.hud?.iris('close', sx, sy, skipped ? 70 : 130 * slow);
       }
     } finally {
       window.removeEventListener('keydown', onKey); this.input.off('pointerdown', skip);
@@ -893,11 +1009,11 @@ export class CityScene extends Phaser.Scene {
     const onKey = (e) => { if (!e.repeat) skip(); };
     window.addEventListener('keydown', onKey); this.input.on('pointerdown', skip);
     const tram = this.tram;
-    tram.runLine(line, { ms: 900, out: false, stop: id }).then(() => {
+    tram.runLine(line, { ms: 420 * (world.tramSlow || 1), out: false, stop: id }).then(() => {
       window.removeEventListener('keydown', onKey); this.input.off('pointerdown', skip);
       if (this.tram !== tram) return; // this place was built again meanwhile
-      this.tweens.add({ targets: p, alpha: 1, duration: 160 });
-      this.time.delayedCall(170, () => { p.setAlpha(1); if (this.state === 'transition') { this.state = 'city'; world.mode = 'city'; } });
+      this.tweens.add({ targets: p, alpha: 1, duration: 60 });
+      this.time.delayedCall(60, () => { p.setAlpha(1); if (this.state === 'transition') { this.state = 'city'; world.mode = 'city'; } });
     });
   }
   // Out of any half-way state (door walk, office with nothing to press): back on the street by the door.
@@ -930,7 +1046,7 @@ export class CityScene extends Phaser.Scene {
   mapLabels() {
     const out = [];
     for (const lot of this.lots || []) {
-      if (lot.kind === 'decor') continue;
+      if (lot.kind === 'decor' || lot.kind === 'home') continue;
       // top and bottom match the building as the minimap draws it (its lower 70%), with the door marker below
       const x = lot.left + lot.w / 2, y = lot.top + lot.h * 0.62, top = lot.top + lot.h * 0.3, bottom = Math.max(lot.top + lot.h, lot.door.y + 2);
       if (lot.kind === 'hq') { out.push({ id: 'hq', name: 'Forward Deployed HQ', short: 'HQ', x, y, w: lot.w, top, bottom, state: 'hq', tier: 0 }); continue; }
@@ -964,37 +1080,48 @@ export class CityScene extends Phaser.Scene {
     for (const lot of this.lots) {
       if (lot.kind === 'decor') continue;
       const dx = p.x - lot.door.x, dy = p.y - lot.door.y;
-      if (Math.abs(dx) < 17 && dy > -2 && dy < 26) { const d = Math.abs(dx) + Math.abs(dy - 10); if (d < bd) { bd = d; best = lot; } }
+      if (atEntrance(lot, p.x, p.y)) { const d = Math.abs(dx) + Math.abs(dy - 10); if (d < bd) { bd = d; best = lot; } }
     }
-    const m = this.mapSign;
-    if (m) { const dx = p.x - m.door.x, dy = p.y - m.door.y; if (Math.abs(dx) < 15 && dy > -4 && dy < 22) { const d = Math.abs(dx) + Math.abs(dy - 8); if (d < bd) { bd = d; best = m; } } }
+    const st = this.statue;
+    if (st && Math.abs(p.x - st.door.x) < 22 && p.y > st.door.y && p.y < st.door.y + 26) best = st;
+    if (this.pierLine?.near(p)) best = this.pierLine.spot; else if (this.pierScope?.near(p)) best = this.pierScope.spot;
     // a tram stop: anywhere on its platform (doors nearby win)
     if (!best) {
       const tx = Math.floor(p.x / T), ty = Math.floor((p.y - 3) / T);
       for (const s of this.tramSpots) { const r = s.rect; if (tx >= r.x0 && tx <= r.x1 && ty >= r.y0 && ty <= r.y1) { best = s; break; } }
     }
+    if (!best) best = this.peds?.nearby?.(p) || null;
     if (best !== this.active) { this.active = best; if (best) sfx('pop'); }
   }
   lotInfo(lot) {
-    if (lot.kind === 'mapsign') return { title: 'World map', status: 'The city, and the zones past the ends of its roads.', cls: 'ok' };
+    if (lot.kind === 'resident') return this.peds.info(lot);
+    if (lot.kind === 'pierline') return this.pierLine.info();
+    if (lot.kind === 'pierscope') return this.pierScope.info();
+    if (lot.kind === 'statue') return { title: PLAQUE.name, status: PLAQUE.title, cls: 'ok', key: world.touch ? 'TAP TO READ' : 'E / ENTER TO READ' };
     if (lot.kind === 'tram') {
       if (lot.ride || lot.through) return { title: `Tram · ${lot.stop.name}`, status: `${PLACES[this.place].ride}: ${tramRoute(this.place, lot.stop.id).join(' > ')}` + (this.weeklyAway ? ` · this week's ${this.weeklyCo.company} is there` : ''), cls: 'ok', key: world.touch ? 'TAP TO RIDE' : 'E / ENTER TO RIDE' };
       return { title: `Tram · ${lot.stop.name}`, status: 'Rides round the loop.', cls: 'done', locked: true };
     }
+    if (lot.kind === 'home') return { title: lot.name, status: lot.what, cls: HOUSES.has(lot.id) ? 'ok' : 'done', key: HOUSES.has(lot.id) ? undefined : world.touch ? 'TAP TO KNOCK' : 'E / ENTER TO KNOCK' };
     if (lot.kind === 'learn') return { title: 'Learning Center', status: 'Lessons, and a guided first engagement with Sam.', cls: 'ok' };
     if (lot.kind === 'hq') return { title: 'Forward Deployed HQ', status: this.weeklyCo ? `Home base. This week: ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park' : ''}.` : 'Home base.', cls: 'done', locked: true };
     const c = lot.company;
-    const stars = '*'.repeat(Math.max(1, Math.min(5, c.tier || 1)));
     if (!c.unlocked) return { title: c.company, status: `Locked. Opens at tier ${c.tier}, after two Hire rounds at tier ${c.tier - 1}.`, cls: 'lock', locked: true };
-    if (c.verdict) return { title: c.company, status: `Done: ${String(c.verdict).replace(/_/g, ' ')} · tier ${c.tier} ${stars}`, cls: 'done' };
-    if (c.weekly) return { title: c.company, status: `This week's engagement · tier ${c.tier} ${stars}`, cls: 'ok' };
-    return { title: c.company, status: `Open · tier ${c.tier} ${stars}`, cls: 'ok' };
+    if (c.verdict) return { title: c.company, status: `Done: ${String(c.verdict).replace(/_/g, ' ')}, tier ${c.tier}`, cls: 'done' };
+    if (c.open) return { title: c.company, status: 'You have a round open here, just as you left it', cls: 'ok' };
+    if (c.weekly) return { title: c.company, status: `This week's engagement, tier ${c.tier}`, cls: 'ok' };
+    return { title: c.company, status: `Open, tier ${c.tier}`, cls: 'ok' };
   }
   interact() {
     if (this.state !== 'city' || !this.active) return;
     const lot = this.active;
+    if (lot.kind === 'resident') return this.peds.talk(lot);
+    if (HOUSES.has(lot.id)) return enterHouse(this, lot);
+    if (lot.kind === 'pierline') return this.pierLine.act();
+    if (lot.kind === 'pierscope') return this.pierScope.act();
+    if (lot.kind === 'home') { sfx('blip'); lot.said = ((lot.said ?? -1) + 1) % lot.lines.length; world.hud?.toast(lot.lines[lot.said], 4200); return; }
     if (lot.kind === 'learn') { sfx('door'); bus.emit('hud:learn', {}); return; }
-    if (lot.kind === 'mapsign') { sfx('paper'); bus.emit('hud:worldmap', {}); return; }
+    if (lot.kind === 'statue') { sfx('paper'); converse(this, lot.person, PLAQUE.lines, 'statue', PLAQUE.name); return; }
     if (lot.kind === 'tram') { if (lot.ride || lot.through) this.rideTram(lot); else { sfx('blip'); world.hud?.toast('This stop is on the loop.', 3000); } return; }
     if (lot.kind === 'hq') { sfx('blip'); world.hud?.toast(this.weeklyCo ? `Your team is out on client work. This week's engagement is ${this.weeklyCo.company}${this.weeklyAway ? ', in Harbor Park: take the tram from any stop on the loop' : ''}.` : 'Your team is out on client work.'); return; }
     if (!lot.company.unlocked) { sfx('fail'); world.hud?.toast(`${lot.company.company} opens at tier ${lot.company.tier}. Two Hire rounds on different days, at companies you haven't visited, move you up a tier.`, 3600); FX.shake(this, 100, 0.002); return; }
@@ -1007,16 +1134,17 @@ export class CityScene extends Phaser.Scene {
     const p = this.player; p.body.setVelocity(0, 0);
     this.facing = 'up';
     sfx('door');
-    lot.doorFx.setVisible(true).setAlpha(0).setScale(lot.ds[0] * 0.3, lot.ds[1]);
+    doorSwing(this, lot).open(170);
     const rm = world.reducedMotion;
-    this.tweens.add({ targets: lot.doorFx, alpha: 1, scaleX: lot.ds[0], duration: rm ? 1 : 260, ease: 'Quad.easeOut' });
     p.play(`${this.pkey}_walk_up`, true);
     // walk up to the doorway as drawn (up the steps where there are some), staying in front of the building
     const op = lot.opening, ix = op.x + op.w / 2, iy = Math.max(op.y + op.h + 1, lot.depth + 1);
-    await new Promise(res => this.tweens.add({ targets: p, x: ix, y: iy, duration: rm ? 1 : 420, ease: 'Sine.easeInOut', onComplete: res }));
-    await new Promise(res => this.tweens.add({ targets: p, alpha: 0, duration: rm ? 1 : 160, onComplete: res }));
+    // the step through the door and the wipe closing on it are one move, so you are inside a moment after the key
+    this.tweens.add({ targets: p, x: ix, y: iy, duration: rm ? 1 : 180, ease: 'Sine.easeInOut' });
+    if (!rm) await new Promise(r => setTimeout(r, 110)); // see the door swing before the wipe closes on it
     const [sx, sy] = this.toScreen(ix, op.y + op.h / 2);
     await world.hud?.iris('close', sx, sy);
+    this.tweens.killTweensOf(p); p.setPosition(ix, iy).setAlpha(0);
     this.enteredLot = lot;
     bus.emit('world:enter', { scenarioId: lot.id });
     clearTimeout(this._enterTimer);
@@ -1037,16 +1165,15 @@ export class CityScene extends Phaser.Scene {
     if (!lot) { // Harbor Park has no HQ: stand at the tram stop
       const s = this.tramSpots.find(t => t.ride); const at = s ? this.platformSpot(s) : { x: p.x, y: p.y, facing: 'down' };
       this.tweens.killTweensOf(p); p.setAlpha(1); p.body.reset(at.x, at.y);
-      this.cameras.main.centerOn(p.x, p.y); this.state = 'city'; world.mode = 'city'; this.refreshProgress(); return;
+      this.cameras.main.centerOn(p.x, p.y - REST); this.state = 'city'; world.mode = 'city'; this.refreshProgress(); return;
     }
     this.tweens.killTweensOf(p);
     p.setAlpha(1);
     p.body.reset(lot.stand.x, lot.stand.y + 4);
     this.facing = 'down'; p.play(`${this.pkey}_idle_down`, true);
-    this.cameras.main.centerOn(p.x, p.y);
-    lot.doorFx.setVisible(true).setAlpha(1).setScale(lot.ds[0], lot.ds[1]);
-    this.tweens.add({ targets: lot.doorFx, alpha: 0, scaleX: lot.ds[0] * 0.3, delay: 250, duration: 280, onComplete: () => lot.doorFx.setVisible(false) });
-    this.time.delayedCall(420, () => sfx('door'));
+    this.cameras.main.centerOn(p.x, p.y - REST);
+    const door = doorSwing(this, lot); door.set(1); door.close(300, 220);
+    this.time.delayedCall(300, () => sfx('door'));
     this.state = 'city'; world.mode = 'city';
     this.refreshProgress();
   }
@@ -1065,9 +1192,9 @@ export class CityScene extends Phaser.Scene {
     const cam = this.cameras.main;
     if (this.weeklyAway) world.hud?.toast(wayTo(this.weeklyCo, this.place), 4200);
     cam.stopFollow();
-    cam.pan(t.door.x, t.door.y - 30, world.reducedMotion ? 1 : 700, 'Sine.easeInOut');
-    this.time.delayedCall(world.reducedMotion ? 1200 : 1700, () => {
-      cam.pan(this.player.x, this.player.y, world.reducedMotion ? 1 : 600, 'Sine.easeInOut', false, (c, prog) => { if (prog === 1) cam.startFollow(this.player, true, this.lerp, this.lerp, 0, 8); });
+    cam.pan(t.door.x, t.door.y - 30, world.reducedMotion ? 1 : 320, 'Sine.easeInOut');
+    this.time.delayedCall(world.reducedMotion ? 900 : 1100, () => {
+      cam.pan(this.player.x, this.player.y - REST, world.reducedMotion ? 1 : 260, 'Sine.easeInOut', false, (c, prog) => { if (prog === 1) cam.startFollow(this.player, true, this.lerp, this.lerp, 0, REST); });
     });
   }
   // Debug/test helper: waypoints (px) from the player to a point, using the walk grid.
@@ -1096,30 +1223,32 @@ export class CityScene extends Phaser.Scene {
     if (h < 17.5) return 0;
     return 0.78 * ((h - 17.5) / 3);
   }
+  // The hour the light is drawn for: the clock, or the middle of the day / evening a forced darkness stands for.
+  hourNow() {
+    if (Number.isFinite(world.forceHour)) return world.forceHour;
+    if (world.forceNight != null) return world.forceNight > 0.2 ? 18.5 : 12.5;
+    const d = new Date(); return d.getHours() + d.getMinutes() / 60;
+  }
   updateDarkness(force) {
     const heavy = this.weather?.heavy;
     const dark = Math.min(0.85, this.darkness() + (this.rainOn ? (heavy ? 0.16 : 0.12) : this.snowOn ? (heavy ? 0.08 : 0.04) : this.fogOn ? 0.06 : 0));
     if (!force && Math.abs(dark - (this._dark ?? -1)) < 0.005) return;
     this._dark = dark; world.darkness = dark;
-    const day = [255, 255, 255], dusk = [255, 196, 150], night = [70, 86, 150];
-    let c;
-    if (dark < 0.3) { const k = dark / 0.3; c = day.map((v, i) => v + (dusk[i] - v) * k); }
-    else { const k = Math.min(1, (dark - 0.3) / 0.48); c = dusk.map((v, i) => v + (night[i] - v) * k); }
-    if (this.rainOn && dark < 0.3) c = c.map(v => v * 0.86);
-    if (this.snowOn && dark < 0.3) c = [c[0] * 0.94, c[1] * 0.96, c[2]]; // snow light is cool and flat
-    if (this.fogOn && dark < 0.3) c = c.map(v => v * 0.95);
-    this.night.setFillStyle(Phaser.Display.Color.GetColor(c[0] | 0, c[1] | 0, c[2] | 0)).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
-    const lit = Math.max(0, Math.min(1, (dark - 0.22) / 0.35));
-    for (const lot of this.lots) if (lot.lit) lot.lit.setAlpha(lit * 0.9);
+    world.sky = { season: this.season, weather: this.rainOn ? 'rain' : this.snowOn ? 'snow' : this.fogOn ? 'fog' : 'clear', heavy, morning: this.hourNow() < 12 };
+    const c = skyAt(dark, world.sky), lit = litAt(dark);
+    this.night.setAmbient(c, lit, dark, this.rainOn ? (heavy ? 1 : 0.85) : 0).setVisible(dark > 0.01 || this.rainOn || this.snowOn || this.fogOn);
+    for (const lot of this.lots) { const k = litAt(dark - lateBy(lot.cx, lot.bottom)); if (lot.lit) lot.lit.setAlpha(k * 0.9); for (const p of lot.litParts || []) p.setAlpha(k); } // the town lights up house by house
+    for (const p of this.stopLit) p.setAlpha(lit);
+    this.sunShade?.update(this.hourNow(), dark);
     for (const t of this.turbines || []) t.light.setAlpha(lit * 0.9);
     for (const l of this.lamps) {
-      l.glow.setAlpha(lit * 0.95); l.pool.setAlpha(lit * 0.42);
-      if (l.lit) { const on = lit > 0.2; const ff = on ? l.lit : (l.off || frame('props', 'lamp')); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
+      const k = litAt(dark - lateBy(l.obj.x, l.obj.y, 0.04)); l.glow.setAlpha(k * 0.95);
+      if (l.lit) { const on = k > 0.2; const ff = on ? l.lit : (l.off || frame('props', 'lamp')); if (ff && l.obj.frame.name !== ff.frame) l.obj.setTexture(ff.key, ff.frame); }
     }
   }
   updateAmbience(time, delta) {
     const cam = this.cameras.main, v = cam.worldView;
-    this.night.setPosition(v.x - 2, v.y - 2).setSize(v.width + 4, v.height + 4);
+    const seen = viewOf(cam); this.night.follow(seen); this.sea?.update(seen, { rain: this.rainOn ? (this.weather?.heavy ? 1 : 0.5) : 0 });
     this.darkT -= delta; if (this.darkT <= 0) { this.darkT = 5000; this.updateDarkness(); }
     const rm = world.reducedMotion;
     // rain
@@ -1131,6 +1260,14 @@ export class CityScene extends Phaser.Scene {
     if (wantSnow !== this.snow.emitting) { if (wantSnow) this.snow.start(); else this.snow.stop(); }
     if (this.fogOn) this.fog.setPosition(v.x - 2, v.y - 2).setDisplaySize(v.width + 4, v.height + 4);
     if (rm) return;
+    if (this.splash) {
+      const on = this.rainOn && !world.reducedMotion;
+      for (const im of this.splash) {
+        if (!on) { im.setVisible(false); continue; }
+        const f = Math.floor((im.t += delta / 1000) / 0.09); if (f > 2) { im.t = -Math.random() * 0.35; im.setVisible(false).setPosition(v.x + Math.random() * v.width, v.y + Math.random() * v.height); continue; }
+        if (f >= 0) im.setVisible(true).setTexture('fx_splash' + f);
+      }
+    }
     // leaves from trees in view: green and a few turned in summer, red and gold and more of them in fall,
     // blossom petals in spring, none in winter
     this.leafT -= delta;
@@ -1157,14 +1294,14 @@ export class CityScene extends Phaser.Scene {
   }
   updateHud(time, delta) {
     const hud = world.hud; if (!hud) return;
-    if (this.state === 'city' && this.active) {
+    if (this.state === 'city' && this.active && !document.body.classList.contains('rd-sheet-open')) {
       const lot = this.active;
       const [sx, sy] = this.toScreen(lot.door.x, (lot.signTop ?? lot.door.y - 30) - 4);
       const [, by] = this.toScreen(lot.door.x, lot.stand.y + 14);
       hud.showPrompt(sx, sy, this.lotInfo(lot), by);
     } else hud.hidePrompt();
-    // off-screen arrow to this week's engagement
-    const w = this.weeklyTarget(), cam = this.cameras.main;
+    // off-screen arrow to where you are heading (a trip picked on a map), or else to this week's engagement
+    const trip = world.journey && this.path?.length && world.journey, end = trip && this.path[this.path.length - 1], w = trip ? { door: { x: end[0], y: end[1] } } : this.weeklyTarget(), cam = this.cameras.main;
     if (w && this.state === 'city') {
       const v = cam.worldView; const tx = w.door.x, ty = w.door.y - 20;
       if (tx < v.x || tx > v.right || ty < v.y || ty > v.bottom) {
@@ -1174,7 +1311,7 @@ export class CityScene extends Phaser.Scene {
         const mx = r.width / 2 - 34, my = r.height / 2 - 40;
         const k = Math.min(Math.abs(mx / Math.cos(ang)), Math.abs(my / Math.sin(ang)));
         const bob = world.reducedMotion ? 0 : Math.sin(time / 180) * 3;
-        hud.setArrow(cx + Math.cos(ang) * (k - bob), cy + Math.sin(ang) * (k - bob), ang);
+        hud.setArrow(cx + Math.cos(ang) * (k - bob), cy + Math.sin(ang) * (k - bob), ang, trip ? trip.name : `${this.weeklyAway ? 'Tram to ' : ''}${this.weeklyCo.company.split(/[\s,]+/)[0]}`);
       } else hud.setArrow(null);
     } else hud.setArrow(null);
     this.miniT -= delta;
@@ -1195,6 +1332,7 @@ export class CityScene extends Phaser.Scene {
     const rm = world.reducedMotion;
     this.lerp = rm ? 1 : 0.12;
     const cam = this.cameras.main; cam.setLerp(this.lerp, this.lerp);
+    for (const k of this.kits || []) k.anims[rm ? 'pause' : 'resume']();
     if (rm) { this.markerTween?.pause(); this.rain?.stop(); this.snow?.stop(); this.snow?.killAll(); this.leaves?.killAll(); }
     else this.markerTween?.resume();
   }

@@ -5,6 +5,7 @@
 //   node tests/round/career-ui.mjs [--build]   (default: uses game/dist from the build step)
 // Screenshots go to tests/out/round-career-*.png. Exits 1 on any failed check or console error.
 import puppeteer from 'puppeteer';
+import { PHONES, LAPTOP } from '../sizes.mjs';
 import { seedFirstLoad } from '../seed.mjs';
 import { execSync } from 'node:child_process';
 import { mkdirSync, existsSync } from 'node:fs';
@@ -26,7 +27,7 @@ const URL = pathToFileURL(DIST).href;
 const errors = []; let failed = false;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const check = (ok, msg) => { console.log((ok ? 'ok   ' : 'FAIL ') + msg); if (!ok) failed = true; };
-const PHONE = { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true };
+const PHONE = PHONES ? { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : LAPTOP; // the plain list's page
 const DESK = { width: 1280, height: 800 };
 
 const HIST = [{ sid: 'fs-onboard-01', name: 'Larchmont Credit Union', tier: 2, date: '2026-12-15', at: Date.UTC(2026, 11, 15), verdict: 'Hire', avg: 3.4,
@@ -76,6 +77,20 @@ try {
   check(await count(page, '.cr-lot.locked') > 0 && await count(page, '.cr-lot.g1, .cr-lot.g2') === 1, 'map marks locked and played companies');
   check((await text(page, '.cr-next')).includes('1 of 2'), 'next unlock shows 1 of 2 Hire rounds');
   await page.screenshot({ path: path.join(OUT, 'round-career-overview.png') });
+  const weak = await text(page, '.scl-r.weak .scl-b');
+  check(await count(page, '.scl-r') === 6 && await count(page, '.scl-r.weak') === 1, 'the chart has the round score and five skills, one of them the weakest');
+  check(!!weak && (await text(page, '.pa-now')).includes(`${weak} is your weakest skill`), `and Play next is about that one (${weak})`);
+  check((await text(page, '.scl-h')) === 'One round in', 'one round is not called a trend');
+  await click(page, '[data-sclround="0"]');
+  check((await text(page, '.cr-carry')).includes('Ask about uploads') && (await text(page, '[data-crtab].on')) === 'Rounds', "a column opens that round's lessons");
+  await click(page, '[data-crtab="overview"]');
+  await click(page, '[data-sclskill="design"]');
+  check((await text(page, '.cr-pick [aria-checked="true"]')) === 'System design' && (await text(page, '.cr-note')).includes('judge agrees with people'), "a skill's name opens every note on it");
+  await click(page, '[data-hskill="evals"]');
+  check((await text(page, '.ui-empty')).includes('No evals scores yet'), 'a skill with no scores says what will fill it');
+  await click(page, '[data-crtab="history"]');
+  check(await count(page, '.scl-mini.five') === 1, 'the Rounds button itself shows all rounds');
+  await click(page, '[data-crtab="overview"]');
   await click(page, '.cr-lot.locked');
   check((await text(page, '.cr-sel')).includes('Opens at tier'), 'locked building explains when it opens');
   await click(page, '[data-crtab="skills"]');
@@ -139,16 +154,55 @@ try {
   check((await text(page, '#svMsg')).includes("isn't an FDE game save") && await page.$eval('#svLoad', b => b.disabled), 'a wrong file is refused');
   await page.close();
 
+  /* nobody has played yet; then an old save whose rounds have no eval score, no debrief and odd rows */
+  const p0 = await openPage(browser, { label: 'career-empty', settings: { look: 'calm', mode: 'scripted', fast: true, sound: false } });
+  await click(p0, '#goProg');
+  check((await text(p0, '.scl')).includes('No scores yet') && await count(p0, '.scl-five li') === 5 && !!(await p0.$('.pa-now [data-pago]')), 'no rounds: the five skills are explained and there is a door to go to');
+  await click(p0, '[data-crtab="history"]'); check(!!(await p0.$('.ui-empty [data-first]')), 'the empty Rounds page starts your first one');
+  await click(p0, '[data-crtab="team"]'); check(await count(p0, '.tm-gain') === 3, 'the Team page says what would add points');
+  await click(p0, '[data-crtab="history"]'); await click(p0, '[data-first]'); await sleep(500); check(!!(await p0.$('.rd-top')), 'and the button walks in');
+  await p0.close();
+  const OLD = [{ sid: 'fs-onboard-01', name: 'Larchmont', date: '2026-10-02', avg: 2.1, verdict: 'Lean no', fin: { discovery: 2, problem: 2, plan: 2, design: 2.4, exec: 2 } }, { sid: 'hc-refill-01', date: '2026-10-04', avg: 1.6 }, null];
+  const po = await openPage(browser, { label: 'career-old', settings: { look: 'calm', mode: 'scripted', fast: true, sound: false }, storage: { 'fdeg2.pro': { tier: 2, hist: OLD } } });
+  await click(po, '#goProg');
+  check((await text(po, '.scl-h')) === 'Slipping' && !/NaN|undefined/.test(await text(po, '#crBody')), 'an old save: falling scores are called slipping, with no holes');
+  for (const t of ['skills', 'history', 'team']) { await click(po, `[data-crtab="${t}"]`); check(!/NaN|undefined|Invalid/.test(await text(po, '#crBody')), `an old save: ${t} has no holes`); }
+  await click(po, '[data-crtab="history"]'); for (const i of [1, 0]) { await click(po, `[data-h="${i}"]`); check(!/NaN|undefined/.test(await text(po, '#crBody')), `an old save: round ${i + 1} opens`); await click(po, '[data-back]'); }
+  check((await ls(po, 'pro')).hist.length >= 2, 'and nothing in it was lost');
+  await po.close();
+
+  /* a long save: 64 rounds over fifteen months */
+  const LONG = Array.from({ length: 64 }, (_, i) => ({ ...HIST[0], date: new Date(Date.UTC(2025, 9, 1 + i * 7)).toISOString().slice(0, 10), at: Date.UTC(2025, 9, 1 + i * 7), avg: 2 + (i % 5) / 4, rep: i > 60 || undefined }));
+  const pl = await openPage(browser, { label: 'career-long', viewport: DESK, settings: { look: 'calm', mode: 'scripted', fast: true, sound: false }, storage: { 'fdeg2.pro': { tier: 2, hist: LONG, seen: true, up: [], down: 0 } } });
+  await click(pl, '#goProg');
+  check(await count(pl, '[data-sclround]') === 10 && (await text(pl, '.scl-top')).includes('All 64 rounds'), 'a long save shows the last ten rounds and says how many there are');
+  await click(pl, '[data-sclby="month"]');
+  check(await count(pl, '[data-sclmonth]') === 12 && (await text(pl, '.scl-x')).includes('Dec'), 'or the last twelve months');
+  await click(pl, '[data-sclmonth="2026-01"]');
+  const seen = await pl.$eval('[data-month="2026-01"]', h => { const p = h.closest('.pane').getBoundingClientRect(), r = h.getBoundingClientRect(); return r.top >= p.top && r.bottom <= p.bottom; });
+  check(seen && (await text(pl, '[data-month="2026-01"]')).includes('Jan 2026'), 'a month opens the Rounds page at that month');
+  await click(pl, '[data-crtab="history"]'); check(await count(pl, '.cr-hist') === 20 && !!(await pl.$('[data-hall]')), 'the Rounds page starts with the newest twenty');
+  await click(pl, '[data-hskill="plan"]'); await click(pl, '[data-lesson]');
+  check((await text(pl, '[data-ui-back]')).includes('Career'), 'a lesson opened here has a way back');
+  await click(pl, '[data-ui-back]'); check((await text(pl, '.cr-pick [aria-checked="true"]')) === 'Decomposition', 'to the page you left');
+  check(await pl.evaluate(() => { const p = document.querySelector('.rd-sheet .pane'); return p.scrollWidth <= p.clientWidth + 1; }), 'and nothing scrolls sideways');
+  await pl.close();
+
   /* desktop, pixel city: menu -> drills */
   const p2 = await openPage(browser, { viewport: DESK, label: 'career-pixel', settings: { look: 'pixel', mode: 'scripted', fast: true, sound: false } });
-  await p2.evaluate(() => window.__bus.emit('hud:menu'));
+  await p2.evaluate(() => window.__world.hud.gameMenu.open());
   await sleep(200);
-  await click(p2, '[data-cr="drills"]');
+  await click(p2, '#hud .gm-item[data-a="career"]');
+  await click(p2, '[data-crtab="drills"]');
   check(await count(p2, '.cr-dk') === 4, 'pixel look: menu opens drills');
   await click(p2, '.cr-dk [data-drill="stats"]');
   check(!!(await p2.$('#crAns')), 'stats drill takes a typed number');
   await p2.screenshot({ path: path.join(OUT, 'round-career-desktop.png') });
-  await click(p2, '[data-crtab="overview"]');
+  await click(p2, '[data-crtab="skills"]'); await click(p2, '[data-gozone="docks"]');
+  check(await p2.evaluate(() => !!window.__world.journey && window.__world.journey.place === 'docks' && !document.querySelector('.rd-sheet')), 'Go and practice sets you walking to the place for that skill');
+  await p2.keyboard.press('d'); await sleep(150);
+  check(await p2.evaluate(() => !window.__world.journey), 'and a walking key takes the wheel back');
+  await p2.evaluate(() => window.__bus.emit('hud:career', { tab: 'overview' })); await sleep(200);
   await click(p2, '.cr-lot:not(.locked)');
   await click(p2, '[data-enter]');
   await sleep(600);

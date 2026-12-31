@@ -4,14 +4,18 @@
 import Phaser from 'phaser';
 import { bus } from '../bus.js';
 import { world } from './state.js';
+import { keysTaken } from './held.js';
 import { ensurePlayer, playerSheet, fitFeet } from './assets.js';
-import { worn, onWardrobe, EMOTES, isUnlocked, itemById, freshUnlocks, unlockToast, equip, unequip, setWorn, _forceAll } from '../core/cosmetics.js';
+import { actPerson, facingOf, setExpression } from './people.js';
+import { freshMedals, noticeLine } from '../core/medals.js';
+import { awardMoment, awardShowing } from '../round/award.js';
+import { worn, onWardrobe, EMOTES, ITEMS, isUnlocked, itemById, freshUnlocks, unlockToast, equip, unequip, setWorn, _forceAll } from '../core/cosmetics.js';
 import { iconRows, ICON_COLORS } from '../art/cosmetics.js';
 import { makeCanvas } from './util.js';
 import { sfx } from '../audio/audio.js';
 
 const isTyping = (t) => t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable || t.tagName === 'SELECT');
-export const RIDE_SPEED = { skateboard: 1.25, hoverboard: 1.45 };
+export const RIDE_SPEED = { skateboard: 1.25, scooter: 1.35, hoverboard: 1.45 };
 // The emote on each number key, in ladder order.
 export const EMOTE_KEYS = EMOTES.map(e => e.id);
 
@@ -42,7 +46,11 @@ export function startUnlockWatch() {
   if (unlockTimer || typeof window === 'undefined') return;
   const tick = () => {
     try {
-      if (!world.hud || world.paused) return;
+      // Under a menu nobody would see it, in a round it would cover the page, and a talk comes first: it waits for the street.
+      if (!world.hud || world.paused || keysTaken() || document.body.classList.contains('in-round') || document.querySelector('#speech .sp-bubble .go')) return;
+      const md = freshMedals();
+      if (md.items.length) { awardMoment(md.items); bus.emit('medal:earned', { ids: md.items.map(i => i.id) }); return; }
+      if (awardShowing()) return; // the card says what it opened; its rewards after it
       const r = freshUnlocks();
       const msg = unlockToast(r);
       if (msg) { world.hud.toast(msg, 4200); bus.emit('wardrobe:unlocked', { ids: r.items.map(i => i.id) }); }
@@ -129,7 +137,7 @@ export function attachFlair(scene, opts = {}) {
     F.nextGlint = time + 2600 + Math.random() * 1400;
     const id = ids[Math.floor(Math.random() * ids.length)];
     const [ox, oy] = GLINT_AT[id], flip = p.flipX ? -1 : 1;
-    const g = scene.add.image(p.x + ox * flip, p.y + oy - (id === 'hoverboard' ? 0 : ({ skateboard: 3, hoverboard: 6 }[w.ride] || 0)), 'fx_sparkle').setTint(0xfff3c4).setDepth(p.depth + 0.7).setScale(0.2).setAlpha(1);
+    const g = scene.add.image(p.x + ox * flip, p.y + oy - (id === 'hoverboard' ? 0 : ({ skateboard: 3, scooter: 3, hoverboard: 6 }[w.ride] || 0)), 'fx_sparkle').setTint(0xfff3c4).setDepth(p.depth + 0.7).setScale(0.2).setAlpha(1);
     scene.tweens.add({ targets: g, scale: 1.1, angle: 45, duration: 220, yoyo: true, ease: 'Sine.easeOut', onComplete: () => g.destroy() });
   };
 
@@ -178,24 +186,26 @@ export function attachFlair(scene, opts = {}) {
       scene.time.delayedCall(1400, () => em.destroy());
     }
     if ((id === 'dance' || id === 'backflip') && !world.reducedMotion) bodyEmote(p, id);
+    else if (BODY[id]) { const d = facingOf(p); actPerson(p, BODY[id][0], { times: BODY[id][1], dir: d.startsWith('up') ? 'down' : d }); }
     sfx(id === 'backflip' || id === 'confetti' ? 'levelup' : 'pop', { vol: 0.12 });
     world.lastEmote = id;
     return true;
   };
+  // what the body does under the icon
+  const BODY = { wave: ['wave', 6], thumbs: ['nod', 2], heart: ['cheer', 1], idea: ['point', 1], confetti: ['cheer', 3] };
   const bodyEmote = (p, id) => {
     endBody();
-    const clone = scene.add.sprite(p.x, p.y, p.texture.key, p.frame.name).setOrigin(0.5, 1).setDepth(p.depth + 0.4);
+    const clone = scene.add.sprite(p.x, p.y, p.texture.key, p.frame.name).setScale(p.scaleX).setOrigin(0.5, 1).setDepth(p.depth + 0.4);
     p.setAlpha(0);
     const b = { clone, tweens: [] };
     F.body = b;
     if (id === 'dance') {
-      const dirs = ['left', 'down', 'right', 'down', 'left', 'down', 'right', 'down'];
+      const dirs = ['down', 'down', 'downleft', 'down', 'downright', 'down', 'left', 'up', 'right', 'down', 'down', 'down'];
       let i = 0;
       const ev = scene.time.addEvent({ delay: 170, repeat: dirs.length - 1, callback: () => {
         if (!clone.active) return;
-        const k = `${scene.pkey}_walk_${dirs[i % dirs.length]}`;
-        if (scene.anims.exists(k)) clone.play(k, true);
-        clone.y = p.y - (i % 2 ? 2 : 0);
+        const k = `${scene.pkey}_dance_${dirs[i % dirs.length]}`, at = clone.anims.currentFrame ? clone.anims.currentFrame.index - 1 : 0;
+        if (scene.anims.exists(k)) clone.play({ key: k, startFrame: at });
         i++;
         if (i >= dirs.length) scene.time.delayedCall(170, endBody);
       } });
@@ -237,6 +247,10 @@ export function attachFlair(scene, opts = {}) {
   window.addEventListener('keydown', onKey);
   const off = [
     onWardrobe(() => restyle()),
+    bus.on('medal:earned', () => { // you earned it: a short cheer, if you're standing still
+      const p = player(), v = p && p.body && p.body.velocity; if (!p || !scene.sys.isActive() || world.mode !== mode || F.body || (v && Math.hypot(v.x, v.y) > 1)) return;
+      const d = facingOf(p); actPerson(p, 'cheer', { times: 2, dir: d.startsWith('up') ? 'down' : d });
+    }),
     bus.on('emote', (d) => { if (scene.sys.isActive() && world.mode === mode && d && d.id) emote(d.id); }),
   ];
   scene.events.once('shutdown', () => {
@@ -251,4 +265,4 @@ export function attachFlair(scene, opts = {}) {
 }
 
 // For tests and the browser console.
-if (typeof window !== 'undefined') window.__cosmetics = { equip, unequip, setWorn, worn, _forceAll, playerSheet, freshUnlocks };
+if (typeof window !== 'undefined') window.__cosmetics = { items: () => ITEMS.filter(i => i.slot !== 'emote').map(i => ({ id: i.id, slot: i.slot })), noticeLine, freshMedals, award: awardMoment, emote: id => bus.emit('emote', { id }), express: setExpression, act: actPerson, equip, unequip, setWorn, worn, _forceAll, playerSheet, freshUnlocks };

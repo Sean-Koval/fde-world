@@ -1,0 +1,26 @@
+# Player brief for ed-grading-01. Safe to show the player. Written by tools/make_docs.py.
+id: ed-grading-01
+title: Brookhollow Unified School District, feedback on student writing
+vertical: education
+tier: 4
+flavor: openai
+company: Brookhollow Unified School District, a made-up district with nine middle and high schools.
+situation: English teachers each have about 150 students. Essay feedback takes more than two weeks to come back,
+  and state writing scores fell for the third year in a row.
+stated_ask: Have a model score every student essay on the state writing rubric and write the feedback, so teachers
+  get their weekends back and students hear back in a day.
+cast:
+- id: bellamy
+  role: Assistant Superintendent for Curriculum and Instruction
+- id: yolanda
+  role: English Department Chair, Eastfield High
+- id: watanabe
+  role: Director of Assessment and Research
+- id: rhea
+  role: Chief Technology and Privacy Officer
+public_numbers:
+- 28,000 students in grades 6 to 12
+- 210 English teachers
+- About 6 essays per student each semester
+question_budget: 10
+time_box_minutes: 55
